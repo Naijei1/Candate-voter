@@ -25,6 +25,7 @@ import { lastName } from "@/lib/tv/party";
 import { splitSentence } from "@/lib/tv/short-line";
 import { allRaces, defaultPair, isHouseVote, raceView, stanceFor, voteChoice, type PersonView, type RaceView } from "@/lib/tv/people";
 import { raceTimeline, recordNote } from "@/lib/tv/race-extra";
+import { winnerName } from "@/lib/tv/results-gate";
 
 export const revalidate = 3600;
 export const runtime = "nodejs";
@@ -269,7 +270,10 @@ export default async function RacePage({ params }: PageProps) {
           </p>
           <details className="how">
             <summary>Sources and method</summary>
-            <div className="how-b">Candidates on the printed ballot are listed A to Z by last name, then write-in candidates.</div>
+            <div className="how-b">
+              {winnerName(race.raceId) ? "The winner is listed first. The rest follow the printed ballot: " : "Candidates on the printed ballot are listed "}A to Z by last name, then
+              write-in candidates.
+            </div>
           </details>
         </div>
       </div>
