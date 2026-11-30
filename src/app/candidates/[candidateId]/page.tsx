@@ -84,7 +84,12 @@ export default async function CandidatePage({ params }: PageProps) {
     ...new Map(
       [
         person.filing ? { label: `${state.filings.name} filing`, url: person.filing.url } : null,
-        person.writeIn ? { label: state.filings.name, url: state.filings.href } : { label: "Clerk of the U.S. House, nominations", url: KY_BALLOT_SOURCES[1].url },
+        person.writeIn
+          ? { label: state.filings.name, url: state.filings.href }
+          : {
+              label: "Clerk of the U.S. House, nominations",
+              url: KY_BALLOT_SOURCES[1].url,
+            },
         ...facts.flatMap((fact) => fact.sources),
       ]
         .filter((source): source is { label: string; url: string } => Boolean(source))
@@ -109,22 +114,22 @@ export default async function CandidatePage({ params }: PageProps) {
                 <span>No photo</span>
               </div>
             )}
-            <PartyTag party={person.party} corner />
           </div>
           {person.photo ? (
             <p className="credit">
-              Photo:{" "}
-              <ExtLink href={person.photo.sourceUrl}>
-                {person.photo.license.startsWith("CC") ? `${person.photo.credit}, ${person.photo.license}` : person.photo.credit}
-              </ExtLink>
+              Photo: <ExtLink href={person.photo.sourceUrl}>{person.photo.license.startsWith("CC") ? `${person.photo.credit}, ${person.photo.license}` : person.photo.credit}</ExtLink>
             </p>
           ) : null}
         </div>
         <div className="pwho">
           <h1 className="t-h1">{person.name}</h1>
-          <p className={`role ${person.party.key}`}>
-            {person.role}
-            {won ? <WonTag /> : null}
+          <p className="pline">
+            <PartyTag party={person.party} size="sm" />
+            <span>
+              <Link href={`/races/${race.raceId}`}>{race.runningFor}</Link>
+              {won ? <WonTag /> : null}
+            </span>
+            <span>{person.filing ? `Filed to run on ${person.filing.label}` : "Filing not in our records"}</span>
           </p>
           <div className="pact">
             {rival ? (
@@ -141,7 +146,7 @@ export default async function CandidatePage({ params }: PageProps) {
         </div>
       </div>
 
-      <nav className="jump" aria-labelledby="jump-l">
+      <nav className="jump pjump" aria-labelledby="jump-l">
         <span className="jump-l" id="jump-l">
           On this page
         </span>
@@ -151,59 +156,48 @@ export default async function CandidatePage({ params }: PageProps) {
         {news.length > 0 ? <a href="#updates">News ({news.length})</a> : null}
       </nav>
 
-      <div className="two">
-        <section id="facts" className="sec" aria-labelledby="h-vf">
-          <h2 id="h-vf" className="sec-t">
-            Key facts
-          </h2>
+      <section id="facts" className="sec" aria-labelledby="h-vf">
+        <h2 id="h-vf" className="sec-t">
+          Key facts
+        </h2>
+        {keyFact ? (
           <dl className="facts">
-            <div>
-              <dt>Party</dt>
-              <dd>{person.party.name}</dd>
-            </div>
-            <div>
-              <dt>Running for</dt>
-              <dd>
-                <Link href={`/races/${race.raceId}`}>{race.runningFor}</Link>
-                {won ? <WonTag /> : null}
-              </dd>
-            </div>
-            <div>
-              <dt>Filed to run</dt>
-              <dd>{person.filing ? person.filing.label : <span className="none">Not in our records</span>}</dd>
-            </div>
-            {keyFact ? <FactRow fact={keyFact} /> : null}
+            <FactRow fact={keyFact} />
           </dl>
-          {moreFacts.length > 0 ? (
-            <details className="srcd more-f">
-              <summary>More about {surname}</summary>
-              <dl className="facts">
-                {moreFacts.map((fact, index) => (
-                  <FactRow key={`${fact.term}-${index}`} fact={fact} />
-                ))}
-              </dl>
-            </details>
-          ) : null}
-          <details className="srcd">
-            <summary>Sources</summary>
-            <ul className="srcl-list">
-              {factSources.map((source) => (
-                <li key={source.url}>
-                  <ExtLink className="xl" href={source.url} icon>
-                    {source.label}
-                  </ExtLink>
-                </li>
+        ) : (
+          <p className="none">No other facts in our records.</p>
+        )}
+        {moreFacts.length > 0 ? (
+          <details className="srcd more-f">
+            <summary>More about {surname}</summary>
+            <dl className="facts">
+              {moreFacts.map((fact, index) => (
+                <FactRow key={`${fact.term}-${index}`} fact={fact} />
               ))}
-            </ul>
+            </dl>
           </details>
-        </section>
+        ) : null}
+        <details className="srcd">
+          <summary>Sources</summary>
+          <ul className="srcl-list">
+            {factSources.map((source) => (
+              <li key={source.url}>
+                <ExtLink className="xl" href={source.url} icon>
+                  {source.label}
+                </ExtLink>
+              </li>
+            ))}
+          </ul>
+        </details>
+      </section>
 
-        <section id="own" className="sec claims" aria-labelledby="h-own">
-          <h2 id="h-own" className="sec-t">
-            In their own words
-          </h2>
-          <p className="sec-sub">What {surname} or the campaign has said.</p>
-          {record.claims.length === 0 ? <p className="none">No sourced statements in our records.</p> : null}
+      <section id="own" className="sec claims" aria-labelledby="h-own">
+        <h2 id="h-own" className="sec-t">
+          In their own words
+        </h2>
+        <p className="sec-sub">What {surname} or the campaign has said.</p>
+        {record.claims.length === 0 ? <p className="none">No sourced statements in our records.</p> : null}
+        <div className="own-g">
           {record.claims.map((group, index) => (
             <div className="own" key={`${group.source.url}-${index}`}>
               {group.items.map((item, itemIndex) => {
@@ -212,7 +206,12 @@ export default async function CandidatePage({ params }: PageProps) {
                   <div className="own-i" key={`${item.heading}-${itemIndex}`}>
                     <h3>
                       {item.heading}
-                      {item.tag ? <> <span className="cs">{item.tag}</span></> : null}
+                      {item.tag ? (
+                        <>
+                          {" "}
+                          <span className="cs">{item.tag}</span>
+                        </>
+                      ) : null}
                     </h3>
                     {item.parts ? (
                       <p>
@@ -220,7 +219,12 @@ export default async function CandidatePage({ params }: PageProps) {
                           <span key={partIndex}>
                             {partIndex > 0 ? <br /> : null}
                             {part.text}
-                            {part.muted ? <> <span className="muted">{part.muted}</span></> : null}
+                            {part.muted ? (
+                              <>
+                                {" "}
+                                <span className="muted">{part.muted}</span>
+                              </>
+                            ) : null}
                           </span>
                         ))}
                       </p>
@@ -245,46 +249,46 @@ export default async function CandidatePage({ params }: PageProps) {
               </details>
             </div>
           ))}
-          {record.missingIssues.length > 0 ? <p className="none">No sourced statement: {record.missingIssues.join(", ")}.</p> : null}
-          {hasLinks ? (
-            <>
-              {website || campaignLinks.length > 0 ? (
-                <div className="lgrp">
-                  <h3>{website?.kind === "office" && campaignLinks.length === 0 ? "Official office" : "Campaign"}</h3>
-                  <div className="chips">
-                    {website ? (
-                      <ExtLink className="chip" href={website.url}>
-                        <Icon name="link" size="sm" />
-                        Website
-                        <Icon name="ext" size="xs" />
-                      </ExtLink>
-                    ) : null}
-                    {campaignLinks.map((row) => (
-                      <ExtLink key={row.url} className="chip" href={row.url}>
-                        {row.platform}
-                        <Icon name="ext" size="xs" />
-                      </ExtLink>
-                    ))}
-                  </div>
+        </div>
+        {record.missingIssues.length > 0 ? <p className="none">No sourced statement: {record.missingIssues.join(", ")}.</p> : null}
+        {hasLinks ? (
+          <>
+            {website || campaignLinks.length > 0 ? (
+              <div className="lgrp">
+                <h3>{website?.kind === "office" && campaignLinks.length === 0 ? "Official office" : "Campaign"}</h3>
+                <div className="chips">
+                  {website ? (
+                    <ExtLink className="chip" href={website.url}>
+                      <Icon name="link" size="sm" />
+                      Website
+                      <Icon name="ext" size="xs" />
+                    </ExtLink>
+                  ) : null}
+                  {campaignLinks.map((row) => (
+                    <ExtLink key={row.url} className="chip" href={row.url}>
+                      {row.platform}
+                      <Icon name="ext" size="xs" />
+                    </ExtLink>
+                  ))}
                 </div>
-              ) : null}
-              {officeLinks.length > 0 ? (
-                <div className="lgrp">
-                  <h3>Official office</h3>
-                  <div className="chips">
-                    {officeLinks.map((row) => (
-                      <ExtLink key={row.url} className="chip" href={row.url}>
-                        {row.platform}
-                        <Icon name="ext" size="xs" />
-                      </ExtLink>
-                    ))}
-                  </div>
+              </div>
+            ) : null}
+            {officeLinks.length > 0 ? (
+              <div className="lgrp">
+                <h3>Official office</h3>
+                <div className="chips">
+                  {officeLinks.map((row) => (
+                    <ExtLink key={row.url} className="chip" href={row.url}>
+                      {row.platform}
+                      <Icon name="ext" size="xs" />
+                    </ExtLink>
+                  ))}
                 </div>
-              ) : null}
-            </>
-          ) : null}
-        </section>
-      </div>
+              </div>
+            ) : null}
+          </>
+        ) : null}
+      </section>
 
       <section id="money" className="sec" aria-labelledby="h-mo">
         <h2 id="h-mo" className="sec-t">
