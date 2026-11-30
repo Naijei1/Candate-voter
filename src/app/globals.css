@@ -1834,6 +1834,7 @@ body > main { flex: 1 0 auto; }
 :root .jump.pjump { position: sticky; top: var(--hh); z-index: 6; margin-top: 24px; padding: 0 8px; gap: 0 4px; flex-wrap: nowrap; align-items: center; overflow-x: auto; scrollbar-width: none; background: var(--surface); border: 0; border-bottom: 1px solid var(--line); border-radius: 0; box-shadow: 0 6px 12px -10px rgb(20 43 73 / 30%); }
 :root .jump.pjump .jump-l { flex: none; padding: 0 8px 0 4px; }
 :root .jump.pjump a { flex: none; min-height: 44px; }
+html:has(.jump.pjump) { scroll-padding-top: calc(var(--hh) + 64px); }
 #facts .facts { max-width: 760px; }
 .own-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; align-items: start; }
 .own-g .own, .own-g .own:first-of-type, .own-g .own + .own { margin: 0; }
