@@ -50,8 +50,11 @@ test("the November seed covers every federal race and does not add primary loser
   assert.match(page, /raceView\(/);
   assert.match(page, /race\.people\.map/);
   // v13: the official results link sits in the election status line that race pages render.
-  assert.match(page, /<ElectionStatus raceId=\{race\.raceId\} \/>/);
-  assert.match(readFileSync("src/components/tv/Status.tsx", "utf8"), /See official results/);
+  // v14: once the election is over the status line becomes a one-line note that keeps the same link.
+  assert.match(page, /<ElectionNote raceId=\{race\.raceId\} \/>/);
+  const status = readFileSync("src/components/tv/Status.tsx", "utf8");
+  assert.match(status, /See official results/);
+  assert.match(status, /export function ElectionNote[\s\S]*<ElectionStatus raceId=\{raceId\} \/>[\s\S]*See official results/);
   assert.match(readFileSync("src/app/states/[state]/page.tsx", "utf8"), /See official results/);
   const script = readFileSync("scripts/seed-ky-ballot.ts", "utf8");
   assert.match(script, /AWS_REGION=us-east-1 CANDATE_TABLE_NAME=candate-voter npm run seed:ky/);

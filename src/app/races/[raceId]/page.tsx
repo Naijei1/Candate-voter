@@ -10,8 +10,8 @@ import { ExtLink } from "@/components/tv/ExtLink";
 import { Icon } from "@/components/tv/Icon";
 import { NewsList } from "@/components/tv/NewsList";
 import { MoneyList } from "@/components/tv/MoneyList";
-import { RaceCard } from "@/components/tv/RaceCard";
-import { ElectionStatus } from "@/components/tv/Status";
+import { RaceCards } from "@/components/tv/RaceCard";
+import { ElectionNote } from "@/components/tv/Status";
 import { VoteRecord } from "@/components/tv/Votes";
 import { dayLabel } from "@/lib/format";
 import { KY_BALLOT_SOURCES } from "@/lib/site/ky-ballot";
@@ -108,8 +108,8 @@ function Issues({ race, compareHref }: { race: RaceView; compareHref: string | n
                   </p>
                   <p className="pm">
                     <time dateTime={stance.sourceDate}>{dayLabel(stance.sourceDate)}</time>{" "}
-                    <ExtLink className="schip" href={stance.sourceUrl} title={stance.sourceName}>
-                      <span className="lb">{stance.sourceName.split(",")[0]}</span>
+                    <ExtLink className="srcx" href={stance.sourceUrl} title={stance.sourceName}>
+                      {stance.sourceName.split(",")[0]}
                     </ExtLink>
                   </p>
                   {vote ? <span className="hint">Vote: {vote}</span> : null}
@@ -195,7 +195,7 @@ export default async function RacePage({ params }: PageProps) {
   const tabs = [
     { id: "issues", label: "Issues", panel: <Issues race={race} compareHref={compareHref} /> },
     { id: "record", label: "Voting record", panel: <Record race={race} /> },
-    { id: "money", label: "Campaign money", panel: <Finance race={race} /> },
+    { id: "money", label: "Money", panel: <Finance race={race} /> },
     {
       id: "news",
       label: "News",
@@ -238,33 +238,30 @@ export default async function RacePage({ params }: PageProps) {
     <div className="wrap">
       <Crumbs items={[{ href: "/", label: "Home" }, MY_RACES_CRUMB, { label: race.title }]} />
       <div className="rhead">
-        <div>
-          <h1 className="t-h1">
-            {race.title}
-            {race.subtitle ? <span className="t-h1-sub">{race.subtitle}</span> : null}
-          </h1>
-        </div>
-        <div className="ract">
-          {pair && compareHref ? (
-            <Link className="btn primary" href={compareHref}>
-              Compare {lastName(pair[0].name)} and {lastName(pair[1].name)}
-              <Icon name="right" size="sm" />
-            </Link>
-          ) : null}
-          <FollowButton id={race.raceId} name={race.title} label="Follow race" />
-        </div>
+        <h1 className="t-h1">
+          {race.title}
+          {race.subtitle ? <span className="t-h1-sub">{race.subtitle}</span> : null}
+        </h1>
       </div>
-      <ElectionStatus raceId={race.raceId} />
+      <ElectionNote raceId={race.raceId} />
 
-      <div className="cards">
-        {race.people.map((person) => (
-          <RaceCard key={person.id} person={person} race={race} />
-        ))}
+      <RaceCards race={race} />
+      <div className="ract">
+        {pair && compareHref ? (
+          <Link className="btn outline" href={compareHref}>
+            Compare {lastName(pair[0].name)} and {lastName(pair[1].name)}
+            <Icon name="right" size="sm" />
+          </Link>
+        ) : null}
+        <FollowButton id={race.raceId} name={race.title} label="Follow race" />
       </div>
 
       <div className="race-g">
         <div className="race-main">
           <Tabs label="About this race" tabs={tabs} aliases={OLD_TABS} />
+          <aside className="race-ask" aria-label="Ask about this race">
+            <AskPanel id="askp" place={place} questions={questions} />
+          </aside>
           <p className="page-f">
             <ReportButton />
             <Link href="/sources">Sources</Link>
@@ -275,9 +272,6 @@ export default async function RacePage({ params }: PageProps) {
             <div className="how-b">Candidates on the printed ballot are listed A to Z by last name, then write-in candidates.</div>
           </details>
         </div>
-        <aside className="race-ask" aria-label="Ask about this race">
-          <AskPanel id="askp" place={place} questions={questions} />
-        </aside>
       </div>
     </div>
   );

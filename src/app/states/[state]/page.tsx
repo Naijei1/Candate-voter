@@ -145,7 +145,7 @@ function CoveredState({ state }: { state: StateConfig }) {
         {senate ? (
           <div className="sec">
             <SetHead id="h-sen" race={senate} />
-            <RaceCards race={senate} className="c3" />
+            <RaceCards race={senate} />
           </div>
         ) : (
           <p className="none">No Senate race on the ballot this year.</p>
