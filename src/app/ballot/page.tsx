@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CountyGuide } from "@/components/tv/client/Guide";
 import { FollowButton } from "@/components/tv/client/Follow";
-import { Crumbs } from "@/components/tv/bits";
 import { Icon } from "@/components/tv/Icon";
 import { RaceCards } from "@/components/tv/RaceCard";
-import { ElectionStatus, WhereToVote } from "@/components/tv/Status";
+import { ElectionNote, WhereToVote } from "@/components/tv/Status";
 import { stateMap } from "@/lib/geo/state-maps";
 import { stateConfig } from "@/lib/states";
 import { lastName } from "@/lib/tv/party";
@@ -34,10 +33,13 @@ function RaceSet({ race }: { race: RaceView }) {
       <p className="gset-a">
         {pair ? (
           <Link className="btn outline" href={`/races/${race.raceId}/compare?a=${pair[0].id}&b=${pair[1].id}`}>
-            <Icon name="swap" size="sm" />
             Compare {lastName(pair[0].name)} and {lastName(pair[1].name)}
           </Link>
         ) : null}
+        <Link className="gset-m" href={`/races/${race.raceId}?tab=money`}>
+          <Icon name="money" size="sm" />
+          Campaign money
+        </Link>
         <FollowButton id={race.raceId} name={race.title} label="Follow race" />
       </p>
     </section>
@@ -50,13 +52,12 @@ export default function BallotPage() {
   const races = allRaces(state);
   const sets = Object.fromEntries(races.map((race) => [race.office === "senate" ? "senate" : String(Number(race.district)), <RaceSet key={race.raceId} race={race} />]));
   return (
-    <div className="wrap">
-      <Crumbs items={[{ href: "/", label: "Home" }, { label: "My races" }]} />
+    <div className="wrap page-root">
       <h1 className="t-h1 pt">My races</h1>
-      <p className="sec-sub pt-sub">
+      <CountyGuide viewBox={map.viewBox} stateName={state.name} quick={state.quickCounties} summary={<ElectionNote />} counties={map.counties.map(({ fips, name, d, districts, clerkUrl }) => ({ fips, name, d, districts, clerkUrl }))} sets={sets} />
+      <p className="sec-sub pt-sub page-f">
         U.S. Senate and House races only. <WhereToVote />
       </p>
-      <CountyGuide viewBox={map.viewBox} stateName={state.name} quick={state.quickCounties} summary={<ElectionStatus />} counties={map.counties.map(({ fips, name, d, districts, clerkUrl }) => ({ fips, name, d, districts, clerkUrl }))} sets={sets} />
     </div>
   );
 }

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { NewsFeed } from "@/components/tv/client/NewsFeed";
 import { YoursLink } from "@/components/tv/client/Yours";
-import { Crumbs } from "@/components/tv/bits";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { Icon } from "@/components/tv/Icon";
 import { NEWS_TOPICS, newsFeed } from "@/lib/tv/news";
@@ -15,8 +14,7 @@ export default async function NewsPage() {
   const races = allRaces().map((race) => ({ raceId: race.raceId, title: race.title, district: race.office === "house" ? Number(race.district) : null }));
   const sources = [...new Map(items.map((item) => [item.source, item])).values()];
   return (
-    <div className="wrap">
-      <Crumbs items={[{ href: "/", label: "Home" }, { label: "News" }]} />
+    <div className="wrap page-root">
       <h1 className="t-h1 pt">News</h1>
       <p className="lede">What the candidates said, and news reports about the races.</p>
       {items.length ? (

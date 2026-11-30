@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { Icon } from "../Icon";
 import { PLACE_EVENT, placeHref, placeName, readPlace, type Place } from "./device";
 
 export function usePlace(): Place | null {
@@ -26,17 +25,6 @@ export function YoursLink({ className, children, ...rest }: { className?: string
   return (
     <Link className={className} href={placeHref(place)} {...rest}>
       {children}
-    </Link>
-  );
-}
-
-/** Hero call to action: "Find my races", or "See my races" once a county is saved. */
-export function YoursCta({ className }: { className?: string }) {
-  const place = usePlace();
-  return (
-    <Link className={className} href={placeHref(place)}>
-      <span>{place ? "See my races" : "Find my races"}</span>
-      <Icon name="arrow" size="sm" />
     </Link>
   );
 }

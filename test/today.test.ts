@@ -39,16 +39,19 @@ test("the home page leads with the hero, the Kentucky map, and FEC activity", ()
   const css = readFileSync("src/app/globals.css", "utf8");
   assert.match(page, /<Hero \/>/);
   assert.match(page, /<ElectionStatus where \/>/);
-  assert.match(page, /state\.quickCounties\.map/);
+  // v14: the county picks sit in the hero, under a line that leads with the result.
+  assert.match(hero, /state\.quickCounties\.map/);
+  assert.match(hero, /heroLine\(state, RESULTS_VISIBLE\)/);
   assert.match(hero, /Your U\.S\. Senate<\/span> <span>and House races/);
   assert.match(hero, /races available/);
   assert.equal(page.includes("Kentucky Lantern"), false);
   assert.equal(page.includes("<input"), false);
-  assert.match(readFileSync("src/components/tv/client/Yours.tsx", "utf8"), /"Find my races"/);
+  // v14: the hero's "Find my races" button is gone; the county chips do its job.
+  assert.equal(readFileSync("src/components/tv/client/Yours.tsx", "utf8").includes("YoursCta"), false);
   assert.match(readFileSync("src/components/tv/client/device.ts", "utf8"), /\/ballot\?county=/);
   assert.equal(page.includes("latestNews"), false);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.hero \*, \.hero \{ animation: none !important; \}/);
-  assert.match(hero, /<YoursCta /);
+  assert.match(hero, /Another county/);
   assert.equal(hero.includes("Pause video"), false);
   assert.equal(hero.includes("Play video"), false);
   assert.match(readFileSync("src/components/tv/client/HeroBits.tsx", "utf8"), /IntersectionObserver/);

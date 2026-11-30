@@ -54,7 +54,7 @@ export function CountyGuide({
   const [error, setError] = useState(false);
   const [view, setView] = useState<View>({ step: "ask" });
   const input = useRef<HTMLInputElement>(null);
-  const heading = useRef<HTMLHeadingElement>(null);
+  const heading = useRef<HTMLSpanElement>(null);
   const splitFirst = useRef<HTMLButtonElement>(null);
   const listId = useId();
   const names = useMemo(() => counties.map((county) => county.name), [counties]);
@@ -149,20 +149,23 @@ export function CountyGuide({
     return (
       <section aria-labelledby="go-h">
         <div className="g-sum">
-          <h2 id="go-h" className="sec-t" tabIndex={-1} ref={heading}>
-            Your races in {county.name} County
-          </h2>
-          <p className="sec-sub">
+          <p className="g-line">
+            <span id="go-h" tabIndex={-1} ref={heading}>
+              <span className="sr">Your races in </span>
+              {county.name} County
+            </span>
+            <span aria-hidden="true">·</span>
             <button
               className="linkbtn"
               type="button"
+              aria-label="Change county"
               onClick={() => {
                 setView({ step: "ask" });
                 setParams(null, null);
                 requestAnimationFrame(() => input.current?.focus());
               }}
             >
-              Change county
+              Change
             </button>
           </p>
           {summary}

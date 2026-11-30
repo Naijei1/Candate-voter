@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Fragment } from "react";
-import { Crumbs } from "@/components/tv/bits";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { Icon } from "@/components/tv/Icon";
 import { withBasePath } from "@/lib/base-path";
 import { dayLabel } from "@/lib/format";
 import { searchIndex, type IndexEntry } from "@/lib/tv/index-search";
+import { stateConfig } from "@/lib/states";
 import { newsFeed } from "@/lib/tv/news";
+import { allRaces } from "@/lib/tv/people";
 import { siteIndex } from "@/lib/tv/site-index";
 
 export const metadata: Metadata = { title: "Search", alternates: { canonical: "/search" }, robots: { index: false } };
@@ -35,21 +36,21 @@ function Lead({ entry }: { entry: IndexEntry }) {
 }
 
 export default async function SearchPage({ searchParams }: PageProps) {
+  const state = stateConfig();
   const raw = (await searchParams).q;
   const query = (Array.isArray(raw) ? raw[0] : raw)?.trim().slice(0, 120) ?? "";
   const rows = query ? searchIndex(siteIndex(), query, 12) : [];
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const news = query ? (await newsFeed()).filter((item) => words.every((word) => item.title.toLowerCase().includes(word))).slice(0, 4) : [];
   return (
-    <div className="wrap srch">
-      <Crumbs items={[{ href: "/", label: "Home" }, { label: "Search" }]} />
+    <div className="wrap srch page-root">
       <h1 className="t-h1 pt">{query ? `Search: ${query}` : "Search"}</h1>
       <form className="composer big" role="search" action={withBasePath("/search")} method="get">
         <Icon name="search" />
         <label className="sr" htmlFor="s-q">
           Search
         </label>
-        <input id="s-q" name="q" defaultValue={query} autoComplete="off" placeholder="A name or a district…" maxLength={120} />
+        <input id="s-q" name="q" defaultValue={query} autoComplete="off" placeholder="Name or district" maxLength={120} />
         <button className="btn primary" type="submit">
           Search
         </button>
@@ -108,9 +109,45 @@ export default async function SearchPage({ searchParams }: PageProps) {
           ) : null}
         </>
       ) : (
-        <p className="s-ask">
-          <Link href="/ask">Or ask a question</Link>
-        </p>
+        <>
+          <section className="s-sug" aria-labelledby="s-cty">
+            <h2 id="s-cty" className="sub-h">
+              Counties
+            </h2>
+            <ul className="pick" role="list" aria-labelledby="s-cty">
+              {state.quickCounties.map((county) => (
+                <li key={county}>
+                  <Link className="chip" href={`/ballot?county=${encodeURIComponent(county)}`}>
+                    {county}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link className="chip more" href="/ballot">
+                  Another county
+                  <Icon name="right" size="sm" />
+                </Link>
+              </li>
+            </ul>
+          </section>
+          <section className="s-sug" aria-labelledby="s-rc">
+            <h2 id="s-rc" className="sub-h">
+              Races
+            </h2>
+            <ul className="pick" role="list" aria-labelledby="s-rc">
+              {allRaces(state).map((race) => (
+                <li key={race.raceId}>
+                  <Link className="chip" href={`/races/${race.raceId}`}>
+                    {race.office === "senate" ? "U.S. Senate" : race.short}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <p className="s-ask">
+            <Link href="/ask">Or ask a question</Link>
+          </p>
+        </>
       )}
     </div>
   );

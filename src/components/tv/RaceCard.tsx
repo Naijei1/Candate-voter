@@ -1,56 +1,45 @@
 import Link from "next/link";
 import { PartyTag } from "./bits";
 import { Icon } from "./Icon";
-import { WonTag } from "./Won";
 import { initials } from "@/lib/tv/party";
 import type { PersonView, RaceView } from "@/lib/tv/people";
 import { isWinner } from "@/lib/tv/results-gate";
 
-export function RaceCard({ person, race, level = 3 }: { person: PersonView; race: Pick<RaceView, "raceId">; level?: 2 | 3 }) {
-  const Heading = level === 2 ? "h2" : "h3";
+/** Candidates with the winner first, then the ballot order. */
+export function winnerFirst(race: Pick<RaceView, "raceId" | "people">): PersonView[] {
+  return [...race.people].sort((a, b) => Number(isWinner(race.raceId, b.name)) - Number(isWinner(race.raceId, a.name)));
+}
+
+/** One candidate as a compact row: photo, name, party and "Won". The whole row opens the profile. */
+export function RaceCard({ person, race }: { person: PersonView; race: Pick<RaceView, "raceId"> }) {
+  const won = isWinner(race.raceId, person.name);
+  const src = person.photo?.small ?? person.photo?.src ?? null;
   return (
-    <article className={`ccard ${person.party.key}`}>
-      <div className="ph">
-        {person.photo ? (
-          <img src={person.photo.src} alt={`Portrait of ${person.name}`} loading="eager" width={400} height={400} />
-        ) : (
-          <div className="ph-empty">
-            <span className="ini-big" aria-hidden="true">
-              {initials(person.name)}
-            </span>
-            <span>No photo</span>
-          </div>
-        )}
-        <PartyTag party={person.party} corner />
-      </div>
-      <div className="cb">
-        <Heading className="cname">{person.name}</Heading>
-        <p className={`role ${person.party.key}`}>
-          {person.role}
-          {isWinner(race.raceId, person.name) ? <WonTag /> : null}
-        </p>
-        {person.oneLine ? <p className="one">{person.oneLine}</p> : <p className="one none">No background in our records.</p>}
-        <Link className={`btn vp ${person.party.key}`} href={`/candidates/${person.id}`} aria-label={`Profile: ${person.name}`}>
-          Profile
-        </Link>
-        <p className="cacts">
-          <Link href={`/candidates/${person.id}#money`} aria-label={`Campaign money: ${person.name}`}>
-            <Icon name="money" size="sm" />
-            Campaign money
-          </Link>
-        </p>
-      </div>
-    </article>
+    <li className={`crow2 ${person.party.key}${won ? " is-won" : ""}`}>
+      <Link className="cr-a" href={`/candidates/${person.id}`}>
+        <span className={`cr-ph${src ? "" : " noimg"}`}>
+          {src ? <img src={src} alt="" loading="eager" width={56} height={56} /> : <span className="ini">{initials(person.name)}</span>}
+        </span>
+        <span className="cr-t">
+          <span className="cr-n">
+            <span className="cname">{person.name}</span>
+            {won ? <span className="won-h">Won</span> : null}
+          </span>
+          <PartyTag party={person.party} size="sm" />
+        </span>
+        <Icon name="right" size="sm" />
+      </Link>
+    </li>
   );
 }
 
-export function RaceCards({ race, className }: { race: RaceView; className?: string }) {
+export function RaceCards({ race }: { race: RaceView }) {
   return (
-    <div className={`cards${className ? ` ${className}` : race.people.length === 3 ? " c3" : ""}`}>
-      {race.people.map((person) => (
+    <ul className="crows" role="list" aria-label={`Candidates for ${race.title}`}>
+      {winnerFirst(race).map((person) => (
         <RaceCard key={person.id} person={person} race={race} />
       ))}
-    </div>
+    </ul>
   );
 }
 

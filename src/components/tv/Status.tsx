@@ -38,3 +38,19 @@ export function ElectionStatus({ raceId, where = false }: { raceId?: string; whe
     </div>
   );
 }
+
+/** The compact form of `ElectionStatus` for My races and race pages: "Election over. Winners marked Won. See official results". */
+export function ElectionNote({ raceId }: { raceId?: string }) {
+  const state = stateConfig();
+  const status = electionStatus(state);
+  if (!status.over) return <ElectionStatus raceId={raceId} />;
+  const winner = raceId ? winnerName(raceId) : null;
+  return (
+    <p className="enote">
+      <b>Election over.</b> {winner ? `Won: ${winner}.` : RESULTS_VISIBLE ? "Winners marked Won." : null}{" "}
+      <ExtLink href={state.results.official.href} icon>
+        See official results
+      </ExtLink>
+    </p>
+  );
+}

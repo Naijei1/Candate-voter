@@ -221,9 +221,11 @@ test("home page sends only race titles and ballot facts; candidate records load 
   assert.ok(records.evidence.length > 0);
   assert.equal(records.evidence.every((row) => row.personId), true);
   // v13 home has one job, picking a county; it sends no candidate records.
+  // v14: the county chips moved from the page body into the hero, right under the headline.
   const page = readFileSync("src/app/page.tsx", "utf8");
-  assert.match(page, /href=\{`\/ballot\?county=\$\{encodeURIComponent\(county\)\}`\}/);
-  assert.equal(/evidence|compareBasis|"use client"/.test(page), false);
+  const hero = readFileSync("src/components/tv/Hero.tsx", "utf8");
+  assert.match(hero, /href=\{`\/ballot\?county=\$\{encodeURIComponent\(county\)\}`\}/);
+  assert.equal(/evidence|compareBasis|"use client"/.test(page + hero), false);
 });
 
 test("plain seat labels: Current officeholder, and Write-in only once", () => {

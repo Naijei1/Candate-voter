@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { dayLabel } from "@/lib/format";
 import type { FeedItem } from "@/lib/tv/news";
+import { NewsImg } from "./client/NewsImg";
 import { ExtLink } from "./ExtLink";
 
 export function NewsRow({ item, images = false }: { item: FeedItem; images?: boolean }) {
@@ -12,15 +12,7 @@ export function NewsRow({ item, images = false }: { item: FeedItem; images?: boo
       <div className="nb">
         <span className="nchips">
           <span className={`ntype ${item.kind}`}>{item.kindLabel}</span>
-          {item.races.length > 0 ? (
-            <span className="nrel">
-              {item.races.map((race) => (
-                <Link key={race.raceId} className="rtag" href={`/races/${race.raceId}`}>
-                  {race.short}
-                </Link>
-              ))}
-            </span>
-          ) : null}
+          {item.races.length > 0 ? <span className="nrel-t">{item.races.map((race) => race.short).join(", ")}</span> : null}
         </span>
         <ExtLink className="nt" href={item.url} icon>
           {item.title}
@@ -29,7 +21,7 @@ export function NewsRow({ item, images = false }: { item: FeedItem; images?: boo
           <span>{item.source}</span>
         </p>
       </div>
-      {images && item.image ? <img className="nimg" src={item.image.url} alt="" loading="lazy" decoding="async" width={160} height={107} /> : null}
+      {images && item.image ? <NewsImg src={item.image.url} /> : null}
     </li>
   );
 }
