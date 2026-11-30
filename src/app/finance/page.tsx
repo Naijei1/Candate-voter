@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MoneyFilter } from "@/components/tv/client/MoneyFilter";
 import { ReportButton } from "@/components/tv/client/Report";
-import { Crumbs } from "@/components/tv/bits";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { MoneyList } from "@/components/tv/MoneyList";
 import { KY_BALLOT_SOURCES } from "@/lib/site/ky-ballot";
@@ -35,8 +34,7 @@ export default function FinancePage() {
   const repeatGivers = pacs().filter((pac) => new Set(pac.gifts.map((gift) => gift.candidateId)).size > 1);
 
   return (
-    <div className="wrap">
-      <Crumbs items={[{ href: "/", label: "Home" }, { label: "Campaign money" }]} />
+    <div className="wrap page-root">
       <h1 className="t-h1 pt">Campaign money</h1>
       <p className="lede">Who gives to each campaign. Campaigns report this to the Federal Election Commission (FEC).</p>
 

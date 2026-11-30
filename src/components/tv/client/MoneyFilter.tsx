@@ -26,11 +26,14 @@ export function MoneyFilter({ races, sets }: { races: MoneyRace[]; sets: Record<
             Showing races for <b>{placeName(place)}</b>. <Link href="/ballot?change=1">Change county</Link>
           </p>
         ) : (
-          <p>
-            <Link href={placeHref(null)}>Pick your county</Link> to see only your races.
+          <p className="mfil-p">
+            <Link className="chip pick-c" href={placeHref(null)}>
+              Pick your county
+            </Link>
+            <span>to see only your races.</span>
           </p>
         )}
-        <div className="quick" role="group" aria-label="Races shown">
+        <div className="quick mfil-c" role="group" aria-label="Races shown">
           {races.map((race) => (
             <button key={race.key} className="chip" type="button" aria-pressed={shown.includes(race.key)} onClick={() => toggle(race.key)}>
               {race.label}
