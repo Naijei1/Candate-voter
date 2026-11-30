@@ -16,7 +16,10 @@ test("ballot buttons leave the film and open the guide", () => {
   // v12: the hero and the header both send readers to the county guide at /ballot (or their saved county).
   const yours = readFileSync("src/components/tv/client/Yours.tsx", "utf8");
   const device = readFileSync("src/components/tv/client/device.ts", "utf8");
-  assert.match(readFileSync("src/components/tv/Hero.tsx", "utf8"), /<YoursCta className="btn hero-btn" \/>/);
+  // v14: county chips under the headline replace the hero's "Find my races" button.
+  const hero = readFileSync("src/components/tv/Hero.tsx", "utf8");
+  assert.match(hero, /state\.quickCounties\.map/);
+  assert.match(hero, /href="\/ballot">\s*Another county/);
   assert.match(yours, /placeHref\(/);
   assert.match(device, /`\/ballot\?county=\$\{encodeURIComponent\(place\.c\)\}` : "\/ballot"/);
 });

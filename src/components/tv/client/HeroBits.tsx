@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { shouldPlayFilm } from "@/lib/site/film";
-import { placeName } from "./device";
+import { placeHref, placeName } from "./device";
 import { usePlace } from "./Yours";
 
 /** Pauses the hero's line drawing while it is off screen or the tab is hidden. */
@@ -35,7 +35,7 @@ export function HeroSavedLine() {
   if (!place) return null;
   return (
     <p className="hero-n">
-      Saved on this device: <b>{placeName(place)}</b>. <Link href="/ballot?change=1">Change</Link>
+      Saved: <Link href={placeHref(place)}>{placeName(place)}</Link> · <Link href="/ballot?change=1">Change</Link>
     </p>
   );
 }

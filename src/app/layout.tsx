@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(withBasePath("/"), PRODUCTION_ORIGIN),
   alternates: { canonical: "./" },
   title: {
-    default: "THE VOTE: your elections, all in one place",
+    default: "THE VOTE: Your U.S. Senate and House races",
     template: `%s · ${brand.name}`,
   },
   description: "Kentucky’s 2026 elections: candidates, comparisons, dates and money, each with its source.",

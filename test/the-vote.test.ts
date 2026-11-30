@@ -385,8 +385,10 @@ test("the full Senate comparison allows enough output for cited differences and 
 
 test("home order is film, map, compare, news feed, money; ZIP link stays and nothing has a pause button", () => {
   // v13 home: hero, election status, county picks, then sources. No ZIP entry (the flow is county, then races).
+  // v14: the county picks moved inside the hero, under the headline.
   const page = readFileSync("src/app/page.tsx", "utf8");
-  const order = ["<Hero", "<ElectionStatus", "/ballot?county=", "/sources"].map((tag) => page.indexOf(tag));
+  assert.match(readFileSync("src/components/tv/Hero.tsx", "utf8"), /\/ballot\?county=/);
+  const order = ["<Hero", "<ElectionStatus", "/sources"].map((tag) => page.indexOf(tag));
   assert.ok(order.every((index) => index > 0), String(order));
   assert.deepEqual([...order].sort((a, b) => a - b), order);
   assert.equal(/ZIP code|<input/.test(page), false);
