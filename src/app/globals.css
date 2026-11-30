@@ -1752,8 +1752,9 @@ body > main { flex: 1 0 auto; }
 
 /* home */
 .hero-pick { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.hero-pick > li, .s-sug .pick > li { display: flex; }
 .hero .hero-pick .chip { background: rgb(255 255 255 / 8%); color: #fff; border: 1.5px solid rgb(255 255 255 / 72%); font-weight: 600; text-decoration: none; }
-.hero .hero-pick .chip.more { padding-inline: 16px 12px; gap: 4px; }
+.hero .hero-pick .chip.more { padding: 0 12px 0 16px; margin: 0; gap: 4px; font: 600 16px/1.2 var(--sans); }
 .hero .hero-pick .chip:hover { background: #fff; color: var(--navy-800); }
 .hero .hero-pick .chip:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .hero .hero-s { margin: 16px 0 20px; }
