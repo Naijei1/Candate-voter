@@ -33,7 +33,7 @@ export function MoneyView({ person }: { person: PersonView & { funding: FundingB
 
   return (
     <div className="wrap">
-      <Crumbs items={[{ href: "/", label: "Home" }, { href: "/finance", label: "Campaign money" }, { label: person.name }]} />
+      <Crumbs items={[{ href: "/", label: "Home" }, { href: "/finance", label: "Finances" }, { label: person.name }]} />
       <h1 className="t-h1 pt">Who gives to {person.name}</h1>
 
       <section className="sec" aria-label="Where the money came from">

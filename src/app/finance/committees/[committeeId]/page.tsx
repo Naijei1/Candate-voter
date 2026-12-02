@@ -57,7 +57,7 @@ export default async function CommitteePage({ params }: PageProps) {
 
   return (
     <div className="wrap">
-      <Crumbs items={[{ href: "/", label: "Home" }, { href: "/finance", label: "Campaign money" }, { label: pac.name }]} />
+      <Crumbs items={[{ href: "/", label: "Home" }, { href: "/finance", label: "Finances" }, { label: pac.name }]} />
       <h1 className="t-h1 pt">{pac.name}</h1>
       <p className="lede">
         A political action committee (PAC). It gave <b className="num">{dollars(pac.total)}</b> to {stateConfig().name} campaigns.
