@@ -1,5 +1,6 @@
 import { kyPerson } from "@/lib/site/ky-ballot";
 import { latestNews, latestPress, type NewsItem } from "@/lib/site/ky-news";
+import { sourceForFeed, type Side } from "@/lib/news/sources";
 import { raceShort } from "./people";
 
 export type NewsKind = "stmt" | "rpt" | "opinion";
@@ -61,6 +62,22 @@ export async function newsFeed(): Promise<FeedItem[]> {
   return [...reporting.map((item) => classify(item, false)), ...press.map((item) => classify(item, true))].sort(
     (a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title),
   );
+}
+
+export type FeedLean = { side: Side | "official"; label: string };
+
+/** Lean label for a feed item: the directory label for an outlet, "Official statement" for a candidate's office. */
+export function feedLean(item: Pick<NewsItem, "sourceUrl">): FeedLean {
+  const source = sourceForFeed(item.sourceUrl);
+  if (!source) return { side: "official", label: "Official statement" };
+  return { side: source.side, label: source.lean };
+}
+
+export type FeedLevel = "federal" | "state" | "local";
+
+/** Every story in the feed is about a U.S. Senate or House race or comes from a member of Congress. */
+export function feedLevel(item: Pick<FeedItem, "races" | "kind">): FeedLevel {
+  return item.races.length > 0 || item.kind === "stmt" ? "federal" : "state";
 }
 
 export async function newsForPerson(id: string): Promise<FeedItem[]> {

@@ -29,11 +29,13 @@ test("race and candidate pages return to the state journey", () => {
     "utf8",
   );
   // v13: crumbs lead back to My races at the saved county; compare and follow controls are the shared tv components.
-  assert.match(race, /MY_RACES_CRUMB/);
+  // v15 phase 2 (Slide 24): the race page crumbs follow the map path, Election Map → Federal → the race.
+  assert.match(race, /label: "Election Map"/);
+  assert.match(race, /label: "Federal"/);
   assert.match(candidate, /MY_RACES_CRUMB/);
   assert.match(compare, /MY_RACES_CRUMB/);
   assert.match(race, /Compare \{lastName\(pair\[0\]\.name\)\} and \{lastName\(pair\[1\]\.name\)\}/);
-  assert.match(race, /AskPanel/);
+  assert.match(race, /<RaceAsk /);
   assert.match(race, /<FollowButton /);
   assert.match(compare, /\{ href: `\/races\/\$\{race\.raceId\}`, label: race\.title \}/);
   assert.equal(compare.includes("Sample candidate"), false);

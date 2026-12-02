@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { countySlug } from "@/lib/local/slug";
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { ElectionMapData, HomePerson, MapDistrict, MapOfficer } from "@/lib/tv/home";
 import type { GeoState } from "../../UsGeoMap";
@@ -257,6 +258,7 @@ export function ElectionMap({ data, states, usMap }: { data: ElectionMapData; st
                   <span className="soon">Coming next</span> The full county ballot: school board, jailer, clerk, mayor and more.
                 </p>
                 <p className="em-more">
+                  <Link href={`/local/${countySlug(pickedCounty.name)}`}>{pickedCounty.name} County’s local offices</Link>
                   <Link href={`/ballot?county=${encodeURIComponent(pickedCounty.name)}`}>See {pickedCounty.name} County’s federal races</Link>
                   {pickedCounty.clerkUrl ? (
                     <ExtLink href={pickedCounty.clerkUrl} icon>

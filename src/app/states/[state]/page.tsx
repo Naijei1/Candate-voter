@@ -17,6 +17,8 @@ import { dayLabel, longDayLabel } from "@/lib/format";
 import { US_POSTALS } from "@/lib/geo/us-states";
 import { stateMap } from "@/lib/geo/state-maps";
 import { outlineMap } from "@/lib/geo/uncovered";
+import { CountyJump } from "@/components/tv/client/CountyJump";
+import { LOCAL_CATEGORIES, countySlug, localOffices } from "@/lib/local/offices";
 import { enabledStates, isStateCode, stateConfig, type StateConfig } from "@/lib/states";
 import { MY_RACES_CRUMB } from "@/lib/tv/nav";
 import { allRaces, type RaceView } from "@/lib/tv/people";
@@ -257,6 +259,40 @@ function CoveredState({ state }: { state: StateConfig }) {
     />
   );
 
+  const local = localOffices(state.code);
+  const localPanel = (
+    <div className="sec lv">
+      <div className="sec-head">
+        <div>
+          <h2 id="h-local" className="sec-t">
+            Local races
+          </h2>
+          <p className="sec-sub">The offices {state.name} voters elect close to home. Pick a county for its local page and county clerk.</p>
+        </div>
+        <Link className="viewall" href="/local">
+          All local offices
+          <Icon name="right" size="sm" />
+        </Link>
+      </div>
+      <CountyJump counties={map.counties.map((row) => ({ name: row.name, slug: countySlug(row.name) }))} initial={countySlug("Fayette")} />
+      <ul className="lv-g" role="list">
+        {LOCAL_CATEGORIES.map((category) => {
+          const offices = (local?.offices ?? []).filter((office) => office.category === category.id && !office.onlyCounty);
+          if (offices.length === 0) return null;
+          return (
+            <li key={category.id}>
+              <h3>{category.label}</h3>
+              <p>{offices.map((office) => office.name).join(" · ")}</p>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="em-soon">
+        <span className="soon">Coming next</span> Official county clerk ballots, with everyone running.
+      </p>
+    </div>
+  );
+
   return (
     <>
       <div className="wrap">
@@ -271,6 +307,7 @@ function CoveredState({ state }: { state: StateConfig }) {
             { id: "statewide", label: "Statewide", panel: statewidePanel },
             { id: "congressional", label: "Congressional", panel: congressional },
             { id: "county", label: "County", panel: county },
+            { id: "local", label: "Local", panel: localPanel },
           ]}
         />
         <section className="sec" id="dates" aria-labelledby="h-dates">

@@ -1,0 +1,3202 @@
+{
+ "Alabama": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Alabama Reflector. See the conditions below.",
+  "sources": [
+   {
+    "state": "Alabama",
+    "name": "Alabama Reflector",
+    "lean": "Liberal (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Alabama. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Alabama",
+    "name": "Alabama Arise",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Anti-poverty coalition explains grocery taxes, Medicaid and state budget votes.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   },
+   {
+    "state": "Alabama",
+    "name": "Alabama Political Reporter",
+    "lean": "Liberal-leaning (AllSides)",
+    "cover": "Political newsroom follows Montgomery lawmakers, campaigns and ethics disputes.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Alabama",
+    "name": "Yellowhammer News",
+    "lean": "Conservative (MBFC)",
+    "cover": "Political news, candidate interviews and commentary on state campaigns and legislation.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Alabama",
+    "name": "1819 News",
+    "lean": "Conservative-leaning (AllSides)",
+    "cover": "Reports on state and local government, school policy and conservative campaigns.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source / Coverage example"
+   },
+   {
+    "state": "Alabama",
+    "name": "Alabama Policy Institute",
+    "lean": "Conservative (MBFC)",
+    "cover": "Policy briefs and legislative scorecards explain taxes, spending and regulatory votes.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source / Coverage example"
+   }
+  ]
+ },
+ "Alaska": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Alaska Beacon. See the conditions below.",
+  "sources": [
+   {
+    "state": "Alaska",
+    "name": "Alaska Beacon",
+    "lean": "Liberal (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Alaska. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Alaska",
+    "name": "AKPIRG",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Consumer advocacy group submits testimony on utilities, household costs and agency rules.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Alaska",
+    "name": "Alaska Center",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Advocacy updates on conservation, municipal races and ballot initiatives.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   },
+   {
+    "state": "Alaska",
+    "name": "Must Read Alaska",
+    "lean": "Conservative (MBFC)",
+    "cover": "Campaign reporting and commentary on candidates, endorsements and the legislature.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Alaska",
+    "name": "Alaska Watchman",
+    "lean": "Conservative (AllSides)",
+    "cover": "Faith-oriented coverage of school boards, local ordinances and social policy.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Alaska",
+    "name": "Alaska Policy Forum",
+    "lean": "Conservative (MBFC)",
+    "cover": "Free-market policy research on the state budget, public employment and education.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source / Coverage example"
+   }
+  ]
+ },
+ "Arizona": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Arizona Mirror. See the conditions below.",
+  "sources": [
+   {
+    "state": "Arizona",
+    "name": "Arizona Mirror",
+    "lean": "Liberal (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Arizona. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Arizona",
+    "name": "The Copper Courier",
+    "lean": "Liberal-leaning (MBFC)",
+    "cover": "Local digital newsroom explains elections, ballot measures and state policy for voters.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Arizona",
+    "name": "Progress Arizona",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Progressive campaign and ballot-measure updates, endorsements and legislative advocacy.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   },
+   {
+    "state": "Arizona",
+    "name": "Arizona Daily Independent",
+    "lean": "Conservative (MBFC)",
+    "cover": "Reports and comments on state politics, border policy and local officials.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Arizona",
+    "name": "AZ Free News",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Reports on school boards, state legislation, election administration and courts.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Arizona",
+    "name": "Goldwater Institute",
+    "lean": "Conservative (MBFC)",
+    "cover": "Tracks its litigation, legislation and local government disputes over regulation and education.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Publisher terms / Leaning source / Coverage example"
+   }
+  ]
+ },
+ "Arkansas": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Arkansas Advocate. See the conditions below.",
+  "sources": [
+   {
+    "state": "Arkansas",
+    "name": "Arkansas Advocate",
+    "lean": "Liberal (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Arkansas. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Arkansas",
+    "name": "Arkansas Times",
+    "lean": "Liberal (AllSides)",
+    "cover": "Little Rock publication mixes reporting, political blogging and opinion on state and city government.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Publisher terms / Leaning source"
+   },
+   {
+    "state": "Arkansas",
+    "name": "Arkansas Advocates for Children and Families",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Child-policy researchers publish legislative analyses on Medicaid, taxes and education.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Publisher terms"
+   },
+   {
+    "state": "Arkansas",
+    "name": "Conduit News",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Conservative political reporting and commentary on legislators, primaries and voting records.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   },
+   {
+    "state": "Arkansas",
+    "name": "Opportunity Arkansas",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Policy group publishes positions on the state budget, public benefits and regulatory proposals.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   },
+   {
+    "state": "Arkansas",
+    "name": "Family Council",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Faith-based advocacy group tracks bills, legislators’ votes and candidate questionnaires.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   }
+  ]
+ },
+ "California": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "CalMatters. See the conditions below.",
+  "sources": [
+   {
+    "state": "California",
+    "name": "CalMatters",
+    "lean": "Liberal-leaning (MBFC); Center (AllSides)",
+    "cover": "Explains Sacramento legislation, state budgets, ballot propositions and candidate positions through reporting and voter guides.",
+    "republish": "Ads permitted with limits / Use the republish tool and credit the author. Pre-sold page ads are allowed. No article-specific ads or story sales. Only eligible staff or commissioned visuals may travel with the story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source / AllSides rating"
+   },
+   {
+    "state": "California",
+    "name": "Capital & Main",
+    "lean": "Liberal-leaning (AllSides)",
+    "cover": "Investigative reporters cover employment, housing, energy and the effects of state law.",
+    "republish": "Text reprint offered / Use the full text, required credit, link and copyright notice. Email the published link to the partnerships lead. Confirm ad format and separate visual rights where needed.",
+    "rep_cat": "Text reprint offered",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "California",
+    "name": "California Health Report",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Social-justice newsroom reports on California health policy and how state and local decisions affect underserved communities.",
+    "republish": "Text reprint offered / Reprints are invited with the prescribed original-publication credit. Ask the editor about changes. The notice does not specify advertising or clear images.",
+    "rep_cat": "Text reprint offered",
+    "links": "Publisher / Rights terms"
+   },
+   {
+    "state": "California",
+    "name": "California Globe",
+    "lean": "Conservative-leaning (MBFC); Center (AllSides)",
+    "cover": "Political reporters and columnists follow Sacramento legislation, campaigns and regulation.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source / Coverage example / AllSides rating"
+   },
+   {
+    "state": "California",
+    "name": "California Policy Center",
+    "lean": "Conservative (MBFC)",
+    "cover": "Research and commentary on school districts, municipal finances, labor and ballot measures.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source / Coverage example"
+   },
+   {
+    "state": "California",
+    "name": "California Political Review",
+    "lean": "Conservative-leaning (MBFC)",
+    "cover": "Opinion and commentary on elections, taxation and public-sector spending.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   }
+  ]
+ },
+ "Colorado": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Colorado Newsline. See the conditions below.",
+  "sources": [
+   {
+    "state": "Colorado",
+    "name": "Colorado Newsline",
+    "lean": "Liberal (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Colorado. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Colorado",
+    "name": "Colorado Times Recorder",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Investigates campaign activity, advocacy networks and state and local elections.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Colorado",
+    "name": "Colorado Fiscal Institute",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Analyzes tax measures, state revenue and budget distribution.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   },
+   {
+    "state": "Colorado",
+    "name": "Complete Colorado",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Statehouse and local reporting alongside commentary on taxes, spending and ballot initiatives.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Colorado",
+    "name": "The Gazette",
+    "lean": "Conservative editorial page",
+    "cover": "Colorado Springs daily covers city council, school boards and state politics; editorials appear separately.",
+    "republish": "Reprint request needed / The Gazette considers reprint requests individually. Identify the story, placements, audience, duration and monetization. Request a separate grant for photographs.",
+    "rep_cat": "OTHER: reprint request needed",
+    "links": "Publisher / Rights terms"
+   },
+   {
+    "state": "Colorado",
+    "name": "Independence Institute",
+    "lean": "Conservative (MBFC)",
+    "cover": "Publishes research and opinion on education, local government, pensions and taxes.",
+    "republish": "Item-specific grant / Some individual publications expressly allow reprinting with credit. Check the specific item for that grant. Other stories and images require independent clearance.",
+    "rep_cat": "OTHER: item-specific grant",
+    "links": "Publisher / Rights terms / Leaning source"
+   }
+  ]
+ },
+ "Connecticut": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "No explicit ad-supported or commercial license verified among these six. See the permission routes below.",
+  "sources": [
+   {
+    "state": "Connecticut",
+    "name": "The Connecticut Mirror",
+    "lean": "Liberal-leaning (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Connecticut. Local coverage centers on how those decisions affect communities.",
+    "republish": "Confirm publisher eligibility / The policy welcomes nonprofit and hyperlocal news organizations and identifies CC BY-ND 4.0. Confirm eligibility for a national commercial site. Use its HTML, canonical URL and credits.",
+    "rep_cat": "OTHER: confirm publisher eligibility",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Connecticut",
+    "name": "CT News Junkie",
+    "lean": "Liberal-leaning (AllSides)",
+    "cover": "Capitol reporters cover committee hearings, state budgets, campaigns and votes.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Publisher terms / Leaning source"
+   },
+   {
+    "state": "Connecticut",
+    "name": "Connecticut Voices for Children",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Fiscal and child-policy research on education funding, tax changes and the budget.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Connecticut",
+    "name": "Yankee Institute",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Free-market research, budget analysis and legislative commentary.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Connecticut",
+    "name": "Connecticut Centinal",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Conservative political publication covers school boards, candidates, state legislation and watchdog issues.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Connecticut",
+    "name": "Connecticut Inside Investigator",
+    "lean": "Conservative-leaning (MBFC)",
+    "cover": "Accountability reporting on government records, spending and public agencies.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   }
+  ]
+ },
+ "Delaware": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "No explicit ad-supported or commercial license verified among these six. See the permission routes below.",
+  "sources": [
+   {
+    "state": "Delaware",
+    "name": "Spotlight Delaware",
+    "lean": "Liberal (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Delaware. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ask first / The newsroom works with partners. Its public website terms do not establish a commercial full-text grant for The Vote. Request an agreement from the editor.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Publisher terms / Leaning source"
+   },
+   {
+    "state": "Delaware",
+    "name": "Delaware Liberal",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Political blog covers Democratic primaries, candidate recruitment and statehouse disputes.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Delaware",
+    "name": "Delaware Call",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Investigative and opinion writing on state politics, development and public records.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Delaware",
+    "name": "Caesar Rodney Institute",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Policy briefs and commentary on education, energy and state spending.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Delaware",
+    "name": "Delaware Family Policy Council",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Faith-based advocacy updates on elections, schools and family-policy bills.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   },
+   {
+    "state": "Delaware",
+    "name": "A Better Delaware",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Business-oriented advocacy reports on legislation, taxes and government spending.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   }
+  ]
+ },
+ "Florida": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Florida Phoenix. See the conditions below.",
+  "sources": [
+   {
+    "state": "Florida",
+    "name": "Florida Phoenix",
+    "lean": "Liberal (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Florida. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Florida",
+    "name": "Floricua",
+    "lean": "Liberal-leaning (MBFC)",
+    "cover": "Digital outlet serves Florida’s Puerto Rican community with election and policy coverage.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Florida",
+    "name": "Progress Florida",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Progressive campaign organization publishes ballot-measure and legislative updates.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Publisher terms"
+   },
+   {
+    "state": "Florida",
+    "name": "The Capitolist",
+    "lean": "Conservative-leaning (MBFC)",
+    "cover": "Florida political and business coverage, including legislation and campaign disputes.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Florida",
+    "name": "Florida’s Voice",
+    "lean": "Conservative (MBFC)",
+    "cover": "State political reporting, campaign interviews and coverage of the governor and legislature.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Florida",
+    "name": "James Madison Institute",
+    "lean": "Conservative (MBFC)",
+    "cover": "Free-market policy analysis on state taxes, insurance, schools and regulation.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   }
+  ]
+ },
+ "Georgia": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Georgia Recorder. See the conditions below.",
+  "sources": [
+   {
+    "state": "Georgia",
+    "name": "Georgia Recorder",
+    "lean": "Liberal (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Georgia. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Georgia",
+    "name": "Georgia Budget and Policy Institute",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Analyzes tax legislation and state appropriations, including local effects on schools and services.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   },
+   {
+    "state": "Georgia",
+    "name": "Political Peach News",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Progressive newsletter mixes interviews, opinion and curated links about redistricting, voting laws and local policy fights.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Georgia",
+    "name": "Georgia Public Policy Foundation",
+    "lean": "Conservative-leaning (MBFC)",
+    "cover": "Publishes state policy research on taxes, education, land use and transportation.",
+    "republish": "Commercial permission needed / Published terms address limited portions for commentary or personal noncommercial use. Obtain permission for a commercial full-article republication.",
+    "rep_cat": "OTHER: commercial permission needed",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Georgia",
+    "name": "Georgia Center for Opportunity",
+    "lean": "Conservative-leaning (MBFC)",
+    "cover": "Publishes analyses of workforce, welfare and education proposals.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Georgia",
+    "name": "GaPundit",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Political digest tracks campaigns, candidate announcements and Republican politics.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   }
+  ]
+ },
+ "Hawaii": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "No explicit ad-supported or commercial license verified among these six. See the permission routes below.",
+  "sources": [
+   {
+    "state": "Hawaii",
+    "name": "Honolulu Civil Beat",
+    "lean": "Liberal-leaning (MBFC); Center (AllSides)",
+    "cover": "Honolulu newsroom covers county councils, the legislature, local candidates and public spending throughout the islands.",
+    "republish": "Commercial use generally prohibited / Prior permission is required. Civil Beat generally prohibits use by for-profit media and specifically prohibits use by political or special-interest organizations. Ask about any one-time exception.",
+    "rep_cat": "Commercial license with conditions",
+    "links": "Publisher / Rights terms / Leaning source / Coverage example / AllSides rating"
+   },
+   {
+    "state": "Hawaii",
+    "name": "Hawaiʻi Alliance for Progressive Action",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Advocacy updates on land use, agriculture, pesticide policy and county legislation.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   },
+   {
+    "state": "Hawaii",
+    "name": "Hawaiʻi Appleseed",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Budget and equity analysis on housing, food access, taxes and working families.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   },
+   {
+    "state": "Hawaii",
+    "name": "Grassroot Institute of Hawaii",
+    "lean": "Conservative-leaning (MBFC)",
+    "cover": "Research and testimony on housing permits, taxes and government accountability.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source / Coverage example"
+   },
+   {
+    "state": "Hawaii",
+    "name": "Hawaii Free Press",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Political digest, commentary and voting-record coverage of the legislature and counties.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Hawaii",
+    "name": "Hawaii Family Forum",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Legislative alerts and voter resources on faith, family and education issues.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   }
+  ]
+ },
+ "Idaho": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Idaho Capital Sun. See the conditions below.",
+  "sources": [
+   {
+    "state": "Idaho",
+    "name": "Idaho Capital Sun",
+    "lean": "Liberal (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Idaho. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Idaho",
+    "name": "Idaho Center for Fiscal Policy",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Analyzes tax changes and the effects of state budgets on households.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Idaho",
+    "name": "Reclaim Idaho",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Initiative organizers publish petition, campaign and voting updates on education and health care.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Idaho",
+    "name": "Gem State Chronicle",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Conservative commentary and reporting on Republican contests and statehouse votes.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Idaho",
+    "name": "Idaho Dispatch",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Interviews and political reporting on Idaho officials, campaigns and public policy.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Idaho",
+    "name": "Idaho Freedom Foundation",
+    "lean": "Conservative (MBFC)",
+    "cover": "Rates legislative proposals and publishes its reasoning on spending, regulation and education.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source / Coverage example"
+   }
+  ]
+ },
+ "Illinois": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Capitol News Illinois, Injustice Watch, Heartland Signal. See the conditions below.",
+  "sources": [
+   {
+    "state": "Illinois",
+    "name": "Capitol News Illinois",
+    "lean": "Liberal-leaning (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Illinois. Local coverage centers on how those decisions affect communities.",
+    "republish": "Commercial license with conditions / Only marked stories or pressroom items qualify under CC BY-ND 4.0. Use reporter and outlet bylines, keep the original meaning and credits, and use pressroom-cleared photos.",
+    "rep_cat": "Commercial license with conditions",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Illinois",
+    "name": "Injustice Watch",
+    "lean": "Liberal-leaning (InfluenceWatch assessment)",
+    "cover": "Chicago court reporters investigate judicial candidates and produce Cook County judicial election guides.",
+    "republish": "Ads permitted with limits / General page ads allowed. No ads sold against the story. Retain headline, byline, disclosure, newsletter link and credits, and notify the editor. Images and app syndication require separate rights.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Illinois",
+    "name": "Heartland Signal",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Chicago-based progressive newsroom reports on campaigns, lawmakers and voting records across Illinois and the Midwest.",
+    "republish": "Ads permitted with limits / Original stories may run in full with the author, credit and source link. Preserve links and meaning. No resale. Existing ads allowed. No story-specific ads, paywalls or paid bundles. AP photos are excluded.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms"
+   },
+   {
+    "state": "Illinois",
+    "name": "Illinois Policy",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Policy advocacy explains taxes, pensions, state spending and Chicago government.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   },
+   {
+    "state": "Illinois",
+    "name": "Illinois Review",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Conservative political commentary on candidates, campaigns and party leadership.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   },
+   {
+    "state": "Illinois",
+    "name": "Wirepoints",
+    "lean": "Conservative (MBFC)",
+    "cover": "Data-driven fiscal commentary on municipal finances, pensions, schools and taxes.",
+    "republish": "Text reprint offered / Original articles may be republished with credit to Wirepoints. The notice does not specify ad formats or license the outside stories it links to. Clear third-party assets separately.",
+    "rep_cat": "Text reprint offered",
+    "links": "Publisher / Rights terms / Leaning source"
+   }
+  ]
+ },
+ "Indiana": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Indiana Capital Chronicle. See the conditions below.",
+  "sources": [
+   {
+    "state": "Indiana",
+    "name": "Indiana Capital Chronicle",
+    "lean": "Liberal (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Indiana. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Indiana",
+    "name": "Mirror Indy",
+    "lean": "Liberal-leaning (MBFC)",
+    "cover": "Indianapolis neighborhood reporters cover city government, development and school boards.",
+    "republish": "Commercial permission needed / The default license is CC BY-NC-ND. Ask Free Press Indiana to cover commercial use and publisher eligibility. The notice sets credit, link, editing and asset rules.",
+    "rep_cat": "OTHER: commercial permission needed",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Indiana",
+    "name": "Indiana Community Action Poverty Institute",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Research and testimony on poverty, household budgets and legislation.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Indiana",
+    "name": "Indiana Policy Review",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Commentary and policy analysis on state government, schools and economics.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Indiana",
+    "name": "Indiana Family Institute",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Tracks bills and publishes legislative scorecards from a Christian conservative perspective.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   },
+   {
+    "state": "Indiana",
+    "name": "Tony Katz on WIBC",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Indianapolis radio host interviews officials and offers conservative commentary on Indiana and Midwest politics. Clear audio and transcripts separately.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   }
+  ]
+ },
+ "Iowa": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Iowa Capital Dispatch. See the conditions below.",
+  "sources": [
+   {
+    "state": "Iowa",
+    "name": "Iowa Capital Dispatch",
+    "lean": "Liberal (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Iowa. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Iowa",
+    "name": "Bleeding Heartland",
+    "lean": "Liberal (MBFC)",
+    "cover": "Political reporting, election analysis and guest commentary on campaigns and legislative votes.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Publisher terms / Leaning source"
+   },
+   {
+    "state": "Iowa",
+    "name": "Iowa Starting Line",
+    "lean": "Liberal (MBFC)",
+    "cover": "Digital reporting on Iowa elections, rural policy and state legislation.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Iowa",
+    "name": "The Iowa Standard",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Conservative political reporting and commentary on the legislature, caucuses and school policy.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Iowa",
+    "name": "ITR Local",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Explains local bond questions, school levies and county tax proposals before voters.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   },
+   {
+    "state": "Iowa",
+    "name": "Iowa Field Report",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Candidate coverage, interviews and conservative opinion about Iowa campaigns and policy.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Publisher terms"
+   }
+  ]
+ },
+ "Kansas": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Kansas Reflector. See the conditions below.",
+  "sources": [
+   {
+    "state": "Kansas",
+    "name": "Kansas Reflector",
+    "lean": "Liberal (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Kansas. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Kansas",
+    "name": "The Kansas City Defender",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Black community newsroom reports on the Kansas City metro across state lines, including school disputes, justice policy and grassroots organizing. Its stated approach is abolitionist.",
+    "republish": "Commercial permission needed / The site’s terms limit use to personal, private and noncommercial purposes. Obtain a separate license for full stories on a commercial site.",
+    "rep_cat": "OTHER: commercial permission needed",
+    "links": "Publisher / Rights terms"
+   },
+   {
+    "state": "Kansas",
+    "name": "Kansas Action for Children",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Tracks state appropriations and legislation affecting children and families.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Publisher terms"
+   },
+   {
+    "state": "Kansas",
+    "name": "The Sentinel",
+    "lean": "Conservative (MBFC)",
+    "cover": "Reports on local taxes, school districts and municipal spending.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source / Coverage example"
+   },
+   {
+    "state": "Kansas",
+    "name": "Kansas Policy Institute",
+    "lean": "Conservative (MBFC)",
+    "cover": "Produces research and commentary on education, taxes and government spending.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source / Coverage example"
+   },
+   {
+    "state": "Kansas",
+    "name": "Kansas Family Voice",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Bill alerts, testimony and voting resources on family and religious-liberty issues.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   }
+  ]
+ },
+ "Kentucky": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Kentucky Lantern. See the conditions below.",
+  "sources": [
+   {
+    "state": "Kentucky",
+    "name": "Kentucky Lantern",
+    "lean": "Liberal (MBFC)",
+    "cover": "Frankfort-based newsroom covers the General Assembly, elections and statewide policy. Its news desk describes itself as nonpartisan and it publishes progressive commentary.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Kentucky",
+    "name": "Forward Kentucky",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Progressive political analysis and commentary on Kentucky candidates and legislative votes.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Kentucky",
+    "name": "Kentucky Center for Economic Policy",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Frankfort fiscal analysts explain state budgets, taxes, school funding and public benefits.",
+    "republish": "Commercial use prohibited by public terms / The site limits use to personal, noncommercial purposes and expressly bars commercial republication. A separate license would be needed.",
+    "rep_cat": "Commercial use prohibited by public terms",
+    "links": "Publisher / Rights terms"
+   },
+   {
+    "state": "Kentucky",
+    "name": "Kentucky’s Voice",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Conservative Christian publication issues voter guides recommending candidates in statewide and local Kentucky races.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Kentucky",
+    "name": "Bluegrass Institute",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Publishes free-market research on Kentucky taxes, school standards and health care regulation.",
+    "republish": "Ask first / No verified license for full-text commercial reuse. Contact the institute about a specific column or policy paper and identify The Vote’s ad-supported distribution.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Publisher terms"
+   },
+   {
+    "state": "Kentucky",
+    "name": "The Family Foundation",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Tracks General Assembly bills, publishes voter information and advocates on family and religious-liberty issues.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   }
+  ]
+ },
+ "Louisiana": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Louisiana Illuminator. See the conditions below.",
+  "sources": [
+   {
+    "state": "Louisiana",
+    "name": "Louisiana Illuminator",
+    "lean": "Liberal (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Louisiana. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Louisiana",
+    "name": "ANTIGRAVITY Magazine",
+    "lean": "Liberal-leaning perspective",
+    "cover": "New Orleans alternative magazine publishes detailed, progressive voter guides to local candidates, charter changes and ballot propositions.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Louisiana",
+    "name": "Invest in Louisiana",
+    "lean": "Liberal-leaning perspective",
+    "cover": "State budget advocates analyze tax reform, public benefits and local effects of state spending.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   },
+   {
+    "state": "Louisiana",
+    "name": "The Hayride",
+    "lean": "Conservative (MBFC)",
+    "cover": "Conservative political blog covers Louisiana candidates, party politics and legislation.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Louisiana",
+    "name": "The Center Square Louisiana",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Newswire reports on the costs of Louisiana legislation, agency decisions and local taxes.",
+    "republish": "Newswire enrollment / The Center Square offers a publisher service. Confirm eligibility and obtain its distribution terms for advertising, site and app use. Use only assets supplied under those terms.",
+    "rep_cat": "OTHER: newswire enrollment",
+    "links": "Publisher / Rights terms"
+   },
+   {
+    "state": "Louisiana",
+    "name": "Pelican Institute",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Free-market policy research and commentary on taxes, justice, schools and state regulation.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   }
+  ]
+ },
+ "Maine": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Maine Morning Star. See the conditions below.",
+  "sources": [
+   {
+    "state": "Maine",
+    "name": "Maine Morning Star",
+    "lean": "Liberal (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Maine. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Maine",
+    "name": "Beacon",
+    "lean": "Liberal-leaning (AllSides)",
+    "cover": "Progressive newsroom follows legislative votes, campaigns, organized labor and ballot initiatives.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source / Coverage example"
+   },
+   {
+    "state": "Maine",
+    "name": "The Maine Anchor",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Publishes right-of-center Maine political opinion on taxes, the legislature, immigration and elections.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Maine",
+    "name": "The Maine Wire",
+    "lean": "Conservative (AllSides)",
+    "cover": "Conservative newsroom investigates state agencies, local officials, budgets and elections.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Maine",
+    "name": "Maine Policy Institute",
+    "lean": "Conservative (MBFC)",
+    "cover": "Publishes free-market research and commentary on Maine laws and spending.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Maine",
+    "name": "The Maine Monitor",
+    "lean": "Liberal-leaning (AllSides)",
+    "cover": "Investigative newsroom reports on government accountability and the effects of policy across Maine.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   }
+  ]
+ },
+ "Maryland": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Maryland Matters. See the conditions below.",
+  "sources": [
+   {
+    "state": "Maryland",
+    "name": "Maryland Matters",
+    "lean": "Liberal-leaning (AllSides)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Maryland. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Maryland",
+    "name": "Maryland Center on Economic Policy",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Analyzes state appropriations, taxes and the effects of legislation on households.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Maryland",
+    "name": "Maryland Reporter",
+    "lean": "Conservative-leaning (AllSides)",
+    "cover": "Annapolis coverage and daily state-government digests track hearings, bills and campaigns.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Maryland",
+    "name": "Maryland Public Policy Institute",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Research and commentary on Maryland budgets, taxation, education and transportation.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Maryland",
+    "name": "Maryland Family Institute",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Publishes legislative alerts and voter materials on religious liberty and family policy.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Maryland",
+    "name": "Baltimore Beat",
+    "lean": "Liberal-leaning editorial perspective",
+    "cover": "Black-led, abolitionist newsroom reports on Baltimore politics, policing, housing and decisions affecting city neighborhoods.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   }
+  ]
+ },
+ "Massachusetts": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "CommonWealth Beacon. See the conditions below.",
+  "sources": [
+   {
+    "state": "Massachusetts",
+    "name": "CommonWealth Beacon",
+    "lean": "Liberal-leaning (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Massachusetts. Local coverage centers on how those decisions affect communities.",
+    "republish": "Commercial license with conditions / CC BY-ND 4.0 covers original work. Run the full story, use the supplied HTML and tracking code, credit the outlet and author, and link back. Check each visual’s credit.",
+    "rep_cat": "Commercial license with conditions",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Massachusetts",
+    "name": "The Shoestring",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Western Massachusetts alternative newsroom investigates local police, housing and municipal government from a grassroots perspective.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Massachusetts",
+    "name": "Progressive Massachusetts",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Tracks Beacon Hill legislation, roll calls, candidate questionnaires and endorsements.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   },
+   {
+    "state": "Massachusetts",
+    "name": "NewBostonPost",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Reports and comments on state politics, municipal controversies and social policy.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Publisher terms"
+   },
+   {
+    "state": "Massachusetts",
+    "name": "Pioneer Institute",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Publishes policy research on schools, transit, taxation and public-sector management.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Massachusetts",
+    "name": "Massachusetts Fiscal Alliance",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Fiscal advocacy group tracks legislators’ votes, state spending and ballot questions.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   }
+  ]
+ },
+ "Michigan": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Michigan Advance. See the conditions below.",
+  "sources": [
+   {
+    "state": "Michigan",
+    "name": "Michigan Advance",
+    "lean": "Liberal (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Michigan. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Michigan",
+    "name": "The ’Gander",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Digital reporting explains Michigan campaigns, ballot proposals and state policy.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Michigan",
+    "name": "Detroit Metro Times",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Alternative weekly reports on Detroit elections and municipal policy and publishes political commentary.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Michigan",
+    "name": "Michigan Capitol Confidential",
+    "lean": "Conservative-leaning (MBFC)",
+    "cover": "Reports on school systems, government spending, public employees and legislation.",
+    "republish": "Text reprint offered / The Mackinac Center permits reprinting with author and center credit. Exclude third-party photographs. Advertising arrangements are not specified.",
+    "rep_cat": "Text reprint offered",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Michigan",
+    "name": "The Midwesterner",
+    "lean": "Conservative-leaning (MBFC)",
+    "cover": "Digital outlet follows Michigan campaigns, public spending and legislative disputes.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source / Coverage example"
+   },
+   {
+    "state": "Michigan",
+    "name": "Mackinac Center",
+    "lean": "Conservative-leaning (MBFC)",
+    "cover": "Policy research and commentary on labor law, public spending, schools and regulation.",
+    "republish": "Text reprint offered / Original material may be reprinted with author and center credit. The permission excludes duplicating third-party copyrighted images. Specific ad arrangements are unstated.",
+    "rep_cat": "Text reprint offered",
+    "links": "Publisher / Rights terms / Leaning source"
+   }
+  ]
+ },
+ "Minnesota": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Minnesota Reformer. See the conditions below.",
+  "sources": [
+   {
+    "state": "Minnesota",
+    "name": "Minnesota Reformer",
+    "lean": "Liberal (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Minnesota. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Minnesota",
+    "name": "Minnesota Spokesman-Recorder",
+    "lean": "Liberal-leaning (MBFC)",
+    "cover": "Twin Cities Black community newspaper covers municipal leadership, elections, policing and schools.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Minnesota",
+    "name": "Minnesota Budget Project",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Analyzes Minnesota’s budget and tax proposals and their effects on households.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Minnesota",
+    "name": "Alpha News",
+    "lean": "Conservative (AllSides)",
+    "cover": "Political reporting and commentary on public safety, public spending and state government.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Minnesota",
+    "name": "Center of the American Experiment",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Publishes policy research and its Thinking Minnesota magazine on schools, energy and spending.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Minnesota",
+    "name": "Minnesota Family Council",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Faith-based organization publishes legislative alerts, voter materials and policy positions.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   }
+  ]
+ },
+ "Mississippi": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Mississippi Today. See the conditions below.",
+  "sources": [
+   {
+    "state": "Mississippi",
+    "name": "Mississippi Today",
+    "lean": "Liberal-leaning (AllSides)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Mississippi. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Use the story button and supplied HTML. Credit the author, retain links and clear visual assets separately. No sale or syndication. Confirm the digital ad configuration if it differs from the policy’s stated arrangements.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source / Coverage example"
+   },
+   {
+    "state": "Mississippi",
+    "name": "Mississippi Free Press",
+    "lean": "Liberal-leaning (AllSides)",
+    "cover": "Investigative newsroom covers voting rights, elections, state law and local accountability.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source / Coverage example"
+   },
+   {
+    "state": "Mississippi",
+    "name": "Mississippi Center for Justice",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Public-interest legal organization publishes case updates and policy analysis on voting, education and justice.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Mississippi",
+    "name": "Magnolia Tribune",
+    "lean": "Conservative-leaning (MBFC)",
+    "cover": "State political reporters cover Jackson, statewide races and legislative negotiations; opinion runs separately.",
+    "republish": "Text reprint offered / The outlet permits free republication with credit to the author and Magnolia Tribune. The notice does not specify advertising arrangements or separate photo rights.",
+    "rep_cat": "Text reprint offered",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Mississippi",
+    "name": "Mississippi Center for Public Policy",
+    "lean": "Conservative (MBFC)",
+    "cover": "Publishes free-market policy commentary on taxes, schools and state agencies.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Mississippi",
+    "name": "Empower Mississippi",
+    "lean": "Conservative-leaning (MBFC)",
+    "cover": "Tracks education, criminal justice and workforce legislation and advocates specific changes.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   }
+  ]
+ },
+ "Missouri": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Missouri Independent. See the conditions below.",
+  "sources": [
+   {
+    "state": "Missouri",
+    "name": "Missouri Independent",
+    "lean": "Liberal (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Missouri. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Missouri",
+    "name": "St. Louis American Political EYE",
+    "lean": "Liberal-leaning editorial perspective",
+    "cover": "Political column examines St. Louis-area candidates, endorsements and city and county campaigns.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Missouri",
+    "name": "Missouri Budget Project",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Analyzes tax bills, the budget and public services for Missouri households.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   },
+   {
+    "state": "Missouri",
+    "name": "The Lion",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Missouri-based national publication covers education, school boards, parental rights and public policy.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   },
+   {
+    "state": "Missouri",
+    "name": "Show-Me Institute",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Publishes free-market research on local development subsidies, schools and taxation.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   },
+   {
+    "state": "Missouri",
+    "name": "KWOS News Radio",
+    "lean": "Conservative talk programming",
+    "cover": "Jefferson City station combines local news and interviews with a conservative talk lineup. The label applies to the talk programming.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   }
+  ]
+ },
+ "Montana": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Daily Montanan. See the conditions below.",
+  "sources": [
+   {
+    "state": "Montana",
+    "name": "Daily Montanan",
+    "lean": "Liberal (MBFC); Center (AllSides)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Montana. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source / AllSides rating"
+   },
+   {
+    "state": "Montana",
+    "name": "Montana Free Press",
+    "lean": "Liberal-leaning (AllSides)",
+    "cover": "Nonprofit newsroom reports on the legislature, statewide elections and county-level issues.",
+    "republish": "Commercial permission needed / The default is CC BY-NC-ND 3.0 US. Obtain terms for the intended ad-supported use. Read the article’s notice and observe byline, link and editing requirements.",
+    "rep_cat": "OTHER: commercial permission needed",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Montana",
+    "name": "Montana Talks",
+    "lean": "Conservative talk programming",
+    "cover": "Statewide conservative talk radio features interviews with elected officials and callers on legislation and campaigns.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Montana",
+    "name": "Montana Family Foundation",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Faith-based advocacy group tracks bills and elections involving family and social policy.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   },
+   {
+    "state": "Montana",
+    "name": "Frontier Institute",
+    "lean": "Conservative (MBFC)",
+    "cover": "Policy analysis of housing, zoning, state spending and market-oriented reform.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source / Coverage example"
+   },
+   {
+    "state": "Montana",
+    "name": "Montana Public Radio",
+    "lean": "Liberal-leaning (MBFC)",
+    "cover": "Public-radio journalists cover the Montana Legislature, elections and regional government.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   }
+  ]
+ },
+ "Nebraska": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Nebraska Examiner. See the conditions below.",
+  "sources": [
+   {
+    "state": "Nebraska",
+    "name": "Nebraska Examiner",
+    "lean": "Liberal (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Nebraska. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Nebraska",
+    "name": "Flatwater Free Press",
+    "lean": "Liberal-leaning (MBFC)",
+    "cover": "Investigative reporters cover statewide policy and local government across Nebraska.",
+    "republish": "Commercial use restricted / The publisher says its license prohibits commercial use. Obtain a commercial exception. Photos have separate, story-specific limits.",
+    "rep_cat": "Commercial license with conditions",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Nebraska",
+    "name": "OpenSky Policy Institute",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Budget analysts explain property taxes, appropriations and school finance.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Nebraska",
+    "name": "Platte Institute",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Research and commentary focus on taxes, occupational licensing and local spending.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Nebraska",
+    "name": "Nebraska Family Alliance",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Faith-based organization tracks legislation and publishes election guides.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Nebraska",
+    "name": "Nebraska Right to Life voter resource center",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Single-issue advocacy group publishes candidate questionnaires, positions and voting resources on abortion policy.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   }
+  ]
+ },
+ "Nevada": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Nevada Current. See the conditions below.",
+  "sources": [
+   {
+    "state": "Nevada",
+    "name": "Nevada Current",
+    "lean": "Liberal (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Nevada. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Nevada",
+    "name": "The Nevadan",
+    "lean": "Liberal-leaning (MBFC)",
+    "cover": "Digital newsroom publishes voter-focused coverage of Nevada campaigns and policies.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Nevada",
+    "name": "Battle Born Progress",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Progressive communications group publishes its positions on state bills, ballot issues and campaign developments.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Nevada",
+    "name": "Nevada News & Views",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Political commentary, candidate news and conservative policy arguments.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Nevada",
+    "name": "Nevada Policy",
+    "lean": "Conservative (MBFC)",
+    "cover": "Free-market research and commentary on taxes, transparency and state regulation.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Nevada",
+    "name": "Nevada Globe",
+    "lean": "Conservative-leaning (AllSides)",
+    "cover": "Political reporting on Nevada officials, campaigns and legislative disputes.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   }
+  ]
+ },
+ "New Hampshire": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "New Hampshire Bulletin. See the conditions below.",
+  "sources": [
+   {
+    "state": "New Hampshire",
+    "name": "New Hampshire Bulletin",
+    "lean": "Liberal (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in New Hampshire. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "New Hampshire",
+    "name": "Granite Post",
+    "lean": "Liberal-leaning (MBFC)",
+    "cover": "Digital news and voter information on state races, issues and local policy.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "New Hampshire",
+    "name": "New Hampshire Fiscal Policy Institute",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Research on the biennial budget, revenue and economic conditions.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   },
+   {
+    "state": "New Hampshire",
+    "name": "Granite Grok",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Conservative blog publishes commentary on state legislation, local elections and education.",
+    "republish": "Ask first / The site reserves rights to its original material. Obtain a commercial license from the rightsholder, including separate clearance for outside contributions and images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Publisher terms"
+   },
+   {
+    "state": "New Hampshire",
+    "name": "NH Journal",
+    "lean": "Conservative-leaning (MBFC)",
+    "cover": "Political newsroom and opinion site follows campaigns, primaries and statehouse disputes.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source / Coverage example"
+   },
+   {
+    "state": "New Hampshire",
+    "name": "Josiah Bartlett Center",
+    "lean": "Conservative-leaning (MBFC)",
+    "cover": "Free-market policy analyses on housing, taxation, regulation and education funding.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source / Coverage example"
+   }
+  ]
+ },
+ "New Jersey": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "New Jersey Monitor. See the conditions below.",
+  "sources": [
+   {
+    "state": "New Jersey",
+    "name": "New Jersey Monitor",
+    "lean": "Liberal (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in New Jersey. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "New Jersey",
+    "name": "New Jersey Policy Perspective",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Fiscal policy research on budgets, tax credits and the effects of state legislation.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "New Jersey",
+    "name": "New Jersey Citizen Action",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Advocacy organization publishes campaign and legislative updates on health care and consumer issues.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "New Jersey",
+    "name": "Save Jersey",
+    "lean": "Conservative (MBFC)",
+    "cover": "Conservative news and commentary on state elections and Trenton politics.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "New Jersey",
+    "name": "Garden State Initiative",
+    "lean": "Conservative-leaning (MBFC)",
+    "cover": "Research and commentary on state finances, tax policy and economic competitiveness.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source / Coverage example"
+   },
+   {
+    "state": "New Jersey",
+    "name": "New Jersey Family Policy Center",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Legislative advocacy and election information on schools, parental rights and social issues.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   }
+  ]
+ },
+ "New Mexico": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Source New Mexico. See the conditions below.",
+  "sources": [
+   {
+    "state": "New Mexico",
+    "name": "Source New Mexico",
+    "lean": "Liberal (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in New Mexico. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "New Mexico",
+    "name": "New Mexico Political Report",
+    "lean": "Liberal-leaning perspective",
+    "cover": "State politics and policy reporting distributed to credentialed newsrooms, including legislative coverage.",
+    "republish": "Confirm publisher eligibility / Provides original stories to credentialed outlets with attribution. Ask to enroll The Vote and confirm commercial digital use, rights to visuals and partner-content exclusions.",
+    "rep_cat": "OTHER: confirm publisher eligibility",
+    "links": "Publisher / Rights terms"
+   },
+   {
+    "state": "New Mexico",
+    "name": "New Mexico Voices for Children",
+    "lean": "Liberal-leaning perspective",
+    "cover": "State budget and child-policy analysis on taxes, schools and family income.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "New Mexico",
+    "name": "Piñon Post",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Conservative coverage and opinion on elections, lawmakers and state politics.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "New Mexico",
+    "name": "Rio Grande Foundation",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Free-market analysis on taxes, regulation and Albuquerque and state spending.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   },
+   {
+    "state": "New Mexico",
+    "name": "New Mexico Sun",
+    "lean": "Conservative-leaning (MBFC)",
+    "cover": "Digital outlet publishes political and local public-policy stories; check original sourcing for each item.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Publisher terms / Leaning source"
+   }
+  ]
+ },
+ "New York": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "New York Focus. See the conditions below.",
+  "sources": [
+   {
+    "state": "New York",
+    "name": "New York Focus",
+    "lean": "Liberal (MBFC)",
+    "cover": "Investigative reporters examine Albany agencies, the state budget, legislative decisions and their effects on New York communities.",
+    "republish": "Ads permitted with limits / Pre-sold ads allowed. Use the republish tool, byline and source links. No resale, database extraction or ads sold against individual stories. Credit eligible visuals with their original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "New York",
+    "name": "The Indypendent",
+    "lean": "Liberal (MBFC)",
+    "cover": "New York City alternative publication follows grassroots campaigns, labor, elections and housing.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "New York",
+    "name": "City Limits",
+    "lean": "Liberal-leaning (MBFC)",
+    "cover": "Investigative reporters cover New York City housing law, zoning, homelessness and city agencies.",
+    "republish": "Text reprint offered / Email the outlet, retain links, use its required notices and credit the writer and photographers. Only time-reference edits are specified. Confirm ad terms and image ownership.",
+    "rep_cat": "Text reprint offered",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "New York",
+    "name": "City Journal",
+    "lean": "Conservative (AllSides)",
+    "cover": "Manhattan Institute magazine publishes reported essays and opinion on cities, policing and regulation.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "New York",
+    "name": "Empire Center",
+    "lean": "Conservative-leaning (MBFC)",
+    "cover": "Analyzes state and municipal budgets, pensions, public payrolls and legislation.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "New York",
+    "name": "New York Post",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Metro desk covers city hall, Albany and elections; opinion pages publish endorsements and editorials.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   }
+  ]
+ },
+ "North Carolina": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "NC Newsline, Carolina Journal. See the conditions below.",
+  "sources": [
+   {
+    "state": "North Carolina",
+    "name": "NC Newsline",
+    "lean": "Liberal-leaning (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in North Carolina. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "North Carolina",
+    "name": "Cardinal & Pine",
+    "lean": "Liberal-leaning (MBFC)",
+    "cover": "Digital voter-focused coverage of elections, state legislation and local consequences.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source / Coverage example"
+   },
+   {
+    "state": "North Carolina",
+    "name": "NC Budget & Tax Center",
+    "lean": "Liberal-leaning perspective",
+    "cover": "State budget analysis on taxes, schools, public services and the distribution of spending.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   },
+   {
+    "state": "North Carolina",
+    "name": "Carolina Journal",
+    "lean": "Conservative-leaning (AllSides)",
+    "cover": "Reports on elections, courts, legislation and state government from a free-market editorial tradition.",
+    "republish": "Ads permitted with limits / Standard page or newsletter ads are allowed. Credit the author and outlet and link back. No article-specific ad, paywall, resale or further syndication. Clear third-party images separately.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source / Coverage example"
+   },
+   {
+    "state": "North Carolina",
+    "name": "The North State Journal",
+    "lean": "Conservative-leaning perspective",
+    "cover": "State newspaper reports on campaigns, Raleigh lawmakers and regional affairs.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   },
+   {
+    "state": "North Carolina",
+    "name": "John Locke Foundation",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Free-market policy research and commentary on education, state spending and regulation.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   }
+  ]
+ },
+ "North Dakota": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "North Dakota Monitor. See the conditions below.",
+  "sources": [
+   {
+    "state": "North Dakota",
+    "name": "North Dakota Monitor",
+    "lean": "Liberal (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in North Dakota. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "North Dakota",
+    "name": "North Dakota News Service",
+    "lean": "Liberal-leaning (MBFC, network rating)",
+    "cover": "State wire within Public News Service distributes local issue reporting and interviews with advocates, including the effects of state legislation on rural communities.",
+    "republish": "Newswire enrollment / Register The Vote as a media outlet for access. Confirm full-text, audio, photographs and the intended monetization in the publisher agreement before posting.",
+    "rep_cat": "OTHER: newswire enrollment",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "North Dakota",
+    "name": "North Dakota United",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Public employee and educator organization covers school funding, bargaining and legislative votes.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "North Dakota",
+    "name": "Say Anything column at InForum",
+    "lean": "Conservative commentary (Rob Port)",
+    "cover": "Opinion columns provide a political lens on Bismarck and campaigns; distinguish columnist from news desk.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "North Dakota",
+    "name": "The Flag WZFG",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Fargo-based station covers local politics and interviews officials. Its conservative talk programs also include nationally syndicated content.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "North Dakota",
+    "name": "North Dakota Family Alliance",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Publishes advocacy updates on family legislation, civic engagement and religious liberty.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   }
+  ]
+ },
+ "Ohio": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Ohio Capital Journal, The Buckeye Flame. See the conditions below.",
+  "sources": [
+   {
+    "state": "Ohio",
+    "name": "Ohio Capital Journal",
+    "lean": "Liberal (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Ohio. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Ohio",
+    "name": "The Buckeye Flame",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Reports on LGBTQ+ Ohioans, local ordinances, school boards, elections and state law.",
+    "republish": "Ads permitted with limits / Journalism organizations may republish with byline, original links and source credit. Significant edits require approval. Eligible visuals may accompany the story. Pre-sold page ads only; no story-specific ads, sale or paywall.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms"
+   },
+   {
+    "state": "Ohio",
+    "name": "Policy Matters Ohio",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Research on labor, state taxes, schools and public benefits.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Ohio",
+    "name": "The Ohio Star",
+    "lean": "Conservative (MBFC)",
+    "cover": "Conservative political reporting and commentary on Ohio officials, campaigns and legislation.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Ohio",
+    "name": "The Buckeye Institute",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Free-market policy research, litigation and testimony on Ohio legislation.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   },
+   {
+    "state": "Ohio",
+    "name": "Center for Christian Virtue",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Tracks state bills, local school controversies and election issues from a Christian conservative perspective.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   }
+  ]
+ },
+ "Oklahoma": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Oklahoma Voice. See the conditions below.",
+  "sources": [
+   {
+    "state": "Oklahoma",
+    "name": "Oklahoma Voice",
+    "lean": "Liberal (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Oklahoma. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Oklahoma",
+    "name": "The Oklahoma Observer",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Progressive political publication follows the legislature, state officials and elections.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Publisher terms"
+   },
+   {
+    "state": "Oklahoma",
+    "name": "Oklahoma Policy Institute",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Research and legislative analysis on Oklahoma taxes, budgets and social policy.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   },
+   {
+    "state": "Oklahoma",
+    "name": "Oklahoma Council of Public Affairs",
+    "lean": "Conservative (MBFC)",
+    "cover": "Free-market commentary and original policy reporting on schools, spending and legislation.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source / Coverage example"
+   },
+   {
+    "state": "Oklahoma",
+    "name": "CapitolBeatOK",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Public-affairs reporting and commentary on state policy and legislative proceedings.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Oklahoma",
+    "name": "The McCarville Report",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Political digest and commentary track candidates, campaigns and statehouse developments.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   }
+  ]
+ },
+ "Oregon": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Oregon Capital Chronicle. See the conditions below.",
+  "sources": [
+   {
+    "state": "Oregon",
+    "name": "Oregon Capital Chronicle",
+    "lean": "Liberal (MBFC); Center (AllSides)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Oregon. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source / AllSides rating"
+   },
+   {
+    "state": "Oregon",
+    "name": "Oregon Center for Public Policy",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Budget and tax researchers analyze legislation affecting workers and low-income households.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Oregon",
+    "name": "Street Roots",
+    "lean": "Liberal (MBFC)",
+    "cover": "Portland street newspaper covers city government, homelessness, housing and public safety.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Oregon",
+    "name": "Oregon Catalyst",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Conservative political blog covers candidates, legislation, taxes and ballot measures.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Oregon",
+    "name": "Cascade Policy Institute",
+    "lean": "Conservative (MBFC)",
+    "cover": "Free-market analyses of transportation, energy, education and local spending.",
+    "republish": "Item-specific grant / Some individual publications expressly allow reprinting with credit. Check the specific item for that grant. Other stories and images require independent clearance.",
+    "rep_cat": "OTHER: item-specific grant",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Oregon",
+    "name": "Oregon Family Council",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Produces Christian voter guides for candidates and ballot measures.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   }
+  ]
+ },
+ "Pennsylvania": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Pennsylvania Capital-Star. See the conditions below.",
+  "sources": [
+   {
+    "state": "Pennsylvania",
+    "name": "Pennsylvania Capital-Star",
+    "lean": "Liberal (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Pennsylvania. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Pennsylvania",
+    "name": "The Keystone",
+    "lean": "Liberal-leaning (AllSides)",
+    "cover": "Digital voter-focused coverage of elections, state government and community consequences.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source / Coverage example"
+   },
+   {
+    "state": "Pennsylvania",
+    "name": "90.5 WESA",
+    "lean": "Liberal-leaning (MBFC)",
+    "cover": "Pittsburgh public radio covers Allegheny County, city hall, local elections and Pennsylvania legislation through interviews and reported stories.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Pennsylvania",
+    "name": "Broad + Liberty",
+    "lean": "Conservative-leaning (AllSides)",
+    "cover": "Mixes reported stories and commentary about Pennsylvania government, Philadelphia and elections.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Pennsylvania",
+    "name": "Pennsylvania Family Institute",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Faith-based legislative analysis, candidate resources and voter guides.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Pennsylvania",
+    "name": "Commonwealth Foundation",
+    "lean": "Conservative-leaning (MBFC)",
+    "cover": "Free-market research on state budgets, labor, regulations and school choice.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source / Coverage example"
+   }
+  ]
+ },
+ "Rhode Island": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Rhode Island Current. See the conditions below.",
+  "sources": [
+   {
+    "state": "Rhode Island",
+    "name": "Rhode Island Current",
+    "lean": "Liberal (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Rhode Island. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Rhode Island",
+    "name": "Uprise RI",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Grassroots reporting on the General Assembly, public hearings, housing and local elections.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Publisher terms"
+   },
+   {
+    "state": "Rhode Island",
+    "name": "Economic Progress Institute",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Analyzes taxes, the state budget, public benefits and family economic security.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   },
+   {
+    "state": "Rhode Island",
+    "name": "Ocean State Current",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Conservative commentary and interviews about state and municipal government.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Rhode Island",
+    "name": "Rhode Island Center for Freedom & Prosperity",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Free-market research and commentary on Rhode Island taxes, spending and labor policy.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Rhode Island",
+    "name": "ActionRI",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Conservative organizing group publishes information about candidates and grassroots campaign events.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   }
+  ]
+ },
+ "South Carolina": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "South Carolina Daily Gazette. See the conditions below.",
+  "sources": [
+   {
+    "state": "South Carolina",
+    "name": "South Carolina Daily Gazette",
+    "lean": "Liberal (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in South Carolina. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "South Carolina",
+    "name": "The Arena",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Political outlet covers campaigns, candidates and South Carolina politics from a progressive perspective.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "South Carolina",
+    "name": "South Carolina Appleseed Legal Justice Center",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Policy and legal advocacy updates on public benefits, education and legislative proposals.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "South Carolina",
+    "name": "The Nerve",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Investigates state spending, economic-development deals and legislative accountability.",
+    "republish": "Permission and credit needed / The outlet offers free reposting with its permission and credit. Request authorization covering the specific story and your advertising model.",
+    "rep_cat": "OTHER: permission and credit needed",
+    "links": "Publisher / Rights terms"
+   },
+   {
+    "state": "South Carolina",
+    "name": "FITSNews",
+    "lean": "Conservative (MBFC)",
+    "cover": "State political reporting, investigations and opinion on campaigns, courts and lawmakers.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Publisher terms / Leaning source"
+   },
+   {
+    "state": "South Carolina",
+    "name": "Palmetto Promise Institute",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Policy research and commentary on taxes, school choice, energy and state government.",
+    "republish": "Item-specific grant / Some individual publications expressly allow reprinting with credit. Check the specific item for that grant. Other stories and images require independent clearance.",
+    "rep_cat": "OTHER: item-specific grant",
+    "links": "Publisher / Rights terms"
+   }
+  ]
+ },
+ "South Dakota": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "South Dakota Searchlight, South Dakota News Watch. See the conditions below.",
+  "sources": [
+   {
+    "state": "South Dakota",
+    "name": "South Dakota Searchlight",
+    "lean": "Liberal (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in South Dakota. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "South Dakota",
+    "name": "Dakota Free Press",
+    "lean": "Liberal commentary (editor’s description)",
+    "cover": "Progressive political blog tracks ballot measures, candidates and legislative disputes.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "South Dakota",
+    "name": "South Dakota News Watch",
+    "lean": "Liberal-leaning (MBFC); self-described nonpartisan",
+    "cover": "Nonprofit journalists produce statewide investigations, polling and public-policy reporting. The newsroom disavows a political leaning and publishes no editorials.",
+    "republish": "Commercial license with conditions / CC BY-SA 4.0 expressly permits commercial reuse. Credit and link to the original, mark adaptations and release adaptations on the same terms. Check rights in third-party material.",
+    "rep_cat": "Commercial license with conditions",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "South Dakota",
+    "name": "Dakota War College",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Republican-oriented political blog covers candidates, campaigns and party disputes.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   },
+   {
+    "state": "South Dakota",
+    "name": "The Greg Belfrage Show on KELO",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Sioux Falls radio host combines interviews and local news with expressly conservative political commentary.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "South Dakota",
+    "name": "South Dakota Family Voice",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Faith-based advocacy group tracks legislation, family policy and candidate issues.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   }
+  ]
+ },
+ "Tennessee": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Tennessee Lookout. See the conditions below.",
+  "sources": [
+   {
+    "state": "Tennessee",
+    "name": "Tennessee Lookout",
+    "lean": "Liberal-leaning (AllSides)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Tennessee. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Tennessee",
+    "name": "The Tennessee Holler",
+    "lean": "Liberal (MBFC)",
+    "cover": "Progressive digital newsroom uses video, interviews and commentary to cover state and local politics.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Tennessee",
+    "name": "Tennessee Justice Center",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Legal advocacy organization publishes updates on health coverage, hunger and state legislation.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Tennessee",
+    "name": "The Tennessee Conservative",
+    "lean": "Conservative (MBFC)",
+    "cover": "Conservative reporting and commentary on lawmakers, school policy and elections.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source / Coverage example"
+   },
+   {
+    "state": "Tennessee",
+    "name": "The Tennessee Star",
+    "lean": "Conservative (AllSides)",
+    "cover": "Political reporting and commentary on campaigns, the legislature and local disputes.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Tennessee",
+    "name": "Beacon Center of Tennessee",
+    "lean": "Conservative (MBFC)",
+    "cover": "Free-market research and legal advocacy on local spending, regulation and state law.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   }
+  ]
+ },
+ "Texas": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "The Texas Tribune. See the conditions below.",
+  "sources": [
+   {
+    "state": "Texas",
+    "name": "The Texas Tribune",
+    "lean": "Liberal-leaning (AllSides)",
+    "cover": "Austin newsroom tracks Texas legislators, campaigns, election administration, school funding and the impact of state decisions across counties.",
+    "republish": "Ads permitted with limits / Pre-sold page ads are allowed. Credit the reporter and Tribune, keep hyperlinks, use a canonical URL when possible and follow the story’s image credits. No story sales or article-specific ads.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Texas",
+    "name": "The Texas Observer",
+    "lean": "Liberal-leaning (AllSides)",
+    "cover": "Investigative magazine covers state government, voting access, civil rights and local consequences.",
+    "republish": "Text reprint offered / Use its republish button, disclosure, newsletter link and source attribution. Only house-style edits. Confirm any visual; AP images are excluded. Ad terms are unspecified.",
+    "rep_cat": "Text reprint offered",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Texas",
+    "name": "Progress Texas",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Progressive advocacy commentary on candidates, ballot issues and the legislature.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Texas",
+    "name": "The Texan",
+    "lean": "Conservative-leaning (AllSides)",
+    "cover": "State political newsroom follows legislative proceedings, races, courts and local officials.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Publisher terms / Leaning source"
+   },
+   {
+    "state": "Texas",
+    "name": "Texas Scorecard",
+    "lean": "Conservative (MBFC)",
+    "cover": "Conservative political reporting on primaries, legislative votes and school boards.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source / Coverage example"
+   },
+   {
+    "state": "Texas",
+    "name": "Texas Public Policy Foundation",
+    "lean": "Conservative (MBFC)",
+    "cover": "Produces research and opinion on education, spending, energy and regulation.",
+    "republish": "Item-specific grant / Some individual publications expressly allow reprinting with credit. Check the specific item for that grant. Other stories and images require independent clearance.",
+    "rep_cat": "OTHER: item-specific grant",
+    "links": "Publisher / Rights terms / Leaning source"
+   }
+  ]
+ },
+ "Utah": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Utah News Dispatch. See the conditions below.",
+  "sources": [
+   {
+    "state": "Utah",
+    "name": "Utah News Dispatch",
+    "lean": "Liberal (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Utah. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Utah",
+    "name": "The Salt Lake Tribune",
+    "lean": "Liberal-leaning (AllSides)",
+    "cover": "Salt Lake City newsroom covers local government, legislative votes and campaigns; opinion is separate.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Utah",
+    "name": "Alliance for a Better Utah",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Progressive organization issues legislative assessments, voting records and accountability commentary.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   },
+   {
+    "state": "Utah",
+    "name": "Libertas Institute",
+    "lean": "Conservative-leaning (MBFC)",
+    "cover": "Libertarian policy organization publishes bill analyses on civil liberties, technology and regulation.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Utah",
+    "name": "Sutherland Institute",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Conservative policy research and opinion on elections, families, schools and governance.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   },
+   {
+    "state": "Utah",
+    "name": "Utah Eagle Forum",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Conservative advocacy organization tracks legislation and local issues involving education, family policy and constitutional rights.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   }
+  ]
+ },
+ "Vermont": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "No explicit ad-supported or commercial license verified among these six. See the permission routes below.",
+  "sources": [
+   {
+    "state": "Vermont",
+    "name": "VTDigger",
+    "lean": "Liberal-leaning (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Vermont. Local coverage centers on how those decisions affect communities.",
+    "republish": "Agreement needed / VTDigger distributes reporting through republication agreements. Obtain one covering The Vote’s website, app, advertising and intended articles before copying.",
+    "rep_cat": "OTHER: agreement needed",
+    "links": "Publisher / Rights terms / Leaning source / Coverage example"
+   },
+   {
+    "state": "Vermont",
+    "name": "The Vermont Political Observer",
+    "lean": "Liberal-leaning perspective",
+    "cover": "John Walters publishes political commentary on the governor, legislature, parties and Vermont election campaigns.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Vermont",
+    "name": "Public Assets Institute",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Fiscal policy research explains tax bills, education funding and household impacts.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Vermont",
+    "name": "Vermont Daily Chronicle",
+    "lean": "Conservative (MBFC)",
+    "cover": "Conservative political coverage and opinion on Montpelier and local government.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Vermont",
+    "name": "Behind the Lines by Rob Roper at FYIVT",
+    "lean": "Conservative commentary",
+    "cover": "Conservative commentary on Vermont legislative proposals, housing regulation, energy and property taxes.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Vermont",
+    "name": "Ethan Allen Institute",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Free-market commentary on state spending, energy policy, schools and legislation.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   }
+  ]
+ },
+ "Virginia": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Virginia Mercury. See the conditions below.",
+  "sources": [
+   {
+    "state": "Virginia",
+    "name": "Virginia Mercury",
+    "lean": "Liberal-leaning (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Virginia. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Virginia",
+    "name": "Blue Virginia",
+    "lean": "Liberal (AllSides)",
+    "cover": "Progressive political blog publishes election analysis, endorsements and commentary about Richmond.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Virginia",
+    "name": "Dogwood",
+    "lean": "Liberal-leaning (MBFC)",
+    "cover": "Digital voter-focused coverage of Virginia elections, state policies and local effects.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Virginia",
+    "name": "Bacon’s Rebellion",
+    "lean": "Conservative (MBFC)",
+    "cover": "Virginia public-policy blog publishes commentary on schools, energy, local government and budgets.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Virginia",
+    "name": "The Bull Elephant",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Conservative political blog on candidates, primaries, Republican organizations and state policy.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Virginia",
+    "name": "Thomas Jefferson Institute",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Free-market research and commentary on Virginia taxation, regulation and education.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   }
+  ]
+ },
+ "Washington": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Washington State Standard. See the conditions below.",
+  "sources": [
+   {
+    "state": "Washington",
+    "name": "Washington State Standard",
+    "lean": "Liberal (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Washington. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Washington",
+    "name": "The Stranger",
+    "lean": "Liberal (MBFC)",
+    "cover": "Seattle alternative publication covers city council, local elections, ballot measures and endorsements.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Publisher terms / Leaning source"
+   },
+   {
+    "state": "Washington",
+    "name": "The Urbanist",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Seattle-area reporting and advocacy on transit agency votes, zoning and housing ordinances.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Washington",
+    "name": "Washington Policy Center",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Free-market researchers cover state taxes, transportation and local government decisions.",
+    "republish": "Text reprint offered / The policy permits reprinting with credit to the author and the center. Licensed photos require their own clearance. The notice does not separately address ad products.",
+    "rep_cat": "Text reprint offered",
+    "links": "Publisher / Rights terms"
+   },
+   {
+    "state": "Washington",
+    "name": "The Jason Rantz Show",
+    "lean": "Conservative commentary",
+    "cover": "Seattle radio host interviews newsmakers and offers conservative commentary on city policy and elections.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Washington",
+    "name": "Discovery Institute’s Fix Homelessness",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Seattle-based policy project publishes reporting and commentary on municipal homelessness policy.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   }
+  ]
+ },
+ "West Virginia": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "West Virginia Watch, ProPublica’s West Virginia collaborations. See the conditions below.",
+  "sources": [
+   {
+    "state": "West Virginia",
+    "name": "West Virginia Watch",
+    "lean": "Liberal (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in West Virginia. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "West Virginia",
+    "name": "ProPublica’s West Virginia collaborations",
+    "lean": "Liberal-leaning perspective",
+    "cover": "National investigative newsroom partners with West Virginia reporters on government accountability, including coal regulation and the costs of abandoned mines. Coverage is project-based.",
+    "republish": "Ads permitted with limits / Eligible stories only. Credit all reporting partners, retain the supplied links, newsletter language and pixel. No article-specific ad sales, automated feeds, bulk reuse, resale or sites built solely for network-ad revenue. Request visual and app rights separately.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms"
+   },
+   {
+    "state": "West Virginia",
+    "name": "West Virginia Center on Budget and Policy",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Explains state budget legislation, tax policy, public benefits and household impacts.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   },
+   {
+    "state": "West Virginia",
+    "name": "Cardinal Institute",
+    "lean": "Conservative (MBFC)",
+    "cover": "Publishes free-market research on West Virginia schools, taxes and regulation.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Publisher terms / Leaning source"
+   },
+   {
+    "state": "West Virginia",
+    "name": "WV The Torch",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Conservative talk-radio network serving West Virginia features interviews and campaign commentary. Check whether a segment is locally produced or nationally syndicated.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "West Virginia",
+    "name": "The Tom Roten Show",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Appalachian talk show features a conservative and libertarian perspective in interviews on West Virginia politics and public policy.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   }
+  ]
+ },
+ "Wisconsin": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "Wisconsin Examiner, Wisconsin Watch. See the conditions below.",
+  "sources": [
+   {
+    "state": "Wisconsin",
+    "name": "Wisconsin Examiner",
+    "lean": "Liberal (MBFC)",
+    "cover": "Statehouse reporters follow legislative hearings, elections and state policy in Wisconsin. Local coverage centers on how those decisions affect communities.",
+    "republish": "Ads permitted with limits / Original stories may run alongside pre-sold page ads. No story sale, targeted ad sale or paywall. Credit the author and outlet, preserve links and use only eligible visuals with the original story.",
+    "rep_cat": "Ads permitted with limits",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Wisconsin",
+    "name": "UpNorthNews",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Digital voter-focused reporting on Wisconsin elections, legislation and community issues.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Wisconsin",
+    "name": "Wisconsin Family Council",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Faith-based organization publishes legislative updates, directories and voter resources on family-policy issues.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Wisconsin",
+    "name": "Wisconsin Right Now",
+    "lean": "Conservative (MBFC)",
+    "cover": "Conservative digital reporting on Wisconsin elections, courts, public safety and local government.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source / Coverage example"
+   },
+   {
+    "state": "Wisconsin",
+    "name": "Wisconsin Watch",
+    "lean": "Liberal-leaning (AllSides)",
+    "cover": "Nonpartisan investigative newsroom covers elections, government accountability and the effects of state law.",
+    "republish": "Commercial license with conditions / CC BY-ND 4.0 covers eligible originals. Use story HTML, source credits and links, notify the newsroom and check asset credits and separate partner rules.",
+    "rep_cat": "Commercial license with conditions",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Wisconsin",
+    "name": "MacIver Institute",
+    "lean": "Conservative (MBFC)",
+    "cover": "Free-market policy research and commentary on state budgets, taxation and school policy.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   }
+  ]
+ },
+ "Wyoming": {
+  "mix": {
+   "lib": 3,
+   "con": 3,
+   "other": 0
+  },
+  "ad_supported": "No explicit ad-supported or commercial license verified among these six. See the permission routes below.",
+  "sources": [
+   {
+    "state": "Wyoming",
+    "name": "WyoFile",
+    "lean": "Conservative-leaning (AllSides)",
+    "cover": "Wyoming reporters follow Cheyenne lawmakers, land management, local government and elections across rural counties.",
+    "republish": "Approval needed / Eligible recipients are approved Wyoming media and INN members. A publication embargo generally applies, with a longer weekend window. No sale or syndication. Get eligibility confirmed.",
+    "rep_cat": "OTHER: approval needed",
+    "links": "Publisher / Rights terms / Leaning source"
+   },
+   {
+    "state": "Wyoming",
+    "name": "Better Wyoming",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Progressive advocacy organization publishes legislative explainers and candidate accountability materials.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   },
+   {
+    "state": "Wyoming",
+    "name": "Equality State Policy Center",
+    "lean": "Liberal-leaning perspective",
+    "cover": "Civic coalition publishes information on elections, voting access and legislative procedure.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Coverage example"
+   },
+   {
+    "state": "Wyoming",
+    "name": "Cowboy State Daily",
+    "lean": "Conservative-leaning (AllSides)",
+    "cover": "Statewide newsroom reports on Cheyenne, county governments, campaigns and legislation; opinion runs separately.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Publisher terms / Leaning source"
+   },
+   {
+    "state": "Wyoming",
+    "name": "Wyoming Public Radio",
+    "lean": "Liberal-leaning (MBFC)",
+    "cover": "Statewide public-radio reporters cover the legislature, local services and elections through interviews and reported features.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher / Leaning source"
+   },
+   {
+    "state": "Wyoming",
+    "name": "Wyoming Family Alliance",
+    "lean": "Conservative-leaning perspective",
+    "cover": "Faith-based group tracks individual bills, states its positions and publishes legislative updates.",
+    "republish": "Ask first / No verified grant for full articles on an ad-supported site. Link to the source or obtain written rights covering text and any images.",
+    "rep_cat": "Ask first",
+    "links": "Publisher"
+   }
+  ]
+ }
+}
