@@ -5,7 +5,7 @@ import { Crumbs } from "@/components/tv/bits";
 import { withBasePath } from "@/lib/base-path";
 import { answerQuestion } from "@/lib/tv/ask";
 
-export const metadata: Metadata = { alternates: { canonical: "/ask" }, title: "Ask" };
+export const metadata: Metadata = { alternates: { canonical: "/ask" }, title: "AI Tool" };
 
 type PageProps = { searchParams: Promise<{ q?: string | string[] }> };
 
@@ -16,8 +16,8 @@ export default async function AskPage({ searchParams }: PageProps) {
   const question = (Array.isArray(raw) ? raw[0] : raw)?.trim().slice(0, 300) ?? "";
   return (
     <div className="wrap">
-      <Crumbs items={[{ href: "/", label: "Home" }, { label: "Ask" }]} />
-      <h1 className="t-h1 pt ask-h">Ask</h1>
+      <Crumbs items={[{ href: "/", label: "Home" }, { label: "AI Tool" }]} />
+      <h1 className="t-h1 pt ask-h">AI Tool</h1>
       <p className="lede ask-l">Answers come only from our records.</p>
       <form className="composer big ask-box" action={withBasePath("/ask")} method="get" role="search">
         <label className="sr" htmlFor="askq">

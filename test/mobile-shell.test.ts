@@ -10,10 +10,12 @@ test("public shell scrolls and keeps large navigation targets", () => {
   assert.match(css, /font-size:\s*18px/);
   assert.equal(/body\s*\{[^}]*overflow:\s*hidden/.test(css), false);
   assert.equal(/\.national-shell/.test(css), false);
-  // v12 sets color-scheme per theme so the in-page toggle wins over the system setting.
-  assert.match(css, /color-scheme: light;/);
+  // v15 is dark only: the root carries data-theme="dark" and the browser chrome matches the navy background.
   assert.match(css, /color-scheme: dark;/);
-  assert.match(readFileSync(new URL("../src/app/layout.tsx", import.meta.url), "utf8"), /colorScheme: "light dark"/);
+  const layout = readFileSync(new URL("../src/app/layout.tsx", import.meta.url), "utf8");
+  assert.match(layout, /colorScheme: "dark"/);
+  assert.match(layout, /data-theme="dark"/);
+  assert.match(layout, /themeColor: "#0A1A33"/);
 });
 
 test("race and candidate pages return to the state journey", () => {

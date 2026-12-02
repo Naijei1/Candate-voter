@@ -71,5 +71,7 @@ test("keyboard focus stays visible on the map and in the header", () => {
   const css = readFileSync("src/app/globals.css", "utf8");
   assert.match(css, /:focus-visible \{ outline: 3px solid var\(--focus\);/);
   assert.match(css, /\.kymap a:focus-visible \{ outline: none; \}\s*\.kymap a:focus-visible \.d \{ stroke: var\(--focus\); stroke-width: 4; \}/);
-  assert.equal(/\.stile:focus-visible[^}]*outline:\s*none/.test(css), false);
+  // v15: the U.S. map is real state outlines; focus is redrawn on the outline, never a browser rectangle.
+  assert.match(css, /\.geo-s:focus-visible \{ outline: none; \}/);
+  assert.match(css, /\.geo-foc \{ stroke: var\(--focus\);/);
 });

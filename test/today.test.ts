@@ -32,29 +32,24 @@ test("posts on X stay hidden when the bearer token is unset", async () => {
 });
 
 test("the home page leads with the hero, the Kentucky map, and FEC activity", () => {
-  // v12: the hero is a CSS line drawing of the country with the available state lit; the guide is county-first.
-  // v13: below the hero, the election status line and one-tap county picks replace the matchup, Featured and state list.
+  // v15: the hero is THE VOTE over the archive film, with the tagline, Use My Location and See My Races.
+  // The election status line (with "See official results") sits right under it, then the Election Map.
   const page = readFileSync("src/app/page.tsx", "utf8");
-  const hero = readFileSync("src/components/tv/Hero.tsx", "utf8");
+  const hero = readFileSync("src/components/tv/home/HomeHero.tsx", "utf8");
   const css = readFileSync("src/app/globals.css", "utf8");
-  assert.match(page, /<Hero \/>/);
-  assert.match(page, /<ElectionStatus where \/>/);
-  // v14: the county picks sit in the hero, under a line that leads with the result.
-  assert.match(hero, /state\.quickCounties\.map/);
-  assert.match(hero, /heroLine\(state, RESULTS_VISIBLE\)/);
-  assert.match(hero, /Your U\.S\. Senate<\/span> <span>and House races/);
-  assert.match(hero, /races available/);
+  assert.match(page, /<HomeHero \/>/);
+  assert.ok(page.indexOf("<HomeMap") > page.indexOf("<HomeHero"));
+  assert.ok(page.indexOf("<HomeMoney") > page.indexOf("<HomeMap"));
+  assert.match(hero, /<ElectionStatus where \/>/);
+  assert.match(hero, /Every race\. Every candidate\. Every dollar\./);
+  assert.match(hero, /From your school board to the White House\./);
+  assert.match(hero, /<LocateButton /);
+  assert.match(hero, /<YoursLink [^>]*>\s*See My Races/);
   assert.equal(page.includes("Kentucky Lantern"), false);
   assert.equal(page.includes("<input"), false);
-  // v14: the hero's "Find my races" button is gone; the county chips do its job.
-  assert.equal(readFileSync("src/components/tv/client/Yours.tsx", "utf8").includes("YoursCta"), false);
   assert.match(readFileSync("src/components/tv/client/device.ts", "utf8"), /\/ballot\?county=/);
-  assert.equal(page.includes("latestNews"), false);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.hero \*, \.hero \{ animation: none !important; \}/);
-  assert.match(hero, /Another county/);
-  assert.equal(hero.includes("Pause video"), false);
-  assert.equal(hero.includes("Play video"), false);
-  assert.match(readFileSync("src/components/tv/client/HeroBits.tsx", "utf8"), /IntersectionObserver/);
+  assert.match(readFileSync("src/components/tv/client/home/HeroFilm.tsx", "utf8"), /IntersectionObserver/);
   assert.match(readFileSync("docs/sources.md", "utf8"), /2\.2\.2/);
   assert.match(readFileSync("src/config/brand.ts", "utf8"), /headline: "Vote\."/);
   assert.match(readFileSync("docs/sources.md", "utf8"), /X_BEARER_TOKEN/);

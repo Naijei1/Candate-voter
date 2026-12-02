@@ -8,7 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const prefix = normalizeBasePath(process.env.NEXT_PUBLIC_BASE_PATH);
   const { races, candidates } = kyBallotSeed();
   const paths = [
-    "/", "/accessibility", "/ask", "/ballot", "/candidates", "/contact", "/search",
+    "/", "/accessibility", "/affects-me", "/ask", "/ballot", "/candidates", "/compare", "/contact", "/races", "/search", "/videos",
     "/finance", "/news", "/officeholders", "/privacy", "/sources", "/states", ...enabledStates().map(statePath), "/terms",
     ...races.flatMap(({ raceId }) => [`/races/${raceId}`, `/races/${raceId}/compare`]),
     ...candidates.map(({ candidateId }) => `/candidates/${candidateId}`),

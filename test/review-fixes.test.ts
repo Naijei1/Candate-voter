@@ -13,13 +13,12 @@ test("a saved place is not written back onto the landing page", () => {
 });
 
 test("ballot buttons leave the film and open the guide", () => {
-  // v12: the hero and the header both send readers to the county guide at /ballot (or their saved county).
+  // v15: See My Races opens the saved county (or the county guide); Use My Location finds the district first.
   const yours = readFileSync("src/components/tv/client/Yours.tsx", "utf8");
   const device = readFileSync("src/components/tv/client/device.ts", "utf8");
-  // v14: county chips under the headline replace the hero's "Find my races" button.
-  const hero = readFileSync("src/components/tv/Hero.tsx", "utf8");
-  assert.match(hero, /state\.quickCounties\.map/);
-  assert.match(hero, /href="\/ballot">\s*Another county/);
+  const hero = readFileSync("src/components/tv/home/HomeHero.tsx", "utf8");
+  assert.match(hero, /<YoursLink /);
+  assert.match(hero, /<LocateButton /);
   assert.match(yours, /placeHref\(/);
   assert.match(device, /`\/ballot\?county=\$\{encodeURIComponent\(place\.c\)\}` : "\/ballot"/);
 });
@@ -36,14 +35,9 @@ test("the film stays paused off screen when the tab returns", () => {
   assert.equal(shouldPlayFilm({ tabHidden: false, heroOnScreen: true }), true);
   assert.equal(shouldPlayFilm({ tabHidden: false, heroOnScreen: false }), false);
   assert.equal(shouldPlayFilm({ tabHidden: true, heroOnScreen: true }), false);
-  // v12 hero is a CSS line drawing; HeroPause applies the same rule by toggling .is-off.
-  const hero = readFileSync("src/components/tv/client/HeroBits.tsx", "utf8");
-  assert.match(hero, /shouldPlayFilm/);
-  assert.match(hero, /heroOnScreen: onScreen/);
-  assert.match(readFileSync("src/app/globals.css", "utf8"), /\.hero\.is-off \*, \.hero\.is-off \{ animation-play-state: paused !important; \}/);
-  for (const file of ["src/components/tv/Hero.tsx", "src/components/tv/client/HeroBits.tsx"]) {
-    const source = readFileSync(file, "utf8");
-    assert.equal(source.includes("Pause video"), false);
-    assert.equal(source.includes("Play video"), false);
-  }
+  // v15: the hero film applies the same rule, and also has a visible pause/play button.
+  const film = readFileSync("src/components/tv/client/home/HeroFilm.tsx", "utf8");
+  assert.match(film, /shouldPlayFilm/);
+  assert.match(film, /heroOnScreen/);
+  assert.match(film, /Pause film/);
 });

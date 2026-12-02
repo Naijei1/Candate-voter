@@ -6,21 +6,23 @@ import { longDayLabel } from "../src/lib/format";
 import { stateConfig } from "../src/lib/states";
 import { answerQuestion } from "../src/lib/tv/ask";
 import { electionStatus } from "../src/lib/tv/election";
-import { HOME_NAV, NAV } from "../src/lib/tv/nav";
+import { HOME_NAV, MOBILE_TAB_IDS, SECTIONS } from "../src/lib/tv/nav";
 import { partyInfo } from "../src/lib/tv/party";
 import { siteIndex } from "../src/lib/tv/site-index";
 import { MOBILE_TABS } from "../src/components/site/MobileNavigation";
 
 test("header, phone menu and tab bar share one list of section names", () => {
+  // v15: eight sections, Home plus four of them on the phone tab bar, and the alerts bell in the header.
   assert.deepEqual(
-    NAV.map((item) => item.label),
-    ["My races", "News", "Campaign money", "Search"],
+    SECTIONS.map((item) => item.label),
+    ["Election Map", "AI Tool", "News", "Finances", "Races to Watch", "Compare", "Affects Me", "Podcast & Videos"],
   );
-  assert.deepEqual(MOBILE_TABS, [HOME_NAV, ...NAV]);
+  assert.deepEqual(MOBILE_TABS.map((tab) => tab.href), [HOME_NAV.href, ...MOBILE_TAB_IDS.map((id) => SECTIONS.find((item) => item.id === id)?.href)]);
   const chrome = readFileSync("src/components/tv/Chrome.tsx", "utf8");
-  assert.match(chrome, /NAV\.map/);
-  assert.doesNotMatch(chrome, /AlertsButton|Compare \{|\/polls|\/measures|ScopeNav/);
-  assert.doesNotMatch(readFileSync("src/components/tv/client/PrimaryNav.tsx", "utf8"), /PopMenu|Polls|Candidates/);
+  assert.match(chrome, /SECTIONS\.map/);
+  assert.match(chrome, /<AlertsButton \/>/);
+  assert.doesNotMatch(chrome, /\/polls|\/measures|ScopeNav/);
+  assert.doesNotMatch(readFileSync("src/components/tv/client/PrimaryNav.tsx", "utf8"), /PopMenu|Polls/);
   assert.equal(
     siteIndex().some((entry) => /^\/(polls|measures)$/.test(entry.h)),
     false,
@@ -53,7 +55,7 @@ test("plain words: party names and money amounts", () => {
   assert.equal(shortMoney(12_476_747.89), "$12.5 million");
   assert.equal(shortMoney(2_000_000), "$2 million");
   assert.equal(shortMoney(48_210), "$48,000");
-  const hero = readFileSync("src/components/tv/Hero.tsx", "utf8");
+  const hero = readFileSync("src/components/tv/home/HomeHero.tsx", "utf8");
   assert.doesNotMatch(hero, /Covered|covered now/);
 });
 

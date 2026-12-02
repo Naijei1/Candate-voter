@@ -2,19 +2,22 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Icon, type IconName } from "@/components/tv/Icon";
-import { PLACE_EVENT, placeHref, readPlace } from "@/components/tv/client/device";
-import { HOME_NAV, NAV } from "@/lib/tv/nav";
+import { HOME_NAV, MOBILE_TAB_IDS, SECTIONS, sectionOf } from "@/lib/tv/nav";
 
-/** Home plus the shared section list, in the same words as the header and menu. */
-export const MOBILE_TABS = [HOME_NAV, ...NAV] as const satisfies ReadonlyArray<{ href: string; label: string; icon: IconName }>;
+/** Home plus four sections, in the same words as the header and menu. The menu holds the rest. */
+export const MOBILE_TABS = [
+  { id: "home", href: HOME_NAV.href, label: HOME_NAV.short, icon: HOME_NAV.icon },
+  ...MOBILE_TAB_IDS.map((id) => {
+    const item = SECTIONS.find((row) => row.id === id)!;
+    return { id: item.id, href: item.href, label: item.short, icon: item.icon };
+  }),
+] as const satisfies ReadonlyArray<{ id: string; href: string; label: string; icon: IconName }>;
 
-export function currentTab(path: string | null, href: string) {
-  if (path === href) return "page";
-  if (href === "/ballot" && /^\/(races|candidates|states)(\/|$)/.test(path ?? "")) return "location";
-  if (href === "/search" && /^\/ask(\/|$)/.test(path ?? "")) return "location";
-  if (href !== "/" && path?.startsWith(`${href}/`)) return "location";
+export function currentTab(path: string | null, tab: { id: string; href: string }) {
+  if (path === tab.href) return "page";
+  if (tab.id !== "home" && path && sectionOf(path) === tab.id) return "location";
   return undefined;
 }
 
@@ -65,20 +68,13 @@ function useKeyboardFlag() {
 
 export function MobileNavigation() {
   const path = usePathname();
-  const [races, setRaces] = useState("/ballot");
   useKeyboardFlag();
-  useEffect(() => {
-    const sync = () => setRaces(placeHref(readPlace()));
-    sync();
-    window.addEventListener(PLACE_EVENT, sync);
-    return () => window.removeEventListener(PLACE_EVENT, sync);
-  }, []);
   return (
     <nav className="tabbar" aria-label="Sections">
-      {MOBILE_TABS.map(({ href, label, icon }) => (
-        <Link key={href} href={href === "/ballot" ? races : href} aria-current={currentTab(path, href)}>
-          <Icon name={icon} />
-          <span>{label}</span>
+      {MOBILE_TABS.map((tab) => (
+        <Link key={tab.id} href={tab.href} aria-current={currentTab(path, tab)}>
+          <Icon name={tab.icon} />
+          <span>{tab.label}</span>
         </Link>
       ))}
     </nav>

@@ -11,7 +11,7 @@ import { pacs } from "@/lib/tv/money";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/finance" },
-  title: "Campaign money",
+  title: "Finances",
   description: "Who gives to Kentucky’s U.S. Senate and House campaigns, from Federal Election Commission reports.",
 };
 export const revalidate = 3600;
@@ -35,7 +35,7 @@ export default function FinancePage() {
 
   return (
     <div className="wrap page-root">
-      <h1 className="t-h1 pt">Campaign money</h1>
+      <h1 className="t-h1 pt">Finances</h1>
       <p className="lede">Who gives to each campaign. Campaigns report this to the Federal Election Commission (FEC).</p>
 
       <MoneyFilter races={races.map((race) => ({ key: keyOf(race.office, race.district), label: race.office === "senate" ? "U.S. Senate" : race.short }))} sets={sets} />

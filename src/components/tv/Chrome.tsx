@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { dayLabel } from "@/lib/format";
 import { stateConfig, statePath } from "@/lib/states";
-import { HOME_NAV, NAV } from "@/lib/tv/nav";
+import { HOME_NAV, MY_RACES, SECTIONS } from "@/lib/tv/nav";
 import { siteIndex } from "@/lib/tv/site-index";
 import { CommandPalette, SearchButton } from "./client/CommandPalette";
 import { MenuSheet } from "./client/MenuSheet";
+import { PopMenu } from "./client/PopMenu";
 import { PrimaryNav } from "./client/PrimaryNav";
 import { ReportButton, ReportDialog } from "./client/Report";
-import { ThemeToggle } from "./client/ThemeToggle";
 import { Toast } from "./client/Toast";
 import { YoursLink } from "./client/Yours";
 import { Icon } from "./Icon";
@@ -16,18 +16,41 @@ import { WhereToVote } from "./Status";
 /** Last date the stored records were checked. */
 export const DATA_CHECKED = "2026-11-22";
 
-function Brand() {
+/** Red roundel with a white star, three small stars over THE VOTE. Always returns home. */
+export function Brand() {
   return (
     <Link className="brand" href="/" aria-label="THE VOTE, home">
-      <span className="brand-flag" aria-hidden="true">
-        <i />
-        <i />
-        <i />
+      <span className="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <path d="m12 4.2 2.3 4.8 5.2.7-3.8 3.7.9 5.2L12 16.1l-4.6 2.5.9-5.2-3.8-3.7 5.2-.7z" />
+        </svg>
       </span>
-      <span className="brand-name" translate="no">
-        THE VOTE
+      <span className="brand-txt">
+        <span className="brand-stars" aria-hidden="true">
+          ★ ★ ★
+        </span>
+        <span className="brand-name" translate="no">
+          THE VOTE
+        </span>
       </span>
     </Link>
+  );
+}
+
+function AlertsButton() {
+  return (
+    <PopMenu label="Alerts" kind="dialog" className="pop alerts-pop" buttonClass="icon-btn bell" buttonLabel="Alerts" button={<Icon name="bell" />}>
+      <div className="pop-h">
+        <h2>Alerts</h2>
+      </div>
+      <p className="pop-p">Follow a race or candidate. We email you when a new FEC report, a new candidate filing or certified results are posted.</p>
+      <p className="pop-p">Alerts on bills and new laws are coming next.</p>
+      <p className="pop-a">
+        <Link className="btn primary sm" href="/account">
+          My watchlist
+        </Link>
+      </p>
+    </PopMenu>
   );
 }
 
@@ -36,38 +59,36 @@ export function SiteHeader() {
   return (
     <>
       <header className="hdr">
-        <div className="wrap">
+        <div className="hdr-in">
           <Brand />
           <PrimaryNav />
           <div className="hdr-end">
-            <WhereToVote className="wtv hdr-wtv" />
             <SearchButton />
-            <ThemeToggle className="thm only-d" />
+            <AlertsButton />
+            <Link className="signin" href="/sign-in">
+              <Icon name="user" size="sm" />
+              <span>Sign in</span>
+            </Link>
             <MenuSheet>
               <nav className="sh-b mnav" aria-label="All sections">
                 <Link className="top" href={HOME_NAV.href}>
                   <Icon name={HOME_NAV.icon} size="sm" />
                   {HOME_NAV.label}
                 </Link>
-                {NAV.map((item) =>
-                  item.href === "/ballot" ? (
-                    <YoursLink key={item.href} className="top">
-                      <Icon name={item.icon} size="sm" />
-                      {item.label}
-                    </YoursLink>
-                  ) : (
-                    <Link key={item.href} className="top" href={item.href}>
-                      <Icon name={item.icon} size="sm" />
-                      {item.label}
-                    </Link>
-                  ),
-                )}
-                <WhereToVote className="top wtv" />
+                {SECTIONS.map((item) => (
+                  <Link key={item.id} className="top" href={item.href}>
+                    <Icon name={item.icon} size="sm" />
+                    {item.label}
+                  </Link>
+                ))}
+                <h3>Your races</h3>
+                <YoursLink>{MY_RACES.label}</YoursLink>
+                <WhereToVote className="wtv" />
+                <Link href="/sign-in">Sign in</Link>
                 <h3>More</h3>
                 <Link href={statePath(state)}>All {state.name} races</Link>
                 <Link href="/officeholders">Who holds office now</Link>
                 <Link href="/sources">Where our facts come from</Link>
-                <ThemeToggle className="thm mthm" />
               </nav>
             </MenuSheet>
           </div>
@@ -88,6 +109,13 @@ export function SiteFooter() {
             <Brand />
             <p>{state.name}’s U.S. Senate and House races. Every fact links to its source.</p>
           </div>
+          <nav className="f-sections" aria-label="Footer sections">
+            {SECTIONS.map((item) => (
+              <Link key={item.id} href={item.href}>
+                {item.label}
+              </Link>
+            ))}
+          </nav>
           <ul className="f-links">
             <li>
               <WhereToVote className="f-link" />

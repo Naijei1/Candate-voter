@@ -37,10 +37,10 @@ test("the site is named THE VOTE and no visitor-facing Candate name is left in s
   assert.ok(existsSync("src/app/manifest.ts"));
 });
 
-test("nav says News Feed and Candidates' Political Finances, and /updates goes to /news", () => {
-  // v13: header, phone menu and tab bar share one list of names in src/lib/tv/nav.ts.
+test("nav uses the eight section names in homepage order, and /updates goes to /news", () => {
+  // v15: header, phone menu, tab bar and homepage eyebrows share one list of names in src/lib/tv/nav.ts.
   const nav = readFileSync("src/lib/tv/nav.ts", "utf8");
-  const order = ['label: "My races"', 'label: "News"', 'label: "Campaign money"', 'label: "Search"'].map((text) => nav.indexOf(text));
+  const order = ["Election Map", "AI Tool", "News", "Finances", "Races to Watch", "Compare", "Affects Me", "Podcast & Videos"].map((text) => nav.indexOf(`label: "${text}"`));
   assert.ok(order.every((index) => index > 0), String(order));
   assert.deepEqual([...order].sort((x, y) => x - y), order);
   assert.match(nav, /href: "\/news"/);
@@ -84,17 +84,23 @@ function token(css: string, name: string): string {
   return match[1] as string;
 }
 
-test("brand red is AA with white text and clearly apart from the Republican red", () => {
+test("brand red is AA with white text and the two party colors stay far apart", () => {
+  // v15: the brand red #D21F3C is also the Republican color, so party labels always spell out the party name.
   const css = readFileSync("src/app/globals.css", "utf8");
   const brandRed = token(css, "color-brand-red");
   const rep = token(css, "color-party-rep");
+  const dem = token(css, "color-party-dem");
   const navy = token(css, "color-navy");
-  for (const color of [brandRed, rep, navy, token(css, "color-party-dem")]) {
+  for (const color of [brandRed, rep, navy]) {
     assert.ok(contrastWithWhite(color) >= 4.5, `${color} contrast ${contrastWithWhite(color)}`);
   }
-  const diff = Math.min(Math.abs(hue(brandRed) - hue(rep)), 360 - Math.abs(hue(brandRed) - hue(rep)));
-  assert.ok(diff >= 20, `hue gap ${diff}`);
-  assert.notEqual(brandRed.toLowerCase(), rep.toLowerCase());
+  // The Democratic blue is for fills, rings and large labels (3:1); small blue text uses --dem-t.
+  assert.ok(contrastWithWhite(dem) >= 3, `${dem} contrast ${contrastWithWhite(dem)}`);
+  assert.equal(brandRed.toLowerCase(), "#d21f3c");
+  assert.equal(dem.toLowerCase(), "#3d7be0");
+  const diff = Math.min(Math.abs(hue(dem) - hue(rep)), 360 - Math.abs(hue(dem) - hue(rep)));
+  assert.ok(diff >= 90, `hue gap ${diff}`);
+  assert.match(readFileSync("src/lib/tv/party.ts", "utf8"), /"Republican"/);
 });
 
 test("dark text, party chips and chart series retain contrast on their own surfaces", () => {
@@ -383,18 +389,20 @@ test("the full Senate comparison allows enough output for cited differences and 
     claim.cites.every((id) => summary.evidence.some((row) => row.id === id && row.sourceUrl))));
 });
 
-test("home order is film, map, compare, news feed, money; ZIP link stays and nothing has a pause button", () => {
-  // v13 home: hero, election status, county picks, then sources. No ZIP entry (the flow is county, then races).
-  // v14: the county picks moved inside the hero, under the headline.
+test("home runs the eight sections in nav order, with pause controls on everything that moves", () => {
+  // v15 home: hero film, then Election Map, AI Tool, News, Finances, Races to Watch, Compare and Affects Me.
   const page = readFileSync("src/app/page.tsx", "utf8");
-  assert.match(readFileSync("src/components/tv/Hero.tsx", "utf8"), /\/ballot\?county=/);
-  const order = ["<Hero", "<ElectionStatus", "/sources"].map((tag) => page.indexOf(tag));
+  const order = ["<HomeHero", "<HomeMap", "<HomeAsk", "<HomeNews", "<HomeMoney", "<HomeRaces", "<HomeCompare", "<HomeAffects"].map((tag) => page.indexOf(tag));
   assert.ok(order.every((index) => index > 0), String(order));
   assert.deepEqual([...order].sort((a, b) => a - b), order);
-  assert.equal(/ZIP code|<input/.test(page), false);
-  for (const file of ["src/components/tv/Hero.tsx", "src/components/tv/client/HeroBits.tsx", "src/components/tv/StateExplorer.tsx", "src/app/page.tsx"]) {
-    assert.equal(/pause video|play video|aria-label="Pause|>Pause</i.test(readFileSync(file, "utf8")), false, file);
-  }
+  const film = readFileSync("src/components/tv/client/home/HeroFilm.tsx", "utf8");
+  assert.match(film, /Pause film/);
+  assert.match(film, /Play film/);
+  assert.match(film, /prefers-reduced-motion: reduce/);
+  const motion = readFileSync("src/components/tv/client/home/Motion.tsx", "utf8");
+  assert.match(motion, /Pause \$\{label\}/);
+  assert.match(readFileSync("src/components/tv/home/HomeNews.tsx", "utf8"), /<MotionGroup /);
+  assert.match(readFileSync("src/components/tv/home/HomeMoney.tsx", "utf8"), /<MotionGroup /);
   assert.match(readFileSync("src/app/globals.css", "utf8"), /prefers-reduced-motion/);
 });
 

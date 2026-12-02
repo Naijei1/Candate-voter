@@ -4,37 +4,38 @@ import { join } from "node:path";
 import test from "node:test";
 import { currentTab, keyboardOpen, MOBILE_TABS, raisesKeyboard } from "../src/components/site/MobileNavigation";
 
-test("phone navigation goes directly to the five existing Kentucky guide destinations", () => {
-  // v13: Search replaces Ask in the tab bar; Ask stays reachable from Search and race pages.
-  assert.deepEqual(MOBILE_TABS.map(({ href }) => href), ["/", "/ballot", "/news", "/finance", "/search"]);
-  for (const { href, label } of MOBILE_TABS) {
-    assert.ok(existsSync(join("src/app", href, "page.tsx")), href);
-    assert.doesNotMatch(label, /about|national|states|congress|local|watchlist/i);
-    assert.equal(currentTab(href, href), "page");
+test("phone navigation goes directly to Home and four existing section pages", () => {
+  // v15: Home plus Election Map, AI Tool, News and Finances. The other sections sit in the menu.
+  assert.deepEqual(MOBILE_TABS.map(({ href }) => href), ["/", "/states/ky", "/ask", "/news", "/finance"]);
+  for (const tab of MOBILE_TABS) {
+    const page = tab.href.startsWith("/states/") ? "src/app/states/[state]/page.tsx" : join("src/app", tab.href, "page.tsx");
+    assert.ok(existsSync(page), tab.href);
+    assert.doesNotMatch(tab.label, /about|national|congress|local|watchlist/i);
+    assert.equal(currentTab(tab.href, tab), "page");
   }
 });
 
 test("detail pages keep the relevant tab marked without marking Home", () => {
   for (const [path, expected] of [
-    ["/races/2026-senate-KY/compare", "/ballot"],
-    ["/candidates", "/ballot"],
-    ["/candidates/S6KY00286", "/ballot"],
-    ["/finance/committees/C1", "/finance"],
+    ["/ballot", "map"],
+    ["/states/ky/counties/fayette", "map"],
+    ["/ask?q=x", undefined],
+    ["/news/feed", "news"],
+    ["/finance/committees/C1", "money"],
+    ["/races/2026-senate-KY", undefined],
   ] as const) {
-    assert.deepEqual(MOBILE_TABS.filter(({ href }) => currentTab(path, href)).map(({ href }) => href), [expected]);
+    assert.deepEqual(MOBILE_TABS.filter((tab) => currentTab(path, tab)).map(({ id }) => id), expected ? [expected] : [], path);
   }
-  assert.equal(currentTab("/finance-example", "/finance"), undefined);
+  assert.equal(currentTab("/finance-example", MOBILE_TABS[4]), undefined);
 });
 
-test("no ZIP entry anywhere and mockup election claims stay out of source", () => {
-  // v12: the flow is state map, then county. ZIP entry was removed from every public page.
-  const hero = readFileSync("src/components/tv/Hero.tsx", "utf8");
-  assert.doesNotMatch(hero, /<input|<Zip(?:Lookup|Search)|href=["'][^"']*zip/i);
-  for (const path of readdirSync("src/app", { recursive: true, encoding: "utf8" })) {
-    if (!/page\.tsx$/.test(path) || path.startsWith("admin")) continue;
-    const source = readFileSync(join("src/app", path), "utf8");
-    assert.doesNotMatch(source, /ZipLookup|ZipSearch|ZIP code|inputMode="numeric"/, path);
-  }
+test("ZIP entry uses the existing lookup and mockup election claims stay out of source", () => {
+  // v15: ZIP entry is back on Home and Affects Me. It calls the existing ZIP lookup through a server action
+  // and never guesses a district on its own.
+  const locate = readFileSync("src/components/tv/client/home/Locate.tsx", "utf8");
+  assert.match(locate, /findRacesByZip/);
+  assert.match(locate, /zipLookupErrorCopy/);
+  assert.doesNotMatch(locate, /zip-districts/);
   for (const path of readdirSync("src", { recursive: true, encoding: "utf8" })) {
     if (!/\.(tsx?|css|json)$/.test(path)) continue;
     const source = readFileSync(join("src", path), "utf8");
@@ -43,12 +44,14 @@ test("no ZIP entry anywhere and mockup election claims stay out of source", () =
 });
 
 test("tab names match the page titles they open", () => {
-  // v13: one set of names. Each tab label is the title of the page it opens.
-  assert.deepEqual(MOBILE_TABS.map(({ label }) => label), ["Home", "My races", "News", "Campaign money", "Search"]);
-  assert.match(readFileSync("src/app/ballot/page.tsx", "utf8"), />My races<\/h1>/);
+  // v15: one set of names from src/lib/tv/nav.ts. Each section page is titled with its full section name.
+  assert.deepEqual(MOBILE_TABS.map(({ label }) => label), ["Home", "Map", "AI Tool", "News", "Money"]);
+  assert.match(readFileSync("src/app/ask/page.tsx", "utf8"), />AI Tool<\/h1>/);
   assert.match(readFileSync("src/app/news/page.tsx", "utf8"), />News<\/h1>/);
-  assert.match(readFileSync("src/app/finance/page.tsx", "utf8"), />Campaign money<\/h1>/);
-  assert.match(readFileSync("src/app/search/page.tsx", "utf8"), /: "Search"\}<\/h1>/);
+  assert.match(readFileSync("src/app/finance/page.tsx", "utf8"), />Finances<\/h1>/);
+  assert.match(readFileSync("src/app/races/page.tsx", "utf8"), />Races to Watch<\/h1>/);
+  assert.match(readFileSync("src/app/compare/page.tsx", "utf8"), />Compare<\/h1>/);
+  assert.match(readFileSync("src/app/videos/page.tsx", "utf8"), />Podcast &amp; Videos<\/h1>/);
 });
 
 test("the tab bar hides while the on-screen keyboard is open", () => {

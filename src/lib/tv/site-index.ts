@@ -6,8 +6,8 @@ import { allRaces } from "./people";
 const PAGES: IndexEntry[] = [
   { g: "Pages", t: "My races", s: "Pick your county", h: "/ballot", i: "ballot" },
   { g: "Pages", t: "News", s: "What candidates said and news reports", h: "/news", i: "news" },
-  { g: "Pages", t: "Campaign money", s: "Who gives to each campaign", h: "/finance", i: "money" },
-  { g: "Pages", t: "Ask", s: "Answers from our records", h: "/ask", i: "ask" },
+  { g: "Pages", t: "Finances", s: "Who gives to each campaign", h: "/finance", i: "money" },
+  { g: "Pages", t: "AI Tool", s: "Answers from our records", h: "/ask", i: "ask" },
   { g: "Pages", t: "Who holds office now", s: "Kentucky members of Congress", h: "/officeholders", i: "building" },
   { g: "Pages", t: "Where our facts come from", s: "Sources and how we check", h: "/sources", i: "info" },
   { g: "Pages", t: "Home", s: "THE VOTE", h: "/", i: "home" },

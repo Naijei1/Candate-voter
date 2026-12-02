@@ -9,9 +9,8 @@ type Row = IndexEntry | { g: "Ask"; t: string; s: string; h: string; i: "ask" };
 
 export function SearchButton() {
   return (
-    <button className="srch-b" type="button" onClick={() => window.dispatchEvent(new Event("tv:search"))}>
+    <button className="icon-btn srch-b" type="button" aria-label="Search" onClick={() => window.dispatchEvent(new Event("tv:search"))}>
       <Icon name="search" />
-      <span>Search</span>
     </button>
   );
 }

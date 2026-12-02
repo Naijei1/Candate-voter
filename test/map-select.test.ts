@@ -36,17 +36,17 @@ test("map shapes drop the browser focus rectangle and keep a fill for the select
 });
 
 test("homepage is a document in the navy and red palette, not a map shell", () => {
-  // v12: the guide is county-first (CountyGuide) and the palette is navy #142B49 with crimson #a8123e, light and dark.
+  // v15: dark navy #0A1A33 with red #D21F3C, the eight-section homepage, and the county guide kept at /ballot.
   const page = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
   const brand = readFileSync(new URL("../src/content/brand.ts", import.meta.url), "utf8");
   const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
-  assert.match(page, /<Hero \/>/);
+  assert.match(page, /<HomeHero \/>/);
   assert.match(readFileSync(new URL("../src/app/ballot/page.tsx", import.meta.url), "utf8"), /<CountyGuide/);
   assert.match(brand, /Kentucky’s federal elections\./);
   assert.equal(page.includes("Landing"), false);
-  assert.match(css, /--navy-800: #142B49;/);
-  assert.match(css, /--red-600: #a8123e;/);
-  assert.match(css, /--color-navy: #142b49;/);
+  assert.match(css, /--bg: #0A1A33;/);
+  assert.match(css, /--accent: #D21F3C;/);
+  assert.match(css, /--color-navy: #0a1a33;/);
   assert.match(css, /\[data-theme="dark"\] \{/);
   assert.equal(/body\s*\{[^}]*overflow:\s*hidden/.test(css), false);
   assert.equal(/\.national-shell/.test(css), false);
