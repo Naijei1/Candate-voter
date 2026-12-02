@@ -24,8 +24,8 @@ export function clarifyRaceMarkdown(state: StateConfig = stateConfig()): string 
   return `This guide covers ${state.name}. Which race should I look at?\n\nI can list who officially filed to run. For example, U.S. Senate or ${example}.`;
 }
 
-export function votingAdviceMarkdown(state: StateConfig = stateConfig()): string {
-  return `I can't tell you who to vote for. I can show who filed for each ${state.name} race and what they've reported.`;
+export function votingAdviceMarkdown(): string {
+  return "I can't tell you who to vote for. I can show who filed for each race, who holds office now and what they've reported.";
 }
 
 export function outOfScopeMarkdown(state: StateConfig = stateConfig()): string {

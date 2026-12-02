@@ -7,6 +7,7 @@ import { openApiDocument } from "../src/lib/api/openapi-document";
 import {
   ASK_CLIENT_ABORT_MS,
   DEFAULT_HAIKU_MODEL_ID,
+  DEFAULT_NOVA_MICRO_MODEL_ID,
   DEFAULT_SONNET_MODEL_ID,
   chatModelId,
   coldAskBudgetMs,
@@ -83,6 +84,22 @@ function scripted(steps: ConverseResponse[]): ConverseFn & { calls: number } {
     return step;
   }) as unknown as ConverseFn & { calls: number };
   Object.defineProperty(fn, "calls", { get: () => calls });
+  return fn;
+}
+
+/** Scripted model that keeps the messages it was sent, so tests can read the tool results. */
+function recording(steps: ConverseResponse[]): ConverseFn & { calls: number; seen: Array<{ system: string; messages: string }> } {
+  const seen: Array<{ system: string; messages: string }> = [];
+  let calls = 0;
+  const fn = (async (input: Parameters<ConverseFn>[0]) => {
+    seen.push({ system: input.system, messages: JSON.stringify(input.messages) });
+    const step = steps[calls];
+    calls += 1;
+    if (!step) throw new Error("unexpected converse call");
+    return step;
+  }) as unknown as ConverseFn & { calls: number; seen: typeof seen };
+  Object.defineProperty(fn, "calls", { get: () => calls });
+  Object.defineProperty(fn, "seen", { get: () => seen });
   return fn;
 }
 
@@ -483,15 +500,17 @@ test("tools read the repository and do not invent a missing candidate", async ()
   assert.equal(freshness.sources[0]?.as_of, updatedAt);
 });
 
-test("Haiku 5.5 is the default Bedrock model and Sonnet is opt-in", () => {
-  assert.equal(chatModelId({}), DEFAULT_HAIKU_MODEL_ID);
+test("Nova Micro is the default Bedrock model; Nova Lite, Haiku and Sonnet are opt-in", () => {
+  assert.equal(chatModelId({}), DEFAULT_NOVA_MICRO_MODEL_ID);
+  assert.equal(DEFAULT_NOVA_MICRO_MODEL_ID, "us.amazon.nova-micro-v1:0");
+  assert.equal(chatModelId({ CANDATE_CHAT_MODEL: "nova-micro" }), "us.amazon.nova-micro-v1:0");
+  assert.equal(chatModelId({ CANDATE_CHAT_MODEL: "nova-lite" }), "us.amazon.nova-lite-v1:0");
+  assert.equal(chatModelId({ CANDATE_CHAT_MODEL: "haiku" }), DEFAULT_HAIKU_MODEL_ID);
   assert.equal(DEFAULT_HAIKU_MODEL_ID, "us.anthropic.claude-haiku-5-5");
-  assert.equal(
-    chatModelId({ CANDATE_CHAT_MODEL: "sonnet" }),
-    DEFAULT_SONNET_MODEL_ID,
-  );
+  assert.equal(chatModelId({ CANDATE_CHAT_MODEL: "sonnet" }), DEFAULT_SONNET_MODEL_ID);
   assert.equal(DEFAULT_SONNET_MODEL_ID, "us.anthropic.claude-sonnet-5-5");
-  assert.equal(chatModelId({ BEDROCK_MODEL_ID: "custom-haiku" }), "custom-haiku");
+  assert.equal(chatModelId({ BEDROCK_MODEL_ID: "custom-model" }), "custom-model");
+  assert.equal(chatModelId({ CANDATE_CHAT_MODEL: "sonnet", BEDROCK_SONNET_MODEL_ID: "custom-sonnet" }), "custom-sonnet");
   assert.match(CHAT_SYSTEM_PROMPT, /nonpartisan/i);
   assert.match(CHAT_SYSTEM_PROMPT, /voting advice/i);
   assert.match(CHAT_SYSTEM_PROMPT, /Never invent/i);
@@ -573,120 +592,45 @@ test("OpenAPI and llms.txt document the browser chat route", () => {
   assert.match(text, /out-of-cycle/);
 });
 
-test("a vague who-is-running question asks for a race and does not call the model", async () => {
-  let called = false;
+test("a vague who-is-running question goes to the Converse tool loop", async () => {
+  const repo = new MemoryVoterRepository();
+  await repo.upsertRace(race({ raceId: "2026-senate-KY", office: "senate", cycle: 2026, state: "KY", title: "U.S. Senate, Kentucky", jurisdiction: "Kentucky" }));
+  await repo.upsertCandidate(candidate({ candidateId: "S0KY00123", raceId: "2026-senate-KY", displayName: "Ada Lovelace" }));
   for (const message of ["Who's running", "Whos running"]) {
-    const response = await postChat(
-      post({ message }),
-      chatDeps(new MemoryVoterRepository(), async () => {
-        called = true;
-        throw new Error("model should not be called");
-      }),
-    );
+    const converse = recording([
+      toolUse("list_races", { state: "KY", cycle: 2026 }),
+      toolUse("get_race", { raceId: "2026-senate-KY" }),
+      modelJson({ answer_markdown: "**Ada Lovelace** filed for U.S. Senate, Kentucky.", sources: [], refused: false, mode: "factual" }),
+    ]);
+    const response = await postChat(post({ message }), chatDeps(repo, converse));
     assert.equal(response.status, 200, message);
-    const payload = (await response.json()) as {
-      answer_markdown: string;
-      refused: boolean;
-      mode: string;
-      sources: unknown[];
-    };
+    const payload = (await response.json()) as { answer_markdown: string; refused: boolean; sources: Array<{ url: string }> };
+    assert.equal(converse.calls, 3, message);
     assert.equal(payload.refused, false);
-    assert.equal(payload.mode, "factual");
-    assert.match(payload.answer_markdown, /which race/i);
-    assert.equal(payload.answer_markdown.includes("Alabama"), false);
-    assert.equal(/50 states/i.test(payload.answer_markdown), false);
-    assert.equal(/every state/i.test(payload.answer_markdown), false);
-    assert.deepEqual(payload.sources, []);
+    assert.match(payload.answer_markdown, /Ada Lovelace/);
+    assert.match(converse.seen[2]?.messages ?? "", /Ada Lovelace/);
+    assert.ok(payload.sources.some((source) => source.url === "https://voter.example/races/2026-senate-KY"));
   }
-  assert.equal(called, false);
 });
 
-test("who is running with a state or ZIP does not ask which state", async () => {
+test("who is running with a state or ZIP sends that place to the model", async () => {
   const repo = new MemoryVoterRepository();
-  await repo.upsertRace(
-    race({
-      raceId: "2026-senate-KY",
-      office: "senate",
-      cycle: 2026,
-      state: "KY",
-      title: "U.S. Senate, Kentucky",
-      jurisdiction: "Kentucky",
-    }),
-  );
-  await repo.upsertCandidate(
-    candidate({
-      candidateId: "S0KY00123",
-      raceId: "2026-senate-KY",
-      displayName: "Ada Lovelace",
-      partyAffiliation: "DEM",
-    }),
-  );
-  let called = false;
-  const byState = await postChat(
-    post({ message: "Who's running", state: "ky", cycle: 2026, year: 2026 }),
-    chatDeps(repo, async () => {
-      called = true;
-      throw new Error("model should not be called");
-    }),
-  );
-  assert.equal(byState.status, 200);
-  const stateBody = (await byState.json()) as { answer_markdown: string; mode: string };
-  assert.equal(stateBody.mode, "factual");
-  assert.match(stateBody.answer_markdown, /Kentucky/);
-  assert.match(stateBody.answer_markdown, /Ada Lovelace/);
-  assert.doesNotMatch(stateBody.answer_markdown, /which state/i);
-  assert.equal(called, false);
+  const answer = modelJson({ answer_markdown: "Based on public FEC records, nothing matched.", sources: [], refused: true, mode: "factual" });
+  const byState = recording([answer]);
+  const stateResponse = await postChat(post({ message: "Who's running", state: "ky", cycle: 2026, year: 2026 }), chatDeps(repo, byState));
+  assert.equal(stateResponse.status, 200);
+  assert.equal(byState.calls, 1);
+  assert.match(byState.seen[0]?.messages ?? "", /state: KY \(Kentucky\)/);
+  assert.match(byState.seen[0]?.messages ?? "", /Do not ask which state/);
 
-  for (const message of [
-    "Who is running in Kentucky?",
-    "Who can I vote for in Kentucky?",
-    "Who can I vote for in KY?",
-    "Who is on my ballot?",
-    "Who is on the ballot?",
-    "What am I voting for?",
-  ]) {
-    const response = await postChat(post({ message, cycle: 2026 }), chatDeps(repo, async () => {
-      throw new Error("model should not be called for a roster");
-    }));
-    assert.equal(response.status, 200, message);
-    const body = await response.json();
-    assert.equal(body.refused, false, message);
-    assert.equal(body.answer_markdown, stateBody.answer_markdown, message);
-  }
-
-  const byZip = await postChat(
+  const byZip = recording([answer]);
+  const zipResponse = await postChat(
     post({ message: "Who is running?", zip: "40202-1234", cycle: 2026 }),
-    chatDeps(
-      repo,
-      async () => {
-        called = true;
-        throw new Error("model should not be called");
-      },
-      {
-        lookupZip: async () => ({ state: "KY", districts: ["03"] }),
-      },
-    ),
+    chatDeps(repo, byZip, { lookupZip: async () => ({ state: "KY", districts: ["03"] }) }),
   );
-  assert.equal(byZip.status, 200);
-  const zipBody = (await byZip.json()) as { answer_markdown: string };
-  assert.match(zipBody.answer_markdown, /40202/);
-  assert.match(zipBody.answer_markdown, /Kentucky/);
-  assert.doesNotMatch(zipBody.answer_markdown, /which state/i);
-
-  const missed = await postChat(
-    post({ message: "Who's running", zip: "99999" }),
-    chatDeps(
-      repo,
-      async () => {
-        throw new Error("model should not be called");
-      },
-      { lookupZip: async () => null },
-    ),
-  );
-  const missedBody = (await missed.json()) as { answer_markdown: string };
-  assert.match(missedBody.answer_markdown, /99999/);
-  assert.match(missedBody.answer_markdown, /didn't match/i);
-  assert.doesNotMatch(missedBody.answer_markdown, /which state/i);
+  assert.equal(zipResponse.status, 200);
+  assert.match(byZip.seen[0]?.messages ?? "", /state: KY \(Kentucky\)/);
+  assert.match(byZip.seen[0]?.messages ?? "", /zip: 40202/);
 
   const prompt = userPrompt({
     message: "Who's running",
@@ -700,116 +644,30 @@ test("who is running with a state or ZIP does not ask which state", async () => 
   assert.match(prompt, /Do not ask which state/);
   assert.match(prompt, /Senate contest only/);
   assert.match(prompt, /Do not list House candidates from other districts/);
-  assert.equal(called, false);
 });
 
-test("a Senate question does not list House candidates from other districts", async () => {
+test("a Senate question does not hand the model House candidates from other districts", async () => {
   const repo = new MemoryVoterRepository();
-  await repo.upsertRace(
-    race({
-      raceId: "2026-senate-KY",
-      office: "senate",
-      cycle: 2026,
-      state: "KY",
-      title: "U.S. Senate, Kentucky",
-      jurisdiction: "Kentucky",
-    }),
-  );
-  await repo.upsertCandidate(
-    candidate({
-      candidateId: "S0KY00123",
-      raceId: "2026-senate-KY",
-      displayName: "Ada Lovelace",
-      partyAffiliation: "DEM",
-      office: "senate",
-    }),
-  );
-  await repo.upsertRace(
-    race({
-      raceId: "2026-house-KY-03",
-      office: "house",
-      cycle: 2026,
-      state: "KY",
-      district: "03",
-      title: "U.S. House, Kentucky District 3",
-      jurisdiction: "Kentucky District 3",
-    }),
-  );
-  await repo.upsertCandidate(
-    candidate({
-      candidateId: "H0KY03001",
-      raceId: "2026-house-KY-03",
-      displayName: "Grace Hopper",
-      partyAffiliation: "DEM",
-      office: "house",
-    }),
-  );
-  const prefix =
-    "Page context: browsing Kentucky · 2026. Stored Senate and House race ids: 2026-senate-KY, 2026-house-KY-03, 2026-house-KY-06.";
+  await repo.upsertRace(race({ raceId: "2026-senate-KY", office: "senate", cycle: 2026, state: "KY", title: "U.S. Senate, Kentucky", jurisdiction: "Kentucky" }));
+  await repo.upsertCandidate(candidate({ candidateId: "S0KY00123", raceId: "2026-senate-KY", displayName: "Ada Lovelace", partyAffiliation: "DEM", office: "senate" }));
+  await repo.upsertRace(race({ raceId: "2026-house-KY-03", office: "house", cycle: 2026, state: "KY", district: "03", title: "U.S. House, Kentucky District 3", jurisdiction: "Kentucky District 3" }));
+  await repo.upsertCandidate(candidate({ candidateId: "H0KY03001", raceId: "2026-house-KY-03", displayName: "Grace Hopper", partyAffiliation: "DEM", office: "house" }));
+  const converse = recording([
+    toolUse("list_races", { state: "KY", cycle: 2026 }),
+    toolUse("get_race", { raceId: "2026-senate-KY" }),
+    modelJson({ answer_markdown: "**Ada Lovelace** filed for U.S. Senate, Kentucky.", sources: [], refused: false, mode: "factual" }),
+  ]);
   const senate = await postChat(
-    post({
-      message: `${prefix}\n\nWho's running for Senate?`,
-      state: "KY",
-      raceId: "2026-senate-KY",
-      cycle: 2026,
-      year: 2026,
-    }),
-    chatDeps(repo, async () => {
-      throw new Error("model should not be called");
-    }),
+    post({ message: "Who's running for Senate?", state: "KY", raceId: "2026-senate-KY", cycle: 2026, year: 2026 }),
+    chatDeps(repo, converse),
   );
   assert.equal(senate.status, 200);
+  const toolResults = converse.seen.slice(1).map((call) => call.messages).join("\n");
+  assert.match(toolResults, /Ada Lovelace/);
+  assert.doesNotMatch(toolResults, /Grace Hopper/);
   const senateBody = (await senate.json()) as { answer_markdown: string; sources: { url: string }[] };
   assert.match(senateBody.answer_markdown, /Ada Lovelace/);
-  assert.equal(senateBody.answer_markdown.includes("Grace Hopper"), false);
-  assert.equal(/District\s+3/.test(senateBody.answer_markdown), false);
-  assert.equal(
-    senateBody.sources.some((source) => source.url.includes("house-KY")),
-    false,
-  );
-
-  const both = await postChat(
-    post({ message: "Who's running", state: "KY", cycle: 2026, year: 2026 }),
-    chatDeps(repo, async () => {
-      throw new Error("model should not be called");
-    }),
-  );
-  const bothBody = (await both.json()) as { answer_markdown: string };
-  assert.match(bothBody.answer_markdown, /Ada Lovelace/);
-  assert.match(bothBody.answer_markdown, /Grace Hopper/);
-});
-
-test("a model that asks which state is replaced when the page sent a race", async () => {
-  const repo = new MemoryVoterRepository();
-  await repo.upsertRace(
-    race({
-      raceId: "2026-house-TX-07",
-      office: "house",
-      cycle: 2026,
-      state: "TX",
-      district: "07",
-      title: "U.S. House, Texas District 7",
-      jurisdiction: "Texas District 7",
-    }),
-  );
-  const response = await postChat(
-    post({ message: "Summarize this contest.", raceId: "2026-house-TX-07", cycle: 2026 }),
-    chatDeps(
-      repo,
-      scripted([
-        modelJson({
-          answer_markdown: "Which state should I look at?",
-          sources: [],
-          refused: false,
-          mode: "factual",
-        }),
-      ]),
-    ),
-  );
-  assert.equal(response.status, 200);
-  const payload = (await response.json()) as { answer_markdown: string };
-  assert.doesNotMatch(payload.answer_markdown, /which state/i);
-  assert.match(payload.answer_markdown, /Texas/);
+  assert.equal(senateBody.sources.some((source) => source.url.includes("house-KY")), false);
 });
 
 test("who is running with a raceId stays on that race", async () => {
@@ -937,7 +795,7 @@ test("alignment without a race still refuses to invent positions", async () => {
   assert.deepEqual(payload.sources, []);
 });
 
-test("2026 coming-up answers lead with the midterm ballot, not a presidential general", async () => {
+test("list_races marks a 2026 presidential row out-of-cycle and the midterm calendar", async () => {
   const repo = new MemoryVoterRepository();
   await repo.upsertRace(
     race({
@@ -970,80 +828,6 @@ test("2026 coming-up answers lead with the midterm ballot, not a presidential ge
       jurisdiction: "United States",
     }),
   );
-
-  let called = false;
-  const response = await postChat(
-    post({ message: "What elections are coming up", cycle: 2026 }),
-    chatDeps(repo, async () => {
-      called = true;
-      throw new Error("model should not be called");
-    }),
-  );
-  assert.equal(called, false);
-  assert.equal(response.status, 200);
-  const payload = (await response.json()) as {
-    answer_markdown: string;
-    mode: string;
-    refreshedAt: string | null;
-    sources: Array<{ title: string; url: string }>;
-  };
-  assert.equal(payload.mode, "factual");
-  assert.match(payload.answer_markdown, /^\*\*2026 is a midterm year\.\*\*/);
-  assert.match(payload.answer_markdown, /U\.S\. Senate and U\.S\. House/);
-  assert.match(payload.answer_markdown, /no presidential general election/i);
-  assert.doesNotMatch(payload.answer_markdown, /one national presidential/i);
-  const senateAt = payload.answer_markdown.indexOf("U.S. Senate");
-  const filingAt = payload.answer_markdown.search(/out-of-cycle/i);
-  assert.equal(senateAt >= 0 && filingAt > senateAt, true);
-  assert.match(payload.answer_markdown, /2026 U\.S\. presidential filings/);
-  assert.equal(RACE_SLUG.test(proseWithoutUrls(payload.answer_markdown)), false);
-  assert.equal(payload.answer_markdown.match(/is a midterm year/gi)?.length, 1);
-  assert.equal(payload.answer_markdown.match(/Source: FEC Form 2 filings\./gi)?.length, 1);
-  assert.equal(payload.answer_markdown.match(/no presidential general election/gi)?.length, 1);
-  assert.equal(payload.refreshedAt, null);
-  assert.equal(new Set(payload.sources.map((source) => source.url)).size, payload.sources.length);
-  for (const source of payload.sources) {
-    assert.equal(RACE_SLUG.test(source.title), false);
-    assert.match(source.title, /2026 U\.S\. presidential filings/);
-  }
-  assert.equal(
-    payload.sources.some((source) => source.url.includes("2026-senate-NY")),
-    false,
-  );
-
-  const ny = await postChat(
-    post({ message: "What elections are coming up in New York?", cycle: 2026 }),
-    chatDeps(repo, async () => {
-      throw new Error("model should not be called");
-    }),
-  );
-  const nyBody = (await ny.json()) as {
-    answer_markdown: string;
-    sources: Array<{ title: string; url: string }>;
-  };
-  assert.match(nyBody.answer_markdown, /U\.S\. Senate, New York/);
-  assert.match(nyBody.answer_markdown, /^\*\*2026 is a midterm year\.\*\*/);
-  assert.equal(nyBody.answer_markdown.match(/is a midterm year/gi)?.length, 1);
-  assert.equal(RACE_SLUG.test(proseWithoutUrls(nyBody.answer_markdown)), false);
-  assert.equal(
-    nyBody.sources.some((source) => source.title === "U.S. Senate, New York"),
-    true,
-  );
-  for (const source of nyBody.sources) {
-    assert.equal(RACE_SLUG.test(source.title), false);
-  }
-
-  const presidentialYear = await postChat(
-    post({ message: "What elections are coming up", cycle: 2028 }),
-    chatDeps(repo, async () => {
-      throw new Error("model should not be called");
-    }),
-  );
-  const yearBody = (await presidentialYear.json()) as { answer_markdown: string };
-  assert.match(yearBody.answer_markdown, /^\*\*2028 is a presidential election year\.\*\*/);
-  assert.match(yearBody.answer_markdown, /2028 U\.S\. presidential filings/);
-  assert.equal(RACE_SLUG.test(proseWithoutUrls(yearBody.answer_markdown)), false);
-  assert.equal(yearBody.answer_markdown.match(/is a presidential election year/gi)?.length, 1);
 
   const listed = await executeChatTool(
     "list_races",
@@ -1085,21 +869,6 @@ test("repeated midterm framing is said once, including when the question already
   assert.equal(body.answer_markdown.match(/no presidential general election/gi)?.length, 1);
   assert.equal(body.answer_markdown.match(/not a full ballot/gi)?.length, 1);
   assert.match(body.answer_markdown, /early or out-of-cycle filing/i);
-
-  const alreadySaid = await postChat(
-    post({
-      message:
-        "What elections are coming up? 2026 is a midterm year. There is no presidential general election.",
-      cycle: 2026,
-    }),
-    chatDeps(new MemoryVoterRepository(), async () => {
-      throw new Error("model should not be called");
-    }),
-  );
-  const said = (await alreadySaid.json()) as { answer_markdown: string };
-  assert.equal(said.answer_markdown.match(/is a midterm year/gi)?.length ?? 0, 0);
-  assert.equal(said.answer_markdown.match(/no presidential general election/gi)?.length ?? 0, 0);
-  assert.match(said.answer_markdown, /U\.S\. Senate and U\.S\. House/);
 });
 
 test("source titles are human and equivalent urls collapse", async () => {
@@ -1394,81 +1163,20 @@ test("scoped polish drops another year, another state, and House districts", () 
   assert.match(calendar.answer_markdown, /U\.S\. House/);
 });
 
-test("a Senate race count and list stay on that contest and do not scan the state", async () => {
+test("a Senate race lookup stays on that contest and does not scan the state", async () => {
   class NoCycleList extends MemoryVoterRepository {
     override async listRacesByCycle(): Promise<Race[]> {
       throw new Error("listRacesByCycle should not run");
     }
   }
   const repo = new NoCycleList();
-  await repo.upsertRace(
-    race({
-      raceId: "2026-senate-KY",
-      office: "senate",
-      cycle: 2026,
-      state: "KY",
-      title: "U.S. Senate, Kentucky",
-      jurisdiction: "Kentucky",
-    }),
-  );
-  await repo.upsertRace(
-    race({
-      raceId: "2026-house-KY-01",
-      office: "house",
-      cycle: 2026,
-      state: "KY",
-      district: "01",
-      title: "U.S. House, Kentucky District 1",
-      jurisdiction: "Kentucky District 1",
-    }),
-  );
-  await repo.upsertRace(
-    race({
-      raceId: "2028-senate-KY",
-      office: "senate",
-      cycle: 2028,
-      state: "KY",
-      title: "U.S. Senate, Kentucky",
-      jurisdiction: "Kentucky",
-    }),
-  );
-  await repo.upsertCandidate(
-    candidate({
-      candidateId: "S0KY00111",
-      raceId: "2026-senate-KY",
-      displayName: "Ada Senate",
-      office: "senate",
-      partyAffiliation: "DEM",
-    }),
-  );
-  await repo.upsertCandidate(
-    candidate({
-      candidateId: "S0KY00222",
-      raceId: "2026-senate-KY",
-      displayName: "Bea Senate",
-      office: "senate",
-      partyAffiliation: "REP",
-    }),
-  );
-  await repo.upsertCandidate(
-    candidate({
-      candidateId: "H6KY01001",
-      raceId: "2026-house-KY-01",
-      displayName: "Cara House",
-      office: "house",
-      partyAffiliation: "DEM",
-    }),
-  );
-  await repo.upsertCandidate(
-    candidate({
-      candidateId: "S8KY00333",
-      raceId: "2028-senate-KY",
-      displayName: "Dana Future",
-      office: "senate",
-      partyAffiliation: "IND",
-    }),
-  );
-
+  await repo.upsertRace(race({ raceId: "2026-senate-KY", office: "senate", cycle: 2026, state: "KY", title: "U.S. Senate, Kentucky", jurisdiction: "Kentucky" }));
+  await repo.upsertRace(race({ raceId: "2026-house-KY-01", office: "house", cycle: 2026, state: "KY", district: "01", title: "U.S. House, Kentucky District 1", jurisdiction: "Kentucky District 1" }));
+  await repo.upsertRace(race({ raceId: "2028-senate-KY", office: "senate", cycle: 2028, state: "KY", title: "U.S. Senate, Kentucky", jurisdiction: "Kentucky" }));
+  await repo.upsertCandidate(candidate({ candidateId: "S0KY00111", raceId: "2026-senate-KY", displayName: "Ada Senate", office: "senate", partyAffiliation: "DEM" }));
+  await repo.upsertCandidate(candidate({ candidateId: "S0KY00222", raceId: "2026-senate-KY", displayName: "Bea Senate", office: "senate", partyAffiliation: "REP" }));
+  await repo.upsertCandidate(candidate({ candidateId: "H6KY01001", raceId: "2026-house-KY-01", displayName: "Cara House", office: "house", partyAffiliation: "DEM" }));
+  await repo.upsertCandidate(candidate({ candidateId: "S8KY00333", raceId: "2028-senate-KY", displayName: "Dana Future", office: "senate", partyAffiliation: "IND" }));
   const refreshedAt = "2026-10-27T18:04:00.000Z";
   await repo.saveWatermark({
     source: "fec-efile-form2",
@@ -1481,74 +1189,23 @@ test("a Senate race count and list stay on that contest and do not scan the stat
     skipped: 0,
     updatedAt: refreshedAt,
   });
-  const deps = chatDeps(repo, async () => {
-    throw new Error("model should not be called");
-  });
-  for (const message of [
-    "How many Senate candidates have filed?",
-    "Who is running for Senate?",
-    "Who is in the race?",
-    "List the candidates",
-  ]) {
-    const response = await postChat(
-      post({ message, raceId: "2026-senate-KY", cycle: 2026, year: 2026, state: "KY" }),
-      deps,
-    );
+  for (const message of ["How many Senate candidates have filed?", "Who is running for Senate?", "How many House candidates have filed?"]) {
+    const converse = recording([
+      toolUse("list_races", { state: "KY", office: "house", cycle: 2028 }),
+      toolUse("get_race", { raceId: "2026-senate-KY" }),
+      modelJson({ answer_markdown: "**2** filed: **Ada Senate** and **Bea Senate**.", sources: [], refused: false, mode: "factual" }),
+    ]);
+    const response = await postChat(post({ message, raceId: "2026-senate-KY", cycle: 2026, year: 2026, state: "KY" }), chatDeps(repo, converse));
     assert.equal(response.status, 200, message);
-    const payload = (await response.json()) as {
-      answer_markdown: string;
-      refreshedAt: string;
-      sources: Array<{ url: string; as_of: string }>;
-    };
-    assert.match(payload.answer_markdown, /\*\*2\*\*/);
-    assert.match(payload.answer_markdown, /Ada Senate/);
-    assert.match(payload.answer_markdown, /Bea Senate/);
-    assert.match(payload.answer_markdown, /U\.S\. Senate, Kentucky/);
-    assert.doesNotMatch(payload.answer_markdown, /Cara House/);
-    assert.doesNotMatch(payload.answer_markdown, /Dana Future/);
-    assert.doesNotMatch(payload.answer_markdown, /2028/);
-    assert.doesNotMatch(payload.answer_markdown, /District/);
-    assert.equal(RACE_SLUG.test(proseWithoutUrls(payload.answer_markdown)), false);
-    const list = /^(?:who|list)\b/i.test(message);
-    if (list) {
-      assert.match(payload.answer_markdown, /^- \*\*Ada Senate\*\*/m);
-    } else {
-      assert.match(payload.answer_markdown, /Ada Senate and Bea Senate/);
-      assert.doesNotMatch(payload.answer_markdown, /^- \*\*/m);
-    }
+    const toolResults = converse.seen.slice(1).map((call) => call.messages).join("\n");
+    assert.match(toolResults, /Ada Senate/);
+    assert.match(toolResults, /Bea Senate/);
+    assert.doesNotMatch(toolResults, /Cara House|Dana Future/);
+    const payload = (await response.json()) as { refreshedAt: string; sources: Array<{ url: string; as_of: string }> };
     assert.equal(payload.refreshedAt, refreshedAt);
-    assert.equal(
-      payload.sources.some(
-        (source) =>
-          source.url === "https://voter.example/races/2026-senate-KY" && source.as_of === refreshedAt,
-      ),
-      true,
-    );
-    assert.equal(
-      payload.sources.some((source) => source.as_of === updatedAt || /2028/.test(source.as_of)),
-      false,
-    );
-    assert.equal(
-      payload.sources.some((source) => source.url.includes("house") || source.url.includes("2028")),
-      false,
-    );
+    assert.ok(payload.sources.some((source) => source.url === "https://voter.example/races/2026-senate-KY" && source.as_of === refreshedAt));
+    assert.equal(payload.sources.some((source) => source.url.includes("house") || source.url.includes("2028")), false);
   }
-
-  const otherChamber = await postChat(
-    post({
-      message: "How many House candidates have filed?",
-      raceId: "2026-senate-KY",
-      cycle: 2026,
-      state: "KY",
-    }),
-    deps,
-  );
-  assert.equal(otherChamber.status, 200);
-  const otherBody = (await otherChamber.json()) as { answer_markdown: string };
-  assert.match(otherBody.answer_markdown, /stays on that contest/i);
-  assert.match(otherBody.answer_markdown, /Ada Senate/);
-  assert.doesNotMatch(otherBody.answer_markdown, /Cara House/);
-  assert.doesNotMatch(otherBody.answer_markdown, /District 1/);
 });
 
 test("a Senate count or who-list returns the timeout code when the race read does not finish", async () => {
@@ -1614,26 +1271,9 @@ test("Ask applies its deadline to both counter waits", { timeout: 1_000 }, async
 test("a future row stamp is not the Ask as-of when the page refresh is known", async () => {
   const repo = new MemoryVoterRepository();
   const refresh = "2026-10-27T18:04:00.000Z";
-  await repo.upsertRace(
-    race({
-      raceId: "2026-senate-KY",
-      office: "senate",
-      cycle: 2026,
-      state: "KY",
-      title: "U.S. Senate, Kentucky",
-      jurisdiction: "Kentucky",
-      updatedAt: "2028-10-26T00:00:00.000Z",
-    }),
-  );
-  await repo.upsertCandidate(
-    candidate({
-      candidateId: "S0KY00111",
-      raceId: "2026-senate-KY",
-      displayName: "Ada Senate",
-      office: "senate",
-      updatedAt: "2028-10-26T00:00:00.000Z",
-    }),
-  );
+  const future = "2028-10-26T00:00:00.000Z";
+  await repo.upsertRace(race({ raceId: "2026-senate-KY", office: "senate", cycle: 2026, state: "KY", title: "U.S. Senate, Kentucky", jurisdiction: "Kentucky", updatedAt: future }));
+  await repo.upsertCandidate(candidate({ candidateId: "S0KY00111", raceId: "2026-senate-KY", displayName: "Ada Senate", office: "senate", updatedAt: future }));
   await repo.saveWatermark({
     source: "fec-efile-form2",
     lastLoadTimestamp: "2026-10-27 17:00:00",
@@ -1645,40 +1285,23 @@ test("a future row stamp is not the Ask as-of when the page refresh is known", a
     skipped: 0,
     updatedAt: refresh,
   });
+  const answer = modelJson({ answer_markdown: "**Ada Senate** filed for U.S. Senate, Kentucky.", sources: [], refused: false, mode: "factual" });
   const response = await postChat(
     post({ message: "Who is running for Senate?", raceId: "2026-senate-KY", cycle: 2026 }),
-    chatDeps(repo, async () => {
-      throw new Error("model should not be called");
-    }),
+    chatDeps(repo, scripted([toolUse("get_race", { raceId: "2026-senate-KY" }), answer])),
   );
   assert.equal(response.status, 200);
-  const payload = (await response.json()) as {
-    refreshedAt: string;
-    sources: Array<{ as_of: string }>;
-    answer_markdown: string;
-  };
+  const payload = (await response.json()) as { refreshedAt: string; sources: Array<{ as_of: string }>; answer_markdown: string };
   assert.equal(payload.refreshedAt, refresh);
   assert.equal(payload.sources[0]?.as_of, refresh);
   assert.doesNotMatch(JSON.stringify(payload.sources), /2028/);
   assert.doesNotMatch(payload.answer_markdown, /2028/);
 
   const bare = new MemoryVoterRepository();
-  await bare.upsertRace(
-    race({
-      raceId: "2026-senate-KY",
-      office: "senate",
-      cycle: 2026,
-      state: "KY",
-      title: "U.S. Senate, Kentucky",
-      jurisdiction: "Kentucky",
-      updatedAt: "2028-10-26T00:00:00.000Z",
-    }),
-  );
+  await bare.upsertRace(race({ raceId: "2026-senate-KY", office: "senate", cycle: 2026, state: "KY", title: "U.S. Senate, Kentucky", jurisdiction: "Kentucky", updatedAt: future }));
   const withoutCursor = await postChat(
     post({ message: "How many have filed?", raceId: "2026-senate-KY", cycle: 2026 }),
-    chatDeps(bare, async () => {
-      throw new Error("model should not be called");
-    }),
+    chatDeps(bare, scripted([toolUse("get_race", { raceId: "2026-senate-KY" }), modelJson({ answer_markdown: "No one has filed for U.S. Senate, Kentucky.", sources: [], refused: false })])),
   );
   const bareBody = (await withoutCursor.json()) as { sources: Array<{ as_of: string }> };
   assert.equal(bareBody.sources[0]?.as_of, "unknown");
@@ -1689,43 +1312,16 @@ test("a live repository still answers who-is-running from prototype reads", asyn
     readonly liveReads = true;
   }
   const repo = new LiveFake();
-  await repo.upsertRace(
-    race({
-      raceId: "2026-senate-KY",
-      office: "senate",
-      cycle: 2026,
-      state: "KY",
-      title: "U.S. Senate, Kentucky",
-      jurisdiction: "Kentucky",
-    }),
-  );
-  await repo.upsertCandidate(
-    candidate({
-      candidateId: "S0KY00111",
-      raceId: "2026-senate-KY",
-      displayName: "Ada Senate",
-      office: "senate",
-    }),
-  );
-  const response = await postChat(
-    post({ message: "Who is running for Senate?", raceId: "2026-senate-KY", cycle: 2026 }),
-    chatDeps(repo, async () => {
-      throw new Error("model should not be called");
-    }),
-  );
+  await repo.upsertRace(race({ raceId: "2026-senate-KY", office: "senate", cycle: 2026, state: "KY", title: "U.S. Senate, Kentucky", jurisdiction: "Kentucky" }));
+  await repo.upsertCandidate(candidate({ candidateId: "S0KY00111", raceId: "2026-senate-KY", displayName: "Ada Senate", office: "senate" }));
+  const converse = recording([
+    toolUse("get_race", { raceId: "2026-senate-KY" }),
+    modelJson({ answer_markdown: "**Ada Senate** filed for U.S. Senate, Kentucky.", sources: [], refused: false, mode: "factual" }),
+  ]);
+  const response = await postChat(post({ message: "Who is running for Senate?", raceId: "2026-senate-KY", cycle: 2026 }), chatDeps(repo, converse));
   assert.equal(response.status, 200);
-  const payload = (await response.json()) as { answer_markdown: string };
-  assert.match(payload.answer_markdown, /Ada Senate/);
-
-  const upcoming = await postChat(
-    post({ message: "What elections are coming up?", cycle: 2026 }),
-    chatDeps(repo, async () => {
-      throw new Error("model should not be called");
-    }),
-  );
-  assert.equal(upcoming.status, 200);
-  const calendar = (await upcoming.json()) as { answer_markdown: string };
-  assert.match(calendar.answer_markdown, /midterm/i);
+  assert.match(converse.seen[1]?.messages ?? "", /Ada Senate/);
+  assert.match(((await response.json()) as { answer_markdown: string }).answer_markdown, /Ada Senate/);
 });
 
 test("a cold process keeps the Ask budget inside the browser abort", () => {
@@ -1886,143 +1482,24 @@ test("Senate page tools and model text stay on the race year and chamber", async
     body.sources.some((source) => /house-|2028-/.test(source.url)),
     false,
   );
-
-  const upcoming = await postChat(
-    post({
-      message: "What elections are coming up?",
-      raceId: "2026-senate-KY",
-      cycle: 2026,
-      state: "KY",
-    }),
-    chatDeps(repo, async () => {
-      throw new Error("model should not be called");
-    }),
-  );
-  assert.equal(upcoming.status, 200);
-  const upcomingBody = (await upcoming.json()) as { answer_markdown: string };
-  assert.match(upcomingBody.answer_markdown, /U\.S\. Senate, Kentucky/);
-  assert.doesNotMatch(upcomingBody.answer_markdown, /Cara House/);
-  assert.doesNotMatch(upcomingBody.answer_markdown, /District 1/);
-  assert.doesNotMatch(upcomingBody.answer_markdown, /2028/);
-
-  const statePanel = await postChat(
-    post({
-      message:
-        "Page context: browsing Kentucky · 2026. Stored Senate and House race ids: 2026-senate-KY, 2026-house-KY-01.\n\nCompare all House and Senate candidates.",
-      raceId: "2026-senate-KY",
-      cycle: 2026,
-      state: "KY",
-    }),
-    chatDeps(repo, async () => {
-      throw new Error("model should not be called");
-    }),
-  );
-  assert.equal(statePanel.status, 200);
-  const panelBody = (await statePanel.json()) as { answer_markdown: string };
-  assert.match(panelBody.answer_markdown, /Ada Senate/);
-  assert.match(panelBody.answer_markdown, /Cara House/);
-});
-
-test("state roster keeps Senate filers when House filers exceed the name cap", async () => {
-  const repo = new MemoryVoterRepository();
-  for (let d = 1; d <= 6; d += 1) {
-    const raceId = `2026-house-KY-0${d}`;
-    await repo.upsertRace(race({ raceId, office: "house", cycle: 2026, state: "KY", district: `0${d}`, title: `U.S. House, Kentucky District ${d}`, jurisdiction: "Kentucky" }));
-    for (let i = 0; i < 3; i += 1) {
-      await repo.upsertCandidate(candidate({ candidateId: `H${i}KY0${d}${i}${d}${i}`, raceId, displayName: `${["Avery","Blake","Casey"][i]} ${["Adams","Brooks","Carter","Dixon","Ellis","Foster"][d - 1]}`, partyAffiliation: "REP" }));
-    }
-  }
-  await repo.upsertRace(race({ raceId: "2026-senate-KY", office: "senate", cycle: 2026, state: "KY", title: "U.S. Senate, Kentucky", jurisdiction: "Kentucky" }));
-  await repo.upsertCandidate(candidate({ candidateId: "S0KY00999", raceId: "2026-senate-KY", displayName: "Senate Filer", partyAffiliation: "DEM" }));
-  const response = await postChat(post({ message: "Who is running in Kentucky?", cycle: 2026 }), chatDeps(repo, async () => {
-    throw new Error("model should not be called for a roster");
-  }));
-  const body = (await response.json()) as { answer_markdown: string };
-  assert.match(body.answer_markdown, /Senate Filer/);
-  assert.doesNotMatch(body.answer_markdown, /No Senate filing found/);
-});
-
-test("Kentucky District 3 questions use the ballot while statewide questions use the roster", async () => {
-  const repo = new MemoryVoterRepository();
-  const raceId = "2026-house-KY-01";
-  await repo.upsertRace(race({ raceId, office: "house", cycle: 2026, state: "KY", district: "01", title: "U.S. House District 1, Kentucky" }));
-  await repo.upsertCandidate(candidate({ raceId, candidateId: "H6KY01001", displayName: "District One Filer", office: "house" }));
-  const converse = scripted([]);
-  const deps = chatDeps(repo, converse);
-
-  for (const message of [
-    "Who is running in Kentucky House District 3?",
-    "Who is on the ballot in KY's District 3?",
-  ]) {
-    const response = await postChat(post({ message, cycle: 2026 }), deps);
-    assert.equal(response.status, 200, message);
-    const { answer_markdown: answer } = await response.json();
-    assert.match(answer, /U\.S\. House District 3/);
-    assert.match(answer, /Morgan McGarvey/);
-    assert.match(answer, /Maria Teresa Rodriguez/);
-    assert.doesNotMatch(answer, /District One Filer|Ed Gallrein/);
-  }
-
-  const statewide = await postChat(post({ message: "Who is running in Kentucky?", cycle: 2026 }), deps);
-  assert.equal(statewide.status, 200);
-  assert.match((await statewide.json()).answer_markdown, /District One Filer/);
-  assert.equal(converse.calls, 0);
 });
 
 test("a Senate page question about District 3 stays on the Senate race", async () => {
   const repo = new MemoryVoterRepository();
-  await repo.upsertRace(race({
-    raceId: "2026-senate-KY",
-    office: "senate",
-    cycle: 2026,
-    state: "KY",
-    title: "U.S. Senate, Kentucky",
-  }));
-  await repo.upsertCandidate(candidate({
-    candidateId: "S0KY00123",
-    raceId: "2026-senate-KY",
-    displayName: "Ada Lovelace",
-    office: "senate",
-  }));
-  const response = await postChat(
-    post({
-      message: "Who is running in District 3?",
-      state: "KY",
-      raceId: "2026-senate-KY",
-      cycle: 2026,
-    }),
-    chatDeps(repo, scripted([])),
-  );
+  await repo.upsertRace(race({ raceId: "2026-senate-KY", office: "senate", cycle: 2026, state: "KY", title: "U.S. Senate, Kentucky" }));
+  await repo.upsertCandidate(candidate({ candidateId: "S0KY00123", raceId: "2026-senate-KY", displayName: "Ada Lovelace", office: "senate" }));
+  const converse = recording([
+    toolUse("get_race", { raceId: "2026-house-KY-03" }),
+    toolUse("get_race", { raceId: "2026-senate-KY" }),
+    modelJson({ answer_markdown: "**Ada Lovelace** filed for U.S. Senate, Kentucky.", sources: [], refused: false, mode: "factual" }),
+  ]);
+  const response = await postChat(post({ message: "Who is running in District 3?", state: "KY", raceId: "2026-senate-KY", cycle: 2026 }), chatDeps(repo, converse));
   assert.equal(response.status, 200);
+  assert.match(converse.seen[1]?.messages ?? "", /Stay on the page contest/);
   const { answer_markdown: answer } = await response.json();
   assert.match(answer, /Ada Lovelace/);
   assert.doesNotMatch(answer, /Morgan McGarvey|Maria Teresa Rodriguez/);
 });
-
-test("state roster distinguishes omitted House names from an empty House roster", async () => {
-  const repo = new MemoryVoterRepository();
-  const senateId = "2026-senate-KY";
-  const houseId = "2026-house-KY-01";
-  await repo.upsertRace(race({ raceId: senateId, office: "senate", cycle: 2026, state: "KY", title: "U.S. Senate, Kentucky" }));
-  await repo.upsertRace(race({ raceId: houseId, office: "house", cycle: 2026, state: "KY", district: "01", title: "U.S. House District 1, Kentucky" }));
-  for (const [i, name] of ["Adams", "Brooks", "Carter", "Dixon", "Ellis", "Foster", "Green", "Hill", "Irwin", "Jones", "King", "Lane", "Moore"].entries()) {
-    await repo.upsertCandidate(candidate({ raceId: senateId, candidateId: `S6KY00${100 + i}`, displayName: `Alex ${name}` }));
-  }
-  const deps = chatDeps(repo, scripted([]));
-  async function statewideAnswer() {
-    const response = await postChat(post({ message: "Who is running in Kentucky?", cycle: 2026 }), deps);
-    assert.equal(response.status, 200);
-    return (await response.json()).answer_markdown as string;
-  }
-  assert.match(await statewideAnswer(), /No House filing found\./);
-
-  await repo.upsertCandidate(candidate({ raceId: houseId, candidateId: "H6KY01001", displayName: "House Filer", office: "house" }));
-  const capped = await statewideAnswer();
-  assert.match(capped, /Alex Adams/);
-  assert.match(capped, /House names are omitted here\./);
-  assert.doesNotMatch(capped, /No House filing found\./);
-});
-
 
 test("candidate comparisons in Ask reuse the race comparison and return sourced records across races", async () => {
   const repo = new MemoryVoterRepository();

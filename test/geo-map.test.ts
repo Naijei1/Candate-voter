@@ -13,11 +13,14 @@ function render(states: GeoState[], zoomable: boolean): string {
 
 test("the U.S. map draws every state's real outline, not a tile grid", () => {
   const rows = stateRows();
-  assert.equal(rows.length, 51);
-  assert.deepEqual(new Set(rows.map((row) => row.code)), US_POSTALS);
+  assert.equal(rows.length, 50);
+  const states = new Set([...US_POSTALS].filter((code) => code !== "DC"));
+  assert.deepEqual(new Set(rows.map((row) => row.code)), states);
   const html = render(rows, true);
-  assert.equal(html.match(/<path class="geo-p" d="M/g)?.length, 51);
-  for (const shape of US_STATE_SHAPES) assert.ok(html.includes(`d="${shape.d}"`), shape.postal);
+  assert.equal(html.match(/<path class="geo-p" d="M/g)?.length, 50);
+  for (const shape of US_STATE_SHAPES) {
+    if (states.has(shape.postal)) assert.ok(html.includes(`d="${shape.d}"`), shape.postal);
+  }
   assert.match(html, /viewBox="0 0 960 600"/);
   assert.equal(existsSync("src/lib/geo/state-tiles.ts"), false);
   for (const file of ["src/components/tv/client/home/ElectionMap.tsx", "src/components/tv/StateExplorer.tsx", "src/app/globals.css"]) {
@@ -30,9 +33,11 @@ test("one state holds the tab stop and every state has a plain accessible name",
   const html = render(rows, true);
   assert.equal(html.match(/tabindex="0"/g)?.length, 1);
   assert.match(html, /id="t-KY"[^>]*tabindex="0"/);
-  assert.match(html, /data-zoom=""[^>]*role="button"[^>]*aria-label="Kentucky: covered. Zoom in"/);
+  assert.match(html, /data-zoom=""[^>]*role="button"[^>]*aria-label="Kentucky: full ballot guide. Zoom in"/);
   assert.equal(html.match(/data-zoom=""/g)?.length, 1);
-  assert.match(html, /href="\/states\/oh"[^>]*aria-label="Ohio: coming soon. Preview the district outlines"/);
+  assert.match(html, /href="\/states\/oh"[^>]*aria-label="Ohio: members of Congress and FEC filings. Open the state page"/);
+  assert.match(html, /href="\/states\/wy"[^>]*aria-label="Wyoming: members of Congress and FEC filings. Open the state page"/);
+  assert.equal(html.match(/<a [^>]*href="\/states\/[a-z]{2}"/g)?.length, 50);
   assert.match(html, /<g class="geo-ls" aria-hidden="true">/);
   assert.doesNotMatch(render(rows, false), /data-zoom|role="button"/);
 });

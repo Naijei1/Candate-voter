@@ -2,13 +2,16 @@ import {
   BedrockRuntimeClient,
   ConverseCommand,
   type ContentBlock,
+  type ConverseCommandInput,
   type InferenceConfiguration,
   type Message,
   type Tool,
 } from "@aws-sdk/client-bedrock-runtime";
 import type { DocumentType } from "@smithy/types";
+import { bedrockMaxAttempts, CHAT_MAX_TOKENS, guardrailSettings, isNovaModel, type GuardrailSettings } from "./config";
+import { stripThinking } from "./thinking";
 import { CHAT_TOOL_SPECS } from "./tools";
-import type { ChatContentBlock, ChatMessage, ConverseFn } from "./types";
+import type { ChatContentBlock, ChatMessage, ConverseFn, ConverseResponse } from "./types";
 
 const bedrockTools = CHAT_TOOL_SPECS.map((tool) => ({
   toolSpec: {
@@ -27,30 +30,19 @@ export function createBedrockConverse(
 ): ConverseFn {
   const region =
     env.AWS_REGION?.trim() || env.AWS_DEFAULT_REGION?.trim() || "us-east-1";
+  const guardrail = guardrailSettings(env);
+  const maxAttempts = bedrockMaxAttempts(env);
   let client: BedrockRuntimeClient | null = null;
 
   return async (input) => {
-    client ??= new BedrockRuntimeClient({ region, maxAttempts: 1 });
+    client ??= new BedrockRuntimeClient({ region, maxAttempts, retryMode: "adaptive" });
     const response = await client.send(
-      new ConverseCommand({
-        modelId: input.modelId,
-        system: [{ text: input.system }],
-        messages: input.messages.map(toSdkMessage),
-        ...(input.noTools ? {} : { toolConfig: { tools: bedrockTools } }),
-        inferenceConfig: inferenceConfigFor(input.modelId, input.maxTokens),
-      }),
+      new ConverseCommand(buildConverseInput(input, guardrail)),
       input.signal ? { abortSignal: input.signal } : {},
     );
-    const message = fromSdkMessage(response.output?.message);
-    const stopReason = response.stopReason;
     return {
-      stopReason:
-        stopReason === "end_turn" ||
-        stopReason === "tool_use" ||
-        stopReason === "max_tokens"
-          ? stopReason
-          : "other",
-      message,
+      stopReason: normalizeStopReason(response.stopReason),
+      message: fromSdkMessage(response.output?.message),
       usage: {
         inputTokens: response.usage?.inputTokens ?? 0,
         outputTokens: response.usage?.outputTokens ?? 0,
@@ -59,20 +51,43 @@ export function createBedrockConverse(
   };
 }
 
+/** The Converse request body. Exported so tests can check it without calling AWS. */
+export function buildConverseInput(
+  input: Parameters<ConverseFn>[0],
+  guardrail: GuardrailSettings | null,
+): ConverseCommandInput {
+  return {
+    modelId: input.modelId,
+    system: [{ text: input.system }],
+    messages: input.messages.map(toSdkMessage),
+    ...(input.noTools ? {} : { toolConfig: { tools: bedrockTools } }),
+    inferenceConfig: inferenceConfigFor(input.modelId, input.maxTokens),
+    ...(isNovaModel(input.modelId)
+      ? { additionalModelRequestFields: { inferenceConfig: { topK: 1 } } as DocumentType }
+      : {}),
+    ...(guardrail ? { guardrailConfig: { ...guardrail } } : {}),
+  };
+}
+
+export function normalizeStopReason(stopReason: string | undefined): ConverseResponse["stopReason"] {
+  if (stopReason === "end_turn" || stopReason === "tool_use" || stopReason === "max_tokens") return stopReason;
+  if (stopReason === "guardrail_intervened" || stopReason === "content_filtered") return "guardrail_intervened";
+  return "other";
+}
+
 /**
- * Claude 5.5 rejects `temperature` on Converse (`temperature` is deprecated
- * for this model). Haiku 4.5 still accepts it. Omitting the field uses that
- * model's default, which is not 0, so older ids keep temperature 0.
- *
- * Ids that omit it contain `haiku-5` or `sonnet-5`, or match `claude-*-5-5`
- * (geo prefixes and inference-profile ARNs included). `haiku-4-5` does not.
+ * `maxTokens` never exceeds {@link CHAT_MAX_TOKENS}. Claude 5.5 rejects
+ * `temperature` on Converse, so it is omitted for ids that contain `haiku-5`
+ * or `sonnet-5`, or match `claude-*-5-5`. Nova and older Claude ids keep
+ * temperature 0 (Nova also gets greedy `topK: 1` for reliable tool calls).
  */
 export function inferenceConfigFor(
   modelId: string,
   maxTokens: number,
 ): InferenceConfiguration {
-  if (modelOmitsTemperature(modelId)) return { maxTokens };
-  return { maxTokens, temperature: 0 };
+  const capped = Math.max(1, Math.min(CHAT_MAX_TOKENS, Math.floor(maxTokens)));
+  if (modelOmitsTemperature(modelId)) return { maxTokens: capped };
+  return { maxTokens: capped, temperature: 0 };
 }
 
 function modelOmitsTemperature(modelId: string): boolean {
@@ -85,9 +100,12 @@ function modelOmitsTemperature(modelId: string): boolean {
 }
 
 function toSdkMessage(message: ChatMessage): Message {
+  const content = message.content
+    .filter((block) => !("text" in block) || block.text.trim().length > 0)
+    .map(toSdkBlock);
   return {
     role: message.role,
-    content: message.content.map(toSdkBlock),
+    content: content.length > 0 ? content : [{ text: "(no text)" }],
   };
 }
 
@@ -136,11 +154,13 @@ function asDocument(value: unknown): DocumentType {
   return value as DocumentType;
 }
 
+/** Visitor-facing model text. `<thinking>` blocks are removed. */
 export function textOf(message: ChatMessage): string {
-  return message.content
-    .flatMap((block) => ("text" in block ? [block.text] : []))
-    .join("\n")
-    .trim();
+  return stripThinking(
+    message.content
+      .flatMap((block) => ("text" in block ? [block.text] : []))
+      .join("\n"),
+  );
 }
 
 export function toolUses(message: ChatMessage): Array<{
