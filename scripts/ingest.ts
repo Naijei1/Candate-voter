@@ -1,6 +1,7 @@
+import { candidateStatesFromEnv } from "../src/lib/data/candidate-states";
 import { createDynamoRepository } from "../src/lib/data/repository";
 import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
-import { FecClient, fecApiKeyFromEnv } from "../src/lib/fec/client";
+import { FecClient, fecApiKeyFromEnv, fecHourlyLimitFromEnv } from "../src/lib/fec/client";
 import { runIngest } from "../src/lib/ingest/run";
 import type { VoterRepository } from "../src/lib/data/repository";
 
@@ -11,7 +12,8 @@ import type { VoterRepository } from "../src/lib/data/repository";
  *   FEC_API_KEY=... CANDATE_TABLE_NAME=candate-voter npm run ingest -- --max-pages 1
  *
  * `--dry-run` writes to memory and prints the records the accessors read back.
- * It does not call DynamoDB.
+ * It does not call DynamoDB. Like the Lambda, it keeps only `CANDATE_STATES`
+ * (all states when unset) and paces calls to `FEC_HOURLY_LIMIT` (default 900).
  */
 
 type Cli = {
@@ -27,6 +29,7 @@ async function main(): Promise<void> {
     apiKey: fecApiKeyFromEnv(),
     baseUrl: process.env.FEC_API_BASE_URL,
     minDelayMs: positiveInt(process.env.FEC_MIN_DELAY_MS) ?? 250,
+    hourlyLimit: fecHourlyLimitFromEnv(),
   });
   const repo: VoterRepository = cli.dryRun
     ? new MemoryVoterRepository()
@@ -35,6 +38,7 @@ async function main(): Promise<void> {
   const summary = await runIngest({
     repo,
     fec,
+    states: candidateStatesFromEnv(),
     dryRun: cli.dryRun,
     resetWatermark: cli.resetWatermark,
     maxPages: cli.maxPages,
