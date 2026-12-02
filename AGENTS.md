@@ -16,7 +16,7 @@ Read [DESIGN.md](DESIGN.md) before changing the interface. The shared theme live
 
 ## Multi-state readiness
 
-- Kentucky is the only enabled state. Do not add other states’ candidate data. `/states`, uncovered state pages and the other homepage map tiles show district outlines only, with no candidate data.
+- Kentucky is the only enabled state. Do not add other states’ candidate data. `/states`, uncovered state pages and the other states on the homepage map show district outlines only, with no candidate data. The U.S. map uses real state outlines (`UsGeoMap`), never tiles.
 - State facts (district count, time zones, election day, results and filing links, map files) live in `src/lib/states.ts`. Read them from `stateConfig()` instead of writing new Kentucky constants. County and district shapes come from `stateMap()` in `src/lib/geo/state-maps.ts`.
 - New race ids follow `{cycle}-senate-{ST}` and `{cycle}-house-{ST}-{DD}`, with `00` for at-large seats.
 - Public URLs stay unprefixed (`/races/2026-senate-KY`, `/states/ky`). A data pipeline change needs its own plan; the phased plan is in `docs/us-ready-plan.md`.
