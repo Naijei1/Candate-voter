@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Crumbs } from "@/components/tv/bits";
 import { NewsFeed, type FeedCard } from "@/components/tv/client/NewsFeed";
 import { NewsSources } from "@/components/tv/NewsSources";
+import { StatePick } from "@/components/tv/StatePick";
 import { newsDirectory } from "@/lib/news/sources";
 import { stateConfig } from "@/lib/states";
 import { NEWS_TOPICS, feedLean, feedLevel, newsFeed } from "@/lib/tv/news";
@@ -35,6 +36,7 @@ export default async function NewsPage() {
         </div>
       )}
       {directory ? <NewsSources directory={directory} /> : null}
+      <StatePick to="news" label="News sources in another state" />
       <p className="src">
         Headlines link to the original story. We never copy article text or give it to the AI Tool. <Link href="/sources">All sources</Link>
       </p>

@@ -2624,3 +2624,21 @@ main:has(.page-root, .crumbs) { background: radial-gradient(70% 360px at 50% -12
 @media (max-width: 600px) {
   .page-root .sec-head { flex-wrap: wrap; align-items: flex-start; }
 }
+
+/* 50-state federal records: delegation and FEC Form 2 race lists */
+.dg-l { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+.dg-m { display: flex; flex-direction: column; gap: 4px; padding: 16px; border: 1px solid var(--line); border-left: 4px solid var(--line-2); border-radius: var(--r); background: var(--surface); }
+.dg-m.dem { border-left-color: var(--brand-blue); }
+.dg-m.rep { border-left-color: var(--brand-red); }
+.dg-m span { color: var(--text-muted); font-size: 16px; }
+.dg-m .sm, .fr-r .sm { font-size: 14px; color: var(--text-subtle); }
+.dg-m .xl { margin-top: 4px; min-height: 44px; display: inline-flex; align-items: center; }
+.fr-l { display: flex; flex-direction: column; gap: 12px; }
+.fr-r { padding: 16px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.fr-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+.fr-h a { min-height: 44px; display: inline-flex; align-items: center; color: var(--text); }
+.fr-c { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; font-size: 16px; overflow-wrap: anywhere; }
+.fr-p { color: var(--text-muted); }
+.fr-p.dem { color: #8FB4F0; }
+.fr-p.rep { color: #F28C9C; }
+.st-pick { margin: 8px 0 24px; }

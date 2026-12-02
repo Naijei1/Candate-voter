@@ -1,7 +1,10 @@
 import kyDistricts from "../../../public/geo/cd120/KY.json";
 import kyCountyShapes from "../../../public/geo/counties/KY.json";
 import kyCounties from "../../../data/ky-counties.json";
-import { stateConfig, type StateCode } from "@/lib/states";
+import { stateConfig, type FullGuideCode, type StateCode } from "@/lib/states";
+
+/** States with a checked-in county file. Only these have county and district drawings. */
+export type CountyMapState = FullGuideCode;
 import { projectCollection, type CdFeatureCollection } from "./cd119";
 
 export type CountyShape = {
@@ -32,14 +35,18 @@ export type StateMap = {
 type CountyFile = { viewBox: string; counties: Array<{ fips: string; d: string; x: number; y: number; radius: number }> };
 type CountyRow = { fips: string; name: string; districts: string[]; districtSource?: string; clerk?: string; clerkUrl?: string; clerkSource?: string };
 
-const SOURCES: Record<StateCode, { shapes: CountyFile; rows: CountyRow[]; districts: CdFeatureCollection }> = {
+const SOURCES: Record<CountyMapState, { shapes: CountyFile; rows: CountyRow[]; districts: CdFeatureCollection }> = {
   KY: { shapes: kyCountyShapes as CountyFile, rows: kyCounties as CountyRow[], districts: kyDistricts as unknown as CdFeatureCollection },
 };
 
-const cache = new Map<StateCode, StateMap>();
+const cache = new Map<CountyMapState, StateMap>();
+
+export function hasCountyMap(code: StateCode): code is CountyMapState {
+  return Object.prototype.hasOwnProperty.call(SOURCES, code);
+}
 
 /** County and district drawings for a covered state, projected the same way so they line up. */
-export function stateMap(code: StateCode = stateConfig().code): StateMap {
+export function stateMap(code: CountyMapState = stateConfig().code): StateMap {
   const hit = cache.get(code);
   if (hit) return hit;
   const source = SOURCES[code];
@@ -74,7 +81,7 @@ export function stateMap(code: StateCode = stateConfig().code): StateMap {
   return map;
 }
 
-export function countyNamed(name: string, code: StateCode = stateConfig().code): CountyShape | null {
+export function countyNamed(name: string, code: CountyMapState = stateConfig().code): CountyShape | null {
   const want = name
     .trim()
     .toLowerCase()
