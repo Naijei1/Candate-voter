@@ -176,12 +176,11 @@ test("Ask prefers full names, asks which candidate for a shared surname, and put
   assert.match(cost.lead[0], /on cost of living/i);
 });
 
-test('the server layout reads the theme script from a module without "use client"', () => {
+test("the server layout renders the dark theme without an inline theme script", () => {
+  // v15 is dark only, so the v12 theme script and toggle are gone and the root is server-rendered dark.
   const layout = readFileSync("src/app/layout.tsx", "utf8");
-  const from = layout.match(/import \{ THEME_SCRIPT \} from "@\/(.+?)";/)?.[1];
-  assert.ok(from);
-  const source = readFileSync(`src/${from}.ts`, "utf8");
-  assert.doesNotMatch(source, /^["']use client["']/m);
+  assert.doesNotMatch(layout, /THEME_SCRIPT|dangerouslySetInnerHTML/);
+  assert.match(layout, /<html lang="en" data-theme="dark"/);
 });
 
 test("raw form actions and requests keep the configured base path", () => {

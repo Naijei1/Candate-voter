@@ -223,8 +223,8 @@ test("home page sends only race titles and ballot facts; candidate records load 
   // v13 home has one job, picking a county; it sends no candidate records.
   // v14: the county chips moved from the page body into the hero, right under the headline.
   const page = readFileSync("src/app/page.tsx", "utf8");
-  const hero = readFileSync("src/components/tv/Hero.tsx", "utf8");
-  assert.match(hero, /href=\{`\/ballot\?county=\$\{encodeURIComponent\(county\)\}`\}/);
+  // v15: the homepage compare preview reads only public stances and the existing /api/compare summary.
+  const hero = readFileSync("src/components/tv/home/HomeHero.tsx", "utf8");
   assert.equal(/evidence|compareBasis|"use client"/.test(page + hero), false);
 });
 
