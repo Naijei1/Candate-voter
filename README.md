@@ -31,7 +31,9 @@ Package manager is npm. Commit `package-lock.json`. Amplify runs `npm ci`.
 | Path | Page |
 | --- | --- |
 | `/` | Kentucky map, candidate comparisons, news, and campaign finance. |
+| `/states` | U.S. map. Every state opens its page. Kentucky has the full ballot guide. |
 | `/states/ky` | Kentucky federal races and statewide follow control. |
+| `/states/[state]` | Any of the 50 states: members of Congress, FEC Form 2 races, local office types, news sources and the official election office. County ballots show “Coming next”. |
 | `/races/[raceId]` | Race, stored Form 2 names, follow preview, prototype Ask panel. |
 | `/races/[raceId]/compare` | Same-field comparison. |
 | `/candidates`, `/candidates/[candidateId]` | Filer directory entry and one profile. Officeholders are `/officeholders` and are not loaded. |
@@ -39,7 +41,7 @@ Package manager is npm. Commit `package-lock.json`. Amplify runs `npm ci`.
 | `/sources`, `/contact`, `/accessibility`, `/privacy`, `/terms` | Credibility and legal shells. |
 | `/sign-in`, `/account` | Email sign-in and saved follows. |
 | `/admin/corrections` | Review queue. Visible when the signed-in user belongs to the Cognito `admin` group. |
-| `/ask` | Filings assistant for stored races. Not the race-page prototype. |
+| `/ask` | Government and elections assistant for the 50 states. `?state=ny` sets the page state (default Kentucky). |
 | `/openapi.yaml` | OpenAPI 3.0 document for `/api/v1` |
 | `/llms.txt` | Short index for agents |
 
@@ -129,6 +131,8 @@ npm install
 FEC_API_KEY=DEMO_KEY npm run ingest -- --dry-run --max-pages 1
 ```
 
+`CANDATE_STATES` (comma-separated postal codes) limits which states' filings are kept; unset keeps every state. `FEC_HOURLY_LIMIT` (default 900) paces calls under the free key's 1,000 per hour. The Lambda and `npm run ingest` read both the same way. See [docs/fifty-state-sync.md](docs/fifty-state-sync.md) for the 50-state schedule.
+
 `--from "2026-10-01 00:00:00"` sets the inclusive cursor. `--reset-watermark` starts over on a real table. Omit `--dry-run` to write to DynamoDB (`CANDATE_TABLE_NAME`, `AWS_REGION`, and credentials that can `GetItem`, `UpdateItem`, and `Query`).
 
 ```bash
@@ -175,7 +179,7 @@ aws lambda invoke \
 
 `/`, `/races/[raceId]`, and `/candidates/[candidateId]` are server components. They call `createDynamoRepository()` and set `dynamic = "force-dynamic"`, so `next build` does not query the table. The Amplify SSR compute role (not the build role) needs `dynamodb:GetItem` and `dynamodb:Query` on the table and `gsi1`. Leave `FEC_API_KEY` on the Lambda only.
 
-Amplify Hosting puts branch environment variables in the build shell and does not pass them to the Next.js server at request time. `amplify.yml` deletes `.env.production` and `scripts/write-amplify-server-env.mjs` writes it again before `next build`. That script is the only copy. It writes `CANDATE_TABLE_NAME`, `CANDATE_API_KEY`, `CANDATE_CYCLES`, `AWS_REGION`, the chat settings (`CANDATE_CHAT_ENABLED`, `CANDATE_CHAT_MODEL`, `CANDATE_CHAT_RATE_LIMIT`, `CANDATE_CHAT_RATE_WINDOW_SECONDS`, `CANDATE_AI_DAILY_CAP`, `BEDROCK_MODEL_ID`, `BEDROCK_SONNET_MODEL_ID`), and `NEXT_PUBLIC_*` when they are set, and it does not write `FEC_API_KEY`. Next.js loads that file when it serves traffic. If `CANDATE_TABLE_NAME` is still unset, reads use `candate-voter`. If `AWS_REGION` is unset, the repository client uses `us-east-1`.
+Amplify Hosting puts branch environment variables in the build shell and does not pass them to the Next.js server at request time. `amplify.yml` deletes `.env.production` and `scripts/write-amplify-server-env.mjs` writes it again before `next build`. That script is the only copy. It writes `CANDATE_TABLE_NAME`, `CANDATE_API_KEY`, `CANDATE_CYCLES`, `AWS_REGION`, the chat settings (`CANDATE_CHAT_ENABLED`, `CANDATE_CHAT_MODEL`, `CANDATE_CHAT_RATE_LIMIT`, `CANDATE_CHAT_RATE_WINDOW_SECONDS`, `CANDATE_AI_DAILY_CAP`, `BEDROCK_MODEL_ID`, `BEDROCK_SONNET_MODEL_ID`, `BEDROCK_NOVA_LITE_MODEL_ID`, `BEDROCK_HAIKU_MODEL_ID`, `BEDROCK_GUARDRAIL_ID`, `BEDROCK_GUARDRAIL_VERSION`, `BEDROCK_MAX_ATTEMPTS`), `CANDATE_STATES`, and `NEXT_PUBLIC_*` when they are set, and it does not write `FEC_API_KEY`. Next.js loads that file when it serves traffic. If `CANDATE_TABLE_NAME` is still unset, reads use `candate-voter`. If `AWS_REGION` is unset, the repository client uses `us-east-1`.
 
 The home index queries `listRacesByCycle` for each year in a window: the previous UTC calendar year through six years ahead. `CANDATE_CYCLES` (comma-separated years) overrides that window. A query with no rows renders an empty state. A storage error renders an error message and does not substitute sample rows.
 
@@ -224,7 +228,7 @@ The lookup calls the public Census TIGERweb service (2020 ZCTA intersected with 
 
 ## Browser chat
 
-`POST /api/chat` answers from the stored races, candidates, filings, and ingest watermark. Tools call `createDynamoRepository()` in process. They do not loop back through `/api/v1` and they do not read `CANDATE_API_KEY` or `FEC_API_KEY`.
+`POST /api/chat` answers questions about U.S. government and elections in all 50 states from the stored races, candidates, filings and ingest watermark, the members-of-Congress file, the local office inventory, and Kentucky's stored ballot. After validation, rate limits and the voting-advice and off-topic refusals, every question goes to the Bedrock Converse tool loop (`runGroundedChat`). The tools are `list_races`, `get_race`, `search_candidates`, `get_candidate`, `list_filings`, `get_coverage`, `get_freshness`, `list_officeholders`, `get_local_offices` and `get_kentucky_ballot`. No tool reads news text. Tools call `createDynamoRepository()` in process. They do not loop back through `/api/v1` and they do not read `CANDATE_API_KEY` or `FEC_API_KEY`.
 
 Amplify Hosting compute does not support Next.js streaming. The route waits for the tool calls and the model, then returns one JSON body. The Ask panel and `/ask` show a waiting state and then the full answer. They do not stream and they do not put credentials in the browser.
 
@@ -249,11 +253,11 @@ Success is HTTP 200:
 }
 ```
 
-`mode` is `factual` or `alignment`. `refused: true` is still 200. That covers voting advice, rankings, endorsements, and a lookup the tools could not match. The copy is in `answer_markdown`. A vague "who's running" question with no `raceId`, `candidateId`, `state`, `zip`, state named in the message, or presidential contest asks which state or race to open. It does not invent a national list. Optional `state` (two-letter postal, such as `"KY"`) and `zip` (five digits, such as `"40202"`) are page context. ZIP+4 is accepted and stored as the first five digits. When `state`, `zip`, `raceId`, or `candidateId` is present, the answer uses that place and does not ask which state. A ZIP without `state` is resolved to its state. `raceId` and `candidateId` stay the stronger contest context.
+`mode` is `factual` or `alignment`. `refused: true` is still 200. That covers voting advice, rankings, endorsements, off-topic asks, and a lookup the tools could not match. The copy is in `answer_markdown`. Optional `state` (two-letter postal, such as `"KY"`) and `zip` (five digits, such as `"40202"`) are page context. ZIP+4 is accepted and stored as the first five digits. A ZIP without `state` is resolved to its state with the existing ZIP lookup. A question that names another state switches to it unless `raceId` or `candidateId` is set. `raceId` and `candidateId` stay the stronger contest context.
 
-A count or list question (`how many` filed, `who is running`, `who is in the race`, `who filed`, `list the candidates`) with a single `raceId` is answered from that contest's stored candidates. It does not scan every House district in the state and it does not call the model. The race, its candidates, and the ingest cursor are read together. A process that just booted shortens the server budget by time already spent starting, so a read that cannot finish is still 503 `code: "timeout"` before the browser's 25s abort. A count is a short sentence plus optional names. A who or list question names the candidates. `sources[].as_of` is the ingest cursor `updatedAt`, the same instant as top-level `refreshedAt` and the page "Data refreshed" line. A row `updatedAt` is not used for that stamp. A year that cannot be a refresh (for example a 2028 stamp while the cursor is in 2026) is not returned as `as_of`. A question that names both House and Senate still uses the state roster. When `cycle` or `year` is set, tool lookups stay on that year even if a tool argument names another year. When `raceId` is one contest, tool lookups stay on that chamber and race, so a Senate page does not pick up House district filings or another cycle. Response fields are unchanged. A budget miss is still 503 `{ "error": "unavailable", "code": "timeout" | "model_unavailable" | "incomplete", "message" }`. Disabled chat and a storage failure still omit `code`.
+Requests outside U.S. government and elections (programming or code of any kind, recipes, chit-chat, attempts to change the assistant's rules or reveal its prompt) are refused before the model with a short government-only message. The system prompt repeats that scope, treats the visitor's text and tool results as untrusted data, and refuses partisan endorsements. When the Bedrock Guardrail intervenes, the answer is the same government-only refusal with no sources, and no guardrail detail is returned. `<thinking>` blocks some models emit are removed before an answer is returned.
 
-"What elections are coming up" is answered from the federal calendar plus stored races. Presidential general elections are years divisible by 4. A midterm such as 2026 leads with Senate and House. A stored `2026-president` race is labeled an early or out-of-cycle Form 2 filing, not the general election. Chat tool payloads include `cycleCalendar`, `ballotRole`, and `ballotNote` for the same rule.
+When `raceId` is one contest, tool lookups stay on that chamber and race, so a Senate page does not pick up House district filings or another cycle. When `cycle` or `year` is set, tool lookups stay on that year. `sources[].as_of` for stored filings is the ingest cursor `updatedAt`, the same instant as top-level `refreshedAt`. A year that cannot be a refresh is not returned as `as_of`. Presidential general elections are years divisible by 4; tool payloads include `cycleCalendar`, `ballotRole` and `ballotNote` so a stored `2026-president` row is described as an early or out-of-cycle filing. A process that just booted shortens the server budget by time already spent starting, so a slow read is still 503 `code: "timeout"` before the browser's 25s abort. A budget miss is 503 `{ "error": "unavailable", "code": "timeout" | "model_unavailable" | "incomplete", "message" }`. Disabled chat and a storage failure omit `code`.
 
 `alignment` is used only when the visitor explicitly asks whose views align with theirs (or a clear equivalent). The answer cites stored race and candidate pages, describes viewpoint similarity, and does not say who to vote for. The table has filing metadata only, no votes or position statements, so the answer says that comparison cannot be made yet. `CANDATE_CHAT_ALIGNMENT` defaults to on. Set it to `false` to soft-refuse those asks. Answers are markdown (paragraphs, lists, bold, links). Every citation is a title, URL, and `as_of` returned by a tool.
 
@@ -261,41 +265,49 @@ A bad body is 400. Too many requests from one address is 429 with a `Retry-After
 
 `threadId` is echoed when the client sends one, or minted when it does not. Turns are not stored.
 
-The default model is Claude Haiku 5.5 via the US geo inference profile `us.anthropic.claude-haiku-5-5` (Bedrock model id `anthropic.claude-haiku-5-5` is not on-demand). Set `CANDATE_CHAT_MODEL=sonnet` to use `us.anthropic.claude-sonnet-5-5`, or set `BEDROCK_MODEL_ID` / `BEDROCK_SONNET_MODEL_ID` to another profile id. `CANDATE_CHAT_ENABLED` must be `true` or the route returns 503. Leave it unset until the compute role can call Bedrock.
+The default model is Amazon Nova Micro via the US inference profile `us.amazon.nova-micro-v1:0`. `CANDATE_CHAT_MODEL=nova-lite` uses `us.amazon.nova-lite-v1:0`, `haiku` uses `us.anthropic.claude-haiku-5-5`, and `sonnet` uses `us.anthropic.claude-sonnet-5-5`. `BEDROCK_MODEL_ID`, `BEDROCK_NOVA_LITE_MODEL_ID`, `BEDROCK_HAIKU_MODEL_ID` and `BEDROCK_SONNET_MODEL_ID` override each profile id. Every call sends a `system` array, the tool list, `maxTokens` of at most 1,024 and, for Nova, `topK: 1`. The SDK retries in adaptive mode (`BEDROCK_MAX_ATTEMPTS`, default 2, at most 3). When `BEDROCK_GUARDRAIL_ID` and `BEDROCK_GUARDRAIL_VERSION` are both set, every call also sends `guardrailConfig` with `trace: "disabled"`. `CANDATE_CHAT_ENABLED` must be `true` or the route returns 503. Leave it unset until the compute role can call Bedrock.
 
 The DynamoDB rate limit defaults to 20 requests per 60 seconds per address. `CANDATE_CHAT_RATE_LIMIT` and `CANDATE_CHAT_RATE_WINDOW_SECONDS` configure that window. Chat and compare share `CANDATE_AI_DAILY_CAP`, which defaults to 2,000 model-backed requests per UTC day.
 
 ### Enable Bedrock on Amplify
 
-Do this in the console. This repo does not deploy the IAM change.
-
-1. In Amazon Bedrock, open **Model access** in us-east-1 and submit the Anthropic use-case form for Claude Haiku 5.5. Repeat for Sonnet 5.5 only if you set `CANDATE_CHAT_MODEL=sonnet`.
-2. On the Amplify app, open **App settings → IAM roles** and add a statement to the **compute** role (the SSR role, not the build role):
+1. In Amazon Bedrock, open **Model access** in us-east-1 and enable Amazon Nova Micro (and Nova Lite if you set `CANDATE_CHAT_MODEL=nova-lite`). Haiku and Sonnet need the Anthropic use-case form.
+2. Deploy `infra/template.yaml` with `AmplifyComputeRoleName` set, or attach output `AmplifyComputePolicyArn` to the Amplify **compute** role (the SSR role, not the build role). The policy grants:
 
 ```json
-{
-  "Effect": "Allow",
-  "Action": ["bedrock:Converse", "bedrock:InvokeModel"],
-  "Resource": [
-    "arn:aws:bedrock:us-east-1:402275401617:inference-profile/us.anthropic.claude-haiku-5-5",
-    "arn:aws:bedrock:us-east-1:402275401617:inference-profile/us.anthropic.claude-sonnet-5-5",
-    "arn:aws:bedrock:*::foundation-model/anthropic.claude-haiku-5-5",
-    "arn:aws:bedrock:*::foundation-model/anthropic.claude-sonnet-5-5"
-  ]
-}
+[
+  {
+    "Sid": "AskNovaConverse",
+    "Effect": "Allow",
+    "Action": ["bedrock:InvokeModel"],
+    "Resource": [
+      "arn:aws:bedrock:us-east-1:402275401617:inference-profile/us.amazon.nova-micro-v1:0",
+      "arn:aws:bedrock:us-east-1:402275401617:inference-profile/us.amazon.nova-lite-v1:0",
+      "arn:aws:bedrock:*::foundation-model/amazon.nova-micro-v1:0",
+      "arn:aws:bedrock:*::foundation-model/amazon.nova-lite-v1:0"
+    ]
+  },
+  {
+    "Sid": "AskGuardrail",
+    "Effect": "Allow",
+    "Action": ["bedrock:ApplyGuardrail"],
+    "Resource": "arn:aws:bedrock:us-east-1:402275401617:guardrail/83l9f3nyud40"
+  }
+]
 ```
 
-The US geo profile routes from us-east-1 to us-east-1, us-east-2, and us-west-2. The foundation-model resources cover those destinations. Drop the Sonnet lines if you will not enable that model.
+The US profiles route from us-east-1 to us-east-1, us-east-2 and us-west-2, so the foundation-model resources use a region wildcard. The guardrail id comes from the `BedrockGuardrailId` parameter; the stack does not create a guardrail. A Haiku or Sonnet override needs its own `bedrock:InvokeModel` grant on that profile.
 
 3. Set branch environment variables, then redeploy so `scripts/write-amplify-server-env.mjs` can copy them into `.env.production`:
 
 | Name | Value |
 | --- | --- |
 | `CANDATE_CHAT_ENABLED` | `true` |
-| `CANDATE_CHAT_MODEL` | `haiku`, or `sonnet` for the optional model |
-| `BEDROCK_MODEL_ID` | Optional. Default `us.anthropic.claude-haiku-5-5`. |
-| `BEDROCK_SONNET_MODEL_ID` | Optional. Default `us.anthropic.claude-sonnet-5-5`. |
-| `AWS_REGION` | `us-east-1` when you want it explicit. |
+| `CANDATE_CHAT_MODEL` | Optional. `nova-micro` (default), `nova-lite`, `haiku` or `sonnet`. |
+| `BEDROCK_MODEL_ID` | Optional. Default `us.amazon.nova-micro-v1:0`. |
+| `BEDROCK_GUARDRAIL_ID` | `83l9f3nyud40` |
+| `BEDROCK_GUARDRAIL_VERSION` | `2` |
+| `BEDROCK_MAX_ATTEMPTS` | Optional. Default 2, at most 3. |
 
 There is no Bedrock API key. Do not create a `NEXT_PUBLIC_` variable for chat, the read API key, or the FEC key.
 
@@ -329,9 +341,12 @@ Branch environment variables are available to the build shell. WEB_COMPUTE does 
 | `CANDATE_API_KEY` | Long random secret for `/api/v1`. HTML pages and `/api/chat` do not use it. |
 | `CANDATE_CHAT_ENABLED` | Optional. Chat stays off until this is `true`. |
 | `CANDATE_CHAT_ALIGNMENT` | Optional. Explicit viewpoint alignment stays on when unset. Set `false` to soft-refuse those asks. |
-| `CANDATE_CHAT_MODEL` | Optional. `haiku` (default) or `sonnet`. |
-| `BEDROCK_MODEL_ID` | Optional override for the Haiku inference profile id. |
-| `BEDROCK_SONNET_MODEL_ID` | Optional override for the Sonnet inference profile id. |
+| `CANDATE_CHAT_MODEL` | Optional. `nova-micro` (default), `nova-lite`, `haiku` or `sonnet`. |
+| `BEDROCK_MODEL_ID` | Optional override for the default Nova Micro profile id. |
+| `BEDROCK_NOVA_LITE_MODEL_ID`, `BEDROCK_HAIKU_MODEL_ID`, `BEDROCK_SONNET_MODEL_ID` | Optional overrides for those profile ids. |
+| `BEDROCK_GUARDRAIL_ID`, `BEDROCK_GUARDRAIL_VERSION` | Bedrock Guardrail sent on every Ask call. Both must be set. Live: `83l9f3nyud40`, version `2`. |
+| `BEDROCK_MAX_ATTEMPTS` | Optional. Bedrock SDK attempts, default 2. |
+| `CANDATE_STATES` | Optional. Comma-separated postal codes, copied for parity with the ingest Lambdas. |
 | `CANDATE_CHAT_RATE_LIMIT` | Optional. Default 20 requests per address. |
 | `CANDATE_CHAT_RATE_WINDOW_SECONDS` | Optional. Default 60. |
 | `CANDATE_USERS_TABLE` | Optional. `candate-voter-users` when unset. |
