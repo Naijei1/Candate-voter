@@ -1,22 +1,32 @@
 import type { Metadata } from "next";
-import { NewsFeed } from "@/components/tv/client/NewsFeed";
-import { YoursLink } from "@/components/tv/client/Yours";
-import { ExtLink } from "@/components/tv/ExtLink";
-import { Icon } from "@/components/tv/Icon";
-import { NEWS_TOPICS, newsFeed } from "@/lib/tv/news";
+import Link from "next/link";
+import { Crumbs } from "@/components/tv/bits";
+import { NewsFeed, type FeedCard } from "@/components/tv/client/NewsFeed";
+import { NewsSources } from "@/components/tv/NewsSources";
+import { newsDirectory } from "@/lib/news/sources";
+import { stateConfig } from "@/lib/states";
+import { NEWS_TOPICS, feedLean, feedLevel, newsFeed } from "@/lib/tv/news";
 import { allRaces } from "@/lib/tv/people";
 
 export const metadata: Metadata = { alternates: { canonical: "/news" }, title: "News" };
 export const revalidate = 3600;
 
 export default async function NewsPage() {
-  const items = await newsFeed();
+  const state = stateConfig();
+  const items: FeedCard[] = (await newsFeed()).map((item) => ({ ...item, lean: feedLean(item), level: feedLevel(item) }));
   const races = allRaces().map((race) => ({ raceId: race.raceId, title: race.title, district: race.office === "house" ? Number(race.district) : null }));
-  const sources = [...new Map(items.map((item) => [item.source, item])).values()];
+  const directory = newsDirectory(state.code);
   return (
     <div className="wrap page-root">
-      <h1 className="t-h1 pt">News</h1>
-      <p className="lede">What the candidates said, and news reports about the races.</p>
+      <Crumbs items={[{ href: "/", label: "Home" }, { label: "News" }]} />
+      <div className="nf-head">
+        <h1 className="t-h1 pt">News</h1>
+        <p className="nf-live">
+          <span className="dot" aria-hidden="true" />
+          Checked every hour
+        </p>
+      </div>
+      <p className="lede">Statements from the candidates’ offices and {state.name} reporting on the races. Every card opens the original.</p>
       {items.length ? (
         <NewsFeed items={items} topics={NEWS_TOPICS} races={races} />
       ) : (
@@ -24,25 +34,10 @@ export default async function NewsPage() {
           <p className="empty-t">No news in our records yet.</p>
         </div>
       )}
-      <p className="page-f">
-        <YoursLink className="btn primary">
-          <Icon name="ballot" size="sm" />
-          My races
-        </YoursLink>
+      {directory ? <NewsSources directory={directory} /> : null}
+      <p className="src">
+        Headlines link to the original story. We never copy article text or give it to the AI Tool. <Link href="/sources">All sources</Link>
       </p>
-      {sources.length ? (
-        <p className="src">
-          Source:{" "}
-          {sources.map((item, index) => (
-            <span key={item.source}>
-              {index ? "; " : ""}
-              <ExtLink className="xl" href={item.sourceUrl} icon>
-                {item.source}
-              </ExtLink>
-            </span>
-          ))}
-        </p>
-      ) : null}
     </div>
   );
 }

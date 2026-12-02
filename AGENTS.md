@@ -14,6 +14,11 @@ Read [DESIGN.md](DESIGN.md) before changing the interface. The shared theme live
 - Preserve cached performance, server components and security headers. Use next/font for self-hosted type. Avoid new client libraries, icon packs and external CSS or font requests.
 - Keep design changes out of `.github/`, `infra/`, `amplify.yml`, authentication, API routes and ingestion. Preserve test meaning and identify intentional presentation-expectation changes.
 
+## News rights and local offices
+
+- News shows headline, link, source and lean label only. Never copy article text, and never send news to the AI Tool, `/api/chat`, `/api/compare` or ingestion. Outlet rights and lean ratings live in `src/lib/news/sources.ts` (`data/state-news-sources.json`); only outlets whose terms allow headlines get a feed. Kentucky Center for Economic Policy is link-only. Keep the three liberal / three conservative balance visible on `/news`.
+- Local office types come from `src/lib/local/offices.ts` (`data/local-offices-by-state.json`). They are office types, not candidates: “Who is running” and official county clerk ballots stay Coming next until we have real records. Client components import `countySlug` from `src/lib/local/slug.ts` so the JSON stays on the server.
+
 ## Multi-state readiness
 
 - Kentucky is the only enabled state. Do not add other states’ candidate data. `/states`, uncovered state pages and the other states on the homepage map show district outlines only, with no candidate data. The U.S. map uses real state outlines (`UsGeoMap`), never tiles.

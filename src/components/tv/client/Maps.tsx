@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { countySlug } from "@/lib/local/slug";
 import { useState, type ReactNode } from "react";
 import { ExtLink } from "../ExtLink";
 import { Icon } from "../Icon";
@@ -169,6 +170,9 @@ export function CountyPicker({
           </div>
           <p className="c-line">
             <Link href={`/ballot?county=${encodeURIComponent(county.name)}`}>Make these my races</Link>
+          </p>
+          <p className="c-line">
+            <Link href={`/local/${countySlug(county.name)}`}>Local offices in {county.name} County</Link>
           </p>
         </div>
       </div>

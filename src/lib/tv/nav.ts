@@ -55,7 +55,7 @@ export const MY_RACES_CRUMB = { href: "/ballot", label: "My races", yours: true 
 /** Which section a path belongs to. Null on Home and on pages outside the eight sections. */
 export function sectionOf(pathname: string): SectionId | null {
   if (/^\/races\/[^/]+\/compare(\/|$)/.test(pathname) || /^\/compare(\/|$)/.test(pathname)) return "compare";
-  if (/^\/(states|ballot)(\/|$)/.test(pathname)) return "map";
+  if (/^\/(states|ballot|local)(\/|$)/.test(pathname)) return "map";
   if (/^\/ask(\/|$)/.test(pathname)) return "ask";
   if (/^\/news(\/|$)/.test(pathname)) return "news";
   if (/^\/finance(\/|$)/.test(pathname)) return "money";

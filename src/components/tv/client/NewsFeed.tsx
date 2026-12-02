@@ -1,46 +1,90 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import type { FeedItem } from "@/lib/tv/news";
-import { NewsRow } from "../NewsList";
-import { readJson, writeJson } from "./device";
+import Link from "next/link";
+import { useEffect, useId, useMemo, useState } from "react";
+import { dayLabel } from "@/lib/format";
+import type { FeedItem, FeedLean, FeedLevel } from "@/lib/tv/news";
+import { ExtLink } from "../ExtLink";
+import { Icon } from "../Icon";
 import { usePlace } from "./Yours";
 
 export type FeedRace = { raceId: string; title: string; district: number | null };
+export type FeedCard = FeedItem & { lean: FeedLean; level: FeedLevel };
 
-/** News with "Your feed" (saved county's races plus statewide items) and "All". Topic choices stay on this device. */
-export function NewsFeed({ items, topics, races }: { items: FeedItem[]; topics: ReadonlyArray<{ id: string; label: string }>; races: FeedRace[] }) {
+const LEVELS: Array<{ id: FeedLevel; label: string }> = [
+  { id: "federal", label: "Federal" },
+  { id: "state", label: "State" },
+  { id: "local", label: "Local" },
+];
+
+const LEANS = [
+  { id: "liberal", label: "Liberal" },
+  { id: "conservative", label: "Conservative" },
+] as const;
+
+function Card({ item }: { item: FeedCard }) {
+  return (
+    <li className="nf-card">
+      <ExtLink className="nf-a" href={item.url}>
+        <span className={`nb-img${item.image ? "" : " none"}`}>
+          {item.image ? <img src={item.image.url} alt="" loading="lazy" decoding="async" width={320} height={180} /> : <Icon name={item.kind === "stmt" ? "building" : "news"} size="lg" />}
+          <span className="nb-lv">{LEVELS.find((level) => level.id === item.level)?.label}</span>
+          <span className="nb-src">{item.kindLabel}</span>
+        </span>
+        <span className="nb-t">{item.title}</span>
+      </ExtLink>
+      <p className="nf-m">
+        <time dateTime={item.date}>{dayLabel(item.date)}</time> · {item.source}
+      </p>
+      <p className="nf-f">
+        <span className={`lean ${item.lean.side}`}>{item.lean.label}</span>
+        {item.races.map((race) => (
+          <Link key={race.raceId} className="nf-r" href={`/races/${race.raceId}`}>
+            {race.short}
+          </Link>
+        ))}
+      </p>
+    </li>
+  );
+}
+
+/** The full News Feed: picture cards with level, lean, source, topic, race and search filters. Choices stay in the page. */
+export function NewsFeed({ items, topics, races }: { items: FeedCard[]; topics: ReadonlyArray<{ id: string; label: string }>; races: FeedRace[] }) {
+  const base = useId().replace(/:/g, "");
   const place = usePlace();
-  const [feed, setFeed] = useState<"mine" | "all">("mine");
-  const [cats, setCats] = useState<string[]>([]);
+  const [mine, setMine] = useState(false);
+  const [level, setLevel] = useState<FeedLevel | "">("");
+  const [lean, setLean] = useState<"" | "liberal" | "conservative">("");
+  const [source, setSource] = useState("");
+  const [topic, setTopic] = useState("");
   const [race, setRace] = useState("");
+  const [query, setQuery] = useState("");
 
   useEffect(() => {
-    setCats(readJson<string[]>("tv-news-cats", []).filter((id) => items.some((item) => item.cats.includes(id))));
     const wanted = new URLSearchParams(location.search).get("race") ?? "";
     if (races.some((row) => row.raceId === wanted)) setRace(wanted);
-  }, [races, items]);
+  }, [races]);
 
-  const mine = useMemo(() => {
+  const myRaces = useMemo(() => {
     if (!place?.d.length) return null;
     return races.filter((row) => row.district == null || place.d.includes(row.district)).map((row) => row.raceId);
   }, [place, races]);
 
-  const used = useMemo(() => topics.filter((topic) => items.some((item) => item.cats.includes(topic.id))), [topics, items]);
+  const sources = useMemo(() => [...new Set(items.map((item) => item.source))], [items]);
+  const used = topics.filter((row) => items.some((item) => item.cats.includes(row.id)));
+  const words = query.trim().toLowerCase();
 
   const shown = items.filter((item) => {
     const ids = item.races.map((row) => row.raceId);
-    if (cats.length && !cats.some((cat) => item.cats.includes(cat))) return false;
+    if (mine && myRaces && ids.length && !ids.some((id) => myRaces.includes(id))) return false;
+    if (level && item.level !== level) return false;
+    if (lean && item.lean.side !== lean) return false;
+    if (source && item.source !== source) return false;
+    if (topic && !item.cats.includes(topic)) return false;
     if (race && !ids.includes(race)) return false;
-    if (feed === "mine" && mine && ids.length && !ids.some((id) => mine.includes(id))) return false;
+    if (words && !`${item.title} ${item.source}`.toLowerCase().includes(words)) return false;
     return true;
   });
-
-  const toggle = (id: string) => {
-    const next = !id ? [] : cats.includes(id) ? cats.filter((cat) => cat !== id) : [...cats, id];
-    setCats(next);
-    writeJson("tv-news-cats", next);
-  };
 
   const chooseRace = (value: string) => {
     setRace(value);
@@ -50,60 +94,142 @@ export function NewsFeed({ items, topics, races }: { items: FeedItem[]; topics: 
     history.replaceState(history.state, "", url);
   };
 
+  const reset = () => {
+    setMine(false);
+    setLevel("");
+    setLean("");
+    setSource("");
+    setTopic("");
+    chooseRace("");
+    setQuery("");
+  };
+
+  const filtered = mine || level || lean || source || topic || race || words;
+
   return (
-    <div className="nlay">
-      <div className="ntabs" role="tablist" aria-label="Feed">
-        <button role="tab" type="button" aria-selected={feed === "mine"} aria-controls="nlist" onClick={() => setFeed("mine")}>
-          Your feed
-        </button>
-        <button role="tab" type="button" aria-selected={feed === "all"} aria-controls="nlist" aria-label="All election news" onClick={() => setFeed("all")}>
-          All
-        </button>
-      </div>
-      <div className="nrail" role="group" aria-label="Filter news">
-        <p className="nrail-h" id="nf-t">
-          Topics
-        </p>
-        <div className="chips nf-c" role="group" aria-labelledby="nf-t">
-          <button className="chip" type="button" aria-pressed={cats.length === 0} onClick={() => toggle("")}>
-            All topics
-          </button>
-          {used.map((topic) => (
-            <button key={topic.id} className="chip" type="button" aria-pressed={cats.includes(topic.id)} onClick={() => toggle(topic.id)}>
-              {topic.label}
+    <div className="nf">
+      <div className="nf-bar" role="group" aria-label="Filter news">
+        <div className="chips">
+          {myRaces ? (
+            <button className="chip" type="button" aria-pressed={mine} onClick={() => setMine(!mine)}>
+              <Icon name="pin" size="sm" />
+              My races
             </button>
-          ))}
-        </div>
-        <div className="nf-r">
-          <label className="nrail-h" htmlFor="nrace">
-            Race
-          </label>
-          <select className="input sm" id="nrace" value={race} onChange={(event) => chooseRace(event.target.value)}>
-            <option value="">All races</option>
-            {races.map((row) => (
-              <option key={row.raceId} value={row.raceId}>
-                {row.title}
-              </option>
+          ) : (
+            <Link className="chip" href="/ballot">
+              <Icon name="pin" size="sm" />
+              Set my county
+            </Link>
+          )}
+          <span className="nf-sep" aria-hidden="true" />
+          <span className="nf-l" id={`${base}-lv`}>
+            Level
+          </span>
+          <span className="chips" role="group" aria-labelledby={`${base}-lv`}>
+            <button className="chip" type="button" aria-pressed={level === ""} onClick={() => setLevel("")}>
+              All
+            </button>
+            {LEVELS.map((row) => (
+              <button key={row.id} className="chip" type="button" aria-pressed={level === row.id} onClick={() => setLevel(level === row.id ? "" : row.id)}>
+                {row.label} <span className="ct">{items.filter((item) => item.level === row.id).length}</span>
+              </button>
             ))}
-          </select>
-        </div>
-      </div>
-      <p className="sr" aria-live="polite">
-        {shown.length} {shown.length === 1 ? "item" : "items"}
-      </p>
-      <div id="nlist" role="tabpanel">
-        {shown.length ? (
-          <ul className="news big">
-            {shown.map((item) => (
-              <NewsRow key={item.url} item={item} images />
+          </span>
+          <span className="nf-sep" aria-hidden="true" />
+          <span className="nf-l" id={`${base}-ln`}>
+            Lean
+          </span>
+          <span className="chips" role="group" aria-labelledby={`${base}-ln`}>
+            <button className="chip" type="button" aria-pressed={lean === ""} onClick={() => setLean("")}>
+              All
+            </button>
+            {LEANS.map((row) => (
+              <button key={row.id} className="chip" type="button" aria-pressed={lean === row.id} onClick={() => setLean(lean === row.id ? "" : row.id)}>
+                {row.label} <span className="ct">{items.filter((item) => item.lean.side === row.id).length}</span>
+              </button>
             ))}
-          </ul>
-        ) : (
-          <div className="empty">
-            <p className="empty-t">No items in these topics.</p>
+          </span>
+        </div>
+        <div className="nf-sel">
+          <div className="field">
+            <label htmlFor={`${base}-q`}>Search headlines</label>
+            <input id={`${base}-q`} className="input" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Name or word" autoComplete="off" />
           </div>
-        )}
+          <div className="field">
+            <label htmlFor={`${base}-r`}>Race</label>
+            <select id={`${base}-r`} className="input" value={race} onChange={(event) => chooseRace(event.target.value)}>
+              <option value="">All races</option>
+              {races.map((row) => (
+                <option key={row.raceId} value={row.raceId}>
+                  {row.title}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor={`${base}-s`}>Source</label>
+            <select id={`${base}-s`} className="input" value={source} onChange={(event) => setSource(event.target.value)}>
+              <option value="">All sources</option>
+              {sources.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </div>
+          {used.length ? (
+            <div className="field">
+              <label htmlFor={`${base}-t`}>Topic</label>
+              <select id={`${base}-t`} className="input" value={topic} onChange={(event) => setTopic(event.target.value)}>
+                <option value="">All topics</option>
+                {used.map((row) => (
+                  <option key={row.id} value={row.id}>
+                    {row.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
+        </div>
       </div>
+
+      <p className="nf-count" aria-live="polite">
+        {shown.length} {shown.length === 1 ? "story" : "stories"}
+        {filtered ? (
+          <button className="linkbtn" type="button" onClick={reset}>
+            Clear filters
+          </button>
+        ) : null}
+      </p>
+
+      {shown.length ? (
+        <ul className="nf-g" role="list">
+          {shown.map((item) => (
+            <Card key={item.url} item={item} />
+          ))}
+        </ul>
+      ) : (
+        <div className="empty">
+          <p className="empty-t">
+            {lean === "conservative"
+              ? "No conservative outlet offers headlines we may show yet."
+              : level === "state" || level === "local"
+                ? `No ${level} stories in our feed yet.`
+                : "No stories match these filters."}
+          </p>
+          <p>
+            {lean === "conservative" ? (
+              <>
+                Read them on their own sites in <a href="#sources">the source list</a>.
+              </>
+            ) : level === "state" || level === "local" ? (
+              <>
+                <span className="soon">Coming next</span> {level === "local" ? "County and city news." : "Statehouse news."}
+              </>
+            ) : null}
+          </p>
+        </div>
+      )}
     </div>
   );
 }

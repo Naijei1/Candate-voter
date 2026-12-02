@@ -1,0 +1,715 @@
+{
+ "Alabama": {
+  "offices": {
+   "COUNTY": "County commissioner / Commission chair or president (in some counties the probate judge presides) / Sheriff / Coroner / Revenue commissioner or separate tax assessor and tax collector / County treasurer (where elected) / License commissioner (local law) / Constable (where retained) / Circuit clerk / District attorney (judicial circuit)",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / Council member",
+   "JUDICIAL OFFICES": "Supreme Court justice and chief justice / Court of Civil Appeals judge / Court of Criminal Appeals judge / Circuit judge / District judge / Probate judge",
+   "SCHOOLS AND EDUCATION": "County or city board of education member where elected / County superintendent of education where elected / State board of education member (elected seats)"
+  },
+  "specials": [
+   "Trustee: Fire districts in Mobile County (restricted electorate)."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Alaska": {
+  "offices": {
+   "COUNTY": "",
+   "CITY, TOWN OR TOWNSHIP": "City or unified municipality mayor / City council or assembly member / Service area board member where locally elected",
+   "JUDICIAL OFFICES": "Retention only for Supreme Court justices and Court of Appeals, Superior Court and District Court judges after appointment",
+   "SCHOOLS AND EDUCATION": "Borough or city school board member / Regional educational attendance area board member / Local school advisory committee member where elected",
+   "BOROUGH": "Borough mayor where directly elected / Borough assembly member. The unorganized borough has no boroughwide elected government"
+  },
+  "specials": [
+   "Soil and water conservation district supervisor (land-user electorate)"
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data  ·  Additional authority"
+ },
+ "Arizona": {
+  "offices": {
+   "COUNTY": "County supervisor / Sheriff / Assessor / Treasurer / Recorder / County attorney / Clerk of superior court / Constable (justice precinct)",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / Council member",
+   "JUDICIAL OFFICES": "Justice of the peace / Superior Court judge in counties using contested elections / Retention in merit-selection counties for superior judges and statewide system for Supreme Court and Court of Appeals judges",
+   "SCHOOLS AND EDUCATION": "School district governing board member / Community college district governing board member / County school superintendent / State superintendent of public instruction or education (statewide)"
+  },
+  "specials": [
+   "Director: Community Park Maintenance districts Encompassing an Area of 160 Acres or More, Drainage and Flood Protection districts, Electrical districts (restricted electorate), Flood Protection districts, Health Service districts, Hospital districts, Irrigation, Water Conservation, and Drainage districts, Maricopa County Special Health Care District, Pest Abatement districts, Pest Control districts (restricted electorate), Power districts (restricted electorate), Revitalization districts, Salt River Project Agricultural Improvement and Power District (restricted electorate), Sanitary districts Encompassing an Area of 160 Acres or More, Water Conservation districts (Multicounty).",
+   "Governing board member: Fire districts.",
+   "Trustee: Irrigation Water Delivery districts, Special Road districts.",
+   "Central Arizona Water Conservation District director"
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Arkansas": {
+  "offices": {
+   "COUNTY": "County judge (county executive) / Justice of the peace (quorum court legislator) / Sheriff / County clerk / Circuit clerk / Assessor / Treasurer / Collector / Coroner / Surveyor / Township constable / Prosecuting attorney (judicial circuit)",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / Council member or city director / City clerk, recorder, treasurer or recorder-treasurer where elected / City attorney in applicable cities",
+   "JUDICIAL OFFICES": "Supreme Court justice and chief justice / Court of Appeals judge / Circuit judge / District judge",
+   "SCHOOLS AND EDUCATION": "School district board member or director"
+  },
+  "specials": [
+   "Supervisor: Conservation districts.",
+   "Commissioner: Consolidated Waterworks Systems, Municipal Electric Utility Consolidated Authorities.",
+   "Governing board member: Fire Protection districts.",
+   "Director: Public Water Authorities (restricted electorate), Regional Water Distribution districts."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "California": {
+  "offices": {
+   "COUNTY": "County supervisor / Sheriff / District attorney / Assessor / Auditor-controller, treasurer-tax collector, clerk, recorder, public administrator or coroner where elected separately or as combined offices",
+   "CITY, TOWN OR TOWNSHIP": "Mayor where directly elected / Council member / City clerk, treasurer, attorney, auditor, controller or other charter officer where directly elected / San Francisco district attorney, public defender, sheriff, assessor-recorder and treasurer / Rent board commissioner where directly elected",
+   "JUDICIAL OFFICES": "Superior Court judge / Supreme Court justice and Court of Appeal justice appear in retention elections after appointment",
+   "SCHOOLS AND EDUCATION": "School district governing board trustee / County board of education member / County superintendent of schools where elected / Community college district trustee / State superintendent of public instruction or education (statewide)"
+  },
+  "specials": [
+   "Director: Airport districts, Community Service districts, Fire and Fire Protection districts, Groundwater Management districts or Agencies, Hospital districts or Health Care districts, Irrigation districts, Memorial districts, Municipal Improvement districts, Recreation and Park districts, Resort Improvement districts, Resource Conservation districts, Sanitation and Sewer districts, Transit districts, Water Supply and Water Conservation districts.",
+   "Trustee: Drainage districts, Flood Control and Water Conservation districts, Library districts and Library districts in Unincorporated Towns and Villages, Reclamation districts.",
+   "Governing board member: Geologic Hazard Abatement districts.",
+   "Commissioner: Police Protection districts (In Unincorporated Towns), Port and Harbor districts.",
+   "Supervisor: Watermaster districts (restricted electorate).",
+   "Community planning group member (elected advisory groups in parts of San Diego County)",
+   "Public utility district director",
+   "Air and space port district director",
+   "Bay Area Rapid Transit District director"
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Colorado": {
+  "offices": {
+   "COUNTY": "County commissioner / Assessor / Clerk and recorder / Coroner / Sheriff / Surveyor / Treasurer / District attorney (judicial district) / County council member under applicable home-rule charter",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / Council member, trustee or commissioner / Clerk or treasurer where elected / Denver auditor, clerk and recorder, and district attorney",
+   "JUDICIAL OFFICES": "Retention after appointment for Supreme Court, Court of Appeals, district and county court seats / Denver probate and juvenile court judges also face retention",
+   "SCHOOLS AND EDUCATION": "School director / Junior college district board member where elected / State board of education member (elected seats)"
+  },
+  "specials": [
+   "Director: Ambulance districts (restricted electorate), Drainage districts (restricted electorate), Fire Protection districts (restricted electorate), Ground Water Management districts (restricted electorate), Health Assurance districts, Health Service districts, Irrigation districts (restricted electorate), Mental Health Care Service districts, Metropolitan districts, Park and Recreation districts, Regional Service Authorities, Regional Transportation District (Denver), Water Conservancy districts, Water and Sanitation districts.",
+   "Supervisor: Conservation districts (restricted electorate)."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Connecticut": {
+  "offices": {
+   "COUNTY": "No county government elections. Regional councils of governments draw representation from municipalities",
+   "CITY, TOWN OR TOWNSHIP": "Mayor, first selectman or select board member / Council member, alder or representative town meeting member / Town clerk / Treasurer / Tax collector / Registrar of voters / Constable / Boards of finance, assessment appeals, planning, zoning or zoning appeals where elected / Sheriff where retained as a municipal office / Board of fire commissioners, police commissioners or library directors where locally elected",
+   "JUDICIAL OFFICES": "Probate judge (probate district) / Higher state court judges are appointed",
+   "SCHOOLS AND EDUCATION": "Local or regional board of education member where elected"
+  },
+  "specials": [
+   "Governing board member: Development districts, Fire, Sewer, and Similar Special-Purpose districts, First, Second, Third, and Sixth Taxing districts of Norwalk, Improvement Associations.",
+   "Director: Pomperaug Valley Water Authority, Putnam Special Services District."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Delaware": {
+  "offices": {
+   "COUNTY": "County council member or president / New Castle County executive / Kent County Levy Court commissioner / Sheriff / Clerk of the peace / Register of wills / Recorder of deeds / Register in chancery is appointed",
+   "CITY, TOWN OR TOWNSHIP": "Mayor or town president where directly elected / Council member, commissioner or alderman / Treasurer or other charter officer where elected",
+   "JUDICIAL OFFICES": "State judges and justices of the peace are appointed",
+   "SCHOOLS AND EDUCATION": "School board member in districts with elected boards"
+  },
+  "specials": [
+   "Governing board member: Park districts in New Castle County."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Florida": {
+  "offices": {
+   "COUNTY": "County commissioner / County mayor where directly elected / Sheriff / Property appraiser / Tax collector / Supervisor of elections / Clerk of circuit court and comptroller / State attorney and public defender (judicial circuit)",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / City or town commissioner or council member / Clerk or other municipal charter officer where elected",
+   "JUDICIAL OFFICES": "Circuit and county court judge / Retention for Supreme Court justices and district court of appeal judges",
+   "SCHOOLS AND EDUCATION": "District school board member / District superintendent of schools where elected"
+  },
+  "specials": [
+   "Governing board member: Beach and Shore Preservation districts, Conservation, Irrigation, and Reclamation districts, County Hospital Boards, districts, and Authorities, Emerald Coast Utilities Authority, Fire Control and Fire Protection districts, Gasparilla Island Bridge Authority, Municipal Service districts, Navigation and Port districts and Authorities.",
+   "Supervisor: Cold Springs Improvement District (restricted electorate), Community Development districts (restricted electorate), Hastings Drainage District (restricted electorate), Lake Padgett Estates Independent Special District, Mobile Home Park Recreation districts, Recreation districts (restricted electorate), Stewardship districts (restricted electorate), Soil and Water Conservation districts, Sun’n Lake of Sebring Improvement District (restricted electorate).",
+   "Commissioner: County Water and Sewer districts (restricted electorate), Mosquito Control districts.",
+   "Director: Everglades Agricultural Area Environmental Protection District (restricted electorate).",
+   "Mosquito control district commissioner where elected"
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Georgia": {
+  "offices": {
+   "COUNTY": "County commissioner and commission chair where directly elected / Sheriff / Clerk of superior court / Tax commissioner or separate receiver and collector / Coroner / Surveyor where retained / District attorney (circuit) / Solicitor-general (state court)",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / City council member, alderman or commissioner",
+   "JUDICIAL OFFICES": "Supreme Court justice / Court of Appeals judge / Superior court judge / State court judge / Probate judge / Chief magistrate and other magistrates where elected",
+   "SCHOOLS AND EDUCATION": "County or independent city board of education member where elected / State superintendent of public instruction or education (statewide)"
+  },
+  "specials": [
+   "Governing board member: Community Improvement districts (restricted electorate).",
+   "Supervisor: Soil and Water Conservation districts."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Hawaii": {
+  "offices": {
+   "COUNTY": "Mayor and council member in Honolulu, Hawaiʻi, Kauaʻi and Maui / Prosecuting attorney in Honolulu, Hawaiʻi and Kauaʻi. Kalawao has a separate administrative arrangement",
+   "CITY, TOWN OR TOWNSHIP": "Honolulu elects a combined city-and-county government / Honolulu neighborhood board member in participating districts / No separate incorporated city elections elsewhere",
+   "JUDICIAL OFFICES": "Judges enter office by appointment. Judicial retention is decided through the state commission",
+   "SCHOOLS AND EDUCATION": "State Board of Education is appointed. Hawaiʻi has one statewide public school system and no local district school boards to run for"
+  },
+  "specials": [
+   "Director: Soil and Water Conservation districts.",
+   "Office of Hawaiian Affairs trustee (statewide and residency-designated seats)"
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Idaho": {
+  "offices": {
+   "COUNTY": "County commissioner / Sheriff / Clerk of district court (also auditor and recorder) / Treasurer (also tax collector) / Assessor / Coroner / Prosecuting attorney",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / Council member",
+   "JUDICIAL OFFICES": "Supreme Court justice / Court of Appeals judge / District judge / Magistrate judge retention after appointment",
+   "SCHOOLS AND EDUCATION": "School district trustee / Community college trustee where applicable / State superintendent of public instruction or education (statewide)"
+  },
+  "specials": [
+   "Governing board member: Aquifer Recharge districts (restricted electorate), Ground Water Management districts (restricted electorate), Port districts.",
+   "Director: Auditorium districts, Ground Water districts (restricted electorate), Irrigation districts (restricted electorate), Recreation districts, Water and Sewer districts, Watershed Improvement districts.",
+   "Commissioner: Cemetery Maintenance districts, Fire Protection districts, Highway districts, Levee districts.",
+   "Trustee: Hospital districts, Library districts.",
+   "Supervisor: Soil Conservation districts."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Illinois": {
+  "offices": {
+   "COUNTY": "County board member / Board chair or county executive where elected / Sheriff / Clerk / Treasurer / Recorder, auditor, assessor, coroner where elected / Circuit clerk / State’s attorney / Cook County board president, assessor, board of review commissioner and other countywide officers",
+   "CITY, TOWN OR TOWNSHIP": "Mayor or village president / Alderman, council member or village trustee / Municipal clerk and treasurer where elected / Township supervisor, trustee, clerk, assessor, highway commissioner or collector where retained / Chicago police district councilor",
+   "JUDICIAL OFFICES": "Supreme Court justice / Appellate judge / Circuit judge (including subcircuit seats) / Retention follows contested election for full terms. Associate judges are chosen by circuit judges",
+   "SCHOOLS AND EDUCATION": "School board member / Chicago Board of Education member under phased election system / Regional superintendent of schools and regional school trustee where applicable / Community college trustee / Chicago local school council parent or community representative / Chicago Board of Education president (separately elected)"
+  },
+  "specials": [
+   "Governing board member: Civic Center Authorities, Fox Waterway Agency, Public Library districts, Water Supply districts.",
+   "Commissioner: Drainage districts (restricted electorate), Forest Preserve districts.",
+   "Trustee: Fire Protection districts, Park districts, Sanitary districts.",
+   "Director: Soil and Water Conservation districts (restricted electorate).",
+   "Metropolitan Water Reclamation District of Greater Chicago commissioner"
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data  ·  Additional authority"
+ },
+ "Indiana": {
+  "offices": {
+   "COUNTY": "County commissioner / County council member / Assessor / Auditor / Treasurer / Recorder / Sheriff / Coroner / Surveyor / Circuit court clerk / Prosecuting attorney (judicial circuit)",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / Common council member / Town council member / City or town clerk, treasurer or clerk-treasurer as applicable / Township trustee and township board member / Township assessor where retained / Marion County small claims court constable",
+   "JUDICIAL OFFICES": "Circuit, superior, probate, city or town judge where contested elections apply / Certain local courts and both appellate courts use retention / Marion County small claims court judge",
+   "SCHOOLS AND EDUCATION": "School board trustee where elected"
+  },
+  "specials": [
+   "Director: Conservancy districts (restricted electorate).",
+   "Trustee: Regional Water, Sewage, and Solid Waste districts.",
+   "Supervisor: Soil and Water Conservation districts."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Iowa": {
+  "offices": {
+   "COUNTY": "County supervisor / Sheriff / County attorney / Auditor / Treasurer / Recorder",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / Council member / Township trustee or clerk where elected / Local park or hospital trustee where authorized",
+   "JUDICIAL OFFICES": "Supreme Court, Court of Appeals, district and district associate judges face retention after appointment",
+   "SCHOOLS AND EDUCATION": "School board director / Community college director"
+  },
+  "specials": [
+   "Governing board member: Benefited Law Enforcement districts, Benefited Recreational Lake and Water Quality districts, Benefited Secondary Road Services districts, Benefited Street Lighting districts, Watershed Management Authorities.",
+   "Trustee: Emergency Medical Services districts (Benefited and City), Land Use districts, Levee and Drainage districts, Real Estate Improvement districts, Sanitary and Sanitary Sewer districts.",
+   "Director: Rural Water districts (restricted electorate).",
+   "Commissioner: Soil and Water Conservation districts.",
+   "County agricultural extension council member",
+   "County hospital trustee"
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Kansas": {
+  "offices": {
+   "COUNTY": "County commissioner / Sheriff / Clerk / Treasurer / Register of deeds / County attorney or district attorney as applicable",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / Council member or commissioner / Township trustee, treasurer and clerk",
+   "JUDICIAL OFFICES": "District judge and district magistrate judge in partisan-election districts / Retention in merit districts and for Court of Appeals and Supreme Court judges under the applicable selection rules",
+   "SCHOOLS AND EDUCATION": "Unified school district board member / Community college trustee / State board of education member (elected seats)"
+  },
+  "specials": [
+   "Commissioner: Cemetery districts, Irrigation districts (restricted electorate).",
+   "Director: Community Building districts, Drainage districts, Ground Water Management districts (restricted electorate), Improvement districts, Industrial districts, Library districts, Reading Fire Benefit District, Shawnee County Fair Association, Water Supply districts (restricted electorate), Watershed districts (restricted electorate).",
+   "Supervisor: Conservation districts.",
+   "Governing board member: Hospital districts."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Kentucky": {
+  "offices": {
+   "COUNTY": "County judge/executive / Magistrate (justice of the peace) or county commissioner on fiscal court / County attorney / County clerk / Sheriff / Jailer / Coroner / Property valuation administrator / Surveyor / Constable / Circuit court clerk / Commonwealth’s attorney (judicial circuit)",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / City council member or city commissioner / Louisville Metro Council member and mayor / Lexington-Fayette mayor and Urban County Council member",
+   "JUDICIAL OFFICES": "Supreme Court justice / Court of Appeals judge / Circuit judge, including family court divisions / District judge",
+   "SCHOOLS AND EDUCATION": "County or independent school district board of education member / School-based decision-making council parent or teacher representative (elected by the respective school constituency)"
+  },
+  "specials": [
+   "Supervisor: Conservation districts.",
+   "Commissioner: Drainage districts.",
+   "Trustee: Fire Protection districts, Road districts.",
+   "Governing board member: Urban Service districts."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Louisiana": {
+  "offices": {
+   "COUNTY": "",
+   "CITY, TOWN OR TOWNSHIP": "Mayor or mayor-president / Alderman, council member or commissioner / Chief of police or marshal where elected / New Orleans municipal offices under its charter",
+   "JUDICIAL OFFICES": "Supreme Court justice / Court of Appeal judge / District court judge / Family, juvenile, parish, city, municipal or traffic court judge where established / Justice of the peace",
+   "SCHOOLS AND EDUCATION": "Parish or city school board member / District-elected Board of Elementary and Secondary Education member",
+   "PARISH": "Police juror or parish council member / Parish president under applicable charter / Sheriff and ex officio tax collector / Assessor / Clerk of court / Coroner / District attorney / Justice of the peace ward constable"
+  },
+  "specials": [
+   "Soil and water conservation district supervisor (locally elected seats)"
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data  ·  Additional authority"
+ },
+ "Maine": {
+  "offices": {
+   "COUNTY": "County commissioner / Sheriff / Treasurer / Register of deeds / Register of probate / District attorney (prosecutorial district)",
+   "CITY, TOWN OR TOWNSHIP": "Mayor where directly elected / Council or select board member / Moderator / Clerk, treasurer, tax collector, assessor, road commissioner or constable where locally elected / Charter commission member where authorized",
+   "JUDICIAL OFFICES": "Judge of probate in each county. Other state trial and appellate judges are appointed",
+   "SCHOOLS AND EDUCATION": "Municipal school committee member / School administrative district or regional school unit director / Community school district trustee where elected"
+  },
+  "specials": [
+   "Governing board member: Cemetery districts, Hospital districts.",
+   "Trustee: Light and Power districts, Municipal Electric districts, Port districts, Sanitary districts or Sewer districts, Village Improvement Corporations, Water and Standard districts.",
+   "Supervisor: Soil and Water Conservation districts.",
+   "Director: Transportation Authorities and districts."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Maryland": {
+  "offices": {
+   "COUNTY": "County commissioner or council member / Council president where directly elected / County executive under applicable charter / Sheriff / State’s attorney / Clerk of circuit court / Register of wills / Treasurer where elected / Baltimore City performs county functions",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / Council member, alderman or commissioner / Baltimore City council president and comptroller",
+   "JUDICIAL OFFICES": "Circuit court judge in contested elections / Orphans’ Court judge where separately elected / Supreme Court and Appellate Court judges face retention. District Court judges are appointed",
+   "SCHOOLS AND EDUCATION": "County board of education member in elected or hybrid systems / Baltimore City includes elected board seats"
+  },
+  "specials": [
+   "Governing board member: Drainage districts and Ditches, Special Tax districts.",
+   "Director: Public Watershed Associations."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Massachusetts": {
+  "offices": {
+   "COUNTY": "Sheriff / District attorney / Register of deeds / Register of probate / Clerk of courts and certain clerk-magistrates / County commissioner or treasurer in counties retaining those elections / Barnstable County Assembly of Delegates member",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / City councilor or alderman / Select board member / Town moderator / Representative town meeting member / Local-option clerk, treasurer, tax collector, assessor, constable, planning board, board of health, library trustee or housing authority seat",
+   "JUDICIAL OFFICES": "Trial and appellate judges are appointed",
+   "SCHOOLS AND EDUCATION": "School committee member / Regional school committee or vocational school committee member where directly elected"
+  },
+  "specials": [
+   "Governing board member: Burncoat Pond Watershed District, Goose Pond Maintenance District, Housing Authorities, Improvement districts, Restoration/Preservation districts (restricted electorate), Road Maintenance districts (restricted electorate), Whitin Reservoir Water District (restricted electorate).",
+   "Supervisor: Conservation districts.",
+   "Commissioner: Fire or Water districts, Sewer districts."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Michigan": {
+  "offices": {
+   "COUNTY": "County commissioner / Sheriff / Prosecuting attorney / Clerk / Treasurer / Register of deeds / Drain commissioner or water resources commissioner where elected / County executive or road commissioner where authorized / County mine inspector where elected",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / Council member or village trustee / Charter clerk, treasurer or assessor where elected / Township supervisor, clerk, treasurer and trustee / Park commissioner, library trustee or constable where locally elected",
+   "JUDICIAL OFFICES": "Supreme Court justice / Court of Appeals judge / Circuit, district and probate judge / Municipal judge in surviving municipal courts",
+   "SCHOOLS AND EDUCATION": "Local school board member / Intermediate school board member in direct-election systems / Community college trustee / University of Michigan regent, Michigan State University trustee and Wayne State University governor (statewide) / State board of education member (elected seats)"
+  },
+  "specials": [
+   "Director: Soil Conservation districts, Water and Sanitation districts and Authorities.",
+   "City charter revision commissioner when convened"
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Minnesota": {
+  "offices": {
+   "COUNTY": "County commissioner / Sheriff / County attorney / Auditor, treasurer, auditor-treasurer or recorder where elected / Hennepin County park district commissioner in applicable districts",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / City council member / Town supervisor, clerk and treasurer where elected / Minneapolis Park and Recreation Board commissioner and Board of Estimate and Taxation member",
+   "JUDICIAL OFFICES": "Supreme Court justice and chief justice / Court of Appeals judge / District court judge",
+   "SCHOOLS AND EDUCATION": "School board member or director / Special school district board member"
+  },
+  "specials": [
+   "Governing board member: Hospital districts.",
+   "Commissioner: Park districts.",
+   "Director: Regional Public Library districts, Rural Water User districts.",
+   "Supervisor: Soil and Water Conservation districts."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Mississippi": {
+  "offices": {
+   "COUNTY": "County supervisor / Sheriff / Chancery clerk / Circuit clerk / Tax assessor and collector (separate or combined) / Coroner / Surveyor where elected / Election commissioner / Constable / County attorney where applicable / District attorney",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / Alderman, council member or commissioner / Municipal clerk, tax collector or marshal where provided",
+   "JUDICIAL OFFICES": "Supreme Court justice / Court of Appeals judge / Circuit judge / Chancellor / County court judge where established / Justice court judge",
+   "SCHOOLS AND EDUCATION": "School board trustee in elected districts or for elected seats on mixed boards"
+  },
+  "specials": [
+   "Governing board member: Gas districts.",
+   "Commissioner: Levee districts, Soil and Water Conservation districts, Water, Sewer, Garbage Disposal, and Fire Protection districts.",
+   "Director: Public Improvement districts, Public Water Authorities (restricted electorate)."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Missouri": {
+  "offices": {
+   "COUNTY": "Presiding commissioner and associate commissioner, or charter council member / County executive where provided / Sheriff / Clerk / Treasurer / Collector / Assessor / Recorder of deeds / Auditor, surveyor, coroner or public administrator where elected / Prosecuting attorney / Circuit clerk where elected",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / Alderman, council member or trustee / Clerk, collector, marshal or treasurer where elected / Township board member and other township officers in township-organization counties / St. Louis comptroller and board of aldermen president",
+   "JUDICIAL OFFICES": "Circuit and associate circuit judge in electoral circuits / Nonpartisan-plan trial courts and appellate courts use retention / Municipal judge where locally elected",
+   "SCHOOLS AND EDUCATION": "School board director / Community college trustee"
+  },
+  "specials": [
+   "Director: Ambulance districts, County Airport Authorities, Fire Protection districts, Hospital districts, Museum and Cultural districts (restricted electorate), Nursing Home districts, Regional Recreation districts, Street Light Maintenance districts, Transportation Development districts, Water Supply districts.",
+   "Governing board member: County Joint Recreational Lake Authority.",
+   "Supervisor: Drainage districts, Levee districts, Sewer districts, Soil and Water Conservation districts.",
+   "Trustee: Regional Library districts, Water Conservancy districts.",
+   "Commissioner: Road districts."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Montana": {
+  "offices": {
+   "COUNTY": "County commissioner / Sheriff / County attorney / Clerk and recorder / Treasurer / Assessor where retained / Clerk of district court / Coroner / Public administrator / Surveyor / County superintendent of schools. Offices may be consolidated",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / Council member or commissioner / Municipal judge where elected / Charter review commission or local government study commissioner when convened",
+   "JUDICIAL OFFICES": "Supreme Court justice and chief justice / District judge / Justice of the peace / City or municipal judge where elected. Unopposed judicial incumbents may face a yes/no vote",
+   "SCHOOLS AND EDUCATION": "School trustee / County superintendent / Community college trustee / State superintendent of public instruction or education (statewide)"
+  },
+  "specials": [
+   "Supervisor: Conservation districts.",
+   "Commissioner: County Park districts, Drainage districts, Local and Regional Port Authorities, Urban Transportation districts.",
+   "Director: County Water and Sewer districts, Resort Area districts.",
+   "Trustee: Fire districts, Fire Service Areas (restricted electorate), Irrigation districts, Public Hospital districts, Public Library districts."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Nebraska": {
+  "offices": {
+   "COUNTY": "County commissioner or supervisor / Sheriff / Attorney / Assessor / Clerk / Treasurer / Register of deeds / Clerk of district court / Surveyor / Public defender where elected",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / City council member / Village trustee / Township officer where township government exists / Lincoln Airport Authority and other locally elected authority seats",
+   "JUDICIAL OFFICES": "Supreme Court, Court of Appeals, district, county, separate juvenile and workers’ compensation court judges face retention after appointment",
+   "SCHOOLS AND EDUCATION": "School board member / Educational service unit board member / Community college board member / Learning community coordinating council member where applicable / State board of education member (elected seats)"
+  },
+  "specials": [
+   "Governing board member: Airport Authorities, County Fair Boards.",
+   "Trustee: Cemetery districts, Road and Street Improvement districts, Sanitary and Improvement districts.",
+   "Supervisor: Drainage districts.",
+   "Director: Hospital districts and Authorities, Irrigation districts, Metropolitan Utilities districts, Natural Resources districts, Public Power districts, Reclamation districts, Rural and Suburban Fire Protection districts, Rural Water districts (restricted electorate).",
+   "Natural resources district director",
+   "Public power district director"
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Nevada": {
+  "offices": {
+   "COUNTY": "County commissioner / Sheriff / Assessor / Clerk / Treasurer / Recorder / District attorney / Public administrator where elected / Constable where the township retains an elected office / Public guardian or other offices may be combined",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / Council member or supervisor in consolidated Carson City / City attorney, city clerk or other charter officer where elected / Town advisory board member in qualifying towns",
+   "JUDICIAL OFFICES": "Supreme Court justice / Court of Appeals judge / District judge (including family division) / Justice of the peace / Municipal judge where elected",
+   "SCHOOLS AND EDUCATION": "County school district trustee / University system regent (district-elected) / State board of education member (elected seats)"
+  },
+  "specials": [
+   "Supervisor: Conservation districts.",
+   "Director: County Fire Protection districts, Elko Convention and Visitors Authority, Irrigation districts.",
+   "Trustee: General Improvement districts.",
+   "Governing board member: Moapa Valley Water District, Virgin Valley Water District."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "New Hampshire": {
+  "offices": {
+   "COUNTY": "County commissioner / Sheriff / County attorney / Treasurer / Register of deeds / Register of probate (limited duties)",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / Council member or alderman / Select board member / Moderator / Clerk, treasurer, tax collector, trustee of trust funds or cemetery trustee / Supervisor of the checklist / Library trustee / Budget, planning or zoning board member where elected / Ward officer in cities",
+   "JUDICIAL OFFICES": "Judges are appointed with Executive Council consent",
+   "SCHOOLS AND EDUCATION": "School board member / School district moderator, clerk or treasurer / School budget committee member where elected"
+  },
+  "specials": [
+   "Governing board member: Village districts or Precincts."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "New Jersey": {
+  "offices": {
+   "COUNTY": "County commissioner / County executive in applicable charter counties / Sheriff / County clerk / Surrogate",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / Council member, borough council member, township committee member, commissioner or village trustee / Charter study commissioner when convened",
+   "JUDICIAL OFFICES": "County surrogate performs limited probate functions. Supreme Court, Superior Court and municipal court judges are appointed",
+   "SCHOOLS AND EDUCATION": "Local or regional board of education member in elected-board districts"
+  },
+  "specials": [
+   "Commissioner: Fire districts."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "New Mexico": {
+  "offices": {
+   "COUNTY": "County commissioner / Sheriff / Clerk / Treasurer / Assessor / Probate judge / District attorney (judicial district)",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / Council member, commissioner or trustee / Municipal judge where elected / Municipal clerk or treasurer where elected by charter",
+   "JUDICIAL OFFICES": "Supreme Court justice / Court of Appeals judge / District and metropolitan court judge (contested election followed by retention) / Magistrate judge / Probate judge / Municipal judge where elected",
+   "SCHOOLS AND EDUCATION": "Local school board member / Community college board member / Public Education Commission member (regional seat)"
+  },
+  "specials": [
+   "Director: Conservancy districts, Flood Control Authorities, Flood Control districts, Irrigation districts, Lower Rio Grande Public Water Works Authority, Mutual Domestic Water Consumers Associations, Solid Waste Authorities, Water and Sanitation districts.",
+   "Supervisor: Soil and Water Conservation districts.",
+   "Trustee: Special Hospital districts."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "New York": {
+  "offices": {
+   "COUNTY": "County executive / Legislator or supervisor / Sheriff / District attorney / Clerk / Treasurer, comptroller, coroner or family court official where elected / Borough president in New York City",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / Council member, alderman or village trustee / Comptroller or other charter officer / NYC public advocate, comptroller and borough president / Town supervisor, council member, clerk, receiver of taxes, assessor or justice where elected / Town superintendent of highways / Town or village justice / Trustees of the freeholders and commonalty in certain Long Island towns",
+   "JUDICIAL OFFICES": "Supreme Court justice (trial court) / County Court, Family Court and Surrogate’s Court judge where elected / City, town and village justice or judge where elected / NYC Civil Court judge. Court of Appeals judges are appointed",
+   "SCHOOLS AND EDUCATION": "School district board member where elected / NYC community and citywide education council member under restricted parent voting rules"
+  },
+  "specials": [
+   "Commissioner: Chautauqua Utility District, Fire districts.",
+   "Trustee: Hyde Park Fire and Water District, Library districts and Library Funding districts, School District Libraries, Sherrill-Kenwood Water District.",
+   "Governing board member: Lake districts."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "North Carolina": {
+  "offices": {
+   "COUNTY": "County commissioner / Sheriff / Register of deeds / Clerk of superior court / District attorney (prosecutorial district) / Coroner in a county retaining an elected office",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / Council member, alderman or commissioner / Sanitary district board member where established",
+   "JUDICIAL OFFICES": "Supreme Court justice and chief justice / Court of Appeals judge / Superior Court judge / District Court judge",
+   "SCHOOLS AND EDUCATION": "Local board of education member where elected / State superintendent of public instruction or education (statewide)"
+  },
+  "specials": [
+   "Governing board member: Sanitary districts.",
+   "Supervisor: Soil and Water Conservation districts.",
+   "Trustee: Watershed Improvement districts."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "North Dakota": {
+  "offices": {
+   "COUNTY": "County commissioner / Sheriff / State’s attorney / Auditor / Treasurer / Recorder / Clerk of district court where elected / Other elected offices may be combined under local plans",
+   "CITY, TOWN OR TOWNSHIP": "Mayor or commission president / Council member or city commissioner / Park board commissioner / Municipal judge where elected / Township supervisor, clerk, treasurer and assessor where elected",
+   "JUDICIAL OFFICES": "Supreme Court justice / District judge / Municipal judge where elected",
+   "SCHOOLS AND EDUCATION": "School board member / State superintendent of public instruction or education (statewide)"
+  },
+  "specials": [
+   "Director: Garrison Diversion Conservancy District, Hospital districts, Irrigation districts, Rural Ambulance Service districts, Rural Fire Protection districts, Southwest Water Authority, Water districts (restricted electorate).",
+   "Commissioner: Park districts, Recreation Service districts.",
+   "Supervisor: Soil Conservation districts."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Ohio": {
+  "offices": {
+   "COUNTY": "County commissioner or charter executive and council member / Sheriff / Prosecuting attorney / Auditor / Treasurer / Recorder / Engineer / Coroner / Clerk of court of common pleas where elected / Charter counties assign some functions by appointment",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / Council member / Council president / Auditor, treasurer, law director or village fiscal officer where elected / Township trustee and fiscal officer / Municipal court clerk where elected",
+   "JUDICIAL OFFICES": "Supreme Court justice and chief justice / Court of Appeals judge / Common pleas judge, including domestic relations, probate and juvenile divisions / Municipal and county court judge",
+   "SCHOOLS AND EDUCATION": "City, local or exempted village board of education member / Educational service center governing board member / Elected State Board seats expire without elected successors under R.C. 3301.02(C)"
+  },
+  "specials": [
+   "Trustee: New Community Authorities.",
+   "Supervisor: Soil and Water Conservation districts."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data  ·  Additional authority"
+ },
+ "Oklahoma": {
+  "offices": {
+   "COUNTY": "County commissioner / Sheriff / Assessor / Treasurer / County clerk / Court clerk / District attorney",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / Council member, commissioner or trustee / Town clerk, treasurer, clerk-treasurer or marshal where elected",
+   "JUDICIAL OFFICES": "District judge and associate district judge / Retention for Supreme Court justices, Court of Criminal Appeals judges and Court of Civil Appeals judges",
+   "SCHOOLS AND EDUCATION": "School board member / Technology center district board of education member / State superintendent of public instruction or education (statewide)"
+  },
+  "specials": [
+   "Director: Conservancy districts (restricted electorate), Conservation districts, Fire Protection districts, Irrigation districts (restricted electorate), Rural Road Improvement districts (restricted electorate), Rural Water, Sewer, Gas, and Solid Waste Management districts (restricted electorate)."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Oregon": {
+  "offices": {
+   "COUNTY": "County commissioner, chair or judge (in county court governments) / Sheriff / District attorney / Clerk, assessor, treasurer or surveyor where elected / County auditor where charter provides",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / City councilor or commissioner / Charter offices including Portland auditor / Metro Council president, councilor and auditor in greater Portland",
+   "JUDICIAL OFFICES": "Supreme Court justice / Court of Appeals judge / Circuit judge / Oregon Tax Court judge / Justice of the peace or municipal judge where elected / Some county judges retain probate duties",
+   "SCHOOLS AND EDUCATION": "School district director / Education service district director where elected / Community college board member"
+  },
+  "specials": [
+   "Governing board member: Airport districts, Emergency Communications districts, Heritage districts, Library districts, Mass Transit districts, Metropolitan Service District, Park and Recreation districts, Pesticide Control districts, Radio and Data districts, Sanitary Authorities and districts, Soil and Water Conservation districts, Translator districts, Transportation districts.",
+   "Director: Cemetery Maintenance districts, Health districts, Irrigation districts (restricted electorate), Joint Water and Sanitary Authorities, Peoples’ Utility districts, Road Assessment districts, Rural Fire Protection districts, Water Authorities, Water Control districts, Water Improvement districts.",
+   "Commissioner: Domestic Water Supply districts, Special Road districts.",
+   "Supervisor: Drainage districts (restricted electorate)."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Pennsylvania": {
+  "offices": {
+   "COUNTY": "County commissioner, charter council member or executive / Sheriff / District attorney / Coroner / Treasurer / Controller or auditor / Prothonotary / Clerk of courts / Register of wills / Recorder of deeds / Jury commissioner where retained. Row offices vary by county class or charter",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / City or borough council member / Township supervisor or commissioner / Tax collector, auditor, controller or treasurer where elected / Constable / Judge and inspector of elections / Philadelphia city commissioner and other charter offices",
+   "JUDICIAL OFFICES": "Supreme Court justice / Superior Court, Commonwealth Court and Court of Common Pleas judge (later retention) / Magisterial district judge / Philadelphia Municipal Court judge",
+   "SCHOOLS AND EDUCATION": "School director in elected districts. Philadelphia uses an appointed board"
+  },
+  "specials": [
+   "Government study commission member when voters consider a charter or new form of government"
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data  ·  Additional authority"
+ },
+ "Rhode Island": {
+  "offices": {
+   "COUNTY": "No elected county government",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / Town administrator where directly elected / Council member / Town moderator, clerk, treasurer or sergeant where elected / Local canvassing, licensing or other charter office where directly elected / Director of public welfare in Hopkinton and Scituate / Budget committee member in Tiverton / Planning commission member in Charlestown",
+   "JUDICIAL OFFICES": "State judges are appointed. A municipal probate judge may be popularly elected under a local charter",
+   "SCHOOLS AND EDUCATION": "School committee member in elected districts / Regional school committee member where directly elected"
+  },
+  "specials": [
+   "Governing board member: Conservation districts (restricted electorate), Fire, Fire and Water, and Fire and Lighting districts, Wesquage Community District.",
+   "Commissioner: Pascoag Utility District.",
+   "Director: Water Authorities, Commissions, and districts— Town.",
+   "Block Island land trust trustee",
+   "Cumberland fire committee member",
+   "Lincoln water commissioner",
+   "Wesquage Community District moderator, clerk, treasurer, assessor and collector of taxes (qualified district voters)"
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data  ·  Additional authority"
+ },
+ "South Carolina": {
+  "offices": {
+   "COUNTY": "County council member or chair where directly elected / County supervisor under council-supervisor government / Sheriff / Clerk of court / Probate judge / Coroner / Auditor and treasurer where elected / Register of deeds where elected / Solicitor (judicial circuit)",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / Council member / Board of public works commissioner where authorized",
+   "JUDICIAL OFFICES": "Probate judge is popularly elected. The legislature elects Supreme Court, Court of Appeals, circuit and family court judges",
+   "SCHOOLS AND EDUCATION": "School district trustee or board member where elected / County board of education member where retained and elected / State superintendent of public instruction or education (statewide)"
+  },
+  "specials": [
+   "Commissioner: Electric Lighting districts, Fire districts, Sewer districts, and Water districts, Public Service districts and Metropolitan districts, Soil and Water Conservation districts.",
+   "Governing board member: Gaffney Board of Public Works, Joint County Fire districts."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "South Dakota": {
+  "offices": {
+   "COUNTY": "County commissioner / Sheriff / State’s attorney / Auditor / Treasurer / Register of deeds / Coroner where elected",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / Alderman, city commissioner or town trustee / Township supervisor, clerk, treasurer and other locally elected township officers",
+   "JUDICIAL OFFICES": "Circuit court judge / Supreme Court justice faces retention after appointment",
+   "SCHOOLS AND EDUCATION": "School board member"
+  },
+  "specials": [
+   "Director: Ambulance districts, Consumers Power districts, Irrigation districts (restricted electorate), Predator Control districts (restricted electorate), Rural Fire Protection districts, Water Development districts, Water Project districts, Water User districts.",
+   "Supervisor: Conservation districts, Improvement districts.",
+   "Trustee: County Road districts, Public Hospital districts, Sanitary districts.",
+   "Governing board member: Emergency Services districts, Watershed districts."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Tennessee": {
+  "offices": {
+   "COUNTY": "County mayor or executive / County commissioner / Sheriff / Assessor of property / Trustee / Register of deeds / County clerk / Circuit court clerk / Other court clerks, highway official or constable where locally elected / District attorney general and district public defender",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / Alderman, council member or commissioner / Recorder or other charter officer where elected / Metropolitan mayor, vice mayor and council member under applicable charter",
+   "JUDICIAL OFFICES": "Circuit and criminal court judge / Chancellor / General sessions judge / Juvenile, probate or municipal judge where separately elected / Supreme Court, Court of Appeals and Court of Criminal Appeals judges face retention",
+   "SCHOOLS AND EDUCATION": "County or city board of education member in elected districts"
+  },
+  "specials": [
+   "Supervisor: Soil Conservation districts.",
+   "Commissioner: Utility districts.",
+   "Director: Watershed districts."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Texas": {
+  "offices": {
+   "COUNTY": "County judge / County commissioner / Justice of the peace / Constable / Sheriff / County attorney, district attorney or criminal district attorney / County clerk / District clerk / Treasurer / Tax assessor-collector / Surveyor where retained",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / Council member, alderman or commissioner / Municipal judge and other charter officers where elected / City controller in Houston",
+   "JUDICIAL OFFICES": "Supreme Court justice and chief justice / Court of Criminal Appeals judge and presiding judge / Court of Appeals justice and chief justice / District judge / Constitutional county judge / Statutory county court or probate judge / Justice of the peace / Municipal judge where elected",
+   "SCHOOLS AND EDUCATION": "Independent school district trustee / Community or junior college trustee / County school trustee where elected / State board of education member (elected seats)"
+  },
+  "specials": [
+   "Director: Conservation and Reclamation districts, Drainage districts, Edwards Aquifer Authority, Groundwater Conservation districts, Irrigation districts, Levee Improvement districts, Navigation districts, Regional districts, River Authorities, Soil and Water Conservation districts, Special Utility districts, Water Control and Improvement districts, Water Improvement districts.",
+   "Commissioner: Emergency Services districts.",
+   "Supervisor: Fresh Water Supply districts.",
+   "Trustee: Hospital districts and Authorities, Library districts."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Utah": {
+  "offices": {
+   "COUNTY": "County commissioner or county council member / County executive or mayor where authorized / Sheriff / Attorney or district attorney / Assessor / Auditor / Clerk / Recorder / Treasurer / Surveyor where elected",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / Council member or town council member / Other municipal seats under applicable charter",
+   "JUDICIAL OFFICES": "Judges of the Supreme Court, Court of Appeals, district, juvenile and justice courts face retention following appointment",
+   "SCHOOLS AND EDUCATION": "Local school board member / State Board of Education member by district"
+  },
+  "specials": [
+   "Trustee: Basic Local districts, Fire Protection districts, Improvement districts, Irrigation districts (restricted electorate), Metropolitan Water districts, Service Areas, Water Conservancy districts and Subdistricts.",
+   "Supervisor: Conservation districts (restricted electorate)."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Vermont": {
+  "offices": {
+   "COUNTY": "Sheriff / High bailiff / State’s attorney / Assistant judge (also county administrator) / Probate judge",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / Alderman or city councilor / Selectboard member / Moderator / Clerk, treasurer, lister, auditor, constable, delinquent tax collector, grand juror, town agent or cemetery commissioner where locally elected / Justice of the peace / Representative town meeting member where applicable",
+   "JUDICIAL OFFICES": "Assistant judge and probate judge / Justices of the peace are elected and have limited duties. Professional state judges are appointed with legislative retention",
+   "SCHOOLS AND EDUCATION": "School director or unified union school district director / Prudential committee member where applicable"
+  },
+  "specials": [
+   "Director: Central Vermont Public Safety Authority.",
+   "Commissioner: Consolidated Water districts, Edward Farrar Utility District.",
+   "Governing board member: Fire districts.",
+   "Supervisor: Natural Resources Conservation districts."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Virginia": {
+  "offices": {
+   "COUNTY": "County supervisor and directly elected chair where applicable / Sheriff / Commonwealth’s attorney / Treasurer / Commissioner of the revenue / Clerk of circuit court. Independent cities also elect constitutional officers, sometimes jointly with a county",
+   "CITY, TOWN OR TOWNSHIP": "Mayor where directly elected / City or town council member / Charter officers where elected",
+   "JUDICIAL OFFICES": "Judges and justices are selected by the General Assembly, with interim appointments when authorized",
+   "SCHOOLS AND EDUCATION": "School board member in divisions using elections / Some divisions appoint board members"
+  },
+  "specials": [
+   "Director: Soil and Water Conservation districts.",
+   "Soil and water conservation district director"
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Washington": {
+  "offices": {
+   "COUNTY": "County commissioner or council member / Executive under applicable charter / Sheriff where elected / Prosecuting attorney / Assessor / Auditor / Treasurer / Clerk / Coroner where elected / Charter director of elections or assessor-treasurer where applicable",
+   "CITY, TOWN OR TOWNSHIP": "Mayor where directly elected / Council member or commissioner / Municipal judge where elected / Charter officers including Seattle city attorney",
+   "JUDICIAL OFFICES": "Supreme Court justice / Court of Appeals judge / Superior and district court judge / Municipal court judge where locally elected",
+   "SCHOOLS AND EDUCATION": "School district director / State superintendent of public instruction or education (statewide)"
+  },
+  "specials": [
+   "Commissioner: Cemetery districts, County Airport districts, Diking and Drainage districts, Metropolitan Park districts, Park and Recreation districts, Public Hospital districts, Public Utility districts, Water-Sewer districts.",
+   "Director: Flood Control districts 1937 Act, Irrigation districts.",
+   "Governing board member: Port districts.",
+   "Public utility district commissioner",
+   "Public hospital district commissioner"
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "West Virginia": {
+  "offices": {
+   "COUNTY": "County commissioner / Sheriff / Clerk of county commission / Clerk of circuit court / Assessor / Prosecuting attorney / Surveyor of lands",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / Council member / Recorder, clerk or other officer where locally elected",
+   "JUDICIAL OFFICES": "Supreme Court of Appeals justice / Intermediate Court of Appeals judge / Circuit judge / Family court judge / Magistrate",
+   "SCHOOLS AND EDUCATION": "County board of education member"
+  },
+  "specials": [
+   "Supervisor: Conservation districts, Drainage, Levee, and Reclamation districts.",
+   "Commissioner: Greater Huntington Park and Recreation District."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Wisconsin": {
+  "offices": {
+   "COUNTY": "County supervisor / County executive where elected / Sheriff / District attorney / Clerk / Treasurer / Register of deeds / Clerk of circuit court / Coroner and surveyor where elected",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / Alderperson / Village president or trustee / Town board chair or supervisor / Municipal clerk, treasurer, clerk-treasurer, assessor or constable where elected / Municipal judge in municipalities maintaining a court",
+   "JUDICIAL OFFICES": "Supreme Court justice / Court of Appeals judge / Circuit judge / Municipal judge",
+   "SCHOOLS AND EDUCATION": "School board member / State superintendent of public instruction or education (statewide)"
+  },
+  "specials": [
+   "Commissioner: Public Inland Lake Protection and Rehabilitation districts.",
+   "Governing board member: Town Sanitary districts."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ },
+ "Wyoming": {
+  "offices": {
+   "COUNTY": "County commissioner / Sheriff / County and prosecuting attorney or district attorney / Clerk / Treasurer / Assessor / Coroner / Clerk of district court",
+   "CITY, TOWN OR TOWNSHIP": "Mayor / Council member or town council member",
+   "JUDICIAL OFFICES": "Supreme Court justices, district judges and circuit judges face retention after appointment",
+   "SCHOOLS AND EDUCATION": "School district trustee / Community college district trustee / State superintendent of public instruction or education (statewide)"
+  },
+  "specials": [
+   "Trustee: Cemetery districts, Hospital districts, Rural Health Care districts, Senior Citizen Service districts, Special Museum districts.",
+   "Supervisor: Conservation districts.",
+   "Director: County Improvement and Service districts, Fire Protection districts, Predatory Animal districts (restricted electorate), Resort districts (restricted electorate), Water Conservancy districts (restricted electorate), Water and Sewer districts, Watershed Improvement districts.",
+   "Commissioner: Drainage districts (restricted electorate), Irrigation districts (restricted electorate)."
+  ],
+  "sources": "Government or election reference  ·  District structures  ·  Ballot data"
+ }
+}

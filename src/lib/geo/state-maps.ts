@@ -25,10 +25,12 @@ export type StateMap = {
   districtViewBox: string;
   districts: DistrictShape[];
   districtSource: string | null;
+  /** Official list the county clerk names and websites come from. */
+  clerkSource: string | null;
 };
 
 type CountyFile = { viewBox: string; counties: Array<{ fips: string; d: string; x: number; y: number; radius: number }> };
-type CountyRow = { fips: string; name: string; districts: string[]; districtSource?: string; clerk?: string; clerkUrl?: string };
+type CountyRow = { fips: string; name: string; districts: string[]; districtSource?: string; clerk?: string; clerkUrl?: string; clerkSource?: string };
 
 const SOURCES: Record<StateCode, { shapes: CountyFile; rows: CountyRow[]; districts: CdFeatureCollection }> = {
   KY: { shapes: kyCountyShapes as CountyFile, rows: kyCounties as CountyRow[], districts: kyDistricts as unknown as CdFeatureCollection },
@@ -66,6 +68,7 @@ export function stateMap(code: StateCode = stateConfig().code): StateMap {
       .map((row) => ({ code: row.district, number: Number(row.district), d: row.d, labelX: Math.round(row.labelX * 10) / 10, labelY: Math.round(row.labelY * 10) / 10 }))
       .sort((a, b) => a.number - b.number),
     districtSource: source.rows[0]?.districtSource ?? null,
+    clerkSource: source.rows.find((row) => row.clerkSource)?.clerkSource ?? null,
   };
   cache.set(code, map);
   return map;
