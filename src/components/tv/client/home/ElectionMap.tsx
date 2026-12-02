@@ -344,7 +344,7 @@ export function ElectionMap({ data, tiles }: { data: ElectionMapData; tiles: Til
               <>
                 <svg className="em-svg" viewBox={data.countyViewBox} role="img" aria-label={`Map of ${data.counties.length} counties. ${pickedCounty?.name ?? ""} County is selected. Use the County list to choose another.`}>
                   {data.counties.map((row) => (
-                    <path key={row.fips} className={`em-c pick${row.fips === county ? " on" : ""}`} d={row.d} onClick={() => setCounty(row.fips)}>
+                    <path key={row.fips} className={`em-c none pick${row.fips === county ? " on" : ""}`} d={row.d} onClick={() => setCounty(row.fips)}>
                       <title>{`${row.name} County`}</title>
                     </path>
                   ))}
