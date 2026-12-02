@@ -14,7 +14,7 @@ import { ElectionStatus } from "@/components/tv/Status";
 import { stateName } from "@/lib/data/states";
 import { KY_BALLOT_SOURCES } from "@/lib/site/ky-ballot";
 import { dayLabel, longDayLabel } from "@/lib/format";
-import { STATE_TILES } from "@/lib/geo/state-tiles";
+import { US_POSTALS } from "@/lib/geo/us-states";
 import { stateMap } from "@/lib/geo/state-maps";
 import { outlineMap } from "@/lib/geo/uncovered";
 import { enabledStates, isStateCode, stateConfig, type StateConfig } from "@/lib/states";
@@ -33,12 +33,12 @@ function covered(code: string): StateConfig | null {
 }
 
 export function generateStaticParams() {
-  return Object.keys(STATE_TILES).map((code) => ({ state: code.toLowerCase() }));
+  return [...US_POSTALS].map((code) => ({ state: code.toLowerCase() }));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const code = (await params).state.toUpperCase();
-  if (!(code in STATE_TILES)) return { title: "State not found" };
+  if (!US_POSTALS.has(code)) return { title: "State not found" };
   const state = covered(code);
   return {
     alternates: { canonical: `/states/${code.toLowerCase()}` },
@@ -327,7 +327,7 @@ function UncoveredState({ code }: { code: string }) {
         <Crumbs items={[{ href: "/", label: "Home" }, { href: "/states", label: "States" }, { label: name }]} />
         <StateTitle code={code} name={name} silhouette={outline.districts.length ? <Silhouette viewBox={outline.viewBox} paths={outline.districts.map((district) => district.d)} /> : null} />
         <p className="cov-line">
-          <span className="covtag">Coming later</span> {name} is not covered yet. This page shows its districts, with no candidate data.
+          <span className="covtag">Coming soon</span> {name} is not covered yet. This page shows its districts, with no candidate data.
         </p>
         {outline.districts.length ? (
           <div className="mapbox plain">
@@ -421,7 +421,7 @@ function UncoveredState({ code }: { code: string }) {
 export default async function StatePage({ params }: PageProps) {
   const raw = (await params).state;
   const code = raw.toUpperCase();
-  if (raw !== raw.toLowerCase() || !(code in STATE_TILES)) notFound();
+  if (raw !== raw.toLowerCase() || !US_POSTALS.has(code)) notFound();
   const state = covered(code);
   return state ? <CoveredState state={state} /> : <UncoveredState code={code} />;
 }

@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { ElectionMapData, HomePerson, MapDistrict, MapOfficer } from "@/lib/tv/home";
+import type { GeoState } from "../../UsGeoMap";
 import { ExtLink } from "../../ExtLink";
 import { Icon } from "../../Icon";
-
-export type Tile = { code: string; name: string; row: number; col: number; covered: boolean; href: string };
+import { UsGeoMapControls } from "../UsGeoMapControls";
 
 type Level = "federal" | "officers" | "local";
 
@@ -42,30 +42,6 @@ function Officer({ row }: { row: MapOfficer }) {
       </span>
     </li>
   );
-}
-
-/** Arrow keys move between tiles by grid position; one tile holds the tab stop. */
-function useTileFocus(tiles: Tile[], start: string) {
-  const [stop, setStop] = useState(start);
-  const refs = useRef(new Map<string, HTMLElement>());
-  const onKeyDown = (event: KeyboardEvent<HTMLElement>, code: string) => {
-    const here = tiles.find((tile) => tile.code === code);
-    if (!here) return;
-    const step: Record<string, [number, number]> = { ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [1, 0], ArrowUp: [-1, 0] };
-    let next: Tile | undefined;
-    if (event.key === "Home") next = tiles[0];
-    else if (event.key === "End") next = tiles[tiles.length - 1];
-    else if (step[event.key]) {
-      const [dr, dc] = step[event.key];
-      const candidates = tiles.filter((tile) => (dr === 0 ? tile.row === here.row && Math.sign(tile.col - here.col) === dc : Math.sign(tile.row - here.row) === dr));
-      next = candidates.sort((a, b) => Math.abs(a.row - here.row) + Math.abs(a.col - here.col) * (dr === 0 ? 1 : 0.5) - (Math.abs(b.row - here.row) + Math.abs(b.col - here.col) * (dr === 0 ? 1 : 0.5)))[0];
-    } else return;
-    event.preventDefault();
-    if (!next) return;
-    setStop(next.code);
-    refs.current.get(next.code)?.focus();
-  };
-  return { stop, setStop, refs, onKeyDown };
 }
 
 function DistrictMap({ data, active, onPick }: { data: ElectionMapData; active: string; onPick: (code: string) => void }) {
@@ -110,22 +86,35 @@ function Legend({ items }: { items: Array<[string, string]> }) {
   );
 }
 
-export function ElectionMap({ data, tiles }: { data: ElectionMapData; tiles: Tile[] }) {
+function aspect(viewBox: string): number | undefined {
+  const [, , width, height] = viewBox.split(" ").map(Number);
+  return width && height ? height / width : undefined;
+}
+
+export function ElectionMap({ data, states, usMap }: { data: ElectionMapData; states: GeoState[]; usMap: ReactNode }) {
   const base = useId().replace(/:/g, "");
   const [zoomed, setZoomed] = useState(false);
+  const [returning, setReturning] = useState(false);
   const [level, setLevel] = useState<Level>("federal");
   const [fed, setFed] = useState<"house" | "senate">("house");
   const [district, setDistrict] = useState(data.districts[0]?.code ?? "");
   const [county, setCounty] = useState(data.counties.find((row) => row.name === "Marshall")?.fips ?? data.counties[0]?.fips ?? "");
   const [hover, setHover] = useState<string>(data.state.code);
-  const tileFocus = useTileFocus(tiles, data.state.code);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const hovered = tiles.find((tile) => tile.code === hover) ?? null;
+  const hovered = states.find((row) => row.code === hover) ?? null;
   const picked: MapDistrict | undefined = data.districts.find((row) => row.code === district);
   const pickedCounty = data.counties.find((row) => row.fips === county);
 
+  const zoomIn = () => {
+    setLevel("federal");
+    setReturning(false);
+    setZoomed(true);
+    window.requestAnimationFrame(() => tabRefs.current[0]?.focus());
+  };
+
   const chooseLevel = (next: Level) => {
     setLevel(next);
+    setReturning(false);
     setZoomed(true);
   };
 
@@ -166,24 +155,24 @@ export function ElectionMap({ data, tiles }: { data: ElectionMapData; tiles: Til
 
         {!zoomed ? (
           <div className="em-card" aria-live="polite">
-            <p className="em-k">{hovered?.covered ? "Covered now" : "Coming later"}</p>
+            <p className="em-k">{hovered?.covered ? "Covered now" : "Coming soon"}</p>
             <p className="em-n">{hovered?.name ?? data.state.name}</p>
             {hovered?.covered ? (
               <>
                 <p className="em-f">
                   {data.state.houseDistricts} U.S. House districts · 1 Senate race · {data.state.counties} counties
                 </p>
-                <button className="btn red sm" type="button" onClick={() => setZoomed(true)}>
+                <button className="btn red sm" type="button" onClick={zoomIn}>
                   Zoom into {data.state.name}
                   <Icon name="arrow" size="sm" />
                 </button>
               </>
             ) : (
               <>
-                <p className="em-f">District outlines only. No candidate data yet.</p>
+                <p className="em-f">Candidate data is coming soon. For now you can preview its congressional district outlines.</p>
                 {hovered ? (
                   <Link className="btn ghost sm" href={hovered.href}>
-                    See {hovered.name} outlines
+                    Preview {hovered.name}
                   </Link>
                 ) : null}
               </>
@@ -277,7 +266,14 @@ export function ElectionMap({ data, tiles }: { data: ElectionMapData; tiles: Til
                 </p>
               </>
             ) : null}
-            <button className="linkbtn em-back" type="button" onClick={() => setZoomed(false)}>
+            <button
+              className="linkbtn em-back"
+              type="button"
+              onClick={() => {
+                setReturning(true);
+                setZoomed(false);
+              }}
+            >
               <Icon name="left" size="sm" />
               Back to the U.S. map
             </button>
@@ -287,34 +283,9 @@ export function ElectionMap({ data, tiles }: { data: ElectionMapData; tiles: Til
 
       <div className="em-stage">
         {!zoomed ? (
-          <div className="em-tiles" role="group" aria-label="United States, one tile per state. Use arrow keys to move between states.">
-            {tiles.map((tile) => {
-              const common = {
-                ref: (node: HTMLElement | null) => {
-                  if (node) tileFocus.refs.current.set(tile.code, node);
-                },
-                className: `em-tile${tile.covered ? " live" : ""}`,
-                style: { gridRow: tile.row, gridColumn: tile.col },
-                tabIndex: tileFocus.stop === tile.code ? 0 : -1,
-                onKeyDown: (event: KeyboardEvent<HTMLElement>) => tileFocus.onKeyDown(event, tile.code),
-                onFocus: () => {
-                  tileFocus.setStop(tile.code);
-                  setHover(tile.code);
-                },
-                onMouseEnter: () => setHover(tile.code),
-                "aria-label": `${tile.code}: ${tile.name}, ${tile.covered ? "covered. Zoom in" : "district outlines only"}`,
-              };
-              return tile.covered ? (
-                <button key={tile.code} type="button" {...common} onClick={() => setZoomed(true)}>
-                  {tile.code}
-                </button>
-              ) : (
-                <Link key={tile.code} href={tile.href} {...common}>
-                  {tile.code}
-                </Link>
-              );
-            })}
-          </div>
+          <UsGeoMapControls className="em-us" onHot={(code) => setHover(code ?? data.state.code)} onZoom={zoomIn} zoomedFrom={returning ? data.state.code : undefined} zoomAspect={aspect(data.districtViewBox)}>
+            {usMap}
+          </UsGeoMapControls>
         ) : (
           <div className="em-zoom">
             {level === "federal" && fed === "house" ? (
