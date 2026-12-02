@@ -16,6 +16,7 @@ import {
 } from "../src/lib/states";
 import { stateRows } from "../src/components/tv/StateExplorer";
 import { localOffices } from "../src/lib/local/offices";
+import { federalAskQuestions } from "../src/lib/chat/state-copy";
 
 test("the registry lists the 50 states, AL to WY, and Kentucky alone has the full guide", () => {
   assert.equal(STATE_CODES.length, 50);
@@ -85,4 +86,17 @@ test("each state page has a local office inventory, a news directory and a secti
   assert.match(page, /Coming next/);
   const federal = readFileSync("src/components/tv/Federal.tsx", "utf8");
   for (const id of ['id="delegation"', 'id="races"']) assert.ok(federal.includes(id), id);
+});
+
+test("Ask suggestions for a state without the full guide only ask what its records answer", () => {
+  const ny = federalAskQuestions(stateConfig("NY"));
+  assert.deepEqual(ny, [
+    "Who are New York's U.S. Senators?",
+    "Who has filed to run for the U.S. House in New York?",
+    "What local offices do voters elect in New York?",
+    "Where can I find New York's official election website?",
+  ]);
+  assert.match(federalAskQuestions(stateConfig("WY"))[1] ?? "", /Wyoming's at-large U\.S\. House seat/);
+  for (const question of ny) assert.doesNotMatch(question, /Kentucky|Barr|Comer|District 6|stand on/);
+  assert.match(readFileSync("src/app/ask/page.tsx", "utf8"), /hasFullGuide\(state\) \? SAMPLE_QUESTIONS : federalAskQuestions\(state\)/);
 });

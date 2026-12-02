@@ -9,6 +9,17 @@ export function houseDistrictPhrase(state: StateConfig = stateConfig()): string 
   return `its ${word} U.S. House districts`;
 }
 
+/** Suggested Ask questions for a state without the full guide: only what its records answer. */
+export function federalAskQuestions(state: StateConfig): string[] {
+  const house = state.houseDistricts === 1 ? `${state.name}'s at-large U.S. House seat` : `the U.S. House in ${state.name}`;
+  return [
+    `Who are ${state.name}'s U.S. Senators?`,
+    `Who has filed to run for ${house}?`,
+    `What local offices do voters elect in ${state.name}?`,
+    `Where can I find ${state.name}'s official election website?`,
+  ];
+}
+
 export function askIntro(state: StateConfig = stateConfig()): string {
   return `Ask about ${state.name}’s races.`;
 }

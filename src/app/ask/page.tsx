@@ -6,7 +6,8 @@ import { AskBox } from "@/components/tv/client/home/AskBox";
 import { SAMPLE_QUESTIONS } from "@/components/tv/home/HomeAsk";
 import { Icon } from "@/components/tv/Icon";
 import { withBasePath } from "@/lib/base-path";
-import { DEFAULT_STATE, stateConfig, stateFromParam } from "@/lib/states";
+import { federalAskQuestions } from "@/lib/chat/state-copy";
+import { DEFAULT_STATE, hasFullGuide, stateConfig, stateFromParam } from "@/lib/states";
 import { answerQuestion } from "@/lib/tv/ask";
 import { eyebrow, section } from "@/lib/tv/nav";
 
@@ -63,7 +64,7 @@ export default async function AskPage({ searchParams }: PageProps) {
         <p className="lede ask-l">Ask about candidates, members of Congress, local offices and elections in {state.name} or any other state.</p>
       </div>
       {question ? records : null}
-      <AskBox prompts={SAMPLE_QUESTIONS} cycle={state.cycle} state={state.code} />
+      <AskBox prompts={hasFullGuide(state) ? SAMPLE_QUESTIONS : federalAskQuestions(state)} cycle={state.cycle} state={state.code} />
 
       <ul className="hub-cards" role="list">
         {CARDS.map((card) => (
