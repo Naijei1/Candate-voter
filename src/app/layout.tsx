@@ -6,7 +6,6 @@ import { MobileNavigation } from "@/components/site/MobileNavigation";
 import { ServiceWorker } from "@/components/site/ServiceWorker";
 import { SiteFooter, SiteHeader } from "@/components/tv/Chrome";
 import { OfflineNotice } from "@/components/tv/client/Offline";
-import { THEME_SCRIPT } from "@/components/tv/theme-script";
 import { brand } from "@/content/brand";
 import { withBasePath } from "@/lib/base-path";
 import { PRODUCTION_ORIGIN } from "@/lib/api/public-origin";
@@ -26,11 +25,8 @@ const sans = Public_Sans({
 });
 
 export const viewport: Viewport = {
-  colorScheme: "light dark",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
-    { media: "(prefers-color-scheme: dark)", color: "#0B1628" },
-  ],
+  colorScheme: "dark",
+  themeColor: "#0A1A33",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -43,7 +39,7 @@ export const metadata: Metadata = {
     default: "THE VOTE: Your U.S. Senate and House races",
     template: `%s · ${brand.name}`,
   },
-  description: "Kentucky’s 2026 elections: candidates, comparisons, dates and money, each with its source.",
+  description: "Every race. Every candidate. Every dollar. Kentucky’s 2026 U.S. Senate and House races, each fact with its source.",
   applicationName: brand.name,
   appleWebApp: { title: brand.name },
   icons: { apple: [{ url: withBasePath("/icons/apple-touch-icon.png"), sizes: "180x180" }] },
@@ -69,10 +65,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-theme="light" className={`${serif.variable} ${sans.variable}`} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-      </head>
+    <html lang="en" data-theme="dark" className={`${serif.variable} ${sans.variable}`}>
       <body>
         <ServiceWorker />
         <Suspense fallback={null}>

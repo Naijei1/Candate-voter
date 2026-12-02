@@ -93,6 +93,15 @@ const iconPaths = () =>
       </>
     ),
     send: <path d="M4 12 20 4l-6 16-3-7z" />,
+    map: <path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14" />,
+    play: <path d="M7 5v14l12-7z" />,
+    pause: <path d="M8 5v14M16 5v14" />,
+    user: (
+      <>
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21a8 8 0 0 1 16 0" />
+      </>
+    ),
   }) satisfies Record<string, ReactNode>;
 
 let paths: ReturnType<typeof iconPaths> | null = null;
