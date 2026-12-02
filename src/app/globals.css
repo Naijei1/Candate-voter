@@ -2532,7 +2532,8 @@ main:has(.page-root, .crumbs) { background: radial-gradient(70% 360px at 50% -12
 .nf-bar > .chips { align-items: center; }
 .nf-bar .chip { min-height: 44px; }
 .nf-bar .chip[aria-pressed="true"], .lo-chips .chip[aria-pressed="true"] { background: #fff; color: #0A1A33; border-color: #fff; }
-.nf-bar .chip[aria-pressed="true"] .ct, .lo-chips .chip[aria-pressed="true"] .ct { color: #3A4A63; }
+.chip .ct { background: none; border: 0; border-radius: 0; }
+.nf-bar .chip[aria-pressed="true"] .ct, .lo-chips .chip[aria-pressed="true"] .ct { color: inherit; font-weight: 700; }
 .nf-sep { width: 1px; align-self: stretch; margin: 4px 6px; background: var(--border-strong); }
 .nf-l { font: 700 12px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); margin-right: 2px; }
 .nf-sel { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
@@ -2619,4 +2620,7 @@ main:has(.page-root, .crumbs) { background: radial-gradient(70% 360px at 50% -12
 }
 @media (max-width: 360px) {
   .h2h { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .page-root .sec-head { flex-wrap: wrap; align-items: flex-start; }
 }
