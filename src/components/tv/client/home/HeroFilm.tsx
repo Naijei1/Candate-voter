@@ -1,0 +1,101 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { shouldPlayFilm } from "@/lib/site/film";
+import { withBasePath } from "@/lib/base-path";
+import { Icon } from "../../Icon";
+
+const MP4 = "/video/vote-hero.mp4";
+const WEBM = "/video/vote-hero.webm";
+const POSTER = "/video/vote-hero.jpg";
+
+function prefersReducedMotion(): boolean {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function saveData(): boolean {
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  return Boolean(connection?.saveData) || connection?.effectiveType === "2g" || connection?.effectiveType === "slow-2g";
+}
+
+/**
+ * The hero film behind THE VOTE. Muted and decorative. It starts only when motion is allowed,
+ * pauses off screen and in a hidden tab, and the visitor can pause or play it at any time.
+ */
+export function HeroFilm({ targetId }: { targetId: string }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [load, setLoad] = useState(false);
+  const [wanted, setWanted] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const wantedRef = useRef(false);
+  wantedRef.current = wanted;
+
+  useEffect(() => {
+    const auto = !prefersReducedMotion() && !saveData();
+    if (!auto) return;
+    const start = () => {
+      setLoad(true);
+      setWanted(true);
+    };
+    const idle = window.requestIdleCallback?.bind(window);
+    if (idle) {
+      const id = idle(start, { timeout: 1200 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = window.setTimeout(start, 300);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    const stage = document.getElementById(targetId);
+    if (!video || !stage) return;
+    video.muted = true;
+    let onScreen = true;
+    const sync = () => {
+      if (wantedRef.current && shouldPlayFilm({ tabHidden: document.hidden, heroOnScreen: onScreen })) void video.play().catch(() => setPlaying(false));
+      else video.pause();
+    };
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        onScreen = Boolean(entry?.isIntersecting);
+        sync();
+      },
+      { threshold: 0.2 },
+    );
+    observer.observe(stage);
+    document.addEventListener("visibilitychange", sync);
+    sync();
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [load, wanted, targetId]);
+
+  return (
+    <>
+      <div className="hf" aria-hidden="true">
+        <img className="hf-poster" src={withBasePath(POSTER)} alt="" fetchPriority="high" />
+        {load ? (
+          <video ref={videoRef} className="hf-video" poster={withBasePath(POSTER)} muted loop playsInline preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}>
+            <source src={withBasePath(WEBM)} type="video/webm" />
+            <source src={withBasePath(MP4)} type="video/mp4" />
+          </video>
+        ) : null}
+        <div className="hf-shade" />
+      </div>
+      <button
+        className="hf-toggle"
+        type="button"
+        onClick={() => {
+          setLoad(true);
+          setWanted(!playing);
+          if (playing) videoRef.current?.pause();
+        }}
+      >
+        <Icon name={playing ? "pause" : "play"} size="sm" />
+        {playing ? "Pause film" : "Play film"}
+      </button>
+    </>
+  );
+}

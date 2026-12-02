@@ -1,0 +1,143 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { MarkdownAnswer } from "@/components/chat/MarkdownAnswer";
+import { ChatCancelled, postChatMessage, type ChatCallResult } from "@/lib/chat/browser";
+import { buildChatRequestBody } from "@/lib/chat/ui";
+import { ExtLink } from "../../ExtLink";
+import { Icon } from "../../Icon";
+
+type State = { status: "idle" } | { status: "loading"; question: string } | { status: "done"; question: string; result: ChatCallResult };
+
+const ROTATE_MS = 2800;
+
+/** The homepage chat box. Answers come from /api/chat; sample questions light up one at a time and stop when asked to. */
+export function AskBox({ prompts, cycle, state: postal }: { prompts: string[]; cycle: number; state: string }) {
+  const [draft, setDraft] = useState("");
+  const [state, setState] = useState<State>({ status: "idle" });
+  const [lit, setLit] = useState(0);
+  const [rotating, setRotating] = useState(false);
+  const [hold, setHold] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) setRotating(true);
+  }, []);
+
+  useEffect(() => {
+    if (!rotating || hold) return;
+    const node = boxRef.current;
+    let onScreen = true;
+    const observer = node && "IntersectionObserver" in window ? new IntersectionObserver(([entry]) => (onScreen = Boolean(entry?.isIntersecting))) : null;
+    if (node) observer?.observe(node);
+    const timer = window.setInterval(() => {
+      if (onScreen && !document.hidden) setLit((n) => (n + 1) % prompts.length);
+    }, ROTATE_MS);
+    return () => {
+      window.clearInterval(timer);
+      observer?.disconnect();
+    };
+  }, [rotating, hold, prompts.length]);
+
+  useEffect(() => () => abortRef.current?.abort(), []);
+
+  async function ask(text: string) {
+    const built = buildChatRequestBody({ message: text, cycle, state: postal });
+    if (!built.ok) return;
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setState({ status: "loading", question: text });
+    try {
+      const result = await postChatMessage({ body: built.body, signal: controller.signal });
+      setState({ status: "done", question: text, result });
+    } catch (error) {
+      if (!(error instanceof ChatCancelled)) setState({ status: "idle" });
+    }
+  }
+
+  const records = (question: string) => `/ask?q=${encodeURIComponent(question)}`;
+
+  return (
+    <div className="ab" ref={boxRef}>
+      <form
+        className="ab-f"
+        role="search"
+        aria-label="Ask THE VOTE"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (draft.trim()) void ask(draft.trim());
+        }}
+      >
+        <label className="sr" htmlFor="ab-q">
+          Ask about a candidate or a race
+        </label>
+        <input id="ab-q" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Ask about a candidate or a race…" autoComplete="off" enterKeyHint="send" maxLength={300} />
+        <button className="btn red" type="submit" disabled={state.status === "loading" || !draft.trim()}>
+          Ask
+          <Icon name="arrow" size="sm" />
+        </button>
+      </form>
+
+      <div className="ab-chips" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onFocus={() => setHold(true)} onBlur={() => setHold(false)}>
+        <ul role="list" aria-label="Sample questions">
+          {prompts.map((prompt, index) => (
+            <li key={prompt}>
+              <button
+                type="button"
+                className={`chip ab-c${rotating && index === lit ? " lit" : ""}`}
+                onClick={() => {
+                  setDraft(prompt);
+                  void ask(prompt);
+                }}
+              >
+                {prompt}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <button className="linkbtn ab-rot" type="button" onClick={() => setRotating(!rotating)}>
+          <Icon name={rotating ? "pause" : "play"} size="xs" />
+          {rotating ? "Stop highlighting questions" : "Highlight questions"}
+        </button>
+      </div>
+
+      <div className="ab-out" aria-live="polite" aria-busy={state.status === "loading"}>
+        {state.status === "loading" ? (
+          <p className="ab-wait">
+            <span className="spin" aria-hidden="true" />
+            Looking up public records…
+          </p>
+        ) : null}
+        {state.status === "done" ? (
+          <article className="ab-a" aria-label="Answer">
+            <p className="ab-q">{state.question}</p>
+            {state.result.ok ? (
+              <>
+                <MarkdownAnswer markdown={state.result.answer_markdown} />
+                {state.result.sources.length > 0 ? (
+                  <ol className="ab-src">
+                    {state.result.sources.slice(0, 4).map((source, index) => (
+                      <li key={`${source.url}-${index}`}>
+                        <ExtLink href={source.url}>{source.title || source.url}</ExtLink>
+                      </li>
+                    ))}
+                  </ol>
+                ) : null}
+              </>
+            ) : (
+              <p>
+                The AI tool could not answer right now. <Link href={records(state.question)}>See the answer from our records</Link>
+              </p>
+            )}
+            <p className="ab-more">
+              <Link href={records(state.question)}>Open in the AI Tool</Link>
+            </p>
+          </article>
+        ) : null}
+      </div>
+    </div>
+  );
+}
