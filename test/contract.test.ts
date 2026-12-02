@@ -371,41 +371,27 @@ test("year selects the race list and a mismatched race id is omitted", async () 
   );
 });
 
-test("Ask year is an alias, novice questions skip the model, and failures carry a code", async () => {
+test("Ask year is an alias, plain-language questions use the model, and failures carry a code", async () => {
+  for (const message of [
+    "What is the difference between a primary and a general election?",
+    "What is a write-in candidate?",
+    "What is a Form 2 filing?",
+  ]) {
+    const model = scripted([
+      {
+        stopReason: "end_turn",
+        message: {
+          role: "assistant",
+          content: [{ text: JSON.stringify({ answer_markdown: "A **primary** picks each party's nominee.", sources: [], refused: false, mode: "factual" }) }],
+        },
+      },
+    ]);
+    const response = await postChat(post({ message, year: 2026, state: "KY" }), chatDeps(new MemoryVoterRepository(), model));
+    assert.equal(response.status, 200, message);
+    assert.equal((await response.json()).refused, false, message);
+    assert.equal(model.calls, 1, message);
+  }
   const quiet = scripted([]);
-  const primary = await postChat(
-    post({
-      message: "What is the difference between a primary and a general election?",
-      year: 2026,
-      state: "KY",
-    }),
-    chatDeps(new MemoryVoterRepository(), quiet),
-  );
-  assert.equal(primary.status, 200);
-  const primaryBody = await primary.json();
-  assert.equal(primaryBody.refused, false);
-  assert.match(primaryBody.answer_markdown, /primary/i);
-  assert.match(primaryBody.answer_markdown, /general election/i);
-  assert.equal(quiet.calls, 0);
-
-  const writeIn = await postChat(
-    post({ message: "What is a write-in candidate?" }),
-    chatDeps(new MemoryVoterRepository(), quiet),
-  );
-  const writeBody = await writeIn.json();
-  assert.equal(writeIn.status, 200);
-  assert.equal(writeBody.refused, false);
-  assert.match(writeBody.answer_markdown, /write-in/i);
-  assert.equal(quiet.calls, 0);
-
-  const form = await postChat(
-    post({ message: "What is a Form 2 filing?" }),
-    chatDeps(new MemoryVoterRepository(), quiet),
-  );
-  const formBody = await form.json();
-  assert.equal(form.status, 200);
-  assert.equal(formBody.refused, false);
-  assert.match(formBody.answer_markdown, /Form 2/i);
 
   const mismatch = await postChat(
     post({ message: "Who filed?", year: 2026, cycle: 2024 }),
@@ -420,58 +406,6 @@ test("Ask year is an alias, novice questions skip the model, and failures carry 
   );
   assert.equal(raceYear.status, 400);
   assert.equal((await raceYear.json()).message, "raceId year must match year");
-
-  const repo = new MemoryVoterRepository();
-  await repo.upsertRace(
-    race({
-      raceId: "2026-senate-KY",
-      office: "senate",
-      cycle: 2026,
-      state: "KY",
-      title: "U.S. Senate, Kentucky",
-      jurisdiction: "Kentucky",
-    }),
-  );
-  await repo.upsertRace(
-    race({
-      raceId: "2026-house-KY-01",
-      office: "house",
-      cycle: 2026,
-      state: "KY",
-      district: "01",
-      title: "U.S. House, Kentucky District 1",
-      jurisdiction: "Kentucky District 1",
-    }),
-  );
-  await repo.upsertCandidate(
-    candidate({
-      candidateId: "S6KY00001",
-      displayName: "Charles Booker",
-      raceId: "2026-senate-KY",
-      office: "senate",
-    }),
-  );
-  await repo.upsertCandidate(
-    candidate({
-      candidateId: "H6KY01001",
-      displayName: "Ada House",
-      raceId: "2026-house-KY-01",
-      office: "house",
-    }),
-  );
-  const roster = await postChat(
-    post({
-      message: "Compare all House and Senate candidates in Kentucky for 2026.",
-      year: 2026,
-    }),
-    chatDeps(repo, quiet),
-  );
-  assert.equal(roster.status, 200);
-  const rosterBody = await roster.json();
-  assert.equal(rosterBody.refused, false);
-  assert.match(rosterBody.answer_markdown, /Charles Booker/);
-  assert.match(rosterBody.answer_markdown, /Ada House/);
-  assert.equal(quiet.calls, 0);
 
   const hung = (async () => {
     await new Promise((resolve) => setTimeout(resolve, 80));

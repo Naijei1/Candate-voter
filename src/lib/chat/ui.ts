@@ -1,3 +1,4 @@
+import electionOffices from "../../../data/state-election-offices.json";
 import { isResourceId } from "../api/ids";
 import { resolveCycle } from "../data/cycles";
 import { isPostalState, stateName } from "../data/states";
@@ -374,7 +375,14 @@ const SOURCE_HOSTS = new Set([
   "www.paul.senate.gov", "www.senate.gov",
   "geocoding.geo.census.gov", "tigerweb.geo.census.gov", "www.census.gov",
   "ballotpedia.org", "charlesbookerky.org", "kentuckylantern.com", "www.courier-journal.com", "www.kentucky.com",
+  "github.com", "theunitedstates.io", "unitedstates.github.io", "www.usa.gov",
+  ...Object.values(electionOffices.offices as Record<string, string>).map((href) => new URL(href).hostname),
 ]);
+
+/** Members' official sites from the congress-legislators dataset. */
+function congressHost(hostname: string): boolean {
+  return /^(?:[a-z0-9-]+\.)+(?:senate|house)\.gov$/.test(hostname);
+}
 
 export function citationLink(url: string, options: CitationOptions = {}): CitationView | null {
   const text = url.trim();
@@ -398,7 +406,8 @@ export function citationLink(url: string, options: CitationOptions = {}): Citati
     if (path.startsWith("//")) return null;
     return { href: `${path}${parsed.search}${parsed.hash}`, external: false };
   }
-  if (parsed.protocol !== "https:" || parsed.port || !SOURCE_HOSTS.has(parsed.hostname)) return null;
+  if (parsed.protocol !== "https:" || parsed.port) return null;
+  if (!SOURCE_HOSTS.has(parsed.hostname) && !congressHost(parsed.hostname)) return null;
   return { href: parsed.toString(), external: true };
 }
 

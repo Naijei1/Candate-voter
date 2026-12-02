@@ -4,6 +4,7 @@ import { ReportButton } from "@/components/tv/client/Report";
 import { Crumbs, PartyTag } from "@/components/tv/bits";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { Icon } from "@/components/tv/Icon";
+import { StatePick } from "@/components/tv/StatePick";
 import { WonTag } from "@/components/tv/Won";
 import { dayLabel } from "@/lib/format";
 import { currentKentuckyOfficeholders, KY_CONGRESSIONAL_ROSTER_SOURCE } from "@/lib/site/ky-officeholders";
@@ -171,6 +172,17 @@ export default function OfficeholdersPage() {
               </span>
             ))}
           </p>
+        </section>
+        <section className="sec" aria-labelledby="h-us">
+          <div className="sec-head">
+            <div>
+              <h2 id="h-us" className="sec-t">
+                Members of Congress in every state
+              </h2>
+              <p className="sec-sub">Each state’s current U.S. Senators and Representatives.</p>
+            </div>
+          </div>
+          <StatePick to="delegation" label="State" />
         </section>
         <p className="page-f">
           <ReportButton>

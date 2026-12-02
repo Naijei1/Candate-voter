@@ -38,7 +38,8 @@ export function isUpcomingElectionsQuestion(message: string): boolean {
 /** Postal state named in the question, if any. */
 export function stateMentionedIn(message: string): string | null {
   const lower = message.toLowerCase();
-  for (const option of stateOptions()) {
+  const longestFirst = stateOptions().sort((a, b) => b.name.length - a.name.length);
+  for (const option of longestFirst) {
     if (option.name.length < 4) continue;
     if (lower.includes(option.name.toLowerCase())) return option.postal;
   }

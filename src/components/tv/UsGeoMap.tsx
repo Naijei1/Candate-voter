@@ -13,8 +13,8 @@ const NO_LABEL = new Set([...CALLOUT_POSTALS, "MD", "HI"]);
 const ORDER = [...US_STATE_SHAPES].sort((a, b) => Number(a.postal in HIT_RADIUS) - Number(b.postal in HIT_RADIUS));
 
 function stateLabel(row: GeoState, zoomable: boolean): string {
-  if (row.covered) return zoomable ? `${row.name}: covered. Zoom in` : `${row.name}: covered. Open the state page`;
-  return `${row.name}: coming soon. Preview the district outlines`;
+  if (row.covered) return zoomable ? `${row.name}: full ballot guide. Zoom in` : `${row.name}: full ballot guide. Open the state page`;
+  return `${row.name}: members of Congress and FEC filings. Open the state page`;
 }
 
 function Shape({ shape, row, zoomable, tabbable, idBase }: { shape: UsStateShape; row: GeoState; zoomable: boolean; tabbable: boolean; idBase: string }) {

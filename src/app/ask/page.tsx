@@ -6,13 +6,14 @@ import { AskBox } from "@/components/tv/client/home/AskBox";
 import { SAMPLE_QUESTIONS } from "@/components/tv/home/HomeAsk";
 import { Icon } from "@/components/tv/Icon";
 import { withBasePath } from "@/lib/base-path";
-import { stateConfig } from "@/lib/states";
+import { federalAskQuestions } from "@/lib/chat/state-copy";
+import { DEFAULT_STATE, hasFullGuide, stateConfig, stateFromParam } from "@/lib/states";
 import { answerQuestion } from "@/lib/tv/ask";
 import { eyebrow, section } from "@/lib/tv/nav";
 
 export const metadata: Metadata = { alternates: { canonical: "/ask" }, title: "AI Tool" };
 
-type PageProps = { searchParams: Promise<{ q?: string | string[] }> };
+type PageProps = { searchParams: Promise<{ q?: string | string[]; state?: string | string[] }> };
 
 const SUGGESTIONS = ["How much has each Senate candidate raised?", "Who is on my ballot in Fayette County?"];
 
@@ -23,9 +24,10 @@ const CARDS = [
 ];
 
 export default async function AskPage({ searchParams }: PageProps) {
-  const raw = (await searchParams).q;
+  const params = await searchParams;
+  const raw = params.q;
   const question = (Array.isArray(raw) ? raw[0] : raw)?.trim().slice(0, 300) ?? "";
-  const state = stateConfig();
+  const state = stateConfig(stateFromParam(params.state) ?? DEFAULT_STATE);
   const records = (
     <section className="hub-rec" aria-labelledby="h-rec">
       <h2 id="h-rec" className="sec-t sm">
@@ -59,10 +61,10 @@ export default async function AskPage({ searchParams }: PageProps) {
       <div className="hub-h">
         <p className="eyebrow">{eyebrow("ask")}</p>
         <h1 className="t-h1 pt ask-h">AI Tool</h1>
-        <p className="lede ask-l">Ask anything about {state.name}’s candidates: who they are, how they differ and where they agree.</p>
+        <p className="lede ask-l">Ask about candidates, members of Congress, local offices and elections in {state.name} or any other state.</p>
       </div>
       {question ? records : null}
-      <AskBox prompts={SAMPLE_QUESTIONS} cycle={state.cycle} state={state.code} />
+      <AskBox prompts={hasFullGuide(state) ? SAMPLE_QUESTIONS : federalAskQuestions(state)} cycle={state.cycle} state={state.code} />
 
       <ul className="hub-cards" role="list">
         {CARDS.map((card) => (

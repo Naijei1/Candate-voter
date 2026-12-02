@@ -1,14 +1,14 @@
 import { stateOptions } from "@/lib/data/states";
 import { US_POSTALS } from "@/lib/geo/us-states";
-import { enabledStates } from "@/lib/states";
+import { fullGuideStates, isStateCode } from "@/lib/states";
 import { StateFinder, type StateRow } from "./client/StateFinder";
 import { UsGeoMapControls } from "./client/UsGeoMapControls";
 import { UsGeoMap } from "./UsGeoMap";
 
 export function stateRows(): StateRow[] {
-  const covered = new Set<string>(enabledStates().map((state) => state.code));
+  const covered = new Set<string>(fullGuideStates().map((state) => state.code));
   const rows = stateOptions()
-    .filter((option) => US_POSTALS.has(option.postal))
+    .filter((option) => US_POSTALS.has(option.postal) && isStateCode(option.postal))
     .map((option) => ({
       code: option.postal,
       name: option.name,
@@ -44,11 +44,11 @@ export function StateExplorer({ id, big, note }: { id: string; big?: boolean; no
         <div className="legend">
           <span>
             <i className="sw live" />
-            Covered
+            Full ballot guide
           </span>
           <span>
             <i className="sw" />
-            Coming soon: district outlines
+            Members of Congress, FEC filings and local offices
           </span>
         </div>
       </div>

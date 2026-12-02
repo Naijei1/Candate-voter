@@ -1,6 +1,6 @@
 import { candidateStatesFromEnv } from "../data/candidate-states";
 import { createDynamoRepository } from "../data/repository";
-import { FecClient, fecApiKeyFromEnv } from "../fec/client";
+import { FecClient, fecApiKeyFromEnv, fecHourlyLimitFromEnv } from "../fec/client";
 import { runIngest, type IngestSummary } from "./run";
 
 export type IngestLambdaEvent = {
@@ -12,8 +12,8 @@ export type IngestLambdaEvent = {
 
 /**
  * EventBridge target. The DynamoDB client is cached for the execution
- * environment on first use. The function reads `CANDATE_TABLE_NAME` and
- * `FEC_API_KEY` from the environment.
+ * environment on first use. The function reads `CANDATE_TABLE_NAME`,
+ * `FEC_API_KEY`, `FEC_HOURLY_LIMIT` and `CANDATE_STATES` from the environment.
  */
 let repo: ReturnType<typeof createDynamoRepository> | undefined;
 
@@ -25,6 +25,7 @@ export async function handler(
     apiKey: fecApiKeyFromEnv(),
     baseUrl: process.env.FEC_API_BASE_URL,
     minDelayMs: numberFromEnv(process.env.FEC_MIN_DELAY_MS) ?? 250,
+    hourlyLimit: fecHourlyLimitFromEnv(),
   });
 
   return runIngest({

@@ -14,7 +14,8 @@
     "ingest": "tsx scripts/ingest.ts",
     "seed:ky": "tsx scripts/seed-ky-ballot.ts",
     "smoke": "node scripts/smoke.mjs",
-    "refresh:fec-breakdown": "tsx scripts/refresh-fec-breakdown.ts"
+    "refresh:fec-breakdown": "tsx scripts/refresh-fec-breakdown.ts",
+    "sync:congress": "tsx scripts/sync-congress-legislators.ts"
   },
   "dependencies": {
     "@aws-sdk/client-bedrock-runtime": "^3.1171.0",

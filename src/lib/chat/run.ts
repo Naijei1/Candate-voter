@@ -1,6 +1,6 @@
 import { logReadError } from "../data/read";
 import { finalizeAnswer, idsIn } from "./answer";
-import { chatModelId } from "./config";
+import { CHAT_MAX_TOKENS, chatModelId } from "./config";
 import { textOf, toolUses } from "./converse";
 import {
   CHAT_INCOMPLETE_MESSAGE,
@@ -8,7 +8,7 @@ import {
   CHAT_TIMEOUT_MESSAGE,
   ChatUnavailableError,
 } from "./errors";
-import { CHAT_SYSTEM_PROMPT, userPrompt, VOTING_ADVICE_MARKDOWN } from "./prompt";
+import { CHAT_SYSTEM_PROMPT, GOVERNMENT_ONLY_MARKDOWN, userPrompt, VOTING_ADVICE_MARKDOWN } from "./prompt";
 import { executeChatTool, modelToolContent, type ToolContext } from "./tools";
 import type { ChatAnswer, ChatMessage, ChatRequest, ChatSource, ConverseFn } from "./types";
 
@@ -18,12 +18,13 @@ export { ChatUnavailableError } from "./errors";
 const MAX_TOOL_ROUNDS = 3;
 /** Tool calls executed in one request. Further calls in that turn get an error result. */
 const MAX_TOOL_CALLS = 4;
-const MAX_TOKENS = 1024;
 
 export type ChatRunResult = ChatAnswer & {
   modelId: string;
   tools: string[];
   usage: { inputTokens: number; outputTokens: number };
+  /** The Bedrock Guardrail blocked this turn. */
+  guardrail?: boolean;
 };
 
 export async function runGroundedChat(input: {
@@ -62,7 +63,7 @@ export async function runGroundedChat(input: {
         modelId,
         system: CHAT_SYSTEM_PROMPT,
         messages,
-        maxTokens: MAX_TOKENS,
+        maxTokens: CHAT_MAX_TOKENS,
         ...converseSignal(input.signal, remaining),
       });
     } catch (error) {
@@ -77,6 +78,19 @@ export async function runGroundedChat(input: {
 
     usage.inputTokens += response.usage?.inputTokens ?? 0;
     usage.outputTokens += response.usage?.outputTokens ?? 0;
+
+    if (response.stopReason === "guardrail_intervened") {
+      return {
+        answer_markdown: GOVERNMENT_ONLY_MARKDOWN,
+        sources: [],
+        refused: true,
+        mode: "factual",
+        modelId,
+        tools: toolNames,
+        usage,
+        guardrail: true,
+      };
+    }
 
     if (response.stopReason === "max_tokens") {
       throw new ChatUnavailableError(CHAT_INCOMPLETE_MESSAGE, "incomplete");

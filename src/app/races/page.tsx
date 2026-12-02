@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { WatchCardView } from "@/components/tv/home/HomeRaces";
+import { StatePick } from "@/components/tv/StatePick";
 import { ElectionNote } from "@/components/tv/Status";
 import { stateConfig } from "@/lib/states";
 import { racesToWatch } from "@/lib/tv/home";
@@ -19,6 +20,17 @@ export default function RacesPage() {
           <WatchCardView key={card.raceId} card={card} />
         ))}
       </ul>
+      <section className="sec" aria-labelledby="h-other">
+        <div className="sec-head">
+          <div>
+            <h2 id="h-other" className="sec-t">
+              Federal races in every state
+            </h2>
+            <p className="sec-sub">FEC filings for each state’s U.S. Senate and House races, and who holds each seat now.</p>
+          </div>
+        </div>
+        <StatePick to="races" label="State" />
+      </section>
     </div>
   );
 }

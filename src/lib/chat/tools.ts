@@ -16,6 +16,12 @@ import {
 } from "../data/view";
 import type { Filing, Race } from "../types";
 import { isResourceId } from "../api/ids";
+import { CONGRESS_SOURCE, delegationFor, seatLabel } from "../congress/officeholders";
+import { LOCAL_CATEGORIES, localOffices } from "../local/offices";
+import { KY_BALLOT_CHECKED, kyBallot, type KyFinance } from "../site/ky-ballot";
+import { generalResult, KY_ELECTION_CALENDAR, KY_FEDERAL_RACES, primaryResults } from "../site/certified-results";
+import { winnerName } from "../tv/results-gate";
+import { ELECTION_OFFICE_SOURCE, isStateCode, stateConfig } from "../states";
 import { chamberFromRaceId, stateFromRaceId, yearFromRaceId } from "./intent";
 import { pageRefreshAsOf, readIngestRefreshedAt } from "./freshness";
 import { canonicalUrl, humanRaceTitle } from "./polish";
@@ -69,6 +75,8 @@ type ToolSpec = {
   description: string;
   inputSchema: Record<string, unknown>;
   run: (input: Record<string, unknown>, ctx: ToolContext) => Promise<ToolOutput>;
+  /** Checked-in dataset with its own retrieval date. Not stamped with the FEC ingest time. */
+  staticData?: true;
 };
 
 const officeSchema = {
@@ -173,6 +181,49 @@ const tools: readonly ToolSpec[] = [
     },
     run: getFreshness,
   },
+  {
+    name: "list_officeholders",
+    description:
+      "Current U.S. Senators and U.S. Representatives for one of the 50 states, from the public unitedstates/congress-legislators dataset (synced weekly). Returns name, seat, district (0 is at-large), party, term dates and official website, plus vacant House districts. Pass office to get only senate or house, and district for one House seat. This is who holds office now, not who is running.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        state: { type: "string", description: "Two-letter postal code of one of the 50 states." },
+        office: { type: "string", enum: ["senate", "house"] },
+        district: { type: "integer", description: "House district number. 0 is at-large." },
+      },
+    },
+    run: listOfficeholders,
+    staticData: true,
+  },
+  {
+    name: "get_local_offices",
+    description:
+      "The kinds of local offices voters elect in one of the 50 states (county, city, judicial, school and special districts), from the Elected Offices by State inventory. Office types only: no names of people and no county ballots. Also returns the state's official election website.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        state: { type: "string", description: "Two-letter postal code of one of the 50 states." },
+        category: { type: "string", enum: LOCAL_CATEGORIES.map((category) => category.id) },
+      },
+    },
+    run: getLocalOffices,
+    staticData: true,
+  },
+  {
+    name: "get_kentucky_ballot",
+    description:
+      "Kentucky's stored 2026 general-election ballot for the U.S. Senate or one U.S. House district: the nominees and write-ins with party, campaign money from FEC reports (raised, spent, cash on hand, debts, and the report's end date), certified primary winners, and the general-election certification status. Pass raceId (2026-senate-KY or 2026-house-KY-01 to -06) or a candidate name. Outside spending is not in this record. A general-election winner appears only once the site shows results.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        raceId: { type: "string", description: "2026-senate-KY or 2026-house-KY-01 to 2026-house-KY-06." },
+        name: { type: "string", description: "Part of a candidate's name." },
+      },
+    },
+    run: getKentuckyBallot,
+    staticData: true,
+  },
 ];
 
 export const CHAT_TOOL_SPECS = tools.map((tool) => ({
@@ -194,6 +245,7 @@ export async function executeChatTool(
   if (!record) {
     return { ok: false, unavailable: false, message: "Tool input must be an object" };
   }
+  if (tool.staticData) return tool.run(record, ctx);
   const refreshPromise = readIngestRefreshedAt(ctx.repo);
   const result = await tool.run(record, ctx);
   if (!result.ok) return result;
@@ -531,6 +583,160 @@ async function getFreshness(
   } catch (error) {
     return unavailable("getWatermark", error);
   }
+}
+
+function fiftyState(input: Record<string, unknown>, ctx: ToolContext): { ok: true; value: ReturnType<typeof stateConfig> } | { ok: false; message: string } {
+  const requested = readState(input.state);
+  if (!requested.ok) return requested;
+  const code = ctx.state ?? requested.value ?? (ctx.raceId ? stateFromRaceId(ctx.raceId) : null);
+  if (!code) return { ok: false, message: "Pass a state: a two-letter postal code." };
+  if (!isStateCode(code)) return { ok: false, message: "THE VOTE covers the 50 states. Pass one of their postal codes." };
+  return { ok: true, value: stateConfig(code) };
+}
+
+async function listOfficeholders(input: Record<string, unknown>, ctx: ToolContext): Promise<ToolOutput> {
+  const state = fiftyState(input, ctx);
+  if (!state.ok) return toolError(state.message);
+  const office = input.office == null ? null : input.office === "senate" || input.office === "house" ? input.office : undefined;
+  if (office === undefined) return toolError("office must be senate or house");
+  const district = input.district == null ? null : typeof input.district === "number" && Number.isInteger(input.district) && input.district >= 0 && input.district <= 60 ? input.district : undefined;
+  if (district === undefined) return toolError("district must be an integer from 0 to 60");
+  const delegation = delegationFor(state.value.code, ctx.now);
+  const members = [...delegation.senators, ...delegation.representatives]
+    .filter((member) => !office || member.office === office)
+    .filter((member) => district == null || (member.office === "house" && (member.district ?? 0) === district))
+    .map((member) => ({
+      name: member.name,
+      seat: seatLabel(member),
+      office: member.office,
+      district: member.district,
+      party: member.party,
+      termStart: member.termStart,
+      termEnd: member.termEnd,
+      url: member.url,
+    }));
+  const asOf = CONGRESS_SOURCE.retrievedAt;
+  const sources: ChatSource[] = [
+    { title: `${state.value.name} in Congress — THE VOTE`, url: `${ctx.root}/states/${state.value.slug}#delegation`, as_of: asOf },
+    { title: `Members of Congress — ${CONGRESS_SOURCE.name}`, url: CONGRESS_SOURCE.href, as_of: asOf },
+  ];
+  return ok(
+    members.length,
+    sources,
+    members.map((member) => `${member.name} — ${member.seat}, ${member.party}`),
+    {
+      state: state.value.code,
+      stateName: state.value.name,
+      members,
+      vacantHouseDistricts: office === "senate" ? [] : delegation.vacantDistricts.filter((code) => district == null || Number(code) === district),
+      retrievedAt: asOf,
+      sources,
+    },
+  );
+}
+
+async function getLocalOffices(input: Record<string, unknown>, ctx: ToolContext): Promise<ToolOutput> {
+  const state = fiftyState(input, ctx);
+  if (!state.ok) return toolError(state.message);
+  const category = input.category == null ? null : LOCAL_CATEGORIES.find((item) => item.id === input.category)?.id;
+  if (category === undefined) return toolError(`category must be one of ${LOCAL_CATEGORIES.map((item) => item.id).join(", ")}`);
+  const taxonomy = localOffices(state.value.code);
+  const offices = (taxonomy?.offices ?? [])
+    .filter((office) => !category || office.category === category)
+    .map((office) => ({ category: office.category, name: office.name, note: office.note, onlyCounty: office.onlyCounty }));
+  const sources: ChatSource[] = [
+    { title: `${state.value.name} local offices — THE VOTE`, url: `${ctx.root}/states/${state.value.slug}#local`, as_of: "unknown" },
+    { title: state.value.electionOffice.label, url: state.value.electionOffice.href, as_of: ELECTION_OFFICE_SOURCE.retrievedAt },
+  ];
+  return ok(
+    offices.length,
+    sources,
+    offices.slice(0, 12).map((office) => `${office.name} (${office.category})`),
+    {
+      state: state.value.code,
+      stateName: state.value.name,
+      offices,
+      inventory: "Elected Offices by State",
+      countyBallots: "Not in the records yet.",
+      electionOffice: state.value.electionOffice,
+      sources,
+    },
+  );
+}
+
+async function getKentuckyBallot(input: Record<string, unknown>, ctx: ToolContext): Promise<ToolOutput> {
+  const name = typeof input.name === "string" ? input.name.trim().toLowerCase() : "";
+  if (name && (name.length < 2 || name.length > 80)) return toolError("name must be 2 to 80 characters");
+  const requested = typeof input.raceId === "string" ? input.raceId : null;
+  const kentuckyRaces: readonly string[] = KY_FEDERAL_RACES;
+  if (requested && !kentuckyRaces.includes(requested)) {
+    return toolError("raceId must be 2026-senate-KY or 2026-house-KY-01 to 2026-house-KY-06.");
+  }
+  const pageRace = ctx.raceId && kentuckyRaces.includes(ctx.raceId) ? ctx.raceId : null;
+  const raceIds = requested ? [requested] : name ? [...kentuckyRaces] : pageRace ? [pageRace] : [];
+  if (raceIds.length === 0) return toolError("Pass a Kentucky raceId or a candidate name.");
+  const state = stateConfig("KY");
+  const certification = KY_ELECTION_CALENDAR.find((item) => /certif/i.test(item.label))?.date ?? null;
+  const races = raceIds.flatMap((raceId) => {
+    const ballot = kyBallot(raceId);
+    if (!ballot) return [];
+    const people = ballot.people.filter((person) => !name || person.name.toLowerCase().includes(name));
+    if (people.length === 0) return [];
+    const general = generalResult(raceId);
+    const winner = winnerName(raceId);
+    return [{
+      raceId,
+      title: raceId.includes("senate") ? "U.S. Senate, Kentucky" : `U.S. House, Kentucky District ${Number(raceId.slice(-2))}`,
+      people: people.map((person) => ({
+        name: person.name,
+        party: person.party,
+        role: person.role,
+        holdsOffice: person.holdsOffice,
+        money: person.finance ? ballotMoney(person.finance) : null,
+      })),
+      primaries: primaryResults(raceId).flatMap((result) => {
+        const won = result.candidates.find((candidate) => candidate.winner);
+        return won ? [{ party: result.party, winner: won.name, certified: result.certificationDate }] : [];
+      }),
+      general: winner
+        ? { status: "won", winner }
+        : general?.status === "pending"
+          ? { status: "not certified yet", certificationDue: general.scheduledCertificationDate }
+          : { status: "not certified yet", certificationDue: certification },
+    }];
+  });
+  const sources: ChatSource[] = [
+    ...races.map((race) => pageSource(race.title, `${ctx.root}/races/${race.raceId}`, KY_BALLOT_CHECKED)),
+    ...races.flatMap((race) => race.people.flatMap((person) => {
+      const money = person.money;
+      return money ? [pageSource(`${money.source} — ${person.name}`, money.sourceUrl, money.through)] : [];
+    })),
+    { title: state.results.official.label, url: state.results.official.href, as_of: certification ?? KY_BALLOT_CHECKED },
+  ];
+  return ok(
+    races.reduce((total, race) => total + race.people.length, 0),
+    sources,
+    races.flatMap((race) => race.people.map((person) => `${person.name} (${person.party}) — ${race.title}`)),
+    {
+      races,
+      ballotChecked: KY_BALLOT_CHECKED,
+      officialResults: state.results.official.href,
+      sources: sources.slice(0, MAX_SOURCES),
+    },
+  );
+}
+
+function ballotMoney(finance: KyFinance) {
+  return {
+    raised: finance.receipts,
+    spent: finance.disbursements,
+    cashOnHand: finance.cash,
+    debts: finance.debts,
+    through: finance.coverageEnd,
+    report: finance.report,
+    source: finance.sourceLabel,
+    sourceUrl: finance.sourceUrl,
+  };
 }
 
 function ok(

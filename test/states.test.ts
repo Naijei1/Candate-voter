@@ -10,11 +10,15 @@ import { CHAT_SYSTEM_PROMPT, VOTING_ADVICE_MARKDOWN } from "../src/lib/chat/prom
 import { askSampleQuestions } from "../src/lib/chat/state-copy";
 import { DEFAULT_STATE, enabledStates, federalRaceIds, houseDistrictCodes, isStateCode, mentionedHouseDistrict, stateConfig, statePath } from "../src/lib/states";
 
-test("Kentucky is the only enabled state and the default", () => {
+test("all 50 states are enabled and Kentucky is the default", () => {
   assert.equal(DEFAULT_STATE, "KY");
-  assert.deepEqual(enabledStates().map((state) => state.code), ["KY"]);
+  assert.equal(enabledStates().length, 50);
+  assert.equal(enabledStates()[0]?.code, "AL");
+  assert.equal(enabledStates().at(-1)?.code, "WY");
   assert.equal(isStateCode("KY"), true);
-  assert.equal(isStateCode("OH"), false);
+  assert.equal(isStateCode("OH"), true);
+  assert.equal(isStateCode("DC"), false);
+  assert.equal(isStateCode("PR"), false);
   assert.equal(statePath(stateConfig()), "/states/ky");
 });
 
@@ -46,12 +50,12 @@ test("poll closing follows both Kentucky time zones", () => {
   assert.equal(kentuckyResultsPhase(new Date("2026-11-04T00:30:00Z")), "closed");
 });
 
-test("Ask copy and the district check still read as Kentucky", () => {
+test("Ask copy defaults to Kentucky and the district check reads Kentucky", () => {
   assert.equal(ASK_INTRO, "Ask about Kentucky’s races.");
   assert.equal(CLARIFY_RACE_MARKDOWN, "This guide covers Kentucky. Which race should I look at?\n\nI can list who officially filed to run. For example, U.S. Senate or U.S. House District 3.");
-  assert.equal(VOTING_ADVICE_MARKDOWN, "I can't tell you who to vote for. I can show who filed for each Kentucky race and what they've reported.");
-  assert.match(CHAT_SYSTEM_PROMPT, /guide to Kentucky's U\.S\. Senate and U\.S\. House races/);
-  assert.match(CHAT_SYSTEM_PROMPT, /answer for Kentucky: its U\.S\. Senate race and its six U\.S\. House districts/);
+  assert.equal(VOTING_ADVICE_MARKDOWN, "I can't tell you who to vote for. I can show who filed for each race, who holds office now and what they've reported.");
+  assert.match(CHAT_SYSTEM_PROMPT, /all 50 states/);
+  assert.match(CHAT_SYSTEM_PROMPT, /Kentucky/);
   assert.deepEqual(askSampleQuestions(), [
     "Who is running for U.S. Senate in Kentucky?",
     "Who is running in District 3?",
@@ -66,5 +70,6 @@ test("Ask copy and the district check still read as Kentucky", () => {
 
 test("follow return paths come from enabled states", () => {
   assert.equal(followReturnPath("/states/ky"), "/states/ky");
-  assert.equal(followReturnPath("/states/oh"), null);
+  assert.equal(followReturnPath("/states/oh"), "/states/oh");
+  assert.equal(followReturnPath("/states/dc"), null);
 });

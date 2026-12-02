@@ -1,4 +1,4 @@
-import { stateConfig, type StateConfig } from "../states";
+import { stateConfig, type FullStateConfig } from "../states";
 
 const KY = stateConfig("KY");
 
@@ -23,7 +23,7 @@ function localClock(now: Date, timeZone: string): { day: string; clock: string }
   };
 }
 
-function closedAt(now: Date, state: StateConfig, timeZone: string): boolean {
+function closedAt(now: Date, state: FullStateConfig, timeZone: string): boolean {
   const { day, clock } = localClock(now, timeZone);
   if (day > state.generalElection) return true;
   if (day < state.generalElection) return false;
@@ -31,12 +31,12 @@ function closedAt(now: Date, state: StateConfig, timeZone: string): boolean {
 }
 
 /** Polls are closed in the zone that closes first. */
-export function firstPollsClosed(now: Date, state: StateConfig): boolean {
+export function firstPollsClosed(now: Date, state: FullStateConfig): boolean {
   return closedAt(now, state, state.timeZones[0]);
 }
 
 /** Polls are closed everywhere in the state. */
-export function allPollsClosed(now: Date, state: StateConfig): boolean {
+export function allPollsClosed(now: Date, state: FullStateConfig): boolean {
   return closedAt(now, state, state.timeZones[state.timeZones.length - 1]);
 }
 

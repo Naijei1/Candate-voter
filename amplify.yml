@@ -17,7 +17,8 @@ frontend:
         # traffic. This script is the only writer. It copies
         # CANDATE_TABLE_NAME, CANDATE_API_KEY, CANDATE_CYCLES, AWS_REGION,
         # CANDATE_CHAT_ENABLED, CANDATE_CHAT_MODEL, the chat rate-limit
-        # settings, BEDROCK_MODEL_ID, BEDROCK_SONNET_MODEL_ID, and
+        # settings, the BEDROCK_* model ids, BEDROCK_GUARDRAIL_ID,
+        # BEDROCK_GUARDRAIL_VERSION, BEDROCK_MAX_ATTEMPTS, CANDATE_STATES and
         # NEXT_PUBLIC_* when set. It does not copy FEC_API_KEY. An unset
         # CANDATE_TABLE_NAME still falls back to candate-voter. Chat stays
         # off until CANDATE_CHAT_ENABLED is true. Bedrock uses the compute

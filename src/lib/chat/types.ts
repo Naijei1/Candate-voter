@@ -56,7 +56,8 @@ export type ChatMessage = {
 };
 
 export type ConverseResponse = {
-  stopReason: "end_turn" | "tool_use" | "max_tokens" | "other";
+  /** `guardrail_intervened` also covers `content_filtered`. */
+  stopReason: "end_turn" | "tool_use" | "max_tokens" | "guardrail_intervened" | "other";
   message: ChatMessage;
   usage?: { inputTokens: number; outputTokens: number };
 };

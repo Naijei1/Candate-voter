@@ -1,15 +1,26 @@
 /**
- * Claude Haiku 5.5 on Bedrock is invoked through a cross-region inference
- * profile. The foundation-model id `anthropic.claude-haiku-5-5` is not
- * on-demand. From us-east-1 the US geo profile stays in US regions.
- * Checked against the Bedrock model card, October 2026.
+ * Amazon Nova Micro is the default: the cheapest Bedrock model that passed the
+ * live Converse tool-calling and Guardrail checks. Nova and Claude are called
+ * through US cross-region inference profiles, which stay in US regions.
+ */
+export const DEFAULT_NOVA_MICRO_MODEL_ID = "us.amazon.nova-micro-v1:0";
+
+/** `CANDATE_CHAT_MODEL=nova-lite`. */
+export const DEFAULT_NOVA_LITE_MODEL_ID = "us.amazon.nova-lite-v1:0";
+
+/**
+ * `CANDATE_CHAT_MODEL=haiku`. The foundation-model id
+ * `anthropic.claude-haiku-5-5` is not on-demand; use the profile.
  */
 export const DEFAULT_HAIKU_MODEL_ID = "us.anthropic.claude-haiku-5-5";
 
-/** Optional quality model. Same profile rule as Haiku. */
+/** `CANDATE_CHAT_MODEL=sonnet`. Same profile rule as Haiku. */
 export const DEFAULT_SONNET_MODEL_ID = "us.anthropic.claude-sonnet-5-5";
 
-export const CHAT_PROMPT_VERSION = "2026-10-28.2";
+/** Output cap for every Converse call. Nova and Claude both accept it. */
+export const CHAT_MAX_TOKENS = 1024;
+
+export const CHAT_PROMPT_VERSION = "2026-12-02.1";
 
 /**
  * Wall clock for one Ask request after the process is up, including Bedrock
@@ -17,7 +28,8 @@ export const CHAT_PROMPT_VERSION = "2026-10-28.2";
  * (`CHAT_TIMEOUT_MS` in `browser.ts`). A cold process shortens this budget
  * by time already spent booting so the handler can still return 503
  * `code: "timeout"` before that abort. Bedrock SDK retries are off
- * (`maxAttempts: 1`). Override with `CANDATE_CHAT_BUDGET_MS` (3000–25000).
+ * adaptive and capped at `BEDROCK_MAX_ATTEMPTS` (default 2); the budget's abort
+ * signal still ends the call. Override with `CANDATE_CHAT_BUDGET_MS` (3000–25000).
  * Tool rounds are capped at 3 in the Converse loop.
  */
 export const DEFAULT_CHAT_BUDGET_MS = 20_000;
@@ -73,16 +85,46 @@ export function alignmentEnabled(
 }
 
 /**
- * `CANDATE_CHAT_MODEL=sonnet` selects Sonnet. Any other value, including
- * unset, selects Haiku. `BEDROCK_MODEL_ID` overrides the Haiku id.
- * `BEDROCK_SONNET_MODEL_ID` overrides the Sonnet id.
+ * `CANDATE_CHAT_MODEL` picks the model: unset or `nova-micro` (default),
+ * `nova-lite`, `haiku`, or `sonnet`. Each has an id override:
+ * `BEDROCK_MODEL_ID` (default model), `BEDROCK_NOVA_LITE_MODEL_ID`,
+ * `BEDROCK_HAIKU_MODEL_ID` and `BEDROCK_SONNET_MODEL_ID`.
  */
 export function chatModelId(env: Record<string, string | undefined>): string {
-  const choice = env.CANDATE_CHAT_MODEL?.trim().toLowerCase();
-  if (choice === "sonnet") {
-    return env.BEDROCK_SONNET_MODEL_ID?.trim() || DEFAULT_SONNET_MODEL_ID;
-  }
-  return env.BEDROCK_MODEL_ID?.trim() || DEFAULT_HAIKU_MODEL_ID;
+  const choice = env.CANDATE_CHAT_MODEL?.trim().toLowerCase().replace(/[\s_]+/g, "-");
+  if (choice === "sonnet") return env.BEDROCK_SONNET_MODEL_ID?.trim() || DEFAULT_SONNET_MODEL_ID;
+  if (choice === "haiku") return env.BEDROCK_HAIKU_MODEL_ID?.trim() || DEFAULT_HAIKU_MODEL_ID;
+  if (choice === "nova-lite" || choice === "lite") return env.BEDROCK_NOVA_LITE_MODEL_ID?.trim() || DEFAULT_NOVA_LITE_MODEL_ID;
+  return env.BEDROCK_MODEL_ID?.trim() || DEFAULT_NOVA_MICRO_MODEL_ID;
+}
+
+export function isNovaModel(modelId: string): boolean {
+  return /(?:^|[.:/])amazon\.nova-/i.test(modelId);
+}
+
+export type GuardrailSettings = {
+  guardrailIdentifier: string;
+  guardrailVersion: string;
+  trace: "disabled";
+};
+
+/**
+ * Bedrock Guardrail for every Converse call, from `BEDROCK_GUARDRAIL_ID` and
+ * `BEDROCK_GUARDRAIL_VERSION`. Both must be set; a version is a number or
+ * `DRAFT`. Anything else turns the guardrail off rather than sending a bad id.
+ */
+export function guardrailSettings(env: Record<string, string | undefined>): GuardrailSettings | null {
+  const id = env.BEDROCK_GUARDRAIL_ID?.trim() ?? "";
+  const version = env.BEDROCK_GUARDRAIL_VERSION?.trim() ?? "";
+  if (!id || !version) return null;
+  const validId = /^[a-z0-9]{1,64}$/i.test(id) || /^arn:aws(?:-[a-z]+)*:bedrock:[a-z0-9-]+:\d{12}:guardrail\/[a-z0-9]+$/i.test(id);
+  if (!validId || !/^(?:[1-9]\d{0,7}|DRAFT)$/.test(version)) return null;
+  return { guardrailIdentifier: id, guardrailVersion: version, trace: "disabled" };
+}
+
+/** SDK attempts per Converse call, 1–3. Default 2 with adaptive retry. */
+export function bedrockMaxAttempts(env: Record<string, string | undefined>): number {
+  return boundedInt(env.BEDROCK_MAX_ATTEMPTS, 2, 1, 3);
 }
 
 export function chatBudgetMs(env: Record<string, string | undefined>): number {
