@@ -109,7 +109,7 @@ export function SiteFooter() {
             <Brand />
             <p>{state.name}’s U.S. Senate and House races. Every fact links to its source.</p>
           </div>
-          <nav className="f-sections" aria-label="Sections">
+          <nav className="f-sections" aria-label="Footer sections">
             {SECTIONS.map((item) => (
               <Link key={item.id} href={item.href}>
                 {item.label}
