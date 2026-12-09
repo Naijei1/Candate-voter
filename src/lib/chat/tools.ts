@@ -699,7 +699,7 @@ async function getKentuckyBallot(input: Record<string, unknown>, ctx: ToolContex
         return won ? [{ party: result.party, winner: won.name, certified: result.certificationDate }] : [];
       }),
       general: winner
-        ? { status: "won", winner }
+        ? { status: "won", winner, certified: general?.status === "certified" ? general.certificationDate : null }
         : general?.status === "pending"
           ? { status: "not certified yet", certificationDue: general.scheduledCertificationDate }
           : { status: "not certified yet", certificationDue: certification },

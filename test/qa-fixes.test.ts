@@ -93,7 +93,7 @@ test("Ask's Kentucky ballot tool returns the stored ballot, money, primaries and
   assert.ok(fromSenatePage.sources.some((source) => source.as_of === "2026-10-14" && /fec\.gov/.test(source.url)));
 
   const general = (senate.content.races as Array<{ general: { status: string; winner?: string; certificationDue?: string | null } }>)[0]?.general;
-  if (RESULTS_VISIBLE) assert.deepEqual(general, { status: "won", winner: "Andy Barr" });
+  if (RESULTS_VISIBLE) assert.deepEqual(general, { status: "won", winner: "Andy Barr", certified: "2026-11-23" });
   else assert.equal(general?.status, "not certified yet");
 
   const bad = await executeChatTool("get_kentucky_ballot", { raceId: "2026-senate-OH" }, ctx);
@@ -142,6 +142,16 @@ test("Ask compares two Kentucky candidates from stored records without the model
   }), deps);
   assert.equal(response.status, 200);
   const compared = ((await response.json()) as { answer_markdown: string }).answer_markdown;
+
+  // The Nov 3, 2026 general results are certified (SBE, 2026-11-23). The Nova tool loop
+  // reads them through get_kentucky_ballot, which must hand the model the certified winner.
+  const wonTool = await executeChatTool("get_kentucky_ballot", { raceId: "2026-senate-KY" }, { repo: new MemoryVoterRepository(), env: {}, now, root: "https://voter.example", cycle: 2026, state: "KY" });
+  assert.equal(wonTool.ok, true);
+  if (!wonTool.ok) return;
+  const wonGeneral = (wonTool.content.races as Array<{ general: { status: string; winner?: string; certified?: string | null } }>)[0]?.general;
+  assert.equal(wonGeneral?.status, "won");
+  assert.equal(wonGeneral?.winner, "Andy Barr");
+  assert.equal(wonGeneral?.certified, "2026-11-23");
   assert.match(compared, /Where they differ/);
   assert.match(compared, /Where they agree/);
   assert.equal(calls, 0);
