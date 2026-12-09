@@ -2972,7 +2972,7 @@ body:has(.crumbs, .page-root) .sec-t:not(.sm), body:has(.crumbs, .page-root) .cl
 /* Home news: a lead story and a ruled headline list, all inside the gutter. */
 .nl { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: start; }
 .nl-lead { display: grid; gap: 12px; color: var(--text); text-decoration: none; }
-.nl-lead img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; background: var(--surface); }
+.nl-lead img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; background: var(--surface); }
 .nl-lead .nl-t { font: 700 24px/1.25 var(--serif); }
 .nl-lead:hover .nl-t, .nl-list a:hover .nl-t { text-decoration: underline; }
 .nl-list { border-top: 1px solid var(--border); }
@@ -3100,7 +3100,7 @@ body:has(.crumbs, .page-root) .sec-t:not(.sm), body:has(.crumbs, .page-root) .cl
 .nf-card .nb-t { font: 600 19px/1.35 var(--sans); display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; max-height: none; white-space: normal; }
 .nf-card .nf-m, .nf-card .nf-f { margin: 0; font-size: 14px; color: var(--text-muted); max-width: none; }
 .nf-f { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
-.nf-img { width: 200px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: var(--surface); }
+.nf-img { width: 200px; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: var(--surface); }
 @media (max-width: 600px) { .nf-img { width: 96px; } }
 .lean, .lean.liberal, .lean.conservative, .lean.official, [data-theme="dark"] .lean { background: none; border: 0; padding: 0; border-radius: 0; color: var(--text-muted); font-weight: 600; }
 .lean::before, .lean::after { display: none; }
