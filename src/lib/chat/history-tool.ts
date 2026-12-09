@@ -1,6 +1,7 @@
 import {
   congresses,
   congressesInYear,
+  congressStatus,
   congressYears,
   HISTORY_RETRIEVED_AT,
   HISTORY_SOURCES,
@@ -8,12 +9,14 @@ import {
   normalizeName,
   OFFICEHOLDERS_CONFIRMED,
   ordinal,
+  presidentOn,
   presidents,
   presidentsInYear,
   seatsLine,
   vicePresidents,
   vicePresidentsInYear,
   vicePresidentsOf,
+  yearOf,
   type Chamber,
   type CongressRow,
   type President,
@@ -104,13 +107,14 @@ function chamberView(chamber: Chamber) {
   };
 }
 
-function congressView(row: CongressRow) {
+function congressView(row: CongressRow, now: Date) {
+  const status = congressStatus(row, now);
   return {
     congress: `${ordinal(row.number)} Congress`,
     number: row.number,
     dates: `${row.start} to ${row.end}`,
     years: congressYears(row),
-    status: row.status === "incoming" ? "incoming (starts Jan. 3, 2027; counts are unofficial until certified)" : row.status === "current" ? "sitting now" : "past",
+    status: status === "incoming" ? `incoming (starts ${row.start}${row.unofficial ? "; counts are unofficial until certified" : ""})` : status === "current" ? "sitting now" : "past",
     senate: chamberView(row.senate),
     house: chamberView(row.house),
     presidentAtStart: row.presidentAtStart ?? "none yet (before the first inauguration)",
@@ -124,7 +128,7 @@ function limitOf(input: Record<string, unknown>): { ok: true; value: number } | 
   return { ok: true, value: limit.value ?? DEFAULT_LIMIT };
 }
 
-export function runUsHistory(input: Record<string, unknown>, root: string): ToolOutput {
+export function runUsHistory(input: Record<string, unknown>, root: string, now: Date): ToolOutput {
   const kind = input.kind;
   if (typeof kind !== "string" || !(KINDS as readonly string[]).includes(kind)) return fail(`kind must be one of ${KINDS.join(", ")}`);
   const name = text(input.name, "name");
@@ -139,6 +143,13 @@ export function runUsHistory(input: Record<string, unknown>, root: string): Tool
   if (!congress.ok) return fail(congress.message);
   const year = integer(input.year, "year", 1789, 2100);
   if (!year.ok) return fail(year.message);
+  // The records stop at the present for officeholders and at the end of the 120th Congress for Congresses.
+  const officeLastYear = now.getUTCFullYear();
+  const congressLastYear = yearOf(congresses().at(-1)?.end ?? "") - 1;
+  if (year.value != null) {
+    const lastYear = kind === "congress" ? congressLastYear : officeLastYear;
+    if (year.value > lastYear) return fail(`No records after ${lastYear}. These records cover only past and current ${kind === "congress" ? "Congresses" : "officeholders"}.`);
+  }
   const limit = limitOf(input);
   if (!limit.ok) return fail(limit.message);
   const chamber = input.chamber == null ? null : input.chamber === "senate" || input.chamber === "house" ? input.chamber : undefined;
@@ -155,8 +166,9 @@ export function runUsHistory(input: Record<string, unknown>, root: string): Tool
     if (number.value != null) rows = rows.filter((row) => row.number === number.value);
     if (year.value != null) rows = presidentsInYear(year.value).filter((row) => rows.includes(row));
     if (congress.value != null) {
-      const at = congresses().find((c) => c.number === congress.value)?.presidentAtStart;
-      rows = rows.filter((row) => row.name === at);
+      const start = congresses().find((c) => c.number === congress.value)?.start;
+      const at = start ? presidentOn(start) : null;
+      rows = rows.filter((row) => row.number === at?.number);
     }
     const shown = rows.slice(0, limit.value);
     return {
@@ -210,7 +222,7 @@ export function runUsHistory(input: Record<string, unknown>, root: string): Tool
     snippets: shown.map((row) => `${ordinal(row.number)} Congress (${congressYears(row)}): Senate ${row.senate.control ?? "no majority"}, House ${row.house.control ?? "no majority"}`),
     content: {
       kind: "congress",
-      congresses: shown.map(congressView),
+      congresses: shown.map((row) => congressView(row, now)),
       matched: rows.length,
       truncated: rows.length > shown.length,
       note: "Senate control is as the Senate lists it for the whole Congress. House control is the party with the most seats in the initial election results. Read each note: control sometimes changed during a Congress.",

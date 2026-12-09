@@ -272,7 +272,7 @@ const tools: readonly ToolSpec[] = [
   },
   {
     ...US_HISTORY_TOOL,
-    run: async (input, ctx) => runUsHistory(input, ctx.root),
+    run: async (input, ctx) => runUsHistory(input, ctx.root, ctx.now),
     staticData: true,
   },
   {

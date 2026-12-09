@@ -13,6 +13,7 @@ import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
 import {
   congresses,
   congressesInYear,
+  congressStatus,
   nameMatches,
   ordinal,
   presidents,
@@ -101,7 +102,13 @@ test("spot checks against public records", () => {
   assert.equal(c(107).senate.basis, "tie");
   assert.match(c(107).senate.controlNote ?? "", /Jeffords/);
   assert.equal(c(47).senate.basis, "tie");
-  assert.equal(c(120).status, "incoming");
+  assert.equal(c(120).unofficial, true);
+  assert.equal(congressStatus(c(119), now), "current");
+  assert.equal(congressStatus(c(120), now), "incoming");
+  assert.equal(congressStatus(c(118), now), "past");
+  const afterSwearIn = new Date("2027-01-03T17:00:00Z");
+  assert.equal(congressStatus(c(119), afterSwearIn), "past");
+  assert.equal(congressStatus(c(120), afterSwearIn), "current");
   assert.equal(c(120).start, "2027-01-03");
   assert.equal(c(120).house.undecided, 3);
 });
@@ -162,8 +169,25 @@ test("get_us_history rejects bad input and says nothing when nothing matches", a
     const result = await executeChatTool("get_us_history", input, ctx);
     assert.equal(result.ok, false, JSON.stringify(input));
   }
+  for (const input of [{ kind: "president", year: 2050 }, { kind: "vice_president", year: 2027 }, { kind: "congress", year: 2029 }]) {
+    const result = await executeChatTool("get_us_history", input, ctx);
+    assert.equal(result.ok, false, `${JSON.stringify(input)} is past the records`);
+  }
+  const lastYear = await executeChatTool("get_us_history", { kind: "congress", year: 2028 }, ctx);
+  assert.equal(lastYear.ok && lastYear.records, 1);
   const none = await executeChatTool("get_us_history", { kind: "president", name: "Nobody Atall" }, ctx);
   assert.equal(none.ok && none.records, 0);
+});
+
+test("get_us_history returns the one term that matches a Congress, not every term by the same person", async () => {
+  const result = await executeChatTool("get_us_history", { kind: "president", congress: 49 }, ctx);
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  const rows = result.content.presidents as Array<{ number: number; vicePresidents: Array<{ name: string }> }>;
+  assert.deepEqual(rows.map((row) => row.number), [22]);
+  assert.deepEqual(rows[0].vicePresidents.map((vp) => vp.name), ["Thomas A. Hendricks"]);
+  const second = await executeChatTool("get_us_history", { kind: "president", congress: 53 }, ctx);
+  assert.deepEqual(second.ok && (second.content.presidents as Array<{ number: number }>).map((row) => row.number), [24]);
 });
 
 test("the tool is registered and the prompt points to it", () => {
@@ -212,6 +236,33 @@ test("Ask calls get_us_history for a vice president question and the model sees 
   const toolResult = JSON.stringify(converse.seen[1]?.messages);
   assert.match(toolResult, /Hannibal Hamlin/);
   assert.match(toolResult, /Andrew Johnson/);
+});
+
+test("Ask keeps a history answer that names years when the Ask page sends cycle 2026 and a state", async () => {
+  const text = "**Hannibal Hamlin** (1861–1865) and **Andrew Johnson** (1865) served under Lincoln.\n\nThe 97th Congress sat from 1981 to 1983. Republicans held the Senate in those years.";
+  const converse = model([
+    { stopReason: "tool_use", message: { role: "assistant", content: [{ toolUse: { toolUseId: "t1", name: "get_us_history", input: { kind: "vice_president", president: "Lincoln" } } }] } },
+    { stopReason: "end_turn", message: { role: "assistant", content: [{ text: JSON.stringify({ answer_markdown: text, sources: [{ title: "History: presidents and Congress — THE VOTE", url: "https://voter.example/history#vice-presidents", as_of: "2026-12-03" }], refused: false, mode: "factual" }) }] } },
+  ]);
+  const chatDeps: ChatDeps = {
+    env: { CANDATE_CHAT_ENABLED: "true" },
+    now,
+    repository: () => new MemoryVoterRepository(),
+    converse,
+    siteRoot: "https://voter.example",
+    dailyLimiter: { take: () => ({ ok: true }) },
+    rateLimiter: createRateLimiter({ limit: 50, windowMs: 60_000 }),
+  };
+  const response = await postChat(
+    new Request("https://voter.example/api/chat", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.78" }, body: JSON.stringify({ message: "Who was vice president under Lincoln?", cycle: 2026, state: "KY" }) }),
+    chatDeps,
+  );
+  assert.equal(response.status, 200);
+  const body = (await response.json()) as { answer_markdown: string; sources: Array<{ url: string }> };
+  assert.match(body.answer_markdown, /1861–1865/);
+  assert.match(body.answer_markdown, /97th Congress/);
+  assert.ok(!/I can only use/.test(body.answer_markdown));
+  assert.equal(body.sources.length, 1);
 });
 
 test("the history page lists every row, links its sources and keeps tables labelled", () => {

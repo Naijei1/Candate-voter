@@ -1147,7 +1147,6 @@
    "number": 1,
    "start": "1789-03-04",
    "end": "1791-03-03",
-   "status": "past",
    "senate": {
     "control": "Pro-Administration",
     "basis": "majority",
@@ -1193,7 +1192,6 @@
    "number": 2,
    "start": "1791-03-04",
    "end": "1793-03-03",
-   "status": "past",
    "senate": {
     "control": "Pro-Administration",
     "basis": "majority",
@@ -1239,7 +1237,6 @@
    "number": 3,
    "start": "1793-03-04",
    "end": "1795-03-03",
-   "status": "past",
    "senate": {
     "control": "Pro-Administration",
     "basis": "majority",
@@ -1285,7 +1282,6 @@
    "number": 4,
    "start": "1795-03-04",
    "end": "1797-03-03",
-   "status": "past",
    "senate": {
     "control": "Federalist",
     "basis": "majority",
@@ -1331,7 +1327,6 @@
    "number": 5,
    "start": "1797-03-04",
    "end": "1799-03-03",
-   "status": "past",
    "senate": {
     "control": "Federalist",
     "basis": "majority",
@@ -1377,7 +1372,6 @@
    "number": 6,
    "start": "1799-03-04",
    "end": "1801-03-03",
-   "status": "past",
    "senate": {
     "control": "Federalist",
     "basis": "majority",
@@ -1423,7 +1417,6 @@
    "number": 7,
    "start": "1801-03-04",
    "end": "1803-03-03",
-   "status": "past",
    "senate": {
     "control": "Democratic-Republican",
     "basis": "majority",
@@ -1469,7 +1462,6 @@
    "number": 8,
    "start": "1803-03-04",
    "end": "1805-03-03",
-   "status": "past",
    "senate": {
     "control": "Democratic-Republican",
     "basis": "majority",
@@ -1515,7 +1507,6 @@
    "number": 9,
    "start": "1805-03-04",
    "end": "1807-03-03",
-   "status": "past",
    "senate": {
     "control": "Democratic-Republican",
     "basis": "majority",
@@ -1561,7 +1552,6 @@
    "number": 10,
    "start": "1807-03-04",
    "end": "1809-03-03",
-   "status": "past",
    "senate": {
     "control": "Democratic-Republican",
     "basis": "majority",
@@ -1607,7 +1597,6 @@
    "number": 11,
    "start": "1809-03-04",
    "end": "1811-03-03",
-   "status": "past",
    "senate": {
     "control": "Democratic-Republican",
     "basis": "majority",
@@ -1653,7 +1642,6 @@
    "number": 12,
    "start": "1811-03-04",
    "end": "1813-03-03",
-   "status": "past",
    "senate": {
     "control": "Democratic-Republican",
     "basis": "majority",
@@ -1699,7 +1687,6 @@
    "number": 13,
    "start": "1813-03-04",
    "end": "1815-03-03",
-   "status": "past",
    "senate": {
     "control": "Democratic-Republican",
     "basis": "majority",
@@ -1745,7 +1732,6 @@
    "number": 14,
    "start": "1815-03-04",
    "end": "1817-03-03",
-   "status": "past",
    "senate": {
     "control": "Democratic-Republican",
     "basis": "majority",
@@ -1791,7 +1777,6 @@
    "number": 15,
    "start": "1817-03-04",
    "end": "1819-03-03",
-   "status": "past",
    "senate": {
     "control": "Democratic-Republican",
     "basis": "majority",
@@ -1837,7 +1822,6 @@
    "number": 16,
    "start": "1819-03-04",
    "end": "1821-03-03",
-   "status": "past",
    "senate": {
     "control": "Democratic-Republican",
     "basis": "majority",
@@ -1883,7 +1867,6 @@
    "number": 17,
    "start": "1821-03-04",
    "end": "1823-03-03",
-   "status": "past",
    "senate": {
     "control": "Democratic-Republican",
     "basis": "majority",
@@ -1929,7 +1912,6 @@
    "number": 18,
    "start": "1823-03-04",
    "end": "1825-03-03",
-   "status": "past",
    "senate": {
     "control": "Jackson & Crawford Republicans",
     "basis": "majority",
@@ -1992,7 +1974,6 @@
    "number": 19,
    "start": "1825-03-04",
    "end": "1827-03-03",
-   "status": "past",
    "senate": {
     "control": "Jacksonian",
     "basis": "majority",
@@ -2038,7 +2019,6 @@
    "number": 20,
    "start": "1827-03-04",
    "end": "1829-03-03",
-   "status": "past",
    "senate": {
     "control": "Jacksonian",
     "basis": "majority",
@@ -2084,7 +2064,6 @@
    "number": 21,
    "start": "1829-03-04",
    "end": "1831-03-03",
-   "status": "past",
    "senate": {
     "control": "Jacksonian",
     "basis": "majority",
@@ -2135,7 +2114,6 @@
    "number": 22,
    "start": "1831-03-04",
    "end": "1833-03-03",
-   "status": "past",
    "senate": {
     "control": "Jacksonian",
     "basis": "plurality",
@@ -2190,7 +2168,6 @@
    "number": 23,
    "start": "1833-03-04",
    "end": "1835-03-03",
-   "status": "past",
    "senate": {
     "control": "Anti-Jacksonian",
     "basis": "majority",
@@ -2245,7 +2222,6 @@
    "number": 24,
    "start": "1835-03-04",
    "end": "1837-03-03",
-   "status": "past",
    "senate": {
     "control": "Anti-Jacksonian",
     "basis": "plurality",
@@ -2300,7 +2276,6 @@
    "number": 25,
    "start": "1837-03-04",
    "end": "1839-03-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -2359,7 +2334,6 @@
    "number": 26,
    "start": "1839-03-04",
    "end": "1841-03-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -2414,7 +2388,6 @@
    "number": 27,
    "start": "1841-03-04",
    "end": "1843-03-03",
-   "status": "past",
    "senate": {
     "control": "Whig",
     "basis": "majority",
@@ -2469,7 +2442,6 @@
    "number": 28,
    "start": "1843-03-04",
    "end": "1845-03-03",
-   "status": "past",
    "senate": {
     "control": "Whig",
     "basis": "majority",
@@ -2528,7 +2500,6 @@
    "number": 29,
    "start": "1845-03-04",
    "end": "1847-03-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -2579,7 +2550,6 @@
    "number": 30,
    "start": "1847-03-04",
    "end": "1849-03-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -2638,7 +2608,6 @@
    "number": 31,
    "start": "1849-03-04",
    "end": "1851-03-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -2697,7 +2666,6 @@
    "number": 32,
    "start": "1851-03-04",
    "end": "1853-03-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -2764,7 +2732,6 @@
    "number": 33,
    "start": "1853-03-04",
    "end": "1855-03-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -2823,7 +2790,6 @@
    "number": 34,
    "start": "1855-03-04",
    "end": "1857-03-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -2874,7 +2840,6 @@
    "number": 35,
    "start": "1857-03-04",
    "end": "1859-03-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -2929,7 +2894,6 @@
    "number": 36,
    "start": "1859-03-04",
    "end": "1861-03-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -2992,7 +2956,6 @@
    "number": 37,
    "start": "1861-03-04",
    "end": "1863-03-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -3055,7 +3018,6 @@
    "number": 38,
    "start": "1863-03-04",
    "end": "1865-03-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -3114,7 +3076,6 @@
    "number": 39,
    "start": "1865-03-04",
    "end": "1867-03-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -3173,7 +3134,6 @@
    "number": 40,
    "start": "1867-03-04",
    "end": "1869-03-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -3232,7 +3192,6 @@
    "number": 41,
    "start": "1869-03-04",
    "end": "1871-03-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -3283,7 +3242,6 @@
    "number": 42,
    "start": "1871-03-04",
    "end": "1873-03-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -3338,7 +3296,6 @@
    "number": 43,
    "start": "1873-03-04",
    "end": "1875-03-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -3393,7 +3350,6 @@
    "number": 44,
    "start": "1875-03-04",
    "end": "1877-03-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -3452,7 +3408,6 @@
    "number": 45,
    "start": "1877-03-04",
    "end": "1879-03-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -3503,7 +3458,6 @@
    "number": 46,
    "start": "1879-03-04",
    "end": "1881-03-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -3558,7 +3512,6 @@
    "number": 47,
    "start": "1881-03-04",
    "end": "1883-03-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "tie",
@@ -3621,7 +3574,6 @@
    "number": 48,
    "start": "1883-03-04",
    "end": "1885-03-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "plurality",
@@ -3688,7 +3640,6 @@
    "number": 49,
    "start": "1885-03-04",
    "end": "1887-03-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -3743,7 +3694,6 @@
    "number": 50,
    "start": "1887-03-04",
    "end": "1889-03-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -3806,7 +3756,6 @@
    "number": 51,
    "start": "1889-03-04",
    "end": "1891-03-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -3857,7 +3806,6 @@
    "number": 52,
    "start": "1891-03-04",
    "end": "1893-03-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -3908,7 +3856,6 @@
    "number": 53,
    "start": "1893-03-04",
    "end": "1895-03-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -3967,7 +3914,6 @@
    "number": 54,
    "start": "1895-03-04",
    "end": "1897-03-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "plurality",
@@ -4022,7 +3968,6 @@
    "number": 55,
    "start": "1897-03-04",
    "end": "1899-03-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "plurality",
@@ -4085,7 +4030,6 @@
    "number": 56,
    "start": "1899-03-04",
    "end": "1901-03-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -4148,7 +4092,6 @@
    "number": 57,
    "start": "1901-03-04",
    "end": "1903-03-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -4203,7 +4146,6 @@
    "number": 58,
    "start": "1903-03-04",
    "end": "1905-03-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -4254,7 +4196,6 @@
    "number": 59,
    "start": "1905-03-04",
    "end": "1907-03-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -4300,7 +4241,6 @@
    "number": 60,
    "start": "1907-03-04",
    "end": "1909-03-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -4351,7 +4291,6 @@
    "number": 61,
    "start": "1909-03-04",
    "end": "1911-03-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -4397,7 +4336,6 @@
    "number": 62,
    "start": "1911-03-04",
    "end": "1913-03-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -4452,7 +4390,6 @@
    "number": 63,
    "start": "1913-03-04",
    "end": "1915-03-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -4507,7 +4444,6 @@
    "number": 64,
    "start": "1915-03-04",
    "end": "1917-03-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -4570,7 +4506,6 @@
    "number": 65,
    "start": "1917-03-04",
    "end": "1919-03-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -4633,7 +4568,6 @@
    "number": 66,
    "start": "1919-03-04",
    "end": "1921-03-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -4688,7 +4622,6 @@
    "number": 67,
    "start": "1921-03-04",
    "end": "1923-03-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -4739,7 +4672,6 @@
    "number": 68,
    "start": "1923-03-04",
    "end": "1925-03-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -4794,7 +4726,6 @@
    "number": 69,
    "start": "1925-03-04",
    "end": "1927-03-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -4853,7 +4784,6 @@
    "number": 70,
    "start": "1927-03-04",
    "end": "1929-03-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "listed",
@@ -4908,7 +4838,6 @@
    "number": 71,
    "start": "1929-03-04",
    "end": "1931-03-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -4959,7 +4888,6 @@
    "number": 72,
    "start": "1931-03-04",
    "end": "1933-03-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -5010,7 +4938,6 @@
    "number": 73,
    "start": "1933-03-04",
    "end": "1935-01-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -5061,7 +4988,6 @@
    "number": 74,
    "start": "1935-01-03",
    "end": "1937-01-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -5116,7 +5042,6 @@
    "number": 75,
    "start": "1937-01-03",
    "end": "1939-01-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -5171,7 +5096,6 @@
    "number": 76,
    "start": "1939-01-03",
    "end": "1941-01-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -5230,7 +5154,6 @@
    "number": 77,
    "start": "1941-01-03",
    "end": "1943-01-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -5293,7 +5216,6 @@
    "number": 78,
    "start": "1943-01-03",
    "end": "1945-01-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -5352,7 +5274,6 @@
    "number": 79,
    "start": "1945-01-03",
    "end": "1947-01-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -5407,7 +5328,6 @@
    "number": 80,
    "start": "1947-01-03",
    "end": "1949-01-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -5458,7 +5378,6 @@
    "number": 81,
    "start": "1949-01-03",
    "end": "1951-01-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -5509,7 +5428,6 @@
    "number": 82,
    "start": "1951-01-03",
    "end": "1953-01-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -5560,7 +5478,6 @@
    "number": 83,
    "start": "1953-01-03",
    "end": "1955-01-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "plurality",
@@ -5611,7 +5528,6 @@
    "number": 84,
    "start": "1955-01-03",
    "end": "1957-01-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "tie",
@@ -5657,7 +5573,6 @@
    "number": 85,
    "start": "1957-01-03",
    "end": "1959-01-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -5703,7 +5618,6 @@
    "number": 86,
    "start": "1959-01-03",
    "end": "1961-01-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -5754,7 +5668,6 @@
    "number": 87,
    "start": "1961-01-03",
    "end": "1963-01-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -5800,7 +5713,6 @@
    "number": 88,
    "start": "1963-01-03",
    "end": "1965-01-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -5851,7 +5763,6 @@
    "number": 89,
    "start": "1965-01-03",
    "end": "1967-01-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -5897,7 +5808,6 @@
    "number": 90,
    "start": "1967-01-03",
    "end": "1969-01-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -5943,7 +5853,6 @@
    "number": 91,
    "start": "1969-01-03",
    "end": "1971-01-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -5989,7 +5898,6 @@
    "number": 92,
    "start": "1971-01-03",
    "end": "1973-01-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -6035,7 +5943,6 @@
    "number": 93,
    "start": "1973-01-03",
    "end": "1975-01-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -6081,7 +5988,6 @@
    "number": 94,
    "start": "1975-01-03",
    "end": "1977-01-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -6127,7 +6033,6 @@
    "number": 95,
    "start": "1977-01-03",
    "end": "1979-01-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -6173,7 +6078,6 @@
    "number": 96,
    "start": "1979-01-03",
    "end": "1981-01-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -6219,7 +6123,6 @@
    "number": 97,
    "start": "1981-01-03",
    "end": "1983-01-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -6265,7 +6168,6 @@
    "number": 98,
    "start": "1983-01-03",
    "end": "1985-01-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -6311,7 +6213,6 @@
    "number": 99,
    "start": "1985-01-03",
    "end": "1987-01-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -6357,7 +6258,6 @@
    "number": 100,
    "start": "1987-01-03",
    "end": "1989-01-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -6403,7 +6303,6 @@
    "number": 101,
    "start": "1989-01-03",
    "end": "1991-01-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -6449,7 +6348,6 @@
    "number": 102,
    "start": "1991-01-03",
    "end": "1993-01-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -6500,7 +6398,6 @@
    "number": 103,
    "start": "1993-01-03",
    "end": "1995-01-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -6551,7 +6448,6 @@
    "number": 104,
    "start": "1995-01-03",
    "end": "1997-01-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -6602,7 +6498,6 @@
    "number": 105,
    "start": "1997-01-03",
    "end": "1999-01-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -6653,7 +6548,6 @@
    "number": 106,
    "start": "1999-01-03",
    "end": "2001-01-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -6704,7 +6598,6 @@
    "number": 107,
    "start": "2001-01-03",
    "end": "2003-01-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "tie",
@@ -6755,7 +6648,6 @@
    "number": 108,
    "start": "2003-01-03",
    "end": "2005-01-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -6806,7 +6698,6 @@
    "number": 109,
    "start": "2005-01-03",
    "end": "2007-01-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -6857,7 +6748,6 @@
    "number": 110,
    "start": "2007-01-03",
    "end": "2009-01-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "tie",
@@ -6903,7 +6793,6 @@
    "number": 111,
    "start": "2009-01-03",
    "end": "2011-01-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -6949,7 +6838,6 @@
    "number": 112,
    "start": "2011-01-03",
    "end": "2013-01-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -6995,7 +6883,6 @@
    "number": 113,
    "start": "2013-01-03",
    "end": "2015-01-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "majority",
@@ -7041,7 +6928,6 @@
    "number": 114,
    "start": "2015-01-03",
    "end": "2017-01-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -7087,7 +6973,6 @@
    "number": 115,
    "start": "2017-01-03",
    "end": "2019-01-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -7133,7 +7018,6 @@
    "number": 116,
    "start": "2019-01-03",
    "end": "2021-01-03",
-   "status": "past",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -7179,7 +7063,6 @@
    "number": 117,
    "start": "2021-01-03",
    "end": "2023-01-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "listed",
@@ -7225,7 +7108,6 @@
    "number": 118,
    "start": "2023-01-03",
    "end": "2025-01-03",
-   "status": "past",
    "senate": {
     "control": "Democratic",
     "basis": "listed",
@@ -7271,7 +7153,6 @@
    "number": 119,
    "start": "2025-01-03",
    "end": "2027-01-03",
-   "status": "current",
    "senate": {
     "control": "Republican",
     "basis": "majority",
@@ -7317,7 +7198,7 @@
    "number": 120,
    "start": "2027-01-03",
    "end": "2029-01-03",
-   "status": "incoming",
+   "unofficial": true,
    "senate": {
     "control": "Democratic",
     "basis": "majority",

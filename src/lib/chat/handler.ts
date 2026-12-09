@@ -236,8 +236,10 @@ function chatBody(
   applyPageScope = true,
 ) {
   const visible = { ...answer, answer_markdown: stripThinking(answer.answer_markdown) };
-  const prepared = polishChatAnswer(visible, priorMessage, applyPageScope ? answerScope(asked) : undefined);
-  const polished = applyPageScope ? limitAnswerToRaceScope(prepared, asked) : prepared;
+  // A history answer names years from 1789 on. The page's election year and state do not apply to it.
+  const pageScope = applyPageScope && !historyOnly(answer);
+  const prepared = polishChatAnswer(visible, priorMessage, pageScope ? answerScope(asked) : undefined);
+  const polished = pageScope ? limitAnswerToRaceScope(prepared, asked) : prepared;
   const refreshedAt = polished.refreshedAt;
   return {
     answer_markdown: polished.answer_markdown,
@@ -249,6 +251,12 @@ function chatBody(
     threadId,
     ...(polished.refreshedAt !== undefined ? { refreshedAt: polished.refreshedAt } : {}),
   };
+}
+
+/** True when the only tool used was get_us_history. */
+function historyOnly(answer: ChatAnswer): boolean {
+  const tools = (answer as { tools?: readonly string[] }).tools;
+  return Array.isArray(tools) && tools.length > 0 && tools.every((name) => name === "get_us_history");
 }
 
 const processBootedAt = Date.now();

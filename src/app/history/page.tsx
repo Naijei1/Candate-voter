@@ -7,6 +7,7 @@ import {
   basisLabel,
   chamberControlLabel,
   congresses,
+  congressStatus,
   congressYears,
   HISTORY_SOURCES,
   historyPartyKey,
@@ -43,23 +44,24 @@ function ChamberCell({ chamber, incoming }: { chamber: Chamber; incoming?: boole
   );
 }
 
-function CongressTableRow({ row }: { row: CongressRow }) {
-  const incoming = row.status === "incoming";
+function CongressTableRow({ row, now }: { row: CongressRow; now: Date }) {
+  const status = congressStatus(row, now);
+  const incoming = status === "incoming";
   return (
     <tr id={`congress-${row.number}`}>
       <th scope="row">
         {ordinal(row.number)}
         <span className="hist-sub">
           {congressYears(row)}
-          {row.status === "current" ? " (now)" : ""}
+          {status === "current" ? " (now)" : ""}
         </span>
-        {incoming ? <span className="hist-sub">Starts {dayLabel(row.start)}. Race calls as of Dec. 3, 2026, unofficial until certified.</span> : null}
+        {incoming ? <span className="hist-sub">Starts {dayLabel(row.start)}.{row.unofficial ? " Race calls as of Dec. 3, 2026, unofficial until certified." : ""}</span> : null}
       </th>
       <td data-label="Senate">
-        <ChamberCell chamber={row.senate} incoming={incoming} />
+        <ChamberCell chamber={row.senate} incoming={incoming && row.unofficial === true} />
       </td>
       <td data-label="House">
-        <ChamberCell chamber={row.house} incoming={incoming} />
+        <ChamberCell chamber={row.house} incoming={incoming && row.unofficial === true} />
       </td>
       <td data-label="President at the start">{row.presidentAtStart ?? "No president yet"}</td>
     </tr>
@@ -70,6 +72,7 @@ export default function HistoryPage() {
   const presidentRows = presidents();
   const vpRows = vicePresidents();
   const congressRows = [...congresses()].reverse();
+  const now = new Date();
   const senate = HISTORY_SOURCES.senate;
   const house = HISTORY_SOURCES.house;
   return (
@@ -227,7 +230,7 @@ export default function HistoryPage() {
             </thead>
             <tbody>
               {congressRows.map((row) => (
-                <CongressTableRow key={row.number} row={row} />
+                <CongressTableRow key={row.number} row={row} now={now} />
               ))}
             </tbody>
           </table>

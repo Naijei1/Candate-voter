@@ -11,7 +11,7 @@ Congress party tab, so the 1st to 119th Congress rows come from two official pag
 Usage:  python3 scripts/build-us-history.py WORKBOOK.xlsx [--cache DIR] [--out data/us-history.json]
 
 --cache DIR reads senate_pd.html and house_partydiv.html from DIR and fetches them
-there when missing. Needs openpyxl and beautifulsoup4. Nothing is guessed: a value the
+there when missing. Needs openpyxl and beautifulsoup4 (the built-in html.parser is used; no lxml). Whether a Congress is past, sitting or incoming is worked out from its dates when the data is read. Nothing is guessed: a value the
 sources do not give stays null.
 """
 import argparse, datetime, html, json, os, re, sys, urllib.request
@@ -94,7 +94,7 @@ def parse_senate(raw):
 
 
 def parse_house(raw):
-    soup = BeautifulSoup(raw, "lxml")
+    soup = BeautifulSoup(raw, "html.parser")
     table = [t for t in soup.find_all("table") if "Del./Res." in t.get_text()][0]
     header, out = None, {}
     for row in table.find_all("tr"):
@@ -184,7 +184,6 @@ def build(workbook, cache):
         h_control, h_basis = control_from_counts(h["seats"], h["otherDetail"], h["voting"])
         congresses.append({
             "number": n, "start": s["start"], "end": s["end"],
-            "status": "current" if n == 119 else "past",
             "senate": {"control": s_control, "basis": s_basis, "controlNote": s_note, "seats": s["seats"], "other": s["other"], "vacant": s["vacant"], "total": s["total"]},
             "house": {"control": h_control, "basis": h_basis, "controlNote": HOUSE_CONTROL_NOTES.get(n), "seats": h["seats"], "other": h["other"], "otherDetail": h["otherDetail"], "total": h["voting"], "delegates": h["delegates"], "residentCommissioners": h["residentCommissioners"]},
         })
@@ -207,7 +206,7 @@ def build(workbook, cache):
         h_counts[r[4]] = h_counts.get(r[4], 0) + 1
     dem, rep, ind = parties.get("Democrat", 0), parties.get("Republican", 0), parties.get("Independent", 0)
     congresses.append({
-        "number": 120, "start": "2027-01-03", "end": "2029-01-03", "status": "incoming",
+        "number": 120, "start": "2027-01-03", "end": "2029-01-03", "unofficial": True,
         "senate": {"control": "Democratic" if dem + ind > rep else ("Republican" if rep > dem + ind else None),  # independents caucus with the Democrats per the workbook
                    "basis": "majority" if max(dem, rep) * 2 > 100 else "plurality",
                    "controlNote": "Incoming senators from the 2026 elections. Results are unofficial until certified.",

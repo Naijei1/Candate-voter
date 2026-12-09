@@ -39,7 +39,8 @@ export type CongressRow = {
   number: number;
   start: string;
   end: string;
-  status: "past" | "current" | "incoming";
+  /** True while the party counts come from unofficial race calls. */
+  unofficial?: boolean;
   senate: Chamber;
   house: Chamber;
   presidentAtStart: string | null;
@@ -65,6 +66,16 @@ export const presidents = (): readonly President[] => history.presidents;
 export const vicePresidents = (): readonly VicePresident[] => history.vicePresidents;
 export const congresses = (): readonly CongressRow[] => history.congresses;
 
+export type CongressStatus = "past" | "current" | "incoming";
+
+/** From the dates, so the labels change on Jan. 3, 2027 without a data edit. */
+export function congressStatus(row: Pick<CongressRow, "start" | "end">, now: Date): CongressStatus {
+  const day = now.toISOString().slice(0, 10);
+  if (day < row.start) return "incoming";
+  if (day < row.end) return "current";
+  return "past";
+}
+
 export function ordinal(n: number): string {
   const rest = n % 100;
   if (rest >= 11 && rest <= 13) return `${n}th`;
@@ -85,6 +96,11 @@ export function vicePresidentsOf(president: President): VicePresident[] {
 /** Presidents a vice president served beside, from the workbook's "served under" column. */
 export function presidentsOf(vp: VicePresident): string[] {
   return vp.servedUnder;
+}
+
+/** The president in office on a day, or null before the first inauguration. */
+export function presidentOn(day: string): President | null {
+  return presidents().find((p) => p.start <= day && day < (p.end ?? FOREVER)) ?? null;
 }
 
 export function yearOf(day: string): number {
