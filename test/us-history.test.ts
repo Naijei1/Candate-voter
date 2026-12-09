@@ -327,6 +327,8 @@ test("history is linked from the footer menu, search index and sitemap", () => {
 
 test("the history file has no new hard-coded colors in its styles", () => {
   const css = readFileSync("src/app/globals.css", "utf8");
-  const block = css.slice(css.indexOf("/* History page"));
+  const start = css.indexOf("/* History page");
+  const end = css.indexOf("/* ====", start);
+  const block = css.slice(start, end === -1 ? undefined : end);
   assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(block), "history styles use theme tokens only");
 });
