@@ -74,7 +74,8 @@ export default async function LocalGovernmentsPage({ params, searchParams }: Pag
   const kind = state.file.types.includes(first(query.kind)) ? first(query.kind) : "";
   const filters = { q, county, type, kind };
   const result = searchGovernments(state, { ...filters, page: pageNumber(first(query.page)) });
-  const byType = countByType(state, { q, county, kind });
+  // Type chips count everything that matches the name and county; choosing one resets the function filter.
+  const byType = countByType(state, { q, county });
   const kinds = [...new Set(state.file.rows.filter((row) => !type || GOVERNMENT_TYPES.find((item) => item.id === type)?.categories.some((category) => state.file.categories.indexOf(category) === row[2])).map((row) => row[3]))]
     .map((index) => state.file.types[index] as string)
     .sort((a, b) => a.localeCompare(b, "en"));
@@ -97,7 +98,7 @@ export default async function LocalGovernmentsPage({ params, searchParams }: Pag
         </h2>
         <GovernmentFilters code={code} counties={countyNames(state)} kinds={kinds} values={filters} idPrefix="lgp" />
         <div className="chips lg-chips" role="group" aria-label="Filter by type">
-          <Link className="chip" aria-current={type === "" ? "true" : undefined} data-active={type === "" ? "true" : undefined} href={governmentsHref(code, { q, county, kind: "" })}>
+          <Link className="chip" aria-current={type === "" ? "true" : undefined} data-active={type === "" ? "true" : undefined} href={governmentsHref(code, { q, county })}>
             All types <span className="ct">{number.format(Object.values(byType).reduce((sum, count) => sum + count, 0))}</span>
           </Link>
           {GOVERNMENT_TYPES.map((item) => (

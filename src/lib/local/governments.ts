@@ -92,6 +92,7 @@ export function typeLabel(id: GovernmentType): string {
   return GOVERNMENT_TYPES.find((type) => type.id === id)?.label ?? id;
 }
 
+/** Parsed files stay for the life of the server process (webpack keeps imported JSON anyway): about 25 MB of heap if every state is visited. */
 const loaders = new Map<string, Promise<LoadedState>>();
 
 async function loadFile(code: string): Promise<StateFile> {
@@ -123,8 +124,6 @@ export function loadGovernments(code: string): Promise<LoadedState> | null {
     }));
     loaded.catch(() => loaders.delete(upper));
     loaders.set(upper, loaded);
-    // The biggest files are ~0.5 MB; keep at most eight states parsed.
-    if (loaders.size > 8) loaders.delete(loaders.keys().next().value as string);
   }
   return loaded;
 }

@@ -108,11 +108,26 @@ test("search filters by name words, county and type, and paginates", async () =>
 });
 
 test("school districts include the dependent systems and say which government they belong to", async () => {
-  const ky = await state("KY");
-  const dependent = searchGovernments(ky, { type: "school", pageSize: 100 }).items.filter((item) => item.category === "dependent-school");
-  if (dependent.length) assert.ok(dependent.every((item) => item.parent));
-  const total = GOVERNMENT_TYPES.find((type) => type.id === "school")?.categories.reduce((sum, category) => sum + (ky.file.rows.filter((row) => ky.file.categories[row[2]] === category).length), 0);
-  assert.equal(searchGovernments(ky, { type: "school" }).total, total);
+  const nh = await state("NH");
+  const laconia = searchGovernments(nh, { q: "laconia city school", type: "school" });
+  assert.equal(laconia.total, 1);
+  assert.equal(laconia.items[0]?.category, "dependent-school");
+  assert.equal(laconia.items[0]?.parent, "Laconia");
+  assert.equal(searchGovernments(nh, { q: "laconia city school", type: "special" }).total, 0);
+  const independent = nh.file.rows.filter((row) => nh.file.categories[row[2]] === "school").length;
+  const dependent = nh.file.rows.filter((row) => nh.file.categories[row[2]] === "dependent-school").length;
+  assert.equal(dependent, 10);
+  assert.ok(independent > 0);
+  assert.equal(searchGovernments(nh, { type: "school" }).total, independent + dependent);
+  assert.equal(countByType(nh, {}).school, independent + dependent);
+  const dependents = [];
+  for (let page = 1, pages = 1; page <= pages; page++) {
+    const result = searchGovernments(nh, { type: "school", pageSize: 100, page });
+    pages = result.pages;
+    dependents.push(...result.items.filter((item) => item.category === "dependent-school"));
+  }
+  assert.equal(dependents.length, dependent);
+  assert.ok(dependents.every((item) => item.parent));
 });
 
 test("county boards and council offices come only from the sheet", async () => {
