@@ -132,7 +132,7 @@ export default async function SourcesPage() {
             </h2>
           </div>
         </div>
-        <div className="tscroll" role="region" aria-labelledby="h-cov" tabIndex={0}>
+        <div className="tscroll" role="region" aria-label="Coverage status table" tabIndex={0}>
           <table className="tbl">
             <thead>
               <tr>
@@ -224,7 +224,7 @@ export default async function SourcesPage() {
               </h2>
             </div>
           </div>
-          <div className="tscroll" role="region" aria-labelledby="h-med" tabIndex={0}>
+          <div className="tscroll" role="region" aria-label="Photo credits table" tabIndex={0}>
             <table className="tbl">
               <thead>
                 <tr>

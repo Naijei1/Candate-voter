@@ -84,27 +84,36 @@ function token(css: string, name: string): string {
   return match[1] as string;
 }
 
-test("brand red is AA with white text and the two party colors stay far apart", () => {
-  // v15: the brand red #D21F3C is also the Republican color, so party labels always spell out the party name.
+function ratio(one: string, two: string): number {
+  const a = luminance(one) + 0.05;
+  const b = luminance(two) + 0.05;
+  return Math.max(a, b) / Math.min(a, b);
+}
+
+test("accent, text and status tokens are AA on their surfaces and party is never the interface colour", () => {
+  // v16: charcoal ground, one gold accent, teal links, red only for errors. Party is a neutral chip with a letter.
   const css = readFileSync("src/app/globals.css", "utf8");
-  const brandRed = token(css, "color-brand-red");
-  const rep = token(css, "color-party-rep");
-  const dem = token(css, "color-party-dem");
-  const navy = token(css, "color-navy");
-  for (const color of [brandRed, rep, navy]) {
-    assert.ok(contrastWithWhite(color) >= 4.5, `${color} contrast ${contrastWithWhite(color)}`);
+  const dark = css.split('[data-theme="dark"] {')[1].split("}")[0];
+  const light = css.split(':root, [data-theme="light"] {')[1].split("}")[0];
+  assert.equal(token(dark, "accent").toLowerCase(), "#e2b84b");
+  assert.equal(token(dark, "bg").toLowerCase(), "#14171a");
+  for (const [theme, name] of [[dark, "dark"], [light, "light"]] as const) {
+    const surface = token(theme, "surface");
+    for (const key of ["text", "text-muted", "link", "ok", "warn", "err", "chip-text"]) {
+      const against = key === "chip-text" ? token(theme, "chip-bg") : surface;
+      assert.ok(ratio(token(theme, key), against) >= 4.5, `${name} ${key} on ${against}: ${ratio(token(theme, key), against)}`);
+    }
+    assert.ok(ratio(token(theme, "accent"), token(theme, "on-accent")) >= 4.5, `${name} on-accent`);
+    assert.ok(ratio(token(theme, "border-strong"), surface) >= 3, `${name} border-strong`);
+    assert.ok(ratio(token(theme, "accent-t"), token(theme, "bg")) >= 4.5, `${name} accent text on bg`);
   }
-  // The Democratic blue is for fills, rings and large labels (3:1); small blue text uses --dem-t.
-  assert.ok(contrastWithWhite(dem) >= 3, `${dem} contrast ${contrastWithWhite(dem)}`);
-  assert.equal(brandRed.toLowerCase(), "#d21f3c");
-  assert.equal(dem.toLowerCase(), "#3d7be0");
-  const diff = Math.min(Math.abs(hue(dem) - hue(rep)), 360 - Math.abs(hue(dem) - hue(rep)));
-  assert.ok(diff >= 90, `hue gap ${diff}`);
+  for (const key of ["party-r", "party-d", "party-i"]) assert.ok(ratio(token(dark, key), token(dark, "surface")) >= 3, key);
+  // Party never fills the map: the district and county fills come from the single-hue map ramp.
+  assert.match(css, /\.em-d\.rep, \.em-c\.rep \{ fill: var\(--map-1\); \}/);
   assert.match(readFileSync("src/lib/tv/party.ts", "utf8"), /"Republican"/);
 });
 
 test("dark text, party chips and chart series retain contrast on their own surfaces", () => {
-  // v12 tokens: the in-page dark theme lives in [data-theme="dark"]; light values in :root.
   const css = readFileSync("src/app/globals.css", "utf8");
   const dark = css.split('[data-theme="dark"] {')[1].split("}")[0];
   const pairs = [
@@ -112,21 +121,17 @@ test("dark text, party chips and chart series retain contrast on their own surfa
     ["text-subtle", "surface", 4.5],
     ["text-muted", "bg", 4.5],
     ["accent-t", "surface", 4.5],
-    ["rep-t", "surface", 4.5],
-    ["dem-t", "surface", 4.5],
+    ["chip-text", "chip-bg", 4.5],
     ["link", "surface", 4.5],
     ["map-on", "map-1", 3],
     ["map-on", "map-0", 3],
+    ["map-on", "map-hover", 3],
     ["focus", "bg", 3],
+    ["ramp-2", "surface", 3],
   ] as const;
-  const darkFocus = /--focus:\s*(#[0-9a-f]{6})/i.exec(dark)?.[1];
   for (const [first, second, minimum] of pairs) {
-    const one = first === "focus" ? darkFocus : token(dark, first);
-    assert.ok(one, first);
-    const a = luminance(one) + 0.05;
-    const b = luminance(token(dark, second)) + 0.05;
-    const ratio = Math.max(a, b) / Math.min(a, b);
-    assert.ok(ratio >= minimum, `${first} on ${second}: ${ratio}`);
+    const value = ratio(token(dark, first), token(dark, second));
+    assert.ok(value >= minimum, `${first} on ${second}: ${value}`);
   }
   // Money bars are ink on surface with patterns, so they never depend on color.
   assert.match(css, /\.fbar \{[^}]*color: var\(--ink\); background: var\(--surface\); \}/);

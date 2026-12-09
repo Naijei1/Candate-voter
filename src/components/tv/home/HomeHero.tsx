@@ -4,11 +4,13 @@ import { HeroFilm } from "../client/home/HeroFilm";
 import { LocateButton } from "../client/home/Locate";
 import { YoursLink } from "../client/Yours";
 import { Icon } from "../Icon";
+import { electionStatus } from "@/lib/tv/election";
 import { ElectionStatus } from "../Status";
 
 /** Section 1: THE VOTE over the film, the mission and the two ways in. */
 export function HomeHero() {
   const state = stateConfig();
+  const over = electionStatus(state).over;
   return (
     <>
       <section className="hh" id="hero" aria-labelledby="h-hero">
@@ -25,10 +27,12 @@ export function HomeHero() {
             Every race. Every candidate. Every dollar.
             <b>From your school board to the White House.</b>
           </p>
-          <p className="hh-live">
-            <span className="dot" aria-hidden="true" />
-            Live now: {state.name}’s U.S. Senate and House races.
-          </p>
+          {over ? null : (
+            <p className="hh-live">
+              <span className="dot" aria-hidden="true" />
+              Live now: {state.name}’s U.S. Senate and House races.
+            </p>
+          )}
           <div className="hh-a">
             <LocateButton cycle={state.cycle} state={state.code} races={zipRaceIndex(state)} className="btn red lg" />
             <YoursLink className="btn ghost lg">

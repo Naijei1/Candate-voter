@@ -34,10 +34,9 @@ export function section(id: SectionId): Section {
   return SECTIONS.find((item) => item.id === id) as Section;
 }
 
-/** Homepage section number and name, e.g. "02 · Election Map". */
+/** Homepage section name in plain case, e.g. "Election Map". No numbers and no all-caps. */
 export function eyebrow(id: SectionId): string {
-  const index = SECTIONS.findIndex((item) => item.id === id);
-  return `${String(index + 2).padStart(2, "0")} · ${SECTIONS[index].label}`;
+  return SECTIONS.find((item) => item.id === id)?.label ?? "";
 }
 
 export const HOME_NAV = { href: "/", label: "Home", short: "Home", icon: "home" } as const;
