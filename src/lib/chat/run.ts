@@ -11,7 +11,8 @@ import {
 import { CHAT_SYSTEM_PROMPT, GOVERNMENT_ONLY_MARKDOWN, userPrompt, VOTING_ADVICE_MARKDOWN } from "./prompt";
 import { executeChatTool, modelToolContent, type ToolContext } from "./tools";
 import { visitorQuestion } from "./intent";
-import { isFactualPartyAffiliationQuestion } from "./party-affiliation";
+import { affiliationSubject } from "./party-affiliation";
+import { groundPartyClaims } from "./party-grounding";
 import type { ChatAnswer, ChatMessage, ChatRequest, ChatSource, ConverseFn } from "./types";
 
 export { ChatUnavailableError } from "./errors";
@@ -56,7 +57,10 @@ export async function runGroundedChat(input: {
   // Neutral factual party-affiliation questions ("What party is Bernie Sanders?")
   // use the guardrail version without the Partisan-Voting-Endorsement topic.
   // Every other guardrail check still applies to them.
-  const skipPartisanTopic = isFactualPartyAffiliationQuestion(visitorQuestion(input.request.message));
+  const affiliationOf = affiliationSubject(visitorQuestion(input.request.message));
+  const skipPartisanTopic = affiliationOf != null;
+  // Successful tool results of this turn. A party claim must be on one of them.
+  const toolContents: Record<string, unknown>[] = [];
 
   for (let round = 0; round < MAX_TOOL_ROUNDS; round += 1) {
     const remaining = remainingMs(input.deadlineMs);
@@ -136,7 +140,7 @@ export async function runGroundedChat(input: {
           if (retried.text && parseModelAnswer(retried.text) != null) modelText = retried.text;
         }
       }
-      const answer = withoutVoteAdvice(
+      const finalized = withoutVoteAdvice(
         finalizeAnswer({
           modelText,
           toolRecords: records,
@@ -148,9 +152,17 @@ export async function runGroundedChat(input: {
           acceptProse: true,
           ...(toolNames.length > 0 && toolNames.every((name) => name === "get_us_history")
             ? { summaryLead: "From THE VOTE's U.S. history records:" }
-            : {}),
+            : toolNames.length > 0 && toolNames.every((name) => name === "get_state_executives")
+              ? { summaryLead: "From THE VOTE's governor records (National Governors Association):" }
+              : {}),
         }),
       );
+      // Grounding rule: a party named for a factual affiliation question must be on
+      // a record from this turn about the person or office asked about.
+      const answer =
+        affiliationOf != null
+          ? groundPartyClaims({ subject: affiliationOf, answer: finalized, contents: toolContents, sources })
+          : finalized;
       return {
         ...answer,
         mode: "factual",
@@ -197,6 +209,7 @@ export async function runGroundedChat(input: {
         if (!sources.some((item) => item.url === source.url)) sources.push(source);
       }
       snippets.push(...executed.snippets);
+      toolContents.push(executed.content);
       for (const id of idsIn(JSON.stringify(executed.content))) grounded.add(id);
       collectRecordUrls(executed.content, recordUrls);
       results.push({

@@ -1,0 +1,1255 @@
+{
+  "asOf": "2026-12-09",
+  "retrievedAt": "2026-12-09T17:24:12+00:00",
+  "source": "National Governors Association",
+  "sourceUrl": "https://www.nga.org/governors/",
+  "checks": {
+    "nga": "name, party and term dates read from the governor's NGA page",
+    "official-site": "the governor's official state web page names the governor",
+    "wikipedia": "name and party agree with Wikipedia's list of current governors"
+  },
+  "note": "Sitting governors only. Governors elected in November 2026 are added once NGA lists them as current. A null field is a gap: no source gave it.",
+  "governors": [
+    {
+      "state": "AL",
+      "stateName": "Alabama",
+      "office": "Governor",
+      "name": "Kay Ivey",
+      "party": "Republican",
+      "termStart": "2023-01-16",
+      "inOfficeSince": "2017-04-19",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Kay Ivey",
+          "url": "https://www.nga.org/governors/alabama/"
+        },
+        {
+          "title": "Office of the Governor of Alabama",
+          "url": "https://governor.alabama.gov/"
+        }
+      ]
+    },
+    {
+      "state": "AK",
+      "stateName": "Alaska",
+      "office": "Governor",
+      "name": "Jonathan Kreiss-Tomkins",
+      "party": "Democratic",
+      "termStart": "2026-12-07",
+      "inOfficeSince": "2026-12-07",
+      "termEndsYear": 2030,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Jonathan Kreiss-Tomkins",
+          "url": "https://www.nga.org/governors/alaska/"
+        },
+        {
+          "title": "Office of the Governor of Alaska",
+          "url": "https://gov.alaska.gov/"
+        }
+      ]
+    },
+    {
+      "state": "AZ",
+      "stateName": "Arizona",
+      "office": "Governor",
+      "name": "Katie Hobbs",
+      "party": "Democratic",
+      "termStart": "2023-01-02",
+      "inOfficeSince": "2023-01-02",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Katie Hobbs",
+          "url": "https://www.nga.org/governors/arizona/"
+        },
+        {
+          "title": "Office of the Governor of Arizona",
+          "url": "https://azgovernor.gov/"
+        }
+      ]
+    },
+    {
+      "state": "AR",
+      "stateName": "Arkansas",
+      "office": "Governor",
+      "name": "Sarah Huckabee Sanders",
+      "party": "Republican",
+      "termStart": "2023-01-10",
+      "inOfficeSince": "2023-01-10",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Sarah Huckabee Sanders",
+          "url": "https://www.nga.org/governors/arkansas/"
+        },
+        {
+          "title": "Office of the Governor of Arkansas",
+          "url": "https://governor.arkansas.gov/about/"
+        }
+      ]
+    },
+    {
+      "state": "CA",
+      "stateName": "California",
+      "office": "Governor",
+      "name": "Gavin Newsom",
+      "party": "Democratic",
+      "termStart": "2023-01-06",
+      "inOfficeSince": "2019-01-07",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Gavin Newsom",
+          "url": "https://www.nga.org/governors/california/"
+        },
+        {
+          "title": "Office of the Governor of California",
+          "url": "https://www.ca.gov/"
+        }
+      ]
+    },
+    {
+      "state": "CO",
+      "stateName": "Colorado",
+      "office": "Governor",
+      "name": "Jared Polis",
+      "party": "Democratic",
+      "termStart": "2023-01-10",
+      "inOfficeSince": "2019-01-08",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Jared Polis",
+          "url": "https://www.nga.org/governors/colorado/"
+        },
+        {
+          "title": "Office of the Governor of Colorado",
+          "url": "https://www.colorado.gov/governor/"
+        }
+      ]
+    },
+    {
+      "state": "CT",
+      "stateName": "Connecticut",
+      "office": "Governor",
+      "name": "Ned Lamont",
+      "party": "Democratic",
+      "termStart": "2023-01-04",
+      "inOfficeSince": "2019-01-09",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Ned Lamont",
+          "url": "https://www.nga.org/governors/connecticut/"
+        },
+        {
+          "title": "Office of the Governor of Connecticut",
+          "url": "https://portal.ct.gov/governor"
+        }
+      ]
+    },
+    {
+      "state": "DE",
+      "stateName": "Delaware",
+      "office": "Governor",
+      "name": "Matt Meyer",
+      "party": "Democratic",
+      "termStart": "2025-01-21",
+      "inOfficeSince": "2025-01-21",
+      "termEndsYear": 2029,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Matt Meyer",
+          "url": "https://www.nga.org/governors/delaware/"
+        },
+        {
+          "title": "Office of the Governor of Delaware",
+          "url": "https://delaware.gov/"
+        }
+      ]
+    },
+    {
+      "state": "FL",
+      "stateName": "Florida",
+      "office": "Governor",
+      "name": "Ron DeSantis",
+      "party": "Republican",
+      "termStart": "2023-01-03",
+      "inOfficeSince": "2019-01-08",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Ron DeSantis",
+          "url": "https://www.nga.org/governors/florida/"
+        },
+        {
+          "title": "Office of the Governor of Florida",
+          "url": "https://www.flgov.com/eog/"
+        }
+      ]
+    },
+    {
+      "state": "GA",
+      "stateName": "Georgia",
+      "office": "Governor",
+      "name": "Brian Kemp",
+      "party": "Republican",
+      "termStart": "2023-01-09",
+      "inOfficeSince": "2019-01-14",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Brian Kemp",
+          "url": "https://www.nga.org/governors/georgia/"
+        },
+        {
+          "title": "Office of the Governor of Georgia",
+          "url": "https://gov.georgia.gov/"
+        }
+      ]
+    },
+    {
+      "state": "HI",
+      "stateName": "Hawaii",
+      "office": "Governor",
+      "name": "Josh Green",
+      "party": "Democratic",
+      "termStart": "2026-12-07",
+      "inOfficeSince": "2022-12-05",
+      "termEndsYear": 2030,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Josh Green",
+          "url": "https://www.nga.org/governors/hawaii/"
+        },
+        {
+          "title": "Office of the Governor of Hawaii",
+          "url": "https://governor.hawaii.gov/"
+        }
+      ]
+    },
+    {
+      "state": "ID",
+      "stateName": "Idaho",
+      "office": "Governor",
+      "name": "Brad Little",
+      "party": "Republican",
+      "termStart": "2023-01-06",
+      "inOfficeSince": "2019-01-07",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Brad Little",
+          "url": "https://www.nga.org/governors/idaho/"
+        },
+        {
+          "title": "Office of the Governor of Idaho",
+          "url": "https://gov.idaho.gov/"
+        }
+      ]
+    },
+    {
+      "state": "IL",
+      "stateName": "Illinois",
+      "office": "Governor",
+      "name": "JB Pritzker",
+      "party": "Democratic",
+      "termStart": "2023-01-09",
+      "inOfficeSince": "2019-01-14",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. JB Pritzker",
+          "url": "https://www.nga.org/governors/illinois/"
+        },
+        {
+          "title": "Office of the Governor of Illinois",
+          "url": "https://gov-pritzker-newsroom.prezly.com/"
+        }
+      ]
+    },
+    {
+      "state": "IN",
+      "stateName": "Indiana",
+      "office": "Governor",
+      "name": "Mike Braun",
+      "party": "Republican",
+      "termStart": "2025-01-13",
+      "inOfficeSince": "2025-01-13",
+      "termEndsYear": 2029,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Mike Braun",
+          "url": "https://www.nga.org/governors/indiana/"
+        },
+        {
+          "title": "Office of the Governor of Indiana",
+          "url": "https://www.in.gov/gov/"
+        }
+      ]
+    },
+    {
+      "state": "IA",
+      "stateName": "Iowa",
+      "office": "Governor",
+      "name": "Kim Reynolds",
+      "party": "Republican",
+      "termStart": "2023-01-13",
+      "inOfficeSince": "2017-05-27",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Kim Reynolds",
+          "url": "https://www.nga.org/governors/iowa/"
+        },
+        {
+          "title": "Office of the Governor of Iowa",
+          "url": "https://governor.iowa.gov/"
+        }
+      ]
+    },
+    {
+      "state": "KS",
+      "stateName": "Kansas",
+      "office": "Governor",
+      "name": "Laura Kelly",
+      "party": "Democratic",
+      "termStart": "2023-01-09",
+      "inOfficeSince": "2019-01-14",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Laura Kelly",
+          "url": "https://www.nga.org/governors/kansas/"
+        },
+        {
+          "title": "Office of the Governor of Kansas",
+          "url": "https://www.kansas.gov/"
+        }
+      ]
+    },
+    {
+      "state": "KY",
+      "stateName": "Kentucky",
+      "office": "Governor",
+      "name": "Andy Beshear",
+      "party": "Democratic",
+      "termStart": "2023-12-11",
+      "inOfficeSince": "2019-12-10",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Andy Beshear",
+          "url": "https://www.nga.org/governors/kentucky/"
+        },
+        {
+          "title": "Office of the Governor of Kentucky",
+          "url": "https://governor.ky.gov/"
+        }
+      ]
+    },
+    {
+      "state": "LA",
+      "stateName": "Louisiana",
+      "office": "Governor",
+      "name": "Jeff Landry",
+      "party": "Republican",
+      "termStart": "2024-01-08",
+      "inOfficeSince": "2024-01-08",
+      "termEndsYear": 2028,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Jeff Landry",
+          "url": "https://www.nga.org/governors/louisiana/"
+        },
+        {
+          "title": "Office of the Governor of Louisiana",
+          "url": "https://gov.louisiana.gov/"
+        }
+      ]
+    },
+    {
+      "state": "ME",
+      "stateName": "Maine",
+      "office": "Governor",
+      "name": "Janet Mills",
+      "party": "Democratic",
+      "termStart": "2023-01-04",
+      "inOfficeSince": "2019-01-02",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Janet Mills",
+          "url": "https://www.nga.org/governors/maine/"
+        },
+        {
+          "title": "Office of the Governor of Maine",
+          "url": "https://www.maine.gov/governor/mills/"
+        }
+      ]
+    },
+    {
+      "state": "MD",
+      "stateName": "Maryland",
+      "office": "Governor",
+      "name": "Wes Moore",
+      "party": "Democratic",
+      "termStart": "2023-01-18",
+      "inOfficeSince": "2023-01-18",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Wes Moore",
+          "url": "https://www.nga.org/governors/maryland/"
+        },
+        {
+          "title": "Office of the Governor of Maryland",
+          "url": "https://governor.maryland.gov/"
+        }
+      ]
+    },
+    {
+      "state": "MA",
+      "stateName": "Massachusetts",
+      "office": "Governor",
+      "name": "Maura Healey",
+      "party": "Democratic",
+      "termStart": "2023-01-05",
+      "inOfficeSince": "2023-01-05",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Maura Healey",
+          "url": "https://www.nga.org/governors/massachusetts/"
+        },
+        {
+          "title": "Office of the Governor of Massachusetts",
+          "url": "https://www.mass.gov/orgs/office-of-the-governor"
+        }
+      ]
+    },
+    {
+      "state": "MI",
+      "stateName": "Michigan",
+      "office": "Governor",
+      "name": "Gretchen Whitmer",
+      "party": "Democratic",
+      "termStart": "2023-01-01",
+      "inOfficeSince": "2019-01-01",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Gretchen Whitmer",
+          "url": "https://www.nga.org/governors/michigan/"
+        },
+        {
+          "title": "Office of the Governor of Michigan",
+          "url": "https://www.michigan.gov/whitmer"
+        }
+      ]
+    },
+    {
+      "state": "MN",
+      "stateName": "Minnesota",
+      "office": "Governor",
+      "name": "Tim Walz",
+      "party": "Democratic",
+      "termStart": "2023-01-02",
+      "inOfficeSince": "2019-01-07",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Tim Walz",
+          "url": "https://www.nga.org/governors/minnesota/"
+        },
+        {
+          "title": "Office of the Governor of Minnesota",
+          "url": "https://www.mn.gov/governor/"
+        }
+      ],
+      "partyNote": "Minnesota's Democratic party is officially the Democratic-Farmer-Labor Party (DFL)."
+    },
+    {
+      "state": "MS",
+      "stateName": "Mississippi",
+      "office": "Governor",
+      "name": "Tate Reeves",
+      "party": "Republican",
+      "termStart": "2020-01-14",
+      "inOfficeSince": "2020-01-14",
+      "termEndsYear": 2028,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Tate Reeves",
+          "url": "https://www.nga.org/governors/mississippi/"
+        },
+        {
+          "title": "Office of the Governor of Mississippi",
+          "url": "https://governorreeves.ms.gov/"
+        }
+      ]
+    },
+    {
+      "state": "MO",
+      "stateName": "Missouri",
+      "office": "Governor",
+      "name": "Mike Kehoe",
+      "party": "Republican",
+      "termStart": "2025-01-13",
+      "inOfficeSince": "2025-01-13",
+      "termEndsYear": 2029,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Mike Kehoe",
+          "url": "https://www.nga.org/governors/missouri/"
+        },
+        {
+          "title": "Office of the Governor of Missouri",
+          "url": "https://governor.mo.gov/"
+        }
+      ]
+    },
+    {
+      "state": "MT",
+      "stateName": "Montana",
+      "office": "Governor",
+      "name": "Greg Gianforte",
+      "party": "Republican",
+      "termStart": "2025-01-06",
+      "inOfficeSince": "2021-01-04",
+      "termEndsYear": 2029,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Greg Gianforte",
+          "url": "https://www.nga.org/governors/montana/"
+        },
+        {
+          "title": "Office of the Governor of Montana",
+          "url": "https://governor.mt.gov/"
+        }
+      ]
+    },
+    {
+      "state": "NE",
+      "stateName": "Nebraska",
+      "office": "Governor",
+      "name": "Jim Pillen",
+      "party": "Republican",
+      "termStart": "2023-01-05",
+      "inOfficeSince": "2023-01-05",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Jim Pillen",
+          "url": "https://www.nga.org/governors/nebraska/"
+        },
+        {
+          "title": "Office of the Governor of Nebraska",
+          "url": "https://governor.nebraska.gov/"
+        }
+      ]
+    },
+    {
+      "state": "NV",
+      "stateName": "Nevada",
+      "office": "Governor",
+      "name": "Joe Lombardo",
+      "party": "Republican",
+      "termStart": "2023-01-02",
+      "inOfficeSince": "2023-01-02",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Joe Lombardo",
+          "url": "https://www.nga.org/governors/nevada/"
+        },
+        {
+          "title": "Office of the Governor of Nevada",
+          "url": "https://gov.nv.gov/"
+        }
+      ]
+    },
+    {
+      "state": "NH",
+      "stateName": "New Hampshire",
+      "office": "Governor",
+      "name": "Kelly Ayotte",
+      "party": "Republican",
+      "termStart": "2025-01-09",
+      "inOfficeSince": "2025-01-09",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Kelly Ayotte",
+          "url": "https://www.nga.org/governors/new-hampshire/"
+        }
+      ]
+    },
+    {
+      "state": "NJ",
+      "stateName": "New Jersey",
+      "office": "Governor",
+      "name": "Mikie Sherrill",
+      "party": "Democratic",
+      "termStart": "2026-01-20",
+      "inOfficeSince": "2026-01-20",
+      "termEndsYear": 2030,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Mikie Sherrill",
+          "url": "https://www.nga.org/governors/new-jersey/"
+        },
+        {
+          "title": "Office of the Governor of New Jersey",
+          "url": "https://nj.gov/governor/"
+        }
+      ]
+    },
+    {
+      "state": "NM",
+      "stateName": "New Mexico",
+      "office": "Governor",
+      "name": "Michelle Lujan Grisham",
+      "party": "Democratic",
+      "termStart": "2023-01-01",
+      "inOfficeSince": "2019-01-01",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Michelle Lujan Grisham",
+          "url": "https://www.nga.org/governors/new-mexico/"
+        },
+        {
+          "title": "Office of the Governor of New Mexico",
+          "url": "https://www.governor.state.nm.us/"
+        }
+      ]
+    },
+    {
+      "state": "NY",
+      "stateName": "New York",
+      "office": "Governor",
+      "name": "Kathy Hochul",
+      "party": "Democratic",
+      "termStart": "2023-01-01",
+      "inOfficeSince": "2021-08-24",
+      "termEndsYear": 2026,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Kathy Hochul",
+          "url": "https://www.nga.org/governors/new-york/"
+        },
+        {
+          "title": "Office of the Governor of New York",
+          "url": "https://www.governor.ny.gov/"
+        }
+      ]
+    },
+    {
+      "state": "NC",
+      "stateName": "North Carolina",
+      "office": "Governor",
+      "name": "Josh Stein",
+      "party": "Democratic",
+      "termStart": "2025-01-01",
+      "inOfficeSince": "2025-01-01",
+      "termEndsYear": 2029,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Josh Stein",
+          "url": "https://www.nga.org/governors/north-carolina/"
+        },
+        {
+          "title": "Office of the Governor of North Carolina",
+          "url": "https://governor.nc.gov/"
+        }
+      ]
+    },
+    {
+      "state": "ND",
+      "stateName": "North Dakota",
+      "office": "Governor",
+      "name": "Kelly Armstrong",
+      "party": "Republican",
+      "termStart": "2024-12-15",
+      "inOfficeSince": "2024-12-15",
+      "termEndsYear": 2028,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Kelly Armstrong",
+          "url": "https://www.nga.org/governors/north-dakota/"
+        },
+        {
+          "title": "Office of the Governor of North Dakota",
+          "url": "https://www.governor.nd.gov/"
+        }
+      ]
+    },
+    {
+      "state": "OH",
+      "stateName": "Ohio",
+      "office": "Governor",
+      "name": "Mike DeWine",
+      "party": "Republican",
+      "termStart": "2023-01-08",
+      "inOfficeSince": "2019-01-14",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Mike DeWine",
+          "url": "https://www.nga.org/governors/ohio/"
+        },
+        {
+          "title": "Office of the Governor of Ohio",
+          "url": "https://governor.ohio.gov/"
+        }
+      ]
+    },
+    {
+      "state": "OK",
+      "stateName": "Oklahoma",
+      "office": "Governor",
+      "name": "Kevin Stitt",
+      "party": "Republican",
+      "termStart": "2023-01-09",
+      "inOfficeSince": "2019-01-14",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Kevin Stitt",
+          "url": "https://www.nga.org/governors/oklahoma/"
+        },
+        {
+          "title": "Office of the Governor of Oklahoma",
+          "url": "https://oklahoma.gov/governor.html"
+        }
+      ]
+    },
+    {
+      "state": "OR",
+      "stateName": "Oregon",
+      "office": "Governor",
+      "name": "Tina Kotek",
+      "party": "Democratic",
+      "termStart": "2023-01-09",
+      "inOfficeSince": "2023-01-09",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Tina Kotek",
+          "url": "https://www.nga.org/governors/oregon/"
+        },
+        {
+          "title": "Office of the Governor of Oregon",
+          "url": "https://www.oregon.gov/gov/"
+        }
+      ]
+    },
+    {
+      "state": "PA",
+      "stateName": "Pennsylvania",
+      "office": "Governor",
+      "name": "Josh Shapiro",
+      "party": "Democratic",
+      "termStart": "2023-01-17",
+      "inOfficeSince": "2023-01-17",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Josh Shapiro",
+          "url": "https://www.nga.org/governors/pennsylvania/"
+        },
+        {
+          "title": "Office of the Governor of Pennsylvania",
+          "url": "https://www.pa.gov/governor"
+        }
+      ]
+    },
+    {
+      "state": "RI",
+      "stateName": "Rhode Island",
+      "office": "Governor",
+      "name": "Dan McKee",
+      "party": "Democratic",
+      "termStart": "2023-01-03",
+      "inOfficeSince": "2021-03-02",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Dan McKee",
+          "url": "https://www.nga.org/governors/rhode-island/"
+        },
+        {
+          "title": "Office of the Governor of Rhode Island",
+          "url": "https://governor.ri.gov/"
+        }
+      ]
+    },
+    {
+      "state": "SC",
+      "stateName": "South Carolina",
+      "office": "Governor",
+      "name": "Henry McMaster",
+      "party": "Republican",
+      "termStart": "2023-01-11",
+      "inOfficeSince": "2017-01-24",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Henry McMaster",
+          "url": "https://www.nga.org/governors/south-carolina/"
+        },
+        {
+          "title": "Office of the Governor of South Carolina",
+          "url": "https://governor.sc.gov/"
+        }
+      ]
+    },
+    {
+      "state": "SD",
+      "stateName": "South Dakota",
+      "office": "Governor",
+      "name": "Larry Rhoden",
+      "party": "Republican",
+      "termStart": "2025-01-25",
+      "inOfficeSince": "2025-01-25",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Larry Rhoden",
+          "url": "https://www.nga.org/governors/south-dakota/"
+        }
+      ]
+    },
+    {
+      "state": "TN",
+      "stateName": "Tennessee",
+      "office": "Governor",
+      "name": "Bill Lee",
+      "party": "Republican",
+      "termStart": "2019-01-19",
+      "inOfficeSince": "2019-01-19",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Bill Lee",
+          "url": "https://www.nga.org/governors/tennessee/"
+        },
+        {
+          "title": "Office of the Governor of Tennessee",
+          "url": "https://www.tn.gov/governor/"
+        }
+      ]
+    },
+    {
+      "state": "TX",
+      "stateName": "Texas",
+      "office": "Governor",
+      "name": "Greg Abbott",
+      "party": "Republican",
+      "termStart": "2023-01-17",
+      "inOfficeSince": "2015-01-20",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Greg Abbott",
+          "url": "https://www.nga.org/governors/texas/"
+        },
+        {
+          "title": "Office of the Governor of Texas",
+          "url": "https://gov.texas.gov/"
+        }
+      ]
+    },
+    {
+      "state": "UT",
+      "stateName": "Utah",
+      "office": "Governor",
+      "name": "Spencer Cox",
+      "party": "Republican",
+      "termStart": "2025-01-08",
+      "inOfficeSince": "2021-01-04",
+      "termEndsYear": 2029,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Spencer Cox",
+          "url": "https://www.nga.org/governors/utah/"
+        },
+        {
+          "title": "Office of the Governor of Utah",
+          "url": "https://governor.utah.gov/"
+        }
+      ]
+    },
+    {
+      "state": "VT",
+      "stateName": "Vermont",
+      "office": "Governor",
+      "name": "Phil Scott",
+      "party": "Republican",
+      "termStart": "2025-01-09",
+      "inOfficeSince": "2017-01-05",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Phil Scott",
+          "url": "https://www.nga.org/governors/vermont/"
+        },
+        {
+          "title": "Office of the Governor of Vermont",
+          "url": "https://governor.vermont.gov/"
+        }
+      ]
+    },
+    {
+      "state": "VA",
+      "stateName": "Virginia",
+      "office": "Governor",
+      "name": "Abigail Spanberger",
+      "party": "Democratic",
+      "termStart": "2026-01-17",
+      "inOfficeSince": "2026-01-17",
+      "termEndsYear": 2030,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Abigail Spanberger",
+          "url": "https://www.nga.org/governors/virginia/"
+        },
+        {
+          "title": "Office of the Governor of Virginia",
+          "url": "https://www.governor.virginia.gov/"
+        }
+      ]
+    },
+    {
+      "state": "WA",
+      "stateName": "Washington",
+      "office": "Governor",
+      "name": "Bob Ferguson",
+      "party": "Democratic",
+      "termStart": "2025-01-15",
+      "inOfficeSince": "2025-01-15",
+      "termEndsYear": 2029,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Bob Ferguson",
+          "url": "https://www.nga.org/governors/washington/"
+        },
+        {
+          "title": "Office of the Governor of Washington",
+          "url": "https://governor.wa.gov/"
+        }
+      ]
+    },
+    {
+      "state": "WV",
+      "stateName": "West Virginia",
+      "office": "Governor",
+      "name": "Patrick Morrisey",
+      "party": "Republican",
+      "termStart": "2025-01-13",
+      "inOfficeSince": "2025-01-13",
+      "termEndsYear": 2029,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Patrick Morrisey",
+          "url": "https://www.nga.org/governors/west-virginia/"
+        },
+        {
+          "title": "Office of the Governor of West Virginia",
+          "url": "https://governor.wv.gov/"
+        }
+      ]
+    },
+    {
+      "state": "WI",
+      "stateName": "Wisconsin",
+      "office": "Governor",
+      "name": "Tony Evers",
+      "party": "Democratic",
+      "termStart": "2023-01-03",
+      "inOfficeSince": "2019-01-07",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Tony Evers",
+          "url": "https://www.nga.org/governors/wisconsin/"
+        },
+        {
+          "title": "Office of the Governor of Wisconsin",
+          "url": "https://evers.wi.gov/"
+        }
+      ]
+    },
+    {
+      "state": "WY",
+      "stateName": "Wyoming",
+      "office": "Governor",
+      "name": "Mark Gordon",
+      "party": "Republican",
+      "termStart": "2023-01-02",
+      "inOfficeSince": "2019-01-07",
+      "termEndsYear": 2027,
+      "verifiedBy": [
+        "nga",
+        "official-site",
+        "wikipedia"
+      ],
+      "sources": [
+        {
+          "title": "National Governors Association — Gov. Mark Gordon",
+          "url": "https://www.nga.org/governors/wyoming/"
+        },
+        {
+          "title": "Office of the Governor of Wyoming",
+          "url": "https://governor.wyo.gov/"
+        }
+      ]
+    }
+  ]
+}
