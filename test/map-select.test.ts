@@ -35,8 +35,8 @@ test("map shapes drop the browser focus rectangle and keep a fill for the select
   assert.match(css, /\.kymap \.cty\.on \{ fill: var\(--map-on\); \}/);
 });
 
-test("homepage is a document in the charcoal and gold palette, not a map shell", () => {
-  // v16: charcoal #14171A with gold #E2B84B (no navy or crimson), the eight-section homepage, and the county guide kept at /ballot.
+test("homepage is a document in the charcoal and flag-blue palette, not a map shell", () => {
+  // v16: charcoal #14171A with flag blue #3C5AA6 (no navy or crimson), the eight-section homepage, and the county guide kept at /ballot.
   const page = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
   const brand = readFileSync(new URL("../src/content/brand.ts", import.meta.url), "utf8");
   const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
@@ -45,7 +45,7 @@ test("homepage is a document in the charcoal and gold palette, not a map shell",
   assert.match(brand, /Kentucky’s federal elections\./);
   assert.equal(page.includes("Landing"), false);
   assert.match(css, /--bg: #14171A;/);
-  assert.match(css, /--accent: #E2B84B;/);
+  assert.match(css, /--accent: #3C5AA6;/);
   assert.equal(/#0a1a33|#d21f3c|#3d7be0/i.test(css), false);
   assert.match(css, /\[data-theme="dark"\] \{/);
   assert.equal(/body\s*\{[^}]*overflow:\s*hidden/.test(css), false);
