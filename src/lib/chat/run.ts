@@ -1,5 +1,5 @@
 import { logReadError } from "../data/read";
-import { finalizeAnswer, idsIn } from "./answer";
+import { finalizeAnswer, idsIn, parseModelAnswer } from "./answer";
 import { CHAT_MAX_TOKENS, chatModelId } from "./config";
 import { textOf, toolUses } from "./converse";
 import {
@@ -99,15 +99,36 @@ export async function runGroundedChat(input: {
     const calls = toolUses(response.message);
     messages.push({ role: "assistant", content: response.message.content });
     if (calls.length === 0) {
+      let modelText = textOf(response.message);
+      // Nova sometimes answers in prose instead of the required JSON. Remind it
+      // once (without tools, so it cannot start another lookup) before falling
+      // back to the prose itself.
+      const needsRetry =
+        parseModelAnswer(modelText) == null && records > 0 && toolsCalled > 0
+      if (needsRetry) {
+        const retried = await retryForJson({
+          converse: input.converse,
+          modelId,
+          messages,
+          deadlineMs: input.deadlineMs,
+          signal: input.signal,
+        });
+        if (retried) {
+          usage.inputTokens += retried.usage.inputTokens;
+          usage.outputTokens += retried.usage.outputTokens;
+          if (retried.text && parseModelAnswer(retried.text) != null) modelText = retried.text;
+        }
+      }
       const answer = withoutVoteAdvice(
         finalizeAnswer({
-          modelText: textOf(response.message),
+          modelText,
           toolRecords: records,
           toolSources: sources,
           recordUrls: [...recordUrls],
           snippets,
           groundedText: [...grounded].join(" "),
           toolsCalled,
+          acceptProse: true,
         }),
       );
       return {
@@ -170,6 +191,44 @@ export async function runGroundedChat(input: {
   }
 
   throw new ChatUnavailableError(CHAT_INCOMPLETE_MESSAGE, "incomplete");
+}
+
+const JSON_REMINDER =
+  'Your last reply was not in the required format. Reply again with one JSON object and no other text: {"answer_markdown":"string","sources":[{"title":"string","url":"string","as_of":"string"}],"refused":false,"mode":"factual"}. Keep the same facts; do not add anything new.';
+
+/** One extra model call asking for the JSON shape. Null when it could not run. */
+async function retryForJson(input: {
+  converse: ConverseFn;
+  modelId: string;
+  messages: ChatMessage[];
+  deadlineMs: number | undefined;
+  signal: AbortSignal | undefined;
+}): Promise<{ text: string | null; usage: { inputTokens: number; outputTokens: number } } | null> {
+  const remaining = remainingMs(input.deadlineMs);
+  if (input.signal?.aborted || (remaining != null && remaining < 3_000)) return null;
+  const last = input.messages[input.messages.length - 1];
+  const retryMessages: ChatMessage[] = [
+    ...input.messages,
+    ...(last?.role === "user" ? [] : [{ role: "user" as const, content: [{ text: JSON_REMINDER }] }]),
+  ];
+  if (last?.role === "user") {
+    retryMessages[retryMessages.length - 1] = { role: "user", content: [...last.content, { text: JSON_REMINDER }] };
+  }
+  try {
+    const response = await input.converse({
+      modelId: input.modelId,
+      system: CHAT_SYSTEM_PROMPT,
+      messages: retryMessages,
+      maxTokens: CHAT_MAX_TOKENS,
+      noTools: true,
+      ...converseSignal(input.signal, remaining),
+    });
+    const usage = { inputTokens: response.usage?.inputTokens ?? 0, outputTokens: response.usage?.outputTokens ?? 0 };
+    if (response.stopReason === "guardrail_intervened") return null;
+    return { text: textOf(response.message), usage };
+  } catch {
+    return null;
+  }
 }
 
 function converseSignal(
