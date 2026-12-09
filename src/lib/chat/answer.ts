@@ -27,6 +27,8 @@ export function finalizeAnswer(input: {
   snippets: readonly string[];
   groundedText: string;
   toolsCalled: number;
+  /** Opening line for the plain list shown when the model gave no usable prose. Defaults to the FEC wording. */
+  summaryLead?: string;
   /**
    * Set when the model still did not reply in JSON after one reminder. A plain
    * prose reply is then shown, but only when tools returned records and the
@@ -46,11 +48,11 @@ export function finalizeAnswer(input: {
   if (input.toolRecords > 0) {
     const proseAnswer = !parsed && input.acceptProse ? proseFromModelText(input.modelText) : null;
     let prose =
-      parsed?.answer_markdown.trim() || proseAnswer || summaryFromSnippets(input.snippets);
+      parsed?.answer_markdown.trim() || proseAnswer || summaryFromSnippets(input.snippets, input.summaryLead);
     if (proseAnswer && (hasUngroundedId(prose, grounded) || hasUngroundedUrl(prose, allowedUrls))) {
       // The plain-text reply cites something the tools did not return: drop it
       // and keep the candidate-list summary built from the tool records.
-      prose = summaryFromSnippets(input.snippets);
+      prose = summaryFromSnippets(input.snippets, input.summaryLead);
     }
     if (hasUngroundedId(prose, grounded) || hasUngroundedUrl(prose, allowedUrls)) {
       return {
@@ -229,10 +231,10 @@ function hasUngroundedUrl(answer: string, allowed: Set<string>): boolean {
   return false;
 }
 
-function summaryFromSnippets(snippets: readonly string[]): string {
+function summaryFromSnippets(snippets: readonly string[], lead = "Based on public FEC records:"): string {
   const lines = snippets.slice(0, 12).map((snippet) => `- ${snippet}`);
   if (lines.length === 0) return EMPTY_RECORDS_MARKDOWN;
-  return `Based on public FEC records:\n\n${lines.join("\n")}`;
+  return `${lead}\n\n${lines.join("\n")}`;
 }
 
 function dedupe(sources: readonly ChatSource[]): ChatSource[] {

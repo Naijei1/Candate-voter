@@ -7,7 +7,6 @@ import {
   HISTORY_SOURCES,
   nameMatches,
   normalizeName,
-  OFFICEHOLDERS_CONFIRMED,
   ordinal,
   presidentOn,
   presidents,
@@ -155,7 +154,7 @@ export function runUsHistory(input: Record<string, unknown>, root: string, now: 
   const chamber = input.chamber == null ? null : input.chamber === "senate" || input.chamber === "house" ? input.chamber : undefined;
   if (chamber === undefined) return fail("chamber must be senate or house");
 
-  const page = (hash: string): ChatSource => ({ title: "History: presidents and Congress — THE VOTE", url: `${root}/history#${hash}`, as_of: OFFICEHOLDERS_CONFIRMED });
+  const page = (hash: string): ChatSource => ({ title: "History: presidents and Congress — THE VOTE", url: `${root}/history#${hash}`, as_of: HISTORY_RETRIEVED_AT });
   const senateSource = HISTORY_SOURCES.senate;
   const houseSource = HISTORY_SOURCES.house;
   const kindValue = kind as Kind;
@@ -175,7 +174,7 @@ export function runUsHistory(input: Record<string, unknown>, root: string, now: 
       ok: true,
       records: shown.length,
       sources: [page("presidents")],
-      snippets: shown.map((row) => `${row.number}. ${row.name} (${row.party}), ${row.start} to ${row.end ?? "now"}`),
+      snippets: shown.map((row) => `${row.name} (${row.party}), ${ordinal(row.number)} president, ${row.start} to ${row.end ?? "now"}`),
       content: { kind: "president", presidents: shown.map(presidentView), matched: rows.length, truncated: rows.length > shown.length, note: "Grover Cleveland and Donald Trump each have two numbers." },
     };
   }
@@ -195,7 +194,7 @@ export function runUsHistory(input: Record<string, unknown>, root: string, now: 
       ok: true,
       records: shown.length,
       sources: [page("vice-presidents")],
-      snippets: shown.map((row) => `${row.number}. ${row.name} (${row.party}), ${row.start} to ${row.end ?? "now"}, under ${row.servedUnder.join(" and ")}`),
+      snippets: shown.map((row) => `${row.name} (${row.party}), ${ordinal(row.number)} vice president, ${row.start} to ${row.end ?? "now"}, under ${row.servedUnder.join(" and ")}`),
       content: {
         kind: "vice_president",
         vicePresidents: shown.map(vicePresidentView),
