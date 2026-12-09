@@ -21,6 +21,7 @@ import {
   seatsLine,
   vicePresidents,
   vicePresidentsOf,
+  HISTORY_RETRIEVED_AT,
 } from "../src/lib/history/us-history";
 
 const now = new Date("2026-12-09T12:00:00Z");
@@ -275,7 +276,11 @@ test("a history answer without usable model prose is not called an FEC summary a
   const chatDeps: ChatDeps = {
     env: { CANDATE_CHAT_ENABLED: "true" },
     now,
-    repository: () => new MemoryVoterRepository(),
+    repository: () => {
+      const repo = new MemoryVoterRepository();
+      repo.getWatermark = async () => ({ updatedAt: "2026-12-08T22:00:00.000Z" }) as Awaited<ReturnType<MemoryVoterRepository["getWatermark"]>>;
+      return repo;
+    },
     converse,
     siteRoot: "https://voter.example",
     dailyLimiter: { take: () => ({ ok: true }) },
@@ -291,7 +296,8 @@ test("a history answer without usable model prose is not called an FEC summary a
   assert.match(body.answer_markdown, /Hannibal Hamlin \(Republican\), 15th vice president/);
   assert.ok(!/^- \d+\./m.test(body.answer_markdown));
   assert.equal(body.refreshedAt, undefined);
-  assert.ok(body.sources.every((source) => source.as_of === "2026-12-03" || /^2026-12-0\d/.test(source.as_of)), JSON.stringify(body.sources));
+  assert.ok(body.sources.length > 0);
+  assert.ok(body.sources.every((source) => source.as_of === HISTORY_RETRIEVED_AT), JSON.stringify(body.sources));
 });
 
 test("the history page lists every row, links its sources and keeps tables labelled", () => {
