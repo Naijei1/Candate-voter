@@ -226,7 +226,7 @@ test("the history page lists every row, links its sources and keeps tables label
   assert.match(html, /href="https:\/\/www\.senate\.gov\/about\/parties-leadership\/party-division\.htm"/);
   assert.match(html, /href="https:\/\/history\.house\.gov\//);
   assert.match(html, /53 Republican, 46 Democratic, 1 other/);
-  assert.match(html, /Not sworn in yet/);
+  assert.match(html, /unofficial until certified/);
   assert.ok(html.indexOf('id="congress-120"') < html.indexOf('id="congress-1"'), "newest Congress first");
   assert.ok(!/style="[^"]*#[0-9a-f]{3,6}/i.test(html), "no hard-coded colors");
   assert.ok(!/ideology/i.test(html), "ideology scores stay out of the page");
