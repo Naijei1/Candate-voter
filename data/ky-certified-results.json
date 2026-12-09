@@ -1,62 +1,6 @@
 [
   {
     "raceId": "2026-senate-KY",
-    "election": "general",
-    "status": "pending",
-    "scheduledCertificationDate": "2026-11-23",
-    "sourceUrl": "https://elect.ky.gov/Resources/Documents/2026%20Election%20Calendar%20Final%20Version%2010_6_2025.pdf",
-    "retrievedAt": "2026-11-22"
-  },
-  {
-    "raceId": "2026-house-KY-01",
-    "election": "general",
-    "status": "pending",
-    "scheduledCertificationDate": "2026-11-23",
-    "sourceUrl": "https://elect.ky.gov/Resources/Documents/2026%20Election%20Calendar%20Final%20Version%2010_6_2025.pdf",
-    "retrievedAt": "2026-11-22"
-  },
-  {
-    "raceId": "2026-house-KY-02",
-    "election": "general",
-    "status": "pending",
-    "scheduledCertificationDate": "2026-11-23",
-    "sourceUrl": "https://elect.ky.gov/Resources/Documents/2026%20Election%20Calendar%20Final%20Version%2010_6_2025.pdf",
-    "retrievedAt": "2026-11-22"
-  },
-  {
-    "raceId": "2026-house-KY-03",
-    "election": "general",
-    "status": "pending",
-    "scheduledCertificationDate": "2026-11-23",
-    "sourceUrl": "https://elect.ky.gov/Resources/Documents/2026%20Election%20Calendar%20Final%20Version%2010_6_2025.pdf",
-    "retrievedAt": "2026-11-22"
-  },
-  {
-    "raceId": "2026-house-KY-04",
-    "election": "general",
-    "status": "pending",
-    "scheduledCertificationDate": "2026-11-23",
-    "sourceUrl": "https://elect.ky.gov/Resources/Documents/2026%20Election%20Calendar%20Final%20Version%2010_6_2025.pdf",
-    "retrievedAt": "2026-11-22"
-  },
-  {
-    "raceId": "2026-house-KY-05",
-    "election": "general",
-    "status": "pending",
-    "scheduledCertificationDate": "2026-11-23",
-    "sourceUrl": "https://elect.ky.gov/Resources/Documents/2026%20Election%20Calendar%20Final%20Version%2010_6_2025.pdf",
-    "retrievedAt": "2026-11-22"
-  },
-  {
-    "raceId": "2026-house-KY-06",
-    "election": "general",
-    "status": "pending",
-    "scheduledCertificationDate": "2026-11-23",
-    "sourceUrl": "https://elect.ky.gov/Resources/Documents/2026%20Election%20Calendar%20Final%20Version%2010_6_2025.pdf",
-    "retrievedAt": "2026-11-22"
-  },
-  {
-    "raceId": "2026-senate-KY",
     "status": "certified",
     "sourceUrl": "https://elect.ky.gov/Documents/2026%20Primary%20Certification%20of%20Vote%20Totals%20Final.pdf",
     "retrievedAt": "2026-11-22",
@@ -563,5 +507,284 @@
     "election": "primary",
     "party": "Democratic Party",
     "certificationDate": null
+  },
+  {
+    "raceId": "2026-senate-KY",
+    "status": "certified",
+    "sourceUrl": "https://elect.ky.gov/results/2020-2029/Documents/2026%20General%20Certification%20of%20Vote%20Totals%20Final.pdf",
+    "retrievedAt": "2026-12-08",
+    "candidates": [
+      {
+        "name": "Andy Barr",
+        "party": "Republican Party",
+        "votes": 784870,
+        "winner": true,
+        "candidateId": "S6KY00286"
+      },
+      {
+        "name": "Charles Booker",
+        "party": "Democratic Party",
+        "votes": 612357,
+        "winner": false,
+        "candidateId": "S6KY00385"
+      },
+      {
+        "name": "Christopher Campbell",
+        "party": "Kentucky Party",
+        "votes": 29892,
+        "winner": false,
+        "candidateId": "S6KY00377"
+      },
+      {
+        "name": "Thomas Michael Murphy",
+        "party": "Write-in",
+        "votes": 261,
+        "winner": false,
+        "candidateId": "sos-ky-2026-murphy"
+      }
+    ],
+    "sourcePages": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "countyCount": 120,
+    "election": "general",
+    "certificationDate": "2026-11-23"
+  },
+  {
+    "raceId": "2026-house-KY-01",
+    "status": "certified",
+    "sourceUrl": "https://elect.ky.gov/results/2020-2029/Documents/2026%20General%20Certification%20of%20Vote%20Totals%20Final.pdf",
+    "retrievedAt": "2026-12-08",
+    "candidates": [
+      {
+        "name": "James R. Comer",
+        "party": "Republican Party",
+        "votes": 154910,
+        "winner": true,
+        "candidateId": "H6KY01110"
+      },
+      {
+        "name": "John \"Drew\" Williams",
+        "party": "Democratic Party",
+        "votes": 74260,
+        "winner": false,
+        "candidateId": "H6KY01169"
+      }
+    ],
+    "sourcePages": [
+      8,
+      9
+    ],
+    "countyCount": 35,
+    "election": "general",
+    "certificationDate": "2026-11-23"
+  },
+  {
+    "raceId": "2026-house-KY-02",
+    "status": "certified",
+    "sourceUrl": "https://elect.ky.gov/results/2020-2029/Documents/2026%20General%20Certification%20of%20Vote%20Totals%20Final.pdf",
+    "retrievedAt": "2026-12-08",
+    "candidates": [
+      {
+        "name": "S. Brett Guthrie",
+        "party": "Republican Party",
+        "votes": 145139,
+        "winner": true,
+        "candidateId": "H8KY02031"
+      },
+      {
+        "name": "Megan Wingfield",
+        "party": "Democratic Party",
+        "votes": 81112,
+        "winner": false,
+        "candidateId": "H6KY02068"
+      },
+      {
+        "name": "Thomas A. Loecken",
+        "party": "Independent",
+        "votes": 4807,
+        "winner": false,
+        "candidateId": "H8KY02106"
+      }
+    ],
+    "sourcePages": [
+      10
+    ],
+    "countyCount": 20,
+    "election": "general",
+    "certificationDate": "2026-11-23"
+  },
+  {
+    "raceId": "2026-house-KY-03",
+    "status": "certified",
+    "sourceUrl": "https://elect.ky.gov/results/2020-2029/Documents/2026%20General%20Certification%20of%20Vote%20Totals%20Final.pdf",
+    "retrievedAt": "2026-12-08",
+    "candidates": [
+      {
+        "name": "Morgan McGarvey",
+        "party": "Democratic Party",
+        "votes": 174781,
+        "winner": true,
+        "candidateId": "H2KY03206"
+      },
+      {
+        "name": "Maria Teresa Rodriguez",
+        "party": "Republican Party",
+        "votes": 73719,
+        "winner": false,
+        "candidateId": "H6KY03223"
+      }
+    ],
+    "sourcePages": [
+      11
+    ],
+    "countyCount": 1,
+    "election": "general",
+    "certificationDate": "2026-11-23"
+  },
+  {
+    "raceId": "2026-house-KY-04",
+    "status": "certified",
+    "sourceUrl": "https://elect.ky.gov/results/2020-2029/Documents/2026%20General%20Certification%20of%20Vote%20Totals%20Final.pdf",
+    "retrievedAt": "2026-12-08",
+    "candidates": [
+      {
+        "name": "Ed Gallrein",
+        "party": "Republican Party",
+        "votes": 137624,
+        "winner": true,
+        "candidateId": "H6KY04171"
+      },
+      {
+        "name": "Melissa Claire Strange",
+        "party": "Democratic Party",
+        "votes": 103713,
+        "winner": false,
+        "candidateId": "H6KY04189"
+      },
+      {
+        "name": "Jeremy Todd",
+        "party": "Libertarian Party",
+        "votes": 12484,
+        "winner": false,
+        "candidateId": "H6KY04205"
+      },
+      {
+        "name": "Peter Harmon Williams",
+        "party": "Write-in",
+        "votes": 257,
+        "winner": false,
+        "candidateId": "sos-ky-2026-peter-williams"
+      }
+    ],
+    "sourcePages": [
+      12
+    ],
+    "countyCount": 21,
+    "election": "general",
+    "certificationDate": "2026-11-23"
+  },
+  {
+    "raceId": "2026-house-KY-05",
+    "status": "certified",
+    "sourceUrl": "https://elect.ky.gov/results/2020-2029/Documents/2026%20General%20Certification%20of%20Vote%20Totals%20Final.pdf",
+    "retrievedAt": "2026-12-08",
+    "candidates": [
+      {
+        "name": "Hal Rogers",
+        "party": "Republican Party",
+        "votes": 139808,
+        "winner": true,
+        "candidateId": "H0KY05015"
+      },
+      {
+        "name": "Ned Pillersdorf",
+        "party": "Democratic Party",
+        "votes": 49805,
+        "winner": false,
+        "candidateId": "H6KY05152"
+      },
+      {
+        "name": "Mikel Wein",
+        "party": "Independent",
+        "votes": 4117,
+        "winner": false,
+        "candidateId": "H6KY05202"
+      },
+      {
+        "name": "Gerardo Serrano",
+        "party": "Independent",
+        "votes": 2738,
+        "winner": false,
+        "candidateId": "H2KY05185"
+      },
+      {
+        "name": "Billy Ray Wilson",
+        "party": "Write-in",
+        "votes": 23,
+        "winner": false,
+        "candidateId": "H2KY05136"
+      }
+    ],
+    "sourcePages": [
+      13,
+      14
+    ],
+    "countyCount": 33,
+    "election": "general",
+    "certificationDate": "2026-11-23"
+  },
+  {
+    "raceId": "2026-house-KY-06",
+    "status": "certified",
+    "sourceUrl": "https://elect.ky.gov/results/2020-2029/Documents/2026%20General%20Certification%20of%20Vote%20Totals%20Final.pdf",
+    "retrievedAt": "2026-12-08",
+    "candidates": [
+      {
+        "name": "Zach Dembo",
+        "party": "Democratic Party",
+        "votes": 138777,
+        "winner": true,
+        "candidateId": "H6KY06184"
+      },
+      {
+        "name": "Ralph Alvarado",
+        "party": "Republican Party",
+        "votes": 114030,
+        "winner": false,
+        "candidateId": "H6KY06192"
+      },
+      {
+        "name": "Jay J Bowman",
+        "party": "Independent",
+        "votes": 6710,
+        "winner": false,
+        "candidateId": "H6KY06234"
+      },
+      {
+        "name": "Pete Lynch",
+        "party": "Kentucky Party",
+        "votes": 3836,
+        "winner": false,
+        "candidateId": "H6KY06242"
+      },
+      {
+        "name": "Robert Quigley",
+        "party": "Write-in",
+        "votes": 209,
+        "winner": false,
+        "candidateId": "H6KY06283"
+      }
+    ],
+    "sourcePages": [
+      15
+    ],
+    "countyCount": 16,
+    "election": "general",
+    "certificationDate": "2026-11-23"
   }
 ]
