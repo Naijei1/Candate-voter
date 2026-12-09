@@ -3344,7 +3344,7 @@ button.more { min-height: 44px; }
   .nf-g, [data-theme="dark"] .nf-g { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
-  .page-root > .lede { margin-top: 8px; }
+  .page-root:has(.nf) > .lede { margin-top: 8px; }
   .nf-count { margin: 8px 0 12px; }
   .nf-card .nf-m, .nf-card .lean, .nf-card .nf-r, .nf-old li > span { font-size: 16px; }
   .nf-card .nb-t { font-size: 20px; }
