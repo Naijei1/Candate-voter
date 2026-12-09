@@ -1,7 +1,15 @@
+import counties from "../../../data/ky-counties.json";
 import { kyPerson } from "@/lib/site/ky-ballot";
 import { latestNews, latestPress, type NewsItem } from "@/lib/site/ky-news";
 import { sourceForFeed, type Side } from "@/lib/news/sources";
 import { raceShort } from "./people";
+
+const countyTitles = new Set((counties as Array<{ name: string }>).map((row) => `${row.name.toLowerCase()} county`));
+
+/** House RSS still emits old pages whose entire title is a Kentucky county. They are district pages, not headlines. */
+export function isDistrictPage(title: string): boolean {
+  return countyTitles.has(title.trim().toLowerCase());
+}
 
 export type NewsKind = "stmt" | "rpt" | "opinion";
 
