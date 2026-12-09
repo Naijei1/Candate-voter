@@ -127,10 +127,10 @@ test("Ask answers the six ballot questions from stored Kentucky records", async 
   assert.doesNotMatch(fromSenate, /couldn't find|not in the stored/i);
 
   const won = await ask("Who won the U.S. Senate race in Kentucky?", "2026-senate-KY");
-  assert.match(won, /not certified yet/);
-  assert.match(won, /Certification was due Nov 23/);
-  assert.match(won, /See official results/);
-  assert.doesNotMatch(won, /was elected/);
+  // The Nov 3, 2026 general results are certified (SBE, 2026-11-23).
+  assert.match(won, /\*\*Andy Barr\*\* was elected in the U\.S\. Senate race/);
+  assert.match(won, /Certified Nov 23, 2026/);
+  assert.doesNotMatch(won, /not certified yet/);
 
   const due = await ask("When will Kentucky certify the November results?", "2026-senate-KY");
   assert.match(due, /Certification was due Nov 23, 2026/);
