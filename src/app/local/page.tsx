@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Crumbs } from "@/components/tv/bits";
 import { CountyJump } from "@/components/tv/client/CountyJump";
 import { LocalOffices } from "@/components/tv/client/LocalOffices";
+import { LocalGovernmentsSection } from "@/components/tv/LocalGovernments";
 import { StatePick } from "@/components/tv/StatePick";
 import { stateMap } from "@/lib/geo/state-maps";
 import { LOCAL_CATEGORIES, countySlug, localOffices } from "@/lib/local/offices";
@@ -11,7 +12,7 @@ import { stateConfig, statePath } from "@/lib/states";
 export const metadata: Metadata = { alternates: { canonical: "/local" }, title: "Local races" };
 export const revalidate = 3600;
 
-export default function LocalPage() {
+export default async function LocalPage() {
   const state = stateConfig();
   const counties = stateMap().counties.map((county) => ({ name: county.name, slug: countySlug(county.name) }));
   const taxonomy = localOffices(state.code);
@@ -41,6 +42,8 @@ export default function LocalPage() {
         </div>
         <LocalOffices offices={offices} categories={LOCAL_CATEGORIES} />
       </section>
+
+      <LocalGovernmentsSection code={state.code} stateName={state.name} />
 
       <StatePick to="local" label="Local offices in another state" />
 

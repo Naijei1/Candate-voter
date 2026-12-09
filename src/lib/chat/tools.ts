@@ -31,6 +31,18 @@ import {
 import { CONGRESS_SOURCE, delegationFor, seatLabel } from "../congress/officeholders";
 import { socialLinks } from "../congress/social";
 import { LOCAL_CATEGORIES, localOffices } from "../local/offices";
+import {
+  DIRECTORY_AS_OF,
+  DIRECTORY_CENSUS_URL,
+  GOVERNMENT_TYPES,
+  countyBoard,
+  countyGovernment,
+  governmentSummary,
+  governmentType,
+  governmentsHref,
+  loadGovernments,
+  searchGovernments,
+} from "../local/governments";
 import { KY_BALLOT_CHECKED, kyBallot, type KyFinance } from "../site/ky-ballot";
 import { generalResult, KY_ELECTION_CALENDAR, KY_FEDERAL_RACES, primaryResults } from "../site/certified-results";
 import { winnerName } from "../tv/results-gate";
@@ -48,6 +60,8 @@ const SEARCH_DEFAULT = 10;
 const SEARCH_MAX = 15;
 const MAX_RACES_SCANNED = 40;
 const MAX_SOURCES = 8;
+const GOV_DEFAULT = 8;
+const GOV_MAX = 10;
 
 export type ToolContext = {
   repo: ApiRepository;
@@ -236,6 +250,23 @@ const tools: readonly ToolSpec[] = [
       },
     },
     run: getLocalOffices,
+    staticData: true,
+  },
+  {
+    name: "get_local_governments",
+    description:
+      "Counties, cities, towns and townships, special districts and school districts in one of the 50 states, from the Census Bureau's Government Units Listing. Pass state, and optionally county (for example \"Fayette County\"), type (county, municipal, township, special, school) and name (part of a government's name). Returns counts by type, up to 10 matching governments (name, type, county, website, governing-body label, council office titles) and, when a county is named, that county's board offices. Government names and offices only: not the people who hold them, not election results and not who is running.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        state: { type: "string", description: "Two-letter postal code of one of the 50 states." },
+        county: { type: "string", description: "County name such as Fayette or Fayette County." },
+        type: { type: "string", enum: GOVERNMENT_TYPES.map((type) => type.id) },
+        name: { type: "string", description: "Part of the government's name, such as fire or Lexington." },
+        limit: { type: "integer", description: `1 to ${GOV_MAX}. Default ${GOV_DEFAULT}.` },
+      },
+    },
+    run: getLocalGovernments,
     staticData: true,
   },
   {
@@ -763,6 +794,70 @@ async function getLocalOffices(input: Record<string, unknown>, ctx: ToolContext)
       inventory: "Elected Offices by State",
       countyBallots: "Not in the records yet.",
       electionOffice: state.value.electionOffice,
+      sources,
+    },
+  );
+}
+
+async function getLocalGovernments(input: Record<string, unknown>, ctx: ToolContext): Promise<ToolOutput> {
+  const state = fiftyState(input, ctx);
+  if (!state.ok) return toolError(state.message);
+  const type = input.type == null ? "" : governmentType(typeof input.type === "string" ? input.type : "");
+  if (type === null) return toolError(`type must be one of ${GOVERNMENT_TYPES.map((item) => item.id).join(", ")}`);
+  const name = input.name == null ? "" : typeof input.name === "string" ? input.name.replace(/\s+/g, " ").trim() : null;
+  if (name === null || name.length > 80) return toolError("name must be text of at most 80 characters");
+  const limit = readLimit(input.limit, GOV_DEFAULT, GOV_MAX);
+  if (!limit.ok) return toolError(limit.message);
+  const loading = loadGovernments(state.value.code);
+  const summary = governmentSummary(state.value.code);
+  if (!loading || !summary) return toolError("The local government directory has no records for this state.");
+  const directory = await loading;
+  const requested = input.county == null ? "" : typeof input.county === "string" ? input.county.replace(/\s+/g, " ").trim() : null;
+  if (requested === null || requested.length > 80) return toolError("county must be text of at most 80 characters");
+  const wanted = requested.toLowerCase().replace(/[’']/g, "'");
+  const county = requested
+    ? (directory.file.counties.find((item) => item.toLowerCase() === wanted) ??
+      directory.file.counties.find((item) => item.toLowerCase().replace(/ (county|parish|borough|census area|municipality)$/, "") === wanted.replace(/ (county|parish|borough|census area|municipality)$/, "")) ??
+      null)
+    : "";
+  if (requested && county === null) {
+    return toolError(`No county named "${requested}" in ${state.value.name}. Counties: ${directory.file.counties.slice(0, 12).join(", ")}${directory.file.counties.length > 12 ? ", …" : ""}.`);
+  }
+  const found = searchGovernments(directory, { q: name, county: county ?? "", type, pageSize: limit.value });
+  const board = county ? countyBoard(directory, county) : null;
+  const body = county ? countyGovernment(directory, county)?.body ?? null : null;
+  const pageUrl = `${ctx.root}${governmentsHref(state.value.code, { q: name, county: county ?? "", type })}`;
+  const sources: ChatSource[] = [
+    { title: `${state.value.name} local governments — THE VOTE`, url: pageUrl, as_of: DIRECTORY_AS_OF },
+    { title: "U.S. Census Bureau, Government Units Listing", url: DIRECTORY_CENSUS_URL, as_of: DIRECTORY_AS_OF },
+  ];
+  if (board) sources.push({ title: "WhoGoverns county government open data", url: "https://whogoverns.org/data", as_of: "unknown" });
+  return ok(
+    found.total,
+    sources,
+    found.items.slice(0, 6).map((item) => `${item.name} (${item.kind})`),
+    {
+      state: state.value.code,
+      stateName: state.value.name,
+      asOf: DIRECTORY_AS_OF,
+      stateTotals: Object.fromEntries(summary.byType.map((item) => [item.id, item.count])),
+      filters: { county: county || null, type: type || null, name: name || null },
+      matches: found.total,
+      shown: found.items.length,
+      truncated: found.total > found.items.length,
+      governments: found.items.map((item) => ({
+        name: item.name,
+        type: item.type,
+        kind: item.kind,
+        county: item.county,
+        website: item.website,
+        governingBody: item.body,
+        dormant: item.dormant,
+        partOf: item.parent,
+        councilOffices: item.council ? item.council.groups.map((group) => (group.seats > 1 ? `${group.title} x${group.seats}` : group.title)) : null,
+      })),
+      countyBoard: county ? { county, governingBody: body, offices: board?.offices ?? null } : null,
+      note: "A blank means the source did not report it. Office titles only; the records do not name the people who hold them.",
       sources,
     },
   );
