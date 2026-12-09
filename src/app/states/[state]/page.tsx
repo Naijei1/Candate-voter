@@ -438,7 +438,7 @@ async function FederalState({ state }: { state: FederalStateConfig }) {
               </h2>
               <p className="sec-sub">The offices {name} voters elect close to home.</p>
             </div>
-            <Link className="viewall" href={`/local?state=${code}`}>
+            <Link className="viewall" href="#local">
               All local offices
               <Icon name="right" size="sm" />
             </Link>

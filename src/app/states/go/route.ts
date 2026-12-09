@@ -10,6 +10,14 @@ export function GET(request: NextRequest): NextResponse {
   const to = params.get("to") ?? "";
   const url = request.nextUrl.clone();
   url.search = "";
+  // Kentucky's full-guide page has no delegation, races or news sections; its content lives on the
+  // dedicated Kentucky pages, so send the picker there instead of a fragment that does not exist.
+  const kentuckyPages: Record<string, string> = { races: "/races", delegation: "/officeholders", local: "/local", news: "/news" };
+  if (code === "KY" && SECTIONS.has(to)) {
+    url.pathname = kentuckyPages[to] as string;
+    url.hash = "";
+    return NextResponse.redirect(url, 303);
+  }
   url.pathname = code ? statePath(stateConfig(code)) : "/states";
   url.hash = code && SECTIONS.has(to) ? to : "";
   return NextResponse.redirect(url, 303);

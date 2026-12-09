@@ -1,6 +1,7 @@
 import data from "../../../data/us-congressional-officeholders.json";
 import { houseDistrictCodes, stateConfig, type StateCode } from "../states";
 import type { CongressDataset, CongressMember } from "./legislators";
+import { regularSenateClass } from "../data/senate-classes";
 
 const DATASET = data as CongressDataset;
 
@@ -54,6 +55,11 @@ export function memberForRace(raceId: string, now = new Date()): CongressMember[
   const match = /^\d{4}-(senate|house)-([A-Z]{2})(?:-(\d{2}))?$/.exec(raceId);
   if (!match) return [];
   const delegation = delegationFor(match[2] as StateCode, now);
-  if (match[1] === "senate") return delegation.senators;
+  if (match[1] === "senate") {
+    // One Senate contest is for one seat: keep the senator of the regular class on the ballot that year.
+    const senateClass = regularSenateClass(Number(raceId.slice(0, 4)));
+    const seat = senateClass == null ? [] : delegation.senators.filter((member) => member.senateClass === senateClass);
+    return seat.length === 1 ? seat : delegation.senators;
+  }
   return delegation.representatives.filter((member) => districtCode(member) === match[3]);
 }
