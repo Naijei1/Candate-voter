@@ -9,7 +9,7 @@ const MAX_ROWS = 50;
 export const STATE_EXECUTIVES_TOOL = {
   name: "get_state_executives",
   description:
-    "The sitting governor of a U.S. state (name, party, current term start, year the term ends, and when the person took office), from the National Governors Association with each row checked against the governor's official state page. Pass state (a two-letter postal code), or name or party to list matching governors across the 50 states. Governors elected in November 2026 appear once NGA lists them as current. Only governors are covered: no lieutenant governors, attorneys general, secretaries of state, mayors or other state or local officials. For those, say you do not have that record. Not for U.S. Senators or Representatives (use list_officeholders).",
+    "ONLY for governors, never for U.S. Senators or Representatives (use list_officeholders for them). The sitting governor of a U.S. state (name, party, current term start, year the term ends, and when the person took office), from the National Governors Association with each row checked against the governor's official state page. Pass state (a two-letter postal code), or name or party to list matching governors across the 50 states. Governors elected in November 2026 appear once NGA lists them as current. Only governors are covered: no lieutenant governors, attorneys general, secretaries of state, mayors or other state or local officials. For those, say you do not have that record. Not for U.S. Senators or Representatives (use list_officeholders).",
   inputSchema: {
     type: "object",
     properties: {

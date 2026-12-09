@@ -12,7 +12,7 @@ import { CHAT_SYSTEM_PROMPT, GOVERNMENT_ONLY_MARKDOWN, userPrompt, VOTING_ADVICE
 import { executeChatTool, modelToolContent, type ToolContext } from "./tools";
 import { visitorQuestion } from "./intent";
 import { affiliationSubject } from "./party-affiliation";
-import { groundPartyClaims } from "./party-grounding";
+import { groundPartyClaims, missingRecordCall } from "./party-grounding";
 import type { ChatAnswer, ChatMessage, ChatRequest, ChatSource, ConverseFn } from "./types";
 
 export { ChatUnavailableError } from "./errors";
@@ -159,6 +159,19 @@ export async function runGroundedChat(input: {
       );
       // Grounding rule: a party named for a factual affiliation question must be on
       // a record from this turn about the person or office asked about.
+      if (affiliationOf != null) {
+        // The model sometimes asks the wrong tool (the governor tool for a senator).
+        // Fetch the one record call that holds the answer, so it is shown from records.
+        const backstop = missingRecordCall(affiliationOf, toolContents);
+        if (backstop) {
+          const fetched = await executeChatTool(backstop.tool, backstop.input, input.ctx);
+          if (fetched.ok && fetched.records > 0) {
+            toolContents.push(fetched.content);
+            for (const source of fetched.sources) if (!sources.some((item) => item.url === source.url)) sources.push(source);
+            toolNames.push(backstop.tool);
+          }
+        }
+      }
       const answer =
         affiliationOf != null
           ? groundPartyClaims({ subject: affiliationOf, answer: finalized, contents: toolContents, sources })

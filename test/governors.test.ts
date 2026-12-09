@@ -157,21 +157,30 @@ test("KY governor: a wrong party in the model's answer is replaced by the record
   assert.match(body.answer_markdown, /^From THE VOTE's records/);
 });
 
-test("KY governor: a party guessed from the state's Congress delegation is not shown", async () => {
-  // The governor is not on the delegation records, so only the Congress tool ran.
+test("KY governor: a party guessed from the state's Congress delegation is replaced by the governor record", async () => {
+  // Only the Congress tool ran; the governor is not on those records, so the governor record is fetched.
   const converse = model([
     tool("list_officeholders", { state: "KY" }),
     text(json("The governor is not in my records, but Kentucky's senators are Republican, so the governor is probably a Republican.")),
   ]);
   const { body } = await ask(converse, KY_Q);
-  assert.equal(body.answer_markdown, NO_PARTY_RECORD_MARKDOWN);
-  assert.equal(body.refused, true);
-  assert.deepEqual(body.sources, []);
+  assert.doesNotMatch(body.answer_markdown, /Republican/);
+  assert.match(body.answer_markdown, /Andy Beshear/);
+  assert.match(body.answer_markdown, /Democratic/);
+  assert.equal(body.refused, false);
 });
 
-test("KY governor: an answer with no tool call at all is not shown", async () => {
+test("KY governor: an answer with no tool call at all is replaced by the governor record", async () => {
   const converse = model([text(json("The governor of Kentucky is a Republican."))]);
   const { body } = await ask(converse, KY_Q);
+  assert.doesNotMatch(body.answer_markdown, /Republican/);
+  assert.match(body.answer_markdown, /Andy Beshear/);
+  assert.match(body.answer_markdown, /Democratic/);
+});
+
+test("a person with no record and no tool call is \"I don't have that record\"", async () => {
+  const converse = model([text(json("Jane Nobody is a Republican."))]);
+  const { body } = await ask(converse, "What party is Jane Nobody?");
   assert.equal(body.answer_markdown, NO_PARTY_RECORD_MARKDOWN);
   assert.equal(body.refused, true);
 });
@@ -216,4 +225,22 @@ test("a state page shows its governor from the records, with the source and chec
   assert.match(page, /hasGovernorRecord\(governor\)/);
   assert.match(page, /id="governor"/);
   assert.match(page, /National Governors Association/);
+});
+
+test("a senator question sent to the governor tool is answered from the senators' records", async () => {
+  const converse = model([
+    tool("get_state_executives", { state: "VT" }),
+    text(json("The senator from Vermont is a Republican, like Governor Phil Scott.")),
+  ]);
+  const { body } = await ask(converse, "Which party is the senator from Vermont in?");
+  assert.doesNotMatch(body.answer_markdown, /Republican/);
+  assert.match(body.answer_markdown, /Sanders/);
+  assert.match(body.answer_markdown, /Independent/);
+  assert.equal(body.refused, false);
+});
+
+test("the backstop does not invent a lookup for offices without records", async () => {
+  const converse = model([tool("get_state_executives", { state: "KY", office: "mayor" }), text(json("The mayor is a Democrat."))]);
+  const { body } = await ask(converse, "Which party does the mayor of Lexington belong to?");
+  assert.equal(body.answer_markdown, NO_PARTY_RECORD_MARKDOWN);
 });
