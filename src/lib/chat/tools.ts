@@ -622,6 +622,11 @@ function fiftyState(input: Record<string, unknown>, ctx: ToolContext): { ok: tru
   return { ok: true, value: stateConfig(code) };
 }
 
+/** Kentucky's full-guide page has no Congress sections; they live on /officeholders. */
+function sectionPath(state: { code: string; slug: string }, section: "delegation" | "incoming"): string {
+  return state.code === "KY" ? `/officeholders#${section === "incoming" ? "incoming" : "o-s"}` : `/states/${state.slug}#${section}`;
+}
+
 async function listOfficeholders(input: Record<string, unknown>, ctx: ToolContext): Promise<ToolOutput> {
   const state = fiftyState(input, ctx);
   if (!state.ok) return toolError(state.message);
@@ -652,7 +657,7 @@ async function listOfficeholders(input: Record<string, unknown>, ctx: ToolContex
     }));
   const asOf = CONGRESS_SOURCE.retrievedAt;
   const sources: ChatSource[] = [
-    { title: `${state.value.name} in Congress — THE VOTE`, url: `${ctx.root}/states/${state.value.slug}#delegation`, as_of: asOf },
+    { title: `${state.value.name} in Congress — THE VOTE`, url: `${ctx.root}${sectionPath(state.value, "delegation")}`, as_of: asOf },
     { title: `Members of Congress — ${CONGRESS_SOURCE.name}`, url: CONGRESS_SOURCE.href, as_of: asOf },
     { title: `Committee assignments (${COMMITTEE_SOURCE.congress}th Congress) — ${COMMITTEE_SOURCE.name}`, url: COMMITTEE_SOURCE.dataUrl, as_of: COMMITTEE_SOURCE.retrievedAt },
   ];
@@ -670,6 +675,17 @@ async function listOfficeholders(input: Record<string, unknown>, ctx: ToolContex
       sources,
     },
   );
+}
+
+/** Says only what the returned seats' statuses say, so a certified seat is never called unofficial. */
+function incomingNote(statuses: string[]): string {
+  const parts: string[] = [];
+  if (statuses.includes("certified")) parts.push("Seats marked certified have a result certified by the state, named in each seat's source.");
+  if (statuses.some((status) => status.startsWith("member-elect"))) parts.push("Members-elect are unofficial until their state certifies.");
+  if (statuses.includes("continuing")) parts.push("Continuing senators' terms run past Jan. 3, 2027.");
+  if (statuses.includes("pending")) parts.push("Seats with the result pending have no named winner.");
+  parts.push("Nothing here is a projection.");
+  return parts.join(" ");
 }
 
 async function getIncomingCongress(input: Record<string, unknown>, ctx: ToolContext): Promise<ToolOutput> {
@@ -698,7 +714,7 @@ async function getIncomingCongress(input: Record<string, unknown>, ctx: ToolCont
     }));
   const used = [...new Set(seats.map((seat) => seat.source))];
   const sources: ChatSource[] = [
-    { title: `${state.value.name} ${INCOMING_HEADING} — THE VOTE`, url: `${ctx.root}/states/${state.value.slug}#incoming`, as_of: INCOMING.asOf },
+    { title: `${state.value.name} ${INCOMING_HEADING} — THE VOTE`, url: `${ctx.root}${sectionPath(state.value, "incoming")}`, as_of: INCOMING.asOf },
     ...used.flatMap((name) => {
       const source = INCOMING_SOURCES.find((item) => item.name === name);
       return source ? [{ title: source.name, url: source.url ?? `${ctx.root}/officeholders`, as_of: INCOMING.asOf }] : [];
@@ -716,7 +732,7 @@ async function getIncomingCongress(input: Record<string, unknown>, ctx: ToolCont
       phase: phase.phase,
       group: MEMBERS_ELECT_HEADING,
       seats,
-      note: "Only Kentucky's results are certified here. Other states' members-elect are unofficial until their state certifies. Seats with the result pending have no named winner. Nothing here is a projection.",
+      note: incomingNote(seats.map((seat) => seat.status)),
       asOf: INCOMING.asOf,
       sources,
     },

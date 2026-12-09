@@ -5,7 +5,7 @@ import {
   COMMITTEE_MEMBERSHIP_URL,
   buildCommitteeDataset,
   committeeProblems,
-  congressNumber,
+  resolveCongress,
   serializeCommitteeDataset,
   type CommitteeDataset,
 } from "../src/lib/congress/committee-build";
@@ -67,12 +67,14 @@ async function main(): Promise<void> {
   const members = buildCongressDataset({ current, social, retrievedAt });
   const memberProblems = datasetProblems(members);
   if (memberProblems.length > 0) throw new Error(`Refusing to write the member dataset: ${memberProblems.join("; ")}`);
-  const groups = buildCommitteeDataset({ committees, membership, members: members.members, congress: congressNumber(now), retrievedAt });
+  const existingMembers = await readExisting<CongressDataset>(MEMBERS_OUT);
+  const existingGroups = await readExisting<CommitteeDataset>(COMMITTEES_OUT);
+  const draft = buildCommitteeDataset({ committees, membership, members: members.members, congress: 0, retrievedAt });
+  // Keep the checked-in Congress label until the upstream assignments have actually changed over.
+  const groups = { ...draft, congress: resolveCongress({ existing: existingGroups, next: draft, now }) };
   const groupProblems = committeeProblems(groups);
   if (groupProblems.length > 0) throw new Error(`Refusing to write the committee dataset: ${groupProblems.join("; ")}`);
 
-  const existingMembers = await readExisting<CongressDataset>(MEMBERS_OUT);
-  const existingGroups = await readExisting<CommitteeDataset>(COMMITTEES_OUT);
   const membersSame = existingMembers != null && JSON.stringify(existingMembers.members) === JSON.stringify(members.members);
   const groupsSame =
     existingGroups != null &&

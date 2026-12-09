@@ -142,9 +142,28 @@ export function committeeProblems(dataset: CommitteeDataset): string[] {
   return problems;
 }
 
-/** The Congress number in session on a date: the 119th began Jan. 3, 2025 and the 120th begins Jan. 3, 2027. */
+/** The Congress number in session on a date: the 119th began Jan. 3, 2025 and the 120th begins Jan. 3, 2027 (noon Eastern). */
 export function congressNumber(now: Date): number {
-  return Math.floor((now.getUTCFullYear() - 1789) / 2) + 1;
+  const year = now.getUTCFullYear();
+  const beforeSwearingIn = year % 2 === 1 && now.getTime() < Date.UTC(year, 0, 3, 17);
+  return Math.floor(((beforeSwearingIn ? year - 1 : year) - 1789) / 2) + 1;
+}
+
+/**
+ * Which Congress to label the assignments with. The calendar says the next Congress has started, but the
+ * upstream files keep the old assignments until the committees organize. Move to the new number only when
+ * at least half of the members' assignments differ from the checked-in file, so a sync right after Jan. 3
+ * does not relabel old roles.
+ */
+export function resolveCongress(input: { existing: Pick<CommitteeDataset, "congress" | "memberships"> | null; next: Pick<CommitteeDataset, "memberships">; now: Date }): number {
+  const calendar = congressNumber(input.now);
+  const { existing } = input;
+  if (!existing) return calendar;
+  if (calendar <= existing.congress) return existing.congress;
+  const members = Object.keys(input.next.memberships);
+  if (members.length === 0) return existing.congress;
+  const unchanged = members.filter((id) => JSON.stringify(existing.memberships[id]) === JSON.stringify(input.next.memberships[id])).length;
+  return unchanged / members.length >= 0.5 ? existing.congress : calendar;
 }
 
 /** One line per member keeps weekly sync pull requests readable. */

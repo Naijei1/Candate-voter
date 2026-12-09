@@ -8,6 +8,7 @@ import {
   committeeProblems,
   congressNumber,
   normalizeRole,
+  resolveCongress,
   serializeCommitteeDataset,
   type CommitteeDataset,
 } from "../src/lib/congress/committee-build";
@@ -28,6 +29,7 @@ import { buildCongressDataset, type CongressDataset, type CongressMember } from 
 import { allMembers, memberByBioguide } from "../src/lib/congress/officeholders";
 import { socialLabel, socialLinks } from "../src/lib/congress/social";
 import { CommitteeRoles, IncomingElsewhere, IncomingList, SocialLinks } from "../src/components/tv/Congress";
+import { polishChatAnswer } from "../src/lib/chat/polish";
 import { executeChatTool } from "../src/lib/chat/tools";
 import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
 import { generalResult, certifiedWinner } from "../src/lib/site/certified-results";
@@ -92,6 +94,16 @@ test("social links render with accessible names, a 44px class and no empty list"
   assert.match(css, /\.cm summary \{[^}]*min-height: 44px/);
 });
 
+/** A current member who chairs a full committee in the checked-in file, so tests do not depend on one person keeping a chair. */
+function aChair(): { bioguide: string; member: CongressMember } {
+  const file = JSON.parse(readFileSync("data/congressional-committees.json", "utf8")) as CommitteeDataset;
+  for (const [bioguide, list] of Object.entries(file.memberships)) {
+    const member = memberByBioguide(bioguide);
+    if (member && list.some(([, role]) => role === "Chair")) return { bioguide, member };
+  }
+  throw new Error("no chair in the committee file");
+}
+
 // ---- committees -----------------------------------------------------------------------------------
 
 test("committee titles become plain roles", () => {
@@ -106,7 +118,11 @@ test("committee titles become plain roles", () => {
   assert.equal(normalizeRole(undefined), null);
   assert.equal(normalizeRole("Something else"), null);
   assert.equal(congressNumber(new Date("2026-12-08T00:00:00Z")), 119);
+  assert.equal(congressNumber(new Date("2027-01-01T12:00:00Z")), 119, "not yet sworn in");
+  assert.equal(congressNumber(new Date("2027-01-03T16:59:00Z")), 119);
+  assert.equal(congressNumber(new Date("2027-01-03T17:00:00Z")), 120);
   assert.equal(congressNumber(new Date("2027-01-05T00:00:00Z")), 120);
+  assert.equal(congressNumber(new Date("2029-01-04T00:00:00Z")), 121);
 });
 
 test("the committee builder joins subcommittees to their parents and drops people it does not list", () => {
@@ -142,8 +158,8 @@ test("the checked-in committee file cites its source and Congress, and every id 
   assert.match(file.sourceUrl, /committees-current\.json$/);
   assert.match(file.membershipSourceUrl, /committee-membership-current\.json$/);
   assert.match(file.retrievedAt, /^\d{4}-\d{2}-\d{2}T/);
-  assert.equal(file.congress, 119);
-  assert.equal(COMMITTEE_SOURCE.congress, 119);
+  assert.ok(Number.isInteger(file.congress) && file.congress >= 119);
+  assert.equal(COMMITTEE_SOURCE.congress, file.congress);
   const roles = new Set(Object.values(file.memberships).flatMap((list) => list.map(([, role]) => role)));
   for (const role of roles) assert.ok(role === null || ["Chair", "Vice Chair", "Co-chair", "Ranking Member", "Ex Officio"].includes(role), String(role));
   assert.ok(roles.has("Chair") && roles.has("Ranking Member"));
@@ -152,11 +168,12 @@ test("the checked-in committee file cites its source and Congress, and every id 
 });
 
 test("a member's roles read as plain sentences, full committees first", () => {
-  const boozman = assignmentsFor("B001236");
-  assert.ok(boozman.length > 1);
-  assert.ok(boozman.some((item) => item.role === "Chair" && /Agriculture/.test(item.committee)));
-  const firstSub = boozman.findIndex((item) => item.subcommittee);
-  const lastFull = boozman.map((item) => item.subcommittee).lastIndexOf(null);
+  const { bioguide } = aChair();
+  const chair = assignmentsFor(bioguide);
+  assert.ok(chair.length >= 1);
+  assert.ok(chair.some((item) => item.role === "Chair"));
+  const firstSub = chair.findIndex((item) => item.subcommittee);
+  const lastFull = chair.map((item) => item.subcommittee).lastIndexOf(null);
   if (firstSub >= 0) assert.ok(lastFull < firstSub, "full committees come before subcommittees");
   const label = assignmentLabel({ id: "HSAG15", committee: "House Committee on Agriculture", subcommittee: "Forestry and Horticulture", chamber: "house", role: "Chair", url: null });
   assert.equal(label, "House Committee on Agriculture: Forestry and Horticulture Subcommittee (Chair)");
@@ -164,8 +181,9 @@ test("a member's roles read as plain sentences, full committees first", () => {
 });
 
 test("committee roles render leadership first and tuck the full list under a 44px summary", () => {
-  const markup = html(React.createElement(CommitteeRoles, { bioguide: "B001236", name: "John Boozman" }));
-  assert.match(markup, /aria-label="Leadership roles for John Boozman"/);
+  const { bioguide, member } = aChair();
+  const markup = html(React.createElement(CommitteeRoles, { bioguide, name: member.name }));
+  assert.match(markup, new RegExp(`aria-label="Leadership roles for ${member.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`));
   assert.match(markup, /<b>Chair<\/b>/);
   assert.match(markup, /<details>/);
   assert.match(markup, /Committees and subcommittees \(\d+\)/);
@@ -351,16 +369,17 @@ test("the officeholders and state pages include social links, committees and the
 
 test("list_officeholders returns social accounts and committee roles with their as-of dates", async () => {
   const ctx = { repo: new MemoryVoterRepository(), env: {}, now: new Date("2026-12-02T12:00:00Z"), root: "https://voter.example" };
-  const result = await executeChatTool("list_officeholders", { state: "AR", office: "senate" }, ctx);
+  const { member } = aChair();
+  const result = await executeChatTool("list_officeholders", { state: member.state, office: member.office, ...(member.office === "house" ? { district: member.district ?? 0 } : {}) }, ctx);
   assert.equal(result.ok, true);
   if (!result.ok) return;
   type Row = { name: string; socialMedia: { network: string; url: string }[]; committees: { committee: string; role: string | null }[] };
   const rows = result.content.members as Row[];
-  const boozman = rows.find((row) => row.name.includes("Boozman"));
-  assert.ok(boozman, "Boozman");
-  assert.ok(boozman.socialMedia.some((link) => link.network === "X" && link.url.startsWith("https://x.com/")));
-  assert.ok(boozman.committees.some((item) => item.role === "Chair" && /Agriculture/.test(item.committee)));
-  assert.match(String(result.content.committeesNote), /119th Congress assignments as of 20\d\d-\d\d-\d\d/);
+  const row = rows.find((item) => item.name === member.name);
+  assert.ok(row, member.name);
+  assert.ok(row.socialMedia.length === 0 || row.socialMedia.every((link) => link.url.startsWith("https://")));
+  assert.ok(row.committees.some((item) => item.role === "Chair"));
+  assert.match(String(result.content.committeesNote), new RegExp(`${COMMITTEE_SOURCE.congress}th Congress assignments as of 20\\d\\d-\\d\\d-\\d\\d`));
   assert.ok(result.sources.some((source) => /Committee assignments/.test(source.title) && source.as_of === COMMITTEE_SOURCE.retrievedAt));
 });
 
@@ -376,7 +395,9 @@ test("get_incoming_congress separates certified, unofficial and pending seats", 
   assert.equal(dembo?.certifiedOn, "2026-11-23");
   assert.equal(ky.content.congress, 120);
   assert.equal(ky.content.takesOfficeOn, "2027-01-03");
-  assert.ok(ky.sources.some((source) => source.url === "https://voter.example/states/ky#incoming"));
+  assert.ok(ky.sources.some((source) => source.url === "https://voter.example/officeholders#incoming"), "Kentucky has no state-page section");
+  assert.match(String(ky.content.note), /certified/);
+  assert.doesNotMatch(String(ky.content.note), /unofficial/);
 
   const al = await executeChatTool("get_incoming_congress", { state: "AL", office: "senate" }, ctx);
   assert.equal(al.ok, true);
@@ -384,6 +405,16 @@ test("get_incoming_congress separates certified, unofficial and pending seats", 
   const moore = (al.content.seats as Seat[]).find((seat) => seat.name === "Barry Moore");
   assert.match(moore?.status ?? "", /unofficial until the state certifies/);
   assert.match(moore?.source ?? "", /Luke Wyatt/);
+
+  assert.ok(al.sources.some((source) => source.url === "https://voter.example/states/al#incoming"));
+  assert.match(String(al.content.note), /Members-elect are unofficial until their state certifies/);
+
+  const mn = await executeChatTool("get_incoming_congress", { state: "MN", office: "house", district: 1 }, ctx);
+  assert.equal(mn.ok, true);
+  if (mn.ok) {
+    assert.equal((mn.content.seats as Seat[])[0]?.status, "certified");
+    assert.doesNotMatch(String(mn.content.note), /unofficial/, "a certified seat is never described as unofficial");
+  }
 
   const la = await executeChatTool("get_incoming_congress", { state: "LA", office: "house", district: 5 }, ctx);
   assert.equal(la.ok, true);
@@ -401,4 +432,37 @@ test("the Ask prompt points to the new tool and the data modules stay plain data
   assert.match(prompt, /get_incoming_congress/);
   const dataset = JSON.parse(readFileSync("data/us-congressional-officeholders.json", "utf8")) as CongressDataset;
   assert.ok(dataset.members.every((member) => typeof member.social === "object"));
+});
+
+test("the committee file keeps its Congress label until the upstream assignments really change over", () => {
+  const existing = { congress: 119, memberships: { A: [["HSAG", "Chair"]], B: [["HSAP", null]], C: [["SSAF", null]], D: [["SSAP", null]] } } as unknown as CommitteeDataset;
+  const same = { memberships: { ...existing.memberships, D: [["SSAP", "Chair"]] } } as unknown as CommitteeDataset;
+  const reorganized = { memberships: { A: [["HSAG", null]], B: [["HSAP", "Chair"]], C: [["SSAF", null]], D: [["SSEV", null]] } } as unknown as CommitteeDataset;
+  const sworn = new Date("2027-01-05T12:00:00Z");
+  assert.equal(resolveCongress({ existing, next: same, now: sworn }), 119, "upstream still has the old roles");
+  assert.equal(resolveCongress({ existing, next: reorganized, now: sworn }), 120, "most roles changed");
+  assert.equal(resolveCongress({ existing, next: reorganized, now: new Date("2027-01-01T12:00:00Z") }), 119, "before the swearing-in");
+  assert.equal(resolveCongress({ existing: null, next: same, now: before }), 119);
+  assert.equal(resolveCongress({ existing: { ...existing, congress: 120 }, next: same, now: sworn }), 120);
+});
+
+test("Ask keeps answers about the Jan 3, 2027 start of the next Congress and still drops other election years", () => {
+  const scope = { cycle: 2026 };
+  const kept = polishChatAnswer(
+    {
+      answer_markdown: "Andy Barr takes office Jan 3, 2027, in the 120th Congress.\n\nThe 2028 filings are not ready.",
+      sources: [
+        { title: "Kentucky Incoming Congress (takes office Jan 3, 2027) — THE VOTE", url: "https://voter.example/officeholders#incoming", as_of: "2026-12-08" },
+        { title: "2028 filings", url: "https://voter.example/races/2028-senate-KY", as_of: "2026-12-08" },
+      ],
+      refused: false,
+    },
+    "",
+    scope,
+  );
+  assert.match(kept.answer_markdown, /Andy Barr takes office Jan 3, 2027/);
+  assert.doesNotMatch(kept.answer_markdown, /2028/);
+  assert.deepEqual(kept.sources.map((source) => source.title), ["Kentucky Incoming Congress (takes office Jan 3, 2027) — THE VOTE"]);
+  assert.match(polishChatAnswer({ answer_markdown: "Term ends 2027-01-03.", sources: [], refused: false }, "", scope).answer_markdown, /2027-01-03/);
+  assert.match(polishChatAnswer({ answer_markdown: "A 2027 special election.", sources: [], refused: false }, "", scope).answer_markdown, /only use 2026/);
 });
