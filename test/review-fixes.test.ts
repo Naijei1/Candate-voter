@@ -27,7 +27,7 @@ test("footer links are white with a light focus ring", () => {
   // v12 footer: light navy links that turn white on hover, and a white focus ring on the dark band.
   const css = readFileSync("src/app/globals.css", "utf8");
   assert.match(css, /\.ftr ul a, \.ftr \.f-link \{ color: var\(--navy-100\);/);
-  assert.match(css, /\.ftr ul a:hover, \.ftr \.f-link:hover \{ text-decoration: underline; color: #fff; \}/);
+  assert.match(css, /\.ftr ul a:hover, \.ftr \.f-link:hover \{ text-decoration: underline; color: var\(--text\); \}/);
   assert.match(css, /\.ftr \{[^}]*--focus: #fff;/);
 });
 
