@@ -8,7 +8,7 @@ import {
   type Tool,
 } from "@aws-sdk/client-bedrock-runtime";
 import type { DocumentType } from "@smithy/types";
-import { bedrockMaxAttempts, CHAT_MAX_TOKENS, guardrailSettings, isNovaModel, type GuardrailSettings } from "./config";
+import { bedrockMaxAttempts, CHAT_MAX_TOKENS, guardrailSettings, isNovaModel, noPartisanGuardrailVersion, type GuardrailSettings } from "./config";
 import { stripThinking } from "./thinking";
 import { CHAT_TOOL_SPECS } from "./tools";
 import type { ChatContentBlock, ChatMessage, ConverseFn, ConverseResponse } from "./types";
@@ -31,13 +31,18 @@ export function createBedrockConverse(
   const region =
     env.AWS_REGION?.trim() || env.AWS_DEFAULT_REGION?.trim() || "us-east-1";
   const guardrail = guardrailSettings(env);
+  const noPartisan = noPartisanGuardrailVersion(env);
   const maxAttempts = bedrockMaxAttempts(env);
   let client: BedrockRuntimeClient | null = null;
 
   return async (input) => {
     client ??= new BedrockRuntimeClient({ region, maxAttempts, retryMode: "adaptive" });
+    const chosen =
+      guardrail && input.skipPartisanTopic && noPartisan
+        ? { ...guardrail, guardrailVersion: noPartisan }
+        : guardrail;
     const response = await client.send(
-      new ConverseCommand(buildConverseInput(input, guardrail)),
+      new ConverseCommand(buildConverseInput(input, chosen)),
       input.signal ? { abortSignal: input.signal } : {},
     );
     return {

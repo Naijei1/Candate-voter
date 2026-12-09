@@ -72,4 +72,9 @@ export type ConverseFn = (input: {
   signal?: AbortSignal;
   /** Send no tool list. Used by the home comparison, which answers from records in the prompt. */
   noTools?: boolean;
+  /**
+   * Use the guardrail version without the Partisan-Voting-Endorsement topic for
+   * this call (allowlisted factual party-affiliation questions only).
+   */
+  skipPartisanTopic?: boolean;
 }) => Promise<ConverseResponse>;
