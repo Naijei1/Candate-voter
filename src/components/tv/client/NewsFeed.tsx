@@ -26,29 +26,27 @@ function Card({ item }: { item: FeedCard }) {
   const levelLabel = LEVELS.find((level) => level.id === item.level)?.label;
   return (
     <li className={`nf-card${item.image ? " has-img" : ""}`}>
-      <div className="nf-body">
-        <ExtLink className="nf-a" href={item.url}>
-          <span className="nb-t">{item.title}</span>
-        </ExtLink>
-        <p className="nf-m">
-          <time dateTime={item.date}>{dayLabel(item.date)}</time> · {item.source} · {item.kindLabel}
-          {levelLabel ? ` · ${levelLabel}` : ""}
-        </p>
-        <p className="nf-f">
-          <span className={`lean ${item.lean.side}`}>{item.lean.label}</span>
-          {item.races.map((race) => (
-            <Link key={race.raceId} className="nf-r" href={`/races/${race.raceId}`}>
-              {race.short}
-            </Link>
-          ))}
-        </p>
-      </div>
-      {item.image ? <img className="nf-img" src={item.image.url} alt="" loading="lazy" decoding="async" width={200} height={112} /> : null}
+      <ExtLink className="nf-a" href={item.url}>
+        {item.image ? <img className="nf-img" src={item.image.url} alt="" loading="lazy" decoding="async" width={640} height={360} /> : null}
+        <span className="nb-t">{item.title}</span>
+      </ExtLink>
+      <p className="nf-m">
+        <time className="num" dateTime={item.date}>{dayLabel(item.date)}</time> · {item.source} · {item.kindLabel}
+        {levelLabel ? ` · ${levelLabel}` : ""}
+      </p>
+      <p className="nf-f">
+        <span className={`lean ${item.lean.side}`}>{item.lean.label}</span>
+        {item.races.map((race) => (
+          <Link key={race.raceId} className="nf-r" href={`/races/${race.raceId}`}>
+            {race.short}
+          </Link>
+        ))}
+      </p>
     </li>
   );
 }
 
-/** The full News Feed: ruled headline rows with level, lean, source, topic, race and search filters. Choices stay in the page. */
+/** The full News Feed: photo cards with level, lean, source, topic, race and search filters. Choices stay in the page. */
 export function NewsFeed({ items, topics, races }: { items: FeedCard[]; topics: ReadonlyArray<{ id: string; label: string }>; races: FeedRace[] }) {
   const base = useId().replace(/:/g, "");
   const place = usePlace();
@@ -109,46 +107,48 @@ export function NewsFeed({ items, topics, races }: { items: FeedCard[]; topics: 
   return (
     <div className="nf">
       <div className="nf-bar" role="group" aria-label="Filter news">
-        <div className="chips">
+        <div className="nf-groups">
           {myRaces ? (
-            <button className="chip" type="button" aria-pressed={mine} onClick={() => setMine(!mine)}>
+            <button className="nf-place" type="button" aria-pressed={mine} onClick={() => setMine(!mine)}>
               <Icon name="pin" size="sm" />
               My races
             </button>
           ) : (
-            <Link className="chip" href="/ballot">
+            <Link className="nf-place" href="/ballot">
               <Icon name="pin" size="sm" />
               Set my county
             </Link>
           )}
-          <span className="nf-sep" aria-hidden="true" />
-          <span className="nf-l" id={`${base}-lv`}>
-            Level
-          </span>
-          <span className="chips" role="group" aria-labelledby={`${base}-lv`}>
-            <button className="chip" type="button" aria-pressed={level === ""} onClick={() => setLevel("")}>
-              All
-            </button>
-            {LEVELS.map((row) => (
-              <button key={row.id} className="chip" type="button" aria-pressed={level === row.id} onClick={() => setLevel(level === row.id ? "" : row.id)}>
-                {row.label} <span className="ct">{items.filter((item) => item.level === row.id).length}</span>
+          <div className="nf-group">
+            <span className="nf-l" id={`${base}-lv`}>
+              Level
+            </span>
+            <span className="chips" role="group" aria-labelledby={`${base}-lv`}>
+              <button className="chip" type="button" aria-pressed={level === ""} onClick={() => setLevel("")}>
+                All
               </button>
-            ))}
-          </span>
-          <span className="nf-sep" aria-hidden="true" />
-          <span className="nf-l" id={`${base}-ln`}>
-            Lean
-          </span>
-          <span className="chips" role="group" aria-labelledby={`${base}-ln`}>
-            <button className="chip" type="button" aria-pressed={lean === ""} onClick={() => setLean("")}>
-              All
-            </button>
-            {LEANS.map((row) => (
-              <button key={row.id} className="chip" type="button" aria-pressed={lean === row.id} onClick={() => setLean(lean === row.id ? "" : row.id)}>
-                {row.label} <span className="ct">{items.filter((item) => item.lean.side === row.id).length}</span>
+              {LEVELS.map((row) => (
+                <button key={row.id} className="chip" type="button" aria-pressed={level === row.id} onClick={() => setLevel(level === row.id ? "" : row.id)}>
+                  {row.label} <span className="ct">{items.filter((item) => item.level === row.id).length}</span>
+                </button>
+              ))}
+            </span>
+          </div>
+          <div className="nf-group">
+            <span className="nf-l" id={`${base}-ln`}>
+              Lean
+            </span>
+            <span className="chips" role="group" aria-labelledby={`${base}-ln`}>
+              <button className="chip" type="button" aria-pressed={lean === ""} onClick={() => setLean("")}>
+                All
               </button>
-            ))}
-          </span>
+              {LEANS.map((row) => (
+                <button key={row.id} className="chip" type="button" aria-pressed={lean === row.id} onClick={() => setLean(lean === row.id ? "" : row.id)}>
+                  {row.label} <span className="ct">{items.filter((item) => item.lean.side === row.id).length}</span>
+                </button>
+              ))}
+            </span>
+          </div>
         </div>
         <div className="nf-sel">
           <div className="field">
