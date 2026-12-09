@@ -86,3 +86,13 @@ export function Empty({ title, children, action }: { title: string; children?: R
   );
 }
 
+
+/** The one “Coming next” note a page may carry: a label, then a full sentence, never a badge inside a sentence. */
+export function NextNote({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <p className={`next-note${className ? ` ${className}` : ""}`}>
+      <span className="next-k">Coming next</span>
+      <span>{children}</span>
+    </p>
+  );
+}

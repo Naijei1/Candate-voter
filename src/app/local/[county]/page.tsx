@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Crumbs } from "@/components/tv/bits";
+import { Crumbs, NextNote } from "@/components/tv/bits";
 import { LocalOffices } from "@/components/tv/client/LocalOffices";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { Icon } from "@/components/tv/Icon";
@@ -67,9 +67,7 @@ export default async function CountyPage({ params }: PageProps) {
       </div>
 
       <div className="lc-note">
-        <p>
-          <span className="soon">Coming next</span> Official county clerk ballots, with everyone running.
-        </p>
+        <NextNote>Official county clerk ballots, with everyone running.</NextNote>
         <p>
           Until then, the {clerkName}
           {county.clerk ? `, ${county.clerk},` : ""} has the official list.

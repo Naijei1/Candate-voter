@@ -12,10 +12,10 @@ export default async function AdminHomePage() {
   const admin = await adminActor();
   if (!admin) return <AdminDenied title="Admin" signedIn={!!user} />;
   return (
-    <article className="wrap">
-      <h1>Admin</h1>
-      <p>{admin.email}</p>
-      <ul className="plain-list">
+    <article className="wrap page-root page-top">
+      <h1 className="t-h1 pt">Admin</h1>
+      <p className="lede">Signed in as {admin.email}.</p>
+      <ul className="plain-list admin-l">
         <li>
           <Link href="/admin/brand">Branding and copy</Link>
         </li>

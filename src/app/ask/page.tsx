@@ -9,7 +9,7 @@ import { withBasePath } from "@/lib/base-path";
 import { federalAskQuestions } from "@/lib/chat/state-copy";
 import { DEFAULT_STATE, hasFullGuide, stateConfig, stateFromParam } from "@/lib/states";
 import { answerQuestion } from "@/lib/tv/ask";
-import { eyebrow, section } from "@/lib/tv/nav";
+import { section } from "@/lib/tv/nav";
 
 export const metadata: Metadata = { alternates: { canonical: "/ask" }, title: "AI Tool" };
 
@@ -59,7 +59,6 @@ export default async function AskPage({ searchParams }: PageProps) {
     <div className="wrap page-root hub">
       <Crumbs items={[{ href: "/", label: "Home" }, { label: "AI Tool" }]} />
       <div className="hub-h">
-        <p className="eyebrow">{eyebrow("ask")}</p>
         <h1 className="t-h1 pt ask-h">AI Tool</h1>
         <p className="lede ask-l">Ask about candidates, members of Congress, local offices and elections in {state.name} or any other state.</p>
       </div>

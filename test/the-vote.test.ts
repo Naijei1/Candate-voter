@@ -422,7 +422,8 @@ test("home runs the eight sections in nav order, with pause controls on everythi
   assert.match(film, /prefers-reduced-motion: reduce/);
   const motion = readFileSync("src/components/tv/client/home/Motion.tsx", "utf8");
   assert.match(motion, /Pause \$\{label\}/);
-  assert.match(readFileSync("src/components/tv/home/HomeNews.tsx", "utf8"), /<MotionGroup /);
+  // v20: home News is a still lead story plus a ruled headline list, so it has nothing to pause.
+  assert.doesNotMatch(readFileSync("src/components/tv/home/HomeNews.tsx", "utf8"), /belt/);
   assert.match(readFileSync("src/components/tv/home/HomeMoney.tsx", "utf8"), /<MotionGroup /);
   assert.match(readFileSync("src/app/globals.css", "utf8"), /prefers-reduced-motion/);
 });

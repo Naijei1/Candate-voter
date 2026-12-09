@@ -13,8 +13,9 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   const proto = incoming.get("x-forwarded-proto") ?? "http";
   const host = incoming.get("x-forwarded-host") ?? incoming.get("host") ?? "localhost:3000";
   return (
-    <article className="wrap">
-      <h1>Sign in</h1>
+    <article className="wrap page-root page-top">
+      <h1 className="t-h1 pt">Sign in</h1>
+      <p className="lede">Sign in to get email alerts for the races and candidates you follow. Everything else on THE VOTE works without an account.</p>
       <SignInForm configured={cognitoSettings() !== null} googleUrl={googleAuthorizeUrl(`${proto}://${host}`, process.env, returnTo)} returnTo={returnTo} />
     </article>
   );

@@ -51,10 +51,11 @@ export function HomeMoney() {
     { label: "Raised", value: totals.raised, note: `${totals.campaigns} campaigns` },
     { label: "Spent", value: totals.spent, note: `${Math.round((totals.spent / Math.max(1, totals.raised)) * 100)}% of what they raised` },
     { label: "Cash on hand", value: totals.cash, note: through ? `as of ${through}` : "latest reports" },
-    { label: "Outside money", value: totals.outside, note: `for or against ${totals.outsideCandidates} candidates`, hot: true },
+    { label: "Outside money", value: totals.outside, note: `for or against ${totals.outsideCandidates} candidates`, },
   ];
   return (
     <section className="hs hs-money" id="money" aria-labelledby="h-money">
+      <div className="wrap">
       <MotionGroup label="money ticker" className="tk">
         <p className="tk-tag">FEC money</p>
         {/* Focusable so keyboard users can stop the ticker and scroll it when motion is reduced. */}
@@ -70,14 +71,13 @@ export function HomeMoney() {
           </div>
         </div>
       </MotionGroup>
-      <div className="wrap">
-        <SectionLead id="h-money" title="Follow the money." more={{ href: section("money").href, label: "See every campaign" }}>
+        <SectionLead id="h-money" title="Where the money comes from" more={{ href: section("money").href, label: "See every campaign" }}>
           Who pays for each {state.name} campaign, what outside groups spend, and what is left in the bank.
         </SectionLead>
 
         <dl className="mstats">
           {stats.map((stat) => (
-            <div key={stat.label} className={stat.hot ? "hot" : undefined}>
+            <div key={stat.label}>
               <dt>{stat.label}</dt>
               <dd className="num">{moneyParts(shortMoney(stat.value))}</dd>
               <dd className="mnote">{stat.note}</dd>

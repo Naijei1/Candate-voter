@@ -16,15 +16,15 @@ export default async function AccountPage() {
   const user = await currentUser();
   if (!user) {
     return (
-      <article className="wrap">
-        <h1>My watchlist</h1>
-        <p>Follow a candidate, a race, or Kentucky. What you follow is listed here.</p>
-        <p>{installHint}</p>
-        <p>
+      <article className="wrap page-root page-top">
+        <h1 className="t-h1 pt">My watchlist</h1>
+        <p className="lede">Follow a candidate, a race, or Kentucky. What you follow is listed here.</p>
+        <p className="acct-actions">
           <Link className="btn btn-navy" href="/sign-in">
             Sign in
           </Link>
         </p>
+        <p className="muted">{installHint}</p>
       </article>
     );
   }
@@ -43,8 +43,8 @@ export default async function AccountPage() {
   }
 
   return (
-    <article className="wrap">
-      <h1>My watchlist</h1>
+    <article className="wrap page-root page-top">
+      <h1 className="t-h1 pt">My watchlist</h1>
       <AccountPanel email={user.email} follows={follows} loadError={loadError} emailEnabled={emailEnabled} />
       <p>{installHint}</p>
     </article>

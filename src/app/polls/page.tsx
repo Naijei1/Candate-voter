@@ -16,23 +16,18 @@ export default function PollsPage() {
       <p className="lede">
         No qualifying polls for {state.name}’s {state.cycle} races.
       </p>
+      <p className="muted">We list a poll only when its method is published. None has met that bar yet.</p>
       <section className="sec" aria-labelledby="h-pr">
-        <div className="empty-block">
-          <h2 id="h-pr" className="empty-h">
-            No qualifying polls yet
-          </h2>
-          <p>We list a poll only when its method is published.</p>
-          <p className="eb-l" id="eb-l">
-            Races
-          </p>
-          <div className="chips" role="group" aria-labelledby="eb-l">
-            {races.map((race) => (
-              <Link key={race.raceId} className="chip" href={`/races/${race.raceId}`}>
-                {race.title.replace(/^U\.S\. House/, "House")}
-              </Link>
-            ))}
-          </div>
-        </div>
+        <h2 id="h-pr" className="sec-t">
+          Race pages
+        </h2>
+        <ul className="ruled-l">
+          {races.map((race) => (
+            <li key={race.raceId}>
+              <Link href={`/races/${race.raceId}`}>{race.title}</Link>
+            </li>
+          ))}
+        </ul>
       </section>
     </div>
   );

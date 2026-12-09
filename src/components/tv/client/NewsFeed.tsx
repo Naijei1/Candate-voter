@@ -23,32 +23,32 @@ const LEANS = [
 ] as const;
 
 function Card({ item }: { item: FeedCard }) {
+  const levelLabel = LEVELS.find((level) => level.id === item.level)?.label;
   return (
-    <li className="nf-card">
-      <ExtLink className="nf-a" href={item.url}>
-        <span className={`nb-img${item.image ? "" : " none"}`}>
-          {item.image ? <img src={item.image.url} alt="" loading="lazy" decoding="async" width={320} height={180} /> : <Icon name={item.kind === "stmt" ? "building" : "news"} size="lg" />}
-          <span className="nb-lv">{LEVELS.find((level) => level.id === item.level)?.label}</span>
-          <span className="nb-src">{item.kindLabel}</span>
-        </span>
-        <span className="nb-t">{item.title}</span>
-      </ExtLink>
-      <p className="nf-m">
-        <time dateTime={item.date}>{dayLabel(item.date)}</time> · {item.source}
-      </p>
-      <p className="nf-f">
-        <span className={`lean ${item.lean.side}`}>{item.lean.label}</span>
-        {item.races.map((race) => (
-          <Link key={race.raceId} className="nf-r" href={`/races/${race.raceId}`}>
-            {race.short}
-          </Link>
-        ))}
-      </p>
+    <li className={`nf-card${item.image ? " has-img" : ""}`}>
+      <div className="nf-body">
+        <ExtLink className="nf-a" href={item.url}>
+          <span className="nb-t">{item.title}</span>
+        </ExtLink>
+        <p className="nf-m">
+          <time dateTime={item.date}>{dayLabel(item.date)}</time> · {item.source} · {item.kindLabel}
+          {levelLabel ? ` · ${levelLabel}` : ""}
+        </p>
+        <p className="nf-f">
+          <span className={`lean ${item.lean.side}`}>{item.lean.label}</span>
+          {item.races.map((race) => (
+            <Link key={race.raceId} className="nf-r" href={`/races/${race.raceId}`}>
+              {race.short}
+            </Link>
+          ))}
+        </p>
+      </div>
+      {item.image ? <img className="nf-img" src={item.image.url} alt="" loading="lazy" decoding="async" width={200} height={112} /> : null}
     </li>
   );
 }
 
-/** The full News Feed: picture cards with level, lean, source, topic, race and search filters. Choices stay in the page. */
+/** The full News Feed: ruled headline rows with level, lean, source, topic, race and search filters. Choices stay in the page. */
 export function NewsFeed({ items, topics, races }: { items: FeedCard[]; topics: ReadonlyArray<{ id: string; label: string }>; races: FeedRace[] }) {
   const base = useId().replace(/:/g, "");
   const place = usePlace();
@@ -224,7 +224,7 @@ export function NewsFeed({ items, topics, races }: { items: FeedCard[]; topics: 
               </>
             ) : level === "state" || level === "local" ? (
               <>
-                <span className="soon">Coming next</span> {level === "local" ? "County and city news." : "Statehouse news."}
+                <b className="next-k">Coming next</b> {level === "local" ? "County and city news." : "Statehouse news."}
               </>
             ) : null}
           </p>

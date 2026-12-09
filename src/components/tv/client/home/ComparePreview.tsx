@@ -195,7 +195,7 @@ export function ComparePreview({ issues, races, initial }: { issues: Array<{ id:
         </Link>
         <button className="btn red" type="button" aria-haspopup="dialog" onClick={() => contactRef.current?.showModal()}>
           <Icon name="send" size="sm" />
-          Contact a candidate with AI
+          Contact a candidate
         </button>
       </div>
 
@@ -214,10 +214,7 @@ export function ComparePreview({ issues, races, initial }: { issues: Array<{ id:
           </button>
         </div>
         <div className="sh-b">
-          <p>
-            <span className="soon">Coming next</span> An AI helper that drafts your message, such as “I want you to vote this way.” You will read and send it yourself.
-          </p>
-          <p>Until then, reach them through their own websites:</p>
+          <p>Reach them through their own websites:</p>
           <ul className="cp-sites" role="list">
             {[a, b].map((person) => (
               <li key={person.id}>
