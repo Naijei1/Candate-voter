@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { initials } from "@/lib/tv/party";
 import { racesToWatch, type HomePerson, type WatchCard } from "@/lib/tv/home";
-import { eyebrow, section } from "@/lib/tv/nav";
+import { section } from "@/lib/tv/nav";
 import { SectionLead } from "./SectionLead";
 
 function Side({ person }: { person: HomePerson }) {
@@ -56,7 +56,7 @@ export function HomeRaces() {
   return (
     <section className="hs hs-races" id="races" aria-labelledby="h-races">
       <div className="wrap">
-        <SectionLead id="h-races" eyebrow={eyebrow("races")} title="The races to watch." more={{ href: section("races").href, label: "All races" }}>
+        <SectionLead id="h-races" title="The races to watch." more={{ href: section("races").href, label: "All races" }}>
           Open seats first, then the races with the most money.
         </SectionLead>
         <ul className="vs-g" role="list">

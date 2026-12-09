@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { dayLabel } from "@/lib/format";
-import { eyebrow, section } from "@/lib/tv/nav";
+import { section } from "@/lib/tv/nav";
 import { newsFeed, type FeedItem } from "@/lib/tv/news";
 import { MotionGroup } from "../client/home/Motion";
 import { ExtLink } from "../ExtLink";
@@ -66,7 +66,7 @@ export async function HomeNews() {
   return (
     <section className="hs hs-news" id="news" aria-labelledby="h-news">
       <div className="wrap">
-        <SectionLead id="h-news" eyebrow={eyebrow("news")} title="The candidates’ own voice." accent="Always moving." more={{ href: section("news").href, label: "Open the News Feed" }}>
+        <SectionLead id="h-news" title="The candidates’ own voice." accent="Always moving." more={{ href: section("news").href, label: "Open the News Feed" }}>
           Statements from their offices and Kentucky reporting on the races. Each card opens the original.
         </SectionLead>
       </div>

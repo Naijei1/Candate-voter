@@ -95,16 +95,22 @@ test("accent, text and status tokens are AA on their surfaces and party is never
   const css = readFileSync("src/app/globals.css", "utf8");
   const dark = css.split('[data-theme="dark"] {')[1].split("}")[0];
   const light = css.split(':root, [data-theme="light"] {')[1].split("}")[0];
-  assert.equal(token(dark, "accent").toLowerCase(), "#3c5aa6");
-  assert.equal(token(dark, "link").toLowerCase(), "#a9c1f0");
+  assert.equal(token(dark, "accent").toLowerCase(), "#2f63d8");
+  assert.equal(token(dark, "link").toLowerCase(), "#8fb2ff");
+  // v19: layered charcoal and cream headings.
+  assert.equal(token(dark, "surface").toLowerCase(), "#1d232a");
+  assert.equal(token(dark, "band").toLowerCase(), "#191e24");
+  assert.equal(token(dark, "cream").toLowerCase(), "#f6f1e7");
+  assert.ok(ratio(token(dark, "cream"), token(dark, "bg")) >= 7, "cream on bg");
+  assert.ok(ratio(token(dark, "map-ky"), token(dark, "map-1")) >= 3, "Kentucky stands out on the map");
   assert.equal(token(dark, "err").toLowerCase(), "#ff8f85");
   // v18: the brand blue is a different, more saturated hue from the light-periwinkle D stripe, so it does not read as partisan.
   const hsl = (hex: string) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b); const l = (mx + mn) / 2; return { s: mx === mn ? 0 : (mx - mn) / mx }; };
   assert.ok(hsl(token(dark, "accent")).s - hsl(token(dark, "party-d")).s >= 0.2, "brand blue vs D stripe saturation");
-  // Flag red is only used by the tricolor rule and the brand mark.
+  // Flag red is only for brand moments: the tricolor, the brand mark, the hero rule and the live dot.
   const redUses = css.split("\n").filter((l) => /var\(--flag-red\)/.test(l));
   assert.ok(redUses.length > 0);
-  for (const l of redUses) assert.match(l, /\.hdr::after|\.hs::before|brand|linear-gradient/, l);
+  for (const l of redUses) assert.match(l, /\.hdr::after|\.hs::before|brand|linear-gradient|\.hh-rule|\.hh-live \.dot/, l);
 
   assert.equal(token(dark, "bg").toLowerCase(), "#14171a");
   for (const [theme, name] of [[dark, "dark"], [light, "light"]] as const) {
