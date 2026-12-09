@@ -621,7 +621,7 @@ test("who is running with a state or ZIP sends that place to the model", async (
   assert.equal(stateResponse.status, 200);
   assert.equal(byState.calls, 1);
   assert.match(byState.seen[0]?.messages ?? "", /state: KY \(Kentucky\)/);
-  assert.match(byState.seen[0]?.messages ?? "", /Do not ask which state/);
+  assert.match(byState.seen[0]?.messages ?? "", /Page context from the site\. Use this state/);
 
   const byZip = recording([answer]);
   const zipResponse = await postChat(
@@ -641,7 +641,7 @@ test("who is running with a state or ZIP sends that place to the model", async (
   });
   assert.match(prompt, /state: KY \(Kentucky\)/);
   assert.match(prompt, /zip: 40202/);
-  assert.match(prompt, /Do not ask which state/);
+  assert.match(prompt, /Page context from the site\. Use this state/);
   assert.match(prompt, /Senate contest only/);
   assert.match(prompt, /Do not list House candidates from other districts/);
 });

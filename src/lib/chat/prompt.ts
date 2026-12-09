@@ -92,7 +92,7 @@ export function userPrompt(request: ChatRequest): string {
   if (context.length > 0) {
     lines.push(
       "",
-      "Page context from the site. This state, ZIP, race, chamber, and cycle are binding. Do not ask which state. Do not cite another state, chamber, or election year. Verify records with tools before stating them as fact:",
+      "Page context from the site. Use this state, ZIP, race, chamber and cycle for the answer. Records come from the tools.",
       ...context,
     );
   }
