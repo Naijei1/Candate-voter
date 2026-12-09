@@ -136,6 +136,9 @@ export function proseFromModelText(text: string | null): string | null {
       break;
     }
   }
+  // A JSON copy of the answer cut off by the token cap has no closing brace.
+  const cut = body.search(/\{\s*"answer_markdown"\s*:/);
+  if (cut !== -1 && balancedEnd(body, cut) === -1) body = body.slice(0, cut);
   body = body
     .replace(/```(?:json)?/gi, "")
     .replace(/^\s*\*\*answer_markdown:\*\*.*$/gim, "")

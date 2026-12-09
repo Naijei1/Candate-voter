@@ -132,3 +132,29 @@ test("finalizeAnswer keeps the record list when prose is not accepted", () => {
   });
   assert.match(result.answer_markdown, /Based on public FEC records/);
 });
+
+test("a reply cut off at the token cap after the full prose answer is recovered, without a retry", async () => {
+  const prose = "California has 57 counties and 1,056 school districts, per the U.S. Census Bureau.";
+  const truncated: ConverseResponse = {
+    stopReason: "max_tokens",
+    message: { role: "assistant", content: [{ text: `${prose}\n\n{"answer_markdown":"${prose}","sources":[{"title":"California local governments — THE VOTE","url":"https://voter.example/states/ca/local` }] },
+  };
+  const converse = model([tool(), truncated]);
+  const body = await ask(converse);
+  assert.equal(converse.seen.length, 2);
+  assert.equal(body.answer_markdown, prose);
+  assert.ok(body.sources.length > 0);
+});
+
+test("a cut-off reply with no tool records is still reported as incomplete", async () => {
+  const converse = model([{ stopReason: "max_tokens", message: { role: "assistant", content: [{ text: "Partial" }] } }]);
+  const response = await postChat(
+    new Request("https://voter.example/api/chat", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.78" },
+      body: JSON.stringify({ message: "Who are California's senators?" }),
+    }),
+    deps(converse),
+  );
+  assert.equal(response.status, 503);
+});

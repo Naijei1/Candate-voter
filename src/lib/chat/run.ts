@@ -92,11 +92,17 @@ export async function runGroundedChat(input: {
       };
     }
 
-    if (response.stopReason === "max_tokens") {
+    const calls = toolUses(response.message);
+    // A reply cut off at the token cap is unusable only when it is a cut-off
+    // tool call or there are no tool records to check it against. Otherwise the
+    // model often wrote the full prose answer and then repeated it as JSON
+    // until the cap; the leading prose is recovered below.
+    if (
+      response.stopReason === "max_tokens" &&
+      (calls.length > 0 || records === 0 || textOf(response.message).trim().length === 0)
+    ) {
       throw new ChatUnavailableError(CHAT_INCOMPLETE_MESSAGE, "incomplete");
     }
-
-    const calls = toolUses(response.message);
     messages.push({ role: "assistant", content: response.message.content });
     if (calls.length === 0) {
       let modelText = textOf(response.message);
@@ -104,7 +110,10 @@ export async function runGroundedChat(input: {
       // once (without tools, so it cannot start another lookup) before falling
       // back to the prose itself.
       const needsRetry =
-        parseModelAnswer(modelText) == null && records > 0 && toolsCalled > 0
+        response.stopReason !== "max_tokens" &&
+        parseModelAnswer(modelText) == null &&
+        records > 0 &&
+        toolsCalled > 0;
       if (needsRetry) {
         const retried = await retryForJson({
           converse: input.converse,
