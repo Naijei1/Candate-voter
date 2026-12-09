@@ -19,8 +19,10 @@ import { stateMap } from "@/lib/geo/state-maps";
 import { outlineMap } from "@/lib/geo/uncovered";
 import { CountyJump } from "@/components/tv/client/CountyJump";
 import { LOCAL_CATEGORIES, countySlug, localOffices } from "@/lib/local/offices";
+import { IncomingList } from "@/components/tv/Congress";
 import { DelegationList, FederalRaces } from "@/components/tv/Federal";
 import { NewsSources } from "@/components/tv/NewsSources";
+import { incomingFor } from "@/lib/congress/incoming";
 import { delegationFor } from "@/lib/congress/officeholders";
 import { newsDirectory } from "@/lib/news/sources";
 import { ELECTION_OFFICE_SOURCE, fullGuideStates, hasFullGuide, isStateCode, stateConfig, type FederalStateConfig, type FullStateConfig, type StateConfig } from "@/lib/states";
@@ -428,6 +430,7 @@ async function FederalState({ state }: { state: FederalStateConfig }) {
         </p>
 
         <DelegationList delegation={delegation} stateName={name} />
+        <IncomingList delegation={incomingFor(code)} stateName={name} />
         <FederalRaces records={records} stateName={name} cycle={state.cycle} />
 
         <section className="sec lv" aria-labelledby="h-local" id="local">

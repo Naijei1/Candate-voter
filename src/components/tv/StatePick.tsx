@@ -1,7 +1,7 @@
 import { withBasePath } from "@/lib/base-path";
 import { enabledStates, type StateCode } from "@/lib/states";
 
-export type StateSection = "races" | "delegation" | "local" | "news";
+export type StateSection = "races" | "delegation" | "incoming" | "local" | "news";
 
 /** Plain GET form that opens one section of a state's page. Works without JavaScript. */
 export function StatePick({ to, current, id = `state-pick-${to}`, label = "Another state" }: { to: StateSection; current?: StateCode; id?: string; label?: string }) {
