@@ -18,7 +18,7 @@ The site ships in one theme, the dark one (`<html data-theme="dark">`, no toggle
 
 Source Serif 4 sets display and section titles; Public Sans sets reading text at 16px or more on desktop and phones, with 14px as the smallest text. Scale 14 / 16 / 18 / 22 / 28 / 36 / 48 (the hero wordmark is the one display size above it), weights 400, 600 and 700 only, body line-height 1.5 and headings 1.15 to 1.2. Both load through `next/font` (self-hosted, no external requests). Money and dates use tabular numerals (`.num`); the money ticker uses the monospace stack. Space 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 / 96. Radius 6 / 10 / 16 / pill.
 
-Each homepage section opens with the same lead (`SectionLead`): a plain-case section name from `eyebrow()` (“Election Map”, no number and no all-caps), a serif headline and one short line. Keep copy brief: about 50 words on a phone’s first screen, 80 on desktop. No disclaimers.
+Each homepage section opens with the same left-aligned lead (`SectionLead`): a serif headline and one short line, with its “more” link on the right. No eyebrows, glows, gradients or two-colour headlines; only the hero is centred. Keep copy brief: about 50 words on a phone’s first screen, 80 on desktop. No disclaimers.
 
 ## Chrome
 
@@ -38,7 +38,7 @@ One list of section names (`SECTIONS` in `src/lib/tv/nav.ts`) feeds the header, 
 3. AI Tool: one question box posting to `/api/chat`, suggested questions built from real records (one is highlighted in turn; hover, focus, reduced motion or “Stop highlighting questions” stops it), three cards and a link to `/ask`. If the model is unavailable it says so and links to the records-only answer.
 4. News: two rows of real stories from `newsFeed()`, moving in opposite directions. Each row is a `MotionGroup`: it pauses on hover, focus, off screen or with its Pause button, and stands still (scrollable) under reduced motion. The duplicate copy that makes the loop is `inert` and `aria-hidden`.
 5. Finances: an FEC money ticker (focusable, pausable), four stats (raised, spent, cash on hand, outside money), Senate raised vs spent bars, where the money comes from, and the most outside money by candidate. Source line inside the section.
-6. Races to Watch: head-to-head cards (party-colored panels, photo rings, VS badge, “Won”), open seats first, with reasons taken from our facts.
+6. Races to Watch: ruled rows (race, the two leading candidates with neutral party labels, “Won”), open seats first, with reasons taken from our facts.
 7. Compare: race and two candidate selects, five issues side by side with sourced statements, “Both on record / Only X on record / Not on record” chips, and AI “differ / agree” lines only when `/api/compare` returns validated claims. “Contact a candidate with AI” is a draft-only dialog that says it is coming next and links official websites.
 8. Affects Me: ZIP code → races through the existing lookup (`findRacesByZip` server action), “Find My Statutes” marked Coming next, and the alert types that exist today (new FEC report, candidate filing, certified results) beside bill alerts marked Coming next.
 
@@ -54,7 +54,7 @@ Race, candidate, compare, money, news, search, state and county pages keep their
 - News (`/news`): a picture card grid with Level (Federal / State / Local), Lean (Liberal / Conservative), search, race, source and topic filters. Every card shows the headline, a link, the source and a lean label (MBFC or AllSides rating from `src/lib/news/sources.ts`, or “Official statement”). Below the grid, the state outlet directory keeps three liberal and three conservative outlets side by side with each outlet’s reuse terms. We show headlines only from outlets whose terms allow it; ask-first and commercial-prohibited outlets (Kentucky Center for Economic Policy) are link-only. Article text is never copied and news is never given to the AI Tool.
 - Local (`/local`, `/local/[county]`, and the Local tab on state pages): office types come from `src/lib/local/offices.ts` (the 50-state taxonomy in `data/local-offices-by-state.json`), filtered by All / County / City / Judicial / School / Special Districts chips. Each office says “Who is running” is Coming next; county pages say “Official county clerk ballots” are coming next and link the county clerk and the state’s voter lookup.
 - Local governments (`/states/[state]/local-governments`, plus a “Local governments” section on every state page, `/local` and each Kentucky county page): 93,048 Census records read on the server from `data/local-governments/<state>.json` through `src/lib/local/governments.ts`. Never import that module or those files from a client component. Blanks stay blank; show counts and office titles only, never officeholder names. Rebuild with `python3 scripts/build-local-governments.py` (see `docs/local-governments.md`). The Ask tool is `get_local_governments`.
-- AI Tool (`/ask`) and Compare (`/compare`) reuse the homepage AskBox and Compare sections with an eyebrow, crumbs and links between them.
+- AI Tool (`/ask`) and Compare (`/compare`) reuse the homepage AskBox and Compare sections with crumbs and links between them.
 
 ## Honest states
 
@@ -78,3 +78,11 @@ WCAG 2.2 AA; axe reports 0 violations on the homepage (including the zoomed map 
 - Two radii: 12px for cards and 999px for buttons and chips (4px for tiny data labels and swatches). Cards are surface steps, not outlines; borders only on controls.
 - Only the header keeps the red-white-blue stripe; home sections alternate charcoal and band. Most home sections have no eyebrow.
 - Hero film: graded `saturate(1.12) contrast(1.08) brightness(1.1)` under a centre scrim, red/blue side washes capped at 18%, and a fade to `#14171A`. It pauses off screen, in a hidden tab, and is not loaded under reduced motion.
+
+## Editorial layout rules (December 2026 pass)
+
+- Everything except the hero is left-aligned on the 40px gutter (16px on phones). Page titles sit 40px below the header (24px on phones) via `.page-top`.
+- Lists of things (states, members of Congress, local offices, local governments, races, news, PACs) are ruled rows or tables (`.rtab`, `.ruled-l`, `.rws`), not cards. Cards are only for self-contained objects such as a candidate.
+- Filters are underlined text tabs (`.utabs`, or `.chip[aria-pressed]` inside a filter group), not pills.
+- Unbuilt features use `NextNote` (`src/components/tv/bits.tsx`): at most one “Coming next” note per page, never inside a sentence.
+- Paragraphs with a class are not capped at 65ch; only plain prose and `.lede` are.

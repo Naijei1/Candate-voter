@@ -3299,3 +3299,6 @@ a.soc-l { display: inline-flex; align-items: center; min-height: 44px; }
 .vid-t th a, .vid-t td a { display: inline-block; padding-block: 12px; margin-block: -12px; }
 button.more { min-height: 44px; }
 .cmp .crow a:not([class]) { display: inline-block; padding-block: 13px; margin-block: -13px; }
+/* AI Tool: the records-only box sits on the gutter under a rule, not in a panel. */
+.hub-rec, [data-theme="dark"] .hub-rec { background: none; border: 0; border-top: 1px solid var(--border); border-radius: 0; padding: 32px 0 0; }
+.hub-rec > * { margin-inline: 0; }
