@@ -25,6 +25,7 @@ import { LocalGovernmentsSection } from "@/components/tv/LocalGovernments";
 import { NewsSources } from "@/components/tv/NewsSources";
 import { incomingFor } from "@/lib/congress/incoming";
 import { delegationFor } from "@/lib/congress/officeholders";
+import { governorOf, GOVERNORS_AS_OF, hasGovernorRecord } from "@/lib/governors/us-governors";
 import { newsDirectory } from "@/lib/news/sources";
 import { ELECTION_OFFICE_SOURCE, fullGuideStates, hasFullGuide, isStateCode, stateConfig, type FederalStateConfig, type FullStateConfig, type StateConfig } from "@/lib/states";
 import { federalRecordsFor } from "@/lib/tv/federal";
@@ -372,6 +373,7 @@ async function FederalState({ state }: { state: FederalStateConfig }) {
   const name = state.name;
   const outline = outlineMap(code);
   const delegation = delegationFor(code);
+  const governor = governorOf(code);
   const records = await federalRecordsFor(state);
   const local = localOffices(code);
   const news = newsDirectory(code);
@@ -419,6 +421,15 @@ async function FederalState({ state }: { state: FederalStateConfig }) {
             <dd className="sm">{dayLabel(state.generalElection).replace(/, \d{4}$/, "")}</dd>
           </div>
         </dl>
+        {hasGovernorRecord(governor) ? (
+          <p className="src" id="governor">
+            Governor: <b>{governor.name}</b> ({governor.party}), in office since {dayLabel(governor.inOfficeSince ?? governor.termStart ?? GOVERNORS_AS_OF)}. Source:{" "}
+            <ExtLink className="xl" href={governor.sources[0]?.url ?? "https://www.nga.org/governors/"} icon>
+              National Governors Association
+            </ExtLink>
+            , checked {dayLabel(GOVERNORS_AS_OF)}.
+          </p>
+        ) : null}
         <p className="src">
           District lines:{" "}
           <ExtLink className="xl" href="https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html" icon>

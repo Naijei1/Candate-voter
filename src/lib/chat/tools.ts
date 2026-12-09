@@ -44,6 +44,7 @@ import {
   searchGovernments,
 } from "../local/governments";
 import { runUsHistory, US_HISTORY_TOOL } from "./history-tool";
+import { runStateExecutives, STATE_EXECUTIVES_TOOL } from "./executives-tool";
 import { KY_BALLOT_CHECKED, kyBallot, type KyFinance } from "../site/ky-ballot";
 import { generalResult, KY_ELECTION_CALENDAR, KY_FEDERAL_RACES, primaryResults } from "../site/certified-results";
 import { winnerName } from "../tv/results-gate";
@@ -268,6 +269,11 @@ const tools: readonly ToolSpec[] = [
       },
     },
     run: getLocalGovernments,
+    staticData: true,
+  },
+  {
+    ...STATE_EXECUTIVES_TOOL,
+    run: async (input, ctx) => runStateExecutives(input, ctx.state),
     staticData: true,
   },
   {

@@ -45,3 +45,13 @@ The local government directory (`data/local-governments/`) is built from Luke Wy
 | [U.S. Census Bureau, 2026 Government Units Listing](https://www.census.gov/data/datasets/2026/econ/gus/public-use-files.html) and [2026 Gazetteer files](https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.2026.html) | Public domain (U.S. Government work) | Every government and school-system record, county names and GEOIDs, websites, activity |
 | [WhoGoverns](https://whogoverns.org/data) | CC0 1.0 | County board office titles and seats, governing-body labels |
 | [CivicPatch open-data](https://github.com/CivicPatch/open-data/tree/e46d650/data) | CC0-1.0 | Local council office titles and source links |
+
+## Governors data
+
+`data/us-governors.json` lists the 50 sitting state governors (name, party, term dates). Details, checks and the as-of date are in `docs/governors.md`.
+
+| Source | License | Used for |
+| --- | --- | --- |
+| [National Governors Association, current governors](https://www.nga.org/governors/) | No license published. Only facts are stored (a name, a party, term dates); no NGA text, biography or image is copied, and every row links its NGA page. | Name, party and every term's dates |
+| Each governor's official state web page | Public information of a state government | Check that the page names the governor |
+| [Wikipedia, List of current United States governors](https://en.wikipedia.org/wiki/List_of_current_United_States_governors) | CC BY-SA 4.0. Only facts (a name, a party, the year a term ends) are read; no text is copied. | Cross-check of name and party; the year each term is scheduled to end |

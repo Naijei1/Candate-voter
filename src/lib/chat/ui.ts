@@ -2,6 +2,7 @@ import electionOffices from "../../../data/state-election-offices.json";
 import { isResourceId } from "../api/ids";
 import { resolveCycle } from "../data/cycles";
 import { isPostalState, stateName } from "../data/states";
+import { GOVERNOR_SOURCE_HOSTS } from "../governors/source-hosts";
 import { normalizeZip } from "../lookup/zip-view";
 import {
   CHAT_INCOMPLETE_MESSAGE,
@@ -376,6 +377,7 @@ const SOURCE_HOSTS = new Set([
   "geocoding.geo.census.gov", "tigerweb.geo.census.gov", "www.census.gov",
   "ballotpedia.org", "charlesbookerky.org", "kentuckylantern.com", "www.courier-journal.com", "www.kentucky.com",
   "github.com", "whogoverns.org", "theunitedstates.io", "unitedstates.github.io", "www.usa.gov",
+  ...GOVERNOR_SOURCE_HOSTS,
   ...Object.values(electionOffices.offices as Record<string, string>).map((href) => new URL(href).hostname),
 ]);
 

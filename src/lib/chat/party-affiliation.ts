@@ -24,16 +24,21 @@ const PATTERNS: readonly RegExp[] = [
 /** Words that mean the "subject" is a party or an abstraction, not a person or office. */
 const NOT_A_PERSON = /\b(?:part(?:y|ies)|democrats?|republicans?|independents?|libertarians?|candidate|candidates|side)\b/i;
 
-export function isFactualPartyAffiliationQuestion(message: string): boolean {
+/** The person or office a factual affiliation question is about, or null when it is not one. */
+export function affiliationSubject(message: string): string | null {
   const text = message.trim().replace(/\s+/g, " ");
-  if (text.length === 0 || text.length > 160) return false;
-  if (DISQUALIFIERS.test(text)) return false;
+  if (text.length === 0 || text.length > 160) return null;
+  if (DISQUALIFIERS.test(text)) return null;
   for (const pattern of PATTERNS) {
     const match = pattern.exec(text);
     if (!match) continue;
     const subject = (match[1] ?? "").trim();
-    if (subject.length < 2 || NOT_A_PERSON.test(subject)) return false;
-    return true;
+    if (subject.length < 2 || NOT_A_PERSON.test(subject)) return null;
+    return subject;
   }
-  return false;
+  return null;
+}
+
+export function isFactualPartyAffiliationQuestion(message: string): boolean {
+  return affiliationSubject(message) != null;
 }
