@@ -180,8 +180,29 @@ test("the Bedrock Guardrail is sent on every call only when both env values are 
     guardrail,
   );
   assert.deepEqual(input.guardrailConfig, { guardrailIdentifier: "83l9f3nyud40", guardrailVersion: "2", trace: "disabled" });
+  assert.deepEqual(input.messages?.[0]?.content, [{ guardContent: { text: { text: "hi" } } }]);
   assert.equal(input.toolConfig, undefined);
   assert.equal(normalizeStopReason("guardrail_intervened"), "guardrail_intervened");
+});
+
+test("with a guardrail only the visitor's question is screened, never tool results", () => {
+  const guardrail = guardrailSettings({ BEDROCK_GUARDRAIL_ID: "83l9f3nyud40", BEDROCK_GUARDRAIL_VERSION: "3" });
+  const input = buildConverseInput(
+    {
+      modelId: "us.amazon.nova-micro-v1:0",
+      system: "s",
+      messages: [
+        { role: "user", content: [{ text: "Who won the Kentucky Senate race?" }] },
+        { role: "assistant", content: [{ toolUse: { toolUseId: "t1", name: "get_kentucky_ballot", input: {} } }] },
+        { role: "user", content: [{ toolResult: { toolUseId: "t1", status: "success", content: { winner: "Republican nominee" } } }] },
+      ],
+      maxTokens: 512,
+    },
+    guardrail,
+  );
+  assert.ok(input.messages?.[0]?.content?.[0] && "guardContent" in input.messages[0].content[0]);
+  assert.ok(input.messages?.[2]?.content?.[0] && "toolResult" in input.messages[2].content[0]);
+  assert.ok(!input.messages?.[2]?.content?.some((block) => "guardContent" in block));
 });
 
 test("a guardrail intervention returns the government-only refusal and nothing from the model", async () => {
