@@ -129,6 +129,9 @@ export async function runGroundedChat(input: {
           groundedText: [...grounded].join(" "),
           toolsCalled,
           acceptProse: true,
+          ...(toolNames.length > 0 && toolNames.every((name) => name === "get_us_history")
+            ? { summaryLead: "From THE VOTE's U.S. history records:" }
+            : {}),
         }),
       );
       return {

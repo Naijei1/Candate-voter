@@ -240,7 +240,8 @@ function chatBody(
   const pageScope = applyPageScope && !historyOnly(answer);
   const prepared = polishChatAnswer(visible, priorMessage, pageScope ? answerScope(asked) : undefined);
   const polished = pageScope ? limitAnswerToRaceScope(prepared, asked) : prepared;
-  const refreshedAt = polished.refreshedAt;
+  // History rows are fixed records, so their citation keeps its own date rather than the FEC refresh time.
+  const refreshedAt = historyOnly(answer) ? undefined : polished.refreshedAt;
   return {
     answer_markdown: polished.answer_markdown,
     sources: polished.sources
@@ -249,7 +250,7 @@ function chatBody(
     refused: polished.refused,
     mode: polished.mode ?? "factual",
     threadId,
-    ...(polished.refreshedAt !== undefined ? { refreshedAt: polished.refreshedAt } : {}),
+    ...(refreshedAt !== undefined ? { refreshedAt } : {}),
   };
 }
 

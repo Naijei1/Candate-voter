@@ -21,6 +21,7 @@ import {
   seatsLine,
   vicePresidents,
   vicePresidentsOf,
+  HISTORY_RETRIEVED_AT,
 } from "../src/lib/history/us-history";
 
 const now = new Date("2026-12-09T12:00:00Z");
@@ -263,6 +264,40 @@ test("Ask keeps a history answer that names years when the Ask page sends cycle 
   assert.match(body.answer_markdown, /97th Congress/);
   assert.ok(!/I can only use/.test(body.answer_markdown));
   assert.equal(body.sources.length, 1);
+});
+
+test("a history answer without usable model prose is not called an FEC summary and keeps its own as_of", async () => {
+  const empty: ConverseResponse = { stopReason: "end_turn", message: { role: "assistant", content: [{ text: "" }] } };
+  const converse = model([
+    { stopReason: "tool_use", message: { role: "assistant", content: [{ toolUse: { toolUseId: "t1", name: "get_us_history", input: { kind: "vice_president", president: "Lincoln" } } }] } },
+    empty,
+    empty,
+  ]);
+  const chatDeps: ChatDeps = {
+    env: { CANDATE_CHAT_ENABLED: "true" },
+    now,
+    repository: () => {
+      const repo = new MemoryVoterRepository();
+      repo.getWatermark = async () => ({ updatedAt: "2026-12-08T22:00:00.000Z" }) as Awaited<ReturnType<MemoryVoterRepository["getWatermark"]>>;
+      return repo;
+    },
+    converse,
+    siteRoot: "https://voter.example",
+    dailyLimiter: { take: () => ({ ok: true }) },
+    rateLimiter: createRateLimiter({ limit: 50, windowMs: 60_000 }),
+  };
+  const response = await postChat(
+    new Request("https://voter.example/api/chat", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.79" }, body: JSON.stringify({ message: "Who was vice president under Lincoln?" }) }),
+    chatDeps,
+  );
+  const body = (await response.json()) as { answer_markdown: string; sources: Array<{ as_of: string }>; refreshedAt?: string };
+  assert.ok(!/FEC/.test(body.answer_markdown), body.answer_markdown);
+  assert.match(body.answer_markdown, /history records/);
+  assert.match(body.answer_markdown, /Hannibal Hamlin \(Republican\), 15th vice president/);
+  assert.ok(!/^- \d+\./m.test(body.answer_markdown));
+  assert.equal(body.refreshedAt, undefined);
+  assert.ok(body.sources.length > 0);
+  assert.ok(body.sources.every((source) => source.as_of === HISTORY_RETRIEVED_AT), JSON.stringify(body.sources));
 });
 
 test("the history page lists every row, links its sources and keeps tables labelled", () => {
