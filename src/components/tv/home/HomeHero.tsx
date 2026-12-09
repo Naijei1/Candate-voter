@@ -41,10 +41,6 @@ export function HomeHero() {
             </YoursLink>
           </div>
         </div>
-        <a className="hh-scroll" href="#map">
-          Scroll
-          <Icon name="down" size="sm" />
-        </a>
       </section>
       <section className="hstat" aria-label="Election status">
         <div className="wrap">

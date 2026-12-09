@@ -1,6 +1,6 @@
 import { stateConfig } from "@/lib/states";
 import { compareRaces } from "@/lib/tv/home";
-import { eyebrow, section } from "@/lib/tv/nav";
+import { section } from "@/lib/tv/nav";
 import { ComparePreview } from "../client/home/ComparePreview";
 import { SectionLead } from "./SectionLead";
 
@@ -14,7 +14,7 @@ export function HomeCompare({ lead = true }: { lead?: boolean }) {
     <section className="hs hs-cmp" id="compare" aria-labelledby="h-compare">
       <div className="wrap">
         {lead ? (
-          <SectionLead id="h-compare" eyebrow={eyebrow("compare")} title="Face to face. Issue by issue." center more={{ href: section("compare").href, label: "Compare any two" }}>
+          <SectionLead id="h-compare" title="Face to face. Issue by issue." center more={{ href: section("compare").href, label: "Compare any two" }}>
             What each candidate said on the same five issues, side by side, with the source for every line.
           </SectionLead>
         ) : (

@@ -78,8 +78,8 @@ function StateTitle({ code, name, title = name, silhouette }: { code: string; na
   return (
     <div className="stitle">
       <div className="sname">
-        {silhouette}
         <h1 className="t-h1">{title}</h1>
+        {silhouette}
       </div>
       <FollowButton id={`state-${code}`} name={name} />
     </div>

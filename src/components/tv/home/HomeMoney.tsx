@@ -3,7 +3,7 @@ import { shortMoney } from "@/lib/finance/model";
 import { dayLabel } from "@/lib/format";
 import { stateConfig } from "@/lib/states";
 import { donorMix, moneyTicker, moneyTotals, raisedVsSpent, topOutside, type TickerItem } from "@/lib/tv/home";
-import { eyebrow, section } from "@/lib/tv/nav";
+import { section } from "@/lib/tv/nav";
 import { allRaces } from "@/lib/tv/people";
 import { MotionGroup } from "../client/home/Motion";
 import { ExtLink } from "../ExtLink";
@@ -71,7 +71,7 @@ export function HomeMoney() {
         </div>
       </MotionGroup>
       <div className="wrap">
-        <SectionLead id="h-money" eyebrow={eyebrow("money")} title="Follow the money." more={{ href: section("money").href, label: "See every campaign" }}>
+        <SectionLead id="h-money" title="Follow the money." more={{ href: section("money").href, label: "See every campaign" }}>
           Who pays for each {state.name} campaign, what outside groups spend, and what is left in the bank.
         </SectionLead>
 

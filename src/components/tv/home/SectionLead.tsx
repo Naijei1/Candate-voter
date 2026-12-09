@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "../Icon";
 
-/** Eyebrow, serif title, one line of lead and the link to the full page. Shared by every homepage section. */
+/** Optional eyebrow, serif title, one line of lead and the link to the full page. Shared by every homepage section. */
 export function SectionLead({
   id,
   eyebrow,
@@ -13,7 +13,7 @@ export function SectionLead({
   center = false,
 }: {
   id: string;
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   /** Words after the title set in the accent colour. */
   accent?: string;
@@ -24,7 +24,7 @@ export function SectionLead({
   return (
     <div className={`sl${center ? " c" : ""}`}>
       <div className="sl-t">
-        <p className="eyebrow">{eyebrow}</p>
+        {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
         <h2 id={id} className="sl-h">
           {title}
           {accent ? <span className="acc"> {accent}</span> : null}
@@ -32,7 +32,7 @@ export function SectionLead({
         {children ? <p className="sl-p">{children}</p> : null}
       </div>
       {more ? (
-        <Link className="btn ghost sm sl-more" href={more.href}>
+        <Link className="sl-more" href={more.href}>
           {more.label}
           <Icon name="arrow" size="sm" />
         </Link>
