@@ -1,4 +1,5 @@
 import { EMPTY_RECORDS_MARKDOWN } from "./prompt";
+import { stripThinking } from "./thinking";
 import type { ChatAnswer, ChatSource } from "./types";
 
 const MAX_ANSWER = 8000;
@@ -26,6 +27,13 @@ export function finalizeAnswer(input: {
   snippets: readonly string[];
   groundedText: string;
   toolsCalled: number;
+  /**
+   * Set when the model still did not reply in JSON after one reminder. A plain
+   * prose reply is then shown, but only when tools returned records and the
+   * prose passes the same ungrounded-ID and URL checks. Otherwise the
+   * candidate-list summary is used as before.
+   */
+  acceptProse?: boolean;
 }): ChatAnswer {
   const allowed = dedupe(input.toolSources);
   const allowedUrls = new Set([
@@ -36,8 +44,14 @@ export function finalizeAnswer(input: {
   const parsed = input.modelText ? parseModelAnswer(input.modelText) : null;
 
   if (input.toolRecords > 0) {
-    const prose =
-      parsed?.answer_markdown.trim() || summaryFromSnippets(input.snippets);
+    const proseAnswer = !parsed && input.acceptProse ? proseFromModelText(input.modelText) : null;
+    let prose =
+      parsed?.answer_markdown.trim() || proseAnswer || summaryFromSnippets(input.snippets);
+    if (proseAnswer && (hasUngroundedId(prose, grounded) || hasUngroundedUrl(prose, allowedUrls))) {
+      // The plain-text reply cites something the tools did not return: drop it
+      // and keep the candidate-list summary built from the tool records.
+      prose = summaryFromSnippets(input.snippets);
+    }
     if (hasUngroundedId(prose, grounded) || hasUngroundedUrl(prose, allowedUrls)) {
       return {
         answer_markdown: EMPTY_RECORDS_MARKDOWN,
@@ -104,15 +118,67 @@ export function idsIn(text: string): Set<string> {
   return new Set(text.match(new RegExp(ENTITY_ID_SOURCE, "g")) ?? []);
 }
 
+/**
+ * A plain-text reply, cleaned for visitors: <thinking> and code fences removed,
+ * and any JSON object with answer_markdown cut out. Null when nothing is left.
+ */
+export function proseFromModelText(text: string | null): string | null {
+  if (!text) return null;
+  let body = stripThinking(text);
+  for (let start = body.indexOf("{"); start !== -1; start = body.indexOf("{", start + 1)) {
+    const end = balancedEnd(body, start);
+    if (end === -1) continue;
+    const candidate = tryParse(body.slice(start, end + 1));
+    if (candidate && typeof candidate.answer_markdown === "string") {
+      body = body.slice(0, start) + body.slice(end + 1);
+      break;
+    }
+  }
+  body = body
+    .replace(/```(?:json)?/gi, "")
+    .replace(/^\s*\*\*answer_markdown:\*\*.*$/gim, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  return body.length > 0 ? body : null;
+}
+
 function parseJsonObject(text: string): Record<string, unknown> | null {
-  const fenced = text.trim().match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
-  const body = fenced?.[1]?.trim() ?? text.trim();
+  const body = stripThinking(text).replace(/```(?:json)?/gi, "").trim();
   const direct = tryParse(body);
   if (direct) return direct;
-  const start = body.indexOf("{");
-  const end = body.lastIndexOf("}");
-  if (start === -1 || end <= start) return null;
-  return tryParse(body.slice(start, end + 1));
+  let firstObject: Record<string, unknown> | null = null;
+  for (let start = body.indexOf("{"); start !== -1; start = body.indexOf("{", start + 1)) {
+    const end = balancedEnd(body, start);
+    if (end === -1) continue;
+    const candidate = tryParse(body.slice(start, end + 1));
+    if (!candidate) continue;
+    if (typeof candidate.answer_markdown === "string" && candidate.answer_markdown.trim().length > 0) {
+      return candidate;
+    }
+    firstObject ??= candidate;
+  }
+  return firstObject;
+}
+
+/** Index of the `}` that closes the object opened at `start`, or -1. */
+function balancedEnd(text: string, start: number): number {
+  let depth = 0;
+  let inString = false;
+  for (let i = start; i < text.length; i += 1) {
+    const ch = text[i];
+    if (inString) {
+      if (ch === "\\") i += 1;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') inString = true;
+    else if (ch === "{") depth += 1;
+    else if (ch === "}") {
+      depth -= 1;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
 }
 
 function tryParse(text: string): Record<string, unknown> | null {
