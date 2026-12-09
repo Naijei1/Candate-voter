@@ -19,7 +19,10 @@ import { dayLabel } from "@/lib/format";
 import { KY_BALLOT_SOURCES } from "@/lib/site/ky-ballot";
 import { profileFor, type SocialAccount } from "@/lib/site/profiles";
 import { stanceIssues } from "@/lib/site/stances";
-import { stateConfig, statePath } from "@/lib/states";
+import { FederalRaceRow } from "@/components/tv/Federal";
+import { CONGRESS_SOURCE, memberForRace } from "@/lib/congress/officeholders";
+import { hasFullGuide, stateConfig, stateForFederalRaceId, statePath, type FederalStateConfig } from "@/lib/states";
+import { federalRaceFor, federalRaceTitle } from "@/lib/tv/federal";
 import { raceQuestions } from "@/lib/tv/ask";
 import { newsForRace } from "@/lib/tv/news";
 import { initials, lastName } from "@/lib/tv/party";
@@ -40,7 +43,17 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const race = raceView((await params).raceId);
+  const raceId = (await params).raceId;
+  const race = raceView(raceId);
+  const federal = race ? null : federalState(raceId);
+  if (federal) {
+    const title = federalRaceTitle(raceShape(raceId), federal.name);
+    return {
+      alternates: { canonical: `/races/${raceId}` },
+      title,
+      description: `People who filed FEC Form 2 for ${title}, and who holds the seat now.`,
+    };
+  }
   if (!race) return { title: "Race not found" };
   return {
     alternates: { canonical: `/races/${race.raceId}` },
@@ -235,9 +248,69 @@ function Finance({ race }: { race: RaceView }) {
   );
 }
 
+function federalState(raceId: string): FederalStateConfig | null {
+  const state = stateForFederalRaceId(raceId);
+  return state && !hasFullGuide(state) && raceId.startsWith(`${state.cycle}-`) ? state : null;
+}
+
+function raceShape(raceId: string): { office: "senate" | "house"; district: string | null } {
+  return raceId.includes("-senate-") ? { office: "senate", district: null } : { office: "house", district: raceId.slice(-2) };
+}
+
+async function FederalRacePage({ raceId, state }: { raceId: string; state: FederalStateConfig }) {
+  const found = await federalRaceFor(state, raceId);
+  if (found === null) notFound();
+  const title = federalRaceTitle(raceShape(raceId), state.name);
+  const holders = memberForRace(raceId);
+  return (
+    <div className="wrap page-root">
+      <Crumbs items={[{ href: "/", label: "Home" }, { href: statePath(state), label: state.name }, { label: title }]} />
+      <h1 className="t-h1 pt">{title}</h1>
+      <p className="lede">
+        {holders.length
+          ? `Held now by ${holders.map((member) => `${member.name} (${member.party})`).join(" and ")}.`
+          : "No current officeholder for this seat in our records."}{" "}
+        General election: {dayLabel(state.generalElection)}.
+      </p>
+      {found === "missing" ? (
+        <p className="em-soon">
+          <span className="soon">Coming next</span> The FEC filing records for this race did not load. Try again shortly.
+        </p>
+      ) : (
+        <ul className="fr-l" role="list">
+          <FederalRaceRow race={found} />
+        </ul>
+      )}
+      <p className="src">
+        Source:{" "}
+        <ExtLink className="xl" href={found !== "missing" && found.sourceUrl ? found.sourceUrl : "https://www.fec.gov/data/"} icon>
+          Federal Election Commission (FEC) Form 2 filings
+        </ExtLink>
+        ;{" "}
+        <ExtLink className="xl" href={CONGRESS_SOURCE.href} icon>
+          {CONGRESS_SOURCE.name}
+        </ExtLink>
+      </p>
+      <p className="em-soon">
+        <span className="soon">Coming next</span> The certified ballot, positions and campaign money for this race.
+      </p>
+      <p>
+        <Link className="btn ghost sm" href={statePath(state)}>
+          All {state.name} races
+        </Link>
+      </p>
+    </div>
+  );
+}
+
 export default async function RacePage({ params }: PageProps) {
-  const race = raceView((await params).raceId);
-  if (!race) notFound();
+  const raceId = (await params).raceId;
+  const race = raceView(raceId);
+  if (!race) {
+    const state = federalState(raceId);
+    if (state) return <FederalRacePage raceId={raceId} state={state} />;
+    notFound();
+  }
   const state = stateConfig();
   const pair = defaultPair(race);
   const compareHref = pair ? `/races/${race.raceId}/compare?a=${pair[0].id}&b=${pair[1].id}` : null;

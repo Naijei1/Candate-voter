@@ -39,7 +39,7 @@ export function StateFinder({ id, rows }: { id: string; rows: StateRow[] }) {
             <Link href={row.href}>
               <span className="code">{row.code}</span>
               <span className="nm">{row.name}</span>
-              <span className={row.covered ? "st live" : "st"}>{row.covered ? "Covered" : "Coming soon"}</span>
+              <span className={row.covered ? "st live" : "st"}>{row.covered ? "Full guide" : "Federal records"}</span>
             </Link>
           </li>
         ))}

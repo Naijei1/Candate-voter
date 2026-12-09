@@ -156,9 +156,9 @@ export function ElectionMap({ data, states, usMap }: { data: ElectionMapData; st
 
         {!zoomed ? (
           <div className="em-card" aria-live="polite">
-            <p className="em-k">{hovered?.covered ? "Covered now" : "Coming soon"}</p>
+            <p className="em-k">{hovered && !hovered.covered ? "Federal records" : "Full ballot guide"}</p>
             <p className="em-n">{hovered?.name ?? data.state.name}</p>
-            {hovered?.covered ? (
+            {!hovered || hovered.covered ? (
               <>
                 <p className="em-f">
                   {data.state.houseDistricts} U.S. House districts · 1 Senate race · {data.state.counties} counties
@@ -170,12 +170,10 @@ export function ElectionMap({ data, states, usMap }: { data: ElectionMapData; st
               </>
             ) : (
               <>
-                <p className="em-f">Candidate data is coming soon. For now you can preview its congressional district outlines.</p>
-                {hovered ? (
-                  <Link className="btn ghost sm" href={hovered.href}>
-                    Preview {hovered.name}
-                  </Link>
-                ) : null}
+                <p className="em-f">Members of Congress, FEC filings for its Senate and House races, local offices and news.</p>
+                <Link className="btn ghost sm" href={hovered.href}>
+                  Open {hovered.name}
+                </Link>
               </>
             )}
           </div>

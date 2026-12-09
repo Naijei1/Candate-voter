@@ -4,6 +4,8 @@ import test from "node:test";
 import { createCompareService } from "../src/lib/compare/service";
 import { summarizeRace } from "../src/lib/compare/summarize";
 import { postChat, type ChatDeps } from "../src/lib/chat/handler";
+import { executeChatTool } from "../src/lib/chat/tools";
+import { RESULTS_VISIBLE } from "../src/lib/tv/results-gate";
 import { activityCards } from "../src/lib/site/news-activity";
 import type { TodayCard } from "../src/lib/site/today";
 import { createRateLimiter } from "../src/lib/chat/rate-limit";
@@ -67,7 +69,38 @@ test("news and finance can be cached, and unknown routes are real 404s", () => {
   assert.match(readFileSync("src/lib/tv/people.ts", "utf8"), /person\.role === "write-in" \? "Write-in" : person\.party/);
 });
 
-test("Ask answers the six ballot questions from stored Kentucky records", async () => {
+test("Ask's Kentucky ballot tool returns the stored ballot, money, primaries and results status", async () => {
+  const ctx = { repo: new MemoryVoterRepository(), env: {}, now, root: "https://voter.example", cycle: 2026, state: "KY" };
+  const senate = await executeChatTool("get_kentucky_ballot", { raceId: "2026-senate-KY" }, ctx);
+  assert.equal(senate.ok, true);
+  if (!senate.ok) return;
+  const senateText = JSON.stringify(senate.content);
+  for (const name of ["Andy Barr", "Charles Booker", "Christopher Campbell", "Thomas Michael Murphy"]) assert.match(senateText, new RegExp(name));
+  assert.doesNotMatch(senateText, /Nate Morris/);
+  assert.match(senateText, /"party":"Republican Party","winner":"Andy Barr"/);
+  assert.match(senateText, /"party":"Democratic Party","winner":"Charles Booker"/);
+  assert.match(senateText, /"spent":14615968\.43/);
+  assert.doesNotMatch(senateText, /outside|independent expenditure/i);
+  assert.ok(senate.sources.some((source) => /elect\.ky\.gov/.test(source.url)));
+
+  const fromSenatePage = await executeChatTool("get_kentucky_ballot", { name: "McGarvey" }, { ...ctx, raceId: "2026-senate-KY", office: "senate" as const });
+  assert.equal(fromSenatePage.ok, true);
+  if (!fromSenatePage.ok) return;
+  const mcgarvey = JSON.stringify(fromSenatePage.content);
+  assert.match(mcgarvey, /Kentucky District 3/);
+  assert.match(mcgarvey, /"raised":1998328\.22/);
+  assert.match(mcgarvey, /"spent":1327899\.66/);
+  assert.ok(fromSenatePage.sources.some((source) => source.as_of === "2026-10-14" && /fec\.gov/.test(source.url)));
+
+  const general = (senate.content.races as Array<{ general: { status: string; winner?: string; certificationDue?: string | null } }>)[0]?.general;
+  if (RESULTS_VISIBLE) assert.deepEqual(general, { status: "won", winner: "Andy Barr", certified: "2026-11-23" });
+  else assert.equal(general?.status, "not certified yet");
+
+  const bad = await executeChatTool("get_kentucky_ballot", { raceId: "2026-senate-OH" }, ctx);
+  assert.equal(bad.ok, false);
+});
+
+test("Ask compares two Kentucky candidates from stored records without the model", async () => {
   const repo = new MemoryVoterRepository();
   let calls = 0;
   const converse: ConverseFn = async () => {
@@ -102,108 +135,26 @@ test("Ask answers the six ballot questions from stored Kentucky records", async 
     rateLimiter: createRateLimiter({ limit: 20, windowMs: 60_000 }),
     compare,
   };
-  async function ask(message: string, raceId?: string) {
-    const response = await postChat(new Request("https://voter.example/api/chat", {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.10" },
-      body: JSON.stringify({ message, cycle: 2026, state: "KY", ...(raceId ? { raceId } : {}) }),
-    }), deps);
-    const body = await response.json() as { answer_markdown?: string; error?: string; message?: string };
-    assert.equal(response.status, 200, `${message} ${body.message ?? ""}`);
-    return body.answer_markdown ?? "";
-  }
+  const response = await postChat(new Request("https://voter.example/api/chat", {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.10" },
+    body: JSON.stringify({ message: "Where do Barr and Booker differ and agree?", cycle: 2026, state: "KY" }),
+  }), deps);
+  assert.equal(response.status, 200);
+  const compared = ((await response.json()) as { answer_markdown: string }).answer_markdown;
 
-  const senate = await ask("Who is on the ballot for U.S. Senate?", "2026-senate-KY");
-  assert.match(senate, /Andy Barr/);
-  assert.match(senate, /Charles Booker/);
-  assert.match(senate, /Christopher Campbell/);
-  assert.match(senate, /Thomas Michael Murphy/);
-  assert.doesNotMatch(senate, /Nate Morris/);
-
-  const fromSenate = await ask("How much has Morgan McGarvey raised?", "2026-senate-KY");
-  assert.match(fromSenate, /Morgan McGarvey/);
-  assert.match(fromSenate, /1,998,328/);
-  assert.match(fromSenate, /District 3/);
-  assert.doesNotMatch(fromSenate, /couldn't find|not in the stored/i);
-
-  const won = await ask("Who won the U.S. Senate race in Kentucky?", "2026-senate-KY");
-  // The Nov 3, 2026 general results are certified (SBE, 2026-11-23).
-  assert.match(won, /\*\*Andy Barr\*\* was elected in the U\.S\. Senate race/);
-  assert.match(won, /Certified Nov 23, 2026/);
-  assert.doesNotMatch(won, /not certified yet/);
-
-  const due = await ask("When will Kentucky certify the November results?", "2026-senate-KY");
-  assert.match(due, /Certification was due Nov 23, 2026/);
-  assert.match(due, /See official results/);
-
-  const fromHouse = await ask("How much has Morgan McGarvey raised?", "2026-house-KY-03");
-  assert.match(fromHouse, /Morgan McGarvey/);
-  assert.match(fromHouse, /1,998,328/);
-
-  const compared = await ask("Where do Barr and Booker differ and agree?");
+  // The Nov 3, 2026 general results are certified (SBE, 2026-11-23). The Nova tool loop
+  // reads them through get_kentucky_ballot, which must hand the model the certified winner.
+  const wonTool = await executeChatTool("get_kentucky_ballot", { raceId: "2026-senate-KY" }, { repo: new MemoryVoterRepository(), env: {}, now, root: "https://voter.example", cycle: 2026, state: "KY" });
+  assert.equal(wonTool.ok, true);
+  if (!wonTool.ok) return;
+  const wonGeneral = (wonTool.content.races as Array<{ general: { status: string; winner?: string; certified?: string | null } }>)[0]?.general;
+  assert.equal(wonGeneral?.status, "won");
+  assert.equal(wonGeneral?.winner, "Andy Barr");
+  assert.equal(wonGeneral?.certified, "2026-11-23");
   assert.match(compared, /Where they differ/);
   assert.match(compared, /Where they agree/);
   assert.equal(calls, 0);
-});
-
-test("money, primary, and other-year questions stay on the matching stored record", async () => {
-  const repo = new MemoryVoterRepository();
-  let calls = 0;
-  const converse: ConverseFn = async () => {
-    calls += 1;
-    return { stopReason: "end_turn", message: { role: "assistant", content: [{ text: "Looked up the other year." }] } };
-  };
-  const deps: ChatDeps = {
-    env: { CANDATE_CHAT_ENABLED: "true" },
-    now,
-    repository: () => repo,
-    converse,
-    siteRoot: "https://voter.example",
-    dailyLimiter: { take: () => ({ ok: true }) },
-    rateLimiter: createRateLimiter({ limit: 20, windowMs: 60_000 }),
-  };
-  async function ask(message: string, extra: { raceId?: string; cycle?: number } = {}) {
-    const response = await postChat(new Request("https://voter.example/api/chat", {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.20" },
-      body: JSON.stringify({ message, cycle: extra.cycle ?? 2026, state: "KY", ...(extra.raceId ? { raceId: extra.raceId } : {}) }),
-    }), deps);
-    const body = await response.json() as { answer_markdown?: string; message?: string };
-    assert.equal(response.status, 200, `${message} ${body.message ?? ""}`);
-    return body.answer_markdown ?? "";
-  }
-
-  const spent = await ask("How much has Morgan McGarvey spent?", { raceId: "2026-senate-KY" });
-  assert.match(spent, /spent \$1,327,899\.66/);
-  assert.doesNotMatch(spent, /raised \$1,998,328/);
-
-  const primary = await ask("Who won the Republican Senate primary?", { raceId: "2026-senate-KY" });
-  assert.match(primary, /Andy Barr/);
-  assert.match(primary, /Republican Party primary/);
-  assert.doesNotMatch(primary, /not certified yet/);
-
-  const both = await ask("Who won the Republican primary and Democratic primary for Senate?", { raceId: "2026-senate-KY" });
-  assert.match(both, /Andy Barr/);
-  assert.match(both, /Charles Booker/);
-  assert.match(both, /Republican Party primary/);
-  assert.match(both, /Democratic Party primary/);
-
-  const campaign = await ask("How much has Andy Barr spent?", { raceId: "2026-senate-KY" });
-  assert.match(campaign, /spent \$14,615,968\.43/);
-
-  const outside = await ask("What was outside spending against Andy Barr?", { raceId: "2026-senate-KY" });
-  assert.doesNotMatch(outside, /spent \$14,615,968\.43/);
-
-  const older = await ask("Who won the 2022 Kentucky Senate race?", { raceId: "2026-senate-KY" });
-  assert.doesNotMatch(older, /not certified yet/);
-  assert.doesNotMatch(older, /Certification was due/);
-  assert.doesNotMatch(older, /was elected/);
-
-  const page = await ask("Who is on the ballot for U.S. Senate?", { raceId: "2024-senate-KY", cycle: 2024 });
-  assert.match(page, /2024|Looked up the other year/);
-  assert.doesNotMatch(page, /Andy Barr/);
-  assert.doesNotMatch(page, /November 3, 2026/);
-  assert.ok(calls <= 2);
 });
 
 test("activity keeps receipts and spending when filings already fill a page", () => {

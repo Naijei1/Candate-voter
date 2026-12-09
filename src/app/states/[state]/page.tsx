@@ -19,7 +19,12 @@ import { stateMap } from "@/lib/geo/state-maps";
 import { outlineMap } from "@/lib/geo/uncovered";
 import { CountyJump } from "@/components/tv/client/CountyJump";
 import { LOCAL_CATEGORIES, countySlug, localOffices } from "@/lib/local/offices";
-import { enabledStates, isStateCode, stateConfig, type StateConfig } from "@/lib/states";
+import { DelegationList, FederalRaces } from "@/components/tv/Federal";
+import { NewsSources } from "@/components/tv/NewsSources";
+import { delegationFor } from "@/lib/congress/officeholders";
+import { newsDirectory } from "@/lib/news/sources";
+import { ELECTION_OFFICE_SOURCE, fullGuideStates, hasFullGuide, isStateCode, stateConfig, type FederalStateConfig, type FullStateConfig, type StateConfig } from "@/lib/states";
+import { federalRecordsFor } from "@/lib/tv/federal";
 import { MY_RACES_CRUMB } from "@/lib/tv/nav";
 import { allRaces, type RaceView } from "@/lib/tv/people";
 
@@ -34,8 +39,9 @@ function covered(code: string): StateConfig | null {
   return isStateCode(code) && stateConfig(code).enabled ? stateConfig(code) : null;
 }
 
+/** Full-guide states are built ahead; the others read FEC rows on first request, then hourly. */
 export function generateStaticParams() {
-  return [...US_POSTALS].map((code) => ({ state: code.toLowerCase() }));
+  return fullGuideStates().map((state) => ({ state: state.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -44,8 +50,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const state = covered(code);
   return {
     alternates: { canonical: `/states/${code.toLowerCase()}` },
-    title: state ? `${state.name} federal races` : `${stateName(code)}: coming later`,
-    description: state ? `U.S. Senate and House races in ${state.name}, with maps by district and county.` : undefined,
+    title: state ? `${state.name} federal races` : stateName(code),
+    description: state
+      ? hasFullGuide(state)
+        ? `U.S. Senate and House races in ${state.name}, with maps by district and county.`
+        : `${state.name}'s members of Congress, FEC filings for its U.S. Senate and House races, and its local offices.`
+      : undefined,
     robots: state ? undefined : { index: false },
   };
 }
@@ -102,7 +112,7 @@ function SetHead({ id, race }: { id: string; race: RaceView }) {
   );
 }
 
-function CoveredState({ state }: { state: StateConfig }) {
+function CoveredState({ state }: { state: FullStateConfig }) {
   const map = stateMap(state.code);
   const races = allRaces(state);
   const senate = races.find((race) => race.office === "senate") ?? null;
@@ -353,18 +363,22 @@ function CoveredState({ state }: { state: StateConfig }) {
   );
 }
 
-function UncoveredState({ code }: { code: string }) {
-  const name = stateName(code);
+async function FederalState({ state }: { state: FederalStateConfig }) {
+  const code = state.code;
+  const name = state.name;
   const outline = outlineMap(code);
-  const home = enabledStates()[0];
-  const slots = outline.count === 1 ? ["At large"] : Array.from({ length: outline.count }, (_, index) => `District ${index + 1}`);
+  const delegation = delegationFor(code);
+  const records = await federalRecordsFor(state);
+  const local = localOffices(code);
+  const news = newsDirectory(code);
+  const offices = (local?.offices ?? []).filter((office) => !office.onlyCounty);
   return (
     <>
       <div className="wrap">
         <Crumbs items={[{ href: "/", label: "Home" }, { href: "/states", label: "States" }, { label: name }]} />
         <StateTitle code={code} name={name} silhouette={outline.districts.length ? <Silhouette viewBox={outline.viewBox} paths={outline.districts.map((district) => district.d)} /> : null} />
         <p className="cov-line">
-          <span className="covtag">Coming soon</span> {name} is not covered yet. This page shows its districts, with no candidate data.
+          Members of Congress, FEC filings, local offices and news for {name}. <span className="soon">Coming next</span> The full ballot guide.
         </p>
         {outline.districts.length ? (
           <div className="mapbox plain">
@@ -387,69 +401,102 @@ function UncoveredState({ code }: { code: string }) {
             </svg>
           </div>
         ) : null}
-        <div className="legend">
-          <span>
-            <i className="sw" />
-            District outline, 119th Congress
-          </span>
-        </div>
         <dl className="stats">
           <div>
             <dt>U.S. House districts</dt>
-            <dd>{outline.count || "—"}</dd>
+            <dd>{state.houseDistricts}</dd>
           </div>
           <div>
-            <dt>Candidates on file</dt>
-            <dd>0</dd>
+            <dt>U.S. Senators</dt>
+            <dd>{delegation.senators.length}</dd>
           </div>
           <div>
-            <dt>Coverage</dt>
-            <dd className="sm">Not yet</dd>
+            <dt>{`General election, ${state.cycle}`}</dt>
+            <dd className="sm">{dayLabel(state.generalElection).replace(/, \d{4}$/, "")}</dd>
           </div>
         </dl>
         <p className="src">
-          District count:{" "}
+          District lines:{" "}
           <ExtLink className="xl" href="https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html" icon>
-            U.S. Census Bureau, 119th Congress boundaries
+            U.S. Census Bureau
           </ExtLink>
         </p>
-        <div className="sec">
+        <p>
+          <ExtLink className="btn ghost sm" href={state.voterInfo.href} icon>
+            Where to vote: {state.voterInfo.label}
+          </ExtLink>
+        </p>
+
+        <DelegationList delegation={delegation} stateName={name} />
+        <FederalRaces records={records} stateName={name} cycle={state.cycle} />
+
+        <section className="sec lv" aria-labelledby="h-local" id="local">
           <div className="sec-head">
             <div>
-              <h2 className="sec-t">U.S. House races</h2>
+              <h2 id="h-local" className="sec-t">
+                Local offices
+              </h2>
+              <p className="sec-sub">The offices {name} voters elect close to home.</p>
             </div>
+            <Link className="viewall" href="#local">
+              All local offices
+              <Icon name="right" size="sm" />
+            </Link>
           </div>
-          <ul className="slots">
-            {slots.map((slot) => (
-              <li key={slot}>
-                <b>{slot}</b>
-                <span>Awaiting verified filings</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="sec">
+          {offices.length ? (
+            <ul className="lv-g" role="list">
+              {LOCAL_CATEGORIES.map((category) => {
+                const rows = offices.filter((office) => office.category === category.id);
+                if (rows.length === 0) return null;
+                return (
+                  <li key={category.id}>
+                    <h3>{category.label}</h3>
+                    <p>{rows.map((office) => office.name).join(" · ")}</p>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="em-soon">The local office list for {name} is missing from our records.</p>
+          )}
+          <p className="em-soon">
+            <span className="soon">Coming next</span> Official county clerk ballots, with everyone running.
+          </p>
+        </section>
+
+        {news ? (
+          <div id="news">
+            <NewsSources directory={news} />
+          </div>
+        ) : null}
+
+        <section className="sec" aria-labelledby="h-official">
           <div className="sec-head">
             <div>
-              <h2 className="sec-t">Before a state is covered</h2>
+              <h2 id="h-official" className="sec-t">
+                Official election office
+              </h2>
             </div>
           </div>
-          <ul className="checks">
-            {["Candidate filings from the state election office", "Campaign reports from the FEC", "District and county maps", "Election dates from the state calendar"].map((item) => (
-              <li key={item}>
-                <Icon name="check" size="sm" />
-                {item}
-              </li>
-            ))}
-          </ul>
-          {home ? (
-            <p>
-              <Link className="btn primary" href={`/states/${home.slug}`}>
-                See {home.name}, which is covered
-              </Link>
-            </p>
-          ) : null}
-        </div>
+          <p>
+            <ExtLink className="xl" href={state.electionOffice.href} icon>
+              {state.electionOffice.label}
+            </ExtLink>
+          </p>
+          <p className="src">
+            Source:{" "}
+            <ExtLink className="xl" href={ELECTION_OFFICE_SOURCE.href} icon>
+              {ELECTION_OFFICE_SOURCE.name}
+            </ExtLink>
+          </p>
+        </section>
+        <p className="page-f">
+          <ReportButton>
+            <Icon name="flag" size="sm" />
+            Report an error
+          </ReportButton>
+          <Link href="/sources#coverage">Coverage status</Link>
+        </p>
       </div>
     </>
   );
@@ -460,5 +507,6 @@ export default async function StatePage({ params }: PageProps) {
   const code = raw.toUpperCase();
   if (raw !== raw.toLowerCase() || !US_POSTALS.has(code)) notFound();
   const state = covered(code);
-  return state ? <CoveredState state={state} /> : <UncoveredState code={code} />;
+  if (!state) notFound();
+  return hasFullGuide(state) ? <CoveredState state={state} /> : <FederalState state={state} />;
 }

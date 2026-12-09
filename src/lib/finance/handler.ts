@@ -1,7 +1,7 @@
 import { candidateStatesFromEnv } from "../data/candidate-states";
 import { cyclesFromEnv } from "../data/cycles";
 import { createDynamoRepository } from "../data/repository";
-import { FecClient, fecApiKeyFromEnv } from "../fec/client";
+import { FecClient, fecApiKeyFromEnv, fecHourlyLimitFromEnv } from "../fec/client";
 import { runTotalsIngest, type TotalsIngestSummary } from "./ingest";
 
 /** Leave this much of the Lambda lifetime so the status row can be written. */
@@ -16,7 +16,7 @@ let repo: ReturnType<typeof createDynamoRepository> | undefined;
 export async function handler(event: unknown = {}, context?: LambdaContext): Promise<TotalsIngestSummary> {
   void event;
   repo ??= createDynamoRepository();
-  const hourlyLimit = numberFromEnv(process.env.FEC_HOURLY_LIMIT) ?? 1000;
+  const hourlyLimit = fecHourlyLimitFromEnv();
   const fec = new FecClient({
     apiKey: fecApiKeyFromEnv(),
     baseUrl: process.env.FEC_API_BASE_URL,

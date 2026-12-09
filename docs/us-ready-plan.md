@@ -1,6 +1,8 @@
 # THE VOTE: US-ready plan
 
-Done on `opus/us-ready`: `src/lib/states.ts` holds district count, time zones, election day, results and filing links, and map files. Kentucky is the only enabled state. Race ids, poll closing, results links, timestamp zone, county map path, sitemap and follow return paths read from it. A test pins the output to the old Kentucky values.
+Update, Dec 2026: all 50 states are enabled with federal records only (members of Congress, FEC Form 2 races, local office types, news sources). Kentucky keeps the full guide. Ask's Kentucky keyword module is gone; questions go to the Converse tool loop. See [fifty-state-sync.md](fifty-state-sync.md). Phases 2–4 below still apply to a second full guide.
+
+Done on `opus/us-ready`: `src/lib/states.ts` holds district count, time zones, election day, results and filing links, and map files. Kentucky was then the only enabled state. Race ids, poll closing, results links, timestamp zone, county map path, sitemap and follow return paths read from it. A test pins the output to the old Kentucky values.
 
 ## Audit: where Kentucky is still fixed
 

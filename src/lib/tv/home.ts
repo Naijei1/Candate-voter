@@ -5,7 +5,7 @@ import { stateMap } from "@/lib/geo/state-maps";
 import { kyStatewide } from "@/lib/site/ky-statewide";
 import { profileFor } from "@/lib/site/profiles";
 import { stanceIssues, stancesFor } from "@/lib/site/stances";
-import { stateConfig, type StateConfig } from "@/lib/states";
+import { stateConfig, type FullStateConfig, type StateConfig } from "@/lib/states";
 import { latestFiling } from "./featured";
 import { lastName, partyInfo, type PartyKey } from "./party";
 import { allPeople, allRaces, defaultPair, type PersonView, type RaceView } from "./people";
@@ -83,7 +83,7 @@ function officer(row: ReturnType<typeof kyStatewide>["officers"][number]): MapOf
   return { id: row.id, office: row.office, name: row.name, party: party.key, partyTag: party.tag, photo: row.photo?.src ?? null, term: row.term, site: row.officialSite };
 }
 
-export function electionMapData(state: StateConfig = stateConfig()): ElectionMapData {
+export function electionMapData(state: FullStateConfig = stateConfig()): ElectionMapData {
   const map = stateMap(state.code);
   const races = allRaces(state);
   const house = races.filter((race) => race.office === "house");

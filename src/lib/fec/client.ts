@@ -329,6 +329,16 @@ export class FecClient {
   }
 }
 
+/** Calls per hour when FEC_HOURLY_LIMIT is unset: under the free key's 1,000. */
+export const DEFAULT_FEC_HOURLY_LIMIT = 900;
+
+export function fecHourlyLimitFromEnv(
+  env: Record<string, string | undefined> = process.env,
+): number {
+  const parsed = Number(env.FEC_HOURLY_LIMIT?.trim() || NaN);
+  return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : DEFAULT_FEC_HOURLY_LIMIT;
+}
+
 export function fecApiKeyFromEnv(
   env: Record<string, string | undefined> = process.env,
 ): string {

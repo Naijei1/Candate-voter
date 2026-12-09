@@ -248,8 +248,9 @@ test("candidate photos fill the same box on every screen", () => {
   assert.match(css, /\.ccard \.ph img \{ position: absolute; inset: 0; \}/);
 });
 
-test("Ask stays Kentucky only and the map tabs say what they show", () => {
-  assert.match(CHAT_SYSTEM_PROMPT, /Kentucky's U\.S\. Senate and U\.S\. House races/);
+test("Ask covers the 50 states and the map tabs say what they show", () => {
+  assert.match(CHAT_SYSTEM_PROMPT, /all 50 states/);
+  assert.match(CHAT_SYSTEM_PROMPT, /Kentucky/);
   assert.equal(/President, Senate, and House races/.test(CHAT_SYSTEM_PROMPT), false);
   assert.equal(/ask which state or race/i.test(CHAT_SYSTEM_PROMPT), false);
   // v12 moved the map tabs to the state page.

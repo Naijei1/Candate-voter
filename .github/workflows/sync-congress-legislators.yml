@@ -1,0 +1,41 @@
+name: Sync members of Congress
+on:
+  schedule:
+    # Mondays, 11:00 UTC
+    - cron: "0 11 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: sync-congress-legislators
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Refresh data/us-congressional-officeholders.json
+        run: npm run sync:congress
+      - name: Check the dataset still loads
+        run: node --import tsx --test test/congress.test.ts
+      - name: Open a pull request when members changed
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: automation/sync-congress-legislators
+          delete-branch: true
+          add-paths: data/us-congressional-officeholders.json
+          commit-message: "Sync members of Congress from unitedstates/congress-legislators"
+          title: "Sync members of Congress"
+          body: |
+            Weekly refresh of `data/us-congressional-officeholders.json` from the public
+            [unitedstates/congress-legislators](https://github.com/unitedstates/congress-legislators)
+            dataset (`legislators-current.json` and `legislators-social-media.json`, CC0).
+            The 50 states only; delegates for D.C. and the territories are left out.
+            Review the member changes before merging.

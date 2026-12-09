@@ -18,9 +18,10 @@ Parameters:
     MinLength: 1
     Description: >
       api.data.gov key sent as api_key. DEMO_KEY is the public demo key
-      (about 10 calls per hour). A free key allows 1,000 calls per hour.
+      (about 10 calls per hour). A free key allows 1,000 calls per hour;
+      both Lambdas set FEC_HOURLY_LIMIT to 900 to stay under it.
       Ask APIinfo@fec.gov to raise it to 7,200 per hour, then set
-      FEC_HOURLY_LIMIT to that number. Do not commit this value.
+      FEC_HOURLY_LIMIT to a number below that. Do not commit this value.
   ScheduleExpression:
     Type: String
     Default: rate(6 hours)
@@ -39,6 +40,14 @@ Parameters:
       Optional name of the existing Amplify SSR compute role. When set, this
       stack's compute policy is attached to it. The policy name is generated.
       Leave empty and attach output AmplifyComputePolicyArn yourself.
+  BedrockGuardrailId:
+    Type: String
+    Default: 83l9f3nyud40
+    AllowedPattern: "^$|[a-z0-9]{1,64}"
+    Description: >
+      Existing Bedrock Guardrail the Amplify app sends as BEDROCK_GUARDRAIL_ID.
+      This stack grants bedrock:ApplyGuardrail on it and does not create it.
+      Leave empty to skip the grant.
   GoogleClientId:
     Type: String
     Default: ""
@@ -52,6 +61,7 @@ Parameters:
 
 Conditions:
   AttachAmplifyPolicy: !Not [!Equals [!Ref AmplifyComputeRoleName, ""]]
+  HasGuardrail: !Not [!Equals [!Ref BedrockGuardrailId, ""]]
   HasGoogle: !And
     - !Not [!Equals [!Ref GoogleClientId, ""]]
     - !Not [!Equals [!Ref GoogleClientSecret, ""]]
@@ -122,9 +132,9 @@ Resources:
           CANDATE_TABLE_NAME: !Ref TableName
           FEC_API_KEY: !Ref FecApiKey
           FEC_API_BASE_URL: https://api.open.fec.gov/v1
-          FEC_HOURLY_LIMIT: "1000"
+          FEC_HOURLY_LIMIT: "900"
           FEC_MIN_DELAY_MS: "0"
-          CANDATE_STATES: KY
+          CANDATE_STATES: "AL,AK,AZ,AR,CA,CO,CT,DE,FL,GA,HI,ID,IL,IN,IA,KS,KY,LA,ME,MD,MA,MI,MN,MS,MO,MT,NE,NV,NH,NJ,NM,NY,NC,ND,OH,OK,OR,PA,RI,SC,SD,TN,TX,UT,VT,VA,WA,WV,WI,WY"
       Policies:
         - Version: "2012-10-17"
           Statement:
@@ -185,9 +195,9 @@ Resources:
           CANDATE_TABLE_NAME: !Ref TableName
           FEC_API_KEY: !Ref FecApiKey
           FEC_API_BASE_URL: https://api.open.fec.gov/v1
-          FEC_HOURLY_LIMIT: "1000"
+          FEC_HOURLY_LIMIT: "900"
           FEC_MIN_DELAY_MS: "0"
-          CANDATE_STATES: KY
+          CANDATE_STATES: "AL,AK,AZ,AR,CA,CO,CT,DE,FL,GA,HI,ID,IL,IN,IA,KS,KY,LA,ME,MD,MA,MI,MN,MS,MO,MT,NE,NV,NH,NJ,NM,NY,NC,ND,OH,OK,OR,PA,RI,SC,SD,TN,TX,UT,VT,VA,WA,WV,WI,WY"
       Policies:
         - Version: "2012-10-17"
           Statement:
@@ -383,7 +393,8 @@ Resources:
     Type: AWS::IAM::ManagedPolicy
     Properties:
       Description: >-
-        Amplify SSR access for accounts, site copy, brand images, and correction review.
+        Amplify SSR access for accounts, site copy, brand images, correction review,
+        and Ask on Amazon Nova Micro or Nova Lite with the Bedrock Guardrail.
         Does not grant DeleteItem on filing rows.
       Roles: !If
         - AttachAmplifyPolicy
@@ -431,6 +442,26 @@ Resources:
               ForAllValues:StringEquals:
                 dynamodb:LeadingKeys:
                   - CORRECTIONS
+          # Ask's default model and its nova-lite override. The US inference profiles
+          # route to us-east-1, us-east-2 and us-west-2, so the foundation-model ARNs
+          # use a region wildcard. Haiku and Sonnet overrides need their own grant.
+          - Sid: AskNovaConverse
+            Effect: Allow
+            Action:
+              - bedrock:InvokeModel
+            Resource:
+              - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/us.amazon.nova-micro-v1:0
+              - !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/us.amazon.nova-lite-v1:0
+              - arn:aws:bedrock:*::foundation-model/amazon.nova-micro-v1:0
+              - arn:aws:bedrock:*::foundation-model/amazon.nova-lite-v1:0
+          - !If
+            - HasGuardrail
+            - Sid: AskGuardrail
+              Effect: Allow
+              Action:
+                - bedrock:ApplyGuardrail
+              Resource: !Sub arn:aws:bedrock:${AWS::Region}:${AWS::AccountId}:guardrail/${BedrockGuardrailId}
+            - !Ref AWS::NoValue
 
 Outputs:
   TableName:

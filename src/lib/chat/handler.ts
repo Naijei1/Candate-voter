@@ -10,6 +10,7 @@ import type { ApiRepository } from "../api/deps";
 import { json } from "../api/http";
 import { originFromRequest } from "../api/public-origin";
 import { censusZipDistricts, type ZipDistrictHit } from "../geo/zip-districts";
+import { isStateCode } from "../states";
 import {
   ALIGNMENT_DISABLED_MARKDOWN,
   answerAlignment,
@@ -21,42 +22,26 @@ import {
   chatEnabled,
   coldAskBudgetMs,
 } from "./config";
-import { definitionAnswer } from "./definitions";
-import { storedRaceAnswer, usesStoredKentuckyCycle } from "./facts";
-import { kentuckyRunningAnswer } from "./kentucky";
-import { outOfScopeMarkdown } from "./state-copy";
-import { notesAnswer } from "./notes";
 import { alignSourceAsOf } from "./freshness";
 import { CHAT_TIMEOUT_MESSAGE, ChatUnavailableError, isAbortError, unavailableBody } from "./errors";
 import { createBedrockConverse } from "./converse";
 import {
-  asksForAnotherState,
-  CLARIFY_RACE_MARKDOWN,
-  askedChamber,
-  hasPlaceContext,
   isAlignmentRequest,
-  isScopedRosterQuestion,
   isSingleContestScope,
-  isUpcomingElectionsQuestion,
-  isVagueRunningQuestion,
-  BALLOT_ROSTER,
-  cycleMentionedIn,
   stateMentionedIn,
-  needsRaceClarification,
   chamberFromRaceId,
   stateFromRaceId,
   visitorQuestion,
   yearFromRaceId,
 } from "./intent";
 import { polishChatAnswer, type AnswerScope } from "./polish";
-import { answerUpcoming } from "./upcoming";
-import { isVotingAdvice, VOTING_ADVICE_MARKDOWN } from "./prompt";
+import { GOVERNMENT_ONLY_MARKDOWN, isOutOfScope, isVotingAdvice, VOTING_ADVICE_MARKDOWN } from "./prompt";
 import { trustedClientAddress, type RateLimiter } from "./rate-limit";
 import { createAiLimits, DAILY_LIMIT_MESSAGE } from "../limits/dynamo-limit";
 import { parseChatRequest } from "./request";
-import { isStateRosterQuestion, answerKnownPlace, answerScopedRace, answerStateRoster } from "./roster";
 import { limitAnswerToRaceScope } from "./scope";
 import { runGroundedChat } from "./run";
+import { stripThinking } from "./thinking";
 import type { ChatAnswer, ChatRequest, ConverseFn } from "./types";
 
 export type ChatDeps = {
@@ -150,40 +135,15 @@ async function answerChat(
   }
 
   const threadId = parsed.threadId ?? randomUUID();
-  if (isVotingAdvice(parsed.message)) {
+  const refuse = (answer_markdown: string) => {
     logOutcome({ refused: true, tools: [], latencyMs: Date.now() - started, mode: "factual" });
-    return json(
-      chatBody(
-        {
-          answer_markdown: VOTING_ADVICE_MARKDOWN,
-          sources: [],
-          refused: true,
-          mode: "factual",
-        },
-        threadId,
-        parsed.message,
-        parsed,
-        origin,
-      ),
-    );
-  }
+    return json(chatBody({ answer_markdown, sources: [], refused: true, mode: "factual" }, threadId, parsed.message, parsed, origin));
+  };
+  if (isVotingAdvice(parsed.message)) return refuse(VOTING_ADVICE_MARKDOWN);
+  if (isOutOfScope(visitorQuestion(parsed.message))) return refuse(GOVERNMENT_ONLY_MARKDOWN);
 
-  const scoped = await withZipState(parsed, deps);
+  const asked = withNamedState(await withZipState(parsed, deps));
   signal.throwIfAborted();
-  const ballotRoster = BALLOT_ROSTER.test(scoped.message);
-  const mentionedState = stateMentionedIn(scoped.message.replace(BALLOT_ROSTER, ""));
-  const contextState = scoped.state ?? stateFromRaceId(scoped.raceId) ?? mentionedState;
-  if (ballotRoster && contextState && contextState !== "KY") {
-    logOutcome({ refused: false, tools: [], latencyMs: Date.now() - started, mode: "factual" });
-    return json(chatBody({
-      answer_markdown: outOfScopeMarkdown(),
-      sources: [],
-      refused: false,
-      mode: "factual",
-    }, threadId, scoped.message, scoped, origin));
-  }
-  const kentuckyRoster = ballotRoster || (mentionedState === "KY" && isVagueRunningQuestion(scoped.message));
-  const asked = kentuckyRoster && !hasPlaceContext(scoped) ? { ...scoped, state: "KY" } : scoped;
 
   const comparison = await comparisonAnswer(asked, trustedClientAddress(request), deps.compare);
   if (comparison) {
@@ -195,32 +155,12 @@ async function answerChat(
     return json(chatBody(comparison.answer, threadId, asked.message, asked, origin, false));
   }
 
-  const notes = await notesAnswer(asked);
-  if (notes) {
-    logOutcome({ refused: false, tools: ["notes"], latencyMs: Date.now() - started, mode: "factual" });
-    return json(chatBody(notes, threadId, asked.message, asked, origin));
-  }
+  const siteRoot =
+    deps.siteRoot ??
+    `${originFromRequest(request)}${basePathFromEnv(deps.env)}`;
 
   if (isAlignmentRequest(asked.message)) {
-    if (!alignmentEnabled(deps.env)) {
-      logOutcome({ refused: true, tools: [], latencyMs: Date.now() - started, mode: "factual" });
-      return json(
-        chatBody(
-          {
-            answer_markdown: ALIGNMENT_DISABLED_MARKDOWN,
-            sources: [],
-            refused: true,
-            mode: "factual",
-          },
-          threadId,
-          asked.message,
-          asked,
-          origin,
-        ),
-      );
-    }
-    const siteRoot =
-      deps.siteRoot ?? `${originFromRequest(request)}${basePathFromEnv(deps.env)}`;
+    if (!alignmentEnabled(deps.env)) return refuse(ALIGNMENT_DISABLED_MARKDOWN);
     try {
       const answer = await answerAlignment({
         request: asked,
@@ -243,162 +183,8 @@ async function answerChat(
     }
   }
 
-  const question = visitorQuestion(asked.message);
-  const questionState = stateMentionedIn(question);
-  const questionCycle = cycleMentionedIn(question) ?? asked.cycle ?? yearFromRaceId(asked.raceId);
-  if (
-    !isSingleContestScope(asked) &&
-    (questionState ?? contextState ?? "KY") === "KY" &&
-    (questionCycle == null || questionCycle === 2026)
-  ) {
-    const district = kentuckyRunningAnswer(question, { districtOnly: true });
-    if (district) {
-      logOutcome({ refused: false, tools: ["kentucky"], latencyMs: Date.now() - started, mode: "factual" });
-      return json(chatBody(district, threadId, asked.message, asked, origin));
-    }
-  }
-
-  if (/\bon the ballot\b|\bnominees?\b/i.test(question) && usesStoredKentuckyCycle(question, asked.raceId, asked.cycle)) {
-    const listed = kentuckyRunningAnswer(question);
-    if (listed) {
-      logOutcome({ refused: false, tools: ["kentucky"], latencyMs: Date.now() - started, mode: "factual" });
-      return json(chatBody(listed, threadId, asked.message, asked, origin, false));
-    }
-  }
-
-  if (isScopedRosterQuestion(asked)) {
-    const siteRoot =
-      deps.siteRoot ?? `${originFromRequest(request)}${basePathFromEnv(deps.env)}`;
-    const answer = await answerScopedRace({
-      request: asked,
-      ctx: chatCtx(deps, now, siteRoot, asked),
-    });
-    if ("unavailable" in answer) {
-      return json({ error: "unavailable", message: answer.message }, 503);
-    }
-    logOutcome({
-      refused: answer.refused,
-      tools: ["race"],
-      latencyMs: Date.now() - started,
-      mode: "factual",
-    });
-    return json(chatBody(answer, threadId, asked.message, asked, origin));
-  }
-
-  if (isStateRosterQuestion(asked.message, asked.state)) {
-    const siteRoot =
-      deps.siteRoot ?? `${originFromRequest(request)}${basePathFromEnv(deps.env)}`;
-    const answer = await answerStateRoster({
-      request: asked,
-      ctx: chatCtx(deps, now, siteRoot, asked),
-    });
-    if ("unavailable" in answer) {
-      return json({ error: "unavailable", message: answer.message }, 503);
-    }
-    logOutcome({
-      refused: answer.refused,
-      tools: ["roster"],
-      latencyMs: Date.now() - started,
-      mode: "factual",
-    });
-    return json(chatBody(answer, threadId, asked.message, asked, origin));
-  }
-
-  const defined = definitionAnswer(asked.message);
-  if (defined) {
-    if (hasPlaceContext(asked)) {
-      defined.answer_markdown = defined.answer_markdown.replace(
-        "Name a state or race and I can look up the FEC Form 2 filings for it.",
-        "I can look up the FEC Form 2 filings for this page.",
-      );
-    }
-    logOutcome({ refused: false, tools: [], latencyMs: Date.now() - started, mode: "factual" });
-    return json(chatBody(defined, threadId, asked.message, asked, origin));
-  }
-
-  if (isUpcomingElectionsQuestion(asked.message)) {
-    const siteRoot =
-      deps.siteRoot ?? `${originFromRequest(request)}${basePathFromEnv(deps.env)}`;
-    try {
-      const answer = await answerUpcoming({
-        request: asked,
-        ctx: chatCtx(deps, now, siteRoot, asked),
-      });
-      if ("unavailable" in answer) {
-        return json({ error: "unavailable", message: answer.message }, 503);
-      }
-      logOutcome({
-        refused: answer.refused,
-        tools: ["upcoming"],
-        latencyMs: Date.now() - started,
-        mode: "factual",
-      });
-      return json(chatBody(answer, threadId, asked.message, asked, origin));
-    } catch (error) {
-      const name = error instanceof Error ? error.name : "Error";
-      console.error(`Upcoming lookup failed: ${name}`);
-      return json({ error: "unavailable", message: "Filing records are unavailable." }, 503);
-    }
-  }
-
-  const chamber = askedChamber(asked.message);
-  if (
-    isVagueRunningQuestion(asked.message) &&
-    !asked.candidateId &&
-    (asked.state || asked.zip || asked.raceId) &&
-    (!asked.raceId || chamber === "senate" || chamber === "house")
-  ) {
-    const siteRoot =
-      deps.siteRoot ?? `${originFromRequest(request)}${basePathFromEnv(deps.env)}`;
-    const answer = await answerKnownPlace({
-      request: asked,
-      ctx: chatCtx(deps, now, siteRoot, asked),
-    });
-    if ("unavailable" in answer) {
-      return json({ error: "unavailable", message: answer.message }, 503);
-    }
-    logOutcome({
-      refused: answer.refused,
-      tools: ["place"],
-      latencyMs: Date.now() - started,
-      mode: "factual",
-    });
-    return json(chatBody(answer, threadId, asked.message, asked, origin));
-  }
-
-  const kentucky = kentuckyRunningAnswer(question);
-  if (kentucky) {
-    logOutcome({ refused: false, tools: ["kentucky"], latencyMs: Date.now() - started, mode: "factual" });
-    return json(chatBody(kentucky, threadId, asked.message, asked, origin));
-  }
-
-  if (needsRaceClarification(asked)) {
-    logOutcome({ refused: false, tools: [], latencyMs: Date.now() - started, mode: "factual" });
-    return json(
-      chatBody(
-        {
-          answer_markdown: CLARIFY_RACE_MARKDOWN,
-          sources: [],
-          refused: false,
-          mode: "factual",
-        },
-        threadId,
-        asked.message,
-        asked,
-        origin,
-      ),
-    );
-  }
-
-  const stored = storedRaceAnswer(asked.message, now, asked.raceId, asked.cycle);
-  if (stored) {
-    logOutcome({ refused: false, tools: ["records"], latencyMs: Date.now() - started, mode: "factual" });
-    return json(chatBody(stored, threadId, asked.message, asked, origin, false));
-  }
-
-  const siteRoot =
-    deps.siteRoot ??
-    `${originFromRequest(request)}${basePathFromEnv(deps.env)}`;
+  // Every other government, election, candidate, officeholder, local-office and
+  // finance question goes to the Bedrock tool-calling loop.
   const daily = await (deps.dailyLimiter ?? createAiLimits(deps.env).daily).take("daily", deps.now?.getTime() ?? Date.now());
   signal.throwIfAborted();
   if (!daily.ok) {
@@ -408,7 +194,7 @@ async function answerChat(
       { "Retry-After": String(daily.retryAfterSeconds) },
     );
   }
-  let answer = await runGroundedChat({
+  const answer = await runGroundedChat({
     request: asked,
     env: deps.env,
     converse: deps.converse ?? createBedrockConverse(deps.env),
@@ -416,18 +202,6 @@ async function answerChat(
     signal,
     ctx: chatCtx(deps, now, siteRoot, asked),
   });
-  if (asksForAnotherState(answer.answer_markdown) && hasPlaceContext(asked)) {
-    const replaced = isSingleContestScope(asked)
-      ? await answerScopedRace({
-          request: asked,
-          ctx: chatCtx(deps, now, siteRoot, asked),
-        })
-      : await answerKnownPlace({
-          request: asked,
-          ctx: chatCtx(deps, now, siteRoot, asked),
-        });
-    if (!("unavailable" in replaced)) answer = { ...answer, ...replaced };
-  }
   logOutcome({
     refused: answer.refused,
     tools: answer.tools,
@@ -435,8 +209,22 @@ async function answerChat(
     modelId: answer.modelId,
     inputTokens: answer.usage.inputTokens,
     outputTokens: answer.usage.outputTokens,
+    ...(answer.guardrail ? { guardrail: true } : {}),
   });
   return json(chatBody(answer, threadId, asked.message, asked, origin));
+}
+
+/**
+ * A state page sends its postal code, but a question that names a different
+ * state is about that state. Race and candidate pages stay locked to their contest.
+ */
+function withNamedState(asked: ChatRequest): ChatRequest {
+  if (asked.raceId || asked.candidateId || !asked.state) return asked;
+  const named = stateMentionedIn(visitorQuestion(asked.message));
+  if (!named || named === asked.state || !isStateCode(named)) return asked;
+  const { zip: _zip, ...rest } = asked;
+  void _zip;
+  return { ...rest, state: named };
 }
 
 function chatBody(
@@ -447,7 +235,8 @@ function chatBody(
   origin: string,
   applyPageScope = true,
 ) {
-  const prepared = polishChatAnswer(answer, priorMessage, applyPageScope ? answerScope(asked) : undefined);
+  const visible = { ...answer, answer_markdown: stripThinking(answer.answer_markdown) };
+  const prepared = polishChatAnswer(visible, priorMessage, applyPageScope ? answerScope(asked) : undefined);
   const polished = applyPageScope ? limitAnswerToRaceScope(prepared, asked) : prepared;
   const refreshedAt = polished.refreshedAt;
   return {
