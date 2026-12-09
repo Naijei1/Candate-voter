@@ -6,7 +6,7 @@ const staticPaths = new Set([
   "/", "/about", "/accessibility", "/account", "/admin", "/admin/brand",
   "/admin/checks", "/admin/corrections", "/admin/features", "/ask",
   "/ballot", "/candidates", "/contact", "/finance", "/finance/example",
-  "/map", "/news", "/officeholders",
+  "/history", "/map", "/news", "/officeholders",
   "/privacy", "/sign-in", "/sources", "/states/ky", "/terms", "/updates",
 ]);
 

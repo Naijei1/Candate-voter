@@ -1,0 +1,7245 @@
+{
+ "retrievedAt": "2026-12-09",
+ "sources": {
+  "workbook": {
+   "label": "THE VOTE research workbook, U.S. Presidents, Vice Presidents and Members of Congress (prepared Dec. 3, 2026)",
+   "covers": "presidents, vice presidents, 120th Congress counts"
+  },
+  "senate": {
+   "label": "U.S. Senate, Party Division",
+   "url": "https://www.senate.gov/about/parties-leadership/party-division.htm",
+   "covers": "Senate seat counts and majority party, 1st to 119th Congress"
+  },
+  "house": {
+   "label": "U.S. House History, Party Divisions of the House of Representatives, 1789 to Present",
+   "url": "https://history.house.gov/Institution/Party-Divisions/Party-Divisions/",
+   "covers": "House seat counts as of initial election results, 1st to 119th Congress"
+  }
+ },
+ "presidents": [
+  {
+   "number": 1,
+   "name": "George Washington",
+   "start": "1789-04-30",
+   "end": "1797-03-04",
+   "party": "Unaffiliated",
+   "ideologyScore": null,
+   "ideologyLabel": "No score (no record in Voteview)",
+   "notes": "Positions: strong but limited national government; neutrality in foreign wars; warned against parties in his Farewell Address. Reputation: revered, dignified and reserved; set the two-term precedent; consistently ranked among the greatest presidents."
+  },
+  {
+   "number": 2,
+   "name": "John Adams",
+   "start": "1797-03-04",
+   "end": "1801-03-04",
+   "party": "Federalist",
+   "ideologyScore": null,
+   "ideologyLabel": "No score (no record in Voteview)",
+   "notes": "Positions: Federalist; avoided war with France; signed the Alien and Sedition Acts. Reputation: brilliant, principled but prickly and thin-skinned; lost re-election to Jefferson."
+  },
+  {
+   "number": 3,
+   "name": "Thomas Jefferson",
+   "start": "1801-03-04",
+   "end": "1809-03-04",
+   "party": "Democratic-Republican",
+   "ideologyScore": 0.018,
+   "ideologyLabel": "Moderate",
+   "notes": "Positions: limited government, agrarian democracy, strict construction; Louisiana Purchase; Embargo Act of 1807. Reputation: eloquent writer but a reserved public speaker; widely admired, though criticized for owning enslaved people."
+  },
+  {
+   "number": 4,
+   "name": "James Madison",
+   "start": "1809-03-04",
+   "end": "1817-03-04",
+   "party": "Democratic-Republican",
+   "ideologyScore": 0.138,
+   "ideologyLabel": "Moderate",
+   "notes": "Positions: Democratic-Republican; led the nation through the War of 1812; later accepted a national bank. Reputation: brilliant theorist; quiet and unassuming, less effective as a war leader."
+  },
+  {
+   "number": 5,
+   "name": "James Monroe",
+   "start": "1817-03-04",
+   "end": "1825-03-04",
+   "party": "Democratic-Republican",
+   "ideologyScore": 0.13,
+   "ideologyLabel": "Moderate",
+   "notes": "Positions: 'Era of Good Feelings'; Monroe Doctrine; Missouri Compromise. Reputation: affable, steady; re-elected almost unopposed."
+  },
+  {
+   "number": 6,
+   "name": "John Quincy Adams",
+   "start": "1825-03-04",
+   "end": "1829-03-04",
+   "party": "Democratic-Republican / National Republican",
+   "ideologyScore": 0.396,
+   "ideologyLabel": "Conservative",
+   "notes": "Positions: national investment in roads, canals, education and science. Reputation: brilliant but aloof and politically unskilled; one-term president who later had a distinguished House career."
+  },
+  {
+   "number": 7,
+   "name": "Andrew Jackson",
+   "start": "1829-03-04",
+   "end": "1837-03-04",
+   "party": "Democratic",
+   "ideologyScore": -0.25,
+   "ideologyLabel": "Liberal",
+   "notes": "Positions: expanded presidential power; destroyed the Second Bank; Indian Removal Act and the Trail of Tears; opposed nullification. Reputation: fiery, charismatic champion of the 'common man'; deeply polarizing then and now."
+  },
+  {
+   "number": 8,
+   "name": "Martin Van Buren",
+   "start": "1837-03-04",
+   "end": "1841-03-04",
+   "party": "Democratic",
+   "ideologyScore": 0.105,
+   "ideologyLabel": "Moderate",
+   "notes": "Positions: Jacksonian Democrat; independent treasury system. Reputation: 'The Little Magician', shrewd party organizer; blamed for the Panic of 1837."
+  },
+  {
+   "number": 9,
+   "name": "William Henry Harrison",
+   "start": "1841-03-04",
+   "end": "1841-04-04",
+   "party": "Whig",
+   "ideologyScore": null,
+   "ideologyLabel": "No score (no record in Voteview)",
+   "notes": "Died in office. Positions: Whig; ran on a 'log cabin and hard cider' image. Reputation: war hero; died 31 days into his term."
+  },
+  {
+   "number": 10,
+   "name": "John Tyler",
+   "start": "1841-04-04",
+   "end": "1845-03-04",
+   "party": "Whig / Unaffiliated",
+   "ideologyScore": 0.251,
+   "ideologyLabel": "Conservative",
+   "notes": "Succeeded on death of Harrison. Positions: states' rights; vetoed Whig bank bills; annexed Texas. Reputation: 'His Accidency'; expelled from the Whig Party; later sided with the Confederacy."
+  },
+  {
+   "number": 11,
+   "name": "James K. Polk",
+   "start": "1845-03-04",
+   "end": "1849-03-04",
+   "party": "Democratic",
+   "ideologyScore": -0.659,
+   "ideologyLabel": "Very liberal",
+   "notes": "Positions: expansionist; Mexican-American War; settled Oregon boundary; lower tariffs. Reputation: hard-working, achieved every major goal in one term; humorless and secretive."
+  },
+  {
+   "number": 12,
+   "name": "Zachary Taylor",
+   "start": "1849-03-04",
+   "end": "1850-07-09",
+   "party": "Whig",
+   "ideologyScore": null,
+   "ideologyLabel": "No score (no record in Voteview)",
+   "notes": "Died in office. Positions: Whig; opposed extending slavery into new territories despite being a slaveholder. Reputation: 'Old Rough and Ready', Mexican War hero; plainspoken; died after 16 months."
+  },
+  {
+   "number": 13,
+   "name": "Millard Fillmore",
+   "start": "1850-07-09",
+   "end": "1853-03-04",
+   "party": "Whig",
+   "ideologyScore": 0.312,
+   "ideologyLabel": "Conservative (from congressional service)",
+   "notes": "Succeeded on death of Taylor. Positions: signed the Compromise of 1850, including the Fugitive Slave Act. Reputation: pleasant, moderate; the act's enforcement made him unpopular in the North."
+  },
+  {
+   "number": 14,
+   "name": "Franklin Pierce",
+   "start": "1853-03-04",
+   "end": "1857-03-04",
+   "party": "Democratic",
+   "ideologyScore": 0.256,
+   "ideologyLabel": "Conservative",
+   "notes": "Positions: signed the Kansas-Nebraska Act. Reputation: handsome, sociable, but generally ranked a poor president; denied renomination."
+  },
+  {
+   "number": 15,
+   "name": "James Buchanan",
+   "start": "1857-03-04",
+   "end": "1861-03-04",
+   "party": "Democratic",
+   "ideologyScore": -0.721,
+   "ideologyLabel": "Very liberal",
+   "notes": "Positions: supported the pro-slavery Lecompton Constitution; did not act to stop secession. Reputation: experienced but indecisive; usually ranked among the worst presidents."
+  },
+  {
+   "number": 16,
+   "name": "Abraham Lincoln",
+   "start": "1861-03-04",
+   "end": "1865-04-15",
+   "party": "Republican / National Union",
+   "ideologyScore": 0.431,
+   "ideologyLabel": "Conservative",
+   "notes": "Assassinated. Positions: preserved the Union; Emancipation Proclamation; pushed the 13th Amendment. Reputation: eloquent, humble, witty storyteller; usually ranked the greatest president."
+  },
+  {
+   "number": 17,
+   "name": "Andrew Johnson",
+   "start": "1865-04-15",
+   "end": "1869-03-04",
+   "party": "National Union / Democratic",
+   "ideologyScore": -0.35,
+   "ideologyLabel": "Liberal (from congressional service)",
+   "notes": "Succeeded on death of Lincoln. Positions: lenient Reconstruction; vetoed civil rights bills. Reputation: stubborn and combative; impeached in 1868 and acquitted by one vote; generally ranked among the worst."
+  },
+  {
+   "number": 18,
+   "name": "Ulysses S. Grant",
+   "start": "1869-03-04",
+   "end": "1877-03-04",
+   "party": "Republican",
+   "ideologyScore": 0.18,
+   "ideologyLabel": "Moderate",
+   "notes": "Positions: Reconstruction; fought the Ku Klux Klan; 15th Amendment. Reputation: Union war hero, personally honest but his administration was hit by scandals; his ranking has risen in recent decades."
+  },
+  {
+   "number": 19,
+   "name": "Rutherford B. Hayes",
+   "start": "1877-03-04",
+   "end": "1881-03-04",
+   "party": "Republican",
+   "ideologyScore": 0.177,
+   "ideologyLabel": "Moderate (from congressional service)",
+   "notes": "Positions: ended Reconstruction (Compromise of 1877); civil service reform. Reputation: honest and dignified; disputed election earned him the nickname 'His Fraudulency'."
+  },
+  {
+   "number": 20,
+   "name": "James A. Garfield",
+   "start": "1881-03-04",
+   "end": "1881-09-19",
+   "party": "Republican",
+   "ideologyScore": 0.292,
+   "ideologyLabel": "Conservative (from congressional service)",
+   "notes": "Assassinated. Positions: civil service reform; challenged the patronage system. Reputation: intelligent and likable; shot four months into his term and died in September 1881."
+  },
+  {
+   "number": 21,
+   "name": "Chester A. Arthur",
+   "start": "1881-09-19",
+   "end": "1885-03-04",
+   "party": "Republican",
+   "ideologyScore": 0.095,
+   "ideologyLabel": "Moderate",
+   "notes": "Succeeded on death of Garfield. Positions: signed the Pendleton Civil Service Act; Chinese Exclusion Act. Reputation: once a patronage politician, he surprised critics as an honest reformer."
+  },
+  {
+   "number": 22,
+   "name": "Grover Cleveland",
+   "start": "1885-03-04",
+   "end": "1889-03-04",
+   "party": "Democratic",
+   "ideologyScore": -0.362,
+   "ideologyLabel": "Liberal",
+   "notes": "First of two non-consecutive terms. Positions: Democrat; low tariffs, sound money, frequent vetoes of spending bills. Reputation: honest and stubborn; known for integrity."
+  },
+  {
+   "number": 23,
+   "name": "Benjamin Harrison",
+   "start": "1889-03-04",
+   "end": "1893-03-04",
+   "party": "Republican",
+   "ideologyScore": 0.268,
+   "ideologyLabel": "Conservative",
+   "notes": "Positions: Republican; McKinley Tariff, Sherman Antitrust Act. Reputation: intelligent but cold and formal ('the human iceberg')."
+  },
+  {
+   "number": 24,
+   "name": "Grover Cleveland",
+   "start": "1893-03-04",
+   "end": "1897-03-04",
+   "party": "Democratic",
+   "ideologyScore": -0.362,
+   "ideologyLabel": "Liberal",
+   "notes": "Second non-consecutive term. Positions: gold standard; used federal troops in the Pullman Strike. Reputation: the Panic of 1893 made his second term unpopular."
+  },
+  {
+   "number": 25,
+   "name": "William McKinley",
+   "start": "1897-03-04",
+   "end": "1901-09-14",
+   "party": "Republican",
+   "ideologyScore": 0.232,
+   "ideologyLabel": "Conservative",
+   "notes": "Assassinated. Positions: high tariffs, gold standard; Spanish-American War; acquired the Philippines and Hawaii. Reputation: warm, kind and popular; assassinated in 1901."
+  },
+  {
+   "number": 26,
+   "name": "Theodore Roosevelt",
+   "start": "1901-09-14",
+   "end": "1909-03-04",
+   "party": "Republican",
+   "ideologyScore": 0.403,
+   "ideologyLabel": "Conservative",
+   "notes": "Succeeded on death of McKinley. Positions: 'Square Deal'; trust-busting, conservation, consumer protection; assertive foreign policy. Reputation: hugely energetic and charismatic; consistently ranked among the top presidents."
+  },
+  {
+   "number": 27,
+   "name": "William Howard Taft",
+   "start": "1909-03-04",
+   "end": "1913-03-04",
+   "party": "Republican",
+   "ideologyScore": 0.175,
+   "ideologyLabel": "Moderate",
+   "notes": "Positions: trust-busting; 16th Amendment (income tax); later Chief Justice. Reputation: genial, judicial temperament; split with Theodore Roosevelt."
+  },
+  {
+   "number": 28,
+   "name": "Woodrow Wilson",
+   "start": "1913-03-04",
+   "end": "1921-03-04",
+   "party": "Democratic",
+   "ideologyScore": -0.398,
+   "ideologyLabel": "Liberal",
+   "notes": "Positions: Federal Reserve, income tax, antitrust; led the U.S. into WWI; League of Nations. Reputation: idealistic intellectual and powerful orator; also re-segregated the federal workforce, which is now heavily criticized."
+  },
+  {
+   "number": 29,
+   "name": "Warren G. Harding",
+   "start": "1921-03-04",
+   "end": "1923-08-02",
+   "party": "Republican",
+   "ideologyScore": 0.445,
+   "ideologyLabel": "Conservative",
+   "notes": "Died in office. Positions: 'Return to normalcy'; tax cuts, high tariffs. Reputation: genial and well-liked in his time; administration marred by the Teapot Dome scandal; died in office."
+  },
+  {
+   "number": 30,
+   "name": "Calvin Coolidge",
+   "start": "1923-08-02",
+   "end": "1929-03-04",
+   "party": "Republican",
+   "ideologyScore": 0.396,
+   "ideologyLabel": "Conservative",
+   "notes": "Succeeded on death of Harding. Positions: small government, tax cuts, pro-business. Reputation: 'Silent Cal'; dry humor and frugality; popular during 1920s prosperity."
+  },
+  {
+   "number": 31,
+   "name": "Herbert Hoover",
+   "start": "1929-03-04",
+   "end": "1933-03-04",
+   "party": "Republican",
+   "ideologyScore": null,
+   "ideologyLabel": "No score (no record in Voteview)",
+   "notes": "Positions: voluntary cooperation; resisted large federal relief early in the Great Depression. Reputation: brilliant humanitarian and engineer, but blamed for the Depression response."
+  },
+  {
+   "number": 32,
+   "name": "Franklin D. Roosevelt",
+   "start": "1933-03-04",
+   "end": "1945-04-12",
+   "party": "Democratic",
+   "ideologyScore": -0.368,
+   "ideologyLabel": "Liberal",
+   "notes": "Died in office. Positions: New Deal (Social Security, labor rights, public works); led the country through WWII. Reputation: supremely charismatic communicator ('fireside chats'); elected four times; consistently ranked among the top three."
+  },
+  {
+   "number": 33,
+   "name": "Harry S. Truman",
+   "start": "1945-04-12",
+   "end": "1953-01-20",
+   "party": "Democratic",
+   "ideologyScore": -0.374,
+   "ideologyLabel": "Liberal",
+   "notes": "Succeeded on death of Roosevelt. Positions: Fair Deal; Marshall Plan, NATO; desegregated the military; used atomic bombs. Reputation: plainspoken, decisive ('The buck stops here'); unpopular when he left, now highly rated."
+  },
+  {
+   "number": 34,
+   "name": "Dwight D. Eisenhower",
+   "start": "1953-01-20",
+   "end": "1961-01-20",
+   "party": "Republican",
+   "ideologyScore": 0.281,
+   "ideologyLabel": "Conservative",
+   "notes": "Positions: moderate Republican; Interstate Highway System; sent troops to Little Rock; warned of the 'military-industrial complex.' Reputation: WWII Supreme Commander; trusted, popular and calm."
+  },
+  {
+   "number": 35,
+   "name": "John F. Kennedy",
+   "start": "1961-01-20",
+   "end": "1963-11-22",
+   "party": "Democratic",
+   "ideologyScore": -0.472,
+   "ideologyLabel": "Liberal",
+   "notes": "Assassinated. Positions: 'New Frontier'; space program; Cuban Missile Crisis; proposed civil rights legislation. Reputation: youthful, witty and charismatic; assassinated in 1963."
+  },
+  {
+   "number": 36,
+   "name": "Lyndon B. Johnson",
+   "start": "1963-11-22",
+   "end": "1969-01-20",
+   "party": "Democratic",
+   "ideologyScore": -0.337,
+   "ideologyLabel": "Liberal",
+   "notes": "Succeeded on death of Kennedy. Positions: 'Great Society' (Medicare, Medicaid); Civil Rights Act and Voting Rights Act; escalated the Vietnam War. Reputation: master legislator, domineering personality; the war undercut his presidency."
+  },
+  {
+   "number": 37,
+   "name": "Richard Nixon",
+   "start": "1969-01-20",
+   "end": "1974-08-09",
+   "party": "Republican",
+   "ideologyScore": 0.552,
+   "ideologyLabel": "Very conservative",
+   "notes": "Resigned. Positions: opened relations with China; détente; created the EPA. Reputation: shrewd strategist but secretive; resigned over Watergate."
+  },
+  {
+   "number": 38,
+   "name": "Gerald Ford",
+   "start": "1974-08-09",
+   "end": "1977-01-20",
+   "party": "Republican",
+   "ideologyScore": 0.506,
+   "ideologyLabel": "Very conservative",
+   "notes": "Succeeded on resignation of Nixon. Positions: pardoned Nixon; fought inflation. Reputation: decent, honest and likable; the pardon hurt him politically."
+  },
+  {
+   "number": 39,
+   "name": "Jimmy Carter",
+   "start": "1977-01-20",
+   "end": "1981-01-20",
+   "party": "Democratic",
+   "ideologyScore": -0.504,
+   "ideologyLabel": "Very liberal",
+   "notes": "Positions: Camp David Accords; energy conservation; human rights in foreign policy. Reputation: earnest, intelligent and honest but seen as struggling with inflation and the Iran hostage crisis; widely admired post-presidency."
+  },
+  {
+   "number": 40,
+   "name": "Ronald Reagan",
+   "start": "1981-01-20",
+   "end": "1989-01-20",
+   "party": "Republican",
+   "ideologyScore": 0.692,
+   "ideologyLabel": "Very conservative",
+   "notes": "Positions: tax cuts, deregulation, military buildup; firm stance toward the Soviet Union. Reputation: 'The Great Communicator'; warm, optimistic and charismatic; very popular with conservatives."
+  },
+  {
+   "number": 41,
+   "name": "George H. W. Bush",
+   "start": "1989-01-20",
+   "end": "1993-01-20",
+   "party": "Republican",
+   "ideologyScore": 0.557,
+   "ideologyLabel": "Very conservative",
+   "notes": "Positions: Gulf War coalition; managed the end of the Cold War; Americans with Disabilities Act; broke his 'no new taxes' pledge. Reputation: courteous, experienced foreign-policy leader."
+  },
+  {
+   "number": 42,
+   "name": "Bill Clinton",
+   "start": "1993-01-20",
+   "end": "2001-01-20",
+   "party": "Democratic",
+   "ideologyScore": -0.438,
+   "ideologyLabel": "Liberal",
+   "notes": "Positions: 'New Democrat'; NAFTA, welfare reform, balanced budgets. Reputation: highly charismatic, empathetic communicator; impeached in 1998 and acquitted."
+  },
+  {
+   "number": 43,
+   "name": "George W. Bush",
+   "start": "2001-01-20",
+   "end": "2009-01-20",
+   "party": "Republican",
+   "ideologyScore": 0.693,
+   "ideologyLabel": "Very conservative",
+   "notes": "Positions: tax cuts; response to 9/11; Iraq and Afghanistan wars; No Child Left Behind; Medicare drug benefit. Reputation: affable and folksy; approval swung from very high to very low."
+  },
+  {
+   "number": 44,
+   "name": "Barack Obama",
+   "start": "2009-01-20",
+   "end": "2017-01-20",
+   "party": "Democratic",
+   "ideologyScore": -0.358,
+   "ideologyLabel": "Liberal",
+   "notes": "Positions: Affordable Care Act; economic recovery measures; Dodd-Frank financial regulation. Reputation: first Black president; widely seen as a gifted orator."
+  },
+  {
+   "number": 45,
+   "name": "Donald Trump",
+   "start": "2017-01-20",
+   "end": "2021-01-20",
+   "party": "Republican",
+   "ideologyScore": 0.403,
+   "ideologyLabel": "Conservative",
+   "notes": "First of two non-consecutive terms. Positions: 'America First'; tariffs and trade renegotiation, immigration restriction, 2017 tax cuts, conservative judicial appointments. Reputation: unconventional, combative style; impeached twice and acquitted both times."
+  },
+  {
+   "number": 46,
+   "name": "Joe Biden",
+   "start": "2021-01-20",
+   "end": "2025-01-20",
+   "party": "Democratic",
+   "ideologyScore": -0.32,
+   "ideologyLabel": "Liberal",
+   "notes": "Positions: pandemic relief, infrastructure law, Inflation Reduction Act; support for Ukraine. Reputation: long-time senator and former VP; emphasized bipartisanship and experience."
+  },
+  {
+   "number": 47,
+   "name": "Donald Trump",
+   "start": "2025-01-20",
+   "end": null,
+   "party": "Republican",
+   "ideologyScore": 0.403,
+   "ideologyLabel": "Conservative",
+   "notes": "Second non-consecutive term. Positions: 'America First'; tariffs, immigration enforcement, cuts to the federal workforce. Reputation: second non-consecutive term; unconventional, combative style."
+  }
+ ],
+ "vicePresidents": [
+  {
+   "number": 1,
+   "name": "John Adams",
+   "start": "1789-04-21",
+   "end": "1797-03-04",
+   "party": "Federalist",
+   "servedUnder": [
+    "George Washington"
+   ],
+   "ideologyScore": null,
+   "ideologyLabel": "Did not serve in Congress",
+   "notes": "Also 2nd President. Reputation: called the vice presidency 'the most insignificant office'; cast a record number of tie-breaking votes."
+  },
+  {
+   "number": 2,
+   "name": "Thomas Jefferson",
+   "start": "1797-03-04",
+   "end": "1801-03-04",
+   "party": "Democratic-Republican",
+   "servedUnder": [
+    "John Adams"
+   ],
+   "ideologyScore": null,
+   "ideologyLabel": "Did not serve in Congress",
+   "notes": "Also 3rd President. Led the opposition party while serving as VP under his rival Adams."
+  },
+  {
+   "number": 3,
+   "name": "Aaron Burr",
+   "start": "1801-03-04",
+   "end": "1805-03-04",
+   "party": "Democratic-Republican",
+   "servedUnder": [
+    "Thomas Jefferson"
+   ],
+   "ideologyScore": -0.887,
+   "ideologyLabel": "Very liberal",
+   "notes": "Positions: Democratic-Republican. Reputation: killed Alexander Hamilton in an 1804 duel; later tried (and acquitted) for treason."
+  },
+  {
+   "number": 4,
+   "name": "George Clinton",
+   "start": "1805-03-04",
+   "end": "1812-04-20",
+   "party": "Democratic-Republican",
+   "servedUnder": [
+    "Thomas Jefferson",
+    "James Madison"
+   ],
+   "ideologyScore": 0.163,
+   "ideologyLabel": "Moderate",
+   "notes": "Died in office. Positions: Democratic-Republican. Reputation: former New York governor; first VP to die in office."
+  },
+  {
+   "number": 5,
+   "name": "Elbridge Gerry",
+   "start": "1813-03-04",
+   "end": "1814-11-23",
+   "party": "Democratic-Republican",
+   "servedUnder": [
+    "James Madison"
+   ],
+   "ideologyScore": 0.528,
+   "ideologyLabel": "Very conservative",
+   "notes": "Died in office. Positions: Democratic-Republican. Reputation: signer of the Declaration of Independence; the word 'gerrymander' comes from him."
+  },
+  {
+   "number": 6,
+   "name": "Daniel D. Tompkins",
+   "start": "1817-03-04",
+   "end": "1825-03-04",
+   "party": "Democratic-Republican",
+   "servedUnder": [
+    "James Monroe"
+   ],
+   "ideologyScore": null,
+   "ideologyLabel": "Did not serve in Congress",
+   "notes": "Reputation: popular former New York governor; his VP years were troubled by financial disputes and ill health."
+  },
+  {
+   "number": 7,
+   "name": "John C. Calhoun",
+   "start": "1825-03-04",
+   "end": "1832-12-28",
+   "party": "Democratic-Republican / Democratic",
+   "servedUnder": [
+    "John Quincy Adams",
+    "Andrew Jackson"
+   ],
+   "ideologyScore": -0.167,
+   "ideologyLabel": "Moderate",
+   "notes": "Resigned. Positions: nullification and states' rights. Reputation: first VP to resign, after breaking with Jackson."
+  },
+  {
+   "number": 8,
+   "name": "Martin Van Buren",
+   "start": "1833-03-04",
+   "end": "1837-03-04",
+   "party": "Democratic",
+   "servedUnder": [
+    "Andrew Jackson"
+   ],
+   "ideologyScore": 0.145,
+   "ideologyLabel": "Moderate",
+   "notes": "Also 8th President. Reputation: skilled political organizer."
+  },
+  {
+   "number": 9,
+   "name": "Richard Mentor Johnson",
+   "start": "1837-03-04",
+   "end": "1841-03-04",
+   "party": "Democratic",
+   "servedUnder": [
+    "Martin Van Buren"
+   ],
+   "ideologyScore": -0.18,
+   "ideologyLabel": "Moderate",
+   "notes": "Positions: Jacksonian Democrat. Reputation: claimed to have killed Tecumseh; only VP chosen by the Senate (12th Amendment)."
+  },
+  {
+   "number": 10,
+   "name": "John Tyler",
+   "start": "1841-03-04",
+   "end": "1841-04-04",
+   "party": "Whig",
+   "servedUnder": [
+    "William Henry Harrison"
+   ],
+   "ideologyScore": -0.004,
+   "ideologyLabel": "Moderate",
+   "notes": "Became President. Also 10th President. First VP to succeed on a president's death."
+  },
+  {
+   "number": 11,
+   "name": "George M. Dallas",
+   "start": "1845-03-04",
+   "end": "1849-03-04",
+   "party": "Democratic",
+   "servedUnder": [
+    "James K. Polk"
+   ],
+   "ideologyScore": 0.005,
+   "ideologyLabel": "Moderate",
+   "notes": "Positions: expansionist Democrat. Reputation: Dallas, Texas, may be named for him."
+  },
+  {
+   "number": 12,
+   "name": "Millard Fillmore",
+   "start": "1849-03-04",
+   "end": "1850-07-09",
+   "party": "Whig",
+   "servedUnder": [
+    "Zachary Taylor"
+   ],
+   "ideologyScore": 0.312,
+   "ideologyLabel": "Conservative",
+   "notes": "Became President. Also 13th President."
+  },
+  {
+   "number": 13,
+   "name": "William R. King",
+   "start": "1853-03-24",
+   "end": "1853-04-18",
+   "party": "Democratic",
+   "servedUnder": [
+    "Franklin Pierce"
+   ],
+   "ideologyScore": -0.373,
+   "ideologyLabel": "Liberal",
+   "notes": "Died in office. Reputation: took the oath in Cuba, where he was seeking treatment; died weeks later without ever acting as VP."
+  },
+  {
+   "number": 14,
+   "name": "John C. Breckinridge",
+   "start": "1857-03-04",
+   "end": "1861-03-04",
+   "party": "Democratic",
+   "servedUnder": [
+    "James Buchanan"
+   ],
+   "ideologyScore": -0.441,
+   "ideologyLabel": "Liberal",
+   "notes": "Reputation: youngest VP ever (36); later a Confederate general and Secretary of War."
+  },
+  {
+   "number": 15,
+   "name": "Hannibal Hamlin",
+   "start": "1861-03-04",
+   "end": "1865-03-04",
+   "party": "Republican",
+   "servedUnder": [
+    "Abraham Lincoln"
+   ],
+   "ideologyScore": 0.195,
+   "ideologyLabel": "Moderate",
+   "notes": "Positions: anti-slavery Republican. Reputation: dropped from the 1864 ticket for Andrew Johnson."
+  },
+  {
+   "number": 16,
+   "name": "Andrew Johnson",
+   "start": "1865-03-04",
+   "end": "1865-04-15",
+   "party": "National Union",
+   "servedUnder": [
+    "Abraham Lincoln"
+   ],
+   "ideologyScore": -0.35,
+   "ideologyLabel": "Liberal",
+   "notes": "Became President. Also 17th President."
+  },
+  {
+   "number": 17,
+   "name": "Schuyler Colfax",
+   "start": "1869-03-04",
+   "end": "1873-03-04",
+   "party": "Republican",
+   "servedUnder": [
+    "Ulysses S. Grant"
+   ],
+   "ideologyScore": 0.305,
+   "ideologyLabel": "Conservative",
+   "notes": "Positions: Republican. Reputation: former Speaker; his career was damaged by the Crédit Mobilier scandal."
+  },
+  {
+   "number": 18,
+   "name": "Henry Wilson",
+   "start": "1873-03-04",
+   "end": "1875-11-22",
+   "party": "Republican",
+   "servedUnder": [
+    "Ulysses S. Grant"
+   ],
+   "ideologyScore": 0.332,
+   "ideologyLabel": "Conservative",
+   "notes": "Died in office. Positions: anti-slavery Republican. Reputation: rose from poverty as a shoemaker; died in office."
+  },
+  {
+   "number": 19,
+   "name": "William A. Wheeler",
+   "start": "1877-03-04",
+   "end": "1881-03-04",
+   "party": "Republican",
+   "servedUnder": [
+    "Rutherford B. Hayes"
+   ],
+   "ideologyScore": 0.34,
+   "ideologyLabel": "Conservative",
+   "notes": "Reputation: little known nationally; a reformer on currency issues."
+  },
+  {
+   "number": 20,
+   "name": "Chester A. Arthur",
+   "start": "1881-03-04",
+   "end": "1881-09-19",
+   "party": "Republican",
+   "servedUnder": [
+    "James A. Garfield"
+   ],
+   "ideologyScore": null,
+   "ideologyLabel": "Did not serve in Congress",
+   "notes": "Became President. Also 21st President."
+  },
+  {
+   "number": 21,
+   "name": "Thomas A. Hendricks",
+   "start": "1885-03-04",
+   "end": "1885-11-25",
+   "party": "Democratic",
+   "servedUnder": [
+    "Grover Cleveland"
+   ],
+   "ideologyScore": -0.436,
+   "ideologyLabel": "Liberal",
+   "notes": "Died in office. Positions: Democrat. Reputation: former Indiana governor and senator; died months into the term."
+  },
+  {
+   "number": 22,
+   "name": "Levi P. Morton",
+   "start": "1889-03-04",
+   "end": "1893-03-04",
+   "party": "Republican",
+   "servedUnder": [
+    "Benjamin Harrison"
+   ],
+   "ideologyScore": 0.281,
+   "ideologyLabel": "Conservative",
+   "notes": "Positions: Republican. Reputation: banker and diplomat; later governor of New York."
+  },
+  {
+   "number": 23,
+   "name": "Adlai E. Stevenson",
+   "start": "1893-03-04",
+   "end": "1897-03-04",
+   "party": "Democratic",
+   "servedUnder": [
+    "Grover Cleveland"
+   ],
+   "ideologyScore": -0.165,
+   "ideologyLabel": "Moderate",
+   "notes": "Positions: Democrat; soft money. Reputation: grandfather of the 1950s presidential nominee Adlai Stevenson II."
+  },
+  {
+   "number": 24,
+   "name": "Garret Hobart",
+   "start": "1897-03-04",
+   "end": "1899-11-21",
+   "party": "Republican",
+   "servedUnder": [
+    "William McKinley"
+   ],
+   "ideologyScore": null,
+   "ideologyLabel": "Did not serve in Congress",
+   "notes": "Died in office. Positions: Republican. Reputation: unusually close adviser to McKinley; died in office."
+  },
+  {
+   "number": 25,
+   "name": "Theodore Roosevelt",
+   "start": "1901-03-04",
+   "end": "1901-09-14",
+   "party": "Republican",
+   "servedUnder": [
+    "William McKinley"
+   ],
+   "ideologyScore": null,
+   "ideologyLabel": "Did not serve in Congress",
+   "notes": "Became President. Also 26th President."
+  },
+  {
+   "number": 26,
+   "name": "Charles W. Fairbanks",
+   "start": "1905-03-04",
+   "end": "1909-03-04",
+   "party": "Republican",
+   "servedUnder": [
+    "Theodore Roosevelt"
+   ],
+   "ideologyScore": 0.457,
+   "ideologyLabel": "Conservative",
+   "notes": "Positions: conservative Republican. Reputation: Fairbanks, Alaska, is named for him."
+  },
+  {
+   "number": 27,
+   "name": "James S. Sherman",
+   "start": "1909-03-04",
+   "end": "1912-10-30",
+   "party": "Republican",
+   "servedUnder": [
+    "William Howard Taft"
+   ],
+   "ideologyScore": 0.408,
+   "ideologyLabel": "Conservative",
+   "notes": "Died in office. Positions: Republican. Reputation: 'Sunny Jim'; died days before the 1912 election."
+  },
+  {
+   "number": 28,
+   "name": "Thomas R. Marshall",
+   "start": "1913-03-04",
+   "end": "1921-03-04",
+   "party": "Democratic",
+   "servedUnder": [
+    "Woodrow Wilson"
+   ],
+   "ideologyScore": null,
+   "ideologyLabel": "Did not serve in Congress",
+   "notes": "Positions: progressive Democrat. Reputation: witty ('What this country needs is a really good five-cent cigar')."
+  },
+  {
+   "number": 29,
+   "name": "Calvin Coolidge",
+   "start": "1921-03-04",
+   "end": "1923-08-02",
+   "party": "Republican",
+   "servedUnder": [
+    "Warren G. Harding"
+   ],
+   "ideologyScore": null,
+   "ideologyLabel": "Did not serve in Congress",
+   "notes": "Became President. Also 30th President."
+  },
+  {
+   "number": 30,
+   "name": "Charles G. Dawes",
+   "start": "1925-03-04",
+   "end": "1929-03-04",
+   "party": "Republican",
+   "servedUnder": [
+    "Calvin Coolidge"
+   ],
+   "ideologyScore": null,
+   "ideologyLabel": "Did not serve in Congress",
+   "notes": "Positions: Republican; Dawes Plan on German war reparations. Reputation: won the Nobel Peace Prize."
+  },
+  {
+   "number": 31,
+   "name": "Charles Curtis",
+   "start": "1929-03-04",
+   "end": "1933-03-04",
+   "party": "Republican",
+   "servedUnder": [
+    "Herbert Hoover"
+   ],
+   "ideologyScore": 0.433,
+   "ideologyLabel": "Conservative",
+   "notes": "Positions: Republican. Reputation: first VP of significant Native American (Kaw) ancestry."
+  },
+  {
+   "number": 32,
+   "name": "John Nance Garner",
+   "start": "1933-03-04",
+   "end": "1941-01-20",
+   "party": "Democratic",
+   "servedUnder": [
+    "Franklin D. Roosevelt"
+   ],
+   "ideologyScore": -0.471,
+   "ideologyLabel": "Liberal",
+   "notes": "Positions: conservative Democrat. Reputation: 'Cactus Jack'; earthy, said the office wasn't 'worth a bucket of warm spit'."
+  },
+  {
+   "number": 33,
+   "name": "Henry A. Wallace",
+   "start": "1941-01-20",
+   "end": "1945-01-20",
+   "party": "Democratic",
+   "servedUnder": [
+    "Franklin D. Roosevelt"
+   ],
+   "ideologyScore": null,
+   "ideologyLabel": "Did not serve in Congress",
+   "notes": "Positions: liberal New Dealer. Reputation: idealistic agricultural expert; later ran for president as a Progressive."
+  },
+  {
+   "number": 34,
+   "name": "Harry S. Truman",
+   "start": "1945-01-20",
+   "end": "1945-04-12",
+   "party": "Democratic",
+   "servedUnder": [
+    "Franklin D. Roosevelt"
+   ],
+   "ideologyScore": -0.36,
+   "ideologyLabel": "Liberal",
+   "notes": "Became President. Also 33rd President."
+  },
+  {
+   "number": 35,
+   "name": "Alben W. Barkley",
+   "start": "1949-01-20",
+   "end": "1953-01-20",
+   "party": "Democratic",
+   "servedUnder": [
+    "Harry S. Truman"
+   ],
+   "ideologyScore": -0.375,
+   "ideologyLabel": "Liberal",
+   "notes": "Positions: New Deal Democrat. Reputation: 'The Veep'; beloved storyteller."
+  },
+  {
+   "number": 36,
+   "name": "Richard Nixon",
+   "start": "1953-01-20",
+   "end": "1961-01-20",
+   "party": "Republican",
+   "servedUnder": [
+    "Dwight D. Eisenhower"
+   ],
+   "ideologyScore": 0.162,
+   "ideologyLabel": "Moderate",
+   "notes": "Also 37th President."
+  },
+  {
+   "number": 37,
+   "name": "Lyndon B. Johnson",
+   "start": "1961-01-20",
+   "end": "1963-11-22",
+   "party": "Democratic",
+   "servedUnder": [
+    "John F. Kennedy"
+   ],
+   "ideologyScore": -0.242,
+   "ideologyLabel": "Liberal",
+   "notes": "Became President. Also 36th President."
+  },
+  {
+   "number": 38,
+   "name": "Hubert Humphrey",
+   "start": "1965-01-20",
+   "end": "1969-01-20",
+   "party": "Democratic",
+   "servedUnder": [
+    "Lyndon B. Johnson"
+   ],
+   "ideologyScore": -0.397,
+   "ideologyLabel": "Liberal",
+   "notes": "Positions: liberal Democrat; civil rights. Reputation: 'The Happy Warrior'; 1968 presidential nominee."
+  },
+  {
+   "number": 39,
+   "name": "Spiro Agnew",
+   "start": "1969-01-20",
+   "end": "1973-10-10",
+   "party": "Republican",
+   "servedUnder": [
+    "Richard Nixon"
+   ],
+   "ideologyScore": null,
+   "ideologyLabel": "Did not serve in Congress",
+   "notes": "Resigned. Positions: Republican. Reputation: combative critic of the press and antiwar protesters; resigned in 1973 over bribery and tax charges."
+  },
+  {
+   "number": 40,
+   "name": "Gerald Ford",
+   "start": "1973-12-06",
+   "end": "1974-08-09",
+   "party": "Republican",
+   "servedUnder": [
+    "Richard Nixon"
+   ],
+   "ideologyScore": 0.281,
+   "ideologyLabel": "Conservative",
+   "notes": "Appointed under 25th Amendment; became President. Also 38th President. First VP appointed under the 25th Amendment."
+  },
+  {
+   "number": 41,
+   "name": "Nelson Rockefeller",
+   "start": "1974-12-19",
+   "end": "1977-01-20",
+   "party": "Republican",
+   "servedUnder": [
+    "Gerald Ford"
+   ],
+   "ideologyScore": null,
+   "ideologyLabel": "Did not serve in Congress",
+   "notes": "Appointed under 25th Amendment. Positions: liberal Republican. Reputation: wealthy former New York governor; appointed under the 25th Amendment."
+  },
+  {
+   "number": 42,
+   "name": "Walter Mondale",
+   "start": "1977-01-20",
+   "end": "1981-01-20",
+   "party": "Democratic",
+   "servedUnder": [
+    "Jimmy Carter"
+   ],
+   "ideologyScore": -0.439,
+   "ideologyLabel": "Liberal",
+   "notes": "Positions: liberal Democrat. Reputation: made the vice presidency a working advisory role; 1984 nominee."
+  },
+  {
+   "number": 43,
+   "name": "George H. W. Bush",
+   "start": "1981-01-20",
+   "end": "1989-01-20",
+   "party": "Republican",
+   "servedUnder": [
+    "Ronald Reagan"
+   ],
+   "ideologyScore": 0.196,
+   "ideologyLabel": "Moderate",
+   "notes": "Also 41st President."
+  },
+  {
+   "number": 44,
+   "name": "Dan Quayle",
+   "start": "1989-01-20",
+   "end": "1993-01-20",
+   "party": "Republican",
+   "servedUnder": [
+    "George H. W. Bush"
+   ],
+   "ideologyScore": 0.498,
+   "ideologyLabel": "Conservative",
+   "notes": "Positions: conservative Republican. Reputation: often mocked by the press for verbal gaffes."
+  },
+  {
+   "number": 45,
+   "name": "Al Gore",
+   "start": "1993-01-20",
+   "end": "2001-01-20",
+   "party": "Democratic",
+   "servedUnder": [
+    "Bill Clinton"
+   ],
+   "ideologyScore": -0.316,
+   "ideologyLabel": "Liberal",
+   "notes": "Positions: Democrat; environment, technology, 'reinventing government'. Reputation: 2000 presidential nominee; won the Nobel Peace Prize for climate advocacy."
+  },
+  {
+   "number": 46,
+   "name": "Dick Cheney",
+   "start": "2001-01-20",
+   "end": "2009-01-20",
+   "party": "Republican",
+   "servedUnder": [
+    "George W. Bush"
+   ],
+   "ideologyScore": 0.523,
+   "ideologyLabel": "Very conservative",
+   "notes": "Positions: hawkish on national security. Reputation: widely considered the most powerful VP in history."
+  },
+  {
+   "number": 47,
+   "name": "Joe Biden",
+   "start": "2009-01-20",
+   "end": "2017-01-20",
+   "party": "Democratic",
+   "servedUnder": [
+    "Barack Obama"
+   ],
+   "ideologyScore": -0.314,
+   "ideologyLabel": "Liberal",
+   "notes": "Also 46th President."
+  },
+  {
+   "number": 48,
+   "name": "Mike Pence",
+   "start": "2017-01-20",
+   "end": "2021-01-20",
+   "party": "Republican",
+   "servedUnder": [
+    "Donald Trump"
+   ],
+   "ideologyScore": 0.655,
+   "ideologyLabel": "Very conservative",
+   "notes": "Positions: social conservative. Reputation: presided over the January 6, 2021 electoral count."
+  },
+  {
+   "number": 49,
+   "name": "Kamala Harris",
+   "start": "2021-01-20",
+   "end": "2025-01-20",
+   "party": "Democratic",
+   "servedUnder": [
+    "Joe Biden"
+   ],
+   "ideologyScore": -0.709,
+   "ideologyLabel": "Very liberal",
+   "notes": "Positions: Democrat. Reputation: first woman, first Black and first South Asian American VP; 2024 presidential nominee."
+  },
+  {
+   "number": 50,
+   "name": "JD Vance",
+   "start": "2025-01-20",
+   "end": null,
+   "party": "Republican",
+   "servedUnder": [
+    "Donald Trump"
+   ],
+   "ideologyScore": 0.85,
+   "ideologyLabel": "Very conservative",
+   "notes": "Positions: Republican populist. Reputation: former Ohio senator and author of 'Hillbilly Elegy'."
+  }
+ ],
+ "congresses": [
+  {
+   "number": 1,
+   "start": "1789-03-04",
+   "end": "1791-03-03",
+   "senate": {
+    "control": "Pro-Administration",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Pro-Administration",
+      "count": 15
+     },
+     {
+      "party": "Anti-Administration",
+      "count": 7
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 26
+   },
+   "house": {
+    "control": "Pro-Administration",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Pro-Administration",
+      "count": 37
+     },
+     {
+      "party": "Anti-Administration",
+      "count": 28
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 65,
+    "delegates": 0,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": null,
+   "vicePresidentAtStart": null
+  },
+  {
+   "number": 2,
+   "start": "1791-03-04",
+   "end": "1793-03-03",
+   "senate": {
+    "control": "Pro-Administration",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Pro-Administration",
+      "count": 16
+     },
+     {
+      "party": "Anti-Administration",
+      "count": 9
+     }
+    ],
+    "other": 0,
+    "vacant": 1,
+    "total": 26
+   },
+   "house": {
+    "control": "Pro-Administration",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Pro-Administration",
+      "count": 39
+     },
+     {
+      "party": "Anti-Administration",
+      "count": 30
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 69,
+    "delegates": 0,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "George Washington",
+   "vicePresidentAtStart": "John Adams"
+  },
+  {
+   "number": 3,
+   "start": "1793-03-04",
+   "end": "1795-03-03",
+   "senate": {
+    "control": "Pro-Administration",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Pro-Administration",
+      "count": 16
+     },
+     {
+      "party": "Anti-Administration",
+      "count": 13
+     }
+    ],
+    "other": 0,
+    "vacant": 1,
+    "total": 30
+   },
+   "house": {
+    "control": "Anti-Administration",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Pro-Administration",
+      "count": 51
+     },
+     {
+      "party": "Anti-Administration",
+      "count": 54
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 105,
+    "delegates": 1,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "George Washington",
+   "vicePresidentAtStart": "John Adams"
+  },
+  {
+   "number": 4,
+   "start": "1795-03-04",
+   "end": "1797-03-03",
+   "senate": {
+    "control": "Federalist",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Federalist",
+      "count": 20
+     },
+     {
+      "party": "Democratic-Republican",
+      "count": 10
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 30
+   },
+   "house": {
+    "control": "Democratic-Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Federalist",
+      "count": 47
+     },
+     {
+      "party": "Democratic-Republican",
+      "count": 59
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 106,
+    "delegates": 1,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "George Washington",
+   "vicePresidentAtStart": "John Adams"
+  },
+  {
+   "number": 5,
+   "start": "1797-03-04",
+   "end": "1799-03-03",
+   "senate": {
+    "control": "Federalist",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Federalist",
+      "count": 22
+     },
+     {
+      "party": "Democratic-Republican",
+      "count": 10
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 32
+   },
+   "house": {
+    "control": "Federalist",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Federalist",
+      "count": 57
+     },
+     {
+      "party": "Democratic-Republican",
+      "count": 49
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 106,
+    "delegates": 0,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "John Adams",
+   "vicePresidentAtStart": "Thomas Jefferson"
+  },
+  {
+   "number": 6,
+   "start": "1799-03-04",
+   "end": "1801-03-03",
+   "senate": {
+    "control": "Federalist",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Federalist",
+      "count": 22
+     },
+     {
+      "party": "Democratic-Republican",
+      "count": 10
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 32
+   },
+   "house": {
+    "control": "Federalist",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Federalist",
+      "count": 60
+     },
+     {
+      "party": "Democratic-Republican",
+      "count": 46
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 106,
+    "delegates": 1,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "John Adams",
+   "vicePresidentAtStart": "Thomas Jefferson"
+  },
+  {
+   "number": 7,
+   "start": "1801-03-04",
+   "end": "1803-03-03",
+   "senate": {
+    "control": "Democratic-Republican",
+    "basis": "majority",
+    "controlNote": "Federalists outnumbered Democratic-Republicans during the March 1801 special session. Democratic-Republicans held the majority by the first regular session in December 1801.",
+    "seats": [
+     {
+      "party": "Democratic-Republican",
+      "count": 18
+     },
+     {
+      "party": "Federalist",
+      "count": 14
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 32
+   },
+   "house": {
+    "control": "Democratic-Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Federalist",
+      "count": 38
+     },
+     {
+      "party": "Democratic-Republican",
+      "count": 68
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 106,
+    "delegates": 2,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "Thomas Jefferson",
+   "vicePresidentAtStart": "Aaron Burr"
+  },
+  {
+   "number": 8,
+   "start": "1803-03-04",
+   "end": "1805-03-03",
+   "senate": {
+    "control": "Democratic-Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic-Republican",
+      "count": 25
+     },
+     {
+      "party": "Federalist",
+      "count": 9
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 34
+   },
+   "house": {
+    "control": "Democratic-Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Federalist",
+      "count": 39
+     },
+     {
+      "party": "Democratic-Republican",
+      "count": 103
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 142,
+    "delegates": 1,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "Thomas Jefferson",
+   "vicePresidentAtStart": "Aaron Burr"
+  },
+  {
+   "number": 9,
+   "start": "1805-03-04",
+   "end": "1807-03-03",
+   "senate": {
+    "control": "Democratic-Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic-Republican",
+      "count": 27
+     },
+     {
+      "party": "Federalist",
+      "count": 7
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 34
+   },
+   "house": {
+    "control": "Democratic-Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Federalist",
+      "count": 28
+     },
+     {
+      "party": "Democratic-Republican",
+      "count": 114
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 142,
+    "delegates": 3,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "Thomas Jefferson",
+   "vicePresidentAtStart": "George Clinton"
+  },
+  {
+   "number": 10,
+   "start": "1807-03-04",
+   "end": "1809-03-03",
+   "senate": {
+    "control": "Democratic-Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic-Republican",
+      "count": 28
+     },
+     {
+      "party": "Federalist",
+      "count": 6
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 34
+   },
+   "house": {
+    "control": "Democratic-Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Federalist",
+      "count": 26
+     },
+     {
+      "party": "Democratic-Republican",
+      "count": 116
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 142,
+    "delegates": 3,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "Thomas Jefferson",
+   "vicePresidentAtStart": "George Clinton"
+  },
+  {
+   "number": 11,
+   "start": "1809-03-04",
+   "end": "1811-03-03",
+   "senate": {
+    "control": "Democratic-Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic-Republican",
+      "count": 26
+     },
+     {
+      "party": "Federalist",
+      "count": 7
+     }
+    ],
+    "other": 0,
+    "vacant": 1,
+    "total": 34
+   },
+   "house": {
+    "control": "Democratic-Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Federalist",
+      "count": 50
+     },
+     {
+      "party": "Democratic-Republican",
+      "count": 92
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 142,
+    "delegates": 3,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "James Madison",
+   "vicePresidentAtStart": "George Clinton"
+  },
+  {
+   "number": 12,
+   "start": "1811-03-04",
+   "end": "1813-03-03",
+   "senate": {
+    "control": "Democratic-Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic-Republican",
+      "count": 28
+     },
+     {
+      "party": "Federalist",
+      "count": 6
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 34
+   },
+   "house": {
+    "control": "Democratic-Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Federalist",
+      "count": 36
+     },
+     {
+      "party": "Democratic-Republican",
+      "count": 107
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 143,
+    "delegates": 5,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "James Madison",
+   "vicePresidentAtStart": "George Clinton"
+  },
+  {
+   "number": 13,
+   "start": "1813-03-04",
+   "end": "1815-03-03",
+   "senate": {
+    "control": "Democratic-Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic-Republican",
+      "count": 28
+     },
+     {
+      "party": "Federalist",
+      "count": 8
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 36
+   },
+   "house": {
+    "control": "Democratic-Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Federalist",
+      "count": 68
+     },
+     {
+      "party": "Democratic-Republican",
+      "count": 114
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 182,
+    "delegates": 4,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "James Madison",
+   "vicePresidentAtStart": "Elbridge Gerry"
+  },
+  {
+   "number": 14,
+   "start": "1815-03-04",
+   "end": "1817-03-03",
+   "senate": {
+    "control": "Democratic-Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic-Republican",
+      "count": 22
+     },
+     {
+      "party": "Federalist",
+      "count": 11
+     }
+    ],
+    "other": 1,
+    "vacant": 2,
+    "total": 36
+   },
+   "house": {
+    "control": "Democratic-Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Federalist",
+      "count": 64
+     },
+     {
+      "party": "Democratic-Republican",
+      "count": 119
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 183,
+    "delegates": 4,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "James Madison",
+   "vicePresidentAtStart": null
+  },
+  {
+   "number": 15,
+   "start": "1817-03-04",
+   "end": "1819-03-03",
+   "senate": {
+    "control": "Democratic-Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic-Republican",
+      "count": 25
+     },
+     {
+      "party": "Federalist",
+      "count": 13
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 38
+   },
+   "house": {
+    "control": "Democratic-Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Federalist",
+      "count": 39
+     },
+     {
+      "party": "Democratic-Republican",
+      "count": 146
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 185,
+    "delegates": 4,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "James Monroe",
+   "vicePresidentAtStart": "Daniel D. Tompkins"
+  },
+  {
+   "number": 16,
+   "start": "1819-03-04",
+   "end": "1821-03-03",
+   "senate": {
+    "control": "Democratic-Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic-Republican",
+      "count": 33
+     },
+     {
+      "party": "Federalist",
+      "count": 9
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 42
+   },
+   "house": {
+    "control": "Democratic-Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Federalist",
+      "count": 26
+     },
+     {
+      "party": "Democratic-Republican",
+      "count": 160
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 186,
+    "delegates": 4,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "James Monroe",
+   "vicePresidentAtStart": "Daniel D. Tompkins"
+  },
+  {
+   "number": 17,
+   "start": "1821-03-04",
+   "end": "1823-03-03",
+   "senate": {
+    "control": "Democratic-Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic-Republican",
+      "count": 43
+     },
+     {
+      "party": "Federalist",
+      "count": 4
+     }
+    ],
+    "other": 0,
+    "vacant": 1,
+    "total": 48
+   },
+   "house": {
+    "control": "Democratic-Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Federalist",
+      "count": 32
+     },
+     {
+      "party": "Democratic-Republican",
+      "count": 155
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 187,
+    "delegates": 4,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "James Monroe",
+   "vicePresidentAtStart": "Daniel D. Tompkins"
+  },
+  {
+   "number": 18,
+   "start": "1823-03-04",
+   "end": "1825-03-03",
+   "senate": {
+    "control": "Jackson & Crawford Republicans",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Jackson & Crawford Republicans",
+      "count": 31
+     },
+     {
+      "party": "Adams-Clay Republicans & Federalists",
+      "count": 16
+     }
+    ],
+    "other": 0,
+    "vacant": 1,
+    "total": 48
+   },
+   "house": {
+    "control": "Adams-Clay Republicans",
+    "basis": "plurality",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Adams-Clay Republicans",
+      "count": 72
+     },
+     {
+      "party": "Jackson Republicans",
+      "count": 64
+     }
+    ],
+    "other": 77,
+    "otherDetail": [
+     {
+      "party": "Crawford Republicans",
+      "count": 53
+     },
+     {
+      "party": "Adams-Clay Federalists",
+      "count": 15
+     },
+     {
+      "party": "Jackson Federalists",
+      "count": 7
+     },
+     {
+      "party": "Crawford Federalists",
+      "count": 2
+     }
+    ],
+    "total": 213,
+    "delegates": 3,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "James Monroe",
+   "vicePresidentAtStart": "Daniel D. Tompkins"
+  },
+  {
+   "number": 19,
+   "start": "1825-03-04",
+   "end": "1827-03-03",
+   "senate": {
+    "control": "Jacksonian",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Jacksonian",
+      "count": 27
+     },
+     {
+      "party": "Adams",
+      "count": 20
+     }
+    ],
+    "other": 0,
+    "vacant": 1,
+    "total": 48
+   },
+   "house": {
+    "control": "Adams",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Adams",
+      "count": 109
+     },
+     {
+      "party": "Jacksonian",
+      "count": 104
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 213,
+    "delegates": 3,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "John Quincy Adams",
+   "vicePresidentAtStart": "John C. Calhoun"
+  },
+  {
+   "number": 20,
+   "start": "1827-03-04",
+   "end": "1829-03-03",
+   "senate": {
+    "control": "Jacksonian",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Jacksonian",
+      "count": 27
+     },
+     {
+      "party": "Adams",
+      "count": 21
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 48
+   },
+   "house": {
+    "control": "Jacksonian",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Adams",
+      "count": 100
+     },
+     {
+      "party": "Jacksonian",
+      "count": 113
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 213,
+    "delegates": 3,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "John Quincy Adams",
+   "vicePresidentAtStart": "John C. Calhoun"
+  },
+  {
+   "number": 21,
+   "start": "1829-03-04",
+   "end": "1831-03-03",
+   "senate": {
+    "control": "Jacksonian",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Jacksonian",
+      "count": 26
+     },
+     {
+      "party": "Anti-Jacksonian",
+      "count": 22
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 48
+   },
+   "house": {
+    "control": "Jacksonian",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Anti-Jacksonian",
+      "count": 72
+     },
+     {
+      "party": "Jacksonian",
+      "count": 136
+     }
+    ],
+    "other": 5,
+    "otherDetail": [
+     {
+      "party": "Anti-Masonics",
+      "count": 5
+     }
+    ],
+    "total": 213,
+    "delegates": 3,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "Andrew Jackson",
+   "vicePresidentAtStart": "John C. Calhoun"
+  },
+  {
+   "number": 22,
+   "start": "1831-03-04",
+   "end": "1833-03-03",
+   "senate": {
+    "control": "Jacksonian",
+    "basis": "plurality",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Jacksonian",
+      "count": 24
+     },
+     {
+      "party": "Anti-Jacksonian",
+      "count": 22
+     }
+    ],
+    "other": 2,
+    "vacant": 0,
+    "total": 48
+   },
+   "house": {
+    "control": "Jacksonian",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Anti-Jacksonian",
+      "count": 66
+     },
+     {
+      "party": "Jacksonian",
+      "count": 126
+     }
+    ],
+    "other": 21,
+    "otherDetail": [
+     {
+      "party": "Anti-Masonics",
+      "count": 17
+     },
+     {
+      "party": "Nullifiers",
+      "count": 4
+     }
+    ],
+    "total": 213,
+    "delegates": 3,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "Andrew Jackson",
+   "vicePresidentAtStart": "John C. Calhoun"
+  },
+  {
+   "number": 23,
+   "start": "1833-03-04",
+   "end": "1835-03-03",
+   "senate": {
+    "control": "Anti-Jacksonian",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Anti-Jacksonian",
+      "count": 25
+     },
+     {
+      "party": "Jacksonian",
+      "count": 20
+     }
+    ],
+    "other": 2,
+    "vacant": 1,
+    "total": 48
+   },
+   "house": {
+    "control": "Jacksonian",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Anti-Jacksonian",
+      "count": 63
+     },
+     {
+      "party": "Jacksonian",
+      "count": 143
+     }
+    ],
+    "other": 34,
+    "otherDetail": [
+     {
+      "party": "Anti-Masonics",
+      "count": 25
+     },
+     {
+      "party": "Nullifiers",
+      "count": 9
+     }
+    ],
+    "total": 240,
+    "delegates": 3,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "Andrew Jackson",
+   "vicePresidentAtStart": "Martin Van Buren"
+  },
+  {
+   "number": 24,
+   "start": "1835-03-04",
+   "end": "1837-03-03",
+   "senate": {
+    "control": "Anti-Jacksonian",
+    "basis": "plurality",
+    "controlNote": "Anti-Jacksonians held a slight majority at the start. Jacksonians gained the majority about halfway through the first session.",
+    "seats": [
+     {
+      "party": "Anti-Jacksonian",
+      "count": 23
+     },
+     {
+      "party": "Jacksonian",
+      "count": 22
+     }
+    ],
+    "other": 2,
+    "vacant": 1,
+    "total": 48
+   },
+   "house": {
+    "control": "Jacksonian",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Anti-Jacksonian",
+      "count": 75
+     },
+     {
+      "party": "Jacksonian",
+      "count": 143
+     }
+    ],
+    "other": 24,
+    "otherDetail": [
+     {
+      "party": "Anti-Masonics",
+      "count": 16
+     },
+     {
+      "party": "Nullifiers",
+      "count": 8
+     }
+    ],
+    "total": 242,
+    "delegates": 4,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "Andrew Jackson",
+   "vicePresidentAtStart": "Martin Van Buren"
+  },
+  {
+   "number": 25,
+   "start": "1837-03-04",
+   "end": "1839-03-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 35
+     },
+     {
+      "party": "Whig",
+      "count": 17
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 52
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 128
+     },
+     {
+      "party": "Whig",
+      "count": 100
+     }
+    ],
+    "other": 14,
+    "otherDetail": [
+     {
+      "party": "Anti-Masonics",
+      "count": 7
+     },
+     {
+      "party": "Nullifiers",
+      "count": 6
+     },
+     {
+      "party": "Independent",
+      "count": 1
+     }
+    ],
+    "total": 242,
+    "delegates": 3,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "Martin Van Buren",
+   "vicePresidentAtStart": "Richard Mentor Johnson"
+  },
+  {
+   "number": 26,
+   "start": "1839-03-04",
+   "end": "1841-03-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 29
+     },
+     {
+      "party": "Whig",
+      "count": 19
+     }
+    ],
+    "other": 0,
+    "vacant": 4,
+    "total": 52
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 125
+     },
+     {
+      "party": "Whig",
+      "count": 109
+     }
+    ],
+    "other": 8,
+    "otherDetail": [
+     {
+      "party": "Anti-Masonics",
+      "count": 6
+     },
+     {
+      "party": "Conservatives",
+      "count": 2
+     }
+    ],
+    "total": 242,
+    "delegates": 3,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "Martin Van Buren",
+   "vicePresidentAtStart": "Richard Mentor Johnson"
+  },
+  {
+   "number": 27,
+   "start": "1841-03-04",
+   "end": "1843-03-03",
+   "senate": {
+    "control": "Whig",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Whig",
+      "count": 29
+     },
+     {
+      "party": "Democratic",
+      "count": 22
+     }
+    ],
+    "other": 0,
+    "vacant": 1,
+    "total": 52
+   },
+   "house": {
+    "control": "Whig",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 98
+     },
+     {
+      "party": "Whig",
+      "count": 142
+     }
+    ],
+    "other": 2,
+    "otherDetail": [
+     {
+      "party": "Independent",
+      "count": 1
+     },
+     {
+      "party": "Independent Democrat",
+      "count": 1
+     }
+    ],
+    "total": 242,
+    "delegates": 3,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "William Henry Harrison",
+   "vicePresidentAtStart": "John Tyler"
+  },
+  {
+   "number": 28,
+   "start": "1843-03-04",
+   "end": "1845-03-03",
+   "senate": {
+    "control": "Whig",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Whig",
+      "count": 28
+     },
+     {
+      "party": "Democratic",
+      "count": 23
+     }
+    ],
+    "other": 0,
+    "vacant": 1,
+    "total": 52
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 147
+     },
+     {
+      "party": "Whig",
+      "count": 72
+     }
+    ],
+    "other": 4,
+    "otherDetail": [
+     {
+      "party": "Law and Order",
+      "count": 2
+     },
+     {
+      "party": "Independent Democrat",
+      "count": 1
+     },
+     {
+      "party": "Independent Whig",
+      "count": 1
+     }
+    ],
+    "total": 223,
+    "delegates": 3,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "John Tyler",
+   "vicePresidentAtStart": null
+  },
+  {
+   "number": 29,
+   "start": "1845-03-04",
+   "end": "1847-03-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 26
+     },
+     {
+      "party": "Whig",
+      "count": 24
+     }
+    ],
+    "other": 0,
+    "vacant": 2,
+    "total": 52
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 142
+     },
+     {
+      "party": "Whig",
+      "count": 79
+     }
+    ],
+    "other": 6,
+    "otherDetail": [
+     {
+      "party": "American",
+      "count": 6
+     }
+    ],
+    "total": 228,
+    "delegates": 2,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "James K. Polk",
+   "vicePresidentAtStart": "George M. Dallas"
+  },
+  {
+   "number": 30,
+   "start": "1847-03-04",
+   "end": "1849-03-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 34
+     },
+     {
+      "party": "Whig",
+      "count": 21
+     }
+    ],
+    "other": 1,
+    "vacant": 0,
+    "total": 56
+   },
+   "house": {
+    "control": "Whig",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 110
+     },
+     {
+      "party": "Whig",
+      "count": 116
+     }
+    ],
+    "other": 4,
+    "otherDetail": [
+     {
+      "party": "Independent Democrats",
+      "count": 2
+     },
+     {
+      "party": "American",
+      "count": 1
+     },
+     {
+      "party": "Independent",
+      "count": 1
+     }
+    ],
+    "total": 230,
+    "delegates": 1,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "James K. Polk",
+   "vicePresidentAtStart": "George M. Dallas"
+  },
+  {
+   "number": 31,
+   "start": "1849-03-04",
+   "end": "1851-03-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 33
+     },
+     {
+      "party": "Whig",
+      "count": 25
+     }
+    ],
+    "other": 2,
+    "vacant": 0,
+    "total": 60
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "plurality",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 113
+     },
+     {
+      "party": "Whig",
+      "count": 108
+     }
+    ],
+    "other": 11,
+    "otherDetail": [
+     {
+      "party": "Free Soilers",
+      "count": 9
+     },
+     {
+      "party": "American",
+      "count": 1
+     },
+     {
+      "party": "Independent",
+      "count": 1
+     }
+    ],
+    "total": 233,
+    "delegates": 2,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "Zachary Taylor",
+   "vicePresidentAtStart": "Millard Fillmore"
+  },
+  {
+   "number": 32,
+   "start": "1851-03-04",
+   "end": "1853-03-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 34
+     },
+     {
+      "party": "Whig",
+      "count": 22
+     }
+    ],
+    "other": 2,
+    "vacant": 4,
+    "total": 62
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 127
+     },
+     {
+      "party": "Whig",
+      "count": 85
+     }
+    ],
+    "other": 21,
+    "otherDetail": [
+     {
+      "party": "Unionists",
+      "count": 10
+     },
+     {
+      "party": "Free Soilers",
+      "count": 4
+     },
+     {
+      "party": "Independent Democrats",
+      "count": 3
+     },
+     {
+      "party": "States Rights",
+      "count": 3
+     },
+     {
+      "party": "Independent Whig",
+      "count": 1
+     }
+    ],
+    "total": 233,
+    "delegates": 4,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "Millard Fillmore",
+   "vicePresidentAtStart": null
+  },
+  {
+   "number": 33,
+   "start": "1853-03-04",
+   "end": "1855-03-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 35
+     },
+     {
+      "party": "Whig",
+      "count": 21
+     }
+    ],
+    "other": 2,
+    "vacant": 4,
+    "total": 62
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 157
+     },
+     {
+      "party": "Whig",
+      "count": 71
+     }
+    ],
+    "other": 6,
+    "otherDetail": [
+     {
+      "party": "Free Soilers",
+      "count": 4
+     },
+     {
+      "party": "Independent",
+      "count": 1
+     },
+     {
+      "party": "Independent Democrat",
+      "count": 1
+     }
+    ],
+    "total": 234,
+    "delegates": 7,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "Franklin Pierce",
+   "vicePresidentAtStart": null
+  },
+  {
+   "number": 34,
+   "start": "1855-03-04",
+   "end": "1857-03-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 35
+     },
+     {
+      "party": "Opposition",
+      "count": 22
+     }
+    ],
+    "other": 1,
+    "vacant": 4,
+    "total": 62
+   },
+   "house": {
+    "control": "Opposition",
+    "basis": "plurality",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 83
+     },
+     {
+      "party": "Opposition",
+      "count": 100
+     }
+    ],
+    "other": 51,
+    "otherDetail": [
+     {
+      "party": "Americans",
+      "count": 51
+     }
+    ],
+    "total": 234,
+    "delegates": 7,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "Franklin Pierce",
+   "vicePresidentAtStart": null
+  },
+  {
+   "number": 35,
+   "start": "1857-03-04",
+   "end": "1859-03-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 36
+     },
+     {
+      "party": "Republican",
+      "count": 20
+     }
+    ],
+    "other": 5,
+    "vacant": 1,
+    "total": 62
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 132
+     },
+     {
+      "party": "Republican",
+      "count": 90
+     }
+    ],
+    "other": 15,
+    "otherDetail": [
+     {
+      "party": "Americans",
+      "count": 14
+     },
+     {
+      "party": "Independent Democrat",
+      "count": 1
+     }
+    ],
+    "total": 237,
+    "delegates": 7,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "James Buchanan",
+   "vicePresidentAtStart": "John C. Breckinridge"
+  },
+  {
+   "number": 36,
+   "start": "1859-03-04",
+   "end": "1861-03-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 38
+     },
+     {
+      "party": "Republican",
+      "count": 25
+     }
+    ],
+    "other": 2,
+    "vacant": 1,
+    "total": 66
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "plurality",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 83
+     },
+     {
+      "party": "Republican",
+      "count": 116
+     }
+    ],
+    "other": 39,
+    "otherDetail": [
+     {
+      "party": "Opposition",
+      "count": 19
+     },
+     {
+      "party": "Anti-Lecompton Democrats",
+      "count": 8
+     },
+     {
+      "party": "Independent Democrats",
+      "count": 7
+     },
+     {
+      "party": "Americans",
+      "count": 5
+     }
+    ],
+    "total": 238,
+    "delegates": 5,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "James Buchanan",
+   "vicePresidentAtStart": "John C. Breckinridge"
+  },
+  {
+   "number": 37,
+   "start": "1861-03-04",
+   "end": "1863-03-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 29
+     },
+     {
+      "party": "Democratic",
+      "count": 22
+     }
+    ],
+    "other": 1,
+    "vacant": 14,
+    "total": 66
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 44
+     },
+     {
+      "party": "Republican",
+      "count": 108
+     }
+    ],
+    "other": 31,
+    "otherDetail": [
+     {
+      "party": "Unionists",
+      "count": 26
+     },
+     {
+      "party": "Constitutional Unionists",
+      "count": 2
+     },
+     {
+      "party": "Unions",
+      "count": 2
+     },
+     {
+      "party": "Independent Democrat",
+      "count": 1
+     }
+    ],
+    "total": 183,
+    "delegates": 7,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "Abraham Lincoln",
+   "vicePresidentAtStart": "Hannibal Hamlin"
+  },
+  {
+   "number": 38,
+   "start": "1863-03-04",
+   "end": "1865-03-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 31
+     },
+     {
+      "party": "Democratic",
+      "count": 10
+     }
+    ],
+    "other": 7,
+    "vacant": 20,
+    "total": 68
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "plurality",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 72
+     },
+     {
+      "party": "Republican",
+      "count": 85
+     }
+    ],
+    "other": 27,
+    "otherDetail": [
+     {
+      "party": "Unconditional Unionists",
+      "count": 16
+     },
+     {
+      "party": "Unionists",
+      "count": 9
+     },
+     {
+      "party": "Independent Republicans",
+      "count": 2
+     }
+    ],
+    "total": 184,
+    "delegates": 10,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "Abraham Lincoln",
+   "vicePresidentAtStart": "Hannibal Hamlin"
+  },
+  {
+   "number": 39,
+   "start": "1865-03-04",
+   "end": "1867-03-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 37
+     },
+     {
+      "party": "Democratic",
+      "count": 9
+     }
+    ],
+    "other": 3,
+    "vacant": 23,
+    "total": 72
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 38
+     },
+     {
+      "party": "Republican",
+      "count": 136
+     }
+    ],
+    "other": 19,
+    "otherDetail": [
+     {
+      "party": "Unconditional Unionists",
+      "count": 13
+     },
+     {
+      "party": "Unionists",
+      "count": 5
+     },
+     {
+      "party": "Independent Republican",
+      "count": 1
+     }
+    ],
+    "total": 193,
+    "delegates": 9,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "Abraham Lincoln",
+   "vicePresidentAtStart": "Andrew Johnson"
+  },
+  {
+   "number": 40,
+   "start": "1867-03-04",
+   "end": "1869-03-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 45
+     },
+     {
+      "party": "Democratic",
+      "count": 8
+     }
+    ],
+    "other": 0,
+    "vacant": 21,
+    "total": 74
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 47
+     },
+     {
+      "party": "Republican",
+      "count": 173
+     }
+    ],
+    "other": 4,
+    "otherDetail": [
+     {
+      "party": "Conservatives",
+      "count": 2
+     },
+     {
+      "party": "Conservative Republican",
+      "count": 1
+     },
+     {
+      "party": "Independent Republican",
+      "count": 1
+     }
+    ],
+    "total": 226,
+    "delegates": 8,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "Andrew Johnson",
+   "vicePresidentAtStart": null
+  },
+  {
+   "number": 41,
+   "start": "1869-03-04",
+   "end": "1871-03-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 56
+     },
+     {
+      "party": "Democratic",
+      "count": 10
+     }
+    ],
+    "other": 0,
+    "vacant": 8,
+    "total": 74
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 67
+     },
+     {
+      "party": "Republican",
+      "count": 171
+     }
+    ],
+    "other": 5,
+    "otherDetail": [
+     {
+      "party": "Conservatives",
+      "count": 5
+     }
+    ],
+    "total": 243,
+    "delegates": 9,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "Ulysses S. Grant",
+   "vicePresidentAtStart": "Schuyler Colfax"
+  },
+  {
+   "number": 42,
+   "start": "1871-03-04",
+   "end": "1873-03-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 55
+     },
+     {
+      "party": "Democratic",
+      "count": 14
+     }
+    ],
+    "other": 1,
+    "vacant": 4,
+    "total": 74
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 104
+     },
+     {
+      "party": "Republican",
+      "count": 136
+     }
+    ],
+    "other": 3,
+    "otherDetail": [
+     {
+      "party": "Liberal Republicans",
+      "count": 2
+     },
+     {
+      "party": "Independent Republican",
+      "count": 1
+     }
+    ],
+    "total": 243,
+    "delegates": 10,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "Ulysses S. Grant",
+   "vicePresidentAtStart": "Schuyler Colfax"
+  },
+  {
+   "number": 43,
+   "start": "1873-03-04",
+   "end": "1875-03-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 47
+     },
+     {
+      "party": "Democratic",
+      "count": 19
+     }
+    ],
+    "other": 7,
+    "vacant": 1,
+    "total": 74
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 88
+     },
+     {
+      "party": "Republican",
+      "count": 199
+     }
+    ],
+    "other": 5,
+    "otherDetail": [
+     {
+      "party": "Liberal Republicans",
+      "count": 4
+     },
+     {
+      "party": "Independent Democrat",
+      "count": 1
+     }
+    ],
+    "total": 292,
+    "delegates": 10,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "Ulysses S. Grant",
+   "vicePresidentAtStart": "Henry Wilson"
+  },
+  {
+   "number": 44,
+   "start": "1875-03-04",
+   "end": "1877-03-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 44
+     },
+     {
+      "party": "Democratic",
+      "count": 28
+     }
+    ],
+    "other": 1,
+    "vacant": 1,
+    "total": 74
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 182
+     },
+     {
+      "party": "Republican",
+      "count": 103
+     }
+    ],
+    "other": 8,
+    "otherDetail": [
+     {
+      "party": "Independents",
+      "count": 4
+     },
+     {
+      "party": "Independent Republicans",
+      "count": 3
+     },
+     {
+      "party": "Independent Democrat",
+      "count": 1
+     }
+    ],
+    "total": 293,
+    "delegates": 9,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "Ulysses S. Grant",
+   "vicePresidentAtStart": "Henry Wilson"
+  },
+  {
+   "number": 45,
+   "start": "1877-03-04",
+   "end": "1879-03-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 39
+     },
+     {
+      "party": "Democratic",
+      "count": 33
+     }
+    ],
+    "other": 1,
+    "vacant": 1,
+    "total": 76
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 155
+     },
+     {
+      "party": "Republican",
+      "count": 136
+     }
+    ],
+    "other": 2,
+    "otherDetail": [
+     {
+      "party": "Independent Democrats",
+      "count": 2
+     }
+    ],
+    "total": 293,
+    "delegates": 8,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "Rutherford B. Hayes",
+   "vicePresidentAtStart": "William A. Wheeler"
+  },
+  {
+   "number": 46,
+   "start": "1879-03-04",
+   "end": "1881-03-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 42
+     },
+     {
+      "party": "Republican",
+      "count": 33
+     }
+    ],
+    "other": 1,
+    "vacant": 0,
+    "total": 76
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "plurality",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 141
+     },
+     {
+      "party": "Republican",
+      "count": 132
+     }
+    ],
+    "other": 20,
+    "otherDetail": [
+     {
+      "party": "Nationals",
+      "count": 13
+     },
+     {
+      "party": "Independent Democrats",
+      "count": 7
+     }
+    ],
+    "total": 293,
+    "delegates": 8,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "Rutherford B. Hayes",
+   "vicePresidentAtStart": "William A. Wheeler"
+  },
+  {
+   "number": 47,
+   "start": "1881-03-04",
+   "end": "1883-03-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "tie",
+    "controlNote": "The Senate was evenly divided at the start. Vice President Chester Arthur's tie-breaking vote gave the Republicans the majority.",
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 37
+     },
+     {
+      "party": "Democratic",
+      "count": 37
+     }
+    ],
+    "other": 2,
+    "vacant": 0,
+    "total": 76
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 128
+     },
+     {
+      "party": "Republican",
+      "count": 151
+     }
+    ],
+    "other": 14,
+    "otherDetail": [
+     {
+      "party": "Nationals",
+      "count": 10
+     },
+     {
+      "party": "Readjuster Democrats",
+      "count": 2
+     },
+     {
+      "party": "Independent",
+      "count": 1
+     },
+     {
+      "party": "Independent Democrat",
+      "count": 1
+     }
+    ],
+    "total": 293,
+    "delegates": 8,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "James A. Garfield",
+   "vicePresidentAtStart": "Chester A. Arthur"
+  },
+  {
+   "number": 48,
+   "start": "1883-03-04",
+   "end": "1885-03-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "plurality",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 38
+     },
+     {
+      "party": "Democratic",
+      "count": 36
+     }
+    ],
+    "other": 2,
+    "vacant": 0,
+    "total": 76
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 196
+     },
+     {
+      "party": "Republican",
+      "count": 117
+     }
+    ],
+    "other": 12,
+    "otherDetail": [
+     {
+      "party": "Readjusters",
+      "count": 4
+     },
+     {
+      "party": "Independent Democrats",
+      "count": 3
+     },
+     {
+      "party": "Independents",
+      "count": 2
+     },
+     {
+      "party": "Nationals",
+      "count": 2
+     },
+     {
+      "party": "Independent Republican",
+      "count": 1
+     }
+    ],
+    "total": 325,
+    "delegates": 8,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "Chester A. Arthur",
+   "vicePresidentAtStart": null
+  },
+  {
+   "number": 49,
+   "start": "1885-03-04",
+   "end": "1887-03-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 41
+     },
+     {
+      "party": "Democratic",
+      "count": 34
+     }
+    ],
+    "other": 0,
+    "vacant": 1,
+    "total": 76
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 182
+     },
+     {
+      "party": "Republican",
+      "count": 141
+     }
+    ],
+    "other": 2,
+    "otherDetail": [
+     {
+      "party": "Independent Democrat",
+      "count": 1
+     },
+     {
+      "party": "National",
+      "count": 1
+     }
+    ],
+    "total": 325,
+    "delegates": 8,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "Grover Cleveland",
+   "vicePresidentAtStart": "Thomas A. Hendricks"
+  },
+  {
+   "number": 50,
+   "start": "1887-03-04",
+   "end": "1889-03-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 39
+     },
+     {
+      "party": "Democratic",
+      "count": 37
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 76
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 167
+     },
+     {
+      "party": "Republican",
+      "count": 152
+     }
+    ],
+    "other": 6,
+    "otherDetail": [
+     {
+      "party": "Independent Republicans",
+      "count": 2
+     },
+     {
+      "party": "Labors",
+      "count": 2
+     },
+     {
+      "party": "Independent",
+      "count": 1
+     },
+     {
+      "party": "National",
+      "count": 1
+     }
+    ],
+    "total": 325,
+    "delegates": 8,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "Grover Cleveland",
+   "vicePresidentAtStart": null
+  },
+  {
+   "number": 51,
+   "start": "1889-03-04",
+   "end": "1891-03-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 39
+     },
+     {
+      "party": "Democratic",
+      "count": 37
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 76
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 152
+     },
+     {
+      "party": "Republican",
+      "count": 179
+     }
+    ],
+    "other": 1,
+    "otherDetail": [
+     {
+      "party": "Labor",
+      "count": 1
+     }
+    ],
+    "total": 332,
+    "delegates": 9,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "Benjamin Harrison",
+   "vicePresidentAtStart": "Levi P. Morton"
+  },
+  {
+   "number": 52,
+   "start": "1891-03-04",
+   "end": "1893-03-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 47
+     },
+     {
+      "party": "Democratic",
+      "count": 38
+     }
+    ],
+    "other": 2,
+    "vacant": 1,
+    "total": 88
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 238
+     },
+     {
+      "party": "Republican",
+      "count": 86
+     }
+    ],
+    "other": 8,
+    "otherDetail": [
+     {
+      "party": "Populists",
+      "count": 8
+     }
+    ],
+    "total": 332,
+    "delegates": 4,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "Benjamin Harrison",
+   "vicePresidentAtStart": "Levi P. Morton"
+  },
+  {
+   "number": 53,
+   "start": "1893-03-04",
+   "end": "1895-03-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 44
+     },
+     {
+      "party": "Republican",
+      "count": 37
+     }
+    ],
+    "other": 4,
+    "vacant": 3,
+    "total": 88
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 218
+     },
+     {
+      "party": "Republican",
+      "count": 124
+     }
+    ],
+    "other": 14,
+    "otherDetail": [
+     {
+      "party": "Populists",
+      "count": 11
+     },
+     {
+      "party": "Independent Democrats",
+      "count": 2
+     },
+     {
+      "party": "Silver",
+      "count": 1
+     }
+    ],
+    "total": 356,
+    "delegates": 4,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "Grover Cleveland",
+   "vicePresidentAtStart": "Adlai E. Stevenson"
+  },
+  {
+   "number": 54,
+   "start": "1895-03-04",
+   "end": "1897-03-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "plurality",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 42
+     },
+     {
+      "party": "Democratic",
+      "count": 39
+     }
+    ],
+    "other": 6,
+    "vacant": 1,
+    "total": 88
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 93
+     },
+     {
+      "party": "Republican",
+      "count": 254
+     }
+    ],
+    "other": 10,
+    "otherDetail": [
+     {
+      "party": "Populists",
+      "count": 9
+     },
+     {
+      "party": "Silver",
+      "count": 1
+     }
+    ],
+    "total": 357,
+    "delegates": 4,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "Grover Cleveland",
+   "vicePresidentAtStart": "Adlai E. Stevenson"
+  },
+  {
+   "number": 55,
+   "start": "1897-03-04",
+   "end": "1899-03-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "plurality",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 43
+     },
+     {
+      "party": "Democratic",
+      "count": 33
+     }
+    ],
+    "other": 12,
+    "vacant": 2,
+    "total": 90
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 124
+     },
+     {
+      "party": "Republican",
+      "count": 206
+     }
+    ],
+    "other": 27,
+    "otherDetail": [
+     {
+      "party": "Populists",
+      "count": 22
+     },
+     {
+      "party": "Silver Republicans",
+      "count": 3
+     },
+     {
+      "party": "Independent Republican",
+      "count": 1
+     },
+     {
+      "party": "Silver",
+      "count": 1
+     }
+    ],
+    "total": 357,
+    "delegates": 3,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "William McKinley",
+   "vicePresidentAtStart": "Garret Hobart"
+  },
+  {
+   "number": 56,
+   "start": "1899-03-04",
+   "end": "1901-03-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 50
+     },
+     {
+      "party": "Democratic",
+      "count": 26
+     }
+    ],
+    "other": 10,
+    "vacant": 4,
+    "total": 90
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 161
+     },
+     {
+      "party": "Republican",
+      "count": 187
+     }
+    ],
+    "other": 9,
+    "otherDetail": [
+     {
+      "party": "Populists",
+      "count": 5
+     },
+     {
+      "party": "Silver Republicans",
+      "count": 2
+     },
+     {
+      "party": "Independent Populist",
+      "count": 1
+     },
+     {
+      "party": "Silver",
+      "count": 1
+     }
+    ],
+    "total": 357,
+    "delegates": 4,
+    "residentCommissioners": 0
+   },
+   "presidentAtStart": "William McKinley",
+   "vicePresidentAtStart": "Garret Hobart"
+  },
+  {
+   "number": 57,
+   "start": "1901-03-04",
+   "end": "1903-03-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 52
+     },
+     {
+      "party": "Democratic",
+      "count": 31
+     }
+    ],
+    "other": 4,
+    "vacant": 3,
+    "total": 90
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 151
+     },
+     {
+      "party": "Republican",
+      "count": 200
+     }
+    ],
+    "other": 6,
+    "otherDetail": [
+     {
+      "party": "Populists",
+      "count": 5
+     },
+     {
+      "party": "Silver Republican",
+      "count": 1
+     }
+    ],
+    "total": 357,
+    "delegates": 4,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "William McKinley",
+   "vicePresidentAtStart": "Theodore Roosevelt"
+  },
+  {
+   "number": 58,
+   "start": "1903-03-04",
+   "end": "1905-03-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 57
+     },
+     {
+      "party": "Democratic",
+      "count": 33
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 90
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 176
+     },
+     {
+      "party": "Republican",
+      "count": 207
+     }
+    ],
+    "other": 3,
+    "otherDetail": [
+     {
+      "party": "Independent Republicans",
+      "count": 3
+     }
+    ],
+    "total": 386,
+    "delegates": 4,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Theodore Roosevelt",
+   "vicePresidentAtStart": null
+  },
+  {
+   "number": 59,
+   "start": "1905-03-04",
+   "end": "1907-03-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 56
+     },
+     {
+      "party": "Democratic",
+      "count": 32
+     }
+    ],
+    "other": 0,
+    "vacant": 2,
+    "total": 90
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 135
+     },
+     {
+      "party": "Republican",
+      "count": 251
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 386,
+    "delegates": 5,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Theodore Roosevelt",
+   "vicePresidentAtStart": "Charles W. Fairbanks"
+  },
+  {
+   "number": 60,
+   "start": "1907-03-04",
+   "end": "1909-03-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 60
+     },
+     {
+      "party": "Democratic",
+      "count": 31
+     }
+    ],
+    "other": 0,
+    "vacant": 1,
+    "total": 92
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 167
+     },
+     {
+      "party": "Republican",
+      "count": 223
+     }
+    ],
+    "other": 1,
+    "otherDetail": [
+     {
+      "party": "Independent Republican",
+      "count": 1
+     }
+    ],
+    "total": 391,
+    "delegates": 5,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Theodore Roosevelt",
+   "vicePresidentAtStart": "Charles W. Fairbanks"
+  },
+  {
+   "number": 61,
+   "start": "1909-03-04",
+   "end": "1911-03-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 58
+     },
+     {
+      "party": "Democratic",
+      "count": 32
+     }
+    ],
+    "other": 0,
+    "vacant": 2,
+    "total": 92
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 172
+     },
+     {
+      "party": "Republican",
+      "count": 219
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 391,
+    "delegates": 4,
+    "residentCommissioners": 3
+   },
+   "presidentAtStart": "William Howard Taft",
+   "vicePresidentAtStart": "James S. Sherman"
+  },
+  {
+   "number": 62,
+   "start": "1911-03-04",
+   "end": "1913-03-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 50
+     },
+     {
+      "party": "Democratic",
+      "count": 41
+     }
+    ],
+    "other": 0,
+    "vacant": 1,
+    "total": 92
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 230
+     },
+     {
+      "party": "Republican",
+      "count": 162
+     }
+    ],
+    "other": 2,
+    "otherDetail": [
+     {
+      "party": "Progressive Republican",
+      "count": 1
+     },
+     {
+      "party": "Socialist",
+      "count": 1
+     }
+    ],
+    "total": 394,
+    "delegates": 4,
+    "residentCommissioners": 3
+   },
+   "presidentAtStart": "William Howard Taft",
+   "vicePresidentAtStart": "James S. Sherman"
+  },
+  {
+   "number": 63,
+   "start": "1913-03-04",
+   "end": "1915-03-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 50
+     },
+     {
+      "party": "Republican",
+      "count": 43
+     }
+    ],
+    "other": 1,
+    "vacant": 2,
+    "total": 96
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 291
+     },
+     {
+      "party": "Republican",
+      "count": 134
+     }
+    ],
+    "other": 10,
+    "otherDetail": [
+     {
+      "party": "Progressives",
+      "count": 9
+     },
+     {
+      "party": "Independent",
+      "count": 1
+     }
+    ],
+    "total": 435,
+    "delegates": 2,
+    "residentCommissioners": 3
+   },
+   "presidentAtStart": "Woodrow Wilson",
+   "vicePresidentAtStart": "Thomas R. Marshall"
+  },
+  {
+   "number": 64,
+   "start": "1915-03-04",
+   "end": "1917-03-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 56
+     },
+     {
+      "party": "Republican",
+      "count": 40
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 96
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 230
+     },
+     {
+      "party": "Republican",
+      "count": 196
+     }
+    ],
+    "other": 9,
+    "otherDetail": [
+     {
+      "party": "Progressive",
+      "count": 6
+     },
+     {
+      "party": "Independent",
+      "count": 1
+     },
+     {
+      "party": "Prohibitionist",
+      "count": 1
+     },
+     {
+      "party": "Socialist",
+      "count": 1
+     }
+    ],
+    "total": 435,
+    "delegates": 2,
+    "residentCommissioners": 3
+   },
+   "presidentAtStart": "Woodrow Wilson",
+   "vicePresidentAtStart": "Thomas R. Marshall"
+  },
+  {
+   "number": 65,
+   "start": "1917-03-04",
+   "end": "1919-03-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 54
+     },
+     {
+      "party": "Republican",
+      "count": 42
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 96
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "plurality",
+    "controlNote": "Republicans won the most seats in the 1916 election, but Democrats organized the House with support from members of smaller parties. Champ Clark stayed Speaker.",
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 214
+     },
+     {
+      "party": "Republican",
+      "count": 215
+     }
+    ],
+    "other": 6,
+    "otherDetail": [
+     {
+      "party": "Progressives",
+      "count": 3
+     },
+     {
+      "party": "Independent Republican",
+      "count": 1
+     },
+     {
+      "party": "Prohibitionist",
+      "count": 1
+     },
+     {
+      "party": "Socialist",
+      "count": 1
+     }
+    ],
+    "total": 435,
+    "delegates": 2,
+    "residentCommissioners": 3
+   },
+   "presidentAtStart": "Woodrow Wilson",
+   "vicePresidentAtStart": "Thomas R. Marshall"
+  },
+  {
+   "number": 66,
+   "start": "1919-03-04",
+   "end": "1921-03-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 49
+     },
+     {
+      "party": "Democratic",
+      "count": 47
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 96
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 192
+     },
+     {
+      "party": "Republican",
+      "count": 240
+     }
+    ],
+    "other": 2,
+    "otherDetail": [
+     {
+      "party": "Prohibitionist",
+      "count": 1
+     },
+     {
+      "party": "Union-Labor",
+      "count": 1
+     }
+    ],
+    "total": 435,
+    "delegates": 2,
+    "residentCommissioners": 3
+   },
+   "presidentAtStart": "Woodrow Wilson",
+   "vicePresidentAtStart": "Thomas R. Marshall"
+  },
+  {
+   "number": 67,
+   "start": "1921-03-04",
+   "end": "1923-03-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 59
+     },
+     {
+      "party": "Democratic",
+      "count": 37
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 96
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 132
+     },
+     {
+      "party": "Republican",
+      "count": 302
+     }
+    ],
+    "other": 1,
+    "otherDetail": [
+     {
+      "party": "Socialist",
+      "count": 1
+     }
+    ],
+    "total": 435,
+    "delegates": 2,
+    "residentCommissioners": 3
+   },
+   "presidentAtStart": "Warren G. Harding",
+   "vicePresidentAtStart": "Calvin Coolidge"
+  },
+  {
+   "number": 68,
+   "start": "1923-03-04",
+   "end": "1925-03-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 51
+     },
+     {
+      "party": "Democratic",
+      "count": 43
+     }
+    ],
+    "other": 2,
+    "vacant": 0,
+    "total": 96
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 207
+     },
+     {
+      "party": "Republican",
+      "count": 225
+     }
+    ],
+    "other": 3,
+    "otherDetail": [
+     {
+      "party": "Farmer-Labor",
+      "count": 2
+     },
+     {
+      "party": "Socialist",
+      "count": 1
+     }
+    ],
+    "total": 435,
+    "delegates": 2,
+    "residentCommissioners": 3
+   },
+   "presidentAtStart": "Warren G. Harding",
+   "vicePresidentAtStart": "Calvin Coolidge"
+  },
+  {
+   "number": 69,
+   "start": "1925-03-04",
+   "end": "1927-03-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 55
+     },
+     {
+      "party": "Democratic",
+      "count": 40
+     }
+    ],
+    "other": 1,
+    "vacant": 0,
+    "total": 96
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 183
+     },
+     {
+      "party": "Republican",
+      "count": 247
+     }
+    ],
+    "other": 5,
+    "otherDetail": [
+     {
+      "party": "Farmer-Labor",
+      "count": 3
+     },
+     {
+      "party": "American-Labor",
+      "count": 1
+     },
+     {
+      "party": "Socialist",
+      "count": 1
+     }
+    ],
+    "total": 435,
+    "delegates": 2,
+    "residentCommissioners": 3
+   },
+   "presidentAtStart": "Calvin Coolidge",
+   "vicePresidentAtStart": "Charles G. Dawes"
+  },
+  {
+   "number": 70,
+   "start": "1927-03-04",
+   "end": "1929-03-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "listed",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 46
+     },
+     {
+      "party": "Democratic",
+      "count": 47
+     }
+    ],
+    "other": 1,
+    "vacant": 2,
+    "total": 96
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 194
+     },
+     {
+      "party": "Republican",
+      "count": 238
+     }
+    ],
+    "other": 3,
+    "otherDetail": [
+     {
+      "party": "Farmer-Labor",
+      "count": 2
+     },
+     {
+      "party": "Socialist",
+      "count": 1
+     }
+    ],
+    "total": 435,
+    "delegates": 2,
+    "residentCommissioners": 3
+   },
+   "presidentAtStart": "Calvin Coolidge",
+   "vicePresidentAtStart": "Charles G. Dawes"
+  },
+  {
+   "number": 71,
+   "start": "1929-03-04",
+   "end": "1931-03-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 54
+     },
+     {
+      "party": "Democratic",
+      "count": 39
+     }
+    ],
+    "other": 1,
+    "vacant": 2,
+    "total": 96
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 164
+     },
+     {
+      "party": "Republican",
+      "count": 270
+     }
+    ],
+    "other": 1,
+    "otherDetail": [
+     {
+      "party": "Farmer-Labor",
+      "count": 1
+     }
+    ],
+    "total": 435,
+    "delegates": 2,
+    "residentCommissioners": 3
+   },
+   "presidentAtStart": "Herbert Hoover",
+   "vicePresidentAtStart": "Charles Curtis"
+  },
+  {
+   "number": 72,
+   "start": "1931-03-04",
+   "end": "1933-03-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 48
+     },
+     {
+      "party": "Democratic",
+      "count": 46
+     }
+    ],
+    "other": 1,
+    "vacant": 1,
+    "total": 96
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": "Initial results gave Republicans 218 of 435 seats. Deaths among members shifted the count, and Democrats organized the House with John Nance Garner as Speaker in December 1931.",
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 216
+     },
+     {
+      "party": "Republican",
+      "count": 218
+     }
+    ],
+    "other": 1,
+    "otherDetail": [
+     {
+      "party": "Farmer-Labor",
+      "count": 1
+     }
+    ],
+    "total": 435,
+    "delegates": 2,
+    "residentCommissioners": 3
+   },
+   "presidentAtStart": "Herbert Hoover",
+   "vicePresidentAtStart": "Charles Curtis"
+  },
+  {
+   "number": 73,
+   "start": "1933-03-04",
+   "end": "1935-01-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 59
+     },
+     {
+      "party": "Republican",
+      "count": 36
+     }
+    ],
+    "other": 1,
+    "vacant": 0,
+    "total": 96
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 313
+     },
+     {
+      "party": "Republican",
+      "count": 117
+     }
+    ],
+    "other": 5,
+    "otherDetail": [
+     {
+      "party": "Farmer-Labor",
+      "count": 5
+     }
+    ],
+    "total": 435,
+    "delegates": 2,
+    "residentCommissioners": 3
+   },
+   "presidentAtStart": "Franklin D. Roosevelt",
+   "vicePresidentAtStart": "John Nance Garner"
+  },
+  {
+   "number": 74,
+   "start": "1935-01-03",
+   "end": "1937-01-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 68
+     },
+     {
+      "party": "Republican",
+      "count": 25
+     }
+    ],
+    "other": 2,
+    "vacant": 1,
+    "total": 96
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 322
+     },
+     {
+      "party": "Republican",
+      "count": 103
+     }
+    ],
+    "other": 10,
+    "otherDetail": [
+     {
+      "party": "Progressives",
+      "count": 7
+     },
+     {
+      "party": "Farmer-Labor",
+      "count": 3
+     }
+    ],
+    "total": 435,
+    "delegates": 2,
+    "residentCommissioners": 3
+   },
+   "presidentAtStart": "Franklin D. Roosevelt",
+   "vicePresidentAtStart": "John Nance Garner"
+  },
+  {
+   "number": 75,
+   "start": "1937-01-03",
+   "end": "1939-01-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 75
+     },
+     {
+      "party": "Republican",
+      "count": 16
+     }
+    ],
+    "other": 4,
+    "vacant": 1,
+    "total": 96
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 334
+     },
+     {
+      "party": "Republican",
+      "count": 88
+     }
+    ],
+    "other": 13,
+    "otherDetail": [
+     {
+      "party": "Progressives",
+      "count": 8
+     },
+     {
+      "party": "Farmer-Labor",
+      "count": 5
+     }
+    ],
+    "total": 435,
+    "delegates": 2,
+    "residentCommissioners": 2
+   },
+   "presidentAtStart": "Franklin D. Roosevelt",
+   "vicePresidentAtStart": "John Nance Garner"
+  },
+  {
+   "number": 76,
+   "start": "1939-01-03",
+   "end": "1941-01-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 69
+     },
+     {
+      "party": "Republican",
+      "count": 23
+     }
+    ],
+    "other": 4,
+    "vacant": 0,
+    "total": 96
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 262
+     },
+     {
+      "party": "Republican",
+      "count": 169
+     }
+    ],
+    "other": 4,
+    "otherDetail": [
+     {
+      "party": "Progressives",
+      "count": 2
+     },
+     {
+      "party": "Farmer-Labor",
+      "count": 1
+     },
+     {
+      "party": "American Labor",
+      "count": 1
+     }
+    ],
+    "total": 435,
+    "delegates": 2,
+    "residentCommissioners": 2
+   },
+   "presidentAtStart": "Franklin D. Roosevelt",
+   "vicePresidentAtStart": "John Nance Garner"
+  },
+  {
+   "number": 77,
+   "start": "1941-01-03",
+   "end": "1943-01-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 66
+     },
+     {
+      "party": "Republican",
+      "count": 28
+     }
+    ],
+    "other": 2,
+    "vacant": 0,
+    "total": 96
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 267
+     },
+     {
+      "party": "Republican",
+      "count": 162
+     }
+    ],
+    "other": 6,
+    "otherDetail": [
+     {
+      "party": "Progressives",
+      "count": 3
+     },
+     {
+      "party": "Farmer-Labor",
+      "count": 1
+     },
+     {
+      "party": "American Labor",
+      "count": 1
+     },
+     {
+      "party": "Independent Democrat",
+      "count": 1
+     }
+    ],
+    "total": 435,
+    "delegates": 2,
+    "residentCommissioners": 2
+   },
+   "presidentAtStart": "Franklin D. Roosevelt",
+   "vicePresidentAtStart": "John Nance Garner"
+  },
+  {
+   "number": 78,
+   "start": "1943-01-03",
+   "end": "1945-01-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 57
+     },
+     {
+      "party": "Republican",
+      "count": 38
+     }
+    ],
+    "other": 1,
+    "vacant": 0,
+    "total": 96
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 222
+     },
+     {
+      "party": "Republican",
+      "count": 209
+     }
+    ],
+    "other": 4,
+    "otherDetail": [
+     {
+      "party": "Progressives",
+      "count": 2
+     },
+     {
+      "party": "Farmer-Labor",
+      "count": 1
+     },
+     {
+      "party": "American Labor",
+      "count": 1
+     }
+    ],
+    "total": 435,
+    "delegates": 2,
+    "residentCommissioners": 2
+   },
+   "presidentAtStart": "Franklin D. Roosevelt",
+   "vicePresidentAtStart": "Henry A. Wallace"
+  },
+  {
+   "number": 79,
+   "start": "1945-01-03",
+   "end": "1947-01-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 57
+     },
+     {
+      "party": "Republican",
+      "count": 38
+     }
+    ],
+    "other": 1,
+    "vacant": 0,
+    "total": 96
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 244
+     },
+     {
+      "party": "Republican",
+      "count": 189
+     }
+    ],
+    "other": 2,
+    "otherDetail": [
+     {
+      "party": "Progressives",
+      "count": 1
+     },
+     {
+      "party": "American Labor",
+      "count": 1
+     }
+    ],
+    "total": 435,
+    "delegates": 2,
+    "residentCommissioners": 2
+   },
+   "presidentAtStart": "Franklin D. Roosevelt",
+   "vicePresidentAtStart": "Henry A. Wallace"
+  },
+  {
+   "number": 80,
+   "start": "1947-01-03",
+   "end": "1949-01-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 51
+     },
+     {
+      "party": "Democratic",
+      "count": 44
+     }
+    ],
+    "other": 0,
+    "vacant": 1,
+    "total": 96
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 188
+     },
+     {
+      "party": "Republican",
+      "count": 246
+     }
+    ],
+    "other": 1,
+    "otherDetail": [
+     {
+      "party": "American Labor",
+      "count": 1
+     }
+    ],
+    "total": 435,
+    "delegates": 2,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Harry S. Truman",
+   "vicePresidentAtStart": null
+  },
+  {
+   "number": 81,
+   "start": "1949-01-03",
+   "end": "1951-01-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 54
+     },
+     {
+      "party": "Republican",
+      "count": 42
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 96
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 263
+     },
+     {
+      "party": "Republican",
+      "count": 171
+     }
+    ],
+    "other": 1,
+    "otherDetail": [
+     {
+      "party": "American Labor",
+      "count": 1
+     }
+    ],
+    "total": 435,
+    "delegates": 2,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Harry S. Truman",
+   "vicePresidentAtStart": null
+  },
+  {
+   "number": 82,
+   "start": "1951-01-03",
+   "end": "1953-01-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 49
+     },
+     {
+      "party": "Republican",
+      "count": 47
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 96
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 235
+     },
+     {
+      "party": "Republican",
+      "count": 199
+     }
+    ],
+    "other": 1,
+    "otherDetail": [
+     {
+      "party": "Independent",
+      "count": 1
+     }
+    ],
+    "total": 435,
+    "delegates": 2,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Harry S. Truman",
+   "vicePresidentAtStart": "Alben W. Barkley"
+  },
+  {
+   "number": 83,
+   "start": "1953-01-03",
+   "end": "1955-01-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "plurality",
+    "controlNote": "Republicans organized the Senate in January 1953 and kept control even as deaths and resignations shifted the count.",
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 48
+     },
+     {
+      "party": "Democratic",
+      "count": 47
+     }
+    ],
+    "other": 1,
+    "vacant": 0,
+    "total": 96
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 213
+     },
+     {
+      "party": "Republican",
+      "count": 221
+     }
+    ],
+    "other": 1,
+    "otherDetail": [
+     {
+      "party": "Independent",
+      "count": 1
+     }
+    ],
+    "total": 435,
+    "delegates": 2,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Harry S. Truman",
+   "vicePresidentAtStart": "Alben W. Barkley"
+  },
+  {
+   "number": 84,
+   "start": "1955-01-03",
+   "end": "1957-01-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "tie",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 47
+     },
+     {
+      "party": "Republican",
+      "count": 47
+     }
+    ],
+    "other": 2,
+    "vacant": 0,
+    "total": 96
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 232
+     },
+     {
+      "party": "Republican",
+      "count": 203
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 435,
+    "delegates": 2,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Dwight D. Eisenhower",
+   "vicePresidentAtStart": "Richard Nixon"
+  },
+  {
+   "number": 85,
+   "start": "1957-01-03",
+   "end": "1959-01-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 49
+     },
+     {
+      "party": "Republican",
+      "count": 47
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 96
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 232
+     },
+     {
+      "party": "Republican",
+      "count": 203
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 435,
+    "delegates": 2,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Dwight D. Eisenhower",
+   "vicePresidentAtStart": "Richard Nixon"
+  },
+  {
+   "number": 86,
+   "start": "1959-01-03",
+   "end": "1961-01-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 64
+     },
+     {
+      "party": "Republican",
+      "count": 34
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 98
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 282
+     },
+     {
+      "party": "Republican",
+      "count": 153
+     }
+    ],
+    "other": 1,
+    "otherDetail": [
+     {
+      "party": "Independent Democrat",
+      "count": 1
+     }
+    ],
+    "total": 436,
+    "delegates": 1,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Dwight D. Eisenhower",
+   "vicePresidentAtStart": "Richard Nixon"
+  },
+  {
+   "number": 87,
+   "start": "1961-01-03",
+   "end": "1963-01-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 65
+     },
+     {
+      "party": "Republican",
+      "count": 35
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 100
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 264
+     },
+     {
+      "party": "Republican",
+      "count": 173
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 437,
+    "delegates": 0,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Dwight D. Eisenhower",
+   "vicePresidentAtStart": "Richard Nixon"
+  },
+  {
+   "number": 88,
+   "start": "1963-01-03",
+   "end": "1965-01-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 67
+     },
+     {
+      "party": "Republican",
+      "count": 33
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 100
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 258
+     },
+     {
+      "party": "Republican",
+      "count": 176
+     }
+    ],
+    "other": 1,
+    "otherDetail": [
+     {
+      "party": "Independent Democrat",
+      "count": 1
+     }
+    ],
+    "total": 435,
+    "delegates": 0,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "John F. Kennedy",
+   "vicePresidentAtStart": "Lyndon B. Johnson"
+  },
+  {
+   "number": 89,
+   "start": "1965-01-03",
+   "end": "1967-01-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 68
+     },
+     {
+      "party": "Republican",
+      "count": 32
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 100
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 295
+     },
+     {
+      "party": "Republican",
+      "count": 140
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 435,
+    "delegates": 0,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Lyndon B. Johnson",
+   "vicePresidentAtStart": null
+  },
+  {
+   "number": 90,
+   "start": "1967-01-03",
+   "end": "1969-01-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 64
+     },
+     {
+      "party": "Republican",
+      "count": 36
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 100
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 248
+     },
+     {
+      "party": "Republican",
+      "count": 187
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 435,
+    "delegates": 0,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Lyndon B. Johnson",
+   "vicePresidentAtStart": "Hubert Humphrey"
+  },
+  {
+   "number": 91,
+   "start": "1969-01-03",
+   "end": "1971-01-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 57
+     },
+     {
+      "party": "Republican",
+      "count": 43
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 100
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 243
+     },
+     {
+      "party": "Republican",
+      "count": 192
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 435,
+    "delegates": 0,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Lyndon B. Johnson",
+   "vicePresidentAtStart": "Hubert Humphrey"
+  },
+  {
+   "number": 92,
+   "start": "1971-01-03",
+   "end": "1973-01-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 54
+     },
+     {
+      "party": "Republican",
+      "count": 44
+     }
+    ],
+    "other": 2,
+    "vacant": 0,
+    "total": 100
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 255
+     },
+     {
+      "party": "Republican",
+      "count": 180
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 435,
+    "delegates": 1,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Richard Nixon",
+   "vicePresidentAtStart": "Spiro Agnew"
+  },
+  {
+   "number": 93,
+   "start": "1973-01-03",
+   "end": "1975-01-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 56
+     },
+     {
+      "party": "Republican",
+      "count": 42
+     }
+    ],
+    "other": 2,
+    "vacant": 0,
+    "total": 100
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 243
+     },
+     {
+      "party": "Republican",
+      "count": 192
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 435,
+    "delegates": 3,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Richard Nixon",
+   "vicePresidentAtStart": "Spiro Agnew"
+  },
+  {
+   "number": 94,
+   "start": "1975-01-03",
+   "end": "1977-01-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 60
+     },
+     {
+      "party": "Republican",
+      "count": 37
+     }
+    ],
+    "other": 2,
+    "vacant": 1,
+    "total": 100
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 291
+     },
+     {
+      "party": "Republican",
+      "count": 144
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 435,
+    "delegates": 3,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Gerald Ford",
+   "vicePresidentAtStart": "Nelson Rockefeller"
+  },
+  {
+   "number": 95,
+   "start": "1977-01-03",
+   "end": "1979-01-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 61
+     },
+     {
+      "party": "Republican",
+      "count": 38
+     }
+    ],
+    "other": 1,
+    "vacant": 0,
+    "total": 100
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 292
+     },
+     {
+      "party": "Republican",
+      "count": 143
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 435,
+    "delegates": 3,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Gerald Ford",
+   "vicePresidentAtStart": "Nelson Rockefeller"
+  },
+  {
+   "number": 96,
+   "start": "1979-01-03",
+   "end": "1981-01-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 58
+     },
+     {
+      "party": "Republican",
+      "count": 41
+     }
+    ],
+    "other": 1,
+    "vacant": 0,
+    "total": 100
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 278
+     },
+     {
+      "party": "Republican",
+      "count": 157
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 435,
+    "delegates": 3,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Jimmy Carter",
+   "vicePresidentAtStart": "Walter Mondale"
+  },
+  {
+   "number": 97,
+   "start": "1981-01-03",
+   "end": "1983-01-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 53
+     },
+     {
+      "party": "Democratic",
+      "count": 46
+     }
+    ],
+    "other": 1,
+    "vacant": 0,
+    "total": 100
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 243
+     },
+     {
+      "party": "Republican",
+      "count": 192
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 435,
+    "delegates": 4,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Jimmy Carter",
+   "vicePresidentAtStart": "Walter Mondale"
+  },
+  {
+   "number": 98,
+   "start": "1983-01-03",
+   "end": "1985-01-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 54
+     },
+     {
+      "party": "Democratic",
+      "count": 46
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 100
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 269
+     },
+     {
+      "party": "Republican",
+      "count": 166
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 435,
+    "delegates": 4,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Ronald Reagan",
+   "vicePresidentAtStart": "George H. W. Bush"
+  },
+  {
+   "number": 99,
+   "start": "1985-01-03",
+   "end": "1987-01-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 53
+     },
+     {
+      "party": "Democratic",
+      "count": 47
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 100
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 253
+     },
+     {
+      "party": "Republican",
+      "count": 181
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 435,
+    "delegates": 4,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Ronald Reagan",
+   "vicePresidentAtStart": "George H. W. Bush"
+  },
+  {
+   "number": 100,
+   "start": "1987-01-03",
+   "end": "1989-01-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 55
+     },
+     {
+      "party": "Republican",
+      "count": 45
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 100
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 258
+     },
+     {
+      "party": "Republican",
+      "count": 177
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 435,
+    "delegates": 4,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Ronald Reagan",
+   "vicePresidentAtStart": "George H. W. Bush"
+  },
+  {
+   "number": 101,
+   "start": "1989-01-03",
+   "end": "1991-01-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 55
+     },
+     {
+      "party": "Republican",
+      "count": 45
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 100
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 260
+     },
+     {
+      "party": "Republican",
+      "count": 175
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 435,
+    "delegates": 4,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Ronald Reagan",
+   "vicePresidentAtStart": "George H. W. Bush"
+  },
+  {
+   "number": 102,
+   "start": "1991-01-03",
+   "end": "1993-01-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 56
+     },
+     {
+      "party": "Republican",
+      "count": 44
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 100
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 267
+     },
+     {
+      "party": "Republican",
+      "count": 167
+     }
+    ],
+    "other": 1,
+    "otherDetail": [
+     {
+      "party": "Independent",
+      "count": 1
+     }
+    ],
+    "total": 435,
+    "delegates": 4,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "George H. W. Bush",
+   "vicePresidentAtStart": "Dan Quayle"
+  },
+  {
+   "number": 103,
+   "start": "1993-01-03",
+   "end": "1995-01-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 57
+     },
+     {
+      "party": "Republican",
+      "count": 43
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 100
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 258
+     },
+     {
+      "party": "Republican",
+      "count": 176
+     }
+    ],
+    "other": 1,
+    "otherDetail": [
+     {
+      "party": "Independent",
+      "count": 1
+     }
+    ],
+    "total": 435,
+    "delegates": 4,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "George H. W. Bush",
+   "vicePresidentAtStart": "Dan Quayle"
+  },
+  {
+   "number": 104,
+   "start": "1995-01-03",
+   "end": "1997-01-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 53
+     },
+     {
+      "party": "Democratic",
+      "count": 47
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 100
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 204
+     },
+     {
+      "party": "Republican",
+      "count": 230
+     }
+    ],
+    "other": 1,
+    "otherDetail": [
+     {
+      "party": "Independent",
+      "count": 1
+     }
+    ],
+    "total": 435,
+    "delegates": 4,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Bill Clinton",
+   "vicePresidentAtStart": "Al Gore"
+  },
+  {
+   "number": 105,
+   "start": "1997-01-03",
+   "end": "1999-01-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 55
+     },
+     {
+      "party": "Democratic",
+      "count": 45
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 100
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 207
+     },
+     {
+      "party": "Republican",
+      "count": 226
+     }
+    ],
+    "other": 2,
+    "otherDetail": [
+     {
+      "party": "Independent",
+      "count": 2
+     }
+    ],
+    "total": 435,
+    "delegates": 4,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Bill Clinton",
+   "vicePresidentAtStart": "Al Gore"
+  },
+  {
+   "number": 106,
+   "start": "1999-01-03",
+   "end": "2001-01-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 55
+     },
+     {
+      "party": "Democratic",
+      "count": 45
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 100
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 211
+     },
+     {
+      "party": "Republican",
+      "count": 223
+     }
+    ],
+    "other": 1,
+    "otherDetail": [
+     {
+      "party": "Independent",
+      "count": 1
+     }
+    ],
+    "total": 435,
+    "delegates": 4,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Bill Clinton",
+   "vicePresidentAtStart": "Al Gore"
+  },
+  {
+   "number": 107,
+   "start": "2001-01-03",
+   "end": "2003-01-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "tie",
+    "controlNote": "Democrats held the majority Jan. 3 to Jan. 20, 2001 on Vice President Al Gore's tie-break. Republicans held it from Jan. 20 on Vice President Dick Cheney's tie-break. Democrats took control after Jim Jeffords left the Republican Party in 2001.",
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 50
+     },
+     {
+      "party": "Democratic",
+      "count": 50
+     }
+    ],
+    "other": 0,
+    "vacant": 0,
+    "total": 100
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 212
+     },
+     {
+      "party": "Republican",
+      "count": 221
+     }
+    ],
+    "other": 2,
+    "otherDetail": [
+     {
+      "party": "Independent",
+      "count": 2
+     }
+    ],
+    "total": 435,
+    "delegates": 4,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Bill Clinton",
+   "vicePresidentAtStart": "Al Gore"
+  },
+  {
+   "number": 108,
+   "start": "2003-01-03",
+   "end": "2005-01-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 51
+     },
+     {
+      "party": "Democratic",
+      "count": 48
+     }
+    ],
+    "other": 1,
+    "vacant": 0,
+    "total": 100
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 205
+     },
+     {
+      "party": "Republican",
+      "count": 229
+     }
+    ],
+    "other": 1,
+    "otherDetail": [
+     {
+      "party": "Independent",
+      "count": 1
+     }
+    ],
+    "total": 435,
+    "delegates": 4,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "George W. Bush",
+   "vicePresidentAtStart": "Dick Cheney"
+  },
+  {
+   "number": 109,
+   "start": "2005-01-03",
+   "end": "2007-01-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 55
+     },
+     {
+      "party": "Democratic",
+      "count": 44
+     }
+    ],
+    "other": 1,
+    "vacant": 0,
+    "total": 100
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 202
+     },
+     {
+      "party": "Republican",
+      "count": 232
+     }
+    ],
+    "other": 1,
+    "otherDetail": [
+     {
+      "party": "Independent",
+      "count": 1
+     }
+    ],
+    "total": 435,
+    "delegates": 4,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "George W. Bush",
+   "vicePresidentAtStart": "Dick Cheney"
+  },
+  {
+   "number": 110,
+   "start": "2007-01-03",
+   "end": "2009-01-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "tie",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 49
+     },
+     {
+      "party": "Republican",
+      "count": 49
+     }
+    ],
+    "other": 2,
+    "vacant": 0,
+    "total": 100
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 233
+     },
+     {
+      "party": "Republican",
+      "count": 202
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 435,
+    "delegates": 4,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "George W. Bush",
+   "vicePresidentAtStart": "Dick Cheney"
+  },
+  {
+   "number": 111,
+   "start": "2009-01-03",
+   "end": "2011-01-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 56
+     },
+     {
+      "party": "Republican",
+      "count": 41
+     }
+    ],
+    "other": 2,
+    "vacant": 1,
+    "total": 100
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 257
+     },
+     {
+      "party": "Republican",
+      "count": 178
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 435,
+    "delegates": 5,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "George W. Bush",
+   "vicePresidentAtStart": "Dick Cheney"
+  },
+  {
+   "number": 112,
+   "start": "2011-01-03",
+   "end": "2013-01-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 51
+     },
+     {
+      "party": "Republican",
+      "count": 47
+     }
+    ],
+    "other": 2,
+    "vacant": 0,
+    "total": 100
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 193
+     },
+     {
+      "party": "Republican",
+      "count": 242
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 435,
+    "delegates": 5,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Barack Obama",
+   "vicePresidentAtStart": "Joe Biden"
+  },
+  {
+   "number": 113,
+   "start": "2013-01-03",
+   "end": "2015-01-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 53
+     },
+     {
+      "party": "Republican",
+      "count": 45
+     }
+    ],
+    "other": 2,
+    "vacant": 0,
+    "total": 100
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 201
+     },
+     {
+      "party": "Republican",
+      "count": 234
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 435,
+    "delegates": 5,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Barack Obama",
+   "vicePresidentAtStart": "Joe Biden"
+  },
+  {
+   "number": 114,
+   "start": "2015-01-03",
+   "end": "2017-01-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 54
+     },
+     {
+      "party": "Democratic",
+      "count": 44
+     }
+    ],
+    "other": 2,
+    "vacant": 0,
+    "total": 100
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 188
+     },
+     {
+      "party": "Republican",
+      "count": 247
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 435,
+    "delegates": 5,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Barack Obama",
+   "vicePresidentAtStart": "Joe Biden"
+  },
+  {
+   "number": 115,
+   "start": "2017-01-03",
+   "end": "2019-01-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 52
+     },
+     {
+      "party": "Democratic",
+      "count": 46
+     }
+    ],
+    "other": 2,
+    "vacant": 0,
+    "total": 100
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 194
+     },
+     {
+      "party": "Republican",
+      "count": 241
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 435,
+    "delegates": 5,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Barack Obama",
+   "vicePresidentAtStart": "Joe Biden"
+  },
+  {
+   "number": 116,
+   "start": "2019-01-03",
+   "end": "2021-01-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 53
+     },
+     {
+      "party": "Democratic",
+      "count": 45
+     }
+    ],
+    "other": 2,
+    "vacant": 0,
+    "total": 100
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 235
+     },
+     {
+      "party": "Republican",
+      "count": 199
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 435,
+    "delegates": 5,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Donald Trump",
+   "vicePresidentAtStart": "Mike Pence"
+  },
+  {
+   "number": 117,
+   "start": "2021-01-03",
+   "end": "2023-01-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "listed",
+    "controlNote": "Republicans held the majority until the Georgia runoff winners were seated in January 2021. Democrats held it after that, with both independents caucusing with them and Vice President Kamala Harris's tie-break.",
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 48
+     },
+     {
+      "party": "Republican",
+      "count": 50
+     }
+    ],
+    "other": 2,
+    "vacant": 0,
+    "total": 100
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 222
+     },
+     {
+      "party": "Republican",
+      "count": 212
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 435,
+    "delegates": 5,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Donald Trump",
+   "vicePresidentAtStart": "Mike Pence"
+  },
+  {
+   "number": 118,
+   "start": "2023-01-03",
+   "end": "2025-01-03",
+   "senate": {
+    "control": "Democratic",
+    "basis": "listed",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 48
+     },
+     {
+      "party": "Republican",
+      "count": 49
+     }
+    ],
+    "other": 3,
+    "vacant": 0,
+    "total": 100
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 213
+     },
+     {
+      "party": "Republican",
+      "count": 222
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 435,
+    "delegates": 5,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Joe Biden",
+   "vicePresidentAtStart": "Kamala Harris"
+  },
+  {
+   "number": 119,
+   "start": "2025-01-03",
+   "end": "2027-01-03",
+   "senate": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Republican",
+      "count": 53
+     },
+     {
+      "party": "Democratic",
+      "count": 45
+     }
+    ],
+    "other": 2,
+    "vacant": 0,
+    "total": 100
+   },
+   "house": {
+    "control": "Republican",
+    "basis": "majority",
+    "controlNote": null,
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 215
+     },
+     {
+      "party": "Republican",
+      "count": 220
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "total": 435,
+    "delegates": 5,
+    "residentCommissioners": 1
+   },
+   "presidentAtStart": "Joe Biden",
+   "vicePresidentAtStart": "Kamala Harris"
+  },
+  {
+   "number": 120,
+   "start": "2027-01-03",
+   "end": "2029-01-03",
+   "unofficial": true,
+   "senate": {
+    "control": "Democratic",
+    "basis": "majority",
+    "controlNote": "Incoming senators from the 2026 elections. Results are unofficial until certified.",
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 54
+     },
+     {
+      "party": "Republican",
+      "count": 44
+     }
+    ],
+    "other": 2,
+    "vacant": 0,
+    "total": 100
+   },
+   "house": {
+    "control": "Democratic",
+    "basis": "majority",
+    "seats": [
+     {
+      "party": "Democratic",
+      "count": 259
+     },
+     {
+      "party": "Republican",
+      "count": 173
+     }
+    ],
+    "other": 0,
+    "otherDetail": null,
+    "undecided": 3,
+    "total": 435,
+    "delegates": 6,
+    "residentCommissioners": null,
+    "controlNote": "Winners from AP race calls as of Dec. 3, 2026. Seats not yet decided are counted as undecided."
+   },
+   "presidentAtStart": "Donald Trump",
+   "vicePresidentAtStart": "JD Vance"
+  }
+ ]
+}

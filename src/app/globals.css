@@ -2701,3 +2701,25 @@ main:has(.page-root, .crumbs) { background: radial-gradient(70% 360px at 50% -12
 @media (max-width: 700px) { .lg-g { grid-template-columns: minmax(0, 1fr); } .lg-form .btn { width: 100%; } .lg-types { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lg-types strong { font-size: 24px; } }
 .lg .sec-head { flex-wrap: wrap; align-items: flex-start; }
 .lg .viewall { white-space: normal; }
+/* History page: seat counts under the party tag, and the collapsed background notes. */
+.hist-sub { display: block; margin-top: 4px; font-size: 14px; font-weight: 400; line-height: 1.35; color: var(--ink-2); }
+.lede.sm { font-size: 16px; margin-top: 0; margin-bottom: 16px; }
+.hist-t td, .hist-t th { min-width: 0; }
+.hist-t td .ptag { margin-right: 0; }
+.hist-n { display: none; }
+.hnotes { margin-top: 24px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.hnotes summary { min-height: 44px; display: flex; align-items: center; padding: 0 16px; font-weight: 600; cursor: pointer; }
+.hnotes dl { display: grid; gap: 12px; padding: 8px 16px 16px; }
+.hnotes dt { font-weight: 600; }
+.hnotes dd { margin: 0; color: var(--ink-2); }
+@media (max-width: 760px) {
+  .hist-t thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .hist-t, .hist-t tbody { display: block; }
+  .hist-t tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .hist-t th, .hist-t td { display: block; border: 0; padding: 4px 0; }
+  .hist-t th { font: 700 20px/1.2 var(--serif); }
+  .hist-t th .hist-sub { font-family: var(--sans); }
+  .hist-t .hide-m, .hist-t .hist-no { display: none; }
+  .hist-n { display: inline; }
+  .hist-t td[data-label]::before { content: attr(data-label); display: block; font-size: 14px; font-weight: 700; color: var(--ink-2); margin-bottom: 4px; }
+}

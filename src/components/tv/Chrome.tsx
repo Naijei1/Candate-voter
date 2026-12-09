@@ -88,6 +88,7 @@ export function SiteHeader() {
                 <h3>More</h3>
                 <Link href={statePath(state)}>All {state.name} races</Link>
                 <Link href="/officeholders">Who holds office now</Link>
+                <Link href="/history">Presidents and Congress, 1789 to now</Link>
                 <Link href="/sources">Where our facts come from</Link>
               </nav>
             </MenuSheet>
@@ -119,6 +120,9 @@ export function SiteFooter() {
           <ul className="f-links">
             <li>
               <WhereToVote className="f-link" />
+            </li>
+            <li>
+              <Link href="/history">History</Link>
             </li>
             <li>
               <Link href="/sources">Sources</Link>
