@@ -2643,6 +2643,64 @@ main:has(.page-root, .crumbs) { background: radial-gradient(70% 360px at 50% -12
 .fr-p.rep { color: #F28C9C; }
 .st-pick { margin: 8px 0 24px; }
 
+/* Officials' social accounts, committee roles and the incoming Congress */
+.soc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.soc-l { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--text); font-size: 16px; font-weight: 600; text-decoration: none; }
+.soc-l:hover { border-color: var(--text); text-decoration: underline; }
+.cm { margin-top: 8px; font-size: 16px; color: var(--text-muted); }
+.cm-lead { display: flex; flex-direction: column; gap: 4px; margin-bottom: 4px; overflow-wrap: anywhere; }
+.cm-lead b { color: var(--text); }
+.cm summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--text); font-weight: 600; }
+.cm details ul { display: flex; flex-direction: column; gap: 8px; padding: 4px 0 8px; overflow-wrap: anywhere; }
+.cm-r { color: var(--text); font-weight: 600; }
+.inc-g { margin-top: 24px; }
+.inc-t { font: 700 20px/1.3 var(--serif); margin-bottom: 8px; }
+.inc-s { font-weight: 600; }
+.inc-s.certified { color: var(--text); }
+.inc-s.pending { color: #FFE3A3; }
+.dg-m b { overflow-wrap: anywhere; }
+.ob .soc, .ob .cm { align-self: stretch; }
+.dg-m .cm-r, .dg-m .cm-lead b { color: var(--text); }
+
+/* Local governments (Census directory): type tiles, filter form, cards, pager. */
+.lg-types { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 4px 0 20px; }
+.lg-types a { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; min-height: 88px; height: 100%; padding: 14px 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); text-decoration: none; color: #fff; }
+.lg-types a:hover { border-color: var(--border-strong); background: rgb(255 255 255 / 5%); }
+.lg-types strong { font: 700 28px/1.1 var(--serif); font-variant-numeric: tabular-nums; }
+.lg-types span { font-size: 15px; color: var(--text-muted); overflow-wrap: anywhere; }
+.lg-form { margin-top: 8px; }
+.lg-form .field { flex: 1 1 200px; min-width: min(200px, 100%); }
+.lg-form .lg-q { flex: 2 1 260px; }
+.lg-chips { margin-top: 20px; }
+.lg-chips .chip[aria-current="true"] { background: #fff; color: #0A1A33; border-color: #fff; }
+.lg-chips .chip[aria-current="true"] .ct { color: inherit; font-weight: 700; }
+.lg-cov { margin-top: 16px; font-size: 16px; color: var(--text-muted); max-width: 72ch; }
+.lg-g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.lg-c { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); min-width: 0; }
+.lg-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.lg-h h3 { font: 700 17px/1.3 var(--sans); color: #fff; overflow-wrap: anywhere; }
+.lg-tag { flex: none; padding: 4px 8px; border-radius: 4px; border: 1px solid var(--border-strong); color: #E8EEF7; font: 700 11px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; }
+.lg-m { font-size: 15px; color: var(--text-muted); }
+.lg-dormant { margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: rgb(255 210 94 / 12%); color: #FFE3A3; font-weight: 700; font-size: 13px; }
+.lg-p, .lg-council { font-size: 15px; color: #E8EEF7; overflow-wrap: anywhere; }
+.lg-k { color: var(--text-muted); }
+.lg-web { margin-top: auto; padding-top: 6px; }
+.lg-web a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.lg-council a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 4px; }
+.lg-pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 24px; }
+.lg-pager p { color: var(--text-muted); font-size: 16px; text-align: center; }
+.lg-off { opacity: .45; cursor: not-allowed; }
+.lg-board { margin-top: 24px; padding: 18px 20px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border-strong); }
+.lg-board h3 { font: 700 18px/1.3 var(--sans); color: #fff; margin-bottom: 8px; }
+.lg-board p { font-size: 16px; color: #E8EEF7; }
+.lg-offices { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 4px 16px; margin: 10px 0; font-size: 16px; color: #E8EEF7; }
+.lg-basis { color: var(--text-muted); font-size: 14px; }
+.lg-sources { display: grid; gap: 8px; margin: 8px 0; font-size: 15px; color: var(--text-muted); }
+.lg-sources a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 1100px) { .lg-types { grid-template-columns: repeat(3, minmax(0, 1fr)); } .lg-g { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .lg-g { grid-template-columns: minmax(0, 1fr); } .lg-form .btn { width: 100%; } .lg-types { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lg-types strong { font-size: 24px; } }
+.lg .sec-head { flex-wrap: wrap; align-items: flex-start; }
+.lg .viewall { white-space: normal; }
 /* History page: seat counts under the party tag, and the collapsed background notes. */
 .hist-sub { display: block; margin-top: 4px; font-size: 14px; font-weight: 400; line-height: 1.35; color: var(--ink-2); }
 .lede.sm { font-size: 16px; margin-top: 0; margin-bottom: 16px; }

@@ -8,6 +8,7 @@ import { Crumbs } from "@/components/tv/bits";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { Icon } from "@/components/tv/Icon";
 import { dayLabel } from "@/lib/format";
+import { DIRECTORY_SOURCES } from "@/lib/local/governments";
 import { KY_BALLOT_CHECKED, KY_BALLOT_SOURCES, kyPerson } from "@/lib/site/ky-ballot";
 import { KY_CONGRESSIONAL_ROSTER_SOURCE } from "@/lib/site/ky-officeholders";
 import { kyStatewide } from "@/lib/site/ky-statewide";
@@ -86,6 +87,12 @@ export default async function SourcesPage() {
         { label: "Census Bureau, 120th Congress district files", url: "https://www2.census.gov/programs-surveys/decennial/rdo/mapping-files/2027/120-congressional-district-befs/cd120.zip" },
         { label: "Census Bureau, county boundaries 2023", url: "https://www2.census.gov/geo/tiger/GENZ2023/shp/cb_2023_us_county_5m.zip" },
         { label: "Census Bureau, 119th Congress boundaries", url: "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html" },
+      ],
+    },
+    {
+      title: "Local governments",
+      links: [
+        ...DIRECTORY_SOURCES.map((source) => ({ label: `${source.name} (${source.license})`, url: source.url })),
       ],
     },
     { title: "News", links: newsSources.map((item) => ({ label: item.source, url: item.sourceUrl })) },

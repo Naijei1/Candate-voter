@@ -5,6 +5,7 @@ import { Crumbs } from "@/components/tv/bits";
 import { LocalOffices } from "@/components/tv/client/LocalOffices";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { Icon } from "@/components/tv/Icon";
+import { CountyGovernmentsSection } from "@/components/tv/LocalGovernments";
 import { RaceRow } from "@/components/tv/RaceCard";
 import { stateMap } from "@/lib/geo/state-maps";
 import { LOCAL_CATEGORIES, countyOffices, countySlug, localOffices } from "@/lib/local/offices";
@@ -108,6 +109,8 @@ export default async function CountyPage({ params }: PageProps) {
           }
         />
       </section>
+
+      <CountyGovernmentsSection code={state.code} countyName={county.name} stateName={state.name} />
 
       <section className="sec" aria-labelledby="h-fed">
         <div className="sec-head">

@@ -63,3 +63,8 @@ export function memberForRace(raceId: string, now = new Date()): CongressMember[
   }
   return delegation.representatives.filter((member) => districtCode(member) === match[3]);
 }
+
+/** One member of the last sync by bioguide id. */
+export function memberByBioguide(bioguide: string): CongressMember | null {
+  return DATASET.members.find((member) => member.bioguide === bioguide) ?? null;
+}

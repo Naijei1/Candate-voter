@@ -157,9 +157,15 @@ function sourceInScope(source: ChatSource, scope: AnswerScope): boolean {
   return !paragraphOffScope(`${source.title}\n${source.url}`, scope);
 }
 
+/**
+ * Jan. 3, 2027 is when the 120th Congress begins and the current terms end. Answers about who takes
+ * office name that date, so it is not another election year. Every other year still counts.
+ */
+const CONGRESS_START_DATE = /\b(?:Jan(?:uary|\.)?\s+3,?\s+2027|3\s+Jan(?:uary)?\s+2027|2027-01-03)(?!\d)/gi;
+
 function paragraphOffScope(paragraph: string, scope: AnswerScope): boolean {
   if (scope.cycle != null) {
-    const years = paragraph.match(/\b(?:19|20)\d{2}\b/g) ?? [];
+    const years = paragraph.replace(CONGRESS_START_DATE, " ").match(/\b(?:19|20)\d{2}\b/g) ?? [];
     if (years.some((year) => Number(year) !== scope.cycle)) return true;
   }
   if (scope.office === "senate" || scope.office === "house") {

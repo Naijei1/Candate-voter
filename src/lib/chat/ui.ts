@@ -375,7 +375,7 @@ const SOURCE_HOSTS = new Set([
   "www.paul.senate.gov", "www.senate.gov",
   "geocoding.geo.census.gov", "tigerweb.geo.census.gov", "www.census.gov",
   "ballotpedia.org", "charlesbookerky.org", "kentuckylantern.com", "www.courier-journal.com", "www.kentucky.com",
-  "github.com", "theunitedstates.io", "unitedstates.github.io", "www.usa.gov",
+  "github.com", "whogoverns.org", "theunitedstates.io", "unitedstates.github.io", "www.usa.gov",
   ...Object.values(electionOffices.offices as Record<string, string>).map((href) => new URL(href).hostname),
 ]);
 
