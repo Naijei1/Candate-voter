@@ -162,6 +162,22 @@ function label(row: Row): string {
   return `- **${name}**${seat ? ` (${seat})` : ""}: ${String(row.obj.party)}`;
 }
 
+/**
+ * When the model picked the wrong tool for an office question ("the senator from
+ * Kentucky" sent to the governor tool), the one record call that would hold the
+ * answer. Null when records about the subject are already present, or when the
+ * subject is not an office in one of the 50 states that THE VOTE has records for.
+ */
+export function missingRecordCall(subjectText: string, contents: readonly unknown[]): { tool: string; input: Record<string, unknown> } | null {
+  const subject = parseSubject(subjectText);
+  if (!subject.state || subject.nameTokens.length > 0 || subject.offices.size !== 1) return null;
+  if (partyRows(contents).some((row) => rowMatches(row, subject))) return null;
+  const office = [...subject.offices][0];
+  if (office === "governor") return { tool: "get_state_executives", input: { state: subject.state } };
+  if (office === "senate" || office === "house") return { tool: "list_officeholders", input: { state: subject.state, office } };
+  return null;
+}
+
 export type GroundedAnswer = { answer_markdown: string; sources: ChatSource[]; refused: boolean };
 
 /**
