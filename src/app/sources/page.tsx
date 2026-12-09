@@ -66,6 +66,13 @@ export default async function SourcesPage() {
       ],
     },
     {
+      title: "History",
+      links: [
+        { label: "U.S. Senate, party division", url: "https://www.senate.gov/about/parties-leadership/party-division.htm" },
+        { label: "U.S. House History, party divisions", url: "https://history.house.gov/Institution/Party-Divisions/Party-Divisions/" },
+      ],
+    },
+    {
       title: "Campaign money",
       links: [
         { label: `FEC candidate totals, ${state.name} ${state.cycle}`, url: `https://www.fec.gov/data/candidates/?election_year=${state.cycle}&state=${state.code}` },

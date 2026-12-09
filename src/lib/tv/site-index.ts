@@ -9,6 +9,7 @@ const PAGES: IndexEntry[] = [
   { g: "Pages", t: "Finances", s: "Who gives to each campaign", h: "/finance", i: "money" },
   { g: "Pages", t: "AI Tool", s: "Answers from our records", h: "/ask", i: "ask" },
   { g: "Pages", t: "Who holds office now", s: "Kentucky members of Congress", h: "/officeholders", i: "building" },
+  { g: "Pages", t: "History: presidents and Congress", s: "Every president, vice president and Congress since 1789", h: "/history", i: "building" },
   { g: "Pages", t: "Where our facts come from", s: "Sources and how we check", h: "/sources", i: "info" },
   { g: "Pages", t: "Home", s: "THE VOTE", h: "/", i: "home" },
 ];

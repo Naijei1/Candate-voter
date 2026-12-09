@@ -11,7 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const { races, candidates } = kyBallotSeed();
   const paths = [
     "/", "/accessibility", "/affects-me", "/ask", "/ballot", "/candidates", "/compare", "/contact", "/races", "/search", "/videos",
-    "/finance", "/local", "/news", "/officeholders", "/privacy", "/sources", "/states", ...enabledStates().map(statePath), "/terms",
+    "/finance", "/history", "/local", "/news", "/officeholders", "/privacy", "/sources", "/states", ...enabledStates().map(statePath), "/terms",
     ...races.flatMap(({ raceId }) => [`/races/${raceId}`, `/races/${raceId}/compare`]),
     ...candidates.map(({ candidateId }) => `/candidates/${candidateId}`),
     ...stateMap().counties.map((county) => `/local/${countySlug(county.name)}`),

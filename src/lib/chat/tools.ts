@@ -18,6 +18,7 @@ import type { Filing, Race } from "../types";
 import { isResourceId } from "../api/ids";
 import { CONGRESS_SOURCE, delegationFor, seatLabel } from "../congress/officeholders";
 import { LOCAL_CATEGORIES, localOffices } from "../local/offices";
+import { runUsHistory, US_HISTORY_TOOL } from "./history-tool";
 import { KY_BALLOT_CHECKED, kyBallot, type KyFinance } from "../site/ky-ballot";
 import { generalResult, KY_ELECTION_CALENDAR, KY_FEDERAL_RACES, primaryResults } from "../site/certified-results";
 import { winnerName } from "../tv/results-gate";
@@ -208,6 +209,11 @@ const tools: readonly ToolSpec[] = [
       },
     },
     run: getLocalOffices,
+    staticData: true,
+  },
+  {
+    ...US_HISTORY_TOOL,
+    run: async (input, ctx) => runUsHistory(input, ctx.root),
     staticData: true,
   },
   {
