@@ -34,6 +34,7 @@ Package manager is npm. Commit `package-lock.json`. Amplify runs `npm ci`.
 | `/states` | U.S. map. Every state opens its page. Kentucky has the full ballot guide. |
 | `/states/ky` | Kentucky federal races and statewide follow control. |
 | `/states/[state]` | Any of the 50 states: members of Congress, FEC Form 2 races, local office types, news sources and the official election office. County ballots show “Coming next”. |
+| `/states/[state]/local-governments` | Census directory of every county, city, township, special district and school system in a state (93,048 records), with name, county, type and function filters, county board offices and council office titles where reported. See [docs/local-governments.md](docs/local-governments.md). |
 | `/races/[raceId]` | Race, stored Form 2 names, follow preview, prototype Ask panel. |
 | `/races/[raceId]/compare` | Same-field comparison. |
 | `/candidates`, `/candidates/[candidateId]` | Filer directory entry and one profile. Officeholders are `/officeholders` and are not loaded. |

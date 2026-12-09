@@ -21,6 +21,7 @@ import { CountyJump } from "@/components/tv/client/CountyJump";
 import { LOCAL_CATEGORIES, countySlug, localOffices } from "@/lib/local/offices";
 import { IncomingList } from "@/components/tv/Congress";
 import { DelegationList, FederalRaces } from "@/components/tv/Federal";
+import { LocalGovernmentsSection } from "@/components/tv/LocalGovernments";
 import { NewsSources } from "@/components/tv/NewsSources";
 import { incomingFor } from "@/lib/congress/incoming";
 import { delegationFor } from "@/lib/congress/officeholders";
@@ -302,6 +303,7 @@ function CoveredState({ state }: { state: FullStateConfig }) {
       <p className="em-soon">
         <span className="soon">Coming next</span> Official county clerk ballots, with everyone running.
       </p>
+      <LocalGovernmentsSection code={state.code} stateName={state.name} headingId="h-lg-ky" headingLevel={3} />
     </div>
   );
 
@@ -466,6 +468,8 @@ async function FederalState({ state }: { state: FederalStateConfig }) {
             <span className="soon">Coming next</span> Official county clerk ballots, with everyone running.
           </p>
         </section>
+
+        <LocalGovernmentsSection code={code} stateName={name} />
 
         {news ? (
           <div id="news">

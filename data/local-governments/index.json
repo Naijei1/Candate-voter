@@ -1,0 +1,987 @@
+{
+ "title": "U.S. local government directory",
+ "workbook": {
+  "file": "The_Vote_Local_Government_Directory.xlsx",
+  "sha256": "adbfa1f06fa2cc57801db9a82622c92e89bbebe68110b5c7d01809d291a11c6e",
+  "preparedBy": "Luke Wyatt, THE VOTE research, Dec 2026",
+  "note": "93,048 government and school-system records in all 50 states, active or dormant, in the Census inventory for June 30, 2026."
+ },
+ "asOf": "2026-06-30",
+ "sources": [
+  {
+   "id": "census",
+   "name": "U.S. Census Bureau, 2026 Government Units Listing (Governments Units Survey)",
+   "url": "https://www.census.gov/data/datasets/2026/econ/gus/public-use-files.html",
+   "license": "Public domain (U.S. Government work)",
+   "asOf": "2026-06-30",
+   "covers": "Every government and school-system record, its type, county area, website and activity."
+  },
+  {
+   "id": "gazetteer",
+   "name": "U.S. Census Bureau, 2026 Gazetteer files",
+   "url": "https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.2026.html",
+   "license": "Public domain (U.S. Government work)",
+   "asOf": "2026",
+   "covers": "County names and county GEOIDs."
+  },
+  {
+   "id": "whogoverns",
+   "name": "WhoGoverns county government open data",
+   "url": "https://whogoverns.org/data",
+   "license": "CC0 1.0 (public domain dedication)",
+   "asOf": "unknown",
+   "covers": "County board office titles and seats, and county governing-body labels."
+  },
+  {
+   "id": "civicpatch",
+   "name": "CivicPatch open-data (municipal and county office titles)",
+   "url": "https://github.com/CivicPatch/open-data/tree/e46d650/data",
+   "license": "CC0-1.0",
+   "asOf": "commit e46d650",
+   "covers": "Local council office titles and each office's source link."
+  }
+ ],
+ "categories": [
+  {
+   "id": "county",
+   "label": "County government"
+  },
+  {
+   "id": "municipal",
+   "label": "Municipal government"
+  },
+  {
+   "id": "township",
+   "label": "Town or township government"
+  },
+  {
+   "id": "special",
+   "label": "Special district"
+  },
+  {
+   "id": "school",
+   "label": "Independent school system"
+  },
+  {
+   "id": "dependent-school",
+   "label": "Dependent school system"
+  }
+ ],
+ "totals": {
+  "rows": 93048,
+  "counties": 3143,
+  "boardOffices": 8592,
+  "councilOffices": 8796,
+  "unitsWithCouncilOffices": 4767,
+  "countiesWithBoardOffices": 1651,
+  "dormant": 419,
+  "county": 3031,
+  "municipal": 19488,
+  "township": 16173,
+  "special": 40510,
+  "school": 12525,
+  "dependent-school": 1321
+ },
+ "states": {
+  "AL": {
+   "name": "Alabama",
+   "total": 1211,
+   "counts": {
+    "county": 67,
+    "municipal": 464,
+    "township": 0,
+    "special": 540,
+    "school": 136,
+    "dependent-school": 4
+   },
+   "counties": 67,
+   "countiesWithBoardOffices": 0,
+   "boardOffices": 0,
+   "unitsWithCouncilOffices": 0,
+   "councilOffices": 0,
+   "dormant": 0
+  },
+  "AK": {
+   "name": "Alaska",
+   "total": 236,
+   "counts": {
+    "county": 15,
+    "municipal": 149,
+    "township": 0,
+    "special": 17,
+    "school": 0,
+    "dependent-school": 55
+   },
+   "counties": 30,
+   "countiesWithBoardOffices": 19,
+   "boardOffices": 145,
+   "unitsWithCouncilOffices": 0,
+   "councilOffices": 0,
+   "dormant": 0
+  },
+  "AZ": {
+   "name": "Arizona",
+   "total": 707,
+   "counts": {
+    "county": 15,
+    "municipal": 92,
+    "township": 0,
+    "special": 346,
+    "school": 241,
+    "dependent-school": 13
+   },
+   "counties": 15,
+   "countiesWithBoardOffices": 0,
+   "boardOffices": 0,
+   "unitsWithCouncilOffices": 0,
+   "councilOffices": 0,
+   "dormant": 1
+  },
+  "AR": {
+   "name": "Arkansas",
+   "total": 1551,
+   "counts": {
+    "county": 75,
+    "municipal": 501,
+    "township": 0,
+    "special": 741,
+    "school": 230,
+    "dependent-school": 4
+   },
+   "counties": 75,
+   "countiesWithBoardOffices": 0,
+   "boardOffices": 0,
+   "unitsWithCouncilOffices": 0,
+   "councilOffices": 0,
+   "dormant": 13
+  },
+  "CA": {
+   "name": "California",
+   "total": 4600,
+   "counts": {
+    "county": 57,
+    "municipal": 483,
+    "township": 0,
+    "special": 3004,
+    "school": 1002,
+    "dependent-school": 54
+   },
+   "counties": 58,
+   "countiesWithBoardOffices": 58,
+   "boardOffices": 296,
+   "unitsWithCouncilOffices": 514,
+   "councilOffices": 1220,
+   "dormant": 12
+  },
+  "CO": {
+   "name": "Colorado",
+   "total": 4158,
+   "counts": {
+    "county": 62,
+    "municipal": 273,
+    "township": 0,
+    "special": 3643,
+    "school": 180,
+    "dependent-school": 0
+   },
+   "counties": 64,
+   "countiesWithBoardOffices": 62,
+   "boardOffices": 196,
+   "unitsWithCouncilOffices": 118,
+   "councilOffices": 260,
+   "dormant": 134
+  },
+  "CT": {
+   "name": "Connecticut",
+   "total": 761,
+   "counts": {
+    "county": 0,
+    "municipal": 30,
+    "township": 149,
+    "special": 416,
+    "school": 17,
+    "dependent-school": 149
+   },
+   "counties": 9,
+   "countiesWithBoardOffices": 0,
+   "boardOffices": 0,
+   "unitsWithCouncilOffices": 0,
+   "councilOffices": 0,
+   "dormant": 2
+  },
+  "DE": {
+   "name": "Delaware",
+   "total": 334,
+   "counts": {
+    "county": 3,
+    "municipal": 57,
+    "township": 0,
+    "special": 255,
+    "school": 19,
+    "dependent-school": 0
+   },
+   "counties": 3,
+   "countiesWithBoardOffices": 0,
+   "boardOffices": 0,
+   "unitsWithCouncilOffices": 0,
+   "councilOffices": 0,
+   "dormant": 0
+  },
+  "FL": {
+   "name": "Florida",
+   "total": 2178,
+   "counts": {
+    "county": 66,
+    "municipal": 411,
+    "township": 0,
+    "special": 1606,
+    "school": 95,
+    "dependent-school": 0
+   },
+   "counties": 67,
+   "countiesWithBoardOffices": 0,
+   "boardOffices": 0,
+   "unitsWithCouncilOffices": 0,
+   "councilOffices": 0,
+   "dormant": 6
+  },
+  "GA": {
+   "name": "Georgia",
+   "total": 1381,
+   "counts": {
+    "county": 152,
+    "municipal": 537,
+    "township": 0,
+    "special": 512,
+    "school": 180,
+    "dependent-school": 0
+   },
+   "counties": 159,
+   "countiesWithBoardOffices": 29,
+   "boardOffices": 150,
+   "unitsWithCouncilOffices": 0,
+   "councilOffices": 0,
+   "dormant": 6
+  },
+  "HI": {
+   "name": "Hawaii",
+   "total": 22,
+   "counts": {
+    "county": 3,
+    "municipal": 1,
+    "township": 0,
+    "special": 17,
+    "school": 0,
+    "dependent-school": 1
+   },
+   "counties": 5,
+   "countiesWithBoardOffices": 4,
+   "boardOffices": 34,
+   "unitsWithCouncilOffices": 3,
+   "councilOffices": 11,
+   "dormant": 0
+  },
+  "ID": {
+   "name": "Idaho",
+   "total": 1164,
+   "counts": {
+    "county": 44,
+    "municipal": 198,
+    "township": 0,
+    "special": 803,
+    "school": 119,
+    "dependent-school": 0
+   },
+   "counties": 44,
+   "countiesWithBoardOffices": 44,
+   "boardOffices": 132,
+   "unitsWithCouncilOffices": 94,
+   "councilOffices": 163,
+   "dormant": 2
+  },
+  "IL": {
+   "name": "Illinois",
+   "total": 6933,
+   "counts": {
+    "county": 102,
+    "municipal": 1294,
+    "township": 1425,
+    "special": 3223,
+    "school": 889,
+    "dependent-school": 0
+   },
+   "counties": 102,
+   "countiesWithBoardOffices": 102,
+   "boardOffices": 102,
+   "unitsWithCouncilOffices": 0,
+   "councilOffices": 0,
+   "dormant": 9
+  },
+  "IN": {
+   "name": "Indiana",
+   "total": 2646,
+   "counts": {
+    "county": 91,
+    "municipal": 566,
+    "township": 1003,
+    "special": 696,
+    "school": 290,
+    "dependent-school": 0
+   },
+   "counties": 92,
+   "countiesWithBoardOffices": 92,
+   "boardOffices": 659,
+   "unitsWithCouncilOffices": 0,
+   "councilOffices": 0,
+   "dormant": 5
+  },
+  "IA": {
+   "name": "Iowa",
+   "total": 1824,
+   "counts": {
+    "county": 99,
+    "municipal": 939,
+    "township": 0,
+    "special": 445,
+    "school": 341,
+    "dependent-school": 0
+   },
+   "counties": 99,
+   "countiesWithBoardOffices": 0,
+   "boardOffices": 0,
+   "unitsWithCouncilOffices": 0,
+   "councilOffices": 0,
+   "dormant": 0
+  },
+  "KS": {
+   "name": "Kansas",
+   "total": 3757,
+   "counts": {
+    "county": 103,
+    "municipal": 624,
+    "township": 1257,
+    "special": 1465,
+    "school": 308,
+    "dependent-school": 0
+   },
+   "counties": 105,
+   "countiesWithBoardOffices": 105,
+   "boardOffices": 350,
+   "unitsWithCouncilOffices": 0,
+   "councilOffices": 0,
+   "dormant": 49
+  },
+  "KY": {
+   "name": "Kentucky",
+   "total": 1291,
+   "counts": {
+    "county": 118,
+    "municipal": 412,
+    "township": 0,
+    "special": 590,
+    "school": 171,
+    "dependent-school": 0
+   },
+   "counties": 120,
+   "countiesWithBoardOffices": 0,
+   "boardOffices": 0,
+   "unitsWithCouncilOffices": 0,
+   "councilOffices": 0,
+   "dormant": 3
+  },
+  "LA": {
+   "name": "Louisiana",
+   "total": 537,
+   "counts": {
+    "county": 60,
+    "municipal": 305,
+    "township": 0,
+    "special": 102,
+    "school": 69,
+    "dependent-school": 1
+   },
+   "counties": 64,
+   "countiesWithBoardOffices": 64,
+   "boardOffices": 597,
+   "unitsWithCouncilOffices": 0,
+   "councilOffices": 0,
+   "dormant": 3
+  },
+  "ME": {
+   "name": "Maine",
+   "total": 991,
+   "counts": {
+    "county": 16,
+    "municipal": 23,
+    "township": 459,
+    "special": 230,
+    "school": 101,
+    "dependent-school": 162
+   },
+   "counties": 16,
+   "countiesWithBoardOffices": 0,
+   "boardOffices": 0,
+   "unitsWithCouncilOffices": 155,
+   "councilOffices": 227,
+   "dormant": 1
+  },
+  "MD": {
+   "name": "Maryland",
+   "total": 380,
+   "counts": {
+    "county": 23,
+    "municipal": 157,
+    "township": 0,
+    "special": 161,
+    "school": 0,
+    "dependent-school": 39
+   },
+   "counties": 24,
+   "countiesWithBoardOffices": 24,
+   "boardOffices": 146,
+   "unitsWithCouncilOffices": 0,
+   "councilOffices": 0,
+   "dormant": 4
+  },
+  "MA": {
+   "name": "Massachusetts",
+   "total": 1091,
+   "counts": {
+    "county": 5,
+    "municipal": 58,
+    "township": 293,
+    "special": 415,
+    "school": 85,
+    "dependent-school": 235
+   },
+   "counties": 14,
+   "countiesWithBoardOffices": 6,
+   "boardOffices": 24,
+   "unitsWithCouncilOffices": 166,
+   "councilOffices": 365,
+   "dormant": 2
+  },
+  "MI": {
+   "name": "Michigan",
+   "total": 2859,
+   "counts": {
+    "county": 83,
+    "municipal": 533,
+    "township": 1240,
+    "special": 436,
+    "school": 567,
+    "dependent-school": 0
+   },
+   "counties": 83,
+   "countiesWithBoardOffices": 83,
+   "boardOffices": 616,
+   "unitsWithCouncilOffices": 908,
+   "councilOffices": 1697,
+   "dormant": 0
+  },
+  "MN": {
+   "name": "Minnesota",
+   "total": 3623,
+   "counts": {
+    "county": 87,
+    "municipal": 856,
+    "township": 1775,
+    "special": 575,
+    "school": 330,
+    "dependent-school": 0
+   },
+   "counties": 87,
+   "countiesWithBoardOffices": 87,
+   "boardOffices": 441,
+   "unitsWithCouncilOffices": 0,
+   "councilOffices": 0,
+   "dormant": 1
+  },
+  "MS": {
+   "name": "Mississippi",
+   "total": 970,
+   "counts": {
+    "county": 82,
+    "municipal": 299,
+    "township": 0,
+    "special": 435,
+    "school": 149,
+    "dependent-school": 5
+   },
+   "counties": 82,
+   "countiesWithBoardOffices": 82,
+   "boardOffices": 410,
+   "unitsWithCouncilOffices": 0,
+   "councilOffices": 0,
+   "dormant": 5
+  },
+  "MO": {
+   "name": "Missouri",
+   "total": 3818,
+   "counts": {
+    "county": 114,
+    "municipal": 940,
+    "township": 283,
+    "special": 1951,
+    "school": 530,
+    "dependent-school": 0
+   },
+   "counties": 115,
+   "countiesWithBoardOffices": 115,
+   "boardOffices": 366,
+   "unitsWithCouncilOffices": 0,
+   "councilOffices": 0,
+   "dormant": 10
+  },
+  "MT": {
+   "name": "Montana",
+   "total": 1225,
+   "counts": {
+    "county": 54,
+    "municipal": 127,
+    "township": 0,
+    "special": 740,
+    "school": 304,
+    "dependent-school": 0
+   },
+   "counties": 56,
+   "countiesWithBoardOffices": 0,
+   "boardOffices": 0,
+   "unitsWithCouncilOffices": 0,
+   "councilOffices": 0,
+   "dormant": 3
+  },
+  "NE": {
+   "name": "Nebraska",
+   "total": 2565,
+   "counts": {
+    "county": 93,
+    "municipal": 528,
+    "township": 337,
+    "special": 1340,
+    "school": 267,
+    "dependent-school": 0
+   },
+   "counties": 93,
+   "countiesWithBoardOffices": 0,
+   "boardOffices": 0,
+   "unitsWithCouncilOffices": 0,
+   "councilOffices": 0,
+   "dormant": 23
+  },
+  "NV": {
+   "name": "Nevada",
+   "total": 186,
+   "counts": {
+    "county": 16,
+    "municipal": 19,
+    "township": 0,
+    "special": 134,
+    "school": 17,
+    "dependent-school": 0
+   },
+   "counties": 17,
+   "countiesWithBoardOffices": 0,
+   "boardOffices": 0,
+   "unitsWithCouncilOffices": 0,
+   "councilOffices": 0,
+   "dormant": 1
+  },
+  "NH": {
+   "name": "New Hampshire",
+   "total": 542,
+   "counts": {
+    "county": 10,
+    "municipal": 13,
+    "township": 221,
+    "special": 121,
+    "school": 167,
+    "dependent-school": 10
+   },
+   "counties": 10,
+   "countiesWithBoardOffices": 10,
+   "boardOffices": 365,
+   "unitsWithCouncilOffices": 194,
+   "councilOffices": 263,
+   "dormant": 0
+  },
+  "NJ": {
+   "name": "New Jersey",
+   "total": 1398,
+   "counts": {
+    "county": 21,
+    "municipal": 324,
+    "township": 240,
+    "special": 220,
+    "school": 521,
+    "dependent-school": 72
+   },
+   "counties": 21,
+   "countiesWithBoardOffices": 0,
+   "boardOffices": 0,
+   "unitsWithCouncilOffices": 373,
+   "councilOffices": 829,
+   "dormant": 0
+  },
+  "NM": {
+   "name": "New Mexico",
+   "total": 1009,
+   "counts": {
+    "county": 33,
+    "municipal": 105,
+    "township": 0,
+    "special": 775,
+    "school": 96,
+    "dependent-school": 0
+   },
+   "counties": 33,
+   "countiesWithBoardOffices": 33,
+   "boardOffices": 137,
+   "unitsWithCouncilOffices": 82,
+   "councilOffices": 199,
+   "dormant": 3
+  },
+  "NY": {
+   "name": "New York",
+   "total": 3499,
+   "counts": {
+    "county": 57,
+    "municipal": 594,
+    "township": 930,
+    "special": 1204,
+    "school": 676,
+    "dependent-school": 38
+   },
+   "counties": 62,
+   "countiesWithBoardOffices": 9,
+   "boardOffices": 9,
+   "unitsWithCouncilOffices": 0,
+   "councilOffices": 0,
+   "dormant": 2
+  },
+  "NC": {
+   "name": "North Carolina",
+   "total": 1060,
+   "counts": {
+    "county": 100,
+    "municipal": 551,
+    "township": 0,
+    "special": 235,
+    "school": 0,
+    "dependent-school": 174
+   },
+   "counties": 100,
+   "countiesWithBoardOffices": 0,
+   "boardOffices": 0,
+   "unitsWithCouncilOffices": 222,
+   "councilOffices": 355,
+   "dormant": 2
+  },
+  "ND": {
+   "name": "North Dakota",
+   "total": 2544,
+   "counts": {
+    "county": 53,
+    "municipal": 355,
+    "township": 1304,
+    "special": 660,
+    "school": 172,
+    "dependent-school": 0
+   },
+   "counties": 53,
+   "countiesWithBoardOffices": 0,
+   "boardOffices": 0,
+   "unitsWithCouncilOffices": 37,
+   "councilOffices": 78,
+   "dormant": 1
+  },
+  "OH": {
+   "name": "Ohio",
+   "total": 3977,
+   "counts": {
+    "county": 88,
+    "municipal": 923,
+    "township": 1308,
+    "special": 993,
+    "school": 665,
+    "dependent-school": 0
+   },
+   "counties": 88,
+   "countiesWithBoardOffices": 86,
+   "boardOffices": 258,
+   "unitsWithCouncilOffices": 0,
+   "councilOffices": 0,
+   "dormant": 2
+  },
+  "OK": {
+   "name": "Oklahoma",
+   "total": 1837,
+   "counts": {
+    "county": 77,
+    "municipal": 595,
+    "township": 0,
+    "special": 628,
+    "school": 537,
+    "dependent-school": 0
+   },
+   "counties": 77,
+   "countiesWithBoardOffices": 77,
+   "boardOffices": 231,
+   "unitsWithCouncilOffices": 0,
+   "councilOffices": 0,
+   "dormant": 7
+  },
+  "OR": {
+   "name": "Oregon",
+   "total": 1528,
+   "counts": {
+    "county": 36,
+    "municipal": 240,
+    "township": 0,
+    "special": 1029,
+    "school": 223,
+    "dependent-school": 0
+   },
+   "counties": 36,
+   "countiesWithBoardOffices": 36,
+   "boardOffices": 110,
+   "unitsWithCouncilOffices": 192,
+   "councilOffices": 293,
+   "dormant": 0
+  },
+  "PA": {
+   "name": "Pennsylvania",
+   "total": 4835,
+   "counts": {
+    "county": 66,
+    "municipal": 1014,
+    "township": 1544,
+    "special": 1697,
+    "school": 514,
+    "dependent-school": 0
+   },
+   "counties": 67,
+   "countiesWithBoardOffices": 67,
+   "boardOffices": 253,
+   "unitsWithCouncilOffices": 0,
+   "councilOffices": 0,
+   "dormant": 14
+  },
+  "RI": {
+   "name": "Rhode Island",
+   "total": 160,
+   "counts": {
+    "county": 0,
+    "municipal": 8,
+    "township": 31,
+    "special": 85,
+    "school": 4,
+    "dependent-school": 32
+   },
+   "counties": 5,
+   "countiesWithBoardOffices": 0,
+   "boardOffices": 0,
+   "unitsWithCouncilOffices": 0,
+   "councilOffices": 0,
+   "dormant": 0
+  },
+  "SC": {
+   "name": "South Carolina",
+   "total": 655,
+   "counts": {
+    "county": 46,
+    "municipal": 271,
+    "township": 0,
+    "special": 262,
+    "school": 76,
+    "dependent-school": 0
+   },
+   "counties": 46,
+   "countiesWithBoardOffices": 46,
+   "boardOffices": 328,
+   "unitsWithCouncilOffices": 95,
+   "councilOffices": 259,
+   "dormant": 2
+  },
+  "SD": {
+   "name": "South Dakota",
+   "total": 1891,
+   "counts": {
+    "county": 66,
+    "municipal": 310,
+    "township": 896,
+    "special": 471,
+    "school": 148,
+    "dependent-school": 0
+   },
+   "counties": 66,
+   "countiesWithBoardOffices": 66,
+   "boardOffices": 318,
+   "unitsWithCouncilOffices": 0,
+   "councilOffices": 0,
+   "dormant": 6
+  },
+  "TN": {
+   "name": "Tennessee",
+   "total": 1030,
+   "counts": {
+    "county": 92,
+    "municipal": 345,
+    "township": 0,
+    "special": 451,
+    "school": 14,
+    "dependent-school": 128
+   },
+   "counties": 95,
+   "countiesWithBoardOffices": 95,
+   "boardOffices": 1585,
+   "unitsWithCouncilOffices": 163,
+   "councilOffices": 311,
+   "dormant": 2
+  },
+  "TX": {
+   "name": "Texas",
+   "total": 5805,
+   "counts": {
+    "county": 254,
+    "municipal": 1226,
+    "township": 0,
+    "special": 3247,
+    "school": 1068,
+    "dependent-school": 10
+   },
+   "counties": 254,
+   "countiesWithBoardOffices": 0,
+   "boardOffices": 0,
+   "unitsWithCouncilOffices": 956,
+   "councilOffices": 1562,
+   "dormant": 63
+  },
+  "UT": {
+   "name": "Utah",
+   "total": 635,
+   "counts": {
+    "county": 29,
+    "municipal": 255,
+    "township": 0,
+    "special": 310,
+    "school": 41,
+    "dependent-school": 0
+   },
+   "counties": 29,
+   "countiesWithBoardOffices": 0,
+   "boardOffices": 0,
+   "unitsWithCouncilOffices": 0,
+   "councilOffices": 0,
+   "dormant": 0
+  },
+  "VT": {
+   "name": "Vermont",
+   "total": 569,
+   "counts": {
+    "county": 14,
+    "municipal": 39,
+    "township": 237,
+    "special": 157,
+    "school": 122,
+    "dependent-school": 0
+   },
+   "counties": 14,
+   "countiesWithBoardOffices": 0,
+   "boardOffices": 0,
+   "unitsWithCouncilOffices": 224,
+   "councilOffices": 248,
+   "dormant": 1
+  },
+  "VA": {
+   "name": "Virginia",
+   "total": 651,
+   "counts": {
+    "county": 95,
+    "municipal": 227,
+    "township": 0,
+    "special": 196,
+    "school": 1,
+    "dependent-school": 132
+   },
+   "counties": 133,
+   "countiesWithBoardOffices": 0,
+   "boardOffices": 0,
+   "unitsWithCouncilOffices": 0,
+   "councilOffices": 0,
+   "dormant": 3
+  },
+  "WA": {
+   "name": "Washington",
+   "total": 1881,
+   "counts": {
+    "county": 39,
+    "municipal": 281,
+    "township": 0,
+    "special": 1266,
+    "school": 295,
+    "dependent-school": 0
+   },
+   "counties": 39,
+   "countiesWithBoardOffices": 0,
+   "boardOffices": 0,
+   "unitsWithCouncilOffices": 271,
+   "councilOffices": 456,
+   "dormant": 2
+  },
+  "WV": {
+   "name": "West Virginia",
+   "total": 635,
+   "counts": {
+    "county": 55,
+    "municipal": 229,
+    "township": 0,
+    "special": 296,
+    "school": 55,
+    "dependent-school": 0
+   },
+   "counties": 55,
+   "countiesWithBoardOffices": 55,
+   "boardOffices": 168,
+   "unitsWithCouncilOffices": 0,
+   "councilOffices": 0,
+   "dormant": 0
+  },
+  "WI": {
+   "name": "Wisconsin",
+   "total": 3055,
+   "counts": {
+    "county": 72,
+    "municipal": 608,
+    "township": 1241,
+    "special": 694,
+    "school": 437,
+    "dependent-school": 3
+   },
+   "counties": 72,
+   "countiesWithBoardOffices": 72,
+   "boardOffices": 72,
+   "unitsWithCouncilOffices": 0,
+   "councilOffices": 0,
+   "dormant": 9
+  },
+  "WY": {
+   "name": "Wyoming",
+   "total": 853,
+   "counts": {
+    "county": 23,
+    "municipal": 99,
+    "township": 0,
+    "special": 675,
+    "school": 56,
+    "dependent-school": 0
+   },
+   "counties": 23,
+   "countiesWithBoardOffices": 23,
+   "boardOffices": 94,
+   "unitsWithCouncilOffices": 0,
+   "councilOffices": 0,
+   "dormant": 5
+  }
+ }
+}
