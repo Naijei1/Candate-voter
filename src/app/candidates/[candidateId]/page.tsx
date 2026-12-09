@@ -139,10 +139,8 @@ export default async function CandidatePage({ params }: PageProps) {
               </Link>
             ) : null}
             <FollowButton id={person.id} name={person.name} />
-          </div>
-          <p className="pmeta">
             <ReportButton candidateId={person.id} />
-          </p>
+          </div>
         </div>
       </div>
 

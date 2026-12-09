@@ -252,9 +252,7 @@ export function ElectionMap({ data, states, usMap }: { data: ElectionMapData; st
                 <p className="em-f">
                   Votes for U.S. Senate and {pickedCounty.districts.length > 1 ? `U.S. House Districts ${pickedCounty.districts.join(" and ")}` : `U.S. House District ${pickedCounty.districts[0]}`}.
                 </p>
-                <p className="em-soon">
-                  <span className="soon">Coming next</span> The full county ballot: school board, jailer, clerk, mayor and more.
-                </p>
+                <p className="em-soon">Local candidates, such as school board, jailer, clerk and mayor, are not in our records yet.</p>
                 <p className="em-more">
                   <Link href={`/local/${countySlug(pickedCounty.name)}`}>{pickedCounty.name} County’s local offices</Link>
                   <Link href={`/ballot?county=${encodeURIComponent(pickedCounty.name)}`}>See {pickedCounty.name} County’s federal races</Link>

@@ -6,7 +6,7 @@ import { FollowButton } from "@/components/tv/client/Follow";
 import { CountyPicker, DistrictPicker, ZoomBox } from "@/components/tv/client/Maps";
 import { ReportButton } from "@/components/tv/client/Report";
 import { Tabs } from "@/components/tv/client/Tabs";
-import { Crumbs } from "@/components/tv/bits";
+import { Crumbs, NextNote } from "@/components/tv/bits";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { Icon } from "@/components/tv/Icon";
 import { RaceCards, RaceRow, candidateCount } from "@/components/tv/RaceCard";
@@ -301,9 +301,7 @@ function CoveredState({ state }: { state: FullStateConfig }) {
           );
         })}
       </ul>
-      <p className="em-soon">
-        <span className="soon">Coming next</span> Official county clerk ballots, with everyone running.
-      </p>
+      <NextNote>Official county clerk ballots, with everyone running.</NextNote>
       <LocalGovernmentsSection code={state.code} stateName={state.name} headingId="h-lg-ky" headingLevel={3} />
     </div>
   );
@@ -384,12 +382,14 @@ async function FederalState({ state }: { state: FederalStateConfig }) {
         <Crumbs items={[{ href: "/", label: "Home" }, { href: "/states", label: "States" }, { label: name }]} />
         <StateTitle code={code} name={name} silhouette={outline.districts.length ? <Silhouette viewBox={outline.viewBox} paths={outline.districts.map((district) => district.d)} /> : null} />
         <p className="cov-line">
-          Members of Congress, FEC filings, local offices and news for {name}. <span className="soon">Coming next</span> The full ballot guide.
+          Members of Congress, FEC filings, local offices and news for {name}.
         </p>
-        {outline.districts.length ? (
+        <div className={outline.districts.length ? "st-top" : "st-top solo"}>
+          {outline.districts.length ? (
           <div className="mapbox plain">
             <svg
               className="ohmap"
+              preserveAspectRatio="xMinYMin meet"
               viewBox={outline.viewBox}
               role="img"
               aria-label={`${name}’s ${outline.count === 1 ? "at-large district" : `${outline.count} congressional districts`}, outlines only`}
@@ -407,6 +407,7 @@ async function FederalState({ state }: { state: FederalStateConfig }) {
             </svg>
           </div>
         ) : null}
+          <div className="st-side">
         <dl className="stats">
           <div>
             <dt>U.S. House districts</dt>
@@ -441,6 +442,8 @@ async function FederalState({ state }: { state: FederalStateConfig }) {
             Where to vote: {state.voterInfo.label}
           </ExtLink>
         </p>
+          </div>
+        </div>
 
         <DelegationList delegation={delegation} stateName={name} />
         <IncomingList delegation={incomingFor(code)} stateName={name} />
@@ -475,9 +478,7 @@ async function FederalState({ state }: { state: FederalStateConfig }) {
           ) : (
             <p className="em-soon">The local office list for {name} is missing from our records.</p>
           )}
-          <p className="em-soon">
-            <span className="soon">Coming next</span> Official county clerk ballots, with everyone running.
-          </p>
+          <NextNote>The certified {name} ballot from the state election office, and county clerk ballots with everyone running.</NextNote>
         </section>
 
         <LocalGovernmentsSection code={code} stateName={name} />

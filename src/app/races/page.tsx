@@ -15,7 +15,7 @@ export default function RacesPage() {
       <h1 className="t-h1 pt">Races to Watch</h1>
       <p className="lede">Every {state.name} U.S. Senate and House race with two or more candidates. Open seats first, then the races with the most money.</p>
       <ElectionNote />
-      <ul className="vs-g all" role="list">
+      <ul className="rws" role="list">
         {cards.map((card) => (
           <WatchCardView key={card.raceId} card={card} />
         ))}

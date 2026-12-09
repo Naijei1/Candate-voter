@@ -131,12 +131,9 @@ export function FederalRaces({ records, stateName, cycle }: { records: FederalRe
         </>
       ) : (
         <p className="em-soon">
-          <span className="soon">Coming next</span> The FEC filing records for {stateName} did not load. Try again shortly.
+          The FEC filing records for {stateName} did not load. Try again shortly.
         </p>
       )}
-      <p className="em-soon">
-        <span className="soon">Coming next</span> The certified {stateName} ballot, from the state election office.
-      </p>
     </section>
   );
 }

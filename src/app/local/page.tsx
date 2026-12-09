@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Crumbs } from "@/components/tv/bits";
+import { Crumbs, NextNote } from "@/components/tv/bits";
 import { CountyJump } from "@/components/tv/client/CountyJump";
 import { LocalOffices } from "@/components/tv/client/LocalOffices";
 import { LocalGovernmentsSection } from "@/components/tv/LocalGovernments";
@@ -26,9 +26,7 @@ export default async function LocalPage() {
 
       <div className="lc-note">
         <CountyJump counties={counties} initial={fayette} />
-        <p>
-          <span className="soon">Coming next</span> Official county clerk ballots, with everyone running.
-        </p>
+        <NextNote>Official county clerk ballots, with everyone running.</NextNote>
       </div>
 
       <section className="sec" aria-labelledby="h-types">

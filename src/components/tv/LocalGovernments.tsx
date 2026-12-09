@@ -118,27 +118,29 @@ function CouncilLine({ council }: { council: NonNullable<Government["council"]> 
   );
 }
 
+/** One government as a ruled row: name and type on the first line, its body, council and website below. */
 export function GovernmentCard({ item }: { item: Government }) {
   const typeLabel = GOVERNMENT_TYPES.find((type) => type.id === item.type)?.label ?? "";
   return (
     <li className="lg-c">
       <div className="lg-h">
         <h3>{item.name}</h3>
-        <span className="lg-tag">{typeLabel}</span>
-      </div>
-      <p className="lg-m">
-        {[item.kind, item.county].filter(Boolean).join(" · ")}
-        {item.dormant ? <span className="lg-dormant"> Dormant</span> : null}
-      </p>
-      {item.parent ? <p className="lg-p">Part of {item.parent}</p> : null}
-      {item.body ? (
-        <p className="lg-p">
-          <span className="lg-k">Governing body:</span> {item.body}
+        <p className="lg-m">
+          {[typeLabel, item.kind, item.county].filter(Boolean).join(" · ")}
+          {item.dormant ? <span className="lg-dormant"> · Dormant</span> : null}
         </p>
-      ) : null}
-      {item.council ? <CouncilLine council={item.council} /> : null}
+      </div>
+      <div className="lg-d">
+        {item.parent ? <p className="lg-p">Part of {item.parent}</p> : null}
+        {item.body ? (
+          <p className="lg-p">
+            <span className="lg-k">Governing body:</span> {item.body}
+          </p>
+        ) : null}
+        {item.council ? <CouncilLine council={item.council} /> : null}
+      </div>
       {item.website ? (
-        <p className="lg-p lg-web">
+        <p className="lg-web">
           <ExtLink className="xl" href={item.website} icon>
             {websiteLabel(item.website)}
           </ExtLink>

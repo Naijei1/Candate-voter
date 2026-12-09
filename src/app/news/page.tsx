@@ -27,7 +27,7 @@ export default async function NewsPage() {
           Checked every hour
         </p>
       </div>
-      <p className="lede">Statements from the candidates’ offices and {state.name} reporting on the races. Every card opens the original.</p>
+      <p className="lede">Statements from the candidates’ offices and {state.name} reporting on the races. Each headline opens the original.</p>
       {items.length ? (
         <NewsFeed items={items} topics={NEWS_TOPICS} races={races} />
       ) : (

@@ -63,6 +63,7 @@ test("every Kentucky county has a local page and a clerk link, and no invented c
   const page = readFileSync("src/app/local/[county]/page.tsx", "utf8");
   const cards = readFileSync("src/components/tv/client/LocalOffices.tsx", "utf8");
   assert.match(page, /Official county clerk ballots/);
-  assert.match(cards, /Coming next/);
+  assert.match(page, /<NextNote>/);
+  assert.doesNotMatch(cards, /className="soon"/);
   assert.doesNotMatch(page + cards, /Candidate name|Jane Doe|John Doe/);
 });

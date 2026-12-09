@@ -36,12 +36,19 @@ export function MoneyView({ person }: { person: PersonView & { funding: FundingB
       <Crumbs items={[{ href: "/", label: "Home" }, { href: "/finance", label: "Finances" }, { label: person.name }]} />
       <h1 className="t-h1 pt">Who gives to {person.name}</h1>
 
-      <section className="sec" aria-label="Where the money came from">
+      <section className={`sec${ok ? " mv-top" : ""}`} aria-label="Where the money came from">
         <FundingBlock name={person.name} row={funding} />
         {ok ? (
-          <p className="mspent">
-            Spent <b className="num">{shortMoney(funding.disbursements ?? 0)}</b>. Cash left <b className="num">{shortMoney(funding.cash ?? 0)}</b>.
-          </p>
+          <dl className="mv-st">
+            <div>
+              <dt>Spent</dt>
+              <dd className="num">{shortMoney(funding.disbursements ?? 0)}</dd>
+            </div>
+            <div>
+              <dt>Cash left</dt>
+              <dd className="num">{shortMoney(funding.cash ?? 0)}</dd>
+            </div>
+          </dl>
         ) : null}
       </section>
 

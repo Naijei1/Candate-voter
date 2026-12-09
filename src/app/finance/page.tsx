@@ -45,7 +45,7 @@ export default function FinancePage() {
           <h2 id="h-pac" className="sec-t sm">
             Political action committees (PACs) that gave to more than one {state.name} campaign
           </h2>
-          <ul className="srcl-list">
+          <ul className="ruled-l" role="list">
             {repeatGivers.map((pac) => (
               <li key={pac.committeeId}>
                 <Link href={`/finance/committees/${pac.committeeId}`}>{pac.name}</Link>

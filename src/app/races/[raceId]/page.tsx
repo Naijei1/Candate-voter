@@ -6,7 +6,7 @@ import { RaceAsk } from "@/components/tv/client/RaceAsk";
 import { RaceReport } from "@/components/tv/client/RaceReport";
 import { ReportButton } from "@/components/tv/client/Report";
 import { Tabs } from "@/components/tv/client/Tabs";
-import { Crumbs, Empty, Face } from "@/components/tv/bits";
+import { Crumbs, Empty, Face, NextNote } from "@/components/tv/bits";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { Icon } from "@/components/tv/Icon";
 import { NewsList } from "@/components/tv/NewsList";
@@ -82,10 +82,12 @@ function Side({ person, race }: { person: PersonView; race: RaceView }) {
         <span className={`h2h-ph ${person.party.key}`}>{src ? <img src={src} alt="" loading="eager" width={168} height={168} /> : <span className="ini">{initials(person.name)}</span>}</span>
         <span className="h2h-n">{person.name}</span>
       </Link>
-      <p className={`pt ${person.party.key}`}>
-        {person.party.tag}
-        {isWinner(race.raceId, person.name) ? <span className="won-h">Won</span> : null}
-      </p>
+      <p className={`pt ${person.party.key}`}>{person.party.tag}</p>
+      {isWinner(race.raceId, person.name) ? (
+        <p className="h2h-won">
+          <span className="won-h">Won</span>
+        </p>
+      ) : null}
       <dl className="h2h-st">
         <Stat term="Raised" value={funding?.receipts} />
         <Stat term="Spent" value={funding?.disbursements} />
@@ -193,9 +195,7 @@ function Contact({ people }: { people: PersonView[] }) {
           );
         })}
       </ul>
-      <p className="ct-soon">
-        <span className="soon">Coming next</span> Their latest posts from X, Facebook and Instagram, shown with each platform’s own embed.
-      </p>
+      <NextNote className="ct-soon">Their latest posts from X, Facebook and Instagram, shown with each platform’s own embed.</NextNote>
     </>
   );
 }
@@ -274,7 +274,7 @@ async function FederalRacePage({ raceId, state }: { raceId: string; state: Feder
       </p>
       {found === "missing" ? (
         <p className="em-soon">
-          <span className="soon">Coming next</span> The FEC filing records for this race did not load. Try again shortly.
+          The FEC filing records for this race did not load. Try again shortly.
         </p>
       ) : (
         <ul className="fr-l" role="list">
@@ -291,9 +291,7 @@ async function FederalRacePage({ raceId, state }: { raceId: string; state: Feder
           {CONGRESS_SOURCE.name}
         </ExtLink>
       </p>
-      <p className="em-soon">
-        <span className="soon">Coming next</span> The certified ballot, positions and campaign money for this race.
-      </p>
+      <NextNote>The certified ballot, positions and campaign money for this race.</NextNote>
       <p>
         <Link className="btn ghost sm" href={statePath(state)}>
           All {state.name} races
