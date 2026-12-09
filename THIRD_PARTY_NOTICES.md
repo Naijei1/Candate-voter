@@ -45,4 +45,3 @@ The local government directory (`data/local-governments/`) is built from Luke Wy
 | [U.S. Census Bureau, 2026 Government Units Listing](https://www.census.gov/data/datasets/2026/econ/gus/public-use-files.html) and [2026 Gazetteer files](https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.2026.html) | Public domain (U.S. Government work) | Every government and school-system record, county names and GEOIDs, websites, activity |
 | [WhoGoverns](https://whogoverns.org/data) | CC0 1.0 | County board office titles and seats, governing-body labels |
 | [CivicPatch open-data](https://github.com/CivicPatch/open-data/tree/e46d650/data) | CC0-1.0 | Local council office titles and source links |
-| [NACo County Governance Project](https://www.naco.org/program/county-governance-project) | No license found | County governing-body type labels only, with attribution and no copied text |

@@ -82,7 +82,7 @@ export default async function LocalGovernmentsPage({ params, searchParams }: Pag
   const board = county ? countyBoard(state, county) : null;
   const active = [q && `“${q}”`, county, type && typeLabel(type), kind].filter(Boolean);
   const statePage = `/states/${code.toLowerCase()}`;
-  const sources = DIRECTORY_SOURCES.filter((source) => ["census", "whogoverns", "naco", "civicpatch"].includes(source.id));
+  const sources = DIRECTORY_SOURCES.filter((source) => ["census", "whogoverns", "civicpatch"].includes(source.id));
 
   return (
     <div className="wrap page-root">

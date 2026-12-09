@@ -33,14 +33,6 @@
    "covers": "County board office titles and seats, and county governing-body labels."
   },
   {
-   "id": "naco",
-   "name": "NACo County Governance Project state profiles",
-   "url": "https://www.naco.org/program/county-governance-project",
-   "license": "Not stated; labels are used as facts with attribution and no copied text",
-   "asOf": "unknown",
-   "covers": "County governing-body type for some states."
-  },
-  {
    "id": "civicpatch",
    "name": "CivicPatch open-data (municipal and county office titles)",
    "url": "https://github.com/CivicPatch/open-data/tree/e46d650/data",

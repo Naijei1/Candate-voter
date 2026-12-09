@@ -12,9 +12,8 @@ Workbook: `The_Vote_Local_Government_Directory.xlsx` (sha256 in `data/local-gove
 | [Census 2026 Gazetteer files](https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.2026.html) | Public domain | 2026 |
 | [WhoGoverns](https://whogoverns.org/data) | CC0 1.0 (stated on the site) | Not stated |
 | [CivicPatch open-data](https://github.com/CivicPatch/open-data/tree/e46d650/data) | CC0-1.0 (repository license) | Commit e46d650 |
-| [NACo County Governance Project](https://www.naco.org/program/county-governance-project) | No license found | Not stated |
 
-NACo supplies only short county governing-body labels (for example "County Commission"); the "Basis for body label" column says where each label came from. We show it as a fact with attribution and copy no text.
+The workbook also carried 1,358 governing-body labels (for example "Borough Assembly") whose basis was the NACo County Governance Project. NACo publishes no license, so we do not republish them: `scripts/build-local-governments.py` leaves those labels and their basis blank. A blank governing body means no openly licensed source gave one. The labels that remain come from Census (the unit's own name or contact field), WhoGoverns and CivicPatch office titles, or a cited constitution, code section or county website, and the "Basis for body label" column says which.
 
 ## What is in it
 

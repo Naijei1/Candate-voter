@@ -46,6 +46,7 @@ CATEGORIES = [
     ("Dependent school system", "dependent-school"),
 ]
 CAT_INDEX = {name: i for i, (name, _) in enumerate(CATEGORIES)}
+NACO_BASIS = "NACo county profile"
 HEADER = ["County area", "Government category", "Local type or function", "Census government name",
           "Governing body title or type", "Basis for body label", "Reported county board offices",
           "Census-listed website", "Census unit ID", "County GEOID", "Parent of dependent school system", "Activity"]
@@ -122,6 +123,7 @@ def main():
             entry["urls"].append(url)
 
     OUT.mkdir(parents=True, exist_ok=True)
+    dropped_naco = 0
     index_states = OrderedDict()
     totals = Counter()
     seen_ids = set()
@@ -147,6 +149,11 @@ def main():
                 sys.exit(f"{name}: county {county!r} missing from County areas")
             if activity not in ("Active", "Dormant"):
                 sys.exit(f"Unknown activity {activity!r}")
+            if basis.startswith(NACO_BASIS):
+                # NACo's county labels have no license, so they are not republished.
+                # The label stays blank; Census, WhoGoverns and CivicPatch labels remain.
+                body, basis = "", ""
+                dropped_naco += 1
             council = -1
             if unit in council_map:
                 entry = council_map[unit]
@@ -205,9 +212,6 @@ def main():
             OrderedDict([("id", "whogoverns"), ("name", "WhoGoverns county government open data"),
                          ("url", "https://whogoverns.org/data"), ("license", "CC0 1.0 (public domain dedication)"),
                          ("asOf", "unknown"), ("covers", "County board office titles and seats, and county governing-body labels.")]),
-            OrderedDict([("id", "naco"), ("name", "NACo County Governance Project state profiles"),
-                         ("url", "https://www.naco.org/program/county-governance-project"), ("license", "Not stated; labels are used as facts with attribution and no copied text"),
-                         ("asOf", "unknown"), ("covers", "County governing-body type for some states.")]),
             OrderedDict([("id", "civicpatch"), ("name", "CivicPatch open-data (municipal and county office titles)"),
                          ("url", "https://github.com/CivicPatch/open-data/tree/e46d650/data"), ("license", "CC0-1.0"),
                          ("asOf", "commit e46d650"), ("covers", "Local council office titles and each office's source link.")]),
@@ -218,6 +222,7 @@ def main():
     ])
     (OUT / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(dict(totals), indent=1))
+    print(f"NACo-sourced governing-body labels left blank: {dropped_naco}")
 
 
 if __name__ == "__main__":

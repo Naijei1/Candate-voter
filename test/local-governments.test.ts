@@ -67,6 +67,19 @@ test("per-state files agree with the index, have unique Census IDs and consisten
   assert.equal(total, 93048);
 });
 
+test("NACo-sourced governing-body labels are not republished", async () => {
+  const index = JSON.parse(readFileSync("data/local-governments/index.json", "utf8")) as { sources: Array<{ id: string }> };
+  assert.ok(!index.sources.some((source) => source.id === "naco"));
+  for (const file of readdirSync("data/local-governments").filter((name) => /^[a-z]{2}\.json$/.test(name))) {
+    const data = JSON.parse(readFileSync(`data/local-governments/${file}`, "utf8")) as { bases: string[] };
+    assert.ok(data.bases.every((basis) => !/naco/i.test(basis)), `${file} still cites NACo`);
+  }
+  const ak = await state("AK");
+  const aleutians = searchGovernments(ak, { q: "borough of aleutians east" }).items[0];
+  assert.equal(aleutians?.body, null);
+  assert.equal(aleutians?.basis, null);
+});
+
 test("Kentucky records keep the sheet's values, and blanks stay blank", async () => {
   const ky = await state("KY");
   const adair = searchGovernments(ky, { county: "Adair County", type: "county" });
