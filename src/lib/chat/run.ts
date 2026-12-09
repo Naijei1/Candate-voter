@@ -10,6 +10,8 @@ import {
 } from "./errors";
 import { CHAT_SYSTEM_PROMPT, GOVERNMENT_ONLY_MARKDOWN, userPrompt, VOTING_ADVICE_MARKDOWN } from "./prompt";
 import { executeChatTool, modelToolContent, type ToolContext } from "./tools";
+import { visitorQuestion } from "./intent";
+import { isFactualPartyAffiliationQuestion } from "./party-affiliation";
 import type { ChatAnswer, ChatMessage, ChatRequest, ChatSource, ConverseFn } from "./types";
 
 export { ChatUnavailableError } from "./errors";
@@ -51,6 +53,10 @@ export async function runGroundedChat(input: {
   let toolsCalled = 0;
   const usage = { inputTokens: 0, outputTokens: 0 };
   let executedTools = 0;
+  // Neutral factual party-affiliation questions ("What party is Bernie Sanders?")
+  // use the guardrail version without the Partisan-Voting-Endorsement topic.
+  // Every other guardrail check still applies to them.
+  const skipPartisanTopic = isFactualPartyAffiliationQuestion(visitorQuestion(input.request.message));
 
   for (let round = 0; round < MAX_TOOL_ROUNDS; round += 1) {
     const remaining = remainingMs(input.deadlineMs);
@@ -64,6 +70,7 @@ export async function runGroundedChat(input: {
         system: CHAT_SYSTEM_PROMPT,
         messages,
         maxTokens: CHAT_MAX_TOKENS,
+        ...(skipPartisanTopic ? { skipPartisanTopic: true } : {}),
         ...converseSignal(input.signal, remaining),
       });
     } catch (error) {
@@ -121,6 +128,7 @@ export async function runGroundedChat(input: {
           messages,
           deadlineMs: input.deadlineMs,
           signal: input.signal,
+          skipPartisanTopic,
         });
         if (retried) {
           usage.inputTokens += retried.usage.inputTokens;
@@ -215,6 +223,7 @@ async function retryForJson(input: {
   messages: ChatMessage[];
   deadlineMs: number | undefined;
   signal: AbortSignal | undefined;
+  skipPartisanTopic?: boolean;
 }): Promise<{ text: string | null; usage: { inputTokens: number; outputTokens: number } } | null> {
   const remaining = remainingMs(input.deadlineMs);
   if (input.signal?.aborted || (remaining != null && remaining < 3_000)) return null;
@@ -233,6 +242,7 @@ async function retryForJson(input: {
       messages: retryMessages,
       maxTokens: CHAT_MAX_TOKENS,
       noTools: true,
+      ...(input.skipPartisanTopic ? { skipPartisanTopic: true } : {}),
       ...converseSignal(input.signal, remaining),
     });
     const usage = { inputTokens: response.usage?.inputTokens ?? 0, outputTokens: response.usage?.outputTokens ?? 0 };

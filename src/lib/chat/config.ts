@@ -122,6 +122,16 @@ export function guardrailSettings(env: Record<string, string | undefined>): Guar
   return { guardrailIdentifier: id, guardrailVersion: version, trace: "disabled" };
 }
 
+/**
+ * Guardrail version that is the main guardrail without the Partisan-Voting-Endorsement
+ * topic (`BEDROCK_GUARDRAIL_NO_PARTISAN_VERSION`). Used only for allowlisted factual
+ * party-affiliation questions. Unset or invalid means those questions keep the main version.
+ */
+export function noPartisanGuardrailVersion(env: Record<string, string | undefined>): string | null {
+  const version = env.BEDROCK_GUARDRAIL_NO_PARTISAN_VERSION?.trim() ?? "";
+  return /^[1-9]\d{0,7}$/.test(version) ? version : null;
+}
+
 /** SDK attempts per Converse call, 1–3. Default 2 with adaptive retry. */
 export function bedrockMaxAttempts(env: Record<string, string | undefined>): number {
   return boundedInt(env.BEDROCK_MAX_ATTEMPTS, 2, 1, 3);
