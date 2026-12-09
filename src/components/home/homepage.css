@@ -19,30 +19,30 @@
   .county-mark.has-room circle { display: none; }
 }
 .county-detail { padding: 1rem 1.25rem; border-top: 2px solid var(--color-navy); background: var(--color-card); }
-.county-detail label, .county-detail p { display: block; margin: 0; font-size: .9375rem; color: var(--color-muted); }
-.county-detail select { width: 100%; min-height: 44px; padding-inline: .625rem; margin: .25rem 0 1rem; border: 1px solid #6b7981; border-radius: 6px; background: var(--color-card); color: var(--color-ink); font: 1.375rem var(--serif); }
+.county-detail label, .county-detail p { display: block; margin: 0; font-size: 16px; color: var(--color-muted); }
+.county-detail select { width: 100%; min-height: 44px; padding-inline: .625rem; margin: .25rem 0 1rem; border: 1px solid #6b7981; border-radius: 6px; background: var(--color-card); color: var(--color-ink); font: 22px var(--serif); }
 .county-detail h3 { margin: 0 0 .5rem; }
 .county-detail a { display: inline-flex; gap: .35rem; align-items: center; min-height: 44px; font-weight: 600; }
 .county-races { display: flex; flex-wrap: wrap; column-gap: 1rem; }
 .county-detail .county-clerk { margin-bottom: .25rem; }
 
-.focus-band { padding-block: clamp(2rem, 4vw, 3.5rem); margin-block: 2rem; background: var(--focus-band); color: #fff; }
+.focus-band { padding-block: clamp(2rem, 4vw, 3.5rem); margin-block: 2rem; background: var(--focus-band); color: var(--text); }
 .focus-band h2 { margin: 0 0 1.25rem; }
 .focus-stories { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; list-style: none; padding: 0; margin: 0; }
-.focus-stories li { display: flex; flex-direction: column; border-top: 1px solid #718391; padding-top: 1.25rem; }
+.focus-stories li { display: flex; flex-direction: column; border-top: 1px solid #718191; padding-top: 1.25rem; }
 .focus-story { display: grid; grid-template-columns: clamp(4rem, 6.4vw, 5.5rem) 1fr; gap: 1rem; }
 .focus-story img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 28%; }
 .focus-story h3 { margin: 0; line-height: 1.16; font-size: clamp(1.375rem, 2vw, 1.75rem); }
-.focus-story h3 a { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; color: #fff; }
+.focus-story h3 a { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; color: var(--text); }
 .page-main .focus-band h3 a { text-decoration: none; }
 .page-main .focus-band h3 a:hover { text-decoration: underline; }
-.focus-story p { margin: .375rem 0 0; color: #e1e6eb; line-height: 1.4; font-size: 1.0625rem; }
+.focus-story p { margin: .375rem 0 0; color: #E3E6E9; line-height: 1.4; font-size: 16px; }
 .focus-sources { display: flex; gap: 1rem; margin-top: auto; padding-top: .75rem; }
-.focus-sources a { display: inline-flex; align-items: center; min-height: 44px; font-size: .9375rem; color: #c6d3df; }
+.focus-sources a { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; color: #CDD2D8; }
 .focus-band :focus-visible { outline-color: white; }
 
 @media (max-width: 760px) {
-  .home-map .segmented [role="tab"] { padding-inline: .125rem; font-size: .9375rem; }
+  .home-map .segmented [role="tab"] { padding-inline: .125rem; font-size: 16px; }
   .home-map .cd-canvas, .county-drawing svg { margin-inline: -1rem; width: calc(100% + 2rem); }
   .county-atlas { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
   .county-detail { padding: .875rem 1rem; }

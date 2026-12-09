@@ -25,7 +25,7 @@ export function HomeAffects({ headingLevel = 2 }: { headingLevel?: 1 | 2 }) {
           </p>
         </div>
         <div className="aff-r">
-          <h3 className="aff-h">Alerts</h3>
+          <p className="aff-h">Alerts</p>
           <ul className="alerts" role="list">
             {examples.map((row) => (
               <li key={row.kind} className="al live">

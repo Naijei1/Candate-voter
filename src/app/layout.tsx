@@ -19,14 +19,14 @@ const serif = Source_Serif_4({
 });
 const sans = Public_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "600", "700"],
   variable: "--tv-sans",
   display: "swap",
 });
 
 export const viewport: Viewport = {
   colorScheme: "dark",
-  themeColor: "#0A1A33",
+  themeColor: "#14171A",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

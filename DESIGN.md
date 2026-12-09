@@ -4,25 +4,27 @@ THE VOTE is a guide to Kentucky’s U.S. Senate and House races. v15 is a hybrid
 
 ## Color
 
-The site is dark only (`<html data-theme="dark">`, no toggle). Use the roles in `src/app/globals.css`; never hard-code a hex in a component.
+The site ships in one theme, the dark one (`<html data-theme="dark">`, no toggle). The light tokens (`:root`) are kept in step and are checked with axe by setting `data-theme="light"`, so a toggle can be added later without a palette change. Use the roles in `src/app/globals.css`; never hard-code a hex in a component. The palette is neutral on purpose (v16): no navy ground, no crimson, and no party color in the interface.
 
-- Background `#0A1A33` (`--bg`), bands `#0D2141`, surfaces `#112850` / `#15305D` / `#1A3868`. Text `#FFFFFF`, muted `#C2CEE0`. Links `#A8C8FF`. Focus `#FFD25E`.
-- Accent red `#D21F3C` (`--accent`): primary buttons (Use My Location, Find My Races, Contact a candidate with AI), the active tab underline, section numbers and the hot money stat. Red text on navy uses `--accent-t` `#FF7A8E`.
-- Party colors: Republican `#D21F3C`, Democratic `#3D7BE0`. They fill photo rings, map districts and the race-card panels. Party text on navy uses the light tints `--rep-t` `#FF8E9D` and `--dem-t` `#93BBFF`. The Democratic blue is 4.1:1 with white, so white text on it must be large or bold; small text never sits on it. Party labels always spell out the party name, because Republican red and the brand red are the same color.
-- Maps color districts by the party of the certified winner (results flag on); counties and other states stay navy.
-- Tailwind’s `@theme` tokens (`--color-navy`, `--color-brand-red`, `--color-party-dem`, …) point at these values so admin and account views follow.
+- Dark: background `#14171A` (`--bg`), surface `#1B1F23`, raised `#242A30`, border `#3A424B`, strong border `#7A8591` (4.4:1). Text `#F5F6F7`, muted `#B8C0C9`.
+- Accent gold `#E2B84B` (`--accent`) with `#14171A` text on it (`--on-accent`): primary buttons, the selected tab or pill, the “Live” dot and the hot money stat. Links are teal `#9ED9C9`. Success `#6CCB96`, warning `#F0A93B`, danger `#FF8F85`; red is for errors only.
+- Focus: a 3px white ring (`--focus`) with a 2px `#14171A` gap (`--focus-gap`).
+- Party is a neutral chip (`--chip-bg` `#242A30`, `--chip-text` `#E6E8EB`, `--chip-border` `#7A8591`) with a letter (R, D, I, L, K, W) and the full party name. Party color appears only as an optional 6px stripe: Republican `#D98B7E`, Democratic `#8FA8D4`, Independent `#B8A8D8` (`--party-r/-d/-i`). `--rep-t` and `--dem-t` are now the neutral chip text.
+- Maps and charts use one teal hue from light to dark (`--map-0…2`, `--map-hover`, `--ramp-1…4`). Party never colors a map: on the Kentucky district map a Republican win and a Democratic win are two lightness steps of the same hue, with the legend beside it. Kentucky on the U.S. map is the lighter teal with a white outline, never red.
+- Light: background `#FAF8F4`, surface `#FFFFFF`, text `#1A1D21`, muted `#4A525B`, accent `#8A6500` (white text), link `#0F6B5A`. The header, hero, footer, phone menu and tab bar stay dark in both themes.
+- Tailwind’s `@theme` tokens (`--color-navy`, `--color-brand-red`, `--color-party-dem`, …) point at these roles so admin and account views follow. The old `--navy-*` names are now a neutral charcoal ramp and `--red-*` is the gold ramp.
 
 ## Type and space
 
-Source Serif 4 sets display and section titles; Public Sans sets reading text at 16px or more on desktop and phones, with 14px card meta. Both load through `next/font` (self-hosted, no external requests). Money and dates use tabular numerals (`.num`); the money ticker uses the monospace stack. Space 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 / 96. Radius 6 / 10 / 16 / pill.
+Source Serif 4 sets display and section titles; Public Sans sets reading text at 16px or more on desktop and phones, with 14px as the smallest text. Scale 14 / 16 / 18 / 22 / 28 / 36 / 48 (the hero wordmark is the one display size above it), weights 400, 600 and 700 only, body line-height 1.5 and headings 1.15 to 1.2. Both load through `next/font` (self-hosted, no external requests). Money and dates use tabular numerals (`.num`); the money ticker uses the monospace stack. Space 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 / 96. Radius 6 / 10 / 16 / pill.
 
-Each homepage section opens with the same lead (`SectionLead`): a red numbered eyebrow from `eyebrow()` (“02 · Election Map”), a serif headline and one short line. Keep copy brief: about 50 words on a phone’s first screen, 80 on desktop. No disclaimers.
+Each homepage section opens with the same lead (`SectionLead`): a plain-case section name from `eyebrow()` (“Election Map”, no number and no all-caps), a serif headline and one short line. Keep copy brief: about 50 words on a phone’s first screen, 80 on desktop. No disclaimers.
 
 ## Chrome
 
 One list of section names (`SECTIONS` in `src/lib/tv/nav.ts`) feeds the header, the phone menu, the phone tab bar, the footer and the homepage eyebrows: Election Map, AI Tool, News, Finances, Races to Watch, Compare, Affects Me, Podcast & Videos. Each has a full page (`/states/ky`, `/ask`, `/news`, `/finance`, `/races`, `/compare`, `/affects-me`, `/videos`) and a homepage anchor.
 
-- Header (sticky, `.hdr`): the red roundel star, three small stars and THE VOTE; the eight tabs with a red underline on the current section (`aria-current="page"`; on the homepage the section in view gets `data-inview`); then Search (icon button that opens the command palette), the alerts bell (a dialog listing the alerts that exist and the ones coming next) and Sign in. Below 1240px the tabs move into the menu sheet.
+- Header (sticky, `.hdr`): the gold roundel star, three small stars and THE VOTE; the eight tabs with a gold underline on the current section (`aria-current="page"`; on the homepage the section in view gets `data-inview`); then Search (icon button that opens the command palette), the alerts bell (a dialog listing the alerts that exist and the ones coming next) and Sign in. Below 1240px the tabs move into the menu sheet.
 - Phones: brand, Search, bell, a Sign in icon (hidden under 360px; it is in the menu) and the menu sheet (all eight sections, then My races, Where to vote, Sign in, and the footer links). The tab bar is Home plus Election Map, AI Tool, News and Finances; it hides while the on-screen keyboard is open.
 - Footer: the brand, the eight sections, Where to vote and the seven site links, and the data date.
 - No About page or link anywhere.
@@ -68,4 +70,4 @@ Allowed motion: the hero film, the two news rows, the money ticker, the AI quest
 
 ## Accessibility
 
-WCAG 2.2 AA; axe reports 0 violations on the homepage (including the zoomed map tabs and the contact dialog) and every section page at 1280px and 390px. A 3px `--focus` ring 2px off the element. Controls are at least 44px; small states on the U.S. map get enlarged hit areas, and the “Open the Kentucky map” button is the large alternative. The U.S. map holds one tab stop and arrow keys move to the nearest state in that direction; hover and keyboard focus are redrawn on top of the outline (white for hover, `--focus` for focus); tab panels are labelled; district maps are ordered links with labels inside; county maps pair with a select. Accessible names start with the visible text. Outside links use `ExtLink`. Check reflow at 320px.
+WCAG 2.2 AA; axe reports 0 violations on the homepage (including the zoomed map tabs and the contact dialog) and every section page at 1280px and 390px. A 3px `--focus` ring 2px off the element. Controls are at least 44px; small states on the U.S. map get enlarged hit areas, and the “Zoom into Kentucky” card button is the large alternative (the section has one map call to action). The U.S. map holds one tab stop and arrow keys move to the nearest state in that direction; hover and keyboard focus are redrawn on top of the outline (white for hover, `--focus` for focus); tab panels are labelled; district maps are ordered links with labels inside; county maps pair with a select. Accessible names start with the visible text. Outside links use `ExtLink`. Check reflow at 320px.

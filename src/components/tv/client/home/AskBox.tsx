@@ -21,6 +21,7 @@ export function AskBox({ prompts, cycle, state: postal }: { prompts: string[]; c
   const [hold, setHold] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const boxRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) setRotating(true);
@@ -69,13 +70,14 @@ export function AskBox({ prompts, cycle, state: postal }: { prompts: string[]; c
         onSubmit={(event) => {
           event.preventDefault();
           if (draft.trim()) void ask(draft.trim());
+          else inputRef.current?.focus();
         }}
       >
         <label className="sr" htmlFor="ab-q">
           Ask about a candidate or a race
         </label>
-        <input id="ab-q" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Ask about a candidate or a race…" autoComplete="off" enterKeyHint="send" maxLength={300} />
-        <button className="btn red" type="submit" disabled={state.status === "loading" || !draft.trim()}>
+        <input id="ab-q" ref={inputRef} value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Ask about a candidate or a race…" autoComplete="off" enterKeyHint="send" maxLength={300} />
+        <button className="btn red" type="submit" disabled={state.status === "loading"}>
           Ask
           <Icon name="arrow" size="sm" />
         </button>

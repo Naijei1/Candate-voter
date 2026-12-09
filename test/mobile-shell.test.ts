@@ -15,7 +15,7 @@ test("public shell scrolls and keeps large navigation targets", () => {
   const layout = readFileSync(new URL("../src/app/layout.tsx", import.meta.url), "utf8");
   assert.match(layout, /colorScheme: "dark"/);
   assert.match(layout, /data-theme="dark"/);
-  assert.match(layout, /themeColor: "#0A1A33"/);
+  assert.match(layout, /themeColor: "#14171A"/);
 });
 
 test("race and candidate pages return to the state journey", () => {

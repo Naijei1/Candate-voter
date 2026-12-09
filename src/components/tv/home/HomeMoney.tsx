@@ -11,6 +11,18 @@ import { SectionLead } from "./SectionLead";
 
 const PARTY_LETTER: Record<string, string> = { rep: "R", dem: "D", ind: "I", lib: "L", kp: "KP", wi: "W", oth: "O" };
 
+/** "$36.3 million" keeps its number large and its unit small, on one line, so every card wraps the same way. */
+function moneyParts(text: string) {
+  const [amount, unit] = text.split(" ");
+  return unit ? (
+    <>
+      {amount} <span className="unit">{unit}</span>
+    </>
+  ) : (
+    amount
+  );
+}
+
 function Tick({ item }: { item: TickerItem }) {
   return (
     <li className="tk-i">
@@ -67,7 +79,7 @@ export function HomeMoney() {
           {stats.map((stat) => (
             <div key={stat.label} className={stat.hot ? "hot" : undefined}>
               <dt>{stat.label}</dt>
-              <dd className="num">{shortMoney(stat.value)}</dd>
+              <dd className="num">{moneyParts(shortMoney(stat.value))}</dd>
               <dd className="mnote">{stat.note}</dd>
             </div>
           ))}

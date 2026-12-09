@@ -2,7 +2,7 @@
   max-width: 42rem;
   color: var(--color-ink);
   font-family: var(--serif);
-  font-size: clamp(1.2rem, 1.05rem + 0.4vw, 1.45rem);
+  font-size: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem);
   font-weight: 600;
   line-height: 1.35;
 }
@@ -61,7 +61,7 @@
   display: block;
   color: var(--color-ink);
   font-family: var(--serif);
-  font-size: 1.05rem;
+  font-size: 16px;
   font-weight: 700;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
@@ -86,7 +86,7 @@
 
 .know h2 {
   margin: 0 0 0.5rem;
-  font: 700 1.35rem/1.2 var(--serif);
+  font: 700 22px/1.2 var(--serif);
 }
 
 .know li {
@@ -115,10 +115,9 @@
 .facts dt {
   margin: 0;
   color: var(--color-muted);
-  font-size: 0.85rem;
+  font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0;
 }
 
 .facts dd {
@@ -139,7 +138,7 @@
 
 .toc p {
   margin: 0 0 0.25rem;
-  font-size: 0.85rem;
+  font-size: 14px;
   font-weight: 700;
   color: var(--color-muted);
 }
@@ -254,7 +253,7 @@
 
 .voteCards h3 {
   margin: 0 0 0.35rem;
-  font: 600 1.35rem/1.2 var(--serif);
+  font: 600 22px/1.2 var(--serif);
 }
 
 .voteCards p {
@@ -288,10 +287,9 @@
 .kind {
   display: block;
   color: var(--color-navy);
-  font-size: 0.75rem;
+  font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0;
 }
 
 @media (max-width: 640px) {

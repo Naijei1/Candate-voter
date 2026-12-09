@@ -143,9 +143,9 @@ export function ElectionMap({ data, states, usMap }: { data: ElectionMapData; st
               id={`${base}-${item.id}`}
               role="tab"
               type="button"
-              aria-selected={zoomed && level === item.id}
+              aria-selected={level === item.id}
               aria-controls={zoomed ? panelId : undefined}
-              tabIndex={(zoomed ? level === item.id : index === 0) ? 0 : -1}
+              tabIndex={level === item.id ? 0 : -1}
               onClick={() => chooseLevel(item.id)}
               onKeyDown={(event) => onTabKey(event, index)}
             >

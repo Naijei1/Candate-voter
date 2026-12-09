@@ -27,7 +27,7 @@ export function HomeAsk() {
   return (
     <section className="hs hs-ask" id="ask" aria-labelledby="h-ask">
       <div className="wrap">
-        <SectionLead id="h-ask" eyebrow={`${eyebrow("ask")} · Ask THE VOTE`} title="Ask anything about any candidate." center>
+        <SectionLead id="h-ask" eyebrow={eyebrow("ask")} title="Ask anything about any candidate." center>
           Learn who they are, how they differ, and where they find middle ground.
         </SectionLead>
         <AskBox prompts={SAMPLE_QUESTIONS} cycle={state.cycle} state={state.code} />
