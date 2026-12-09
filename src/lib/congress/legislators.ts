@@ -29,8 +29,11 @@ export type CongressMember = {
   /** Official website from the dataset. Null when the dataset has none. */
   url: string | null;
   fecIds: string[];
-  /** Official account handles from legislators-social-media.json. Only keys the dataset lists. */
-  social: { twitter?: string; facebook?: string; youtube?: string };
+  /**
+   * Official account handles from legislators-social-media.json. Only keys the dataset lists.
+   * `twitter` is the handle on X. `youtube` is the channel's custom name and `youtubeId` its channel id.
+   */
+  social: { twitter?: string; facebook?: string; youtube?: string; youtubeId?: string; instagram?: string };
 };
 
 export type CongressDataset = {
@@ -102,10 +105,14 @@ function socialHandles(row: RawSocial | undefined): CongressMember["social"] {
   const handles: CongressMember["social"] = {};
   const twitter = text(social.twitter);
   const facebook = text(social.facebook);
-  const youtube = text(social.youtube) ?? text(social.youtube_id);
+  const youtube = text(social.youtube);
+  const youtubeId = text(social.youtube_id);
+  const instagram = text(social.instagram);
   if (twitter) handles.twitter = twitter;
   if (facebook) handles.facebook = facebook;
   if (youtube) handles.youtube = youtube;
+  if (youtubeId) handles.youtubeId = youtubeId;
+  if (instagram) handles.instagram = instagram;
   return handles;
 }
 

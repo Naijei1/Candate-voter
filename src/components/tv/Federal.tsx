@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ExtLink } from "@/components/tv/ExtLink";
+import { CommitteeRoles, CommitteeSourceLine, SocialLinks, SocialSourceLine } from "@/components/tv/Congress";
 import { CONGRESS_SOURCE, seatLabel, type Delegation } from "@/lib/congress/officeholders";
 import type { CongressMember } from "@/lib/congress/legislators";
 import { dayLabel } from "@/lib/format";
@@ -24,6 +25,8 @@ function Member({ member }: { member: CongressMember }) {
           Official website
         </ExtLink>
       ) : null}
+      <SocialLinks name={member.name} social={member.social} />
+      <CommitteeRoles bioguide={member.bioguide} name={member.name} />
     </li>
   );
 }
@@ -63,6 +66,8 @@ export function DelegationList({ delegation, stateName, headingId = "h-dg" }: { 
         </ExtLink>{" "}
         (public domain), checked {dayLabel(CONGRESS_SOURCE.retrievedAt.slice(0, 10))}.
       </p>
+      <SocialSourceLine />
+      <CommitteeSourceLine />
     </section>
   );
 }

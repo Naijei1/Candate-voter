@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ReportButton } from "@/components/tv/client/Report";
+import { CommitteeRoles, CommitteeSourceLine, IncomingElsewhere, IncomingList, SocialLinks, SocialSourceLine } from "@/components/tv/Congress";
 import { Crumbs, PartyTag } from "@/components/tv/bits";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { Icon } from "@/components/tv/Icon";
 import { StatePick } from "@/components/tv/StatePick";
 import { WonTag } from "@/components/tv/Won";
+import { incomingFor } from "@/lib/congress/incoming";
+import { memberByBioguide } from "@/lib/congress/officeholders";
 import { dayLabel } from "@/lib/format";
 import { currentKentuckyOfficeholders, KY_CONGRESSIONAL_ROSTER_SOURCE } from "@/lib/site/ky-officeholders";
 import { kyStatewide, type StatewideOfficial } from "@/lib/site/ky-statewide";
@@ -18,7 +21,7 @@ import { RESULTS_SOURCE, RESULTS_VISIBLE, winnerName } from "@/lib/tv/results-ga
 export const metadata: Metadata = { alternates: { canonical: "/officeholders" }, title: "Officeholders" };
 export const revalidate = 3600;
 
-type Row = { key: string; name: string; url: string; party: string; line: string; photo: string | null; race?: { href: string; title: string } | null };
+type Row = { key: string; bioguide: string; name: string; url: string; party: string; line: string; photo: string | null; race?: { href: string; title: string } | null };
 
 function Person({ row }: { row: Row }) {
   return (
@@ -39,13 +42,15 @@ function Person({ row }: { row: Row }) {
             </Link>
           </p>
         ) : null}
+        <SocialLinks name={row.name} social={memberByBioguide(row.bioguide)?.social} />
+        <CommitteeRoles bioguide={row.bioguide} name={row.name} />
       </div>
     </li>
   );
 }
 
 function statewideRow(person: StatewideOfficial): Row {
-  return { key: person.id, name: person.name, url: person.officialSite, party: person.party, line: `${person.office}. ${person.term}`, photo: person.photo?.src ?? null };
+  return { key: person.id, bioguide: person.id, name: person.name, url: person.officialSite, party: person.party, line: `${person.office}. ${person.term}`, photo: person.photo?.src ?? null };
 }
 
 export default function OfficeholdersPage() {
@@ -63,6 +68,7 @@ export default function OfficeholdersPage() {
     .sort((a, b) => (a.district ?? 0) - (b.district ?? 0))
     .map((member) => ({
       key: member.bioguide,
+      bioguide: member.bioguide,
       name: member.name,
       url: member.url,
       party: member.party,
@@ -112,6 +118,8 @@ export default function OfficeholdersPage() {
               Congress legislators, current members
             </ExtLink>
           </p>
+          <SocialSourceLine />
+          <CommitteeSourceLine />
         </section>
         {incoming.length ? (
           <section className="sec" aria-labelledby="o-i">
@@ -148,6 +156,8 @@ export default function OfficeholdersPage() {
             </p>
           </section>
         ) : null}
+        <IncomingList delegation={incomingFor(state.code)} stateName={state.name} headingId="o-inc" />
+        <IncomingElsewhere />
         <section className="sec" aria-labelledby="o-w">
           <div className="sec-head">
             <div>

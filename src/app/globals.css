@@ -2642,3 +2642,22 @@ main:has(.page-root, .crumbs) { background: radial-gradient(70% 360px at 50% -12
 .fr-p.dem { color: #8FB4F0; }
 .fr-p.rep { color: #F28C9C; }
 .st-pick { margin: 8px 0 24px; }
+
+/* Officials' social accounts, committee roles and the incoming Congress */
+.soc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.soc-l { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--text); font-size: 16px; font-weight: 600; text-decoration: none; }
+.soc-l:hover { border-color: var(--text); text-decoration: underline; }
+.cm { margin-top: 8px; font-size: 16px; color: var(--text-muted); }
+.cm-lead { display: flex; flex-direction: column; gap: 4px; margin-bottom: 4px; overflow-wrap: anywhere; }
+.cm-lead b { color: var(--text); }
+.cm summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--text); font-weight: 600; }
+.cm details ul { display: flex; flex-direction: column; gap: 8px; padding: 4px 0 8px; overflow-wrap: anywhere; }
+.cm-r { color: var(--text); font-weight: 600; }
+.inc-g { margin-top: 24px; }
+.inc-t { font: 700 20px/1.3 var(--serif); margin-bottom: 8px; }
+.inc-s { font-weight: 600; }
+.inc-s.certified { color: var(--text); }
+.inc-s.pending { color: #FFE3A3; }
+.dg-m b { overflow-wrap: anywhere; }
+.ob .soc, .ob .cm { align-self: stretch; }
+.dg-m .cm-r, .dg-m .cm-lead b { color: var(--text); }

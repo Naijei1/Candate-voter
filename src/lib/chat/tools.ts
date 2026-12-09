@@ -16,7 +16,20 @@ import {
 } from "../data/view";
 import type { Filing, Race } from "../types";
 import { isResourceId } from "../api/ids";
+import { assignmentsFor, COMMITTEE_SOURCE } from "../congress/committees";
+import {
+  INCOMING,
+  INCOMING_HEADING,
+  INCOMING_SOURCES,
+  MEMBERS_ELECT_HEADING,
+  incomingFor,
+  incomingPhase,
+  incomingSeatLabel,
+  incomingSource,
+  incomingStatusLabel,
+} from "../congress/incoming";
 import { CONGRESS_SOURCE, delegationFor, seatLabel } from "../congress/officeholders";
+import { socialLinks } from "../congress/social";
 import { LOCAL_CATEGORIES, localOffices } from "../local/offices";
 import { KY_BALLOT_CHECKED, kyBallot, type KyFinance } from "../site/ky-ballot";
 import { generalResult, KY_ELECTION_CALENDAR, KY_FEDERAL_RACES, primaryResults } from "../site/certified-results";
@@ -184,7 +197,7 @@ const tools: readonly ToolSpec[] = [
   {
     name: "list_officeholders",
     description:
-      "Current U.S. Senators and U.S. Representatives for one of the 50 states, from the public unitedstates/congress-legislators dataset (synced weekly). Returns name, seat, district (0 is at-large), party, term dates and official website, plus vacant House districts. Pass office to get only senate or house, and district for one House seat. This is who holds office now, not who is running.",
+      "Current U.S. Senators and U.S. Representatives for one of the 50 states, from the public unitedstates/congress-legislators dataset (synced weekly). Returns name, seat, district (0 is at-large), party, term dates, official website, official social media accounts (X, Facebook, YouTube, Instagram), committee and subcommittee roles (Chair, Ranking Member and so on, from the Congress now in session), plus vacant House districts. Pass office to get only senate or house, and district for one House seat. This is who holds office now, not who is running.",
     inputSchema: {
       type: "object",
       properties: {
@@ -194,6 +207,21 @@ const tools: readonly ToolSpec[] = [
       },
     },
     run: listOfficeholders,
+    staticData: true,
+  },
+  {
+    name: "get_incoming_congress",
+    description:
+      "Who will hold each U.S. Senate and House seat in the 120th Congress, which takes office Jan. 3, 2027, for one of the 50 states. Each seat has a status: certified (Kentucky, from the State Board of Elections), member-elect that is unofficial until the state certifies, continuing senator, or result pending. Never name a winner for a pending seat. Pass office to get only senate or house, and district for one House seat.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        state: { type: "string", description: "Two-letter postal code of one of the 50 states." },
+        office: { type: "string", enum: ["senate", "house"] },
+        district: { type: "integer", description: "House district number. 0 is at-large." },
+      },
+    },
+    run: getIncomingCongress,
     staticData: true,
   },
   {
@@ -594,6 +622,11 @@ function fiftyState(input: Record<string, unknown>, ctx: ToolContext): { ok: tru
   return { ok: true, value: stateConfig(code) };
 }
 
+/** Kentucky's full-guide page has no Congress sections; they live on /officeholders. */
+function sectionPath(state: { code: string; slug: string }, section: "delegation" | "incoming"): string {
+  return state.code === "KY" ? `/officeholders#${section === "incoming" ? "incoming" : "o-s"}` : `/states/${state.slug}#${section}`;
+}
+
 async function listOfficeholders(input: Record<string, unknown>, ctx: ToolContext): Promise<ToolOutput> {
   const state = fiftyState(input, ctx);
   if (!state.ok) return toolError(state.message);
@@ -614,11 +647,19 @@ async function listOfficeholders(input: Record<string, unknown>, ctx: ToolContex
       termStart: member.termStart,
       termEnd: member.termEnd,
       url: member.url,
+      socialMedia: socialLinks(member.social).map((link) => ({ network: link.network, handle: link.handle, url: link.href })),
+      committees: assignmentsFor(member.bioguide).map((item) => ({
+        committee: item.committee,
+        subcommittee: item.subcommittee,
+        role: item.role,
+        chamber: item.chamber,
+      })),
     }));
   const asOf = CONGRESS_SOURCE.retrievedAt;
   const sources: ChatSource[] = [
-    { title: `${state.value.name} in Congress — THE VOTE`, url: `${ctx.root}/states/${state.value.slug}#delegation`, as_of: asOf },
+    { title: `${state.value.name} in Congress — THE VOTE`, url: `${ctx.root}${sectionPath(state.value, "delegation")}`, as_of: asOf },
     { title: `Members of Congress — ${CONGRESS_SOURCE.name}`, url: CONGRESS_SOURCE.href, as_of: asOf },
+    { title: `Committee assignments (${COMMITTEE_SOURCE.congress}th Congress) — ${COMMITTEE_SOURCE.name}`, url: COMMITTEE_SOURCE.dataUrl, as_of: COMMITTEE_SOURCE.retrievedAt },
   ];
   return ok(
     members.length,
@@ -630,6 +671,69 @@ async function listOfficeholders(input: Record<string, unknown>, ctx: ToolContex
       members,
       vacantHouseDistricts: office === "senate" ? [] : delegation.vacantDistricts.filter((code) => district == null || Number(code) === district),
       retrievedAt: asOf,
+      committeesNote: `Committee roles are ${COMMITTEE_SOURCE.congress}th Congress assignments as of ${COMMITTEE_SOURCE.retrievedAt.slice(0, 10)}. The ${INCOMING.congress}th Congress sets its own after Jan. 3, 2027.`,
+      sources,
+    },
+  );
+}
+
+/** Says only what the returned seats' statuses say, so a certified seat is never called unofficial. */
+function incomingNote(statuses: string[]): string {
+  const parts: string[] = [];
+  if (statuses.includes("certified")) parts.push("Seats marked certified have a result certified by the state, named in each seat's source.");
+  if (statuses.some((status) => status.startsWith("member-elect"))) parts.push("Members-elect are unofficial until their state certifies.");
+  if (statuses.includes("continuing")) parts.push("Continuing senators' terms run past Jan. 3, 2027.");
+  if (statuses.includes("pending")) parts.push("Seats with the result pending have no named winner.");
+  parts.push("Nothing here is a projection.");
+  return parts.join(" ");
+}
+
+async function getIncomingCongress(input: Record<string, unknown>, ctx: ToolContext): Promise<ToolOutput> {
+  const state = fiftyState(input, ctx);
+  if (!state.ok) return toolError(state.message);
+  const office = input.office == null ? null : input.office === "senate" || input.office === "house" ? input.office : undefined;
+  if (office === undefined) return toolError("office must be senate or house");
+  const district = input.district == null ? null : typeof input.district === "number" && Number.isInteger(input.district) && input.district >= 0 && input.district <= 60 ? input.district : undefined;
+  if (district === undefined) return toolError("district must be an integer from 0 to 60");
+  const incoming = incomingFor(state.value.code);
+  const phase = incomingPhase(ctx.now);
+  const seats = [...incoming.senators, ...incoming.representatives]
+    .filter((seat) => !office || seat.office === office)
+    .filter((seat) => district == null || (seat.office === "house" && (seat.district ?? 0) === district))
+    .map((seat) => ({
+      seat: incomingSeatLabel(seat),
+      office: seat.office,
+      district: seat.district,
+      name: seat.name,
+      party: seat.party,
+      status: seat.status === "unofficial" ? "member-elect, unofficial until the state certifies" : seat.status,
+      statusLabel: incomingStatusLabel(seat),
+      certifiedOn: seat.certifiedOn ?? null,
+      note: seat.note,
+      source: incomingSource(seat.source)?.name ?? seat.source,
+    }));
+  const used = [...new Set(seats.map((seat) => seat.source))];
+  const sources: ChatSource[] = [
+    { title: `${state.value.name} ${INCOMING_HEADING} — THE VOTE`, url: `${ctx.root}${sectionPath(state.value, "incoming")}`, as_of: INCOMING.asOf },
+    ...used.flatMap((name) => {
+      const source = INCOMING_SOURCES.find((item) => item.name === name);
+      return source ? [{ title: source.name, url: source.url ?? `${ctx.root}/officeholders`, as_of: INCOMING.asOf }] : [];
+    }),
+  ];
+  return ok(
+    seats.length,
+    sources,
+    seats.map((seat) => `${seat.name ?? "Result pending"} — ${seat.seat}${seat.party ? `, ${seat.party}` : ""} (${seat.statusLabel})`),
+    {
+      state: state.value.code,
+      stateName: state.value.name,
+      congress: INCOMING.congress,
+      takesOfficeOn: INCOMING.convenes,
+      phase: phase.phase,
+      group: MEMBERS_ELECT_HEADING,
+      seats,
+      note: incomingNote(seats.map((seat) => seat.status)),
+      asOf: INCOMING.asOf,
       sources,
     },
   );
