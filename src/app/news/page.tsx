@@ -6,7 +6,7 @@ import { NewsSources } from "@/components/tv/NewsSources";
 import { StatePick } from "@/components/tv/StatePick";
 import { newsDirectory } from "@/lib/news/sources";
 import { stateConfig } from "@/lib/states";
-import { NEWS_TOPICS, feedLean, feedLevel, newsFeed } from "@/lib/tv/news";
+import { NEWS_TOPICS, feedLean, feedLevel, isDistrictPage, newsFeed } from "@/lib/tv/news";
 import { allRaces } from "@/lib/tv/people";
 
 export const metadata: Metadata = { alternates: { canonical: "/news" }, title: "News" };
@@ -14,7 +14,7 @@ export const revalidate = 3600;
 
 export default async function NewsPage() {
   const state = stateConfig();
-  const items: FeedCard[] = (await newsFeed()).map((item) => ({ ...item, lean: feedLean(item), level: feedLevel(item) }));
+  const items: FeedCard[] = (await newsFeed()).map((item) => ({ ...item, lean: feedLean(item), level: feedLevel(item), districtPage: isDistrictPage(item.title) }));
   const races = allRaces().map((race) => ({ raceId: race.raceId, title: race.title, district: race.office === "house" ? Number(race.district) : null }));
   const directory = newsDirectory(state.code);
   return (

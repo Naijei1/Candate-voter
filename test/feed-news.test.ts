@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { decodeHtmlEntities } from "../src/lib/site/html-entities";
 import { parseNewsFeed } from "../src/lib/site/ky-news";
+import { isDistrictPage } from "../src/lib/tv/news";
 import { filingDay, filingPeriods } from "../src/lib/site/fec-reports";
 import { kentuckyMoneyCards } from "../src/lib/site/today";
 import { groupInitials } from "../src/components/site/FeedCard";
@@ -47,6 +48,13 @@ test("RSS keeps result headlines tied to a Kentucky federal candidate or race", 
     { title: "Zach Dembo wins the race", personIds: ["H6KY06184"], raceIds: ["2026-house-KY-06"] },
     { title: "Who won the election in Kentucky's 2nd Congressional District?", personIds: [], raceIds: ["2026-house-KY-02"] },
   ]);
+});
+
+test("a House page titled only with a Kentucky county is a district page, not a headline", () => {
+  assert.equal(isDistrictPage("Bullitt County"), true);
+  assert.equal(isDistrictPage("  spencer county "), true);
+  assert.equal(isDistrictPage("Guthrie, Judge Executive Summers, Louisville MSD Celebrate Largest Grant Award in Bullitt County History"), false);
+  assert.equal(isDistrictPage("Not A County"), false);
 });
 
 test("FEC receipt date outranks the Docquery image date and retrieval date never substitutes", () => {

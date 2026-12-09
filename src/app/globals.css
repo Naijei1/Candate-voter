@@ -3091,17 +3091,31 @@ body:has(.crumbs, .page-root) .sec-t:not(.sm), body:has(.crumbs, .page-root) .cl
 .ct-g, [data-theme="dark"] .ct-g { gap: 0 40px; }
 .ct-c, [data-theme="dark"] .ct-c { border: 0; border-top: 1px solid var(--border); border-radius: 0; background: none; box-shadow: none; padding: 16px 0; }
 
-/* /news: ruled rows with an optional thumbnail on the right; lean labels in neutral text. */
-.nf-g, [data-theme="dark"] .nf-g { display: block; border-top: 1px solid var(--border); }
-.nf-card, [data-theme="dark"] .nf-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: start; padding: 18px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; box-shadow: none; max-width: none; }
-.nf-body { display: grid; gap: 6px; min-width: 0; }
-.nf-card .nf-a { color: var(--text); text-decoration: none; }
-.nf-card .nf-a:hover .nb-t { text-decoration: underline; }
-.nf-card .nb-t { font: 600 19px/1.35 var(--sans); display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; max-height: none; white-space: normal; }
-.nf-card .nf-m, .nf-card .nf-f { margin: 0; font-size: 14px; color: var(--text-muted); max-width: none; }
-.nf-f { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
-.nf-img { width: 200px; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: var(--surface); }
-@media (max-width: 600px) { .nf-img { width: 96px; } }
+/* /news: a photo grid. Filters are three groups in one band. Text in every card shares the left edge. */
+.nf-groups { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 32px; }
+.nf-place { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 0 4px 0 0; padding: 0 2px 0 0; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--link); font: 600 16px/1.2 var(--sans); text-align: left; text-decoration: none; cursor: pointer; }
+a.nf-place { color: var(--link); text-decoration: none; }
+.nf-place:hover { color: var(--text); }
+.nf-place[aria-pressed="true"] { color: var(--text); border-bottom-color: var(--accent-t); }
+.nf-group { display: flex; align-items: flex-end; gap: 12px; min-width: 0; max-width: 100%; }
+.nf-group .nf-l { flex: none; flex-basis: auto; display: inline-flex; align-items: center; min-height: 44px; margin: 0 0 -1px; font: 600 14px/1 var(--sans); color: var(--text-muted); }
+.nf-group .chips[role="group"] { flex: none; flex-wrap: wrap; gap: 0 18px; margin-bottom: 0; min-width: 0; max-width: 100%; }
+.nf-sel { display: grid; grid-template-columns: minmax(0, 1.35fr) repeat(3, minmax(0, 1fr)); gap: 12px 16px; align-items: end; }
+.nf-sel .field { min-width: 0; }
+.nf-sel label { font-size: 14px; font-weight: 600; color: var(--text-muted); }
+.nf-sel .input { min-height: 44px; font-size: 16px; }
+.nf-g, [data-theme="dark"] .nf-g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: stretch; border: 0; }
+.nf-card, [data-theme="dark"] .nf-card { display: flex; flex-direction: column; align-items: stretch; gap: 10px; height: 100%; min-width: 0; max-width: none; padding: 0 0 16px; border: 0; border-radius: var(--r); background: var(--surface); box-shadow: none; text-align: left; }
+.nf-card:not(.has-img) { padding-top: 16px; }
+.nf-card:hover { background: var(--surface-raised); }
+.nf-card .nf-a, .nf-a { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 12px; width: 100%; min-height: 44px; color: var(--text); text-align: left; text-decoration: none; }
+.nf-card .nf-a:hover .nb-t { text-decoration: underline; text-underline-offset: 3px; }
+.nf-a > .nf-img, .nf-a > .nb-t { align-self: stretch; width: 100%; }
+.nf-img { width: 100%; max-width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r) var(--r) 0 0; background: var(--surface-raised); }
+.nf-card .nb-t { display: block; width: 100%; margin: 0; padding: 0 16px; overflow: visible; text-align: left; white-space: normal; overflow-wrap: break-word; font: 700 18px/1.3 var(--serif); color: var(--cream, var(--text)); -webkit-line-clamp: unset; line-clamp: unset; }
+.nf-card .nf-m, .nf-card .nf-f { margin: 0; padding: 0 16px; max-width: none; text-align: left; }
+.nf-card .nf-m { font-size: 14px; line-height: 1.45; color: var(--text-muted); }
+.nf-f { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 0 16px; margin-top: auto; }
 .lean, .lean.liberal, .lean.conservative, .lean.official, [data-theme="dark"] .lean { background: none; border: 0; padding: 0; border-radius: 0; color: var(--text-muted); font-weight: 600; }
 .lean::before, .lean::after { display: none; }
 .nf-r, a.nf-r { min-height: 44px; display: inline-flex; align-items: center; padding: 0; border: 0; border-radius: 0; background: none; color: var(--link, #A9C1F0); text-decoration: underline; font-size: 14px; }
@@ -3285,8 +3299,29 @@ details.disc > summary { padding-inline: 0; }
 /* "Won" tags: outlined everywhere (no white chip). */
 .won, [data-theme="dark"] .won, .won-t { background: transparent; color: var(--text); border: 1.5px solid var(--text-muted); box-shadow: none; }
 .won.on-photo { background: #16191C; color: #F2EEE3; border-color: #F2EEE3; }
-/* News filter bar: ruled band, not a panel. */
-.nf-bar, [data-theme="dark"] .nf-bar { padding: 16px 0; border: 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); border-radius: 0; background: none; }
+/* News toolbar: one row. Race, source and topic open from Filters. */
+.nf-bar, [data-theme="dark"] .nf-bar { display: grid; gap: 12px; padding: 0 0 12px; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: none; }
+.nf-tool { display: flex; align-items: center; gap: 8px; }
+.nf-search { flex: 1 1 220px; min-width: 0; }
+.nf-search .input { min-height: 44px; font-size: 16px; }
+.nf-pick { flex: none; display: flex; align-items: center; gap: 4px; min-height: 44px; padding-left: 12px; border: 1px solid var(--border-strong); border-radius: var(--r); background: var(--surface); }
+.nf-pick > span { font: 600 14px/1 var(--sans); color: var(--text-muted); }
+.nf-pick select { appearance: none; width: auto; min-height: 44px; border: 0; border-radius: var(--r); background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C2CEE0' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center / 16px; color: var(--text); font: 600 16px/1.2 var(--sans); padding: 0 28px 0 2px; cursor: pointer; }
+.nf-more { flex: none; min-height: 44px; padding: 0 16px; border: 1px solid var(--border-strong); border-radius: var(--r); background: var(--surface); color: var(--text); font: 600 16px/1.2 var(--sans); cursor: pointer; white-space: nowrap; }
+.nf-more[aria-expanded="true"], .nf-more.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.nf-panel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; }
+.nf-panel .field { min-width: 0; }
+.nf-panel label { font-size: 14px; font-weight: 600; color: var(--text-muted); }
+.nf-panel .input { min-height: 44px; font-size: 16px; }
+.nf-count { margin: 12px 0 16px; }
+.nf-old { margin-top: 48px; }
+.nf-old h2 { font: 700 22px/1.2 var(--serif); color: var(--cream, var(--text)); }
+.nf-old > p { margin-top: 8px; color: var(--text-muted); max-width: 62ch; }
+.nf-old ul { margin-top: 12px; border-top: 1px solid var(--border); }
+.nf-old li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; border-bottom: 1px solid var(--border); }
+.nf-old a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.nf-old li > span { color: var(--text-muted); font-size: 14px; }
+.nf-card .nf-f { margin-top: auto; }
 /* State page tabs wrap on narrow phones. */
 .seg { flex-wrap: wrap; }
 @media (max-width: 400px) { .seg, [data-theme="dark"] .seg { gap: 0 16px; } }
@@ -3295,10 +3330,39 @@ details.disc > summary { padding-inline: 0; }
 .chip[href*="x.com"], .chip[href*="twitter.com"] { min-width: 44px; justify-content: center; }
 a.soc-l { display: inline-flex; align-items: center; min-height: 44px; }
 .chip[aria-pressed], :is(.utabs, .lg-chips, .chips[role="group"]) .chip { min-width: 44px; justify-content: center; }
-.nf-a { display: flex; align-items: center; min-height: 44px; }
+/* News headlines stay on the left edge. A column link with align-items:center was centering the title. */
+.nf-a { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; min-height: 44px; text-align: left; }
 .vid-t th a, .vid-t td a { display: inline-block; padding-block: 12px; margin-block: -12px; }
 button.more { min-height: 44px; }
 .cmp .crow a:not([class]) { display: inline-block; padding-block: 13px; margin-block: -13px; }
 /* AI Tool: the records-only box sits on the gutter under a rule, not in a panel. */
 .hub-rec, [data-theme="dark"] .hub-rec { background: none; border: 0; border-top: 1px solid var(--border); border-radius: 0; padding: 32px 0 0; }
 .hub-rec > * { margin-inline: 0; }
+
+/* /news: fewer columns as the page narrows. The phone toolbar stays one search row plus one control row. */
+@media (max-width: 1000px) {
+  .nf-g, [data-theme="dark"] .nf-g { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .page-root:has(.nf) > .lede { margin-top: 8px; }
+  .nf-count { margin: 8px 0 12px; }
+  .nf-card .nf-m, .nf-card .lean, .nf-card .nf-r, .nf-old li > span { font-size: 16px; }
+  .nf-card .nb-t { font-size: 20px; }
+}
+@media (max-width: 720px) {
+  .nf-tool { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; }
+  .nf-search { grid-column: 1 / -1; }
+  .nf-pick { min-width: 0; }
+  .nf-pick select { flex: 1; width: auto; min-width: 0; }
+  .nf-panel { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .nf-g, [data-theme="dark"] .nf-g { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}
+@media (max-width: 360px) {
+  .nf-pick { padding-left: 8px; gap: 2px; }
+  .nf-pick select { padding-right: 20px; background-position: right 2px center; }
+  .nf-more { padding: 0 10px; }
+}
+.nf-card .nb-t, .nf-card .nf-m, .nf-card .nf-f { padding-inline: 16px; }
+.nf-card .nf-f { margin-top: auto; }
