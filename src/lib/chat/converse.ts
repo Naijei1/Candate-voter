@@ -59,7 +59,7 @@ export function buildConverseInput(
   return {
     modelId: input.modelId,
     system: [{ text: input.system }],
-    messages: input.messages.map(toSdkMessage),
+    messages: input.messages.map((message, index) => toSdkMessage(message, guardrail != null && index === 0)),
     ...(input.noTools ? {} : { toolConfig: { tools: bedrockTools } }),
     inferenceConfig: inferenceConfigFor(input.modelId, input.maxTokens),
     ...(isNovaModel(input.modelId)
@@ -99,10 +99,20 @@ function modelOmitsTemperature(modelId: string): boolean {
   );
 }
 
-function toSdkMessage(message: ChatMessage): Message {
+/**
+ * With a guardrail, only the visitor's own question (the first user message) is
+ * tagged `guardContent`, so Bedrock screens that text on every turn. Tool
+ * results are the site's own records. Screening them made the Partisan topic
+ * fire on party names in a race roster and block the answer.
+ */
+function toSdkMessage(message: ChatMessage, guardVisitorText = false): Message {
   const content = message.content
     .filter((block) => !("text" in block) || block.text.trim().length > 0)
-    .map(toSdkBlock);
+    .map((block) =>
+      guardVisitorText && message.role === "user" && "text" in block
+        ? ({ guardContent: { text: { text: block.text } } } as ContentBlock)
+        : toSdkBlock(block),
+    );
   return {
     role: message.role,
     content: content.length > 0 ? content : [{ text: "(no text)" }],
