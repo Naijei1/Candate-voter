@@ -56,6 +56,6 @@ export function sectionOf(pathname: string): SectionId | null {
   if (/^\/(races|candidates)(\/|$)/.test(pathname)) return "races";
   if (/^\/affects-me(\/|$)/.test(pathname)) return "affects";
   if (/^\/videos(\/|$)/.test(pathname)) return "media";
-  if (pathname === "/measures") return "measures";
+  if (/^\/measures(\/|$)/.test(pathname)) return "measures";
   return null;
 }

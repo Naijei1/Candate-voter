@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { HOUSE_SEATS } from "@/lib/data/at-large";
 import { stateName } from "@/lib/data/states";
 import { districtFromPoint } from "@/lib/geo/address-district";
@@ -10,11 +10,18 @@ import { type ZipLookupPayload, normalizeZip, settleZipLookup, zipLookupErrorCop
 import type { ZipRace } from "@/lib/tv/home";
 import { Icon } from "../../Icon";
 
-export type Match = { label: string; raceIds: string[] } | { label: string; outside: string };
+export type MatchRace = { raceId: string; title: string };
+export type Match = { label: string; raceIds: string[] } | { label: string; outside: string; races: MatchRace[] };
 
 function ordinal(n: number): string {
   const tail = n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th";
   return `${n}${tail}`;
+}
+
+export function zipInputCode(value: string): string | null {
+  const trimmed = value.trim();
+  if (!/^\d{5}(?:-\d{4})?$/.test(trimmed)) return null;
+  return normalizeZip(trimmed);
 }
 
 export function MatchView({ match, races, onClear }: { match: Match; races: Record<string, ZipRace>; onClear?: () => void }) {
@@ -30,23 +37,46 @@ export function MatchView({ match, races, onClear }: { match: Match; races: Reco
         ) : null}
       </p>
       {"outside" in match ? (
-        <p className="match-n">
-          <Link href={`/states/${match.outside.toLowerCase()}`}>{stateName(match.outside)} federal races and members of Congress</Link>
-          <br />State and county ballots are coming next.
-        </p>
+        <>
+          {match.races.length ? (
+            <ul className="match-l" role="list">
+              {match.races.map((race) => (
+                <li key={race.raceId}>
+                  <Link href={`/races/${race.raceId}`}>
+                    <b>{race.title}</b>
+                    <span>Federal race records</span>
+                    <Icon name="right" size="sm" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <p className="match-n">
+            <Link href={`/states/${match.outside.toLowerCase()}`}>{stateName(match.outside)} federal races and members of Congress</Link>
+            <br />State and county ballots are coming next.
+          </p>
+        </>
       ) : (
         <>
           <ul className="match-l" role="list">
             {match.raceIds.map((raceId) => {
               const race = races[raceId];
               if (!race) return null;
+              const shown = race.people.slice(0, 4);
+              const extra = race.people.length - shown.length;
               return (
                 <li key={raceId}>
                   <Link href={`/races/${raceId}`}>
                     <b>{race.title}</b>
-                    {race.people.map((person) => (
-                      <span key={person.name}>{person.name} ({person.partyTag}) {person.won && <strong className="won-h">Won</strong>}</span>
-                    ))}
+                    <span>
+                      {shown.map((person, index) => (
+                        <Fragment key={`${person.name}-${index}`}>
+                          {index > 0 ? " · " : ""}
+                          {person.name} ({person.partyTag}){person.won ? <>{" "}<strong className="won-h">Won</strong></> : null}
+                        </Fragment>
+                      ))}
+                      {extra > 0 ? ` and ${extra} more` : ""}
+                    </span>
                     <Icon name="right" size="sm" />
                   </Link>
                 </li>
@@ -105,7 +135,7 @@ export function LocateButton({ cycle, state, races, className = "btn red" }: { c
     <>
       <button className={className} type="button" onClick={locate} disabled={busy} aria-describedby="loc-note">
         <Icon name="pin" size="sm" />
-        {busy ? "Finding you…" : "Use My Location"}
+        {busy ? "Checking location…" : "Use My Location"}
       </button>
       <div id="loc-note" className="loc-out" aria-live="polite">
         {note ? <p className="loc-note">{note}</p> : null}
@@ -126,7 +156,8 @@ export function zipMatch(payload: ZipLookupPayload, races: Record<string, ZipRac
       ? `ZIP ${zip} touches ${stateName(state)}’s Districts ${numbers.join(" and ")}. Your street address decides which one is yours.`
       : `ZIP ${zip} is in ${stateName(state)}’s ${numbers[0] === 0 ? "at-large" : ordinal(numbers[0])} Congressional District.`;
   if (state !== "KY") {
-    return { label, outside: state };
+    const federal = (payload.races ?? []).map((race) => ({ raceId: race.raceId, title: race.title }));
+    return { label, outside: state, races: federal };
   }
   return { label, raceIds: [senateRaceId, ...districts.map((row) => row.raceId)].filter((raceId): raceId is string => Boolean(raceId && races[raceId])) };
 }
@@ -139,9 +170,9 @@ export function ZipFinder({ cycle, races, id = "zip" }: { cycle: number; races: 
   const flight = useRef(0);
 
   async function submit() {
-    const zip = normalizeZip(value);
+    const zip = zipInputCode(value);
     setMatch(null);
-    if (!zip || value.trim().length !== 5) {
+    if (!zip) {
       setError("Enter a 5-digit ZIP code.");
       return;
     }
@@ -193,11 +224,11 @@ export function ZipFinder({ cycle, races, id = "zip" }: { cycle: number; races: 
             flight.current += 1;
             setPending(false);
             setMatch(null);
-            setValue(event.target.value);
+            setValue(event.target.value.replace(/[^\d-]/g, "").slice(0, 10));
           }}
         />
         <button className="btn red sm" type="submit" disabled={pending}>
-          {pending ? "Looking…" : "Find My Races"}
+          {pending ? "Looking…" : "Find my races"}
         </button>
       </form>
       <div id={`${id}-out`} aria-live="polite">
