@@ -1,13 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { argv, env } from "node:process";
 
-/**
- * Server variables Next.js can read at SSR runtime.
- * Amplify puts console env vars in the build shell only. AWS documents writing
- * the ones the server needs into `.env.production` before `next build`.
- * `FEC_API_KEY` is intentionally absent: the Next app does not call OpenFEC.
- * Chat uses the Amplify compute role for Bedrock, not a key in this file.
- */
 export const AMPLIFY_SERVER_ENV_KEYS = Object.freeze([
   "CANDATE_TABLE_NAME",
   "CANDATE_API_KEY",
@@ -39,7 +32,6 @@ export const AMPLIFY_SERVER_ENV_KEYS = Object.freeze([
   "X_BEARER_TOKEN",
 ]);
 
-/** Prefix copied in addition to the named keys. `FEC_API_KEY` does not match. */
 export const AMPLIFY_SERVER_ENV_PREFIX = "NEXT_PUBLIC_";
 
 const UNQUOTED = /^[A-Za-z0-9._~:/+=-]+$/;
@@ -53,10 +45,6 @@ export function quoteEnvValue(value) {
   return `"${escaped}"`;
 }
 
-/**
- * Allowlisted single-line assignments. Empty values are skipped.
- * A newline in a value throws so a secret is not written or logged.
- */
 function managedKeys(source) {
   const prefixed = Object.keys(source)
     .filter((key) => key.startsWith(AMPLIFY_SERVER_ENV_PREFIX))

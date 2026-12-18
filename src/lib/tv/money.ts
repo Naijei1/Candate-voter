@@ -3,7 +3,6 @@ import type { PersonView } from "./people";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-/** "Jun 13 – Sep 30, 2025", "Apr 1–29, 2026", "Nov 1, 2025 – Jan 5, 2026". */
 export function periodLong(start: string, end: string): string {
   const [sy, sm, sd] = start.split("-").map(Number);
   const [ey, em, ed] = end.split("-").map(Number);
@@ -15,7 +14,6 @@ export function periodLong(start: string, end: string): string {
 const SMALL = new Set(["and", "for", "of", "the", "to", "in", "on", "a", "an"]);
 const KEEP = /^(PAC|PACs|LLC|USA|US|II|III|IV|KY|DC|DBA)$/i;
 
-/** FEC committee names arrive in capitals. */
 export function committeeTitle(name: string): string {
   return name
     .toLowerCase()
@@ -40,7 +38,6 @@ export function campaignCommittee(person: PersonView): { committeeId: string; na
 
 export type ReportRow = { start: string; end: string; receipts: number; fileNumber: string; sourceUrl: string; receiptDate: string | null };
 
-/** One row per reporting period, keeping the latest filing when a report was amended. */
 export function reportsFor(person: PersonView): ReportRow[] {
   const periods = new Map<string, ReportRow>();
   for (const report of feed.reports) {
@@ -62,7 +59,6 @@ export function reportsFor(person: PersonView): ReportRow[] {
 
 export type GiftRow = { name: string; short: string; committeeId: string | null; total: number };
 
-/** Committee contributions itemized in the latest report we hold. */
 export function latestGifts(person: PersonView): { start: string; end: string; sourceUrl: string; fileNumber: string | null; rows: GiftRow[] } | null {
   const report = feed.contributions
     .filter((row) => row.candidateId === fecId(person))
@@ -90,7 +86,6 @@ function displayName(name: string): string {
 export type PacGift = { candidateId: string; start: string; end: string; total: number; sourceUrl: string };
 export type Pac = { committeeId: string; name: string; gifts: PacGift[]; total: number };
 
-/** Committees that gave to Kentucky campaigns, from the itemized reports we hold. */
 let cachedPacs: Pac[] | null = null;
 
 export function pacs(): Pac[] {
@@ -117,7 +112,6 @@ export function pacPath(committeeId: string | null): string | null {
   return committeeId && pacFor(committeeId) ? `/finance/committees/${committeeId}` : null;
 }
 
-/** Campaign committees on the ballot, keyed for committee pages. */
 export function committeeOwner(committeeId: string): string | null {
   return feed.committees.find((row) => row.committeeId === committeeId)?.candidateId ?? null;
 }

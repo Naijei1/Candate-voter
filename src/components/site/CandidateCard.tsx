@@ -19,10 +19,6 @@ export type CardPerson = {
   electionStatus?: ElectionStatus;
 };
 
-/**
- * One label per card, in plain words. Open seats never use "Challenger".
- * Write-ins get no second label when the party badge already says "Write-in".
- */
 export function seatLabel(person: Pick<CardPerson, "holdsOffice" | "openSeat" | "writeIn"> & { party?: string }): string | null {
   if (person.holdsOffice) return "Current officeholder";
   if (person.writeIn) return person.party && partyBadge(person.party).label === "Write-in" ? null : "Write-in";
@@ -30,7 +26,6 @@ export function seatLabel(person: Pick<CardPerson, "holdsOffice" | "openSeat" | 
   return null;
 }
 
-/** The one status line on a broadcast card. Primary losses stay on the profile. */
 export function cardStatus(person: Pick<CardPerson, "holdsOffice" | "writeIn" | "electionStatus">): string | null {
   if (person.electionStatus?.elected) return "Elected";
   if (person.holdsOffice) return "Incumbent";

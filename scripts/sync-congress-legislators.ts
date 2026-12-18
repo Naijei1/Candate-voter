@@ -18,20 +18,6 @@ import {
 } from "../src/lib/congress/legislators";
 import { incomingHandoverMessage } from "../src/lib/congress/incoming";
 
-/**
- * Refresh the Congress data from the public unitedstates/congress-legislators dataset:
- *
- *   data/us-congressional-officeholders.json  current members and their official social accounts
- *   data/congressional-committees.json        committee and subcommittee assignments and roles
- *
- *   npm run sync:congress            write the files that changed
- *   npm run sync:congress -- --check exit 1 when a file is out of date
- *
- * The weekly GitHub Actions workflow runs this and opens a pull request with the change.
- * `retrievedAt` only moves when the content changes, so an unchanged week produces no diff.
- * After Jan. 3, 2027 the same run also reports whether data/incoming-congress-120.json can be retired.
- */
-
 const DATA = path.join(process.cwd(), "data");
 const MEMBERS_OUT = path.join(DATA, "us-congressional-officeholders.json");
 const COMMITTEES_OUT = path.join(DATA, "congressional-committees.json");
@@ -70,7 +56,6 @@ async function main(): Promise<void> {
   const existingMembers = await readExisting<CongressDataset>(MEMBERS_OUT);
   const existingGroups = await readExisting<CommitteeDataset>(COMMITTEES_OUT);
   const draft = buildCommitteeDataset({ committees, membership, members: members.members, congress: 0, retrievedAt });
-  // Keep the checked-in Congress label until the upstream assignments have actually changed over.
   const groups = { ...draft, congress: resolveCongress({ existing: existingGroups, next: draft, now }) };
   const groupProblems = committeeProblems(groups);
   if (groupProblems.length > 0) throw new Error(`Refusing to write the committee dataset: ${groupProblems.join("; ")}`);

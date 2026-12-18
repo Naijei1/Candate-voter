@@ -5,17 +5,6 @@ import { FecClient, fecApiKeyFromEnv, fecHourlyLimitFromEnv } from "../src/lib/f
 import { runIngest } from "../src/lib/ingest/run";
 import type { VoterRepository } from "../src/lib/data/repository";
 
-/**
- * Smoke-test and backfill entry.
- *
- *   FEC_API_KEY=DEMO_KEY npm run ingest -- --dry-run --max-pages 1
- *   FEC_API_KEY=... CANDATE_TABLE_NAME=candate-voter npm run ingest -- --max-pages 1
- *
- * `--dry-run` writes to memory and prints the records the accessors read back.
- * It does not call DynamoDB. Like the Lambda, it keeps only `CANDATE_STATES`
- * (all states when unset) and paces calls to `FEC_HOURLY_LIMIT` (default 900).
- */
-
 type Cli = {
   dryRun: boolean;
   resetWatermark: boolean;

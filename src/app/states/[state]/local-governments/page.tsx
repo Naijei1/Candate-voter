@@ -74,7 +74,6 @@ export default async function LocalGovernmentsPage({ params, searchParams }: Pag
   const kind = state.file.types.includes(first(query.kind)) ? first(query.kind) : "";
   const filters = { q, county, type, kind };
   const result = searchGovernments(state, { ...filters, page: pageNumber(first(query.page)) });
-  // Type chips count everything that matches the name and county; choosing one resets the function filter.
   const byType = countByType(state, { q, county });
   const kinds = [...new Set(state.file.rows.filter((row) => !type || GOVERNMENT_TYPES.find((item) => item.id === type)?.categories.some((category) => state.file.categories.indexOf(category) === row[2])).map((row) => row[3]))]
     .map((index) => state.file.types[index] as string)

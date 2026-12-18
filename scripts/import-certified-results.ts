@@ -16,7 +16,6 @@ const countyRow = /^([a-z][a-z .'-]*?)\s+([\d,]+(?:\s+[\d,]+)*)$/i;
 const partyLabels = /Write[- ]In\b|Independent\b|[A-Za-z][A-Za-z '-]*? Party\b/gi;
 const extractionArtifacts: Record<string, string> = { "FA RIS": "FARIS", "CA TLETT": "CATLETT", "SH ELLEY": "SHELLEY" };
 
-// Federal contests in the certified 2026 Kentucky primary results.
 const primaryParties: Record<(typeof KY_FEDERAL_RACES)[number], string[]> = {
   "2026-senate-KY": ["Democratic Party", "Republican Party"],
   "2026-house-KY-01": ["Republican Party"],

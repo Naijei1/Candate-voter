@@ -38,7 +38,6 @@ test("the site is named THE VOTE and no visitor-facing Candate name is left in s
 });
 
 test("nav uses the eight section names in homepage order, and /updates goes to /news", () => {
-  // v15: header, phone menu, tab bar and homepage eyebrows share one list of names in src/lib/tv/nav.ts.
   const nav = readFileSync("src/lib/tv/nav.ts", "utf8");
   const order = ["Election Map", "AI Tool", "News", "Finances", "Races to Watch", "Compare", "Affects Me", "Podcast & Videos"].map((text) => nav.indexOf(`label: "${text}"`));
   assert.ok(order.every((index) => index > 0), String(order));
@@ -91,23 +90,19 @@ function ratio(one: string, two: string): number {
 }
 
 test("accent, text and status tokens are AA on their surfaces and party is never the interface colour", () => {
-  // v18: charcoal ground, flag-blue accent and links, red only for errors. Party is a neutral chip with a letter.
   const css = readFileSync("src/app/globals.css", "utf8");
   const dark = css.split('[data-theme="dark"] {')[1].split("}")[0];
   const light = css.split(':root, [data-theme="light"] {')[1].split("}")[0];
   assert.equal(token(dark, "accent").toLowerCase(), "#2f63d8");
   assert.equal(token(dark, "link").toLowerCase(), "#8fb2ff");
-  // v19: layered charcoal and cream headings.
   assert.equal(token(dark, "surface").toLowerCase(), "#1d232a");
   assert.equal(token(dark, "band").toLowerCase(), "#191e24");
   assert.equal(token(dark, "cream").toLowerCase(), "#f6f1e7");
   assert.ok(ratio(token(dark, "cream"), token(dark, "bg")) >= 7, "cream on bg");
   assert.ok(ratio(token(dark, "map-ky"), token(dark, "map-1")) >= 3, "Kentucky stands out on the map");
   assert.equal(token(dark, "err").toLowerCase(), "#ff8f85");
-  // v18: the brand blue is a different, more saturated hue from the light-periwinkle D stripe, so it does not read as partisan.
   const hsl = (hex: string) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b); const l = (mx + mn) / 2; return { s: mx === mn ? 0 : (mx - mn) / mx }; };
   assert.ok(hsl(token(dark, "accent")).s - hsl(token(dark, "party-d")).s >= 0.2, "brand blue vs D stripe saturation");
-  // Flag red is only for brand moments: the tricolor, the brand mark, the hero rule and the live dot.
   const redUses = css.split("\n").filter((l) => /var\(--flag-red\)/.test(l));
   assert.ok(redUses.length > 0);
   for (const l of redUses) assert.match(l, /\.hdr::after|\.hs::before|brand|linear-gradient|\.hh-rule|\.hh-live \.dot/, l);
@@ -124,7 +119,6 @@ test("accent, text and status tokens are AA on their surfaces and party is never
     assert.ok(ratio(token(theme, "accent-t"), token(theme, "bg")) >= 4.5, `${name} accent text on bg`);
   }
   for (const key of ["party-r", "party-d", "party-i"]) assert.ok(ratio(token(dark, key), token(dark, "surface")) >= 3, key);
-  // Party never fills the map: the district and county fills come from the single-hue map ramp.
   assert.match(css, /\.em-d\.rep, \.em-c\.rep \{ fill: var\(--map-1\); \}/);
   assert.match(readFileSync("src/lib/tv/party.ts", "utf8"), /"Republican"/);
 });
@@ -149,7 +143,6 @@ test("dark text, party chips and chart series retain contrast on their own surfa
     const value = ratio(token(dark, first), token(dark, second));
     assert.ok(value >= minimum, `${first} on ${second}: ${value}`);
   }
-  // Money bars are ink on surface with patterns, so they never depend on color.
   assert.match(css, /\.fbar \{[^}]*color: var\(--ink\); background: var\(--surface\); \}/);
   assert.match(css, /\.s-c \{ background: repeating-linear-gradient/);
 });
@@ -232,7 +225,6 @@ test("money charts use stored FEC totals and never draw a missing total as zero"
       assert.ok((race.people[i - 1]?.raised ?? 0) >= (race.people[i]?.raised ?? 0));
     }
   }
-  // v13: plain words, not "M" or "K".
   assert.equal(shortMoney(12_476_747.89), "$12.5 million");
   assert.equal(shortMoney(1_553_857.1), "$1.6 million");
   assert.equal(shortMoney(303_598.89), "$304,000");
@@ -323,7 +315,6 @@ test("claims without two candidates' citations, with unknown ids, or with predic
   );
   assert.deepEqual(kept.map((claim) => claim.text), ["Barr and Booker take different approaches on data centers."]);
   assert.deepEqual(validateClaims("nope", basis), []);
-  // Ordinary policy wording that happens to use comparison words still passes.
   assert.equal(
     validateClaims([{ text: "Barr backs stronger border security; Booker backs better pay for teachers.", cites: [barr, booker] }], basis).length,
     1,
@@ -411,7 +402,6 @@ test("the full Senate comparison allows enough output for cited differences and 
 });
 
 test("home runs the eight sections in nav order, with pause controls on everything that moves", () => {
-  // v15 home: hero film, then Election Map, AI Tool, News, Finances, Races to Watch, Compare and Affects Me.
   const page = readFileSync("src/app/page.tsx", "utf8");
   const order = ["<HomeHero", "<HomeMap", "<HomeAsk", "<HomeNews", "<HomeMoney", "<HomeRaces", "<HomeCompare", "<HomeAffects"].map((tag) => page.indexOf(tag));
   assert.ok(order.every((index) => index > 0), String(order));
@@ -422,7 +412,6 @@ test("home runs the eight sections in nav order, with pause controls on everythi
   assert.match(film, /prefers-reduced-motion: reduce/);
   const motion = readFileSync("src/components/tv/client/home/Motion.tsx", "utf8");
   assert.match(motion, /Pause \$\{label\}/);
-  // v20: home News is a still lead story plus a ruled headline list, so it has nothing to pause.
   assert.doesNotMatch(readFileSync("src/components/tv/home/HomeNews.tsx", "utf8"), /belt/);
   assert.match(readFileSync("src/components/tv/home/HomeMoney.tsx", "utf8"), /<MotionGroup /);
   assert.match(readFileSync("src/app/globals.css", "utf8"), /prefers-reduced-motion/);

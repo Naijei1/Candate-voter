@@ -1,6 +1,5 @@
 "use client";
 
-// Classic JSX runtime for `node --import tsx --test`. Next compiles this with the automatic runtime.
 import React, { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { basePathFromEnv } from "@/lib/base-path";

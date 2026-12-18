@@ -1,8 +1,4 @@
 import { dayLabel } from "@/lib/format";
-/**
- * Direct committee money and Schedule E outside spending.
- * A direct row is never added to an outside row.
- */
 
 export type FinanceDirect = {
   scope: "cycle" | "period";
@@ -43,7 +39,6 @@ export type FinanceOutside = {
 export type TotalsWatermark = {
   source: "fec-totals";
   lastRunAt: string | null;
-  /** `partial` means the next scheduled run should continue after the cursor. */
   lastStatus: "running" | "success" | "partial" | "error" | "rate_limited";
   lastError: string | null;
   httpStatus: number | null;
@@ -64,7 +59,6 @@ export function formatMoney(value: number | null): string {
 
 const WHOLE_DOLLARS = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 
-/** Rounded amount in plain words, e.g. "$12.5 million" or "$304,000". No "M" or "K". */
 export function shortMoney(value: number): string {
   const abs = Math.abs(value);
   if (abs >= 999_500) return `$${(value / 1_000_000).toFixed(1).replace(/\.0$/, "")} million`;

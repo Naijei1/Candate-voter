@@ -2,7 +2,6 @@ import { houseContestJurisdiction, isBogusAtLargeContest } from "./data/at-large
 import { stateName } from "./data/states";
 import type { Race } from "./types";
 
-/** One line for a filing. Shown on candidate cards and the candidate page. */
 export const FILING_MEANS =
   "A statement of candidacy (Form 2) tells the FEC someone intends to run — it is not the final ballot and not an endorsement.";
 
@@ -21,66 +20,45 @@ const MONTHS = [
   "December",
 ];
 
-/**
- * Day of the federal general election: the Tuesday after the first Monday
- * in November. Primaries are not included; those dates differ by state.
- */
 export function generalElectionDay(year: number): number {
   const weekday = new Date(Date.UTC(year, 10, 1)).getUTCDay();
   const firstMonday = 1 + ((8 - weekday) % 7);
   return firstMonday + 1;
 }
 
-/** "November 3, 2026". */
 export function generalElectionLabel(year: number): string {
   return `${MONTHS[10]} ${generalElectionDay(year)}, ${year}`;
 }
 
-/** Homepage and race pages. Federal offices only. */
 export function federalScopeLine(): string {
   return "Federal races only: President, Senate, and House.";
 }
 
-/** Primary versus general, plus the federal general-election date. */
 export function ballotVersusFilingLine(year: number): string {
   return `A Form 2 is not the ballot. Primaries vary by state. The federal general election is ${generalElectionLabel(year)}.`;
 }
 
-/** Shown when a ZIP lookup returns more than one House district. */
 export function splitZipLine(): string {
   return "One ZIP can fall in two House districts. Both are listed when the map says the ZIP touches each one.";
 }
 
-/**
- * Senate coverage is a count of stored Senate race rows, usually 0 or 1.
- * It is not a headcount of people.
- */
 export function senateScoreSentence(count: number): string {
   if (count <= 0) return "No Senate filings";
   if (count === 1) return "Someone has filed for Senate";
   return `${count} Senate races have a filing`;
 }
 
-/**
- * People with a stored filing. Shared by the state footer and the race card
- * so those two lines cannot count different things.
- */
 export function candidatesSoFarLine(count: number): string {
   const people = Math.max(0, Math.trunc(count));
   if (people === 1) return "1 candidate so far";
   return `${people} candidates so far`;
 }
 
-/**
- * State overview Senate line. `count` is people on that statewide seat,
- * the same number `candidatesSoFarLine` shows on the race card.
- */
 export function senateBoardLine(count: number): string {
   if (count <= 0) return "Senate — no filing yet for the statewide seat.";
   return `Senate — ${candidatesSoFarLine(count)}.`;
 }
 
-/** State overview: a plain House line plus the district count. */
 export function houseBoardLine(withFilings: number, total: number): string {
   const filed = Math.max(0, withFilings);
   if (total > 0) {
@@ -92,7 +70,6 @@ export function houseBoardLine(withFilings: number, total: number): string {
   return `House — ${filed} filings.`;
 }
 
-/** What the office is, in one sentence, on a race card. */
 export function officeOneLiner(
   race: Pick<Race, "office" | "district">,
 ): string | null {
@@ -105,14 +82,12 @@ export function officeOneLiner(
   return null;
 }
 
-/** True when the jurisdiction is already written in the title. */
 export function jurisdictionRepeatsTitle(title: string, jurisdiction: string): boolean {
   const place = jurisdiction.trim().toLowerCase();
   if (!place) return true;
   return title.toLowerCase().includes(place);
 }
 
-/** Short map hover: state name and a filing count, or that nobody has filed. */
 export function stateHoverLine(
   name: string,
   senateFilings: number,
@@ -128,7 +103,6 @@ export function stateHoverLine(
   return parts.join(" · ");
 }
 
-/** House coverage is districts with a stored filing, out of the apportioned total. */
 export function houseScoreSentence(withFilings: number, total: number): string {
   const filed = Math.max(0, withFilings);
   if (total > 0) {
@@ -155,7 +129,6 @@ export function emptySenateSentence(): string {
   return "No one has filed for Senate yet.";
 }
 
-/** Plain office line. Uses the stored jurisdiction; does not invent a district. */
 export function runningForLine(
   race: Pick<Race, "office" | "title" | "jurisdiction" | "state" | "district">,
 ): string {
@@ -181,11 +154,6 @@ export function emptyRaceSentence(
 
 type EmptyHouseCandidate = Pick<Race, "office" | "state" | "cycle" | "district" | "raceId" | "empty">;
 
-/**
- * One way forward from an empty House contest.
- * A filed Senate race wins; otherwise the nearest House district with a filing.
- * Null means the page should link back to Your races instead.
- */
 export function emptyHouseNext(
   race: EmptyHouseCandidate,
   races: readonly EmptyHouseCandidate[],

@@ -1,6 +1,5 @@
 "use client";
 
-// Classic JSX runtime for `node --import tsx --test`. Next compiles this with the automatic runtime.
 import React, { useEffect, useState } from "react";
 import { CitationCard } from "@/components/chat/CitationCard";
 import { MarkdownAnswer } from "@/components/chat/MarkdownAnswer";
@@ -119,7 +118,6 @@ function AssistantBubble({
   );
 }
 
-/** Wait copy while a lookup is in flight. The request itself aborts at 25s. */
 export function loadingStatus(elapsedMs: number): string {
   const seconds = Math.floor(elapsedMs / 1000);
   if (elapsedMs >= 16_000) {

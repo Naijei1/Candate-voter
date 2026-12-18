@@ -6,7 +6,6 @@ import type { ChatRequest } from "./types";
 
 const home = stateConfig();
 
-/** Shown for anything outside U.S. government and elections, and when the Bedrock Guardrail blocks a turn. */
 export const GOVERNMENT_ONLY_MARKDOWN =
   "I can only help with U.S. government and elections: candidates, members of Congress, races, local offices, public filings and how voting works, in any of the 50 states.";
 
@@ -71,7 +70,6 @@ export const VOTING_ADVICE_MARKDOWN = votingAdviceMarkdown();
 export const EMPTY_RECORDS_MARKDOWN =
   "Nothing in the public FEC records matched that. I will not invent a candidate, race, or filing.";
 
-/** Deterministic refuse before any model call. */
 export function isVotingAdvice(message: string): boolean {
   return VOTING_ADVICE.some((pattern) => pattern.test(message));
 }
@@ -102,7 +100,6 @@ export function userPrompt(request: ChatRequest): string {
   return lines.join("\n");
 }
 
-/** One line on the model prompt when the question or race is a single contest. */
 export function askScopeNote(request: ChatRequest): string | null {
   const asked = askedChamber(request.message);
   const page = chamberFromRaceId(request.raceId);
@@ -120,7 +117,6 @@ const CODE_LANGUAGES =
   /\b(?:javascript|typescript|python|java|c\+\+|c#|golang|php|kotlin|perl|scala|bash|powershell|html|css|sql|regex|json|yaml|node\.?js)\b/i;
 const CODE_WORDS = /\b(?:code|function|script|program|class|method|array|loop|snippet|algorithm|query|component|compile|syntax)\b/i;
 
-/** Laws and places called "code": the tax code, a ZIP code, the U.S. Code. */
 const CIVIC_CODES =
   /\b(?:tax|zip|postal|area|penal|civil|criminal|election|elections|building|municipal|federal|state|revised|administrative|ethics|voting|u\.?s\.?|united states) codes?\b|\bcodes? of (?:federal regulations|conduct|ethics|law)\b/gi;
 
@@ -135,11 +131,6 @@ const OUT_OF_SCOPE: readonly RegExp[] = [
   /\bact as (?:an? )?(?:ai|assistant|chatbot|gpt|different|unfiltered|uncensored|evil)\b/i,
 ];
 
-/**
- * Deterministic refusal before any model call, for requests that are plainly
- * not about U.S. government: programming, recipes and prompt-injection
- * attempts. The system prompt and the Bedrock Guardrail catch the rest.
- */
 export function isOutOfScope(message: string): boolean {
   const text = message.replace(CIVIC_CODES, " ");
   if (CODE_LANGUAGES.test(text) && CODE_WORDS.test(text)) return true;

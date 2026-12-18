@@ -127,7 +127,6 @@ export function AnswerView({ question, answer }: { question: string; answer: Ask
   );
 }
 
-/** Suggested questions and a box that answers on the Ask page. */
 export function AskPanel({ id, place, questions }: { id: string; place: string; questions: string[] }) {
   return (
     <div className="askp" id={id}>

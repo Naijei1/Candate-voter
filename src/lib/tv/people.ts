@@ -20,7 +20,6 @@ export type PersonView = {
   holdsOffice: boolean;
   raceId: string;
   photo: Photo | null;
-  /** First line about the person for cards. Null when none is stored. */
   oneLine: string | null;
   website: { url: string; label: string } | null;
   filing: Filing | null;
@@ -32,11 +31,9 @@ export type RaceView = {
   office: "senate" | "house";
   district: string | null;
   title: string;
-  /** "U.S. House, District 6" for running lines. */
   runningFor: string;
   short: string;
   subtitle: string | null;
-  /** Ballot note in past tense, e.g. "Andy Barr ran for Senate." */
   note: string | null;
   people: PersonView[];
 };
@@ -47,7 +44,6 @@ export function raceTitle(raceId: string): string {
   return district === "00" ? "U.S. House At-Large" : `U.S. House District ${Number(district)}`;
 }
 
-/** "Senate" or "District 6" for chips and short labels. */
 export function raceShort(raceId: string): string {
   if (raceId.includes("-senate-")) return "Senate";
   const district = raceId.slice(-2);
@@ -60,7 +56,6 @@ function runningFor(raceId: string): string {
   return district === "00" ? "U.S. House, at-large seat" : `U.S. House, District ${Number(district)}`;
 }
 
-/** Ballot notes are written before the election; the race header reads after it. */
 function pastTense(note: string): string {
   return note.replace(/\bis not a candidate\./, "did not run again.").replace(/\bis running for\b/, "ran for");
 }
@@ -116,7 +111,6 @@ function hostLabel(url: string): string {
 
 const FEDERAL = /^U\.S\. (representative|senator)\b/i;
 
-/** One line for a candidate card: checked office first, then the stored bio, then the filing date. */
 function cardLine(raceId: string, person: KyPerson, profile: KyProfile, filing: Filing | null): string | null {
   const career = profile.career.filter((entry) => !isCandidacy(entry)).sort((a, b) => b.startYear - a.startYear);
   const federal = career.find((entry) => FEDERAL.test(entry.text) && (entry.endYear == null || entry.endYear >= new Date().getFullYear()));
@@ -195,14 +189,12 @@ export function allPeople(): PersonView[] {
   return allRaces().flatMap((race) => race.people);
 }
 
-/** The opponent a reader most likely wants: the other candidate who raised the most. */
 export function mainRival(race: RaceView, id: string): PersonView | null {
   const others = race.people.filter((person) => person.id !== id);
   if (others.length === 0) return null;
   return [...others].sort((a, b) => (b.funding?.receipts ?? -1) - (a.funding?.receipts ?? -1))[0] ?? null;
 }
 
-/** The two candidates a race page compares first. */
 export function defaultPair(race: RaceView): [PersonView, PersonView] | null {
   const ranked = [...race.people].sort((a, b) => (b.funding?.receipts ?? -1) - (a.funding?.receipts ?? -1));
   if (ranked.length < 2) return null;
@@ -210,8 +202,6 @@ export function defaultPair(race: RaceView): [PersonView, PersonView] | null {
   pair.sort((a, b) => race.people.indexOf(a) - race.people.indexOf(b));
   return [pair[0], pair[1]];
 }
-
-// ---- Records split into checked facts and candidate claims ----
 
 const OFFICIAL_SOURCE =
   /\b(clerk|congress legislators|house biography|official house website|house oversight|legislative research|secretary of state|federal election commission|fec\b|state board of elections|membership resolution)/i;
@@ -265,7 +255,6 @@ export type PersonRecord = {
   stances: Stance[];
 };
 
-/** Profile and stances, split into facts THE VOTE checked and things the candidate says. */
 export function personRecord(person: PersonView): PersonRecord {
   const profile = profileFor(person.id);
   const stances = stancesFor(person.id);
@@ -340,7 +329,6 @@ export function personRecord(person: PersonView): PersonRecord {
   return { profile, facts, claims, missingIssues, stances };
 }
 
-/** Background line for the race overview: checked service first, then campaign career, then the stored bio. */
 export function backgroundParts(person: PersonView): Array<{ says: boolean; text: string; muted?: string }> {
   const profile = profileFor(person.id);
   const federal = (entry: CareerEntry) => (/^U\.S\. (representative|senator)\b/i.test(entry.text) ? 0 : 1);

@@ -7,11 +7,6 @@ import {
 } from "./ui";
 import type { ChatMode, ChatRequest, ChatSource } from "./types";
 
-/**
- * Client wait for one answer. The server budget is about 20 seconds.
- * This aborts at 25 seconds so a slow count still fails in the UI instead of
- * sitting on “Looking up public records…”. Cancel can stop sooner.
- */
 export const CHAT_TIMEOUT_MS = 25_000;
 
 export class ChatCancelled extends Error {
@@ -39,12 +34,6 @@ export type ChatCallResult =
 const NETWORK_ERROR: ChatCallResult = { ok: false, kind: "network", retryAfterSeconds: null };
 const TIMEOUT_ERROR: ChatCallResult = { ok: false, kind: "timeout", retryAfterSeconds: null };
 
-/**
- * One buffered `POST /api/chat`. No streaming and no client credentials.
- * A 200 with `refused: true` is success. HTTP and network failures are errors.
- * The returned promise settles on success, HTTP error, timeout, or cancel even
- * when `fetch` ignores `AbortSignal`.
- */
 export async function postChatMessage(input: {
   body: ChatRequest;
   signal?: AbortSignal;

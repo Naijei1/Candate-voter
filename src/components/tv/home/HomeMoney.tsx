@@ -11,7 +11,6 @@ import { SectionLead } from "./SectionLead";
 
 const PARTY_LETTER: Record<string, string> = { rep: "R", dem: "D", ind: "I", lib: "L", kp: "KP", wi: "W", oth: "O" };
 
-/** "$36.3 million" keeps its number large and its unit small, on one line, so every card wraps the same way. */
 function moneyParts(text: string) {
   const [amount, unit] = text.split(" ");
   return unit ? (
@@ -36,7 +35,6 @@ function Tick({ item }: { item: TickerItem }) {
   );
 }
 
-/** Section 5: the FEC money strip, the big totals, and where the money came from. */
 export function HomeMoney() {
   const state = stateConfig();
   const totals = moneyTotals();
@@ -58,7 +56,6 @@ export function HomeMoney() {
       <div className="wrap">
       <MotionGroup label="money ticker" className="tk">
         <p className="tk-tag">FEC money</p>
-        {/* Focusable so keyboard users can stop the ticker and scroll it when motion is reduced. */}
         <div className="belt l tk-belt" style={{ ["--n" as string]: ticker.length }} tabIndex={0} role="region" aria-label="Campaign money by candidate">
           <div className="belt-track">
             {[false, true].map((copy) => (

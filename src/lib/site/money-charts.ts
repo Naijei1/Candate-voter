@@ -28,7 +28,6 @@ export type ChartPerson = {
   party: string;
   raised: number;
   spent: number;
-  /** Null when the FEC total did not include cash on hand. */
   cash: number | null;
   coverageEnd: string;
   sourceUrl: string;
@@ -38,7 +37,6 @@ export type ChartRace = {
   raceId: string;
   title: string;
   people: ChartPerson[];
-  /** Names on the ballot with no FEC totals stored. Listed, never drawn as zero. */
   missing: string[];
   headline?: {
     name: string;
@@ -57,16 +55,13 @@ export type ChartCommittee = {
   support: number;
   oppose: number;
   candidates: string[];
-  /** Per candidate, how much this group spent for and against them. From FEC independent expenditures only. */
   targets: ChartTarget[];
   sourceUrl: string | null;
 };
 
-
 export type MoneyChartData = {
   races: ChartRace[];
   committees: ChartCommittee[];
-  /** Plain "as of" lines for the chart footers. */
   candidateAsOf: string;
   committeeAsOf: string;
   candidateSource: { name: string; url: string };
@@ -78,7 +73,6 @@ export function raceTitle(raceId: string): string {
   return `U.S. House District ${Number(raceId.slice(-2))}`;
 }
 
-/** Stored FEC cycle totals for each Kentucky November nominee. No value is estimated. */
 export function chartRaces(): ChartRace[] {
   return CHART_RACE_IDS.flatMap((raceId) => {
     const race = kyBallot(raceId);
@@ -106,7 +100,6 @@ export function chartRaces(): ChartRace[] {
   });
 }
 
-/** Outside groups ranked by the stored independent-expenditure totals for November nominees. */
 export function topCommittees(
   outside: readonly FinanceOutside[],
   nominees: ReadonlyMap<string, string>,

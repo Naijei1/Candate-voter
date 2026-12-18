@@ -1,14 +1,5 @@
 import snapshot from "../../../data/ky-fec-breakdown.json";
 
-/**
- * Where a campaign committee's money came from, from OpenFEC
- * `/committee/{id}/totals/` for one cycle.
- *
- * individuals = individual_contributions
- * committees  = other_political_committee_contributions + political_party_committee_contributions
- * self        = candidate_contribution + loans_made_by_candidate
- * other       = receipts minus the three above (transfers, other loans, refunds, offsets)
- */
 export type FundingBreakdown = {
   candidateId: string;
   committeeId: string;
@@ -121,13 +112,10 @@ export type FundingSegment = {
   short: string;
   className: string;
   amount: number;
-  /** Share of receipts in whole percent, for the visible bar label only. */
   percent: number;
-  /** Share in thousandths, for flex sizing. */
   perMille: number;
 };
 
-/** Segments with money, in fixed order. Empty when nothing was raised. */
 export function fundingSegments(row: FundingBreakdown | null): FundingSegment[] {
   if (!row || row.status !== "ok" || !row.receipts || row.receipts <= 0) return [];
   const total = (row.individuals ?? 0) + (row.committees ?? 0) + (row.self ?? 0) + (row.other ?? 0);

@@ -35,14 +35,11 @@ import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
 import { generalResult, certifiedWinner } from "../src/lib/site/certified-results";
 import { houseDistrictCodes, stateConfig, STATE_CODES } from "../src/lib/states";
 
-// The repo compiles JSX in the classic runtime under tsx, so components that do not import React need it in scope.
 (globalThis as { React?: typeof React }).React = React;
 
 const before = new Date("2026-12-09T12:00:00Z");
 const after = new Date("2027-01-05T12:00:00Z");
 const html = (node: React.ReactElement) => renderToStaticMarkup(node);
-
-// ---- social media -------------------------------------------------------------------------------
 
 test("official accounts become labeled links in a fixed order and unsafe handles are dropped", () => {
   const links = socialLinks({ twitter: "SenTuberville", facebook: "SenatorTuberville", youtube: "tuberville", youtubeId: "UCuknj4PGn91gHDNAfboZEgQ", instagram: "sentuberville" });
@@ -74,7 +71,6 @@ test("the checked-in members file carries official accounts for nearly every mem
   assert.ok(members.some((member) => member.social.instagram));
   for (const member of members) {
     const handles = Object.values(member.social).length;
-    // Every stored handle either links or is a name the dataset keeps beside a channel id.
     assert.ok(socialLinks(member.social).length > 0 || handles === 0, `${member.name} has handles that do not link`);
     for (const link of socialLinks(member.social)) assert.match(link.href, /^https:\/\/(x\.com|www\.facebook\.com|www\.youtube\.com|www\.instagram\.com)\//);
   }
@@ -94,7 +90,6 @@ test("social links render with accessible names, a 44px class and no empty list"
   assert.match(css, /\.cm summary \{[^}]*min-height: 44px/);
 });
 
-/** A current member who chairs a full committee in the checked-in file, so tests do not depend on one person keeping a chair. */
 function aChair(): { bioguide: string; member: CongressMember } {
   const file = JSON.parse(readFileSync("data/congressional-committees.json", "utf8")) as CommitteeDataset;
   for (const [bioguide, list] of Object.entries(file.memberships)) {
@@ -103,8 +98,6 @@ function aChair(): { bioguide: string; member: CongressMember } {
   }
   throw new Error("no chair in the committee file");
 }
-
-// ---- committees -----------------------------------------------------------------------------------
 
 test("committee titles become plain roles", () => {
   assert.equal(normalizeRole("Chairman"), "Chair");
@@ -163,7 +156,6 @@ test("the checked-in committee file cites its source and Congress, and every id 
   const roles = new Set(Object.values(file.memberships).flatMap((list) => list.map(([, role]) => role)));
   for (const role of roles) assert.ok(role === null || ["Chair", "Vice Chair", "Co-chair", "Ranking Member", "Ex Officio"].includes(role), String(role));
   assert.ok(roles.has("Chair") && roles.has("Ranking Member"));
-  // Every member in the file is a current member of the 50 states.
   for (const bioguide of Object.keys(file.memberships)) assert.ok(memberByBioguide(bioguide), bioguide);
 });
 
@@ -189,8 +181,6 @@ test("committee roles render leadership first and tuck the full list under a 44p
   assert.match(markup, /Committees and subcommittees \(\d+\)/);
   assert.equal(html(React.createElement(CommitteeRoles, { bioguide: "NOT-A-MEMBER", name: "Nobody" })), "");
 });
-
-// ---- the incoming 120th Congress --------------------------------------------------------------------
 
 test("the incoming data covers 100 Senate and 435 House seats in the 50 states and cites Luke's sheet", () => {
   const seats = incomingSeats();
@@ -316,12 +306,10 @@ test("the nationwide roll-up counts seats and opens any state's incoming section
 
 test("the section hands over to the weekly sync after Jan 3, 2027", () => {
   assert.deepEqual(incomingPhase(before), { phase: "incoming" });
-  // Right after Jan 3 the checked-in member list still has the old terms.
   const waiting = incomingPhase(after);
   assert.equal(waiting.phase, "sworn-in");
   assert.match(incomingHandoverMessage(allMembers(), after) ?? "", /stay until the next sync/);
   assert.match(html(React.createElement(IncomingList, { delegation: incomingFor("AL"), stateName: "Alabama", now: after })), /took office Jan 3, 2027/);
-  // Once the sync brings the new terms, the section and roll-up go away.
   const synced: CongressMember[] = incomingSeats()
     .filter((seat: IncomingSeat) => seat.status !== "pending")
     .map((seat) => ({
@@ -346,15 +334,13 @@ test("the section hands over to the weekly sync after Jan 3, 2027", () => {
 
 test("the docs describe the Jan 3 handover and the sync script writes both data files", () => {
   const script = readFileSync("scripts/sync-congress-legislators.ts", "utf8");
-  assert.match(script, /data\/congressional-committees\.json/);
-  assert.match(script, /data\/us-congressional-officeholders\.json/);
+  assert.match(script, /"congressional-committees\.json"/);
+  assert.match(script, /"us-congressional-officeholders\.json"/);
   const docs = readFileSync("docs/incoming-congress.md", "utf8");
   assert.match(docs, /Jan(uary|\.)? 3, 2027/);
   assert.match(docs, /Luke Wyatt/);
   assert.match(docs, /unofficial/i);
 });
-
-// ---- pages and chat tools ---------------------------------------------------------------------------
 
 test("the officeholders and state pages include social links, committees and the incoming section", () => {
   const officeholders = readFileSync("src/app/officeholders/page.tsx", "utf8");

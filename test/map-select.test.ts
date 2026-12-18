@@ -27,7 +27,6 @@ test("map marks one selected state and exposes every postal on a click target", 
 });
 
 test("map shapes drop the browser focus rectangle and keep a fill for the selected state", () => {
-  // v12: district links draw focus on the path; the selected district or county keeps the dark fill.
   const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
   assert.match(css, /\.kymap a:focus-visible \{ outline: none; \}/);
   assert.match(css, /\.kymap a:focus-visible \.d \{ stroke: var\(--focus\)/);
@@ -36,7 +35,6 @@ test("map shapes drop the browser focus rectangle and keep a fill for the select
 });
 
 test("homepage is a document in the charcoal and flag-blue palette, not a map shell", () => {
-  // v16: charcoal #14171A with flag blue #2F63D8 (no navy or crimson), the eight-section homepage, and the county guide kept at /ballot.
   const page = readFileSync(new URL("../src/app/page.tsx", import.meta.url), "utf8");
   const brand = readFileSync(new URL("../src/content/brand.ts", import.meta.url), "utf8");
   const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");

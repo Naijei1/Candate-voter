@@ -64,7 +64,6 @@ test("news and finance can be cached, and unknown routes are real 404s", () => {
   const middleware = readFileSync("src/middleware.ts", "utf8");
   assert.match(middleware, /pathname = "\/news"/);
   assert.match(middleware, /hash = "map"/);
-  // v12: the county guide replaces the stepped GuideFlow; write-ins are labeled in the shared person view.
   assert.match(readFileSync("src/components/tv/client/Guide.tsx", "utf8"), /Pick the one on your voter card/);
   assert.match(readFileSync("src/lib/tv/people.ts", "utf8"), /person\.role === "write-in" \? "Write-in" : person\.party/);
 });
@@ -143,8 +142,6 @@ test("Ask compares two Kentucky candidates from stored records without the model
   assert.equal(response.status, 200);
   const compared = ((await response.json()) as { answer_markdown: string }).answer_markdown;
 
-  // The Nov 3, 2026 general results are certified (SBE, 2026-11-23). The Nova tool loop
-  // reads them through get_kentucky_ballot, which must hand the model the certified winner.
   const wonTool = await executeChatTool("get_kentucky_ballot", { raceId: "2026-senate-KY" }, { repo: new MemoryVoterRepository(), env: {}, now, root: "https://voter.example", cycle: 2026, state: "KY" });
   assert.equal(wonTool.ok, true);
   if (!wonTool.ok) return;

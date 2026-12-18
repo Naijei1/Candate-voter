@@ -9,7 +9,6 @@ export type TimelineItem = { date: string; text: string; sourceName: string; sou
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-/** "Oct 1–14" or "Jul 1–Sep 30" for a reporting period. */
 export function periodLabel(start: string, end: string): string {
   const [, sm, sd] = start.split("-").map(Number);
   const [, em, ed] = end.split("-").map(Number);
@@ -20,7 +19,6 @@ function possessive(name: string): string {
   return name.endsWith("s") ? `${name}’` : `${name}’s`;
 }
 
-/** Dated events already on sourced records: latest FEC report, the seat change, filings, endorsements, certification. */
 export function raceTimeline(race: RaceView): TimelineItem[] {
   const items: TimelineItem[] = [];
   const state = stateConfig();
@@ -58,7 +56,6 @@ export function raceTimeline(race: RaceView): TimelineItem[] {
 
 export type OutsideRow = { person: PersonView; support: number; oppose: number; sourceUrl: string };
 
-/** Independent expenditures FEC lists for or against each candidate. */
 export function outsideSpending(race: RaceView): OutsideRow[] {
   return race.people.flatMap((person) => {
     const fecId = person.funding?.candidateId ?? person.id;
@@ -75,7 +72,6 @@ export function outsideFor(person: PersonView): OutsideRow | null {
 
 const LEGISLATURE = /\b(Kentucky (?:State )?Senate|Kentucky House|General Assembly|state legislature|state senate|state house)\b/i;
 
-/** Plain note for candidates without House roll calls on file. */
 export function recordNote(person: PersonView): string {
   const service = profileFor(person.id).career.find((entry) => LEGISLATURE.test(entry.text));
   if (service) {

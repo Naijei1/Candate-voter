@@ -49,7 +49,6 @@ async function afterBaseline(source: string, events: AlertEvent[]): Promise<Aler
 export async function sendNewEvents(events: AlertEvent[], claim: (event: AlertEvent) => Promise<boolean>, publish: (event: AlertEvent) => Promise<void>): Promise<number> {
   let published = 0;
   const pending = mergeEvents(events);
-  // Email subscriptions have a 10-message-per-second delivery limit. Run serially.
   for (const event of pending) {
     if (!(await claim(event))) continue;
     await publish(event);
@@ -67,7 +66,6 @@ async function publishEvent(topic: string, event: AlertEvent): Promise<void> {
       MessageAttributes: { follow: { DataType: "String.Array", StringValue: JSON.stringify(event.follow) } },
     }));
   } catch (error) {
-    // An explicit client error did not publish. An ambiguous transport failure keeps its marker.
     const status = (error as { $metadata?: { httpStatusCode?: number } })?.$metadata?.httpStatusCode;
     if (status && status >= 400 && status < 500) {
       await usersClient().send(new DeleteCommand({

@@ -19,7 +19,6 @@ export function usePlace(): Place | null {
   return place;
 }
 
-/** Links to My races; opens the saved county when there is one. */
 export function YoursLink({ className, children, ...rest }: { className?: string; children: ReactNode } & Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "href">) {
   const place = usePlace();
   return (
@@ -29,7 +28,6 @@ export function YoursLink({ className, children, ...rest }: { className?: string
   );
 }
 
-/** "Your races: Fayette County, District 6" under the breadcrumb. Hidden until a county is saved. */
 export function YoursContext() {
   const place = usePlace();
   if (!place) return null;
@@ -44,7 +42,6 @@ export function YoursContext() {
   );
 }
 
-/** Marks rows that match the saved districts. */
 export function useYourDistricts(): number[] {
   return usePlace()?.d ?? [];
 }

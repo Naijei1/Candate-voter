@@ -1,5 +1,3 @@
-/** A poll row. None are loaded until a named source is connected. */
-
 export type PollResult = {
   label: string;
   percent: number;
@@ -19,7 +17,6 @@ export type Poll = {
   results: PollResult[];
 };
 
-/** Unweighted mean by label. Returns null when there is nothing to average. */
 export function averagePolls(polls: readonly Poll[]): PollResult[] | null {
   if (polls.length === 0) return null;
   const sums = new Map<string, { total: number; count: number }>();

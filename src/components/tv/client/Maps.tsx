@@ -8,7 +8,6 @@ import { Icon } from "../Icon";
 
 const ZOOMS = [1, 1.5, 2, 3];
 
-/** Map frame with zoom buttons. The map scrolls to pan once it is zoomed in. */
 export function ZoomBox({ children }: { children: ReactNode }) {
   const [level, setLevel] = useState(0);
   return (
@@ -32,7 +31,6 @@ export function ZoomBox({ children }: { children: ReactNode }) {
 
 export type DistrictItem = { code: string; number: number; d: string; labelX: number; labelY: number; href: string; label: string; small?: boolean };
 
-/** District map: selecting a district shows its candidates below. Each district is a link in district order. */
 export function DistrictPicker({ viewBox, title, districts, sets, after }: { viewBox: string; title: string; districts: DistrictItem[]; sets: Record<string, ReactNode>; after?: ReactNode }) {
   const [active, setActive] = useState(districts[0]?.code ?? "");
   return (
@@ -94,7 +92,6 @@ function districtLine(districts: number[]): string {
   return `U.S. House Districts ${districts.slice(0, -1).join(", ")} and ${districts[districts.length - 1]}.`;
 }
 
-/** County map with a county list. Shows the races on that county's ballots. */
 export function CountyPicker({
   viewBox,
   counties,
@@ -106,9 +103,7 @@ export function CountyPicker({
   viewBox: string;
   counties: CountyItem[];
   initial: string;
-  /** Rows every county votes in, e.g. the Senate race. */
   statewide: ReactNode;
-  /** Race rows keyed by district number. */
   rows: Record<string, ReactNode>;
   after?: ReactNode;
 }) {

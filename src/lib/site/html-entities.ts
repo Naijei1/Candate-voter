@@ -2,10 +2,8 @@ import named from "../../../data/html-character-references.json";
 
 const entities: Readonly<Record<string, string>> = named.entities;
 
-// HTML's numeric reference replacements for the Windows-1252 control range.
 const legacy = Array.from("€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008DŽ\u008F\u0090‘’“”•–—˜™š›œ\u009DžŸ");
 
-/** Decode HTML character references in plain text. The result is text, never HTML. */
 export function decodeHtmlEntities(text: string): string {
   return text.replace(/&(?:#(?:[xX][\da-fA-F]+|\d+);?|[A-Za-z][A-Za-z\d]{0,30};?)/g, (match) => {
     if (match.startsWith("&#")) {

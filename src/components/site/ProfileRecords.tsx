@@ -7,12 +7,10 @@ import styles from "./ProfileRecords.module.css";
 const wholeNumber = new Intl.NumberFormat("en-US");
 const percent = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 2 });
 
-
 export function RecordSource({ source }: { source: ProfileSource }) {
   return <p className={styles.source}><a href={source.sourceUrl}>{source.sourceName}</a> · <time dateTime={source.sourceDate}>{dayLabel(source.sourceDate)}</time></p>;
 }
 
-/** Hairline rows. Long lists keep every row in the page, the rest behind a native disclosure. */
 function RecordRows({ rows, ordered = false }: { rows: readonly ReactNode[]; ordered?: boolean }) {
   const List = ordered ? "ol" : "ul";
   const { head, rest } = splitRecordRows(rows);

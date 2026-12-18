@@ -1,5 +1,3 @@
-/** Pull CD120 codes out of a Census geocoder JSON body. No address is read. */
-
 export function congressionalDistricts(body: unknown): string[] {
   const matches = (body as { result?: { addressMatches?: unknown[] } })?.result?.addressMatches;
   if (!Array.isArray(matches)) return [];

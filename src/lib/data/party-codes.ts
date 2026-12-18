@@ -1,9 +1,3 @@
-/**
- * Readable labels for FEC party codes.
- * Source: FEC "Party code descriptions" (campaign-finance data).
- * A label is a display name for the code on a filing, not an endorsement.
- * Unknown codes stay visible as stored.
- */
 export const PARTY_LABELS: Record<string, string> = {
   ACE: "Ace",
   AE: "Americans Elect",

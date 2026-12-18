@@ -15,7 +15,6 @@ import {
 test("calendar days use the state zone for timestamps and keep date-only values", () => {
   assert.equal(calendarDay("2026-11-22"), "2026-11-22");
   assert.equal(dayLabel("2026-11-22"), "Nov 22, 2026");
-  // 02:00 UTC on Nov 23 is 9:00 p.m. Eastern on Nov 22.
   assert.equal(calendarDay("2026-11-23T02:00:00.000Z"), "2026-11-22");
   assert.equal(dayLabel("2026-11-23T02:00:00.000Z"), "Nov 22, 2026");
   assert.equal(calendarDay("2026-11-23T05:30:00.000Z"), "2026-11-23");

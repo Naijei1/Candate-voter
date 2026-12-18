@@ -2,10 +2,6 @@
 
 import { useState } from "react";
 
-/**
- * A complete first clause, then the rest of the stored text behind "More".
- * `context` names what expands, for screen readers.
- */
 export function More({ short, rest, context, className = "mo" }: { short: string; rest: string; context: string; className?: string }) {
   const [open, setOpen] = useState(false);
   return (

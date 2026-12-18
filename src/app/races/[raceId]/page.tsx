@@ -71,7 +71,6 @@ function Stat({ term, value }: { term: string; value: number | null | undefined 
   );
 }
 
-/** One side of the head-to-head: big photo in a party ring, the party name, then the money and facts on file. */
 function Side({ person, race }: { person: PersonView; race: RaceView }) {
   const src = person.photo?.src ?? person.photo?.small ?? null;
   const endorsements = profileFor(person.id).endorsements.length;
@@ -104,7 +103,6 @@ function Side({ person, race }: { person: PersonView; race: RaceView }) {
   );
 }
 
-/** Each issue is one row with both candidates’ statements next to each other. */
 function IssueRows({ pair }: { pair: [PersonView, PersonView] }) {
   const [a, b] = pair;
   const cell = (person: PersonView, issueId: string) => {

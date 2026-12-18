@@ -1,4 +1,3 @@
-// Classic JSX runtime for `node --import tsx --test`. Next compiles this with the automatic runtime.
 import React from "react";
 import { houseBoardLine, senateBoardLine } from "@/lib/copy";
 import type { StateScoreboard as Scoreboard } from "@/lib/landing";
@@ -8,7 +7,6 @@ export function StateScoreboard({
   senatePeople,
 }: {
   board: Scoreboard;
-  /** People on the statewide seat. Null while that read is still open. */
   senatePeople: number | null;
 }) {
   return (

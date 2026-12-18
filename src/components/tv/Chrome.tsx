@@ -13,10 +13,8 @@ import { YoursLink } from "./client/Yours";
 import { Icon } from "./Icon";
 import { WhereToVote } from "./Status";
 
-/** Last date the stored records were checked. */
 export const DATA_CHECKED = "2026-11-22";
 
-/** Red roundel with a white star, three small stars over THE VOTE. Always returns home. */
 export function Brand() {
   return (
     <Link className="brand" href="/" aria-label="THE VOTE, home">

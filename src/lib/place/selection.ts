@@ -1,5 +1,3 @@
-/** Selected place. A street address is never part of this record. */
-
 export const PLACE_STORAGE_KEY = "candate-place";
 
 export type PlaceSelection = {
@@ -37,7 +35,6 @@ export function hasPlace(place: PlaceSelection): boolean {
   return Boolean(place.state || place.year || place.zip || place.district);
 }
 
-/** A saved ZIP stays off the landing page so `/` does not bounce to `/ballot`. */
 export function restoresStoredPlace(pathname: string): boolean {
   return pathname !== "/";
 }

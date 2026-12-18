@@ -6,16 +6,9 @@ import { loadPublicCandidates, visibleRaces } from "@/lib/data/view";
 import { isFederalRaceIdFor, type StateConfig } from "@/lib/states";
 import type { Race } from "@/lib/types";
 
-/**
- * FEC Form 2 races for a state without the full guide. Read from the same
- * DynamoDB rows as `/api/v1`. Nothing here is written by hand: a race with no
- * stored filing is an empty stub, and a failed read is reported as missing.
- */
-
 export type FederalCandidate = {
   id: string;
   name: string;
-  /** Party name from the filing, e.g. "Democratic Party". Never a guess. */
   party: string;
   writeIn: boolean;
   fecUrl: string | null;
@@ -24,13 +17,10 @@ export type FederalCandidate = {
 export type FederalRace = {
   raceId: string;
   office: "senate" | "house";
-  /** Two digits, `00` at-large. Null for Senate. */
   district: string | null;
   title: string;
   candidates: FederalCandidate[];
-  /** FEC election page. */
   sourceUrl: string | null;
-  /** No Form 2 filing is stored for this contest yet. */
   empty: boolean;
 };
 
@@ -46,7 +36,6 @@ export function federalRaceTitle(race: Pick<Race, "office" | "district">, stateN
   return district === "00" ? `U.S. House at-large, ${stateName}` : `U.S. House District ${Number(district)}, ${stateName}`;
 }
 
-/** Senate first, then House districts in order. */
 function raceOrder(a: FederalRace, b: FederalRace): number {
   if (a.office !== b.office) return a.office === "senate" ? -1 : 1;
   return (a.district ?? "").localeCompare(b.district ?? "");

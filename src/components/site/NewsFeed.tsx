@@ -1,6 +1,5 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element -- RSS supplies attributed HTTPS images on the publisher's host. */
 import { FeedCard } from "@/components/site/FeedCard";
 import { FeedCorrection } from "@/components/site/FeedCorrection";
 import { ageLabel } from "@/lib/format";

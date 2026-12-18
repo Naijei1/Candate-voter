@@ -5,7 +5,6 @@ import test from "node:test";
 import { currentTab, keyboardOpen, MOBILE_TABS, raisesKeyboard } from "../src/components/site/MobileNavigation";
 
 test("phone navigation goes directly to Home and four existing section pages", () => {
-  // v15: Home plus Election Map, AI Tool, News and Finances. The other sections sit in the menu.
   assert.deepEqual(MOBILE_TABS.map(({ href }) => href), ["/", "/states/ky", "/ask", "/news", "/finance"]);
   for (const tab of MOBILE_TABS) {
     const page = tab.href.startsWith("/states/") ? "src/app/states/[state]/page.tsx" : join("src/app", tab.href, "page.tsx");
@@ -30,8 +29,6 @@ test("detail pages keep the relevant tab marked without marking Home", () => {
 });
 
 test("ZIP entry uses the existing lookup and mockup election claims stay out of source", () => {
-  // v15: ZIP entry is back on Home and Affects Me. It calls the existing ZIP lookup through a server action
-  // and never guesses a district on its own.
   const locate = readFileSync("src/components/tv/client/home/Locate.tsx", "utf8");
   assert.match(locate, /findRacesByZip/);
   assert.match(locate, /zipLookupErrorCopy/);
@@ -44,7 +41,6 @@ test("ZIP entry uses the existing lookup and mockup election claims stay out of 
 });
 
 test("tab names match the page titles they open", () => {
-  // v15: one set of names from src/lib/tv/nav.ts. Each section page is titled with its full section name.
   assert.deepEqual(MOBILE_TABS.map(({ label }) => label), ["Home", "Map", "AI Tool", "News", "Money"]);
   assert.match(readFileSync("src/app/ask/page.tsx", "utf8"), />AI Tool<\/h1>/);
   assert.match(readFileSync("src/app/news/page.tsx", "utf8"), />News<\/h1>/);
@@ -87,7 +83,6 @@ test("the film stays full-screen on phones with the light shade", () => {
 });
 
 test("Back/Next and page action bars stay pinned above the tab bar", () => {
-  // v12 has no Back/Next guide bar; the fixed tab bar keeps page content and the film clear of it.
   const css = readFileSync("src/app/globals.css", "utf8");
   assert.match(css, /\.tabbar \{ display: grid; grid-template-columns: repeat\(5, 1fr\); position: fixed;/);
   assert.match(phoneBlock(), /\.hero \.hero-g \{ padding-block: 40px calc\(var\(--tb\) \+ 40px\); \}/);

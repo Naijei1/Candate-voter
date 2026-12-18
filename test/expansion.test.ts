@@ -67,11 +67,9 @@ test("news feed choices and issue follows still work", () => {
 });
 
 test("keyboard focus stays visible on the map and in the header", () => {
-  // v12: the header is light and uses the global ring; district and county maps draw focus on the shape itself.
   const css = readFileSync("src/app/globals.css", "utf8");
   assert.match(css, /:focus-visible \{ outline: 3px solid var\(--focus\);/);
   assert.match(css, /\.kymap a:focus-visible \{ outline: none; \}\s*\.kymap a:focus-visible \.d \{ stroke: var\(--focus\); stroke-width: 4; \}/);
-  // v15: the U.S. map is real state outlines; focus is redrawn on the outline, never a browser rectangle.
   assert.match(css, /\.geo-s:focus-visible \{ outline: none; \}/);
   assert.match(css, /\.geo-foc \{ stroke: var\(--focus\);/);
 });

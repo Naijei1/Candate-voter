@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 
-/** News thumbnail. A picture that fails to load is dropped so the headline takes the full row. */
 export function NewsImg({ src }: { src: string }) {
   const [failed, setFailed] = useState(false);
   if (failed) return null;

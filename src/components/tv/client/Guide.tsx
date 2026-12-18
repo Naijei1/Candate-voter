@@ -7,7 +7,6 @@ import { readPlace, savePlace } from "./device";
 
 export type GuideCounty = { fips: string; name: string; d: string; districts: number[]; clerkUrl: string | null };
 
-
 function canon(counties: GuideCounty[], value: string): GuideCounty | null {
   const want = value
     .trim()
@@ -32,7 +31,6 @@ function setParams(county: string | null, district: number | null) {
 
 type View = { step: "ask" } | { step: "split"; county: GuideCounty } | { step: "out"; county: GuideCounty; districts: number[] };
 
-/** County first, then races. No street address or ZIP code; split counties ask which district is on the voter card. */
 export function CountyGuide({
   viewBox,
   counties,
@@ -115,8 +113,6 @@ export function CountyGuide({
       setValue(place.name);
       show(place, savedDistricts.length ? savedDistricts : place.districts, false);
     }
-    // Only on first load.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const pick = (name: string) => {

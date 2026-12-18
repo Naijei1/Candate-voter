@@ -25,7 +25,6 @@ export function CiteShare({ title, path, updated }: { title: string; path: strin
     try {
       await navigator.share({ title, url: absolute(path), text: citation });
     } catch {
-      /* The visitor closed the share sheet. */
     }
   }
 

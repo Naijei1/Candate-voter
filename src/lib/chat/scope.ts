@@ -6,10 +6,6 @@ import { askIntro } from "./state-copy";
 import type { ChatAnswer, ChatSource } from "./types";
 import type { ChatContextInput } from "./ui";
 
-/**
- * Exact line for alignment answers. Factual mode does not show this slot.
- * The drawer intro may reuse the sentence. Do not send a mode flag.
- */
 export const ALIGNMENT_DISCLAIMER =
   "Viewpoint similarity uses public records only. This is not a voting recommendation.";
 
@@ -23,11 +19,8 @@ export type AskScope = {
   cycle?: number;
   raceId?: string;
   candidateId?: string;
-  /** Real Senate and House ids on a state panel. Display and message prefix only. */
   panelRaceIds?: readonly string[];
-  /** Two-letter postal code when the page is a state or ZIP sheet. */
   state?: string;
-  /** Five-digit ZIP when the page was opened from a ZIP lookup. */
   zip?: string;
 };
 
@@ -36,7 +29,6 @@ export type ChatPostBody = {
   raceId?: string;
   candidateId?: string;
   cycle?: number;
-  /** Same integer as `cycle`. The server rejects the pair when they differ. */
   year?: number;
   state?: string;
   zip?: string;
@@ -48,7 +40,6 @@ export type ParsedChat = {
   sources: ChatSource[];
   refused: boolean;
   threadId?: string;
-  /** Null when the response omits mode. Factual may also send `mode: "factual"`. */
   mode: "alignment" | "factual" | null;
 };
 
@@ -96,11 +87,6 @@ export function askScopeForCandidate(input: {
   };
 }
 
-/**
- * One real id from rows already on the panel.
- * A single contest uses that id. Several contests prefer the first Senate
- * race, then the first House race. Empty panels return undefined — no invented id.
- */
 export function anchorRaceId(local: readonly Race[]): string | undefined {
   if (local.length === 0) return undefined;
   if (local.length === 1) return local[0]?.raceId;
@@ -109,7 +95,6 @@ export function anchorRaceId(local: readonly Race[]): string | undefined {
   return local.find((race) => race.office === "house")?.raceId;
 }
 
-/** Page-context note plus the visitor's question, still inside the message field. */
 export function applyPagePrefix(prefix: string | undefined, message: string): string {
   const note = prefix?.trim() ?? "";
   if (!note.startsWith("Page context:")) return message.trim();
@@ -219,10 +204,6 @@ const RACE_ID_IN_TEXT = /\b(?:19|20)\d{2}-(?:president|senate-[A-Z]{2}|house-[A-
 
 export type AskHistoryScope = "senate" | "house" | "president" | "mixed" | "open";
 
-/**
- * Scope the visible thread belongs to. A state panel that names Senate and
- * House together is mixed, so it cannot be shown on a Senate page.
- */
 export function askHistoryScope(context: ChatContextInput): AskHistoryScope {
   const ids = new Set<string>();
   if (context.raceId) ids.add(context.raceId);
@@ -237,7 +218,6 @@ export function askHistoryScope(context: ChatContextInput): AskHistoryScope {
   return only ?? "open";
 }
 
-/** Session key for the Ask thread. Year, place, race, and scope each change it. */
 export function askHistoryKey(context: ChatContextInput): string {
   return [
     context.cycle ?? "",
@@ -262,10 +242,6 @@ export function scopeFromHistoryKey(key: string): AskHistoryScope {
   return "open";
 }
 
-/**
- * A Senate question must not sit under a House-mixed thread.
- * Follow-up Senate questions keep a thread that is already Senate-only.
- */
 export function shouldDropHistoryForSend(
   historyScope: AskHistoryScope | null,
   message: string,
@@ -278,11 +254,6 @@ export function shouldDropHistoryForSend(
 }
 const HOUSE_RACE_ID = /\b((?:19|20)\d{2}-house-[A-Z]{2}-\d{2})\b/;
 
-/**
- * One chamber in the question replaces a state-panel list of every district.
- * A Senate question keeps the Senate id. A House question on one district
- * keeps that district. Other House ids stay out of the request.
- */
 export function narrowAskContext(message: string, context: ChatContextInput): ChatContextInput {
   const asked = askedChamber(message);
   if (!asked) return context;
@@ -301,11 +272,6 @@ export function narrowAskContext(message: string, context: ChatContextInput): Ch
   };
 }
 
-/**
- * Drop House candidates from districts outside the asked race.
- * A Senate question, or a Senate race page, keeps Senate only.
- * A single House race keeps that district. A full state list is unchanged.
- */
 export function limitAnswerToRaceScope(
   answer: ChatAnswer,
   request: { message: string; raceId?: string },

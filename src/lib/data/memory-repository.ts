@@ -3,10 +3,6 @@ import type { Candidate, Filing, IngestWatermark, Race } from "../types";
 import { raceMatchesCycle } from "./cycle-match";
 import type { CandidateUpsertResult, CorrectionStatus, StoredCorrection, VoterRepository } from "./repository";
 
-/**
- * In-memory store with the same keys and monotonic candidate rule as DynamoDB.
- * Used by `--dry-run` and tests. It does not open a network connection.
- */
 export class MemoryVoterRepository implements VoterRepository {
   private readonly races = new Map<string, Race>();
   private readonly candidates = new Map<string, Candidate>();

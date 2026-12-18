@@ -1,13 +1,5 @@
 import { parseCycle } from "./cycles";
 
-/**
- * Regular Senate class on the ballot in `cycle`.
- * Class I: years ≡ 2 (mod 6) — 2018, 2024, 2030.
- * Class II: years ≡ 4 (mod 6) — 2020, 2026, 2032.
- * Class III: years ≡ 0 (mod 6) — 2022, 2028, 2034.
- * Odd years and out-of-range years have no regular class. A special
- * election is not invented here; a stored race already covers it.
- */
 export function regularSenateClass(cycle: number): 1 | 2 | 3 | null {
   if (parseCycle(String(cycle)) == null) return null;
   if (cycle % 6 === 2) return 1;
@@ -16,11 +8,6 @@ export function regularSenateClass(cycle: number): 1 | 2 | 3 | null {
   return null;
 }
 
-/**
- * States that hold a seat of this class. Each state has two classes.
- * Membership is the current constitutional assignment (stable since
- * Hawaii and Alaska). Class I and II are 33 seats; Class III is 34.
- */
 const CLASS_STATES: Record<1 | 2 | 3, readonly string[]> = {
   1: [
     "AZ", "CA", "CT", "DE", "FL", "HI", "IN", "ME", "MD", "MA",
@@ -52,7 +39,6 @@ export function statesInSenateClass(senateClass: 1 | 2 | 3): readonly string[] {
   return CLASS_STATES[senateClass];
 }
 
-/** True when `state` has a regular Senate seat on the ballot in `cycle`. */
 export function senateSeatUp(state: string, cycle: number): boolean {
   const senateClass = regularSenateClass(cycle);
   if (senateClass == null) return false;

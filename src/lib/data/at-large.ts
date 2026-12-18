@@ -1,12 +1,5 @@
 import { stateName } from "./states";
 
-/**
- * States and territories with one House seat (or one delegate / resident
- * commissioner). FEC sometimes files that seat as district 01. The race id
- * for that contest is district 00, "at-large".
- * Voting states here are the single-district states under the 2020 census
- * apportionment. Montana has two districts and is not in this set.
- */
 export const SINGLE_SEAT_POSTALS = new Set([
   "AK",
   "AS",
@@ -22,7 +15,6 @@ export const SINGLE_SEAT_POSTALS = new Set([
   "WY",
 ]);
 
-/** House seats by postal code. Totals follow the 2020 census apportionment. */
 export const HOUSE_SEATS: Record<string, number> = {
   AL: 7,
   AK: 1,
@@ -78,11 +70,6 @@ export const HOUSE_SEATS: Record<string, number> = {
 
 export const HOUSE_SEATS_TOTAL = 435;
 
-/**
- * District codes for one state's House seats under `HOUSE_SEATS`.
- * A one-seat state is at-large (`00`). Unknown postals, including
- * territories, return no codes.
- */
 export function houseDistrictCodes(state: string): string[] {
   const seats = HOUSE_SEATS[state];
   if (seats == null || seats < 1) return [];
@@ -94,12 +81,6 @@ export function houseDistrictCodes(state: string): string[] {
   return codes;
 }
 
-/**
- * Districts the race list, stubs, and ingest may emit.
- * `00` is at-large only for a single-seat state or delegate district.
- * A multi-seat state uses `01` through its apportioned count
- * (Texas is `01`–`38`, never `00`).
- */
 export function isListedHouseDistrict(
   state: string | null | undefined,
   district: string | null | undefined,
@@ -115,7 +96,6 @@ export function isSingleSeat(state: string | null | undefined): boolean {
   return state != null && SINGLE_SEAT_POSTALS.has(state);
 }
 
-/** District code stored on a race. Single-seat states always use `00`. */
 export function canonicalDistrict(
   state: string | null | undefined,
   district: string | null | undefined,
@@ -132,10 +112,6 @@ export function canonicalRaceId(raceId: string): string {
   return `${match[1]}-house-${match[2]}-${district}`;
 }
 
-/**
- * Keys that should be read together. The canonical id is first.
- * District 01 is the legacy Wyoming (and other single-seat) key.
- */
 export function raceIdAliases(raceId: string): string[] {
   const canonical = canonicalRaceId(raceId);
   const match = HOUSE_RACE_ID.exec(canonical);
@@ -144,11 +120,6 @@ export function raceIdAliases(raceId: string): string[] {
   return canonical === legacy ? [canonical] : [canonical, legacy];
 }
 
-/**
- * District `00` on a state that elects more than one House member.
- * Texas `2026-house-TX-00` is this case. One-seat states (`WY-00`) are not.
- * A missing state with district 00 is not a real at-large seat either.
- */
 export function isBogusAtLargeDistrict(
   state: string | null | undefined,
   district: string | null | undefined,
@@ -162,7 +133,6 @@ export function isBogusAtLargeRaceId(raceId: string): boolean {
   return isBogusAtLargeDistrict(match[2], match[3]);
 }
 
-/** Hide multi-district `*-house-{ST}-00` rows. Senate and real at-large seats stay. */
 export function isBogusAtLargeContest(race: {
   raceId?: string | null;
   office?: string | null;

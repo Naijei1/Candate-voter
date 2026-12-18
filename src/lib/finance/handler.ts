@@ -4,7 +4,6 @@ import { createDynamoRepository } from "../data/repository";
 import { FecClient, fecApiKeyFromEnv, fecHourlyLimitFromEnv } from "../fec/client";
 import { runTotalsIngest, type TotalsIngestSummary } from "./ingest";
 
-/** Leave this much of the Lambda lifetime so the status row can be written. */
 export const TOTALS_TIME_RESERVE_MS = 60_000;
 
 type LambdaContext = {

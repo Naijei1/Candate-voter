@@ -32,10 +32,6 @@ type TotalsClient = Pick<FecClient, "getCandidateTotals" | "getCandidateCommitte
   iterateCandidateTotals?: FecClient["iterateCandidateTotals"];
 };
 
-/**
- * Stop about a minute before the Lambda is killed.
- * `shouldContinue` returns false when the remaining time is inside that reserve.
- */
 export async function runTotalsIngest(options: {
   repo: VoterRepository;
   fec: TotalsClient;
@@ -227,7 +223,6 @@ async function listWork(repo: VoterRepository, cycles: number[], states?: Readon
   return work;
 }
 
-/** One OpenFEC page covers up to 100 candidates in a state, instead of one call each. */
 async function listedTotalsByCandidate(
   fec: TotalsClient,
   work: readonly WorkItem[],

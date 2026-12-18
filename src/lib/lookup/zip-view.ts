@@ -7,7 +7,6 @@ import { isPostalState, stateName } from "@/lib/data/states";
 import { API_VERSION, versioned, type ZipLookupResponse } from "@/lib/api/v1-types";
 import type { FederalOffice, Race } from "@/lib/types";
 
-/** Client and server budget for one ZIP lookup. Looking up must not sit past this. */
 export const ZIP_LOOKUP_TIMEOUT_MS = 8_000;
 
 const ZIP = /^(\d{5})(?:-\d{4})?$/;
@@ -32,14 +31,9 @@ export type ZipRaceSlot = {
   raceId: string;
   office: "senate" | "house";
   district: string | null;
-  /** Stored race from the page index or the lookup `races` array. */
   race: Race | null;
 };
 
-/**
- * Stop the spinner if the lookup does not settle.
- * The server action may keep running; the page does not.
- */
 export function settleZipLookup(
   lookup: Promise<ZipLookupResult>,
   timeoutMs = ZIP_LOOKUP_TIMEOUT_MS,
@@ -59,7 +53,6 @@ export function settleZipLookup(
   });
 }
 
-/** Five-digit ZIP. ZIP+4 keeps the first five digits, matching the API. */
 export function normalizeZip(input: string): string | null {
   const match = ZIP.exec(input.trim());
   return match?.[1] ?? null;
@@ -77,7 +70,6 @@ export function zipLookupErrorCopy(result: Extract<ZipLookupResult, { ok: false 
   return "ZIP lookup isn't available right now.";
 }
 
-/** A bad ZIP should say what to do next, without dropping the reason. */
 export function withZipNextStep(message: string): string {
   const text = message.trim().replace(/[.]+$/, "");
   return `${text}. Check the ZIP or pick a state below.`;
@@ -87,7 +79,6 @@ export function zipFailureClearsSelection(reason: ZipLookupFailureReason): boole
   return reason === "bad_request" || reason === "not_found";
 }
 
-/** Accept a lookup body. Invalid districts are dropped, never filled in. */
 export function parseZipLookup(value: unknown): ZipLookupPayload | null {
   if (!value || typeof value !== "object") return null;
   const row = value as Record<string, unknown>;
@@ -145,10 +136,6 @@ export function parseZipLookup(value: unknown): ZipLookupPayload | null {
   return versioned({ zip, year: row.year, state, districts, senateRaceId, raceIds, races });
 }
 
-/**
- * Senate, then each House district the lookup returned.
- * A stored row supplies the title. Missing rows stay empty of candidates.
- */
 export function zipRaceSlots(
   loaded: readonly Race[],
   payload: ZipLookupPayload,

@@ -1,4 +1,3 @@
-/** Machine-readable 503 codes the Ask UI can map. Omitted for other 503s. */
 export type ChatFailureCode = "timeout" | "model_unavailable" | "incomplete";
 
 export const CHAT_TIMEOUT_MESSAGE =
@@ -9,7 +8,6 @@ export const CHAT_INCOMPLETE_MESSAGE =
 
 export const CHAT_MODEL_UNAVAILABLE_MESSAGE = "The model is unavailable.";
 
-/** SDK and fetch aborts. These are budget misses, not a dead model. */
 export function isAbortError(error: unknown): boolean {
   if (!error || typeof error !== "object") return false;
   const name = "name" in error ? String(error.name) : "";

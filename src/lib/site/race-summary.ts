@@ -8,13 +8,11 @@ export type SummaryBit = { text: string; href?: string };
 
 export type RaceSummaryModel = {
   bits: SummaryBit[];
-  /** Sourced ballot note, such as a primary result, kept after the sentence. */
   extra: string | null;
 };
 
 type Named = { name: string; party: string; href?: string };
 
-/** One sentence built from the ballot and the current officeholder record. */
 export function raceSummary(race: KyRace, now = new Date()): RaceSummaryModel | null {
   if (race.people.length === 0) return null;
   const holders = race.people.filter((person) => person.holdsOffice);

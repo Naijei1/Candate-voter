@@ -16,7 +16,6 @@ function ordinal(n: number): string {
   return `${n}${tail}`;
 }
 
-/** The races a match points to, each with its candidates in one line. */
 export function MatchView({ match, races, onClear }: { match: Match; races: Record<string, ZipRace>; onClear?: () => void }) {
   return (
     <div className="match" role="status">
@@ -70,7 +69,6 @@ function districtMatch(code: string, cycle: number, state: string, races: Record
   };
 }
 
-/** Use My Location: the browser asks first, the point goes to the Census geocoder, and nothing is saved. */
 export function LocateButton({ cycle, state, races, className = "btn red" }: { cycle: number; state: string; races: Record<string, ZipRace>; className?: string }) {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -116,7 +114,6 @@ export function LocateButton({ cycle, state, races, className = "btn red" }: { c
   );
 }
 
-/** ZIP code to races, through the THE VOTE lookup API. A ZIP on a district line lists every district it touches. */
 export function ZipFinder({ cycle, races, id = "zip" }: { cycle: number; races: Record<string, ZipRace>; id?: string }) {
   const [value, setValue] = useState("");
   const [pending, setPending] = useState(false);

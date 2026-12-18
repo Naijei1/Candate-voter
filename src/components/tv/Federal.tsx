@@ -31,7 +31,6 @@ function Member({ member }: { member: CongressMember }) {
   );
 }
 
-/** Current U.S. Senators and Representatives, from the weekly congress-legislators sync. */
 export function DelegationList({ delegation, stateName, headingId = "h-dg" }: { delegation: Delegation; stateName: string; headingId?: string }) {
   return (
     <section className="sec" aria-labelledby={headingId} id="delegation">
@@ -102,7 +101,6 @@ export function FederalRaceRow({ race }: { race: FederalRace }) {
   );
 }
 
-/** Senate and House races from FEC Form 2 rows. A failed read says the record is missing. */
 export function FederalRaces({ records, stateName, cycle }: { records: FederalRecords; stateName: string; cycle: number }) {
   return (
     <section className="sec" aria-labelledby="h-fr" id="races">

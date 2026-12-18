@@ -1,4 +1,3 @@
-/** Postal codes FEC uses on federal contests, including territories. */
 const STATE_NAMES: Record<string, string> = {
   AL: "Alabama",
   AK: "Alaska",
@@ -66,7 +65,6 @@ export function isPostalState(value: string): boolean {
   return Object.prototype.hasOwnProperty.call(STATE_NAMES, value);
 }
 
-/** States and territories, sorted by name, for the browse list. */
 export function stateOptions(): Array<{ postal: string; name: string }> {
   return Object.entries(STATE_NAMES)
     .map(([postal, name]) => ({ postal, name }))

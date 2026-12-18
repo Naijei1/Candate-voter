@@ -4,7 +4,6 @@ import { CandidateElectionStatus } from "@/components/site/CandidateElectionStat
 import type { ElectionStatus } from "@/lib/site/certified-results";
 import { seatStatus } from "@/lib/site/seat";
 
-/** Short corner tag. The spelled-out name stays on partyBadge. */
 export function partyTag(party: string): { label: string; tone: "rep" | "dem" | "oth" } {
   const badge = partyBadge(party);
   if (badge.tone === "dem") return { label: "DEM", tone: "dem" };
@@ -45,13 +44,11 @@ export function PersonFace({
   office: string;
   writeIn: boolean;
   href?: string;
-  /** Photo credit, shown inside the card so it stays with the photo. */
   credit?: string | null;
   electionStatus?: ElectionStatus;
 }) {
   const badge = partyBadge(party);
   const rawStatus = seatStatus({ holds, writeIn });
-  /** The badge already says "Write-in"; don't repeat it. */
   const status = rawStatus === badge.label ? null : rawStatus;
   const body = (
     <>

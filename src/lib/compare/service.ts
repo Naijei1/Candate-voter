@@ -4,11 +4,8 @@ import { candidatesWithEvidence, compareBasis, comparisonOnTopic, normalizeTopic
 import { singleFlight } from "./single-flight";
 import { recordsOnlySummary, type CompareSummary } from "./summarize";
 
-/** A model answer is reused for an hour; the records do not change between deploys. */
 export const AI_CACHE_MS = 60 * 60 * 1000;
-/** A failed or records-only answer is reused for five minutes, so an outage does not mean a paid retry per visitor. */
 export const FALLBACK_CACHE_MS = 5 * 60 * 1000;
-/** Model calls one server instance may start per minute, whoever asks. */
 export const MODEL_CALLS_PER_MINUTE = 20;
 const BUDGET_MS = 15_000;
 
@@ -18,10 +15,6 @@ export type CompareService = {
   handle(raceId: string, clientKey: string, personIds?: readonly string[], topic?: string): Promise<CompareResult | null>;
 };
 
-/**
- * Cache, single-flight, and caps for comparisons.
- * Order: cached answer, shared in-flight answer, per-address cap, global cap, then one model call.
- */
 export function createCompareService(deps: {
   summarize: (basis: CompareBasis, budgetMs: number) => Promise<CompareSummary>;
   limiter: RateLimiter;

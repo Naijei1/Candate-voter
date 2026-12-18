@@ -5,7 +5,6 @@ import { stateConfig } from "../states";
 
 const KY = stateConfig("KY");
 
-// Literal list keeps exact race-id types for the results importer; a test checks it matches the registry.
 export const KY_FEDERAL_RACES = [
   "2026-senate-KY",
   "2026-house-KY-01",
@@ -65,7 +64,6 @@ export function shortElectionDate(date: string): string {
   return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(date));
 }
 
-/** Past, present, or future wording for a certification deadline. Does not name a winner. */
 export function certificationPhrase(date: string, now = new Date()): string {
   const today = calendarDay(now);
   const label = shortElectionDate(date);

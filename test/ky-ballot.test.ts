@@ -46,18 +46,15 @@ test("the November seed covers every federal race and does not add primary loser
   assert.equal(seed.candidates.some((candidate) => candidate.displayName === "Nate Morris"), false);
   assert.equal(seed.candidates.filter((candidate) => candidate.raceId === "2026-house-KY-01").length, 2);
   const page = readFileSync("src/app/races/[raceId]/page.tsx", "utf8");
-  // v12: race pages read the ballot through raceView and link the certified results page in the footer.
   assert.match(page, /raceView\(/);
   assert.match(page, /race\.people\.map/);
-  // v13: the official results link sits in the election status line that race pages render.
-  // v14: once the election is over the status line becomes a one-line note that keeps the same link.
   assert.match(page, /<ElectionNote raceId=\{race\.raceId\} \/>/);
   const status = readFileSync("src/components/tv/Status.tsx", "utf8");
   assert.match(status, /See official results/);
   assert.match(status, /export function ElectionNote[\s\S]*<ElectionStatus raceId=\{raceId\} \/>[\s\S]*See official results/);
   assert.match(readFileSync("src/app/states/[state]/page.tsx", "utf8"), /See official results/);
   const script = readFileSync("scripts/seed-ky-ballot.ts", "utf8");
-  assert.match(script, /AWS_REGION=us-east-1 CANDATE_TABLE_NAME=candate-voter npm run seed:ky/);
+  assert.match(script, /--dry-run/);
 });
 
 test("only sourced stances count, and missing candidates are not enough info", () => {

@@ -12,7 +12,6 @@ export { shortMoney } from "@/lib/finance/model";
 
 const FULL = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 
-/** Bar share as a plain number for scaleX(); percentages in scale() are not supported by older browsers. */
 function share(value: number, max: number): number {
   if (max <= 0 || value <= 0) return 0;
   return Number(Math.max(0.01, value / max).toFixed(3));

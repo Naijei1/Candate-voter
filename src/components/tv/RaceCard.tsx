@@ -5,12 +5,10 @@ import { initials } from "@/lib/tv/party";
 import type { PersonView, RaceView } from "@/lib/tv/people";
 import { isWinner } from "@/lib/tv/results-gate";
 
-/** Candidates with the winner first, then the ballot order. */
 export function winnerFirst(race: Pick<RaceView, "raceId" | "people">): PersonView[] {
   return [...race.people].sort((a, b) => Number(isWinner(race.raceId, b.name)) - Number(isWinner(race.raceId, a.name)));
 }
 
-/** One candidate as a compact row: photo, name, party and "Won". The whole row opens the profile. */
 export function RaceCard({ person, race }: { person: PersonView; race: Pick<RaceView, "raceId"> }) {
   const won = isWinner(race.raceId, person.name);
   const src = person.photo?.small ?? person.photo?.src ?? null;
@@ -47,7 +45,6 @@ function count(n: number): string {
   return n === 1 ? "1 candidate" : `${n} candidates`;
 }
 
-/** One race as a list row: number, title, candidate count and faces. */
 export function RaceRow({ race, yours }: { race: RaceView; yours?: boolean }) {
   return (
     <Link className="rrow" href={`/races/${race.raceId}`}>

@@ -83,7 +83,6 @@ test("each state page has a local office inventory, a news directory and a secti
   }
   const page = readFileSync("src/app/states/[state]/page.tsx", "utf8");
   for (const id of ['id="local"', 'id="news"']) assert.ok(page.includes(id), id);
-  // v20: the one Coming next note per page is the NextNote component (label, then a sentence).
   assert.match(page, /<NextNote>/);
   assert.match(readFileSync("src/components/tv/bits.tsx", "utf8"), /Coming next/);
   const federal = readFileSync("src/components/tv/Federal.tsx", "utf8");

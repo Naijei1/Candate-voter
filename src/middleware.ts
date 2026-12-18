@@ -30,7 +30,6 @@ export async function middleware(request: NextRequest) {
   }
 }
 
-/** Old addresses. A real redirect, including the map hash, before the app renders. */
 function legacyRedirect(request: NextRequest) {
   const path = request.nextUrl.pathname;
   if (path !== "/map" && path !== "/updates" && path !== "/finance/example") return null;

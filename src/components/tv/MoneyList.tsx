@@ -7,7 +7,6 @@ import { PartyTag } from "./bits";
 import { ExtLink } from "./ExtLink";
 import { largestFirst, lowerFirst } from "./Funding";
 
-/** Each campaign in a race: total raised and its largest source in words, then a link to who gave. */
 export function MoneyList({ race, level = 3 }: { race: RaceView; level?: 3 | 4 }) {
   const outside = outsideSpending(race);
   const Sub = level === 3 ? "h3" : "h4";

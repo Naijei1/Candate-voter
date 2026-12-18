@@ -2,21 +2,11 @@ import { stateName } from "../data/states";
 import { STATE_CODES } from "../states";
 import type { ChatSource } from "./types";
 
-/**
- * Grounding rule for party claims. A party named in an answer to a factual
- * affiliation question ("Which party does the governor of Kentucky belong to?")
- * must come from a tool record from the same turn that is about the person or
- * office asked about. Nothing is inferred from another office, a state's
- * delegation or the page the visitor is on. With no such record the answer is
- * "I don't have that record".
- */
-
 export const NO_PARTY_RECORD_MARKDOWN =
   "I don't have that record. THE VOTE has party records for the current U.S. Senators and Representatives, the 50 governors, and past presidents and vice presidents. I won't guess a party.";
 
 type Row = { obj: Record<string, unknown>; scalars: Record<string, string> };
 
-/** Party words that count as a claim. Compounds come first so "Democratic-Republican" is one party. */
 const PARTY_TERMS: ReadonlyArray<[RegExp, string]> = [
   [/\bdemocratic[\s-]republican\b/gi, "democratic-republican"],
   [/\bnational union\b/gi, "national union"],
@@ -46,7 +36,6 @@ function clean(value: string): string {
   return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 
-/** Every object in the tool results that has a party, with the scalar fields of the objects above it. */
 function partyRows(value: unknown, inherited: Record<string, string> = {}, into: Row[] = []): Row[] {
   if (!value || typeof value !== "object") return into;
   if (Array.isArray(value)) {
@@ -102,7 +91,6 @@ type Subject = { offices: Set<"governor" | "senate" | "house" | "other">; state:
 function parseSubject(subject: string): Subject {
   let text = ` ${clean(subject)} `;
   let state: string | null = null;
-  // Longest state names first so "west virginia" is not read as "virginia".
   for (const [name, code] of [...STATE_BY_NAME].sort((a, b) => b[0].length - a[0].length)) {
     if (text.includes(` ${name} `)) {
       state = code;
@@ -138,14 +126,12 @@ function rowMatches(row: Row, subject: Subject): boolean {
     if (name.length === 0) return false;
     const surname = subject.nameTokens[subject.nameTokens.length - 1];
     if (!name.includes(surname)) return false;
-    // A given name must agree at least by its first letter ("Bernie" and "Bernard").
     for (const token of subject.nameTokens.slice(0, -1)) {
       if (!name.some((part) => part === token || part[0] === token[0])) return false;
     }
   } else if (subject.offices.size === 0 && !subject.state) {
     return false;
   }
-  // An office with no state and no name ("the governor") has no one subject.
   if (subject.nameTokens.length === 0 && !subject.state) return false;
   return true;
 }
@@ -162,12 +148,6 @@ function label(row: Row): string {
   return `- **${name}**${seat ? ` (${seat})` : ""}: ${String(row.obj.party)}`;
 }
 
-/**
- * When the model picked the wrong tool for an office question ("the senator from
- * Kentucky" sent to the governor tool), the one record call that would hold the
- * answer. Null when records about the subject are already present, or when the
- * subject is not an office in one of the 50 states that THE VOTE has records for.
- */
 export function missingRecordCall(subjectText: string, contents: readonly unknown[]): { tool: string; input: Record<string, unknown> } | null {
   const subject = parseSubject(subjectText);
   if (!subject.state || subject.nameTokens.length > 0 || subject.offices.size !== 1) return null;
@@ -180,11 +160,6 @@ export function missingRecordCall(subjectText: string, contents: readonly unknow
 
 export type GroundedAnswer = { answer_markdown: string; sources: ChatSource[]; refused: boolean };
 
-/**
- * Apply the rule to a finished answer. `contents` are the successful tool
- * results of this turn. Returns the answer unchanged when every party it names
- * is on a record about the subject.
- */
 export function groundPartyClaims<T extends GroundedAnswer>(input: {
   subject: string;
   answer: T;
@@ -200,7 +175,6 @@ export function groundPartyClaims<T extends GroundedAnswer>(input: {
   const claimed = partyTerms(input.answer.answer_markdown);
   const everyClaimSupported = claimed.size > 0 && [...claimed].every((term) => supported.has(term));
   if (everyClaimSupported) return input.answer;
-  // The answer named no party, or one the matching records do not give: show the records themselves.
   const lines = [...new Set(matched.slice(0, 6).map(label))];
   return {
     ...input.answer,

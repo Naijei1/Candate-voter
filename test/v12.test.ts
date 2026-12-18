@@ -31,7 +31,6 @@ test("compare lines are cut at a complete clause and keep the full text", () => 
 });
 
 test("winners and result headlines stay hidden until the one flag is turned on", () => {
-  // v13: the owner approved showing winners, so the flag is on. Turning it off still hides everything.
   assert.equal(winners.display, true);
   assert.equal(RESULTS_VISIBLE, true);
   const first = winners.winners[0];
@@ -87,7 +86,6 @@ test("money splits receipts into four labeled parts, in a fixed order, without c
   for (const snapshot of fundingRows()) assert.match(snapshot.sourceUrl, /^https:\/\/www\.fec\.gov\/data\/committee\/C\d+\//);
   const css = readFileSync("src/app/globals.css", "utf8");
   for (const part of FUNDING_PARTS) assert.match(css, new RegExp(`\\.${part.className} \\{ background:`));
-  // v13: outside spending moved into the shared money list, under an "Outside groups" heading. No percentages.
   const finance = readFileSync("src/components/tv/MoneyList.tsx", "utf8");
   assert.match(finance, />Outside groups</);
   assert.match(finance, /For \{row\.person\.name\}/);
@@ -96,7 +94,6 @@ test("money splits receipts into four labeled parts, in a fixed order, without c
 });
 
 test("outside links open in a new tab with noopener and spoken new-tab text", () => {
-  // The app compiles JSX with the automatic runtime; tsx here uses the classic one.
   (globalThis as { React?: typeof React }).React = React;
   const html = renderToStaticMarkup(ExtLink({ href: "https://www.fec.gov/", children: "FEC" }));
   assert.match(html, /target="_blank"/);
@@ -177,7 +174,6 @@ test("Ask prefers full names, asks which candidate for a shared surname, and put
 });
 
 test("the server layout renders the dark theme without an inline theme script", () => {
-  // v15 is dark only, so the v12 theme script and toggle are gone and the root is server-rendered dark.
   const layout = readFileSync("src/app/layout.tsx", "utf8");
   assert.doesNotMatch(layout, /THEME_SCRIPT|dangerouslySetInnerHTML/);
   assert.match(layout, /<html lang="en" data-theme="dark"/);

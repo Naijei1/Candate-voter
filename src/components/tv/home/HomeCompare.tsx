@@ -4,7 +4,6 @@ import { section } from "@/lib/tv/nav";
 import { ComparePreview } from "../client/home/ComparePreview";
 import { SectionLead } from "./SectionLead";
 
-/** Section 7: two candidates face to face, issue by issue, in their own sourced words. */
 export function HomeCompare({ lead = true }: { lead?: boolean }) {
   const state = stateConfig();
   const data = compareRaces(state);

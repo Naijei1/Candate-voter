@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 
-/** Shown in the installed app or browser when the connection drops. */
 export function OfflineNotice() {
   const [offline, setOffline] = useState(false);
   useEffect(() => {

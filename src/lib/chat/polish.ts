@@ -4,7 +4,6 @@ import { stateName, stateOptions } from "../data/states";
 import { collapseRepeatedParty } from "../format";
 import type { ChatAnswer, ChatSource } from "./types";
 
-/** Page binding applied after the model writes. Deterministic answers use it too. */
 export type AnswerScope = {
   cycle?: number;
   office?: "senate" | "house" | "president";
@@ -32,12 +31,6 @@ const STATIC_CLAUSES = [
   ASK_PRESIDENTIAL_YEAR_SENTENCE,
 ];
 
-/**
- * Race title for prose and source labels.
- * A stored title is kept when it is already human. Presidential rows titled
- * "President", and any slug, become a readable label such as
- * "2026 U.S. presidential filings" or "U.S. Senate, Kentucky".
- */
 export function humanRaceTitle(race: {
   raceId: string;
   title?: string | null;
@@ -68,7 +61,6 @@ export function isRaceSlug(value: string): boolean {
   return RACE_SLUG_EXACT.test(value.trim());
 }
 
-/** Drop race-id tokens from prose. Slugs inside URLs stay so links keep working. */
 export function replaceRaceSlugs(markdown: string): string {
   const withoutCode = markdown.replace(
     new RegExp(`\`(${RACE_SLUG_SOURCE})\``, "g"),
@@ -81,10 +73,6 @@ export function replaceRaceSlugs(markdown: string): string {
   });
 }
 
-/**
- * One copy of the midterm (or other calendar) framing and the Form 2 disclaimer.
- * Sentences already present in `priorText` are treated as said in-thread.
- */
 export function collapseBoilerplate(markdown: string, priorText = ""): string {
   const clauses = boilerplateClauses(`${priorText}\n${markdown}`);
   const seen = new Set<string>();
@@ -127,10 +115,6 @@ export function polishChatAnswer(
   };
 }
 
-/**
- * Drop paragraphs that cite another election year, a House district on a
- * Senate page, or another state. The page already named the contest.
- */
 export function dropOffScope(markdown: string, scope: AnswerScope): string {
   const kept = markdown
     .split(/\n{2,}/)
@@ -157,10 +141,6 @@ function sourceInScope(source: ChatSource, scope: AnswerScope): boolean {
   return !paragraphOffScope(`${source.title}\n${source.url}`, scope);
 }
 
-/**
- * Jan. 3, 2027 is when the 120th Congress begins and the current terms end. Answers about who takes
- * office name that date, so it is not another election year. Every other year still counts.
- */
 const CONGRESS_START_DATE = /\b(?:Jan(?:uary|\.)?\s+3,?\s+2027|3\s+Jan(?:uary)?\s+2027|2027-01-03)(?!\d)/gi;
 
 function paragraphOffScope(paragraph: string, scope: AnswerScope): boolean {
@@ -234,12 +214,6 @@ const STORAGE_PHRASE = new RegExp(
   "gi",
 );
 
-/**
- * Last pass for visitor copy. Tool JSON and the system prompt already use
- * a readable party and public-FEC wording; this catches an echo anyway.
- * Party echoes include `DEM, partyLabel: Democratic` with or without
- * parentheses or quotes. Provenance sentences open with public FEC records.
- */
 function humanizeAskProse(markdown: string): string {
   return cleanup(
     collapseRepeatedParty(stripDatabaseWord(replaceInternalStorage(stripPartyFieldEcho(markdown)))),
@@ -280,10 +254,6 @@ function readableParty(code: string, label: string): string {
   return `${name} (${trimmed})`;
 }
 
-/**
- * Last pass before Ask text is shown. Server answers are already cleaned;
- * this still runs so a regression cannot show field names or "database".
- */
 export function presentAskMarkdown(markdown: string): string {
   return cleanup(replaceRaceSlugs(humanizeAskProse(markdown)));
 }

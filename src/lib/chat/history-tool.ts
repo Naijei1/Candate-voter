@@ -66,7 +66,6 @@ function text(value: unknown, key: string): { ok: true; value: string | null } |
   return { ok: true, value: value.trim() };
 }
 
-/** Exact party match, so "Republican" does not match "Democratic-Republican". */
 function partyIs(control: string, wanted: string): boolean {
   const clean = (value: string) => {
     const word = normalizeName(value).replace(/s$/, "");
@@ -142,7 +141,6 @@ export function runUsHistory(input: Record<string, unknown>, root: string, now: 
   if (!congress.ok) return fail(congress.message);
   const year = integer(input.year, "year", 1789, 2100);
   if (!year.ok) return fail(year.message);
-  // The records stop at the present for officeholders and at the end of the 120th Congress for Congresses.
   const officeLastYear = now.getUTCFullYear();
   const congressLastYear = yearOf(congresses().at(-1)?.end ?? "") - 1;
   if (year.value != null) {

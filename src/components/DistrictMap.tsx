@@ -30,12 +30,9 @@ export function DistrictMap({
 }: {
   postal: string;
   races: readonly Race[];
-  /** Cycle on the page. A district from another cycle stays grey. */
   year: number;
   instruction?: string;
-  /** Two-digit House codes from a ZIP match. Empty when the visitor did not arrive by ZIP. */
   yourDistricts?: readonly string[];
-  /** Year, state, and zip to keep on the race URL. */
   context?: MapContext | null;
 }) {
   const router = useRouter();

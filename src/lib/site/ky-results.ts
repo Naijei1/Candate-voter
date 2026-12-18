@@ -2,10 +2,6 @@ import { stateConfig, type FullStateConfig } from "../states";
 
 const KY = stateConfig("KY");
 
-/**
- * Kentucky polls close at 6:00 p.m. local time. The state spans Eastern and
- * Central time, so every polling place is closed only at 6:00 p.m. Central.
- */
 function localClock(now: Date, timeZone: string): { day: string; clock: string } {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone,
@@ -30,17 +26,14 @@ function closedAt(now: Date, state: FullStateConfig, timeZone: string): boolean 
   return clock >= state.pollsClose;
 }
 
-/** Polls are closed in the zone that closes first. */
 export function firstPollsClosed(now: Date, state: FullStateConfig): boolean {
   return closedAt(now, state, state.timeZones[0]);
 }
 
-/** Polls are closed everywhere in the state. */
 export function allPollsClosed(now: Date, state: FullStateConfig): boolean {
   return closedAt(now, state, state.timeZones[state.timeZones.length - 1]);
 }
 
-/** Eastern Kentucky polls are closed. Central counties may still be open. */
 export function kentuckyEasternPollsClosed(now: Date): boolean {
   return firstPollsClosed(now, KY);
 }

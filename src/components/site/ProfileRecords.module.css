@@ -1,9 +1,7 @@
-/* Record rows: a lead column (year or vote) and the fact, separated by hairlines. */
 .frame {
   container-type: inline-size;
 }
 
-/* One column track for the whole list, so every lead lines up (subgrid). */
 .records {
   display: grid;
   grid-template-columns: minmax(3.25rem, max-content) minmax(0, 1fr);
@@ -62,7 +60,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Narrow columns (side-by-side compare, small phones): lead sits above the fact. */
 @container (max-width: 22rem) {
   .records {
     grid-template-columns: minmax(0, 1fr);

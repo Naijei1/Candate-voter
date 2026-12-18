@@ -13,7 +13,6 @@ function formatVotes(values: number[]) {
   return values.map((value) => value.toLocaleString("en-US")).join(" ");
 }
 
-// Synthetic test fixture derived from the real 2024 general table layout.
 export function generalCertificateFixture(omittedCandidate?: string) {
   const pages = KY_FEDERAL_RACES.map((raceId, district) => {
     const nominees = kyBallot(raceId)!.people.filter(

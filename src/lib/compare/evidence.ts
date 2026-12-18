@@ -3,7 +3,6 @@ import { kentuckyPollsClosed } from "@/lib/site/ky-results";
 import { profileFor } from "@/lib/site/profiles";
 import { stanceIssues, stancesFor } from "@/lib/site/stances";
 
-/** One cited record a comparison may use. The id is what each claim cites. */
 export type Evidence = {
   id: string;
   personId: string;
@@ -26,7 +25,6 @@ export type CompareBasis = {
   people: ComparePerson[];
   evidence: Evidence[];
   topic?: string;
-  /** Facts from the stored ballot, each with its own citation. */
   know: Claim[];
 };
 
@@ -50,11 +48,6 @@ function partyWord(party: string): string {
   return party;
 }
 
-/**
- * Everything a comparison of one race may say, from records this site stores:
- * sourced candidate statements (`data/ky-stances.json`), House votes
- * (`data/ky-profiles.json`), and the November ballot list.
- */
 export function compareBasis(raceId: string): CompareBasis | null {
   const race = kyBallot(raceId);
   if (!race) return null;
@@ -139,12 +132,10 @@ export function comparisonOnTopic(basis: CompareBasis, topic: string): CompareBa
   };
 }
 
-/** What the home page sends to the browser for one race: the title and ballot facts only. Candidate records load on demand. */
 export type CompareOption = {
   raceId: string;
   title: string;
   know: Claim[];
-  /** The ballot-source rows the "what to know" claims cite. */
   ballot: Evidence[];
 };
 
@@ -157,7 +148,6 @@ export function compareOption(basis: CompareBasis): CompareOption {
   };
 }
 
-/** Candidate statement and vote rows for one race. Sent with each compare answer. */
 export function candidateEvidence(basis: CompareBasis): Evidence[] {
   return basis.evidence.filter((row) => row.personId);
 }

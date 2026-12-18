@@ -5,7 +5,6 @@ import { RESULTS_VISIBLE, winnerName } from "@/lib/tv/results-gate";
 import { ExtLink } from "./ExtLink";
 import { Icon } from "./Icon";
 
-/** Link to the state's official voter lookup. The site keeps no polling-place data of its own. */
 export function WhereToVote({ className = "wtv" }: { className?: string }) {
   const info = stateConfig().voterInfo;
   return (
@@ -16,7 +15,6 @@ export function WhereToVote({ className = "wtv" }: { className?: string }) {
   );
 }
 
-/** One plain line: whether the general election is over and, for a race, who won. */
 export function ElectionStatus({ raceId, where = false }: { raceId?: string; where?: boolean }) {
   const state = stateConfig();
   const status = electionStatus(state);
@@ -39,7 +37,6 @@ export function ElectionStatus({ raceId, where = false }: { raceId?: string; whe
   );
 }
 
-/** The compact form of `ElectionStatus` for My races and race pages: "Election over. Winners marked Won. See official results". */
 export function ElectionNote({ raceId }: { raceId?: string }) {
   const state = stateConfig();
   const status = electionStatus(state);

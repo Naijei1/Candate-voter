@@ -46,7 +46,6 @@ test("multi-id notes collapse behind the filing count and keep the existing copy
   assert.match(html, /S6CA01111/);
   assert.equal(html.includes("ranking"), false);
 
-  // v12 race pages list November candidates from the ballot snapshot, one filing each; the multi-id note is not shown there.
   const race = readFileSync(new URL("../src/app/races/[raceId]/page.tsx", import.meta.url), "utf8");
   assert.equal(race.includes("multiFilingNote"), false);
   assert.equal(race.includes("<p className=\"mt-1 text-sm leading-6 text-muted\">{candidate.multiFilingNote}</p>"), false);

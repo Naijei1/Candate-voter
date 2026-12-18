@@ -14,7 +14,6 @@ type SessionValue = ClientSession & { clearSession: () => void };
 const EMPTY: ClientSession = { signedIn: false, email: null, admin: false };
 const SessionContext = createContext<SessionValue>({ ...EMPTY, clearSession: () => {} });
 
-/** First paint is signed out. The session route is private and does not mark public HTML as uncacheable. */
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<ClientSession>(EMPTY);
   const generation = useRef(0);

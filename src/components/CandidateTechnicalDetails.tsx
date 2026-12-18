@@ -1,6 +1,5 @@
 import type { Filing } from "@/lib/types";
 
-/** FEC ids and filing numbers, kept out of the candidate summary. */
 export function CandidateTechnicalDetails({
   fecCandidateId,
   filedName,

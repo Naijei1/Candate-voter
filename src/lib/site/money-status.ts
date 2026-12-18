@@ -2,7 +2,6 @@ import type { FinanceDirect } from "@/lib/finance/model";
 
 export type MoneyReportState = "missing" | "zero" | "reported";
 
-/** A stored all-zero total is a filed report. A missing total is not a report. */
 export function moneyReportState(values: {
   receipts: number;
   disbursements: number;
@@ -27,10 +26,6 @@ export type FinanceHeadline =
   | { kind: "reported"; receipts: number; cash: number | null; sourceUrl: string | null }
   | { kind: "filed"; sourceUrl: string | null };
 
-/**
- * One stored cycle total, or the ballot seed when no cycle row is stored.
- * Several totals, or only period rows, stay unsummarized.
- */
 export function financeHeadline(rows: readonly FinanceDirect[], seed: FinanceSeed | null): FinanceHeadline {
   const cycles = rows.filter((row) => row.scope === "cycle" && row.receipts != null);
   if (cycles.length === 1) {
@@ -44,7 +39,6 @@ export function financeHeadline(rows: readonly FinanceDirect[], seed: FinanceSee
   return { kind: "missing" };
 }
 
-/** Receipts on the newest period, only when it starts the day after the report before it. */
 export function sinceLastFiling(periods: readonly Pick<FinanceDirect, "receipts" | "coverageStart" | "coverageEnd" | "sourceUrl" | "committeeId">[]): {
   amount: number;
   since: string;

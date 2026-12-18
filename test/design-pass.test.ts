@@ -4,12 +4,8 @@ import test from "node:test";
 import { splitRecordRows } from "../src/lib/site/record-rows";
 
 test("race page puts the November candidates before primary tables", () => {
-  // v12: the November cards lead the page, the tabbed comparison follows, and primary tables are gone.
   const race = readFileSync("src/app/races/[raceId]/page.tsx", "utf8");
-  // v14: the candidates render as one compact list of rows, winner first.
-  // v15 phase 2: the head-to-head pair leads; the list holds everyone else on the ballot.
   const candidates = race.indexOf("<RaceCards race=");
-  // v13: the tab list is labeled "About this race".
   const tabs = race.indexOf('<Tabs label="About this race"');
   assert.ok(candidates > -1 && tabs > candidates);
   assert.equal(race.includes('show="primary"'), false);

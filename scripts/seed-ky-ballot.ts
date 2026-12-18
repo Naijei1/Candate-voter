@@ -2,19 +2,6 @@ import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
 import { createDynamoRepository, type VoterRepository } from "../src/lib/data/repository";
 import { kyBallotSeed } from "../src/lib/site/ky-ballot";
 
-/**
- * Write the checked November 3, 2026 Kentucky federal ballot into DynamoDB.
- * It upserts race and candidate rows. It does not delete primary filers and
- * it does not invent Form 2 filings.
- *
- * Preview, no AWS calls:
- *   npm run seed:ky -- --dry-run
- *
- * From a machine with credentials that can UpdateItem on the table
- * (account 402275401617, us-east-1):
- *   AWS_REGION=us-east-1 CANDATE_TABLE_NAME=candate-voter npm run seed:ky
- */
-
 async function main(): Promise<void> {
   const dryRun = process.argv.includes("--dry-run");
   const repo: VoterRepository = dryRun ? new MemoryVoterRepository() : createDynamoRepository();

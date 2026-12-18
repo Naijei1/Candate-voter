@@ -3,7 +3,6 @@
 import { useRef, type ReactNode } from "react";
 import { Icon, type IconName } from "../Icon";
 
-/** A button that opens its own bottom sheet. Only the button renders until opened. */
 export function SheetButton({
   label,
   icon,
@@ -13,7 +12,6 @@ export function SheetButton({
   children,
 }: {
   label: string;
-  /** Show only the icon; the label becomes the button's accessible name. */
   iconOnly?: boolean;
   icon?: IconName;
   className: string;

@@ -6,7 +6,6 @@ import type { ReactNode } from "react";
 import { useSession } from "@/components/site/SessionProvider";
 import { SiteSearch } from "@/components/site/SiteSearch";
 
-/** `short` shows on narrow desktop widths. The mobile menu always uses the full label. */
 export const NAV_LINKS = [
   { href: "/news", label: "News Feed", short: "News Feed" },
   { href: "/finance", label: "Candidates' Political Finances", short: "Political Finances" },

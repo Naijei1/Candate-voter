@@ -13,7 +13,6 @@ export type AskSource = { label: string; url: string };
 
 export type AskAnswer = {
   found: boolean;
-  /** Bold opening, then plain text. */
   lead: [string, string?];
   people?: Array<{ person: PersonView; status: string }>;
   groups?: Array<{ title: string; href: string; people: PersonView[] }>;
@@ -23,7 +22,6 @@ export type AskAnswer = {
   next: AskLink[];
 };
 
-/** Checked in order: specific topics before broad words like "cost" and "prices". */
 const ISSUE_WORDS: Array<[string, RegExp]> = [
   ["health", /health|medicaid|medicare|insurance|\baca\b|hospital/],
   ["data", /data cent|utilit|electric|power bill|energy/],
@@ -54,7 +52,6 @@ function nameWords(name: string): string {
     .trim();
 }
 
-/** Names a question may use: John "Drew" Williams is "john drew williams", "john williams" or "drew williams". */
 function fullNames(name: string): string[] {
   const stripped = nameWords(name);
   const last = lastName(name).toLowerCase();
@@ -75,7 +72,6 @@ function statusLine(person: PersonView): string {
   return person.role;
 }
 
-/** Answers questions from the site's own records. Returns a plain "no answer" when nothing matches. */
 export function answerQuestion(raw: string): AskAnswer {
   const races = allRaces();
   const state = stateConfig();

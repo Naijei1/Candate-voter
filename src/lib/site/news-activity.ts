@@ -6,7 +6,6 @@ export type ActivityGroups = {
   spending: TodayCard[];
 };
 
-/** Keep up to 12 cards from each money group so a long filing list cannot hide receipts or spending. */
 export function activityCards(groups: ActivityGroups, candidate: string): TodayCard[] {
   const forPerson = (card: TodayCard) => !candidate || card.personId === candidate;
   return [

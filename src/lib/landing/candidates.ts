@@ -10,18 +10,12 @@ export type CandidatePreview = {
   displayName: string;
   partyAffiliation: string | null;
   partyCode: string | null;
-  /** Stored label when the filing has one; otherwise the FEC code map or the raw code. */
   partyLabel: string;
-  /** Distinct affiliation labels, keeper first. */
   partyLabels: string[];
   multiFilingNote: string | null;
-  /** Other FEC ids already collapsed into this row. The keeper is not included. */
   alternateFilingCount: number;
-  /** Same person across contests. The row is not removed when this list is long. */
   filings: PersonFiling[];
-  /** True when any filing in `filings` is a write-in (W or WRI). */
   writeIn: boolean;
-  /** True when `filings` lists more than one FEC id or contest. */
   multiFiling: boolean;
   sourceUrl: string | null;
   updatedAt: string | null;
@@ -35,7 +29,6 @@ export type RaceCandidatesResult =
   | { ok: true; races: RaceCandidateGroup[] }
   | { ok: false; error: string };
 
-/** Candidates for the state panel. Names stay alphabetical. Party is not a sort. */
 export async function loadCandidatesForRaces(
   raceIds: string[],
 ): Promise<RaceCandidatesResult> {

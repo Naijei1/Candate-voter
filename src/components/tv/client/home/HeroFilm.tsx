@@ -18,10 +18,6 @@ function saveData(): boolean {
   return Boolean(connection?.saveData) || connection?.effectiveType === "2g" || connection?.effectiveType === "slow-2g";
 }
 
-/**
- * The hero film behind THE VOTE. Muted and decorative. It starts only when motion is allowed,
- * pauses off screen and in a hidden tab, and the visitor can pause or play it at any time.
- */
 export function HeroFilm({ targetId }: { targetId: string }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [load, setLoad] = useState(false);

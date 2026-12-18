@@ -22,7 +22,6 @@ test("committee names read naturally: acronyms, Mc names, small words, ordinals"
   assert.equal(formatOrgName("THE AMERICAN MISSION"), "The American Mission");
   assert.equal(formatOrgName("AFL-CIO WORKERS VOICE PAC"), "AFL-CIO Workers Voice PAC");
   assert.equal(formatOrgName("TURNING POINT PAC INC."), "Turning Point PAC Inc.");
-  // Already mixed case: left alone.
   assert.equal(formatOrgName("Kentucky 4th PAC"), "Kentucky 4th PAC");
 });
 
@@ -91,20 +90,17 @@ test("compare service caches answers, caches failures briefly, and caps model ca
   });
   assert.equal(await service.handle("2026-house-CA-01", "a"), null);
 
-  // A failure (records-only) is reused for five minutes, not retried per visitor.
   for (let i = 0; i < 5; i += 1) assert.equal((await service.handle("2026-senate-KY", `visitor-${i}`))?.status, 200);
   assert.equal(calls, 1);
   clock += FALLBACK_CACHE_MS + 1;
   mode = "ai";
   await service.handle("2026-senate-KY", "a");
   assert.equal(calls, 2);
-  // A model answer is reused for an hour.
   clock += FALLBACK_CACHE_MS * 2;
   await service.handle("2026-senate-KY", "b");
   assert.equal(calls, 2);
   clock += AI_CACHE_MS;
 
-  // The global cap holds no matter how many addresses ask.
   await service.handle("2026-house-KY-01", "c");
   await service.handle("2026-house-KY-02", "d");
   const capped = await service.handle("2026-house-KY-03", "e");
@@ -220,10 +216,7 @@ test("home page sends only race titles and ballot facts; candidate records load 
   const records = summary("records");
   assert.ok(records.evidence.length > 0);
   assert.equal(records.evidence.every((row) => row.personId), true);
-  // v13 home has one job, picking a county; it sends no candidate records.
-  // v14: the county chips moved from the page body into the hero, right under the headline.
   const page = readFileSync("src/app/page.tsx", "utf8");
-  // v15: the homepage compare preview reads only public stances and the existing /api/compare summary.
   const hero = readFileSync("src/components/tv/home/HomeHero.tsx", "utf8");
   assert.equal(/evidence|compareBasis|"use client"/.test(page + hero), false);
 });
@@ -241,7 +234,6 @@ test("plain seat labels: Current officeholder, and Write-in only once", () => {
 
 test("candidate photos fill the same box on every screen", () => {
   const css = readFileSync("src/app/globals.css", "utf8");
-  // v12: round faces and candidate card photos both fill their box.
   assert.match(css, /\.face img \{ width: 100%; height: 100%; object-fit: cover;/);
   assert.match(css, /\.face img \{ position: absolute; inset: 0; \}/);
   assert.match(css, /\.ccard \.ph img \{ width: 100%; height: 100%; object-fit: cover;/);
@@ -253,13 +245,11 @@ test("Ask covers the 50 states and the map tabs say what they show", () => {
   assert.match(CHAT_SYSTEM_PROMPT, /Kentucky/);
   assert.equal(/President, Senate, and House races/.test(CHAT_SYSTEM_PROMPT), false);
   assert.equal(/ask which state or race/i.test(CHAT_SYSTEM_PROMPT), false);
-  // v12 moved the map tabs to the state page.
   const map = readFileSync("src/app/states/[state]/page.tsx", "utf8");
   assert.match(map, /label: "Congressional"/);
   assert.match(map, /label: "Statewide"/);
   assert.match(map, /label: "County"/);
 });
-
 
 test("comparison hides empty tabs and shows topics with data", () => {
   assert.deepEqual(visibleCompareTabs({ hasStances: false, hasVotes: false, hasFinance: false, hasUpdates: false }), ["Overview"]);

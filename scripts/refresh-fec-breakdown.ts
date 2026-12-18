@@ -1,13 +1,3 @@
-/**
- * Refreshes data/ky-fec-breakdown.json from OpenFEC committee totals.
- *
- *   FEC_API_KEY=... npm run refresh:fec-breakdown
- *   npm run refresh:fec-breakdown -- --from-raw path/to/fec-totals-raw.json
- *
- * Committees come from data/ky-fec-feed-finance.json. `--from-raw` reads saved
- * API responses ([{ candidateId, committeeId, name, results: [...] }]) instead
- * of calling the API.
- */
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import feed from "../data/ky-fec-feed-finance.json";

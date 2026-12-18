@@ -29,10 +29,6 @@ const OFFICE_BY_CODE: Record<string, FederalOffice> = {
   H: "house",
 };
 
-/**
- * Map one electronic Form 2 row into a race, candidate, and filing.
- * Street address, city, and ZIP are not read and not stored.
- */
 export function mapForm2Filing(
   row: FecForm2Filing,
   input: { retrievedAt: string },
@@ -222,7 +218,6 @@ function raceJurisdiction(input: {
   return `${stateName(input.state ?? "")} District ${Number(input.district)}`;
 }
 
-/** FEC candidate search for one contest. Shared by stored rows and ballot stubs. */
 export function fecContestSearchUrl(input: {
   office: FederalOffice;
   cycle: number;

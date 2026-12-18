@@ -10,7 +10,6 @@ import { Icon } from "../Icon";
 
 type Turn = { question: string; result: ChatCallResult | null };
 
-/** The race page's AI panel. Questions go to /api/chat scoped to this race; answers cite their records. */
 export function RaceAsk({ raceId, place, questions, state: postal }: { raceId: string; place: string; questions: string[]; state: string }) {
   const id = useId().replace(/:/g, "");
   const [draft, setDraft] = useState("");

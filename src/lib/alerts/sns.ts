@@ -11,7 +11,6 @@ export function alertsClient(topic: string): SNSClient {
   if (!region) throw new Error("Invalid SNS topic ARN");
   let client = clients.get(region);
   if (!client) {
-    // SNS Standard has no idempotency token. Avoid SDK retries on ambiguous publishes.
     client = new SNSClient({ region, maxAttempts: 1 });
     clients.set(region, client);
   }

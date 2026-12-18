@@ -7,7 +7,6 @@ import type { Candidate, Race } from "@/lib/types";
 
 const KY = stateConfig("KY");
 
-/** Kentucky November 3, 2026 federal ballot. Checked November 3, 2026. */
 export const KY_BALLOT_CHECKED = "2026-11-03";
 
 export const KY_BALLOT_SOURCES = [
@@ -323,7 +322,6 @@ export function rosterMoney(raceId: string, person: KyPerson): FinanceDirect | n
 const BALLOT_LOADED_AT = "2026-11-03 23:59:59";
 const BALLOT_UPDATED_AT = "2026-11-03T23:59:59.000Z";
 
-/** Races and people to write into `candate-voter`. Does not invent filings. */
 export function kyBallotSeed(): { races: Race[]; candidates: Candidate[] } {
   const races = RACES.map((ballot) => raceRecord(ballot.raceId));
   const candidates = RACES.flatMap((ballot) =>

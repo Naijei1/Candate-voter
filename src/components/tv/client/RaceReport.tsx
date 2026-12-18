@@ -7,7 +7,6 @@ import { withBasePath } from "@/lib/base-path";
 type Claim = { text: string };
 type Summary = { mode: "ai" | "records"; differ: Claim[]; agree: Claim[] };
 
-/** Where the candidates agree and differ. Only claims /api/compare has checked against cited records are shown. */
 export function RaceReport({ raceId, compareHref }: { raceId: string; compareHref: string | null }) {
   const [summary, setSummary] = useState<Summary | null | "none">(null);
 

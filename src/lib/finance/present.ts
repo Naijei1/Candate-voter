@@ -1,12 +1,5 @@
 import { coverageKey, type FinanceDirect, type FinanceOutside } from "./model";
 
-/**
- * Cycle view shows FEC cycle totals only.
- * A coverage window shows matching report periods when they exist, otherwise
- * cycle rows for that window. Period dollars are never returned beside the
- * cycle total for the same view. Outside spending is cycle-scoped, so a
- * coverage filter does not include it.
- */
 export function selectDirect(rows: readonly FinanceDirect[], coverage: string | null): FinanceDirect[] {
   const cycleRows = rows.filter((row) => row.scope === "cycle");
   if (!coverage) return dedupe(cycleRows);

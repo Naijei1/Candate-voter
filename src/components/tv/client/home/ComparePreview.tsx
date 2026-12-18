@@ -46,7 +46,6 @@ function status(a: CompareSide, b: CompareSide, aLast: string, bLast: string): {
   return { cls: "none", text: "Not on record" };
 }
 
-/** Pick a race and two candidates; each issue shows both sourced statements side by side. */
 export function ComparePreview({ issues, races, initial }: { issues: Array<{ id: string; label: string }>; races: CompareRace[]; initial: string }) {
   const base = useId().replace(/:/g, "");
   const [raceId, setRaceId] = useState(initial);

@@ -3,22 +3,6 @@ import { houseDistrictCodes } from "../data/at-large";
 import { raceHasCandidates } from "../data/candidate-signal";
 import type { Race } from "../types";
 
-/**
- * House district geometry for the 2026 cycle.
- *
- * Source: U.S. Census Bureau cartographic boundary
- * `cb_2024_us_cd119_5m` (119th Congress, vintage 2024).
- * Files live in `public/geo/cd119/{ST}.json`. Geometry only.
- * Whether anyone has filed comes from the race list (`empty: true`).
- *
- * Join: feature `properties.state` (STUSPS) + `properties.district`
- * (two digits) to race id `{cycle}-house-{ST}-{DD}` on the race's own id.
- * At-large is `00` only (AK, DE, ND, SD, VT, WY). A legacy `01` id is not
- * a join key. Fifty states, 435 districts. No DC or territory delegates.
- *
- * Alaska longitudes east of the antimeridian are shifted west in the file
- * so the state draws as one shape.
- */
 export const CD119_SOURCE = "U.S. Census Bureau cartographic boundary cb_2024_us_cd119_5m";
 export const CD119_VINTAGE = 2024;
 export const CD119_CONGRESS = 119;
@@ -47,7 +31,6 @@ export type ProjectedDistrict = {
   labelY: number;
 };
 
-/** Two-digit district drawn on the map, or null when this state does not use that code. */
 export function districtCodeForMap(postal: string, district: string): string | null {
   const code = district.trim().padStart(2, "0");
   if (!/^\d{2}$/.test(code)) return null;
@@ -55,10 +38,6 @@ export function districtCodeForMap(postal: string, district: string): string | n
   return code;
 }
 
-/**
- * Race row for one drawn district.
- * Matches the district segment of `raceId`. Does not rewrite at-large `01` to `00`.
- */
 export function raceForDistrict(
   races: readonly Race[],
   postal: string,
@@ -75,10 +54,6 @@ export function raceForDistrict(
   return matches.find((race) => raceHasCandidates(race)) ?? matches[0] ?? null;
 }
 
-/**
- * Soft fill when a stored filing exists.
- * Empty stubs, `hasCandidates: false`, and a joined `candidates: []` stay quiet.
- */
 export function districtHasCandidates(race: Race | null): boolean {
   return raceHasCandidates(race);
 }
@@ -89,7 +64,6 @@ export function isCdFeatureCollection(value: unknown): value is CdFeatureCollect
   return row.type === "FeatureCollection" && Array.isArray(row.features);
 }
 
-/** Fit district rings into an SVG viewBox. Even-odd paths keep holes. */
 export function projectCollection(
   collection: CdFeatureCollection,
   width = 1000,
@@ -128,7 +102,6 @@ export function projectCollection(
   }
 
   if (!Number.isFinite(minX) || prepared.length === 0) return [];
-  // Equirectangular projection at the middle parallel keeps Kentucky proportional.
   const longitudeScale = localLatitude ? Math.cos((minY + maxY) * Math.PI / 360) : 1;
   const spanX = (maxX - minX) * longitudeScale || 1;
   const spanY = maxY - minY || 1;

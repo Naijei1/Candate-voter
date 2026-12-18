@@ -34,7 +34,6 @@ export function stanceCoverage(): { id: string; name: string; count: number }[] 
   return Object.entries(byCandidate).map(([id, rows]) => ({ id, name: id, count: rows.length }));
 }
 
-/** Share of selected issues that have a sourced stance. Null when the candidate has no stances at all. */
 export function matchScore(candidateId: string, selected: readonly string[]): { enough: boolean; percent: number | null; rows: Array<Stance | { issueId: string; missing: true }> } {
   const rows = stancesFor(candidateId);
   if (rows.length === 0) return { enough: false, percent: null, rows: [] };
@@ -57,7 +56,6 @@ export function creativeCommonsPortraits() {
 
 export const PHOTOS_CHECKED: string = photos.checkedOn;
 
-/** Every stored candidate portrait, keyed by candidate id. */
 export function allPortraits(): Array<[string, PhotoRow]> {
   return Object.entries(portraits);
 }

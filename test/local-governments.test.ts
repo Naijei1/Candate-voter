@@ -226,7 +226,6 @@ test("get_local_governments caps results, cites its sources and rejects bad inpu
     const result = await executeChatTool("get_local_governments", input, ctx);
     assert.equal(result.ok, false, JSON.stringify(input));
   }
-  // Page state is used when the model leaves the state out.
   const page = await executeChatTool("get_local_governments", { type: "county" }, { ...ctx, state: "KY" });
   assert.equal(page.ok && page.content.state, "KY");
 });

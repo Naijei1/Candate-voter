@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 
-/** County select that opens that county's local page. */
 export function CountyJump({ counties, initial, label = "County" }: { counties: Array<{ name: string; slug: string }>; initial?: string; label?: string }) {
   const id = useId();
   const router = useRouter();

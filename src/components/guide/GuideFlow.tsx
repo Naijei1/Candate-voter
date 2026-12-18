@@ -493,7 +493,7 @@ function readLocalGuide(): Saved {
 }
 
 function writeLocalGuide(saved: Saved) {
-  try { localStorage.setItem(STORAGE, JSON.stringify(saved)); } catch { /* Storage can be disabled. */ }
+  try { localStorage.setItem(STORAGE, JSON.stringify(saved)); } catch { }
 }
 
 async function updatePreferences(values: Partial<Preferences> & { seedIssues?: boolean }): Promise<Preferences> {

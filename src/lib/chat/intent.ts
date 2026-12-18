@@ -30,12 +30,10 @@ const UPCOMING: readonly RegExp[] = [
   /\bwhich elections\b/i,
 ];
 
-/** "What elections are coming up" and the same calendar question. */
 export function isUpcomingElectionsQuestion(message: string): boolean {
   return UPCOMING.some((pattern) => pattern.test(message));
 }
 
-/** Postal state named in the question, if any. */
 export function stateMentionedIn(message: string): string | null {
   const lower = message.toLowerCase();
   const longestFirst = stateOptions().sort((a, b) => b.name.length - a.name.length);
@@ -55,19 +53,16 @@ export function stateMentionedIn(message: string): string | null {
   return null;
 }
 
-/** First election year written in the question, when it is in range. */
 export function cycleMentionedIn(message: string): number | null {
   const match = /\b(?:19|20)\d{2}\b/.exec(message);
   if (!match) return null;
   return parseCycle(match[0]);
 }
 
-/** Page already named a place. Answers must not ask which state. */
 export function hasPlaceContext(request: ChatRequest): boolean {
   return Boolean(request.state || request.zip || request.raceId || request.candidateId);
 }
 
-/** State implied by a Senate or House race id. President has none. */
 export function stateFromRaceId(raceId: string | null | undefined): string | null {
   if (!raceId) return null;
   const senate = /^(?:19|20)\d{2}-senate-([A-Z]{2})$/.exec(raceId);
@@ -77,11 +72,6 @@ export function stateFromRaceId(raceId: string | null | undefined): string | nul
   return null;
 }
 
-/**
- * The visitor's question, without a leading "Page context:" note.
- * That note names both chambers and real race ids, so chamber checks
- * have to ignore it.
- */
 export function visitorQuestion(message: string): string {
   if (!message.startsWith("Page context:")) return message;
   const split = message.indexOf("\n\n");
@@ -91,7 +81,6 @@ export function visitorQuestion(message: string): string {
 
 export type AskedChamber = "senate" | "house" | "president";
 
-/** Senate, House, or president when the question names exactly one of them. */
 export function askedChamber(message: string): AskedChamber | null {
   const question = visitorQuestion(message);
   const senate = /\bsenate\b/i.test(question);
@@ -104,7 +93,6 @@ export function askedChamber(message: string): AskedChamber | null {
   return "president";
 }
 
-/** Chamber implied by a race id. Unknown ids have none. */
 export function chamberFromRaceId(raceId: string | null | undefined): AskedChamber | null {
   if (!raceId) return null;
   if (/^(?:19|20)\d{2}-senate-[A-Z]{2}$/.test(raceId)) return "senate";
@@ -113,7 +101,6 @@ export function chamberFromRaceId(raceId: string | null | undefined): AskedChamb
   return null;
 }
 
-/** Election year prefix on a race id, when it is in range. */
 export function yearFromRaceId(raceId: string | null | undefined): number | null {
   if (!raceId) return null;
   const match = /^((?:19|20)\d{2})-/.exec(raceId);
@@ -121,10 +108,6 @@ export function yearFromRaceId(raceId: string | null | undefined): number | null
   return parseCycle(match[1]);
 }
 
-/**
- * State browse text lists stored race ids. That is not one contest
- * unless the question names the same chamber as `raceId`.
- */
 export function isStatePanelMessage(message: string): boolean {
   const text = message.trim();
   return (
@@ -133,10 +116,6 @@ export function isStatePanelMessage(message: string): boolean {
   );
 }
 
-/**
- * One race id. A state panel stays broad unless the question names that
- * race's chamber (Senate count on a Senate anchor, for example).
- */
 export function isSingleContestScope(request: Pick<ChatRequest, "message" | "raceId">): boolean {
   const office = chamberFromRaceId(request.raceId);
   if (!request.raceId || !office) return false;
@@ -159,10 +138,6 @@ const COUNT_OR_LIST: readonly RegExp[] = [
   /\bcandidates?\s+(?:in|for|on)\s+(?:this|the)\s+(?:race|contest)\b/i,
 ];
 
-/**
- * Who-filed, who-is-running, or a count. Answer from the page race
- * instead of a state-wide tool loop.
- */
 export function isCountOrListQuestion(message: string): boolean {
   const text = visitorQuestion(message).trim();
   if (RACE_ID.test(text)) return false;
@@ -170,17 +145,12 @@ export function isCountOrListQuestion(message: string): boolean {
   return /\bcompare\b/i.test(text) && /\b(?:candidates|filings|running|filed)\b/i.test(text);
 }
 
-/** Count or list while the page is one contest (a Senate race page, for example). */
 export function isScopedRosterQuestion(request: ChatRequest): boolean {
   if (!isSingleContestScope(request)) return false;
   if (isCountOrListQuestion(request.message)) return true;
   return isVagueRunningQuestion(request.message);
 }
 
-/**
- * Who / list / "on the ballot". A bare "how many" stays a short count.
- * "How many" plus who or list still names people.
- */
 export function isExplicitListQuestion(message: string): boolean {
   const text = visitorQuestion(message);
   const count = /\bhow many\b/i.test(text) || /\bnumber of\b/i.test(text);
@@ -194,12 +164,10 @@ export function isExplicitListQuestion(message: string): boolean {
   return namesPeople || /\brunning\b/i.test(text);
 }
 
-/** The model asked the visitor to name a state the page already sent. */
 export function asksForAnotherState(markdown: string): boolean {
   return /\b(?:which|what)\s+state\b/i.test(markdown) || /\bname a state\b/i.test(markdown);
 }
 
-/** Who-is-running wording that used to become a national list. */
 export function isVagueRunningQuestion(message: string): boolean {
   const text = visitorQuestion(message).trim();
   if (RACE_ID.test(text)) return false;
@@ -207,10 +175,6 @@ export function isVagueRunningQuestion(message: string): boolean {
   return VAGUE_RUNNING.some((pattern) => pattern.test(text));
 }
 
-/**
- * A who-is-running question with no race, candidate, state, ZIP, or
- * presidential contest. Those questions used to become a national Senate list.
- */
 export function needsRaceClarification(request: ChatRequest): boolean {
   if (hasPlaceContext(request)) return false;
   if (mentionsState(request.message)) return false;
@@ -229,7 +193,6 @@ const ALIGNMENT: readonly RegExp[] = [
   /\bclosest to my (?:views|values|positions)\b/i,
 ];
 
-/** Explicit request to compare the user's views with candidates. */
 export function isAlignmentRequest(message: string): boolean {
   return ALIGNMENT.some((pattern) => pattern.test(message));
 }

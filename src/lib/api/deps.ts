@@ -17,13 +17,8 @@ export type ApiRepository = Pick<
 
 export type ApiDeps = {
   env: Record<string, string | undefined>;
-  /** Clock for the default cycle window. Defaults to the current time. */
   now?: Date;
   repository: () => ApiRepository;
-  /**
-   * ZIP → state and House districts. Defaults to the Census TIGERweb lookup.
-   * Tests pass a fake so they do not call Census.
-   */
   lookupZip?: (zip: string) => Promise<ZipDistrictHit | null>;
 };
 

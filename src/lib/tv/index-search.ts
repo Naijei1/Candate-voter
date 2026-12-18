@@ -1,17 +1,9 @@
-/** Client-safe search over the site index. No data imports here. */
-
 export type IndexEntry = {
-  /** Group heading. */
   g: "Pages" | "Races" | "Candidates" | "Committees";
-  /** Title. */
   t: string;
-  /** Short context line. */
   s: string;
-  /** Link. */
   h: string;
-  /** Icon for pages and races. */
   i?: "home" | "ballot" | "news" | "money" | "ask" | "building" | "pin" | "info";
-  /** Small portrait for people, or null when none is stored. */
   img?: string | null;
 };
 

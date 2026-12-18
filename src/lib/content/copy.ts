@@ -1,5 +1,3 @@
-/** Public site copy. Empty fields are omitted on public pages. Do not invent text. */
-
 export const AWAITING_CONTENT = "Awaiting content";
 
 export const COPY_FIELDS = [

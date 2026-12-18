@@ -68,13 +68,11 @@ test("federal general election labels and district hover styles stay in sync wit
   assert.equal(generalElectionLabel(2028), "November 7, 2028");
 
   const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
-  // v12 district map: hover and keyboard focus share one fill; the selected district keeps the dark fill.
   assert.match(css, /\.kymap a:hover \.d, \.kymap a:focus-visible \.d \{ fill: var\(--map-hover\); \}/);
   assert.match(css, /\.kymap \.d\.on, \.kymap a:nth-of-type\(2n\) \.d\.on \{ fill: var\(--map-on\); \}/);
 });
 
 test("both district path variants expose filing status in their accessible names", () => {
-  // v12: each district is one link named with its candidate count; labels are hidden from assistive tech.
   const map = readFileSync(new URL("../src/components/tv/client/Maps.tsx", import.meta.url), "utf8");
   const page = readFileSync(new URL("../src/app/states/[state]/page.tsx", import.meta.url), "utf8");
   assert.match(map, /aria-label=\{district\.label\}/);

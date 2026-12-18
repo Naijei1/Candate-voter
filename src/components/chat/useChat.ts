@@ -45,16 +45,13 @@ export type AssistantTurn =
       role: "assistant";
       status: "error";
       kind: ChatErrorKind;
-      /** Epoch ms when Retry becomes available. Null when the server sent no wait. */
       retryAt: number | null;
-      /** Original Retry-After delta, when the response included one. */
       retryAfterSeconds: number | null;
       hadRetryAfter: boolean;
     };
 
 export type ChatTurn = UserTurn | AssistantTurn;
 
-/** Replace the in-flight assistant row. A success or error never leaves that row loading. */
 export function settleAssistantTurn(
   turns: ChatTurn[],
   assistantId: string,
@@ -93,10 +90,6 @@ export type StoredAskHistory = {
   turns: ChatTurn[];
 };
 
-/**
- * Restore a thread only when it was saved for this year, place, race, and scope.
- * A different context starts empty so a Senate open cannot show a House answer.
- */
 export function applyAskBinding(
   state: AskHistorySnapshot,
   key: string,
@@ -479,7 +472,6 @@ function writeSession(session: SessionShape): void {
   try {
     window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
   } catch {
-    // The transcript is a convenience. A full storage quota must not break send.
   }
 }
 

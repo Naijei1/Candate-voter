@@ -13,28 +13,15 @@ type ModelAnswer = {
   refused: boolean;
 };
 
-/**
- * When tools returned records, keep the model's prose if it parsed and fill
- * sources from the tool payload when the model omitted them or cited a URL
- * the tools did not return. Empty tool results become a refusal.
- */
 export function finalizeAnswer(input: {
   modelText: string | null;
   toolRecords: number;
   toolSources: readonly ChatSource[];
-  /** HTTPS URLs present on tool records, including collapsed FEC ids past the source cap. */
   recordUrls?: readonly string[];
   snippets: readonly string[];
   groundedText: string;
   toolsCalled: number;
-  /** Opening line for the plain list shown when the model gave no usable prose. Defaults to the FEC wording. */
   summaryLead?: string;
-  /**
-   * Set when the model still did not reply in JSON after one reminder. A plain
-   * prose reply is then shown, but only when tools returned records and the
-   * prose passes the same ungrounded-ID and URL checks. Otherwise the
-   * candidate-list summary is used as before.
-   */
   acceptProse?: boolean;
 }): ChatAnswer {
   const allowed = dedupe(input.toolSources);
@@ -50,8 +37,6 @@ export function finalizeAnswer(input: {
     let prose =
       parsed?.answer_markdown.trim() || proseAnswer || summaryFromSnippets(input.snippets, input.summaryLead);
     if (proseAnswer && (hasUngroundedId(prose, grounded) || hasUngroundedUrl(prose, allowedUrls))) {
-      // The plain-text reply cites something the tools did not return: drop it
-      // and keep the candidate-list summary built from the tool records.
       prose = summaryFromSnippets(input.snippets, input.summaryLead);
     }
     if (hasUngroundedId(prose, grounded) || hasUngroundedUrl(prose, allowedUrls)) {
@@ -120,10 +105,6 @@ export function idsIn(text: string): Set<string> {
   return new Set(text.match(new RegExp(ENTITY_ID_SOURCE, "g")) ?? []);
 }
 
-/**
- * A plain-text reply, cleaned for visitors: <thinking> and code fences removed,
- * and any JSON object with answer_markdown cut out. Null when nothing is left.
- */
 export function proseFromModelText(text: string | null): string | null {
   if (!text) return null;
   let body = stripThinking(text);
@@ -136,7 +117,6 @@ export function proseFromModelText(text: string | null): string | null {
       break;
     }
   }
-  // A JSON copy of the answer cut off by the token cap has no closing brace.
   const cut = body.search(/\{\s*"answer_markdown"\s*:/);
   if (cut !== -1 && balancedEnd(body, cut) === -1) body = body.slice(0, cut);
   body = body
@@ -165,7 +145,6 @@ function parseJsonObject(text: string): Record<string, unknown> | null {
   return firstObject;
 }
 
-/** Index of the `}` that closes the object opened at `start`, or -1. */
 function balancedEnd(text: string, start: number): number {
   let depth = 0;
   let inString = false;

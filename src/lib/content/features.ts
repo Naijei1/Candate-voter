@@ -1,5 +1,3 @@
-/** Admin view of what the site can honestly claim. Statuses are not edited in the browser. */
-
 export const FEATURE_STATUSES = ["working", "demo", "awaiting content", "planned"] as const;
 export type FeatureStatus = (typeof FEATURE_STATUSES)[number];
 

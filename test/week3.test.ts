@@ -83,7 +83,6 @@ test("sitewide security headers coexist with asset caching", async () => {
 });
 
 test("legacy pages permanently redirect to the Kentucky site", async () => {
-  // v12 adds real /states, /states/{st}, /polls and /measures pages; only retired paths still redirect.
   const origin = "https://voter.naijei.com";
   const config = { ...nextConfig, basePath: "/voter" };
   for (const [source, destination] of [

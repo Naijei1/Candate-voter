@@ -34,10 +34,6 @@ export function buildZipLookupRequest(input: {
   return { ok: true, request: new Request(url, { method: "GET", headers }) };
 }
 
-/**
- * In-process `GET /api/v1/lookup/zip?zip=&year=`.
- * The browser never sees the API key. `year` is sent; `cycle` is not.
- */
 export async function requestZipLookup(input: {
   zip: string;
   year: number;

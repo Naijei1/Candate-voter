@@ -1,11 +1,5 @@
 import { DC_CALLOUT } from "@/lib/geo/dc-label";
 
-/**
- * Northeast abbreviations sit in one Atlantic column. Each leader ends on
- * its own row, to the left of every label, so a line cannot pass through
- * another abbreviation.
- * `x1`/`y1` is a point on the state. The label is `labelX`/`labelY`.
- */
 export type StateCallout = {
   postal: string;
   x1: number;
@@ -40,5 +34,4 @@ export const STATE_CALLOUTS: readonly StateCallout[] = [
 
 export const CALLOUT_POSTALS = new Set(STATE_CALLOUTS.map((row) => row.postal));
 
-/** Extra viewBox width so the Atlantic callouts are not clipped. */
 export const LABEL_GUTTER = 180;

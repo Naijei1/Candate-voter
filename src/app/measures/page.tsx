@@ -5,7 +5,6 @@ import { stateConfig } from "@/lib/states";
 
 export const metadata: Metadata = { alternates: { canonical: "/measures" }, title: "Ballot measures" };
 
-/** What a measure page will carry once one is certified. Listed as plain text, never as filled-in placeholders. */
 const FIELDS = ["The official title and full text", "A plain-English summary", "What a yes vote and a no vote mean", "The official fiscal estimate", "Arguments for and against, from the official voter guide"];
 
 export default function MeasuresPage() {

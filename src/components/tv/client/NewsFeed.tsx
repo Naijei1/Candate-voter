@@ -46,7 +46,6 @@ function Card({ item }: { item: FeedCard }) {
   );
 }
 
-/** The full News Feed: photo cards with level, lean, source, topic, race and search filters. Choices stay in the page. */
 export function NewsFeed({ items, topics, races }: { items: FeedCard[]; topics: ReadonlyArray<{ id: string; label: string }>; races: FeedRace[] }) {
   const base = useId().replace(/:/g, "");
   const place = usePlace();

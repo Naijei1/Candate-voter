@@ -1,11 +1,6 @@
-// Classic JSX runtime for `node --import tsx --test`. Next compiles this with the automatic runtime.
 import React from "react";
 import { formatInstant, instantDateTime } from "@/lib/format";
 
-/**
- * One page-level stamp from top-level `refreshedAt`.
- * Missing or blank values render nothing.
- */
 export function DataRefreshedBanner({
   refreshedAt,
   compact = false,

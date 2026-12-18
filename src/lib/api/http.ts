@@ -26,7 +26,6 @@ export function unauthorized(): Response {
   });
 }
 
-/** 401 response, or null when the request may proceed. */
 export function rejectUnauthorized(
   request: Request,
   env: Record<string, string | undefined>,

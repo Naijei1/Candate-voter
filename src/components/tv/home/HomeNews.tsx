@@ -18,7 +18,6 @@ function Meta({ item }: { item: FeedItem }) {
   );
 }
 
-/** Section 4: the lead story with its picture, then a ruled list of the latest headlines. Each opens the original. */
 export async function HomeNews() {
   const items = await newsFeed();
   const lead = items.find((item) => item.image) ?? items[0];

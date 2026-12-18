@@ -1,6 +1,5 @@
 "use client";
 
-// Classic JSX runtime for `node --import tsx --test`. Next compiles this with the automatic runtime.
 import React, { useRef, useState } from "react";
 import { findRacesByZip } from "@/lib/lookup/find-races";
 import {
@@ -24,11 +23,8 @@ export function ZipLookup({
 }: {
   year: number;
   onFound: (payload: ZipLookupPayload) => void;
-  /** Moves the visitor to the national map so they can tap a state. */
   onPickState?: () => void;
-  /** A failed lookup should drop a country-map highlight left by an earlier visit. */
   onReject?: () => void;
-  /** Defaults to the live `GET /api/v1/lookup/zip` action. */
   lookup?: (zip: string, year: number) => Promise<ZipLookupResult>;
 }) {
   const [value, setValue] = useState("");

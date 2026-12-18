@@ -8,11 +8,6 @@ type RaceReader = {
   listCandidatesForRace(raceId: string): Promise<import("../types").Candidate[]>;
 };
 
-/**
- * Write-in rows also list the same normalized name on other contests in
- * this state and year. Other candidates keep the filings already on the row.
- * No row is removed.
- */
 export async function withCrossContestFilings(
   repo: RaceReader,
   candidates: PublicCandidate[],

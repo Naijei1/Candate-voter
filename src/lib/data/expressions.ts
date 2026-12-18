@@ -1,8 +1,3 @@
-/**
- * Build an UpdateItem SET expression that aliases every attribute name.
- * DynamoDB reserves words we store (`state` in particular).
- * `createdAt` is set only when the item is first written.
- */
 export function buildSetExpression(attributes: Record<string, unknown>): {
   UpdateExpression: string;
   ExpressionAttributeNames: Record<string, string>;

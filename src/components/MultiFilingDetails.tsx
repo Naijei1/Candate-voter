@@ -1,10 +1,5 @@
-// Classic JSX runtime for `node --import tsx --test`. Next compiles this with the automatic runtime.
 import React, { type ReactNode } from "react";
 
-/**
- * Collapses an existing multi-id note and its links.
- * `count` is the keeper plus alternate FEC ids already on the row.
- */
 export function MultiFilingDetails({
   count,
   children,

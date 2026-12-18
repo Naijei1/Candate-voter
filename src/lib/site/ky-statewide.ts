@@ -1,11 +1,5 @@
 import { portraitFor } from "./stances";
 
-/**
- * Kentucky's two U.S. senators and seven statewide constitutional officers.
- * Every name, party, and term below was checked on an official site on
- * 2026-11-19. Portrait credits and licenses are stored with the images.
- */
-
 export const KY_STATEWIDE_CHECKED = "2026-11-19";
 
 export type StatewideSource = { name: string; url: string };
@@ -15,9 +9,7 @@ export type StatewideOfficial = {
   office: string;
   name: string;
   party: "Republican Party" | "Democratic Party";
-  /** Plain-language term line. */
   term: string;
-  /** Optional extra fact, cited by `noteSource`. */
   note: string | null;
   officialSite: string;
   photo: { src: string; credit: string; sourceUrl: string; license: string } | null;

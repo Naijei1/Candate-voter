@@ -1,6 +1,5 @@
 "use client";
 
-// Classic JSX runtime for `node --import tsx --test`. Next compiles this with the automatic runtime.
 import React, { useId, type KeyboardEvent } from "react";
 import { askPlaceholder } from "@/lib/chat/state-copy";
 import { MAX_CHAT_MESSAGE } from "@/lib/chat/ui";

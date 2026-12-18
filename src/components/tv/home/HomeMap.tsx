@@ -5,7 +5,6 @@ import { ElectionMap } from "../client/home/ElectionMap";
 import { UsGeoMap } from "../UsGeoMap";
 import { SectionLead } from "./SectionLead";
 
-/** Section 2: the U.S. map of real state outlines that zooms into Kentucky, with Federal, State Officers and Local views. */
 export function HomeMap() {
   const state = stateConfig();
   const states = stateRows();

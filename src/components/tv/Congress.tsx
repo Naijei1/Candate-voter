@@ -24,7 +24,6 @@ function partyClass(party: string | null): string {
   return "";
 }
 
-/** Official accounts from congress-legislators. Renders nothing when the dataset lists none. */
 export function SocialLinks({ name, social }: { name: string; social: CongressMember["social"] | undefined }) {
   const links = socialLinks(social);
   if (links.length === 0) return null;
@@ -45,7 +44,6 @@ function roleText(item: MemberAssignment): string {
   return item.subcommittee ? `${item.committee}: ${item.subcommittee} Subcommittee` : item.committee;
 }
 
-/** Committee and subcommittee roles. Leadership roles show first; the full list opens on demand. */
 export function CommitteeRoles({ bioguide, name }: { bioguide: string; name: string }) {
   const items = assignmentsFor(bioguide);
   if (items.length === 0) return null;
@@ -78,7 +76,6 @@ export function CommitteeRoles({ bioguide, name }: { bioguide: string; name: str
   );
 }
 
-/** One line under a list: where committee assignments come from and which Congress they belong to. */
 export function CommitteeSourceLine() {
   return (
     <p className="src">
@@ -167,10 +164,6 @@ function SourceList({ ids }: { ids: string[] }) {
   );
 }
 
-/**
- * The 120th Congress for one state: certified winners, unofficial members-elect, continuing senators and
- * pending seats, each with its source. Hides itself once the weekly sync has the new Congress.
- */
 export function IncomingList({
   delegation,
   stateName,
@@ -214,7 +207,6 @@ export function IncomingList({
   );
 }
 
-/** Nationwide roll-up and a state picker for the officeholders page. Counts of seats only: no votes, margins or projections. */
 export function IncomingElsewhere({ now = new Date() }: { now?: Date }) {
   if (incomingPhase(now).phase === "handed-over") return null;
   const counts = incomingCounts();

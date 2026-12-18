@@ -1,4 +1,3 @@
-/** Fields read from `GET /v1/efile/form2/`. Address fields are intentionally absent. */
 export type FecForm2Filing = {
   candidate_id?: string | null;
   candidate_first_name?: string | null;

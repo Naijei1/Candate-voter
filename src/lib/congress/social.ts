@@ -1,16 +1,9 @@
 import type { CongressMember } from "./legislators";
 
-/**
- * Official accounts for a member of Congress, from legislators-social-media.json
- * (unitedstates/congress-legislators). Handles are checked before they become part of a URL,
- * so a malformed value in the dataset is dropped instead of linked.
- */
-
 export type SocialPlatform = "x" | "facebook" | "youtube" | "instagram";
 
 export type SocialLink = {
   platform: SocialPlatform;
-  /** Platform name as people say it: "X", "Facebook", "YouTube", "Instagram". */
   network: string;
   href: string;
   handle: string;
@@ -24,7 +17,6 @@ const INSTAGRAM_HANDLE = /^[A-Za-z0-9._]{1,30}$/;
 const YOUTUBE_NAME = /^[A-Za-z0-9._\-]{1,100}$/;
 const YOUTUBE_CHANNEL_ID = /^UC[A-Za-z0-9_-]{22}$/;
 
-/** Links in a fixed order: X, Facebook, YouTube, Instagram. Only accounts the dataset lists. */
 export function socialLinks(social: CongressMember["social"] | undefined): SocialLink[] {
   const links: SocialLink[] = [];
   if (!social) return links;
@@ -40,7 +32,6 @@ export function socialLinks(social: CongressMember["social"] | undefined): Socia
   return links;
 }
 
-/** Screen-reader label for one link: "Tommy Tuberville on X, @SenTuberville". */
 export function socialLabel(name: string, link: SocialLink): string {
   return `${name} on ${link.network}, ${link.handle}`;
 }

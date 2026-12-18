@@ -15,7 +15,6 @@ function place(pop: HTMLElement, button: HTMLElement) {
   pop.style.top = `${Math.max(8, top)}px`;
 }
 
-/** A button that opens a native popover: a menu of links, or a small panel. */
 export function PopMenu({
   label,
   button,

@@ -12,7 +12,6 @@ function reducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-/** Fits the state into a top-aligned box `aspect` (height / width) of the map's width, matching the view it hands off to. */
 function zoomFrame(svg: SVGSVGElement, el: HTMLElement, aspect?: number): string | null {
   const path = el.querySelector("path");
   const [, , width, height] = (svg.getAttribute("viewBox") ?? "0 0 960 600").split(" ").map(Number);
@@ -35,7 +34,6 @@ function mark(el: HTMLElement | null): Mark | null {
   return el && d ? { code: el.dataset.code ?? "", d } : null;
 }
 
-/** The nearest state in the arrow's direction, by label anchor. */
 function neighbor(all: HTMLElement[], here: HTMLElement, [dx, dy]: readonly [number, number]): HTMLElement | null {
   const x = Number(here.dataset.x);
   const y = Number(here.dataset.y);
@@ -56,11 +54,6 @@ function neighbor(all: HTMLElement[], here: HTMLElement, [dx, dy]: readonly [num
   return best;
 }
 
-/**
- * Keyboard, hover and zoom for a server-rendered `UsGeoMap`. One state holds the tab stop;
- * arrow keys move between neighbours. Hovered and focused outlines are redrawn on top so
- * shared borders never hide the highlight.
- */
 export function UsGeoMapControls({
   children,
   onHot,
@@ -72,9 +65,7 @@ export function UsGeoMapControls({
   children: ReactNode;
   onHot?: (code: string | null) => void;
   onZoom?: (code: string) => void;
-  /** Set when returning from a zoomed state: the map starts zoomed in on it and eases back out. */
   zoomedFrom?: string;
-  /** Height / width of the view the zoom hands off to. */
   zoomAspect?: number;
   className?: string;
 }) {
@@ -98,7 +89,6 @@ export function UsGeoMapControls({
     const group = svg?.querySelector<SVGGElement>(".geo-g");
     const el = box.current?.querySelector<HTMLElement>(`[data-code="${zoomedFrom}"]`);
     const frame = svg && el ? zoomFrame(svg, el, zoomAspect) : null;
-    // The zoomed view can be much taller than the map; bring the map back if the page shrank past it.
     box.current?.scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" });
     const land = () => {
       moving.current = false;
@@ -125,8 +115,6 @@ export function UsGeoMapControls({
       timer.current = window.setTimeout(land, ZOOM_MS);
     });
     return () => window.cancelAnimationFrame(raf);
-    // Runs once, on the mount that follows a zoom.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const states = () => Array.from(box.current?.querySelectorAll<HTMLElement>("[data-code]") ?? []);

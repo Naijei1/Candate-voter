@@ -4,7 +4,6 @@ import { alertExamples, zipRaceIndex } from "@/lib/tv/home";
 import { ZipFinder } from "../client/home/Locate";
 import { Icon } from "../Icon";
 
-/** Section 8: a ZIP code to your races today, and an honest look at the law alerts that come next. */
 export function HomeAffects({ headingLevel = 2 }: { headingLevel?: 1 | 2 }) {
   const state = stateConfig();
   const examples = alertExamples();

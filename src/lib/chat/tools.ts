@@ -55,7 +55,6 @@ import { canonicalUrl, humanRaceTitle } from "./polish";
 import type { ChatSource } from "./types";
 
 const LIST_DEFAULT = 20;
-/** One state is at most 52 House seats plus one Senate race. */
 const LIST_STATE_DEFAULT = 80;
 const LIST_MAX = 80;
 const SEARCH_DEFAULT = 10;
@@ -69,23 +68,11 @@ export type ToolContext = {
   repo: ApiRepository;
   env: Record<string, string | undefined>;
   now: Date;
-  /** Origin plus base path, no trailing slash. */
   root: string;
-  /**
-   * Page or request year. Tool calls that omit `cycle` stay on this year
-   * instead of the whole public index window.
-   */
   cycle?: number;
-  /** Postal code from the Ask page. Tools use it when the model omits state. */
   state?: string;
-  /** Five-digit ZIP from the Ask page. */
   zip?: string;
-  /**
-   * Page contest. When set, list and search read this race only.
-   * A state panel that lists every district does not set it.
-   */
   raceId?: string;
-  /** Chamber of `raceId`. Tool filters cannot switch chambers. */
   office?: Race["office"];
 };
 
@@ -104,7 +91,6 @@ type ToolSpec = {
   description: string;
   inputSchema: Record<string, unknown>;
   run: (input: Record<string, unknown>, ctx: ToolContext) => Promise<ToolOutput>;
-  /** Checked-in dataset with its own retrieval date. Not stamped with the FEC ingest time. */
   staticData?: true;
 };
 
@@ -665,7 +651,6 @@ function fiftyState(input: Record<string, unknown>, ctx: ToolContext): { ok: tru
   return { ok: true, value: stateConfig(code) };
 }
 
-/** Kentucky's full-guide page has no Congress sections; they live on /officeholders. */
 function sectionPath(state: { code: string; slug: string }, section: "delegation" | "incoming"): string {
   return state.code === "KY" ? `/officeholders#${section === "incoming" ? "incoming" : "o-s"}` : `/states/${state.slug}#${section}`;
 }
@@ -720,7 +705,6 @@ async function listOfficeholders(input: Record<string, unknown>, ctx: ToolContex
   );
 }
 
-/** Says only what the returned seats' statuses say, so a certified seat is never called unofficial. */
 function incomingNote(statuses: string[]): string {
   const parts: string[] = [];
   if (statuses.includes("certified")) parts.push("Seats marked certified have a result certified by the state, named in each seat's source.");
@@ -1167,11 +1151,6 @@ function chatRace(race: Race): Race & ReturnType<typeof contestAnnotation> {
   return { ...race, ...contestAnnotation(race) };
 }
 
-/**
- * Model-facing copy of a tool payload.
- * Candidates keep one readable `party` string. Raw `partyLabel` keys are omitted.
- * `empty: true` race stubs are left as returned.
- */
 export function modelToolContent(content: Record<string, unknown>): Record<string, unknown> {
   return shapeModelValue(content) as Record<string, unknown>;
 }
@@ -1263,7 +1242,6 @@ function resolveCycles(
   return { ok: true, cycles: cyclesFromEnv(ctx.env, ctx.now) };
 }
 
-/** Page race, year, chamber, and state win over a drifted tool argument. */
 function contestMismatch(raceId: string, ctx: ToolContext, allowSameState = false): string | null {
   const pageState = ctx.raceId ? stateFromRaceId(ctx.raceId) : ctx.state;
   const foundState = stateFromRaceId(raceId);

@@ -2,11 +2,6 @@ import type { Candidate } from "../types";
 import { partyCode, partyLabel } from "../format";
 import { normalizePersonName } from "./names";
 
-/**
- * Same normalized name on the same race. One-token names are not merged.
- * The race id already includes office, cycle, and jurisdiction, so two
- * people who only share a surname in different contests stay separate.
- */
 export function samePersonKey(
   candidate: Pick<Candidate, "raceId" | "displayName">,
 ): string | null {
@@ -15,11 +10,6 @@ export function samePersonKey(
   return `${candidate.raceId}|${tokens}`;
 }
 
-/**
- * Presidential filers only. Ingest still reuses one candidate id for a
- * repeated presidential name. Senate and House duplicates are collapsed
- * on read so each FEC id's party stays on its own stored row.
- */
 export function presidentialPersonKey(
   candidate: Pick<Candidate, "office" | "raceId" | "displayName">,
 ): string | null {
@@ -28,14 +18,9 @@ export function presidentialPersonKey(
 }
 
 export type CollapsedCandidate = Candidate & {
-  /** Other stored rows for this name on this race. Empty when there is one filing. */
   alternateFilings: Candidate[];
 };
 
-/**
- * One display row per person on a race. The keeper is the latest FEC load
- * timestamp, then the lexicographically smallest candidate id.
- */
 export function collapseSamePerson(candidates: readonly Candidate[]): CollapsedCandidate[] {
   const groups = new Map<string, Candidate[]>();
   const passthrough: CollapsedCandidate[] = [];
@@ -60,7 +45,6 @@ export function collapseSamePerson(candidates: readonly Candidate[]): CollapsedC
   return kept;
 }
 
-/** @deprecated Use collapseSamePerson. Presidential rows are included there. */
 export function dedupePresidential(candidates: readonly Candidate[]): Candidate[] {
   return collapseSamePerson(candidates);
 }
@@ -74,7 +58,6 @@ export type SamePersonDuplicatePlan = {
 
 export type PresidentialDuplicatePlan = SamePersonDuplicatePlan;
 
-/** Groups that still have more than one stored candidate id. */
 export function planSamePersonDuplicates(
   candidates: readonly Candidate[],
 ): SamePersonDuplicatePlan[] {
@@ -110,10 +93,6 @@ export function planPresidentialDuplicates(
   return planSamePersonDuplicates(candidates.filter((candidate) => candidate.office === "president"));
 }
 
-/**
- * One line for a collapsed row. Each party is named once. Every FEC id in
- * the group is listed so a citation can point at the filing that reported it.
- */
 export function multiFilingNote(keeper: Candidate, alternates: readonly Candidate[]): string | null {
   if (alternates.length === 0) return null;
   const byParty = new Map<string, string[]>();
@@ -139,7 +118,6 @@ function pickKeeper(group: readonly Candidate[]): Candidate {
   })[0] as Candidate;
 }
 
-/** Normalized given name plus surname, or null for a single token such as Cher. */
 export function personMatchKey(displayName: string): string | null {
   return personTokens(displayName);
 }

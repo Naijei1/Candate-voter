@@ -22,12 +22,6 @@ export function pointDistance(a: Point, b: Point): number {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
-/**
- * Next pan after a one-finger drag or a two-finger pinch, before clamping.
- * When `frameCenter` is set, a pinch keeps the map point under the finger
- * midpoint (the gesture focal point) under the fingers. The stage scales
- * around its center, so the translation absorbs that focal shift.
- */
 export function nextPan(
   start: Pan,
   startMid: Point,
@@ -59,14 +53,11 @@ export function nextPan(
 }
 
 export type PanLimits = {
-  /** Lowest pinch scale. Defaults to 1 so a fitted map cannot shrink away. */
   minScale?: number;
-  /** Unscaled drawing size. Larger than the frame when the map covers a tall stage. */
   contentWidth?: number;
   contentHeight?: number;
 };
 
-/** Keep the map on screen. At 1x a drag can still move it by about half the frame. */
 export function clampPan(pan: Pan, width: number, height: number, limits?: PanLimits): Pan {
   const minScale = limits?.minScale ?? MIN_SCALE;
   const scale = Math.min(MAX_SCALE, Math.max(minScale, pan.scale));
@@ -90,7 +81,6 @@ export type SheetSnaps = {
   full: number;
 };
 
-/** Snap a dragged sheet. Pulling well below the peek dismisses it. */
 export function sheetSnap(
   height: number,
   snaps: SheetSnaps,

@@ -1,16 +1,9 @@
 import directory from "../../../data/local-governments/index.json";
 import { STATE_CODES, isStateCode, type StateCode } from "../states";
 
-/**
- * Local government directory: every Census-listed county, city, town or township, special district and
- * school system, by state. Per-state files in data/local-governments/ are loaded on demand on the
- * server only (never in the browser bundle). Built by scripts/build-local-governments.py.
- */
-
 export const GOVERNMENT_CATEGORIES = ["county", "municipal", "township", "special", "school", "dependent-school"] as const;
 export type GovernmentCategory = (typeof GOVERNMENT_CATEGORIES)[number];
 
-/** The five types a visitor filters by. School districts include the dependent systems Census lists separately. */
 export const GOVERNMENT_TYPES = [
   { id: "county", label: "County", plural: "Counties", categories: ["county"] },
   { id: "municipal", label: "Municipal", plural: "Municipal governments", categories: ["municipal"] },
@@ -37,7 +30,6 @@ export const DIRECTORY_SOURCES: readonly DirectorySource[] = INDEX.sources;
 export const DIRECTORY_TOTALS = INDEX.totals;
 export const DIRECTORY_CENSUS_URL = INDEX.sources[0]?.url ?? "https://www.census.gov/data/datasets/2026/econ/gus/public-use-files.html";
 
-/** Per-state file shape; rows are positional arrays (see build script). */
 type StateFile = {
   code: string;
   name: string;
@@ -57,14 +49,11 @@ type StateFile = {
 
 export type CouncilOffices = { total: number; groups: Array<{ title: string; seats: number }>; sources: string[] };
 export type Government = {
-  /** Census unit ID. */
   id: string;
-  /** Display name: Census's name with capital letters fixed. */
   name: string;
   rawName: string;
   type: GovernmentType;
   category: GovernmentCategory;
-  /** Census's "local type or function", e.g. "City" or "Local Fire Protection". */
   kind: string;
   county: string | null;
   body: string | null;
@@ -92,7 +81,6 @@ export function typeLabel(id: GovernmentType): string {
   return GOVERNMENT_TYPES.find((type) => type.id === id)?.label ?? id;
 }
 
-/** Parsed files stay for the life of the server process (webpack keeps imported JSON anyway): about 25 MB of heap if every state is visited. */
 const loaders = new Map<string, Promise<LoadedState>>();
 
 async function loadFile(code: string): Promise<StateFile> {
@@ -104,12 +92,10 @@ export type LoadedState = {
   code: StateCode;
   name: string;
   file: StateFile;
-  /** Lowercased "name kind" for search, in row order. */
   haystack: string[];
   kinds: string[];
 };
 
-/** Reads one state's file once and keeps it for later requests. Returns null for a non-state code. */
 export function loadGovernments(code: string): Promise<LoadedState> | null {
   const upper = code.toUpperCase();
   if (!isStateCode(upper) || !INDEX.states[upper]) return null;
@@ -146,7 +132,6 @@ export function directoryStateCodes(): StateCode[] {
 const ROMAN = /^(?:i{1,3}|iv|v|vi{0,3}|ix|x{1,3})$/i;
 const KEEP_UPPER = new Set(["USA", "US", "ISD", "CUSD", "FPD", "PUD", "LLC", "BOCES", "ESD", "MUD", "WCID", "NW", "NE", "SW", "SE"]);
 
-/** "CITY OF O'FALLON" → "City Of O'Fallon". Census abbreviations (SCH, DIST) stay as written. */
 export function displayName(raw: string): string {
   if (raw !== raw.toUpperCase()) return raw;
   return raw
@@ -164,7 +149,6 @@ export function displayName(raw: string): string {
     .replace(/\b(Of|The|And|For|In|On|At)\b(?!$)/g, (word, _w, offset: number) => (offset === 0 ? word : word.toLowerCase()));
 }
 
-/** Census gives most addresses without "http://". Anything that is not a plain web address is dropped. */
 export function websiteHref(stored: string): string | null {
   if (!stored) return null;
   const href = /^https:\/\//.test(stored) ? stored : `http://${stored}`;
@@ -228,13 +212,11 @@ export function countyIndex(state: LoadedState, county: string | null | undefine
   return index >= 0 ? index : null;
 }
 
-/** Normalizes untrusted query text: trimmed, single-spaced, capped. */
 export function cleanQuery(value: unknown): string {
   const text = typeof value === "string" ? value : "";
   return text.replace(/\s+/g, " ").trim().slice(0, MAX_QUERY_LENGTH);
 }
 
-/** Filters one state's records. `q` matches every word against the name and Census type, in any order. */
 export function searchGovernments(state: LoadedState, query: GovernmentQuery = {}): GovernmentPage {
   const { file } = state;
   const words = cleanQuery(query.q).toLowerCase().split(" ").filter(Boolean);
@@ -269,14 +251,12 @@ export function searchGovernments(state: LoadedState, query: GovernmentQuery = {
   };
 }
 
-/** Counts by type for the same filters, ignoring the type filter itself (for the filter chips). */
 export function countByType(state: LoadedState, query: Omit<GovernmentQuery, "type" | "page"> = {}): Record<GovernmentType, number> {
   const out = Object.fromEntries(GOVERNMENT_TYPES.map((type) => [type.id, 0])) as Record<GovernmentType, number>;
   for (const type of GOVERNMENT_TYPES) out[type.id] = searchGovernments(state, { ...query, type: type.id, pageSize: 1 }).total;
   return out;
 }
 
-/** County board offices (WhoGoverns) for one county, when reported. */
 export function countyBoard(state: LoadedState, county: string | null | undefined): CountyBoard | null {
   const index = countyIndex(state, county);
   if (index === null) return null;
@@ -289,7 +269,6 @@ export function countyBoard(state: LoadedState, county: string | null | undefine
   };
 }
 
-/** The county government's own record, for its governing-body label. */
 export function countyGovernment(state: LoadedState, county: string | null | undefined): Government | null {
   const index = countyIndex(state, county);
   if (index === null) return null;
@@ -301,12 +280,10 @@ export function countyNames(state: LoadedState): string[] {
   return state.file.counties.slice().sort((a, b) => a.localeCompare(b, "en"));
 }
 
-/** Source lines for a source ID list, as they appear under the list. */
 export function directorySources(ids: ReadonlyArray<string>): DirectorySource[] {
   return DIRECTORY_SOURCES.filter((source) => ids.includes(source.id));
 }
 
-/** Query string for a list link. Empty values are left out. */
 export function governmentsHref(code: string, query: { q?: string; county?: string; type?: string; kind?: string; page?: number } = {}): string {
   const params = new URLSearchParams();
   if (query.q) params.set("q", query.q);

@@ -2,10 +2,6 @@ import { createHash, timingSafeEqual } from "node:crypto";
 
 const BEARER = /^Bearer\s+(\S+)$/i;
 
-/**
- * Compare two strings without short-circuiting on the first differing byte.
- * Digests are fixed length, so this also covers keys of different lengths.
- */
 export function timingSafeStringEqual(left: string, right: string): boolean {
   const a = createHash("sha256").update(left, "utf8").digest();
   const b = createHash("sha256").update(right, "utf8").digest();
@@ -20,10 +16,6 @@ function warnMissingKey(): void {
   console.error("CANDATE_API_KEY is not set; refusing /api/v1 requests.");
 }
 
-/**
- * Accept `Authorization: Bearer <key>` and/or `X-Api-Key: <key>`.
- * When both are sent, both must match. An empty server key never matches.
- */
 export function authorizeApiRequest(
   request: Request,
   env: Record<string, string | undefined>,

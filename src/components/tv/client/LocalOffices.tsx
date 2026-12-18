@@ -5,7 +5,6 @@ import type { LocalCategory, LocalOffice } from "@/lib/local/offices";
 
 type Category = { id: LocalCategory; label: string };
 
-/** Local offices as one ruled table with All / County / City / Judicial / School / Special Districts text tabs. Without JavaScript every row shows. Who is running is one page-level note, not a badge per row. */
 export function LocalOffices({ offices, categories, last }: { offices: LocalOffice[]; categories: ReadonlyArray<Category>; last?: ReactNode }) {
   const [pick, setPick] = useState<LocalCategory | "all">("all");
   const used = categories.filter((category) => offices.some((office) => office.category === category.id));

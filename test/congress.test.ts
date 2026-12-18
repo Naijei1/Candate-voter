@@ -59,7 +59,6 @@ test("delegation lookups for Kentucky, California, New York, Texas and Wyoming",
   assert.equal(wy.representatives[0]?.district, 0);
   assert.equal(seatLabel(wy.representatives[0]!), "U.S. Representative, at-large");
   assert.equal(memberForRace("2026-house-WY-00", now)[0]?.name, wy.representatives[0]?.name);
-  // 2026 is a regular Class 2 Senate election, so the Wyoming Senate race names only its Class 2 holder.
   assert.deepEqual(memberForRace("2026-senate-WY", now).map((member) => member.name), ["Cynthia M. Lummis"]);
 });
 

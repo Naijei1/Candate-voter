@@ -11,7 +11,6 @@ export function currentKentuckyOfficeholders(now = new Date()) {
   );
 }
 
-/** The member whose term ends when the next term for this seat begins. */
 export function officeholderForSeat(office: "senate" | "house", district: number | null, termEnd = CONGRESSIONAL_TERM_START.slice(0, 10)) {
   return data.find((member) => member.office === office && member.district === district && member.termEnd === termEnd) ?? null;
 }
@@ -22,10 +21,6 @@ export function currentOfficeFor(candidateId: string, name?: string) {
   );
 }
 
-/**
- * The officeholder page's name when it is the same person with a shorter form
- * ("James Comer" for "James R. Comer"). Otherwise the stored name.
- */
 export function shownName(legalName: string, candidateId?: string): string {
   const office = currentOfficeFor(candidateId ?? "", legalName);
   if (!office || office.name === legalName) return legalName;

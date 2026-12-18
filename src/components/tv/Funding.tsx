@@ -3,7 +3,6 @@ import { dayLabel } from "@/lib/format";
 import { formatMoney, shortMoney } from "@/lib/finance/model";
 import { ExtLink } from "./ExtLink";
 
-/** Plain words for each kind of money. PAC is spelled out where it first appears. */
 export const PLAIN_SOURCE: Record<FundingPart, string> = {
   individuals: "Individual people",
   committees: "Political action committees (PACs) and other groups",
@@ -15,14 +14,12 @@ function wholeDollars(value: number): string {
   return formatMoney(Math.round(value)).replace(/\.00$/, "");
 }
 
-/** Each kind of money with an amount above zero, largest first. */
 export function largestFirst(row: FundingBreakdown): Array<{ key: FundingPart; label: string; className: string; amount: number }> {
   return FUNDING_PARTS.map((part) => ({ key: part.key, label: PLAIN_SOURCE[part.key], className: part.className, amount: row[part.key] ?? 0 }))
     .filter((part) => part.amount > 0)
     .sort((a, b) => b.amount - a.amount);
 }
 
-/** "Individual people" to "individual people", keeping "PACs" as is. */
 export function lowerFirst(text: string): string {
   return text.charAt(0).toLowerCase() + text.slice(1);
 }
@@ -32,7 +29,6 @@ export function fundingLabel(name: string, row: FundingBreakdown): string {
   return `${name} raised ${shortMoney(row.receipts ?? 0)}: ${parts.join(", ")}.`;
 }
 
-/** One stacked bar, largest source first. The amounts are listed as text beside it. */
 export function FundingBar({ name, row }: { name: string; row: FundingBreakdown; compact?: boolean }) {
   const parts = largestFirst(row);
   if (parts.length === 0 || !row.receipts || row.receipts <= 0) return null;
@@ -45,7 +41,6 @@ export function FundingBar({ name, row }: { name: string; row: FundingBreakdown;
   );
 }
 
-/** Where the money came from, in plain words, largest first. */
 export function FundingKey({ row, compact }: { row: FundingBreakdown; compact?: boolean }) {
   const parts = largestFirst(row);
   if (parts.length === 0) return null;
@@ -66,7 +61,6 @@ export function fundingCoverage(row: FundingBreakdown): string {
   return `Federal Election Commission totals, ${row.cycle} cycle${row.coverageEnd ? `, through ${dayLabel(row.coverageEnd)}` : ""}`;
 }
 
-/** Raised total, then sources in plain words. The FEC link sits under Sources. */
 export function FundingBlock({ name, row }: { name: string; row: FundingBreakdown | null }) {
   if (!row || row.status !== "ok" || row.receipts == null) {
     return (

@@ -1,11 +1,5 @@
 import { STATE_CODES, isStateCode, type StateCode } from "../states";
 
-/**
- * Current members of Congress for the 50 states, built from the public
- * unitedstates/congress-legislators dataset (CC0). Delegates for D.C. and the
- * territories are left out: the site covers the 50 states.
- */
-
 export const LEGISLATORS_CURRENT_URL = "https://unitedstates.github.io/congress-legislators/legislators-current.json";
 export const LEGISLATORS_SOCIAL_URL = "https://unitedstates.github.io/congress-legislators/legislators-social-media.json";
 export const LEGISLATORS_SOURCE_NAME = "unitedstates/congress-legislators";
@@ -18,21 +12,13 @@ export type CongressMember = {
   bioguide: string;
   state: StateCode;
   office: CongressOffice;
-  /** House district number. `0` is an at-large seat. Null for senators. */
   district: number | null;
-  /** Senate class 1, 2 or 3. Null for representatives. */
   senateClass: number | null;
-  /** Party name spelled out, e.g. "Democratic", "Republican", "Independent". */
   party: string;
   termStart: string;
   termEnd: string;
-  /** Official website from the dataset. Null when the dataset has none. */
   url: string | null;
   fecIds: string[];
-  /**
-   * Official account handles from legislators-social-media.json. Only keys the dataset lists.
-   * `twitter` is the handle on X. `youtube` is the channel's custom name and `youtubeId` its channel id.
-   */
   social: { twitter?: string; facebook?: string; youtube?: string; youtubeId?: string; instagram?: string };
 };
 
@@ -42,7 +28,6 @@ export type CongressDataset = {
   socialSourceUrl: string;
   projectUrl: string;
   license: string;
-  /** ISO time the sync script read the dataset. */
   retrievedAt: string;
   members: CongressMember[];
 };
@@ -116,7 +101,6 @@ function socialHandles(row: RawSocial | undefined): CongressMember["social"] {
   return handles;
 }
 
-/** One member per current term. Rows that are missing a name, id, state or term dates are skipped, not guessed. */
 export function buildCongressDataset(input: {
   current: unknown;
   social?: unknown;
@@ -188,7 +172,6 @@ export function compareMembers(a: CongressMember, b: CongressMember): number {
   );
 }
 
-/** Problems that should stop a sync from replacing the checked-in file. */
 export function datasetProblems(dataset: CongressDataset): string[] {
   const problems: string[] = [];
   const senators = dataset.members.filter((member) => member.office === "senate");

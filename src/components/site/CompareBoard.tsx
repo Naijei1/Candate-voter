@@ -240,7 +240,6 @@ export function CompareBoard({
   );
 }
 
-/** Phone columns follow the Left and Right choices. The other cards stay after them. */
 export function orderedPair(selected: readonly CompareCandidate[], pair: readonly string[]): CompareCandidate[] {
   const seen = new Set<string>();
   const paired: CompareCandidate[] = [];

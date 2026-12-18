@@ -88,7 +88,6 @@ export function profileFor(candidateId: string): KyProfile {
   return corrected(candidateId, { ...empty, ...byId[candidateId] });
 }
 
-/** Latest source date among the records a profile shows. Not the election day. */
 export function profileRecordDate(profile: KyProfile, extra: Array<string | null | undefined> = []): string | null {
   const dates = [
     profile.bio?.sourceDate,
@@ -126,7 +125,6 @@ export function linkLabel(link: ProfileLink): string {
   return link.kind === "office" ? "Official site" : "Campaign site";
 }
 
-/** First sourced sentence. Null when no biography is stored, or the cut is too short to trust. */
 export function jobLine(candidateId: string): string | null {
   const text = profileFor(candidateId).bio?.text?.trim();
   if (!text) return null;

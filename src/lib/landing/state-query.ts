@@ -1,17 +1,12 @@
 import { isPostalState } from "../data/states";
 import { normalizeZip } from "../lookup/zip-view";
 
-/** Postal code in `?state=`, or null when the query has none. */
 export function postalFromSearch(search: string): string | null {
   const params = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
   const value = params.get("state")?.trim().toUpperCase() ?? "";
   return isPostalState(value) ? value : null;
 }
 
-/**
- * Query string with `state` set. Other parameters, including `year`, stay.
- * The result always includes the leading `?` when it is non-empty.
- */
 export function searchWithState(search: string, postal: string): string {
   const params = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
   params.set("state", postal.trim().toUpperCase());
@@ -20,22 +15,10 @@ export function searchWithState(search: string, postal: string): string {
   return query ? `?${query}` : "";
 }
 
-/**
- * Postal to paint on the country map.
- * A `state` query wins while that sheet is open. `remembered` is only a
- * ZIP visit, so browser Back from that visit can keep the highlight after
- * `state` leaves the query. A manual state tap is not remembered.
- */
 export function highlightedPostal(urlPostal: string | null, remembered: string | null): string | null {
   return urlPostal ?? remembered;
 }
 
-/**
- * Next ZIP highlight to keep after a URL sync.
- * State and ZIP together remember that state. A state with no ZIP is a
- * manual tap, so the country map must forget it. A URL with no state leaves
- * the memory alone — browser Back from a ZIP visit lands there.
- */
 export function nextRememberedPostal(
   urlPostal: string | null,
   urlZip: string | null,
@@ -46,16 +29,11 @@ export function nextRememberedPostal(
   return remembered;
 }
 
-/** Five-digit ZIP in `?zip=`, or null when the query has none. */
 export function zipFromSearch(search: string): string | null {
   const params = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
   return normalizeZip(params.get("zip") ?? "");
 }
 
-/**
- * State page opened from a ZIP lookup. `state` and `zip` are both set.
- * Other parameters, including `year`, stay.
- */
 export function searchWithZip(search: string, postal: string, zip: string): string {
   const params = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
   const code = postal.trim().toUpperCase();
@@ -73,11 +51,6 @@ export type MapContext = {
   zip?: string | null;
 };
 
-/**
- * Keep year, state, and zip on a path. Zip is kept only with a real state,
- * because a ZIP view is the state map for that code.
- * A hash on `path` stays after the query.
- */
 export function withPreservedQuery(path: string, query: MapContext): string {
   const params = new URLSearchParams();
   const year = query.year == null ? "" : String(query.year).trim();
@@ -93,12 +66,10 @@ export function withPreservedQuery(path: string, query: MapContext): string {
   return serialized ? `${base}?${serialized}${hash}` : `${base}${hash}`;
 }
 
-/** Home URL for Back to map, including state and zip when they are present. */
 export function mapHomeHref(query: MapContext): string {
   return withPreservedQuery("/", query);
 }
 
-/** Query string with `state` removed. Other parameters, including `year`, stay. */
 export function searchWithoutState(search: string): string {
   const params = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
   params.delete("state");
@@ -107,10 +78,6 @@ export function searchWithoutState(search: string): string {
   return query ? `?${query}` : "";
 }
 
-/**
- * Home year change. On `/`, the current query (including `state`) is kept.
- * Other paths return to the home index for that year.
- */
 export function yearNavigationHref(pathname: string, search: string, year: number): string {
   if (pathname !== "/") return `/?year=${encodeURIComponent(String(year))}`;
   const params = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);

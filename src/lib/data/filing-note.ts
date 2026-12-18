@@ -1,9 +1,5 @@
 import type { PersonFiling } from "./person-filings";
 
-/**
- * One sentence when the same person has more than one Form 2.
- * A single filing stays quiet. The row itself is never removed.
- */
 export function personFilingNote(filings: readonly PersonFiling[]): string | null {
   if (filings.length < 2) return null;
   const fecIds = [

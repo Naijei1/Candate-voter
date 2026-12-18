@@ -3,16 +3,13 @@ import { REFUSALS, candidateEvidence, candidatesWithEvidence, type Claim, type C
 
 export type CompareSummary = {
   raceId: string;
-  /** `ai`: a model wrote the differ/agree claims and every one passed the citation check. */
   mode: "ai" | "records";
   know: Claim[];
   differ: Claim[];
   agree: Claim[];
-  /** Optional explanation for an empty section. */
   differRefusal: string | null;
   agreeRefusal: string | null;
   notice: string | null;
-  /** The candidate records this answer could cite, for the side-by-side list and the source links. */
   evidence: Evidence[];
 };
 
@@ -32,9 +29,7 @@ Reply with JSON only, no prose: {"differ":[{"text":"...","cites":["E1","E4"]}],"
 
 const MAX_CLAIMS = 4;
 const MAX_TEXT = 320;
-// Leave room for full-race answers and any reasoning tokens the model uses.
 const MAX_OUTPUT_TOKENS = 1_800;
-/** Endorsements, predictions and ratings. A claim that matches any of these is dropped, citations or not. */
 const BANNED: readonly RegExp[] = [
   /\b(vote for|should vote|should (?:pick|choose|support)|we recommend|recommended)\b/i,
   /\b(will win|likely to win|expected to win|going to win|favou?red|favou?rite to|toss-?up|lean[s]? (republican|democrat)|flip(s|ped)?|front-?runner|underdog|ahead in the polls)\b/i,
@@ -52,7 +47,6 @@ export function compareUserMessage(basis: CompareBasis): string {
   return `Race: ${basis.title}, Kentucky, November 3, 2026.\nCandidates: ${basis.people.map((person) => person.name).join("; ")}.${topic}\nRecords:\n${lines.join("\n")}`;
 }
 
-/** Keep only claims that cite real records from two or more candidates. Everything else is dropped. */
 export function validateClaims(raw: unknown, basis: CompareBasis): Claim[] {
   if (!Array.isArray(raw)) return [];
   const owner = new Map(basis.evidence.filter((row) => row.personId).map((row) => [row.id, row.personId]));
@@ -100,10 +94,6 @@ export function recordsOnlySummary(basis: CompareBasis, notice: string | null): 
   };
 }
 
-/**
- * Ask the model for differ/agree claims, then keep only the ones that pass
- * `validateClaims`. On any failure the visitor gets the records-only view.
- */
 export async function summarizeRace(
   basis: CompareBasis,
   deps: { converse: ConverseFn | null; modelId: string; signal?: AbortSignal },

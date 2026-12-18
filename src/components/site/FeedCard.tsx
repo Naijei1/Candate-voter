@@ -4,7 +4,6 @@ import { thumbnail } from "@/lib/site/thumbnail";
 import { portraitFor } from "@/lib/site/stances";
 import type { TodayCard } from "@/lib/site/today";
 
-/** Two letters for a committee or group mark. No logo files are stored, so this is drawn, not copied. */
 export function groupInitials(group: string): string {
   const words = group
     .replace(/[^A-Za-z0-9 ]/g, " ")

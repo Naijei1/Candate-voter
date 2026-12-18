@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-/** Built on first render so importing a module that names icons never evaluates JSX. */
 const iconPaths = () =>
   ({
     ext: <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />,

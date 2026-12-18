@@ -1,6 +1,5 @@
 "use client";
 
-// Classic JSX runtime for `node --import tsx --test`. Next compiles this with the automatic runtime.
 import React, {
   memo,
   useCallback,
@@ -23,7 +22,6 @@ const ARROW: Record<string, readonly [number, number]> = {
   ArrowDown: [0, 1],
 };
 
-/** Extra hit area for states that are only a few pixels wide. */
 const HIT_RADIUS: Record<string, number> = {
   MA: 14,
   MD: 14,
@@ -35,14 +33,12 @@ const HIT_RADIUS: Record<string, number> = {
   RI: 18,
   DC: 22,
 };
-/** DC is a few pixels wide at this scale, so the shape stays clickable without a colliding abbreviation. */
 const HIDE_LABEL = new Set(["DC"]);
 
 type UsMapProps = {
   mapId: string;
   labelled: boolean;
   selected: string | null;
-  /** Postal under the pointer. Other states dim while this is set. */
   hot?: string | null;
   statesWithRaces: readonly string[];
   onSelect: (postal: string) => void;
@@ -110,8 +106,6 @@ export function UsMap({
 
   function onMapPointerDown(event: PointerEvent<SVGSVGElement>) {
     if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
-    // Mouse and pen would focus the path and draw a rectangular ring.
-    // Keyboard focus still arrives through Tab and the arrow keys.
     event.preventDefault();
     blurMapFocus(event.currentTarget);
   }
@@ -275,7 +269,6 @@ const StatePath = memo(function StatePath({
   );
 });
 
-/** Shared gutter east of the coast. Leaders turn here, left of every label. */
 const CALLOUT_GUTTER_X = 968;
 
 function calloutLane(callout: { x1: number; y1: number; x2: number; y2: number }): string {
@@ -325,7 +318,6 @@ const StateLabel = memo(function StateLabel({
   );
 });
 
-/** Shared borders belong to more than one fill. The smaller state keeps the click. */
 function smallestShapeAt(svg: SVGSVGElement, clientX: number, clientY: number, mapId: string): string | null {
   const ctm = svg.getScreenCTM();
   if (!ctm) return null;

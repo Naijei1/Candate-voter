@@ -25,7 +25,6 @@ export function signedDistance([x, y]: Point, polygon: Point[][]): number {
   return (inside ? 1 : -1) * Math.sqrt(distance);
 }
 
-/** Search cells whose upper distance bound can still improve the best point. */
 export function labelPoint(polygon: Point[][]): Point {
   const xs = polygon[0].map(([x]) => x);
   const ys = polygon[0].map(([, y]) => y);

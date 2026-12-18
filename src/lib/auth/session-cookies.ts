@@ -15,7 +15,6 @@ export function shouldRefresh(idToken: string | undefined, refreshToken: string 
   const payload = idToken?.split(".")[1];
   if (!payload) return true;
   try {
-    // Expiry is only a scheduling hint. currentUser verifies the signed token.
     const { exp } = JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/"))) as { exp?: unknown };
     return typeof exp !== "number" || !Number.isFinite(exp) || exp <= nowSeconds + 60;
   } catch {

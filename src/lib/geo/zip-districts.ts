@@ -1,35 +1,17 @@
 import { HOUSE_SEATS, canonicalDistrict, isSingleSeat } from "../data/at-large";
 import { isPostalState } from "../data/states";
 
-/**
- * ZIP → congressional districts for the 2026 maps (120th Congress).
- * The state district map uses the same TIGERweb 120th layer, saved in
- * `public/geo/cd120`.
- *
- * Census TIGERweb is public and needs no API key. A ZIP Code Tabulation
- * Area can overlap more than one district, so the lookup intersects the
- * ZCTA boundary with the 120th Congressional District layer and keeps every
- * district in the state that contains the ZCTA internal point. A point
- * geocode would hide the extra districts.
- *
- * Results are cached in memory on this server process. The Census calls
- * share a hard deadline under the client timeout. AbortSignal alone does
- * not settle a stalled request, so the lookup also races a timer.
- */
-
 const TIGER =
   "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Current/MapServer";
 const ZCTA_LAYER = 2;
 const CD_LAYER = 54;
 const STATE_LAYER = 80;
 
-/** Shared budget for the ZCTA, state, and district requests. */
 export const LOOKUP_BUDGET_MS = 7_000;
 const HIT_TTL_MS = 24 * 60 * 60 * 1000;
 const MISS_TTL_MS = 60 * 60 * 1000;
 const MAX_CACHE = 5_000;
 
-/** State and territory FIPS codes Census returns on the district layer. */
 const FIPS_TO_POSTAL: Record<string, string> = {
   "01": "AL",
   "02": "AK",
@@ -91,7 +73,6 @@ const FIPS_TO_POSTAL: Record<string, string> = {
 
 export type ZipDistrictHit = {
   state: string;
-  /** Two-digit districts, at-large as `00`, ascending. */
   districts: string[];
 };
 
@@ -205,11 +186,6 @@ function isLookupTimeout(error: unknown): boolean {
   );
 }
 
-/**
- * Keep districts in the ZCTA's state. Single-seat jurisdictions, including
- * delegate districts Census codes as 98, use district `00`.
- * Returns null when the ZIP does not resolve to one supported state.
- */
 export function resolveDistricts(
   state: StateHit | "conflict" | "unresolved" | null,
   cds: readonly CdHit[],

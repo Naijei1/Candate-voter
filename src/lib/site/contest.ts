@@ -16,11 +16,9 @@ import { missingKyBallotCandidates } from "@/lib/site/ky-ballot";
 import { isKentuckyFederalRaceId } from "@/lib/site/ky-race-id";
 import type { Race } from "@/lib/types";
 
-/** Kentucky pilot cycle from the October 30, 2026 brief. */
 export const PILOT_YEAR = 2026;
 
 export type FilingLoad = Pick<RaceListResponse, "races" | "refreshedAt"> & {
-  /** False when DynamoDB could not be read. Stubs are the ballot structure, not a roster. */
   filingsLoaded: boolean;
 };
 

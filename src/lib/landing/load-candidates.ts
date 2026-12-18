@@ -1,6 +1,5 @@
 import type { CandidatePreview, RaceCandidatesResult } from "@/lib/landing/candidates";
 
-/** Client wait for the state-panel server action. A healthy read is well under a second. */
 export const CANDIDATE_LOAD_TIMEOUT_MS = 10_000;
 
 export type CandidateCacheEntry =
@@ -16,11 +15,6 @@ export class CandidateLoadTimeout extends Error {
 
 type LoadCandidates = (raceIds: string[]) => Promise<RaceCandidatesResult>;
 
-/**
- * Resolve the panel load, or a failed result if it hangs or throws.
- * Abort is the caller's cancellation (state change) and is rethrown so the
- * caller can ignore it instead of flashing an error for a race the visitor left.
- */
 export async function loadCandidatesForRacesWithTimeout(
   raceIds: string[],
   options: {
@@ -32,7 +26,6 @@ export async function loadCandidatesForRacesWithTimeout(
   if (options.signal?.aborted) throw abortError();
   const timeoutMs = options.timeoutMs ?? CANDIDATE_LOAD_TIMEOUT_MS;
   const pending = Promise.resolve().then(() => options.load(raceIds));
-  // A late rejection after the deadline must not become an unhandled rejection.
   void pending.catch(() => {});
 
   try {
@@ -46,10 +39,6 @@ export async function loadCandidatesForRacesWithTimeout(
   }
 }
 
-/**
- * Every requested id leaves the loading state. A successful payload that
- * omits an id is a failure for that id, not a reason to keep "Loading…".
- */
 export function applyCandidateLoad(
   prev: ReadonlyMap<string, CandidateCacheEntry>,
   requestedIds: readonly string[],

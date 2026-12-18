@@ -1,10 +1,3 @@
-/**
- * Display normalization for names taken from FEC Form 2.
- * Placeholder tokens such as "n/a" are removed. All-caps words become
- * title case. Tokens that already mix case, and short all-caps initials,
- * are left as written.
- */
-
 const PLACEHOLDER = /^(?:n\/a|n\.a\.)$/i;
 const INITIALS = /^(?:[A-Za-z]\.){1,4}$/;
 const ROMAN = /^(?:II|III|IV|VI|VII|VIII|IX|XI|XII)$/i;
@@ -22,7 +15,6 @@ const PARTICLES = new Set([
   "du",
 ]);
 
-/** True when the whole string is only an n/a placeholder. */
 export function isPlaceholderName(value: string | null | undefined): boolean {
   const text = value?.trim() ?? "";
   if (!text) return false;
@@ -30,9 +22,6 @@ export function isPlaceholderName(value: string | null | undefined): boolean {
   return tokens.length > 0 && tokens.every((token) => isPlaceholderToken(token));
 }
 
-/**
- * Readable display name, or null when nothing remains after placeholder removal.
- */
 export function normalizePersonName(value: string | null | undefined): string | null {
   const text = value?.trim() ?? "";
   if (!text) return null;
@@ -44,7 +33,6 @@ export function normalizePersonName(value: string | null | undefined): string | 
   return tokens.join(" ");
 }
 
-/** Filed string with placeholder tokens removed and the same casing rules. */
 export function normalizeFiledName(value: string | null | undefined): string | null {
   return normalizePersonName(value);
 }

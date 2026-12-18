@@ -7,10 +7,6 @@ import type { ZipDistrictHit } from "../geo/zip-districts";
 
 import { versioned, type ZipLookupResponse } from "./v1-types";
 
-/**
- * Geography ids are always returned. `races` keeps only rows stored for this
- * year, in the same order, using the same race objects as the race index.
- */
 export function zipLookupBody(input: {
   zip: string;
   year: number;

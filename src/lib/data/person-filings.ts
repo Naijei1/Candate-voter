@@ -1,7 +1,6 @@
 import type { FederalOffice } from "../types";
 import { personMatchKey } from "./dedupe";
 
-/** One FEC id on one contest. Rows are not removed when this list is long. */
 export type PersonFiling = {
   fecId: string | null;
   office: FederalOffice;
@@ -59,7 +58,6 @@ export type PersonRow = {
   multiFiling?: boolean;
 };
 
-/** Same-race FEC ids for one display row, keeper first. */
 export function personFilingsForRow(row: PersonRow): PersonFiling[] {
   const place = contestPlace(row.raceId, row.office);
   const rows: Array<AlternateLike & { raceId: string }> = [
@@ -88,10 +86,6 @@ export function personFilingsForRow(row: PersonRow): PersonFiling[] {
   );
 }
 
-/**
- * Attach the same person's filings across contests in one state and year.
- * Every input row is returned. Nothing is hidden.
- */
 export function linkPersonFilings<T extends PersonRow>(rows: readonly T[]): T[] {
   const prepared = rows.map((row) => {
     const place = contestPlace(row.raceId, row.office);

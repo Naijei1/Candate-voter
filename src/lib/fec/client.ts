@@ -3,7 +3,6 @@ import type { FecForm2Filing, FecForm2Page, FecForm2Query } from "./types";
 export const FEC_API_BASE_URL = "https://api.open.fec.gov/v1";
 export const FORM2_PATH = "/efile/form2/";
 
-/** Pages per run. 500 pages is 50,000 filings, well above a full federal pass. */
 export const MAX_PAGES_SAFETY = 500;
 
 const MAX_ATTEMPTS = 5;
@@ -27,7 +26,6 @@ export type FecClientOptions = {
   apiKey: string;
   baseUrl?: string;
   minDelayMs?: number;
-  /** api.data.gov hourly cap. 1,000 is the free key. 7,200 is the raised key from APIinfo@fec.gov. */
   hourlyLimit?: number;
   fetch?: typeof fetch;
   sleep?: (ms: number) => Promise<void>;
@@ -42,24 +40,6 @@ export type FetchedForm2Page = {
   results: FecForm2Filing[];
 };
 
-/**
- * OpenFEC client for electronic Form 2 filings.
- *
- * Endpoint: `GET https://api.open.fec.gov/v1/efile/form2/`
- * Docs: https://api.open.fec.gov/developers/
- *
- * The API key is the `api_key` query parameter (api.data.gov). `DEMO_KEY` is
- * the public demo key. A successful response on 2026-10-26 reported
- * `x-ratelimit-limit: 10` for DEMO_KEY. A free registered key allows
- * 1,000 calls per hour. Each call returns at most 100 rows.
- *
- * `min_load_timestamp` is inclusive (`column >= value` in openFEC) and
- * accepts a calendar date (`YYYY-MM-DD`), not a time. This client sends
- * the date portion of the stored cursor, so the boundary day is read again.
- * This client retries 429 and 5xx with exponential backoff and honors
- * `Retry-After` up to two minutes. A longer window is raised so the job
- * can save its cursor and run again on the next schedule.
- */
 export class FecClient {
   private readonly apiKey: string;
   private readonly baseUrl: string;
@@ -145,10 +125,6 @@ export class FecClient {
     return url;
   }
 
-  /**
-   * Cycle totals for many candidates in one state. One page is up to 100 candidates.
-   * https://api.open.fec.gov/developers/#/candidate/get_v1_candidates_totals_
-   */
   async *iterateCandidateTotals(query: { cycle: number; state: string; maxPages?: number }): AsyncGenerator<Record<string, unknown>[]> {
     const cap = Math.min(Math.max(query.maxPages ?? 20, 1), 20);
     for (let page = 1; page <= cap; page += 1) {
@@ -176,7 +152,6 @@ export class FecClient {
     return results[0] ?? null;
   }
 
-  /** `GET /committee/{id}/totals/` for one cycle: receipts by source, spending and cash. */
   async getCommitteeTotals(committeeId: string, cycle: number): Promise<Record<string, unknown> | null> {
     const url = this.endpoint(`/committee/${encodeURIComponent(committeeId)}/totals/`, {
       cycle: String(cycle),
@@ -329,7 +304,6 @@ export class FecClient {
   }
 }
 
-/** Calls per hour when FEC_HOURLY_LIMIT is unset: under the free key's 1,000. */
 export const DEFAULT_FEC_HOURLY_LIMIT = 900;
 
 export function fecHourlyLimitFromEnv(
@@ -358,7 +332,6 @@ function clampPerPage(value: number | undefined): number {
   return Math.min(100, Math.max(1, Math.floor(value)));
 }
 
-/** OpenFEC rejects datetimes on this filter. Keep the calendar date. */
 export function fecLoadDate(timestamp: string): string {
   const date = timestamp.trim().slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {

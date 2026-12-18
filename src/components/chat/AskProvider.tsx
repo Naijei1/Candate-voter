@@ -63,7 +63,6 @@ export function AskProvider({ cycles, children }: { cycles: number[]; children: 
   );
 }
 
-/** Race, candidate, and state pages publish ids the Ask request should send. */
 export function AskPageContext(context: ChatContextInput) {
   const { replacePageContext } = useAsk();
   const { raceId, candidateId, cycle, state, zip, messagePrefix, label } = context;

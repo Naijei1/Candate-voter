@@ -10,11 +10,6 @@ export type IngestLambdaEvent = {
   minLoadTimestamp?: string | null;
 };
 
-/**
- * EventBridge target. The DynamoDB client is cached for the execution
- * environment on first use. The function reads `CANDATE_TABLE_NAME`,
- * `FEC_API_KEY`, `FEC_HOURLY_LIMIT` and `CANDATE_STATES` from the environment.
- */
 let repo: ReturnType<typeof createDynamoRepository> | undefined;
 
 export async function handler(

@@ -1,15 +1,12 @@
-// Classic JSX runtime for `node --import tsx --test`. Next compiles this with the automatic runtime.
 import React from "react";
 import { CALLOUT_POSTALS } from "@/lib/geo/state-labels";
 import { US_MAP_VIEW, US_STATE_SHAPES, type UsStateShape } from "@/lib/geo/us-states";
 
 export type GeoState = { code: string; name: string; href: string; covered: boolean };
 
-/** Extra click area, in viewBox units, for states only a few pixels wide. */
 const HIT_RADIUS: Record<string, number> = { MA: 12, MD: 12, NH: 12, NJ: 12, VT: 13, CT: 13, DE: 15, RI: 15, DC: 15 };
 const NO_LABEL = new Set([...CALLOUT_POSTALS, "MD", "HI"]);
 
-/** Small states draw last so their enlarged hit areas sit on top of their neighbours. */
 const ORDER = [...US_STATE_SHAPES].sort((a, b) => Number(a.postal in HIT_RADIUS) - Number(b.postal in HIT_RADIUS));
 
 function stateLabel(row: GeoState, zoomable: boolean): string {
@@ -39,10 +36,6 @@ function Shape({ shape, row, zoomable, tabbable, idBase }: { shape: UsStateShape
   );
 }
 
-/**
- * Every state's real outline (Albers USA, Alaska and Hawaii inset). Server-rendered so
- * the path data ships once, in the HTML. `UsGeoMapControls` adds keyboard, hover and zoom.
- */
 export function UsGeoMap({ states, zoomable = false, idBase, label }: { states: GeoState[]; zoomable?: boolean; idBase: string; label: string }) {
   const byCode = new Map(states.map((row) => [row.code, row]));
   const start = states.find((row) => row.covered)?.code ?? states[0]?.code;

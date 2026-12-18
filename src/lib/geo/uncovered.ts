@@ -5,7 +5,6 @@ import { isCdFeatureCollection, projectCollection, type ProjectedDistrict } from
 
 export type OutlineMap = { viewBox: string; districts: ProjectedDistrict[]; count: number };
 
-/** District outlines for a state the site does not cover yet. Geometry only, from the Census file. */
 export function outlineMap(postal: string): OutlineMap {
   const count = houseDistrictCodes(postal).length;
   try {

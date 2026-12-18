@@ -35,7 +35,6 @@ export type RunIngestOptions = {
   maxPages?: number;
   perPage?: number;
   states?: ReadonlySet<string>;
-  /** Overrides the stored cursor for this run. */
   minLoadTimestamp?: string | null;
   resetWatermark?: boolean;
   dryRun?: boolean;
@@ -204,11 +203,6 @@ export async function runIngest(options: RunIngestOptions): Promise<IngestSummar
   }
 }
 
-/**
- * A later Form 2 for the same presidential name reuses the candidate id
- * already stored or already seen in this run. House and Senate ids are
- * left alone.
- */
 async function assignPresidentialIdentity(
   repo: VoterRepository,
   candidate: Candidate,

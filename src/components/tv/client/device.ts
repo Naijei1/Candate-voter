@@ -1,7 +1,5 @@
 "use client";
 
-/** Small helpers for things saved on this device. Nothing here leaves the browser. */
-
 export function readJson<T>(key: string, fallback: T): T {
   try {
     const raw = localStorage.getItem(key);
@@ -17,7 +15,6 @@ export function writeJson(key: string, value: unknown) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    // Storage can be full or blocked; the page still works without it.
   }
 }
 

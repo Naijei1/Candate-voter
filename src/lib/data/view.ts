@@ -14,7 +14,6 @@ import { personFilingsForRow, type PersonFiling } from "./person-filings";
 import { expectedRaceById } from "./expected-races";
 import { normalizeFiledName, normalizePersonName } from "./names";
 
-/** Another FEC id for the same person on this race. Party is the code that filing reported. */
 export type AlternateFiling = {
   candidateId: string;
   fecCandidateId: string | null;
@@ -25,25 +24,12 @@ export type AlternateFiling = {
 };
 
 export type PublicCandidate = Candidate & {
-  /** Uppercase FEC party code, or null when the filing left it blank. */
   partyCode: string | null;
-  /** Readable label for `partyCode`. Not an endorsement. */
   partyLabel: string;
-  /** Other FEC ids collapsed into this display row. Empty when this is the only filing. */
   alternateFilings: AlternateFiling[];
-  /**
-   * Short note when the same name was filed under more than one FEC id.
-   * Each party is named once. Null for a single filing.
-   */
   multiFilingNote: string | null;
-  /**
-   * This person's FEC ids on this race and, when linked, on other contests
-   * in the same state and year. The row itself is never removed.
-   */
   filings: PersonFiling[];
-  /** True when any filing in `filings` is a write-in (W or WRI). */
   writeIn: boolean;
-  /** True when `filings` lists more than one FEC id or contest. */
   multiFiling: boolean;
 };
 
@@ -52,7 +38,6 @@ type RaceLookup = {
   listCandidatesForRace(raceId: string): Promise<Candidate[]>;
 };
 
-/** Drop placeholder names and normalize casing, party code, and race id. */
 export function cleanCandidate(candidate: Candidate): Candidate | null {
   const displayName =
     normalizePersonName(candidate.displayName) ??
@@ -106,7 +91,6 @@ export function presentCandidate(
   };
 }
 
-/** Party labels on a collapsed row, keeper first, each distinct label once. */
 export function displayedPartyLabels(candidate: PublicCandidate): string[] {
   const labels = [candidate.partyLabel, ...candidate.alternateFilings.map((row) => row.partyLabel)];
   const seen = new Set<string>();
@@ -119,7 +103,6 @@ export function displayedPartyLabels(candidate: PublicCandidate): string[] {
   return unique;
 }
 
-/** Party codes on a collapsed row, keeper first, each distinct code once. */
 export function displayedPartyCodes(candidate: PublicCandidate): Array<string | null> {
   const codes = [candidate.partyCode, ...candidate.alternateFilings.map((row) => row.partyCode)];
   const seen = new Set<string>();
@@ -133,7 +116,6 @@ export function displayedPartyCodes(candidate: PublicCandidate): Array<string | 
   return unique;
 }
 
-/** Rewrite a single-seat House race that was stored under district 01. */
 export function presentRace(race: Race): Race {
   if (race.office !== "house" || !race.state || !race.district) {
     const raceId = canonicalRaceId(race.raceId);
@@ -152,7 +134,6 @@ export function presentRace(race: Race): Race {
   };
 }
 
-/** One row per canonical race id. A real at-large row wins over a legacy district 01 row. */
 export function visibleRaces(races: readonly Race[]): Race[] {
   const best = new Map<string, { presented: Race; original: Race }>();
   for (const race of races) {
@@ -212,7 +193,6 @@ export async function loadPublicCandidates(
   });
 }
 
-/** Drop a House row whose district is not apportioned. Multi-seat `00` is not at-large. */
 function listedContest(race: Race): boolean {
   if (race.office !== "house") return true;
   return isListedHouseDistrict(race.state, race.district);

@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "../Icon";
 
-/** Serif title, one line of lead and the link to the full page, all on the left gutter. Shared by every homepage section. */
 export function SectionLead({
   id,
   title,

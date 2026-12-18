@@ -25,7 +25,6 @@ import { Icon } from "./Icon";
 
 const number = new Intl.NumberFormat("en-US");
 
-/** Source line shown under every local-government view. */
 export function GovernmentSourceLine() {
   return (
     <p className="src">
@@ -38,7 +37,6 @@ export function GovernmentSourceLine() {
   );
 }
 
-/** Filter form. A plain GET form, so it works without JavaScript. */
 export function GovernmentFilters({
   code,
   counties,
@@ -118,7 +116,6 @@ function CouncilLine({ council }: { council: NonNullable<Government["council"]> 
   );
 }
 
-/** One government as a ruled row: name and type on the first line, its body, council and website below. */
 export function GovernmentCard({ item }: { item: Government }) {
   const typeLabel = GOVERNMENT_TYPES.find((type) => type.id === item.type)?.label ?? "";
   return (
@@ -227,7 +224,6 @@ export function CountyBoardPanel({ board, county, body }: { board: CountyBoard |
   );
 }
 
-/** "Local governments" section for a state page or /local: counts by type, a search form and a link to the full list. */
 export async function LocalGovernmentsSection({ code, stateName, headingId = "h-lg", headingLevel = 2 }: { code: string; stateName: string; headingId?: string; headingLevel?: 2 | 3 }) {
   const summary = governmentSummary(code);
   const loading = loadGovernments(code);
@@ -286,7 +282,6 @@ export async function LocalGovernmentsSection({ code, stateName, headingId = "h-
 
 export type { GovernmentType };
 
-/** Counts by type for one county, with its board offices and a link to the filtered list. */
 export async function CountyGovernmentsSection({ code, countyName, stateName }: { code: string; countyName: string; stateName: string }) {
   const loading = loadGovernments(code);
   if (!loading) return null;

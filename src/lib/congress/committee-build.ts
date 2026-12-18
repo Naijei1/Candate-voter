@@ -1,12 +1,5 @@
 import type { CongressMember } from "./legislators";
 
-/**
- * Committee and subcommittee roles for members of Congress, built from the public
- * unitedstates/congress-legislators committees-current.json and committee-membership-current.json
- * files (CC0). The files describe the Congress now in session; the 120th Congress sets its own
- * assignments after it convenes on Jan. 3, 2027.
- */
-
 export const COMMITTEES_URL = "https://unitedstates.github.io/congress-legislators/committees-current.json";
 export const COMMITTEE_MEMBERSHIP_URL = "https://unitedstates.github.io/congress-legislators/committee-membership-current.json";
 
@@ -14,16 +7,13 @@ export type CommitteeChamber = "house" | "senate" | "joint";
 export type CommitteeRole = "Chair" | "Vice Chair" | "Co-chair" | "Ranking Member" | "Ex Officio";
 
 export type Committee = {
-  /** Thomas id, e.g. "HSAG" (House Agriculture). */
   id: string;
   chamber: CommitteeChamber;
   name: string;
   url: string | null;
-  /** Subcommittee ids are the committee id plus two digits, e.g. "HSAG15". */
   subcommittees: { id: string; name: string }[];
 };
 
-/** One assignment: committee or subcommittee id and the member's role, if the dataset lists one. */
 export type Assignment = [id: string, role: CommitteeRole | null];
 
 export type CommitteeDataset = {
@@ -32,12 +22,9 @@ export type CommitteeDataset = {
   membershipSourceUrl: string;
   projectUrl: string;
   license: string;
-  /** The Congress the assignments belong to. */
   congress: number;
-  /** ISO time the sync script read the dataset. */
   retrievedAt: string;
   committees: Committee[];
-  /** Assignments by member bioguide id, ordered full committees first, then subcommittees. */
   memberships: Record<string, Assignment[]>;
 };
 
@@ -55,7 +42,6 @@ function text(value: unknown): string | null {
   return typeof value === "string" && value.trim() ? value.trim() : null;
 }
 
-/** "Chairman" and "Chairwoman" become "Chair" so the label does not depend on the member's gender. */
 export function normalizeRole(title: unknown): CommitteeRole | null {
   const raw = text(title)?.toLowerCase();
   if (!raw) return null;
@@ -129,7 +115,6 @@ export function buildCommitteeDataset(input: {
   };
 }
 
-/** Problems that should stop a sync from replacing the checked-in file. */
 export function committeeProblems(dataset: CommitteeDataset): string[] {
   const problems: string[] = [];
   const ids = new Set(dataset.committees.flatMap((committee) => [committee.id, ...committee.subcommittees.map((sub) => sub.id)]));
@@ -142,19 +127,12 @@ export function committeeProblems(dataset: CommitteeDataset): string[] {
   return problems;
 }
 
-/** The Congress number in session on a date: the 119th began Jan. 3, 2025 and the 120th begins Jan. 3, 2027 (noon Eastern). */
 export function congressNumber(now: Date): number {
   const year = now.getUTCFullYear();
   const beforeSwearingIn = year % 2 === 1 && now.getTime() < Date.UTC(year, 0, 3, 17);
   return Math.floor(((beforeSwearingIn ? year - 1 : year) - 1789) / 2) + 1;
 }
 
-/**
- * Which Congress to label the assignments with. The calendar says the next Congress has started, but the
- * upstream files keep the old assignments until the committees organize. Move to the new number only when
- * at least half of the members' assignments differ from the checked-in file, so a sync right after Jan. 3
- * does not relabel old roles.
- */
 export function resolveCongress(input: { existing: Pick<CommitteeDataset, "congress" | "memberships"> | null; next: Pick<CommitteeDataset, "memberships">; now: Date }): number {
   const calendar = congressNumber(input.now);
   const { existing } = input;
@@ -166,7 +144,6 @@ export function resolveCongress(input: { existing: Pick<CommitteeDataset, "congr
   return unchanged / members.length >= 0.5 ? existing.congress : calendar;
 }
 
-/** One line per member keeps weekly sync pull requests readable. */
 export function serializeCommitteeDataset(dataset: CommitteeDataset): string {
   const { memberships, committees, ...head } = dataset;
   const lines = Object.entries(memberships).map(([bioguide, list]) => `    ${JSON.stringify(bioguide)}: ${JSON.stringify(list)}`);

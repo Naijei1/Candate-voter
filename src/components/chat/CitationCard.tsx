@@ -1,6 +1,5 @@
 "use client";
 
-// Classic JSX runtime for `node --import tsx --test`. Next compiles this with the automatic runtime.
 import React, { useEffect, useState } from "react";
 import { basePathFromEnv } from "@/lib/base-path";
 import { dayLabel, instantDateTime } from "@/lib/format";

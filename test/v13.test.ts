@@ -12,7 +12,6 @@ import { siteIndex } from "../src/lib/tv/site-index";
 import { MOBILE_TABS } from "../src/components/site/MobileNavigation";
 
 test("header, phone menu and tab bar share one list of section names", () => {
-  // v15: eight sections, Home plus four of them on the phone tab bar, and the alerts bell in the header.
   assert.deepEqual(
     SECTIONS.map((item) => item.label),
     ["Election Map", "AI Tool", "News", "Finances", "Races to Watch", "Compare", "Affects Me", "Podcast & Videos"],
@@ -68,12 +67,10 @@ test("compare shows full sentences and labels the swap control", () => {
 
 test("race page has Compare at the top and a single Ask panel", () => {
   const race = readFileSync("src/app/races/[raceId]/page.tsx", "utf8");
-  // v14: the order is result note, candidates, then Compare as a secondary button above the tabs.
   const order = ["<ElectionNote", "<RaceCards", "Compare {lastName(pair[0].name)}", "<Tabs "].map((tag) => race.indexOf(tag));
   assert.ok(order.every((index) => index > 0), String(order));
   assert.deepEqual([...order].sort((a, b) => a - b), order);
   assert.match(race, /<Link className="btn outline" href=\{compareHref\}>/);
-  // v15 phase 2: the one Ask panel is the live race-scoped RaceAsk docked beside the page.
   assert.equal(race.match(/<RaceAsk /g)?.length, 1);
   assert.doesNotMatch(race, /ask-fab|id: "overview"|id: "polls"/);
 });

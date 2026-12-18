@@ -56,7 +56,6 @@ test("pulling the sheet below a peek dismisses, otherwise it snaps", () => {
 });
 
 test("explore and district maps still use the pan gesture", () => {
-  // v12 replaced drag-to-pan with zoom buttons over a natively scrollable map box.
   const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
   const maps = readFileSync(new URL("../src/components/tv/client/Maps.tsx", import.meta.url), "utf8");
   const sources = readFileSync(new URL("../src/app/sources/page.tsx", import.meta.url), "utf8");

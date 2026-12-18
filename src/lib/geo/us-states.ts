@@ -1,14 +1,7 @@
-/**
- * Geographic state outlines in an Albers USA projection (Alaska and Hawaii inset).
- * Paths come from U.S. Census cartographic boundaries via the us-atlas TopoJSON
- * distribution (ISC license; Census and Natural Earth source data are public domain).
- * Coordinates are viewBox units at one decimal place.
- */
 export const US_MAP_VIEW = { width: 960, height: 600 } as const;
 
 export type UsStateShape = {
   postal: string;
-  /** Abbreviation anchor in viewBox coordinates. */
   x: number;
   y: number;
   d: string;
@@ -68,5 +61,4 @@ export const US_STATE_SHAPES: readonly UsStateShape[] = [
   { postal: "WY", x: 350.3, y: 195.3, d: "M406.2,159.1L406.1,161.7L403.3,194.2L403.3,194.4L402.8,200.5L399.3,242.2L387.2,241.1L386.8,241.1L373.4,239.8L365.8,239L362.2,238.5L344.1,236.4L335.5,235.4L322.2,233.6L314.6,232.6L306.8,231.4L303.9,231.1L296.6,229.9L291.4,229.1L292.7,221.2L293.4,217.4L294.7,208.3L296.7,196.4L297.2,193.5L300.3,174.2L300.3,173.7L301.7,164.6L302.4,159.9L302.9,157.4L303.3,154.3L304,149.3L304.5,146.6L308.4,147.2L309.5,147.6L313.9,148.2L314.5,148.2L316.9,148.6L318.2,148.7L322.7,149.4L332.8,150.7L333.4,150.9L344.9,152.5L361.4,154.5L362.1,154.7L369.6,155.6L378.9,156.6L380.2,156.6L387.1,157.3L400.2,158.6Z" },
 ];
 
-/** The 50 states and DC, each with an outline above. */
 export const US_POSTALS: ReadonlySet<string> = new Set(US_STATE_SHAPES.map((shape) => shape.postal));

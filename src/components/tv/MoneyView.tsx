@@ -20,7 +20,6 @@ function GiftName({ row }: { row: GiftRow }) {
   return path ? <Link href={path}>{text}</Link> : text;
 }
 
-/** Who gives to one campaign: sources in plain words first, then groups that gave, then per-report detail. */
 export function MoneyView({ person }: { person: PersonView & { funding: FundingBreakdown } }) {
   const funding = person.funding;
   const committee = campaignCommittee(person);

@@ -17,11 +17,6 @@ import type { Candidate, Filing, IngestWatermark, Race } from "../types";
 
 export { racesByOffice } from "../races";
 
-/**
- * Server-component reads with request deduplication and cached partition queries.
- * Callers render an empty state when a query returns no rows.
- */
-
 export function logReadError(operation: string, error: unknown): void {
   const name = error instanceof Error ? error.name : "Error";
   const message = error instanceof Error ? error.message : "unknown error";
@@ -50,7 +45,6 @@ export async function readRaceIndex(
 ): Promise<{
   cycles: number[];
   groups: Array<{ cycle: number; races: Race[] }>;
-  /** Ingest cursor write time. Same value as API `refreshedAt`. Null when none is stored. */
   refreshedAt: string | null;
 }> {
   const cycles = cyclesFromEnv(env, now);
@@ -97,7 +91,6 @@ export const readWatermark = cache(
   },
 );
 
-/** Top-level index `refreshedAt`. A watermark miss omits the banner; it does not drop the races. */
 async function readIndexRefreshedAt(): Promise<string | null> {
   try {
     return (await readWatermark())?.updatedAt ?? null;
@@ -113,7 +106,6 @@ export async function loadCandidateFilings(repo: Pick<VoterRepository, "listFili
 
 export const readFilingsForCandidate = cache((candidateId: string) => loadCandidateFilings(createDynamoRepository(), candidateId));
 
-/** Alphabetical by display name. Party is not a sort key. */
 export function sortCandidates(candidates: readonly Candidate[]): Candidate[] {
   return [...candidates].sort((a, b) => {
     const byName = a.displayName.localeCompare(b.displayName, "en");
@@ -122,7 +114,6 @@ export function sortCandidates(candidates: readonly Candidate[]): Candidate[] {
   });
 }
 
-/** Newest FEC load timestamp first. This is chronology, not a ranking. */
 export function sortFilings(filings: readonly Filing[]): Filing[] {
   return [...filings].sort((a, b) => {
     const byLoad = (b.fecLoadTimestamp ?? "").localeCompare(a.fecLoadTimestamp ?? "");

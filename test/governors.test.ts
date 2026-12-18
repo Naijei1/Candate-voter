@@ -158,7 +158,6 @@ test("KY governor: a wrong party in the model's answer is replaced by the record
 });
 
 test("KY governor: a party guessed from the state's Congress delegation is replaced by the governor record", async () => {
-  // Only the Congress tool ran; the governor is not on those records, so the governor record is fetched.
   const converse = model([
     tool("list_officeholders", { state: "KY" }),
     text(json("The governor is not in my records, but Kentucky's senators are Republican, so the governor is probably a Republican.")),

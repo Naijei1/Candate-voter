@@ -32,8 +32,6 @@ test("posts on X stay hidden when the bearer token is unset", async () => {
 });
 
 test("the home page leads with the hero, the Kentucky map, and FEC activity", () => {
-  // v15: the hero is THE VOTE over the archive film, with the tagline, Use My Location and See My Races.
-  // The election status line (with "See official results") sits right under it, then the Election Map.
   const page = readFileSync("src/app/page.tsx", "utf8");
   const hero = readFileSync("src/components/tv/home/HomeHero.tsx", "utf8");
   const css = readFileSync("src/app/globals.css", "utf8");

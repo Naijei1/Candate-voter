@@ -32,7 +32,6 @@ async function setFilter(topic: string, arn: string, policy: string) {
   }));
 }
 
-// The caller holds the follow lock while saving the follow and syncing its filter.
 export async function changeAlertFollows(sub: string, write: () => Promise<void>): Promise<void> {
   const topic = alertsTopic();
   if (!topic) return write();
@@ -66,7 +65,6 @@ export async function setEmailAlerts(user: VerifiedUser, enabled: boolean, topic
     if (!enabled) {
       if (arn && current) {
         if (current.PendingConfirmation === "true") {
-          // AWS won't delete a pending email subscription. Mute it before removing it from the account.
           await usersClient().send(new PutCommand({
             TableName: usersTableName(), Item: { pk: CANCELED, sk: arn, sub: user.sub },
           }));
@@ -86,7 +84,6 @@ export async function setEmailAlerts(user: VerifiedUser, enabled: boolean, topic
     }));
     const subscriptionArn = result.SubscriptionArn;
     if (!subscriptionArn?.startsWith(`${topic}:`)) throw new Error("SNS did not return a subscription ARN");
-    // SNS can return an existing ARN when the same address subscribes again.
     const canceledKey = { pk: CANCELED, sk: subscriptionArn };
     const canceled = await usersClient().send(new GetCommand({ TableName: usersTableName(), Key: canceledKey, ConsistentRead: true }));
     if (canceled.Item || (current && current.FilterPolicy !== policy)) await setFilter(topic, subscriptionArn, policy);

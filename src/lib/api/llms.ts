@@ -1,4 +1,3 @@
-/** Plain-text index for agents. Paths are absolute for the host that served the file. */
 export function llmsText(input: { origin: string; basePath: string }): string {
   const root = `${input.origin}${input.basePath}`;
   return `# THE VOTE

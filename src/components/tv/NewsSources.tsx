@@ -29,7 +29,6 @@ function SourceCard({ item }: { item: NewsSource }) {
   );
 }
 
-/** One state's six outlets, three liberal beside three conservative, with the lean key. Headlines and links only. */
 export function NewsSources({ directory }: { directory: StateNewsDirectory }) {
   const liberal = directory.sources.filter((item) => item.side === "liberal");
   const conservative = directory.sources.filter((item) => item.side === "conservative");

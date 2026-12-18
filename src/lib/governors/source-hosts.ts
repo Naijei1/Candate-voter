@@ -1,9 +1,3 @@
-/**
- * Hosts the governor records cite: NGA and each governor's official state page.
- * The Ask citation filter allows these hosts. A test checks the list covers every
- * source URL in data/us-governors.json, so a rebuild that adds a host fails until
- * the host is listed here.
- */
 export const GOVERNOR_SOURCE_HOSTS: readonly string[] = [
   "azgovernor.gov",
   "delaware.gov",

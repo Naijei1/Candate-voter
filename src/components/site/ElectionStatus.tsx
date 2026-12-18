@@ -9,7 +9,6 @@ export function electionIsOver(now = new Date()): boolean {
   return kentuckyPollsClosed(now);
 }
 
-/** Full box on the home guide. Compact line on race, compare, and candidate pages. */
 export function ElectionStatus({ compact = false, now = new Date() }: { compact?: boolean; now?: Date }) {
   if (!electionIsOver(now)) {
     if (compact) return <ResultsNote now={now} />;

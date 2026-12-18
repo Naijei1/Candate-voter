@@ -1,14 +1,11 @@
 import data from "../../../data/us-history.json";
 
-/** Presidents, vice presidents and the party makeup of every Congress since 1789. See scripts/build-us-history.py. */
-
 export type Seat = { party: string; count: number };
 
 export type OfficeTerm = {
   number: number;
   name: string;
   start: string;
-  /** Null while the person is still in office. */
   end: string | null;
   party: string;
   ideologyScore: number | null;
@@ -20,9 +17,7 @@ export type President = OfficeTerm;
 export type VicePresident = OfficeTerm & { servedUnder: string[] };
 
 export type Chamber = {
-  /** Party with the majority or the most seats. Null on a tie in the House. */
   control: string | null;
-  /** majority: over half the seats. plurality: the most seats, not over half. tie: even split. listed: control as Senate.gov lists it, with fewer seats than the other party. */
   basis: "majority" | "plurality" | "tie" | "listed";
   controlNote?: string | null;
   seats: Seat[];
@@ -39,7 +34,6 @@ export type CongressRow = {
   number: number;
   start: string;
   end: string;
-  /** True while the party counts come from unofficial race calls. */
   unofficial?: boolean;
   senate: Chamber;
   house: Chamber;
@@ -59,7 +53,7 @@ const history = data as unknown as HistoryFile;
 
 export const HISTORY_SOURCES = history.sources;
 export const HISTORY_RETRIEVED_AT = history.retrievedAt;
-/** The workbook says presidents and vice presidents were confirmed on this day. */
+
 export const OFFICEHOLDERS_CONFIRMED = "2026-12-03";
 
 export const presidents = (): readonly President[] => history.presidents;
@@ -68,7 +62,6 @@ export const congresses = (): readonly CongressRow[] => history.congresses;
 
 export type CongressStatus = "past" | "current" | "incoming";
 
-/** From the dates, so the labels change on Jan. 3, 2027 without a data edit. */
 export function congressStatus(row: Pick<CongressRow, "start" | "end">, now: Date): CongressStatus {
   const day = now.toISOString().slice(0, 10);
   if (day < row.start) return "incoming";
@@ -88,17 +81,14 @@ function overlaps(a: { start: string; end: string | null }, b: { start: string; 
   return a.start < (b.end ?? FOREVER) && (a.end ?? FOREVER) > b.start;
 }
 
-/** Vice presidents whose term overlaps the presidency. Two for a president whose vice president changed. */
 export function vicePresidentsOf(president: President): VicePresident[] {
   return vicePresidents().filter((vp) => overlaps(vp, president));
 }
 
-/** Presidents a vice president served beside, from the workbook's "served under" column. */
 export function presidentsOf(vp: VicePresident): string[] {
   return vp.servedUnder;
 }
 
-/** The president in office on a day, or null before the first inauguration. */
 export function presidentOn(day: string): President | null {
   return presidents().find((p) => p.start <= day && day < (p.end ?? FOREVER)) ?? null;
 }
@@ -107,7 +97,6 @@ export function yearOf(day: string): number {
   return Number(day.slice(0, 4));
 }
 
-/** Presidents in office on any day of the year. */
 export function presidentsInYear(year: number): President[] {
   return presidents().filter((p) => overlaps(p, { start: `${year}-01-01`, end: `${year + 1}-01-01` }));
 }
@@ -116,7 +105,6 @@ export function vicePresidentsInYear(year: number): VicePresident[] {
   return vicePresidents().filter((vp) => overlaps(vp, { start: `${year}-01-01`, end: `${year + 1}-01-01` }));
 }
 
-/** Congresses that sat during any part of the year. A Congress ends the day before the next one starts. */
 export function congressesInYear(year: number): CongressRow[] {
   const window = { start: `${year}-01-01`, end: `${year + 1}-01-01` };
   return congresses().filter((c) => overlaps({ start: c.start, end: c.end }, window));
@@ -130,7 +118,6 @@ export function congressYears(c: Pick<CongressRow, "start" | "end">): string {
   return `${yearOf(c.start)}\u2013${yearOf(c.end)}`;
 }
 
-/** Party style key for a tag. Only the two current parties get a party color. */
 export function historyPartyKey(label: string): "rep" | "dem" | "oth" {
   const text = label.trim().toLowerCase();
   if (text === "republican") return "rep";
@@ -150,7 +137,6 @@ export function basisLabel(chamber: Chamber): string | null {
   return null;
 }
 
-/** "53 Republican, 46 Democratic, 1 other" in seat order. */
 export function seatsLine(chamber: Chamber): string {
   const parts = [...chamber.seats]
     .sort((a, b) => b.count - a.count)

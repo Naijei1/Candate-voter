@@ -5,7 +5,6 @@ import { withBasePath } from "@/lib/base-path";
 import { Icon } from "../Icon";
 import { openReport, toast, type ReportTarget } from "./device";
 
-/** The corrections API stores at most 2,000 characters, including the source and page lines. */
 const MAX_NOTE = 2000;
 
 export function ReportButton({ candidateId, className = "linkbtn", children }: { candidateId?: string; className?: string; children?: React.ReactNode }) {

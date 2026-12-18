@@ -23,7 +23,6 @@ function Name({ person }: { person: HomePerson }) {
   );
 }
 
-/** One race as a ruled row: the race and its status, the two leading candidates, and the reason it is worth watching. */
 export function WatchCardView({ card }: { card: WatchCard }) {
   const [a, b] = card.pair;
   return (
@@ -46,7 +45,6 @@ export function WatchCardView({ card }: { card: WatchCard }) {
   );
 }
 
-/** Section 6: the biggest Kentucky races, face to face. Reasons are facts from filings and FEC reports, never ratings. */
 export function HomeRaces() {
   const cards = racesToWatch().slice(0, 3);
   return (

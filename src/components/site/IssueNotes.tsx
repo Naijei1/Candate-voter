@@ -4,7 +4,6 @@ import { dayLabel } from "@/lib/format";
 import type { Issue, Stance } from "@/lib/site/stances";
 import styles from "./reading.module.css";
 
-/** Every stance is in the page. The disclosures open without JavaScript. */
 export function IssueNotes({
   notes,
   issues,

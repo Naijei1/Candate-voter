@@ -3,7 +3,6 @@ import { section } from "@/lib/tv/nav";
 import { AskBox } from "../client/home/AskBox";
 import { SectionLead } from "./SectionLead";
 
-/** Questions our records can answer today. */
 export const SAMPLE_QUESTIONS = [
   "How much has each Senate candidate raised?",
   "Who won the 6th District?",
@@ -19,7 +18,6 @@ const CARDS = [
   { title: "Find the middle ground", text: "Where two candidates say the same thing." },
 ];
 
-/** Section 3: a working chat box, sample questions and the way into the full AI Tool. */
 export function HomeAsk() {
   const state = stateConfig();
   return (

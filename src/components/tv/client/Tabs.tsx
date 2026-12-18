@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 export type TabPanel = { id: string; label: string; panel: ReactNode };
 
-/** ARIA tabs that keep the open tab in the URL (`?tab=` by default) so links and Back work. */
 export function Tabs({
   label,
   tabs,
@@ -16,7 +15,6 @@ export function Tabs({
   tabs: TabPanel[];
   param?: string;
   listClass?: string;
-  /** Old tab ids that shared links may still carry, mapped to the tab that replaced them. */
   aliases?: Record<string, string>;
 }) {
   const [active, setActive] = useState(tabs[0]?.id ?? "");

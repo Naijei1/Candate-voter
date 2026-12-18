@@ -21,10 +21,6 @@ const bedrockTools = CHAT_TOOL_SPECS.map((tool) => ({
   },
 })) as Tool[];
 
-/**
- * Bedrock credentials come from the default provider chain (the Amplify
- * compute role in production). This function does not read an API key.
- */
 export function createBedrockConverse(
   env: Record<string, string | undefined> = process.env,
 ): ConverseFn {
@@ -56,7 +52,6 @@ export function createBedrockConverse(
   };
 }
 
-/** The Converse request body. Exported so tests can check it without calling AWS. */
 export function buildConverseInput(
   input: Parameters<ConverseFn>[0],
   guardrail: GuardrailSettings | null,
@@ -80,12 +75,6 @@ export function normalizeStopReason(stopReason: string | undefined): ConverseRes
   return "other";
 }
 
-/**
- * `maxTokens` never exceeds {@link CHAT_MAX_TOKENS}. Claude 5.5 rejects
- * `temperature` on Converse, so it is omitted for ids that contain `haiku-5`
- * or `sonnet-5`, or match `claude-*-5-5`. Nova and older Claude ids keep
- * temperature 0 (Nova also gets greedy `topK: 1` for reliable tool calls).
- */
 export function inferenceConfigFor(
   modelId: string,
   maxTokens: number,
@@ -104,12 +93,6 @@ function modelOmitsTemperature(modelId: string): boolean {
   );
 }
 
-/**
- * With a guardrail, only the visitor's own question (the first user message) is
- * tagged `guardContent`, so Bedrock screens that text on every turn. Tool
- * results are the site's own records. Screening them made the Partisan topic
- * fire on party names in a race roster and block the answer.
- */
 function toSdkMessage(message: ChatMessage, guardVisitorText = false): Message {
   const content = message.content
     .filter((block) => !("text" in block) || block.text.trim().length > 0)
@@ -169,7 +152,6 @@ function asDocument(value: unknown): DocumentType {
   return value as DocumentType;
 }
 
-/** Visitor-facing model text. `<thinking>` blocks are removed. */
 export function textOf(message: ChatMessage): string {
   return stripThinking(
     message.content

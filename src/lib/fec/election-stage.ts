@@ -7,10 +7,6 @@ const FROM_DESCRIPTION: Record<string, ElectionStage> = {
   runoff: "runoff",
 };
 
-/**
- * Use only the words FEC puts in `primary_general_indicator_description`.
- * A bare code is not translated here.
- */
 export function electionStageFromFec(
   description: string | null | undefined,
 ): { stage: ElectionStage; label: string } | null {

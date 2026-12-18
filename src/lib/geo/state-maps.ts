@@ -3,7 +3,6 @@ import kyCountyShapes from "../../../public/geo/counties/KY.json";
 import kyCounties from "../../../data/ky-counties.json";
 import { stateConfig, type FullGuideCode, type StateCode } from "@/lib/states";
 
-/** States with a checked-in county file. Only these have county and district drawings. */
 export type CountyMapState = FullGuideCode;
 import { projectCollection, type CdFeatureCollection } from "./cd119";
 
@@ -14,7 +13,6 @@ export type CountyShape = {
   x: number;
   y: number;
   radius: number;
-  /** House districts as numbers, e.g. [3, 4] for a split county. */
   districts: number[];
   clerk: string | null;
   clerkUrl: string | null;
@@ -28,7 +26,6 @@ export type StateMap = {
   districtViewBox: string;
   districts: DistrictShape[];
   districtSource: string | null;
-  /** Official list the county clerk names and websites come from. */
   clerkSource: string | null;
 };
 
@@ -45,7 +42,6 @@ export function hasCountyMap(code: StateCode): code is CountyMapState {
   return Object.prototype.hasOwnProperty.call(SOURCES, code);
 }
 
-/** County and district drawings for a covered state, projected the same way so they line up. */
 export function stateMap(code: CountyMapState = stateConfig().code): StateMap {
   const hit = cache.get(code);
   if (hit) return hit;

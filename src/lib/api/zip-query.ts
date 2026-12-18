@@ -26,10 +26,6 @@ function one(
   return { ok: true, value: trimmed.length > 0 ? trimmed : null };
 }
 
-/**
- * `year` is the election year. `cycle` is the same value, matching the other
- * `/api/v1` routes. When both are present they must be equal.
- */
 export function parseZipLookupQuery(url: URL): ZipQueryResult {
   const zip = one(url, "zip");
   if (!zip.ok) return zip;

@@ -43,7 +43,6 @@ function covered(code: string): StateConfig | null {
   return isStateCode(code) && stateConfig(code).enabled ? stateConfig(code) : null;
 }
 
-/** Full-guide states are built ahead; the others read FEC rows on first request, then hourly. */
 export function generateStaticParams() {
   return fullGuideStates().map((state) => ({ state: state.slug }));
 }

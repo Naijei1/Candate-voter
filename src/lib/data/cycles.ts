@@ -1,17 +1,6 @@
-/**
- * Election years the home index queries.
- *
- * Races are listed with Query on `gsi1pk = CYCLE#<year>`. The page does not
- * scan the table. The default window is the previous UTC calendar year
- * through six years ahead, which covers the current House cycle, odd-year
- * specials, and the next presidential cycle. `CANDATE_CYCLES` overrides it
- * with a comma-separated list of years.
- */
-
 const MIN_CYCLE = 1980;
 const MAX_CYCLE = 2100;
 
-/** Election year in the same range `CANDATE_CYCLES` accepts. */
 export function parseCycle(value: string): number | null {
   const parsed = Number(value.trim());
   if (!Number.isInteger(parsed) || parsed < MIN_CYCLE || parsed > MAX_CYCLE) {
@@ -47,10 +36,6 @@ export function cyclesFromEnv(
   return [...cycles].sort((a, b) => a - b);
 }
 
-/**
- * Year the landing page shows. A requested year wins when it is in the
- * query window. Otherwise the current UTC year, then the closest year.
- */
 export function resolveCycle(
   cycles: readonly number[],
   requested: string | undefined,
@@ -67,7 +52,6 @@ export function resolveCycle(
   );
 }
 
-/** Compact label for the years a query actually asked for. */
 export function formatCycleList(cycles: readonly number[]): string {
   if (cycles.length === 0) return "none";
   const sorted = [...cycles].sort((a, b) => a - b);

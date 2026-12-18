@@ -52,13 +52,8 @@ export type VoterRepository = {
   listFilingsForCandidate(candidateId: string): Promise<Filing[]>;
   getWatermark(): Promise<IngestWatermark | null>;
   saveWatermark(watermark: IngestWatermark): Promise<void>;
-  /**
-   * Hide a duplicate candidate from reads. The row stays in the table.
-   * Filings are not moved by this call.
-   */
   markCandidateSuperseded(candidateId: string, supersededBy: string): Promise<void>;
   saveCorrection(correction: StoredCorrection): Promise<void>;
-  /** Newest first. Reads gsi1 partition `CORRECTIONS`. */
   listCorrections(limit?: number): Promise<StoredCorrection[]>;
   updateCorrectionStatus(
     correctionId: string,
@@ -106,15 +101,10 @@ let cached: { client: DocumentClient; tableName: string } | null = null;
 
 const readAbort = new AsyncLocalStorage<AbortSignal>();
 
-/** Table reads inside `work` stop when `signal` aborts. */
 export function runWithReadAbort<T>(signal: AbortSignal, work: () => Promise<T>): Promise<T> {
   return readAbort.run(signal, work);
 }
 
-/**
- * Start the Dynamo credential and TLS handshake during process boot.
- * No-op outside Amplify compute so `next build` does not call the table.
- */
 export function warmTableReads(): void {
   if (process.env.NEXT_PHASE === "phase-production-build") return;
   if (!process.env.AWS_LAMBDA_FUNCTION_NAME && !process.env.AWS_EXECUTION_ENV) return;
@@ -123,23 +113,11 @@ export function warmTableReads(): void {
       .getWatermark()
       .catch(() => {});
   } catch {
-    // The request path still reads. A boot failure must not crash the route.
   }
 }
 
-/** Public table name. Not a secret. Used when `CANDATE_TABLE_NAME` is unset. */
 export const DEFAULT_TABLE_NAME = "candate-voter";
 
-/**
- * Resolve the DynamoDB table.
- *
- * A non-empty `CANDATE_TABLE_NAME` wins. Otherwise this returns
- * `candate-voter`. Amplify WEB_COMPUTE does not pass console environment
- * variables into the Next.js server unless `amplify.yml` copies them into
- * `.env.production` before `next build`. The fallback still selects the
- * public table when that file is absent. This function does not read
- * `FEC_API_KEY`.
- */
 export function tableNameFromEnv(
   env: Record<string, string | undefined> = process.env,
 ): string {

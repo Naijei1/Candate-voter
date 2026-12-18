@@ -44,10 +44,6 @@ export function mapCandidateCycleTotal(
   };
 }
 
-/**
- * One current committee report. Amended copies with `most_recent` false are skipped
- * so an older version is not stored beside the replacement.
- */
 export function mapCommitteeReport(
   row: Record<string, unknown>,
   context: FinanceContext & { candidateId: string },
@@ -81,7 +77,6 @@ export function mapCommitteeReport(
   };
 }
 
-/** FEC's Schedule E aggregate. This does not read itemized lines. */
 export function mapScheduleEByCandidate(
   row: Record<string, unknown>,
   context: { raceId: string | null; candidateName: string | null; updatedAt: string },

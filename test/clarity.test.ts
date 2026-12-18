@@ -303,7 +303,6 @@ test("ask, navigation, and map copy stay plain", () => {
   assert.match(shell, /Clear context/);
   assert.match(technical, /Technical details/);
   assert.doesNotMatch(technical, /<details[^>]*\sopen/);
-  // v12: the candidate page cites the state filing under "Filed to run" and titles House votes "Voting record".
   assert.match(candidatePage, /Filed to run/);
   assert.match(candidatePage, /state\.filings\.name/);
   assert.match(candidatePage, /website \?/);

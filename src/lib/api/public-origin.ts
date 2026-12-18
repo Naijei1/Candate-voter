@@ -1,10 +1,5 @@
 const HOST = /^[a-z0-9.-]+(?::\d{1,5})?$/i;
 export const PRODUCTION_ORIGIN = "https://voter.naijei.com";
-
-/**
- * Origin for docs and curl examples. Falls back to the public site when the
- * host header is missing or contains characters that do not belong in a host.
- */
 export function originFromHost(input: {
   host: string | null;
   proto: string | null;

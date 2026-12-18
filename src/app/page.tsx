@@ -9,7 +9,6 @@ import { HomeRaces } from "@/components/tv/home/HomeRaces";
 
 export const revalidate = 3600;
 
-/** One long scroll, eight sections, in the order of the top bar. Each section links to its full page. */
 export default function HomePage() {
   return (
     <div className="home">

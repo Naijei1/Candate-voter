@@ -14,7 +14,6 @@ import {
 
 const TAP_SLOP = 8;
 
-/** Layout size of the drawing, plus the pinch-out scale that fits it in the frame. */
 function panLimits(frame: HTMLElement, scale: number): PanLimits {
   const svg = frame.querySelector("svg");
   const frameW = frame.clientWidth;
@@ -36,12 +35,6 @@ function panLimits(frame: HTMLElement, scale: number): PanLimits {
 
 type Origin = { pan: Pan; mid: Point; distance: number; moved: boolean };
 
-/**
- * Finger or mouse drag moves the map. A short tap still clicks through.
- * One finger pans. Two fingers pinch around the midpoint between them.
- * Pointer events cover the mouse. Touch listeners cover iOS Safari, which
- * can drop pointermove unless the gesture surface owns the touch.
- */
 export function MapGesture({
   children,
   resetKey = "",
@@ -51,7 +44,6 @@ export function MapGesture({
   children: ReactNode;
   resetKey?: string;
   className?: string;
-  /** True while a drag has moved the map. False when that drag ends. */
   onPanActive?: (active: boolean) => void;
 }) {
   const frameRef = useRef<HTMLDivElement>(null);
@@ -154,7 +146,6 @@ export function MapGesture({
     };
     const onTouchMove = (event: TouchEvent) => {
       if (modeRef.current == null) return;
-      // iOS Safari pans the page instead of the map unless this is cancelled.
       event.preventDefault();
       const driveFromTouch = modeRef.current === "touch" || !pointerDroveRef.current;
       if (!driveFromTouch) return;
@@ -245,8 +236,12 @@ export function MapGesture({
         {children}
       </div>
       <div className="map-zoom" onPointerDown={(event) => event.stopPropagation()}>
-        <button type="button" aria-label="Zoom in" onClick={() => zoomBy(1.35)}>+</button>
-        <button type="button" aria-label="Zoom out" onClick={() => zoomBy(1 / 1.35)}>−</button>
+        <button type="button" aria-label="Zoom in" onClick={() => zoomBy(1.35)}>
+          +
+        </button>
+        <button type="button" aria-label="Zoom out" onClick={() => zoomBy(1 / 1.35)}>
+          −
+        </button>
       </div>
     </div>
   );

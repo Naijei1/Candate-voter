@@ -2,20 +2,6 @@ import electionOffices from "../../data/state-election-offices.json";
 import { HOUSE_SEATS } from "./data/at-large";
 import { stateName } from "./data/states";
 
-/**
- * The 50 states the site covers.
- *
- * Every state has federal records: current members of Congress, FEC Form 2
- * filings for its Senate and House races, its local office taxonomy and its
- * news directory. Kentucky also has the full ballot guide (`guide: "full"`):
- * the certified ballot, county maps, results links and profiles. Other states
- * use `guide: "federal"` until that data is verified.
- *
- * Everything that differs by state lives here: district count, time zones,
- * election dates, official election office and map files. Pages and helpers
- * read these values instead of repeating Kentucky constants.
- */
-
 export const STATE_CODES = [
   "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA",
   "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD",
@@ -28,61 +14,39 @@ export type StateCode = (typeof STATE_CODES)[number];
 
 export type OfficialLink = { readonly href: string; readonly label: string };
 
-/** `full`: certified ballot, county maps and profiles. `federal`: Congress, FEC filings, local offices and news only. */
 export type StateGuide = "full" | "federal";
 
 type BaseStateConfig = {
   readonly code: StateCode;
   readonly name: string;
-  /** Lowercase path segment, as in `/states/ky`. */
   readonly slug: string;
-  /** Two-digit Census FIPS code. */
   readonly fips: string;
   readonly enabled: true;
   readonly guide: StateGuide;
-  /** U.S. House seats. A single at-large seat uses district `00`. */
   readonly houseDistricts: number;
-  /** IANA zones the state spans, earliest poll closing first. */
   readonly timeZones: readonly [string, ...string[]];
-  /** Zone for timestamps shown on the site. */
   readonly displayTimeZone: string;
-  /** General election day, `YYYY-MM-DD`, for the current cycle. Federal law sets one day for every state. */
   readonly generalElection: string;
   readonly cycle: number;
-  /** The state's official election website, from the USAGov directory. */
   readonly electionOffice: OfficialLink;
-  /** Official page where voters look up where to vote. Linked only; the site keeps no polling data. */
   readonly voterInfo: OfficialLink;
-  /**
-   * How this state's shape is fitted and labeled. Other states use
-   * {@link GENERIC_MAP_HINTS}. Kentucky's values are the ones the map used
-   * before they lived here.
-   */
   readonly mapHints: MapHints;
 };
 
-/** States with the full guide. Their county files are checked in under `public/geo/counties`. */
 export type FullGuideCode = "KY";
 
 export type FullStateConfig = BaseStateConfig & {
   readonly code: FullGuideCode;
   readonly guide: "full";
-  /** Local poll closing time, 24-hour `HH:MM`. */
   readonly pollsClose: string;
   readonly results: {
-    /** Unofficial election-night page. */
     readonly live: OfficialLink;
-    /** Certified results page linked as “See official results”. */
     readonly official: OfficialLink;
-    /** Short name used beside certified totals. */
     readonly sourceName: string;
   };
-  /** Secretary of State candidate filing list. */
   readonly filings: { readonly name: string; readonly href: string };
-  /** Largest counties, offered as one-tap picks on Home and My races. */
   readonly quickCounties: readonly string[];
   readonly map: {
-    /** Congressional districts, 120th Congress lines. */
     readonly districts: string;
     readonly counties: string;
   };
@@ -96,7 +60,6 @@ export type FederalStateConfig = BaseStateConfig & {
   readonly quickCounties: readonly [];
   readonly map: {
     readonly districts: string;
-    /** No county file is checked in for this state yet. */
     readonly counties: null;
   };
 };
@@ -104,17 +67,12 @@ export type FederalStateConfig = BaseStateConfig & {
 export type StateConfig = FullStateConfig | FederalStateConfig;
 
 export type MapHints = {
-  /** Padding when the districts are fitted into the map view. */
   readonly fitPad: number;
-  /** Scale longitude by the state's middle latitude so the shape stays proportional. */
   readonly localLatitude: boolean;
-  /** District codes whose numbers use the compact label. */
   readonly compactLabelDistricts: readonly string[];
-  /** Skip the shared House legend. Kentucky's map has its own instruction. */
   readonly hideHouseLegend: boolean;
 };
 
-/** Fit used for every state without its own hints. */
 export const GENERIC_MAP_HINTS: MapHints = {
   fitPad: 20,
   localLatitude: false,
@@ -123,10 +81,8 @@ export const GENERIC_MAP_HINTS: MapHints = {
 };
 
 const CYCLE = 2026;
-/** First Tuesday after the first Monday in November, 2 U.S.C. 7. */
 const GENERAL_ELECTION = "2026-11-03";
 
-/** FIPS code and time zones, earliest poll closing first, then the zone shown on the site. */
 const FACTS: Record<StateCode, { fips: string; zones: readonly [string, ...string[]]; display?: string }> = {
   AL: { fips: "01", zones: ["America/Chicago"] },
   AK: { fips: "02", zones: ["America/Anchorage", "America/Adak"] },
@@ -182,7 +138,6 @@ const FACTS: Record<StateCode, { fips: string; zones: readonly [string, ...strin
 
 const OFFICES = electionOffices.offices as Record<StateCode, string>;
 
-/** Source line for {@link StateConfig.electionOffice}. */
 export const ELECTION_OFFICE_SOURCE = {
   name: electionOffices.source,
   href: electionOffices.sourceUrl,
@@ -257,7 +212,6 @@ export const STATES: Readonly<Record<StateCode, StateConfig>> = Object.fromEntri
   STATE_CODES.map((code) => [code, code === "KY" ? KENTUCKY : federalState(code)]),
 ) as Record<StateCode, StateConfig>;
 
-/** The state highlighted when none is selected. */
 export const DEFAULT_STATE = "KY" satisfies StateCode;
 
 export function stateConfig(): FullStateConfig;
@@ -271,7 +225,6 @@ export function isStateCode(value: string): value is StateCode {
   return Object.prototype.hasOwnProperty.call(STATES, value);
 }
 
-/** Postal code from a query value such as `?state=ca`. Unknown or missing values return null. */
 export function stateFromParam(value: string | string[] | undefined | null): StateCode | null {
   const raw = (Array.isArray(value) ? value[0] : value)?.trim().toUpperCase() ?? "";
   return isStateCode(raw) ? raw : null;
@@ -281,7 +234,6 @@ export function enabledStates(): StateConfig[] {
   return STATE_CODES.map((code) => STATES[code]).filter((state) => state.enabled);
 }
 
-/** States with the certified ballot guide, county maps and profiles. */
 export function fullGuideStates(): FullStateConfig[] {
   return enabledStates().filter((state): state is FullStateConfig => state.guide === "full");
 }
@@ -290,13 +242,11 @@ export function hasFullGuide(state: StateConfig): state is FullStateConfig {
   return state.guide === "full";
 }
 
-/** Two-digit House district codes, `01` to `NN`, or `00` for an at-large seat. */
 export function houseDistrictCodes(state: Pick<StateConfig, "houseDistricts">): string[] {
   if (state.houseDistricts === 1) return ["00"];
   return Array.from({ length: state.houseDistricts }, (_, index) => String(index + 1).padStart(2, "0"));
 }
 
-/** Senate race first, then House districts in order. */
 export function federalRaceIds(state: Pick<StateConfig, "code" | "cycle" | "houseDistricts">, cycle = state.cycle): string[] {
   return [
     `${cycle}-senate-${state.code}`,
@@ -304,7 +254,6 @@ export function federalRaceIds(state: Pick<StateConfig, "code" | "cycle" | "hous
   ];
 }
 
-/** True for `{year}-senate-ST` and `{year}-house-ST-DD` ids inside the state's districts. */
 export function isFederalRaceIdFor(state: Pick<StateConfig, "code" | "houseDistricts">, raceId: string): boolean {
   const match = /^\d{4}-(?:senate-([A-Z]{2})|house-([A-Z]{2})-(\d{2}))$/.exec(raceId);
   if (!match) return false;
@@ -312,7 +261,6 @@ export function isFederalRaceIdFor(state: Pick<StateConfig, "code" | "houseDistr
   return match[2] === state.code && houseDistrictCodes(state).includes(match[3]);
 }
 
-/** The state of a valid `{year}-senate-ST` or `{year}-house-ST-DD` id in one of the 50 states. */
 export function stateForFederalRaceId(raceId: string): StateConfig | null {
   const match = /^\d{4}-(?:senate|house)-([A-Z]{2})(?:-\d{2})?$/.exec(raceId);
   if (!match || !isStateCode(match[1])) return null;
@@ -324,25 +272,15 @@ export function statePath(state: Pick<StateConfig, "slug">): string {
   return `/states/${state.slug}`;
 }
 
-/** Map fit and label rules for a postal code. Unknown codes keep the generic fit. */
 export function mapHintsFor(postal: string): MapHints {
   return isStateCode(postal) ? STATES[postal].mapHints : GENERIC_MAP_HINTS;
 }
 
-/**
- * Character class for House district numbers 1 through N, when N is 2–9.
- * At-large states and states with 10 or more districts return null.
- */
 export function houseDistrictDigitClass(state: Pick<StateConfig, "houseDistricts">): string | null {
   if (state.houseDistricts < 2 || state.houseDistricts > 9) return null;
   return `1-${state.houseDistricts}`;
 }
 
-/**
- * House district digit named in a question, such as "District 3" or "district 03".
- * The capture is the same one the Kentucky Ask check used: one digit, 1 through
- * the state's House count.
- */
 export function mentionedHouseDistrict(message: string, state: Pick<StateConfig, "houseDistricts"> = stateConfig()): string | null {
   const digits = houseDistrictDigitClass(state);
   if (!digits) return null;

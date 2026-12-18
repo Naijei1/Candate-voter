@@ -7,7 +7,6 @@ import { Icon } from "../Icon";
 import { electionStatus } from "@/lib/tv/election";
 import { ElectionStatus } from "../Status";
 
-/** Section 1: THE VOTE over the film, the mission and the two ways in. */
 export function HomeHero() {
   const state = stateConfig();
   const over = electionStatus(state).over;

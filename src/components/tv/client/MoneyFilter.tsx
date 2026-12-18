@@ -7,7 +7,6 @@ import { usePlace } from "./Yours";
 
 export type MoneyRace = { key: string; label: string };
 
-/** Shows the Senate race and the saved House districts first. Other races are one tap away. */
 export function MoneyFilter({ races, sets }: { races: MoneyRace[]; sets: Record<string, ReactNode> }) {
   const place = usePlace();
   const [shown, setShown] = useState<string[]>(["senate"]);

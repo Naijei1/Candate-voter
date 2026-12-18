@@ -36,7 +36,6 @@ export function memoizeRead<K, T>(read: (key: K) => Promise<T>, logError: (error
       }).finally(() => {
         entry.pending = undefined;
       });
-      // A background refresh may have no caller waiting for its result.
       void entry.pending.catch(() => {});
     }
     if (good && age < MAX_AGE_MS) return good.value;

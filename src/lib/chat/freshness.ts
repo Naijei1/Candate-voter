@@ -2,12 +2,6 @@ import { logReadError } from "../data/read";
 import type { ApiRepository } from "../api/deps";
 import type { ChatSource } from "./types";
 
-/**
- * Citation `as_of` for an Ask answer.
- * A stored ingest `updatedAt` is the same instant the race page prints as
- * "Data refreshed". A row `updatedAt` is only a fallback, and a year that
- * cannot be a refresh (the old 2028 stamp) is not shown.
- */
 export function pageRefreshAsOf(
   refresh: string | null | undefined,
   recordAt: string | null | undefined,
@@ -29,7 +23,6 @@ export function alignSourceAsOf(
   return { ...source, as_of: pageRefreshAsOf(refreshedAt, source.as_of, now) };
 }
 
-/** Ingest cursor write time. Null when the cursor is missing or the read fails. */
 export async function readIngestRefreshedAt(
   repo: Pick<ApiRepository, "getWatermark">,
 ): Promise<string | null> {

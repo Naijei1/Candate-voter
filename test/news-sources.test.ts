@@ -53,7 +53,6 @@ test("Kentucky Center for Economic Policy is non-commercial and link only", () =
   assert.equal(kcep.feed, null);
   assert.match(usageLine(kcep), /^Link only/);
   assert.match(kcep.termsUrl ?? "", /^https:\/\/kypolicy\.org\//);
-  // The site never fetches its pages or feed.
   for (const file of ["src/lib/site/ky-news.ts", "src/lib/tv/news.ts", "data/ky-news-snapshot.json"]) {
     assert.equal(readFileSync(file, "utf8").includes("kypolicy.org"), false, file);
   }
@@ -66,7 +65,6 @@ test("only outlets whose terms allow headlines may have a feed", () => {
       if (!item.rights.headlines) assert.equal(item.feed, null, `${code} ${item.name}`);
     }
   }
-  // Every outlet feed the site reads is in the directory with headline rights.
   const reader = readFileSync("src/lib/site/ky-news.ts", "utf8");
   const feeds = [...reader.matchAll(/url: "(https:\/\/[^"]+)"/g)].map(([, url]) => url).filter((url) => !/\.house\.gov|\.senate\.gov/.test(url));
   assert.ok(feeds.length > 0);
@@ -92,7 +90,6 @@ test("the AI tool never reads the news directory, and the news page keeps the ba
     const source = readFileSync(file, "utf8");
     assert.doesNotMatch(source, /lib\/news\/sources|state-news-sources/, file);
   }
-  // Model prompts never carry outlet stories; the records-only notes answer lists headlines and links.
   for (const file of ["src/lib/chat/converse.ts", "src/lib/chat/prompt.ts", "src/lib/chat/tools.ts", "src/lib/compare/evidence.ts", "src/lib/compare/summarize.ts"]) {
     assert.doesNotMatch(readFileSync(file, "utf8"), /ky-news|tv\/news/, file);
   }

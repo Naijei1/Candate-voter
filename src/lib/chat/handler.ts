@@ -52,11 +52,8 @@ export type ChatDeps = {
   rateLimiter?: RateLimiter;
   compare?: CompareService;
   dailyLimiter?: RateLimiter;
-  /** Origin plus base path. Tests set this; the route derives it from the request. */
   siteRoot?: string;
-  /** Test override. Production uses `chatBudgetMs` (default 20s). */
   budgetMs?: number;
-  /** ZIP on the Ask page. Tests stub this. Production uses Census. */
   lookupZip?: (zip: string) => Promise<ZipDistrictHit | null>;
 };
 
@@ -151,7 +148,6 @@ async function answerChat(
     if (comparison.status === 429) {
       return json({ error: "rate_limited", message: "Too many requests. Try again later." }, 429, comparison.headers);
     }
-    // The comparison already scopes its evidence to explicit candidate and race matches.
     return json(chatBody(comparison.answer, threadId, asked.message, asked, origin, false));
   }
 
@@ -183,8 +179,6 @@ async function answerChat(
     }
   }
 
-  // Every other government, election, candidate, officeholder, local-office and
-  // finance question goes to the Bedrock tool-calling loop.
   const daily = await (deps.dailyLimiter ?? createAiLimits(deps.env).daily).take("daily", deps.now?.getTime() ?? Date.now());
   signal.throwIfAborted();
   if (!daily.ok) {
@@ -214,10 +208,6 @@ async function answerChat(
   return json(chatBody(answer, threadId, asked.message, asked, origin));
 }
 
-/**
- * A state page sends its postal code, but a question that names a different
- * state is about that state. Race and candidate pages stay locked to their contest.
- */
 function withNamedState(asked: ChatRequest): ChatRequest {
   if (asked.raceId || asked.candidateId || !asked.state) return asked;
   const named = stateMentionedIn(visitorQuestion(asked.message));
@@ -236,11 +226,9 @@ function chatBody(
   applyPageScope = true,
 ) {
   const visible = { ...answer, answer_markdown: stripThinking(answer.answer_markdown) };
-  // A history answer names years from 1789 on. The page's election year and state do not apply to it.
   const pageScope = applyPageScope && !historyOnly(answer);
   const prepared = polishChatAnswer(visible, priorMessage, pageScope ? answerScope(asked) : undefined);
   const polished = pageScope ? limitAnswerToRaceScope(prepared, asked) : prepared;
-  // History rows are fixed records, so their citation keeps its own date rather than the FEC refresh time.
   const refreshedAt = historyOnly(answer) ? undefined : polished.refreshedAt;
   return {
     answer_markdown: polished.answer_markdown,
@@ -254,7 +242,6 @@ function chatBody(
   };
 }
 
-/** True when the only tool used was get_us_history. */
 function historyOnly(answer: ChatAnswer): boolean {
   const tools = (answer as { tools?: readonly string[] }).tools;
   return Array.isArray(tools) && tools.length > 0 && tools.every((name) => name === "get_us_history");
@@ -276,10 +263,6 @@ function budgetMs(deps: ChatDeps): number {
   });
 }
 
-/**
- * Live Ask reuses the race, candidate list, and watermark the page just read.
- * Tests use an in-memory repository and always hit that store.
- */
 function askRepository(repo: ApiRepository): ApiRepository {
   if (!isLiveRepository(repo)) return repo;
   return {
@@ -325,7 +308,6 @@ function answerScope(asked: ChatRequest): AnswerScope | undefined {
   };
 }
 
-/** Fill `state` from a page ZIP when the client did not send a postal code. */
 async function withZipState(asked: ChatRequest, deps: ChatDeps): Promise<ChatRequest> {
   if (asked.state || !asked.zip) return asked;
   if (stateFromRaceId(asked.raceId)) return asked;

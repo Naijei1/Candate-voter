@@ -20,13 +20,6 @@ export type ExpectedRaceFilter = {
   office?: FederalOffice | null;
 };
 
-/**
- * Stored races plus ballot stubs for contests that have no Form 2 row.
- * House: every apportioned district in an even year, including at-large
- * `00`. Senate: one race when that state's class is up. Odd years and
- * off-cycle Senate seats are left to stored rows (specials). Stubs are
- * not written to DynamoDB.
- */
 export function appendExpectedRaces(
   races: readonly Race[],
   cycles: readonly number[],
@@ -71,11 +64,6 @@ export function appendExpectedRaces(
   return [...byId.values()].sort((a, b) => a.raceId.localeCompare(b.raceId));
 }
 
-/**
- * Stub for a well-formed contest id that is on the ballot and not stored.
- * Legacy at-large ids (`…-01`) resolve to district `00`. Off-cycle and
- * unknown districts return null.
- */
 export function expectedRaceById(raceId: string): Race | null {
   const canonical = canonicalRaceId(raceId);
   const house = HOUSE_ID.exec(canonical);
@@ -97,7 +85,6 @@ export function expectedRaceById(raceId: string): Race | null {
   return null;
 }
 
-/** A stored multi-seat `00` row is not a contest. Single-seat `00` stays. */
 function listedHouseId(raceId: string): boolean {
   const house = HOUSE_ID.exec(raceId);
   if (!house?.[2] || !house[3]) return true;

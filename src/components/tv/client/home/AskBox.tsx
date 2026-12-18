@@ -12,7 +12,6 @@ type State = { status: "idle" } | { status: "loading"; question: string } | { st
 
 const ROTATE_MS = 2800;
 
-/** The homepage chat box. Answers come from /api/chat; sample questions light up one at a time and stop when asked to. */
 export function AskBox({ prompts, cycle, state: postal }: { prompts: string[]; cycle: number; state: string }) {
   const [draft, setDraft] = useState("");
   const [state, setState] = useState<State>({ status: "idle" });

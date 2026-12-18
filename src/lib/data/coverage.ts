@@ -13,19 +13,11 @@ export const FORM2_SCOPE_NOTE =
 
 export type HouseCoverageRow = {
   cycle: number;
-  /** Postal state, or null for the 50-state House total. */
   state: string | null;
   districtsWithFilings: number;
   districtsTotal: number;
 };
 
-/**
- * House districts that have at least one stored Form 2 race.
- * `districtsTotal` is the 2020 census apportionment (435), including
- * single-seat states as one district. Territories are not in that total.
- * Ballot stubs (`empty: true`) are not filings, so a full district list
- * does not raise `districtsWithFilings`.
- */
 export function houseCoverageForRaces(
   races: readonly Race[],
   cycles: readonly number[],

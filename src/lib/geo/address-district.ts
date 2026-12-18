@@ -2,17 +2,11 @@
 
 import { congressionalDistricts } from "./congressional-district";
 
-/**
- * Ask the Census geocoder which congressional district contains an address.
- * The street is not stored and is not part of the return value.
- */
-
 const GEOCODER =
   "https://geocoding.geo.census.gov/geocoder/geographies/address";
 
 const COORDINATES = "https://geocoding.geo.census.gov/geocoder/geographies/coordinates";
 
-/** Congressional district for a point. The coordinates are not stored. */
 export async function districtFromPoint(input: {
   latitude: number;
   longitude: number;

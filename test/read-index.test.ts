@@ -141,7 +141,6 @@ test("production pages do not import placeholders", () => {
     assert.equal(source.includes("placeholders"), false, page);
     assert.equal(source.includes("SampleBanner"), false, page);
     if (page.includes("[raceId]") || page.includes("[candidateId]")) {
-      // v12 pages enumerate the state's ballot through the shared person view (raceIdsFor reads states.ts).
       assert.match(source, /generateStaticParams/);
       assert.match(source, /allRaces\(\)|allPeople\(\)/);
     } else {

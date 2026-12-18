@@ -38,23 +38,15 @@ export type ChatErrorKind =
   | "model_unavailable"
   | "incomplete";
 
-/** Optional 503 `code` from the chat contract. Absent codes stay on HTTP status. */
 export type ChatFailureCode = "timeout" | "model_unavailable" | "incomplete";
 
 export type ChatContextInput = {
   raceId?: string;
   candidateId?: string;
   cycle?: number;
-  /** Two-letter postal code from the page URL or sheet. */
   state?: string;
-  /** Five-digit ZIP from the page URL or sheet. */
   zip?: string;
-  /**
-   * Prepended to the question in the POST body. Not a request field.
-   * Only a "Page context:" note from the state panel is forwarded.
-   */
   messagePrefix?: string;
-  /** Visitor-facing chip. A name or race title, not a raw id. */
   label?: string;
 };
 
@@ -79,7 +71,6 @@ export type CitationOptions = {
   basePath?: string;
 };
 
-/** Page context for `/`, a race, a candidate, or `/ask` query params. */
 export function contextFromLocation(input: {
   pathname: string;
   searchParams: { get(name: string): string | null };
@@ -111,10 +102,6 @@ export function contextFromLocation(input: {
   });
 }
 
-/**
- * Ask shows the year in the header control. A race from another year is not
- * that context: the chip and the request stay on the selected year.
- */
 export function presentedAskContext<T extends ChatContextInput>(
   located: T,
   page: ChatContextInput | null,
@@ -137,7 +124,6 @@ export function presentedAskContext<T extends ChatContextInput>(
   });
 }
 
-/** Drop a race whose id year is not the selected year. State and ZIP stay. */
 export function withoutMismatchedRace<T extends ChatContextInput>(context: T): T {
   const raceYear = raceYearOf(context.raceId);
   if (context.cycle == null || raceYear == null || raceYear === context.cycle) return context;
@@ -165,7 +151,6 @@ export function isAskPanelPath(pathname: string): boolean {
   );
 }
 
-/** Short factual chip. A page label wins. Raw ids stay off the chip. */
 export function contextLabel(context: ChatContextInput): string | null {
   const custom = friendlyChip(context.label);
   if (custom) return custom;
@@ -179,7 +164,6 @@ export function contextLabel(context: ChatContextInput): string | null {
   return parts.join(" · ");
 }
 
-/** Link text for a source. A raw URL or race id is never the label. */
 export function citationLabel(source: { title: string; url: string }): string {
   const url = source.url.trim();
   const title = presentAskMarkdown(source.title).trim();
@@ -262,7 +246,6 @@ export function buildChatRequestBody(input: {
   };
 }
 
-/** `year` is an alias of `cycle`. A race id prefix wins when the two years differ. */
 function alignedCycle(cycle: number | undefined, raceId: string | undefined): number | undefined {
   const prefix = raceId ? /^(\d{4})-/.exec(raceId) : null;
   const raceYear = prefix?.[1] ? Number(prefix[1]) : null;
@@ -276,7 +259,6 @@ export function parseChatSuccess(data: unknown):
       answer_markdown: string;
       sources: ChatSource[];
       refused: boolean;
-      /** Null only when an older payload omitted `mode`. Alignment is never inferred. */
       mode: ChatMode | null;
       threadId?: string;
     }
@@ -298,7 +280,6 @@ export function parseChatSuccess(data: unknown):
   };
 }
 
-/** `Retry-After` as delta-seconds, or an HTTP-date relative to `nowMs`. */
 export function parseRetryAfterSeconds(header: string | null, nowMs: number): number | null {
   if (header == null) return null;
   const trimmed = header.trim();
@@ -315,11 +296,6 @@ export function classifyChatStatus(status: number): ChatErrorKind {
   return "unavailable";
 }
 
-/**
- * Upcoming chat errors may send `code` beside `{ error, message }`.
- * A known code picks the visitor sentence. Anything else stays unset so
- * the HTTP status keeps today's classification.
- */
 export function chatFailureCode(data: unknown): ChatFailureCode | null {
   if (!data || typeof data !== "object" || Array.isArray(data)) return null;
   const code = (data as { code?: unknown }).code;
@@ -350,7 +326,6 @@ export function rateLimitRemainingSeconds(retryAtMs: number | null, nowMs: numbe
   return Math.max(0, Math.ceil((retryAtMs - nowMs) / 1000));
 }
 
-/** America/New_York when the value is ISO-8601. Anything else stays verbatim. */
 export function formatAsOf(value: string): string {
   const text = value.trim();
   if (!text || text.toLowerCase() === "unknown") return "As of unknown";
@@ -365,7 +340,6 @@ const APP_ORIGINS = new Set([
   "https://main.d253xhq1uabld3.amplifyapp.com",
 ]);
 
-// Official and data hosts cited by the site's records and data sources.
 const SOURCE_HOSTS = new Set([
   "api.open.fec.gov", "docquery.fec.gov", "www.fec.gov",
   "apps.legislature.ky.gov", "elect.ky.gov", "governor.ky.gov", "govoteky.com",
@@ -381,7 +355,6 @@ const SOURCE_HOSTS = new Set([
   ...Object.values(electionOffices.offices as Record<string, string>).map((href) => new URL(href).hostname),
 ]);
 
-/** Members' official sites from the congress-legislators dataset. */
 function congressHost(hostname: string): boolean {
   return /^(?:[a-z0-9-]+\.)+(?:senate|house)\.gov$/.test(hostname);
 }

@@ -1,16 +1,3 @@
-/**
- * Decide how far the cursor can move after a page of ascending timestamps.
- *
- * A short page is the end of the result set, so every timestamp on it is
- * complete. A full page may split a group that shares the maximum timestamp
- * onto the next page, so the cursor stops at the greatest timestamp strictly
- * below that maximum. The FEC filter is inclusive, and filing upserts are
- * idempotent, so re-reading the boundary is safe.
- *
- * When every row on a full page shares one timestamp, the cursor stays put.
- * The current run keeps going by page number. A later run repeats that
- * timestamp instead of skipping the rest of the group.
- */
 export function nextWatermark(input: {
   current: string | null;
   timestamps: string[];
@@ -36,7 +23,6 @@ function later(current: string | null, candidate: string): string {
   return current;
 }
 
-/** Keep a cursor from moving backward when a run re-reads older filings. */
 export function notBefore(
   floor: string | null,
   candidate: string | null,

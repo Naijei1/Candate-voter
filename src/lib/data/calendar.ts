@@ -1,10 +1,5 @@
 import type { Race } from "../types";
 
-/**
- * U.S. presidential general elections fall in years divisible by 4
- * (2024, 2028, 2032). Midterms are the other even years (2022, 2026, 2030).
- */
-
 export function isPresidentialElectionYear(year: number): boolean {
   return year % 4 === 0;
 }
@@ -20,7 +15,6 @@ export type BallotRole =
 
 export type ContestAnnotation = {
   ballotRole: BallotRole;
-  /** Set when a stored presidential race is not the general election for that cycle. */
   ballotNote: string | null;
 };
 
@@ -28,12 +22,10 @@ export type CycleCalendar = {
   cycle: number;
   presidentialGeneralElection: boolean;
   midterm: boolean;
-  /** Offices on the general-election ballot. Out-of-cycle presidential filings are omitted. */
   onBallot: Array<"president" | "senate" | "house">;
   note: string | null;
 };
 
-/** Visitor-facing calendar sentences. The first sentence is the year framing. */
 export function leadSentences(cycle: number): string[] {
   if (isMidtermCycle(cycle)) {
     return [
@@ -85,11 +77,6 @@ export function contestAnnotation(race: Pick<Race, "office" | "cycle">): Contest
   };
 }
 
-/**
- * Chat lists should not open a midterm year with an out-of-cycle presidential
- * filing. On-cycle president stays first. Senate and House follow. An
- * out-of-cycle presidential race sorts last.
- */
 export function upcomingRaceRank(race: Pick<Race, "office" | "cycle">): number {
   if (race.office === "president") {
     if (race.cycle != null && isPresidentialElectionYear(race.cycle)) return 0;

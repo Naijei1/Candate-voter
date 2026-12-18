@@ -1,8 +1,3 @@
-/**
- * OpenAPI 3.0 document for the shared API.
- * `__SERVER_URL__` is replaced with the request origin when the spec is served.
- * Examples use the placeholder YOUR_API_KEY and never a real key.
- */
 export const OPENAPI_DOCUMENT = `openapi: 3.0.3
 info:
   title: THE VOTE API

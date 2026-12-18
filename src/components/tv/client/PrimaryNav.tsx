@@ -7,7 +7,6 @@ import { SECTIONS, sectionOf, type SectionId } from "@/lib/tv/nav";
 
 export { sectionOf };
 
-/** On Home, the tab for the section in view gets the red underline. Purely visual; tabs still open full pages. */
 function useSectionInView(active: boolean): SectionId | null {
   const [inView, setInView] = useState<SectionId | null>(null);
   useEffect(() => {
@@ -37,7 +36,6 @@ function useSectionInView(active: boolean): SectionId | null {
   return inView;
 }
 
-/** Desktop tabs, one per section in homepage order. The current section has a red underline. */
 export function PrimaryNav() {
   const pathname = usePathname() ?? "/";
   const current = sectionOf(pathname);

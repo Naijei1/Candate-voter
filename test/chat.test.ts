@@ -87,7 +87,6 @@ function scripted(steps: ConverseResponse[]): ConverseFn & { calls: number } {
   return fn;
 }
 
-/** Scripted model that keeps the messages it was sent, so tests can read the tool results. */
 function recording(steps: ConverseResponse[]): ConverseFn & { calls: number; seen: Array<{ system: string; messages: string }> } {
   const seen: Array<{ system: string; messages: string }> = [];
   let calls = 0;

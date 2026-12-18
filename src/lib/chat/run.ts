@@ -17,16 +17,13 @@ import type { ChatAnswer, ChatMessage, ChatRequest, ChatSource, ConverseFn } fro
 
 export { ChatUnavailableError } from "./errors";
 
-/** At most two tool turns, then one answer turn. A fourth model call is not started. */
 const MAX_TOOL_ROUNDS = 3;
-/** Tool calls executed in one request. Further calls in that turn get an error result. */
 const MAX_TOOL_CALLS = 4;
 
 export type ChatRunResult = ChatAnswer & {
   modelId: string;
   tools: string[];
   usage: { inputTokens: number; outputTokens: number };
-  /** The Bedrock Guardrail blocked this turn. */
   guardrail?: boolean;
 };
 
@@ -35,9 +32,7 @@ export async function runGroundedChat(input: {
   ctx: ToolContext;
   env: Record<string, string | undefined>;
   converse: ConverseFn;
-  /** Epoch ms. The handler sets this from the Ask budget. */
   deadlineMs?: number;
-  /** Fires with the Ask budget so a cold read cannot outlive the browser abort. */
   signal?: AbortSignal;
 }): Promise<ChatRunResult> {
   const modelId = chatModelId(input.env);
@@ -54,12 +49,8 @@ export async function runGroundedChat(input: {
   let toolsCalled = 0;
   const usage = { inputTokens: 0, outputTokens: 0 };
   let executedTools = 0;
-  // Neutral factual party-affiliation questions ("What party is Bernie Sanders?")
-  // use the guardrail version without the Partisan-Voting-Endorsement topic.
-  // Every other guardrail check still applies to them.
   const affiliationOf = affiliationSubject(visitorQuestion(input.request.message));
   const skipPartisanTopic = affiliationOf != null;
-  // Successful tool results of this turn. A party claim must be on one of them.
   const toolContents: Record<string, unknown>[] = [];
 
   for (let round = 0; round < MAX_TOOL_ROUNDS; round += 1) {
@@ -104,10 +95,6 @@ export async function runGroundedChat(input: {
     }
 
     const calls = toolUses(response.message);
-    // A reply cut off at the token cap is unusable only when it is a cut-off
-    // tool call or there are no tool records to check it against. Otherwise the
-    // model often wrote the full prose answer and then repeated it as JSON
-    // until the cap; the leading prose is recovered below.
     if (
       response.stopReason === "max_tokens" &&
       (calls.length > 0 || records === 0 || textOf(response.message).trim().length === 0)
@@ -117,9 +104,6 @@ export async function runGroundedChat(input: {
     messages.push({ role: "assistant", content: response.message.content });
     if (calls.length === 0) {
       let modelText = textOf(response.message);
-      // Nova sometimes answers in prose instead of the required JSON. Remind it
-      // once (without tools, so it cannot start another lookup) before falling
-      // back to the prose itself.
       const needsRetry =
         response.stopReason !== "max_tokens" &&
         parseModelAnswer(modelText) == null &&
@@ -157,11 +141,7 @@ export async function runGroundedChat(input: {
               : {}),
         }),
       );
-      // Grounding rule: a party named for a factual affiliation question must be on
-      // a record from this turn about the person or office asked about.
       if (affiliationOf != null) {
-        // The model sometimes asks the wrong tool (the governor tool for a senator).
-        // Fetch the one record call that holds the answer, so it is shown from records.
         const backstop = missingRecordCall(affiliationOf, toolContents);
         if (backstop) {
           const fetched = await executeChatTool(backstop.tool, backstop.input, input.ctx);
@@ -242,7 +222,6 @@ export async function runGroundedChat(input: {
 const JSON_REMINDER =
   'Your last reply was not in the required format. Reply again with one JSON object and no other text: {"answer_markdown":"string","sources":[{"title":"string","url":"string","as_of":"string"}],"refused":false,"mode":"factual"}. Keep the same facts; do not add anything new.';
 
-/** One extra model call asking for the JSON shape. Null when it could not run. */
 async function retryForJson(input: {
   converse: ConverseFn;
   modelId: string;

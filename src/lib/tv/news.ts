@@ -6,7 +6,6 @@ import { raceShort } from "./people";
 
 const countyTitles = new Set((counties as Array<{ name: string }>).map((row) => `${row.name.toLowerCase()} county`));
 
-/** House RSS still emits old pages whose entire title is a Kentucky county. They are district pages, not headlines. */
 export function isDistrictPage(title: string): boolean {
   return countyTitles.has(title.trim().toLowerCase());
 }
@@ -17,7 +16,6 @@ export type FeedItem = NewsItem & {
   kind: NewsKind;
   kindLabel: "Statement" | "Reporting" | "Commentary";
   cats: string[];
-  /** Races the item is about, from its race tags and the people it names. */
   races: Array<{ raceId: string; short: string }>;
 };
 
@@ -64,7 +62,6 @@ function relatedRaces(item: NewsItem): FeedItem["races"] {
   return [...ids].sort().map((raceId) => ({ raceId, short: raceShort(raceId) }));
 }
 
-/** Reporting and official statements, newest first. Result headlines stay out until results are visible. */
 export async function newsFeed(): Promise<FeedItem[]> {
   const [reporting, press] = await Promise.all([latestNews(40), latestPress(20)]);
   return [...reporting.map((item) => classify(item, false)), ...press.map((item) => classify(item, true))].sort(
@@ -74,7 +71,6 @@ export async function newsFeed(): Promise<FeedItem[]> {
 
 export type FeedLean = { side: Side | "official"; label: string };
 
-/** Lean label for a feed item: the directory label for an outlet, "Official statement" for a candidate's office. */
 export function feedLean(item: Pick<NewsItem, "sourceUrl">): FeedLean {
   const source = sourceForFeed(item.sourceUrl);
   if (!source) return { side: "official", label: "Official statement" };
@@ -83,7 +79,6 @@ export function feedLean(item: Pick<NewsItem, "sourceUrl">): FeedLean {
 
 export type FeedLevel = "federal" | "state" | "local";
 
-/** Every story in the feed is about a U.S. Senate or House race or comes from a member of Congress. */
 export function feedLevel(item: Pick<FeedItem, "races" | "kind">): FeedLevel {
   return item.races.length > 0 || item.kind === "stmt" ? "federal" : "state";
 }

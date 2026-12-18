@@ -37,7 +37,6 @@ export function createRateLimiter(config: {
   };
 }
 
-/** CloudFront appends the viewer IP, then Amplify appends the edge IP. */
 export function trustedClientAddress(request: Request): string {
   const hops = (request.headers.get("x-forwarded-for") ?? "").split(",");
   const candidate = (hops.at(-2) ?? hops[0]).trim();

@@ -1,14 +1,9 @@
-/** Party tags and role lines used on cards, profiles and tables. */
-
 export type PartyKey = "rep" | "dem" | "ind" | "lib" | "kp" | "wi" | "oth";
 
 export type PartyInfo = {
   key: PartyKey;
-  /** Tag text: the full party name, never an abbreviation. */
   tag: string;
-  /** Spoken name for the tag. */
   name: string;
-  /** Adjective used in "Republican nominee". */
   adjective: string;
 };
 
@@ -33,7 +28,6 @@ export function partyInfo(party: string | null | undefined): PartyInfo {
   return TABLE.oth;
 }
 
-/** "Republican nominee", "Independent candidate", "Write-in candidate". */
 export function roleLine(party: string | null | undefined): string {
   const info = partyInfo(party);
   if (info.key === "wi") return "Write-in candidate";
@@ -49,7 +43,6 @@ export function initials(name: string): string {
   return `${first}${last}`.toUpperCase();
 }
 
-/** Last word of a name, without suffixes, for "Compare Alvarado and Dembo". */
 export function lastName(name: string): string {
   const words = name.replace(/"[^"]*"/g, " ").split(/\s+/).filter((word) => word && !/^(jr|sr|ii|iii|iv)\.?$/i.test(word));
   return words[words.length - 1] ?? name;

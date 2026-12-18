@@ -2,14 +2,12 @@ import { stateConfig, type StateConfig } from "../states";
 
 const COUNT_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"] as const;
 
-/** "its six U.S. House districts", or the at-large seat when a state has one. */
 export function houseDistrictPhrase(state: StateConfig = stateConfig()): string {
   if (state.houseDistricts === 1) return "its at-large U.S. House seat";
   const word = COUNT_WORDS[state.houseDistricts] ?? String(state.houseDistricts);
   return `its ${word} U.S. House districts`;
 }
 
-/** Suggested Ask questions for a state without the full guide: only what its records answer. */
 export function federalAskQuestions(state: StateConfig): string[] {
   const house = state.houseDistricts === 1 ? `${state.name}'s at-large U.S. House seat` : `the U.S. House in ${state.name}`;
   return [
@@ -47,7 +45,6 @@ export function whichRaceMarkdown(state: StateConfig = stateConfig()): string {
   return `Which ${state.name} federal race?`;
 }
 
-/** Sample questions shown when Ask has no page context. */
 export function askSampleQuestions(state: StateConfig = stateConfig()): readonly string[] {
   const place = state.houseDistricts <= 1
     ? "the at-large seat"

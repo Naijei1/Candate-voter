@@ -11,14 +11,12 @@ function isoToday(now: Date): string {
   return now.toISOString().slice(0, 10);
 }
 
-/** The next dated step on the official calendar, or the last one once all have passed. */
 export function nextKeyDate(now = new Date()) {
   const today = isoToday(now);
   const rows = [...KY_ELECTION_CALENDAR].sort((a, b) => a.date.localeCompare(b.date));
   return rows.find((row) => row.date >= today) ?? rows.at(-1) ?? null;
 }
 
-/** Latest FEC report received for any candidate on the ballot. */
 export function latestFiling() {
   const rows = feed.reports
     .filter((report) => report.receiptDate && report.sourceUrl && kyPerson(report.candidateId))

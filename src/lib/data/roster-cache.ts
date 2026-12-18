@@ -1,10 +1,3 @@
-/**
- * Ask reads this after a page view. The page always queries Dynamo, then
- * stores the row here. Ask on the same process reuses that row, so the
- * first "who is running" does not open a second cold read.
- * Memory-repository tests do not use this store.
- */
-
 const TTL_MS = 60_000;
 const MAX_KEYS = 200;
 

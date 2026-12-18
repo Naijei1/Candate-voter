@@ -1,15 +1,10 @@
 "use client";
 
-// Classic JSX runtime for `node --import tsx --test`. Next compiles this with the automatic runtime.
 import React, { useId, useState } from "react";
 import Link from "next/link";
 import { FILING_MEANS } from "@/lib/copy";
 import { formatInstant, instantDateTime, partyToneClass } from "@/lib/format";
 
-/**
- * Name and a short cue first. The short card stays free of FEC links.
- * Full records opens the candidate page.
- */
 export function CandidateDisclosure({
   name,
   cue,
@@ -26,9 +21,7 @@ export function CandidateDisclosure({
   href: string;
   filingCount: number;
   updatedAt: string | null;
-  /** Plain office, such as "U.S. Senate — Kentucky". Shown after the row opens. */
   runningFor?: string | null;
-  /** Same person, more than one Form 2. Always visible. Null hides the line. */
   filingNote?: string | null;
 }) {
   const [open, setOpen] = useState(false);

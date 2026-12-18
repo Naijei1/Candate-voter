@@ -1,9 +1,3 @@
-/**
- * Product chrome only. Mission, biography, ownership, funding, affiliations,
- * editorial standards, corrections policy, and contact method are stored in
- * DynamoDB. Empty fields are hidden on public pages.
- */
-
 export const brand = {
   name: "THE VOTE",
   shortName: "THE VOTE",

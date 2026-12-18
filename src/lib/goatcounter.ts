@@ -10,7 +10,6 @@ const staticPaths = new Set([
   "/privacy", "/sign-in", "/sources", "/states/ky", "/terms", "/updates",
 ]);
 
-// Emit only known route labels. Dynamic values can also come from invalid URLs.
 const routeTemplates: ReadonlyArray<readonly [RegExp, string]> = [
   [/^\/(account|users?|alerts?)\/.+$/, "/$1/:id"],
   [/^\/candidates\/[^/]+$/, "/candidates/:id"],

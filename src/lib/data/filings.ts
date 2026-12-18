@@ -1,12 +1,5 @@
 import type { Filing } from "../types";
 
-/**
- * Drop Form 2 rows that are the same document.
- * The same image number is one filing. Otherwise the same candidate, race,
- * load timestamp, source URL, and filed date are one filing even when a
- * second file number was stored. The newest load timestamp is kept.
- * Distinct file numbers with different timestamps stay.
- */
 export function collapseIdenticalFilings(filings: readonly Filing[]): Filing[] {
   const ordered = [...filings].sort(byNewest);
   const seen = new Set<string>();

@@ -1,10 +1,8 @@
 "use client";
 
-// Classic JSX runtime for `node --import tsx --test`. Next compiles this with the automatic runtime.
 import React, { useId, useRef } from "react";
 import { dayLabel } from "@/lib/format";
 
-/** Opens a source card in place. Click or keyboard only. */
 export function SourcePeek({
   name,
   url,

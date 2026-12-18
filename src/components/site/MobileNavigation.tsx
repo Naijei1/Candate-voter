@@ -6,7 +6,6 @@ import { useEffect } from "react";
 import { Icon, type IconName } from "@/components/tv/Icon";
 import { HOME_NAV, MOBILE_TAB_IDS, SECTIONS, sectionOf } from "@/lib/tv/nav";
 
-/** Home plus four sections, in the same words as the header and menu. The menu holds the rest. */
 export const MOBILE_TABS = [
   { id: "home", href: HOME_NAV.href, label: HOME_NAV.short, icon: HOME_NAV.icon },
   ...MOBILE_TAB_IDS.map((id) => {
@@ -21,7 +20,6 @@ export function currentTab(path: string | null, tab: { id: string; href: string 
   return undefined;
 }
 
-/** Text fields that raise the on-screen keyboard. */
 export function raisesKeyboard(target: EventTarget | null): boolean {
   if (!target || typeof (target as Element).matches !== "function") return false;
   const element = target as Element;
@@ -31,7 +29,6 @@ export function raisesKeyboard(target: EventTarget | null): boolean {
   return !["button", "checkbox", "color", "file", "hidden", "image", "radio", "range", "reset", "submit"].includes(type);
 }
 
-/** The keyboard is open when a text field has focus or the visual viewport has shrunk a lot. */
 export function keyboardOpen(input: { focusedField: boolean; layoutHeight: number; visualHeight: number | null }): boolean {
   if (input.focusedField) return true;
   if (input.visualHeight == null) return false;
@@ -51,7 +48,6 @@ function useKeyboardFlag() {
       if (open) root.dataset.keyboard = "open";
       else delete root.dataset.keyboard;
     };
-    // focusout fires before the next element gets focus; check after it settles.
     const later = () => window.setTimeout(update, 0);
     document.addEventListener("focusin", update);
     document.addEventListener("focusout", later);

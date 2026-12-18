@@ -10,7 +10,6 @@ test("public shell scrolls and keeps large navigation targets", () => {
   assert.match(css, /font-size:\s*18px/);
   assert.equal(/body\s*\{[^}]*overflow:\s*hidden/.test(css), false);
   assert.equal(/\.national-shell/.test(css), false);
-  // v15 is dark only: the root carries data-theme="dark" and the browser chrome matches the navy background.
   assert.match(css, /color-scheme: dark;/);
   const layout = readFileSync(new URL("../src/app/layout.tsx", import.meta.url), "utf8");
   assert.match(layout, /colorScheme: "dark"/);
@@ -28,8 +27,6 @@ test("race and candidate pages return to the state journey", () => {
     new URL("../src/app/races/[raceId]/compare/page.tsx", import.meta.url),
     "utf8",
   );
-  // v13: crumbs lead back to My races at the saved county; compare and follow controls are the shared tv components.
-  // v15 phase 2 (Slide 24): the race page crumbs follow the map path, Election Map → Federal → the race.
   assert.match(race, /label: "Election Map"/);
   assert.match(race, /label: "Federal"/);
   assert.match(candidate, /MY_RACES_CRUMB/);

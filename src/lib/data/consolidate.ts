@@ -13,16 +13,6 @@ export type ConsolidationResult = {
   copiedFilings: number;
 };
 
-/**
- * Copy filings from duplicate candidate ids onto the keeper, then mark the
- * extras superseded so list reads skip them. Rows stay in Dynamo. The app
- * role cannot delete items.
- *
- * Read paths already collapse the same normalized name on a race and keep
- * a multi-party note. Applying this script hides the extra rows, so that
- * note then has only the keeper's party. Leave the rows in place when the
- * note should keep listing every FEC id.
- */
 export async function consolidateSamePersonDuplicates(
   repo: VoterRepository,
   cycles: readonly number[],
@@ -43,10 +33,6 @@ export async function consolidateSamePersonDuplicates(
   return { dryRun: false, plans, copiedFilings };
 }
 
-/**
- * Presidential wrapper. Prefer consolidateSamePersonDuplicates, which
- * covers Senate and House as well.
- */
 export async function consolidatePresidentialDuplicates(
   repo: VoterRepository,
   cycles: readonly number[],
