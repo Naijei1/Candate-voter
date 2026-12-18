@@ -81,7 +81,7 @@ export function UsGeoMapControls({
   const [layer, setLayer] = useState<SVGGElement | null>(null);
 
   useEffect(() => {
-    setLayer(box.current?.querySelector<SVGGElement>(".geo-g") ?? null);
+    setLayer(box.current?.querySelector<SVGGElement>(".geo-ovl") ?? null);
     return () => window.clearTimeout(timer.current);
   }, []);
 
@@ -195,6 +195,7 @@ export function UsGeoMapControls({
   };
 
   const onClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (!onZoom) return;
     const el = stateOf(event.target);
     if (!el || el.dataset.zoom === undefined || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();

@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { enabledStates } from "./lib/states";
 import { cognitoSettings } from "./lib/auth/cognito-settings";
 import { InvalidRefreshTokenError, refreshIdToken } from "./lib/auth/cognito-session";
 import { ID_COOKIE, ID_MAX_AGE, REFRESH_COOKIE, sessionCookie, shouldRefresh } from "./lib/auth/session-cookies";
@@ -6,6 +7,8 @@ import { ID_COOKIE, ID_MAX_AGE, REFRESH_COOKIE, sessionCookie, shouldRefresh } f
 export async function middleware(request: NextRequest) {
   const moved = legacyRedirect(request);
   if (moved) return moved;
+  const alias = stateAliasRedirect(request);
+  if (alias) return alias;
   const refreshToken = request.cookies.get(REFRESH_COOKIE)?.value;
   if (!refreshToken || !shouldRefresh(request.cookies.get(ID_COOKIE)?.value, refreshToken)) {
     return NextResponse.next();
@@ -53,8 +56,26 @@ function legacyRedirect(request: NextRequest) {
   return NextResponse.redirect(url, 307);
 }
 
+function stateAliasRedirect(request: NextRequest) {
+  const match = /^\/states\/([^/]+)\/?$/.exec(request.nextUrl.pathname);
+  if (!match) return null;
+  let raw = match[1];
+  try {
+    raw = decodeURIComponent(raw);
+  } catch {
+    return null;
+  }
+  const slug = raw.toLowerCase().replaceAll(" ", "-");
+  const state = enabledStates().find((row) => row.slug === slug || row.name.toLowerCase().replaceAll(" ", "-") === slug);
+  if (!state || raw === state.slug) return null;
+  const url = request.nextUrl.clone();
+  url.pathname = `/states/${state.slug}`;
+  return NextResponse.redirect(url, 308);
+}
+
 export const config = {
   matcher: [
+    "/states/:state",
     "/map",
     "/updates",
     "/finance/example",

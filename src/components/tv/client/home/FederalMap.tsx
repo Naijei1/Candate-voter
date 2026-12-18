@@ -1,4 +1,5 @@
 "use client";
+import React from "react";
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -53,6 +54,7 @@ export function FederalMap({ state, back }: { state: GeoState; back: () => void 
         </div>
       </div>
       <div className="em-stage">
+        {map === undefined ? <div className="em-zoom em-wait" aria-hidden="true" /> : null}
         {map && <div className="em-zoom">
           <svg className="em-svg" viewBox={map.viewBox} role="group" aria-label={`${state.name} congressional districts`}>
             {map.districts.map((row) => (

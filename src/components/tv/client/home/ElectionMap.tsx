@@ -135,7 +135,7 @@ export function ElectionMap({ data, states, usMap }: { data: ElectionMapData; st
   const back = () => {
     setReturning(true);
     setZoomed(false);
-    setHover(data.state.code);
+    setHover(selected);
   };
   const state = states.find((row) => row.code === selected);
   if (zoomed && state && !state.covered) return <FederalMap state={state} back={back} />;

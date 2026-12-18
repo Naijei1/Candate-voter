@@ -46,6 +46,7 @@ export function UsGeoMap({ states, zoomable = false, idBase, label }: { states: 
           const row = byCode.get(shape.postal);
           return row ? <Shape key={shape.postal} shape={shape} row={row} zoomable={zoomable} tabbable={shape.postal === start} idBase={idBase} /> : null;
         })}
+        <g className="geo-ovl" aria-hidden="true" />
         <g className="geo-ls" aria-hidden="true">
           {ORDER.filter((shape) => byCode.has(shape.postal) && !NO_LABEL.has(shape.postal)).map((shape) => (
             <text key={shape.postal} className={`geo-l${byCode.get(shape.postal)?.covered ? " live" : ""}`} x={shape.x} y={shape.y}>
