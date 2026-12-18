@@ -7,6 +7,7 @@ import type { ElectionMapData, HomePerson, MapDistrict, MapOfficer } from "@/lib
 import type { GeoState } from "../../UsGeoMap";
 import { ExtLink } from "../../ExtLink";
 import { Icon } from "../../Icon";
+import { FederalMap } from "./FederalMap";
 import { UsGeoMapControls } from "../UsGeoMapControls";
 
 type Level = "federal" | "officers" | "local";
@@ -95,6 +96,7 @@ function aspect(viewBox: string): number | undefined {
 export function ElectionMap({ data, states, usMap }: { data: ElectionMapData; states: GeoState[]; usMap: ReactNode }) {
   const base = useId().replace(/:/g, "");
   const [zoomed, setZoomed] = useState(false);
+  const [selected, setSelected] = useState<string>(data.state.code);
   const [returning, setReturning] = useState(false);
   const [level, setLevel] = useState<Level>("federal");
   const [fed, setFed] = useState<"house" | "senate">("house");
@@ -106,7 +108,8 @@ export function ElectionMap({ data, states, usMap }: { data: ElectionMapData; st
   const picked: MapDistrict | undefined = data.districts.find((row) => row.code === district);
   const pickedCounty = data.counties.find((row) => row.fips === county);
 
-  const zoomIn = () => {
+  const zoomIn = (code: string) => {
+    setSelected(code);
     setLevel("federal");
     setReturning(false);
     setZoomed(true);
@@ -114,6 +117,7 @@ export function ElectionMap({ data, states, usMap }: { data: ElectionMapData; st
   };
 
   const chooseLevel = (next: Level) => {
+    setSelected(data.state.code);
     setLevel(next);
     setReturning(false);
     setZoomed(true);
@@ -127,6 +131,14 @@ export function ElectionMap({ data, states, usMap }: { data: ElectionMapData; st
     chooseLevel(LEVELS[next].id);
     tabRefs.current[next]?.focus();
   };
+
+  const back = () => {
+    setReturning(true);
+    setZoomed(false);
+    setHover(data.state.code);
+  };
+  const state = states.find((row) => row.code === selected);
+  if (zoomed && state && !state.covered) return <FederalMap state={state} back={back} />;
 
   const panelId = `${base}-panel`;
 
@@ -163,14 +175,14 @@ export function ElectionMap({ data, states, usMap }: { data: ElectionMapData; st
                 <p className="em-f">
                   {data.state.houseDistricts} U.S. House districts · 1 Senate race · {data.state.counties} counties
                 </p>
-                <button className="btn red sm" type="button" onClick={zoomIn}>
+                <button className="btn red sm" type="button" onClick={() => zoomIn(data.state.code)}>
                   Zoom into {data.state.name}
                   <Icon name="arrow" size="sm" />
                 </button>
               </>
             ) : (
               <>
-                <p className="em-f">Members of Congress, FEC filings for its Senate and House races, local offices and news.</p>
+                <p className="em-f">{hovered.houseDistricts} U.S. House {hovered.houseDistricts === 1 ? "district" : "districts"}</p>
                 <Link className="btn ghost sm" href={hovered.href}>
                   Open {hovered.name}
                 </Link>
@@ -267,10 +279,7 @@ export function ElectionMap({ data, states, usMap }: { data: ElectionMapData; st
             <button
               className="linkbtn em-back"
               type="button"
-              onClick={() => {
-                setReturning(true);
-                setZoomed(false);
-              }}
+              onClick={back}
             >
               <Icon name="left" size="sm" />
               Back to the U.S. map
@@ -281,7 +290,7 @@ export function ElectionMap({ data, states, usMap }: { data: ElectionMapData; st
 
       <div className="em-stage">
         {!zoomed ? (
-          <UsGeoMapControls className="em-us" onHot={(code) => setHover(code ?? data.state.code)} onZoom={zoomIn} zoomedFrom={returning ? data.state.code : undefined} zoomAspect={aspect(data.districtViewBox)}>
+          <UsGeoMapControls className="em-us" onHot={(code) => setHover(code ?? data.state.code)} onZoom={zoomIn} zoomedFrom={returning ? selected : undefined} zoomAspect={aspect(data.districtViewBox)}>
             {usMap}
           </UsGeoMapControls>
         ) : (

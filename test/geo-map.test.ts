@@ -34,9 +34,9 @@ test("one state holds the tab stop and every state has a plain accessible name",
   assert.equal(html.match(/tabindex="0"/g)?.length, 1);
   assert.match(html, /id="t-KY"[^>]*tabindex="0"/);
   assert.match(html, /data-zoom=""[^>]*role="button"[^>]*aria-label="Kentucky: full ballot guide. Zoom in"/);
-  assert.equal(html.match(/data-zoom=""/g)?.length, 1);
-  assert.match(html, /href="\/states\/oh"[^>]*aria-label="Ohio: members of Congress and FEC filings. Open the state page"/);
-  assert.match(html, /href="\/states\/wy"[^>]*aria-label="Wyoming: members of Congress and FEC filings. Open the state page"/);
+  assert.equal(html.match(/data-zoom=""/g)?.length, 50);
+  assert.match(html, /href="\/states\/oh"[^>]*aria-label="Ohio: U.S. House districts. Zoom in"/);
+  assert.match(html, /href="\/states\/wy"[^>]*aria-label="Wyoming: U.S. House districts. Zoom in"/);
   assert.equal(html.match(/<a [^>]*href="\/states\/[a-z]{2}"/g)?.length, 50);
   assert.match(html, /<g class="geo-ls" aria-hidden="true">/);
   assert.doesNotMatch(render(rows, false), /data-zoom|role="button"/);
@@ -52,4 +52,33 @@ test("the map draws hover and focus on the outline, and stills under reduced mot
   assert.match(controls, /prefers-reduced-motion: reduce/);
   assert.match(controls, /ArrowRight/);
   assert.match(controls, /:focus-visible/);
+});
+
+test("state aliases redirect permanently and unknown states stay missing", async () => {
+  const { default: page } = await import("../src/app/states/[state]/page");
+  for (const state of ["KY", "kentucky", "Kentucky"]) {
+    await assert.rejects(page({ params: Promise.resolve({ state }) }), { digest: "NEXT_REDIRECT;replace;/states/ky;308;" });
+  }
+  await assert.rejects(page({ params: Promise.resolve({ state: "ZZ" }) }), { digest: "NEXT_HTTP_ERROR_FALLBACK;404" });
+});
+
+test("the district action rejects unknown states and returns ordered Census shapes without database access during builds", async (t) => {
+  const { districtMapFor } = await import("../src/lib/tv/district-map");
+  const previous = process.env.NEXT_PHASE;
+  t.after(() => {
+    if (previous === undefined) delete process.env.NEXT_PHASE;
+    else process.env.NEXT_PHASE = previous;
+  });
+  process.env.NEXT_PHASE = "phase-production-build";
+  assert.equal(await districtMapFor("DC"), null);
+  for (const row of stateRows()) {
+    const map = await districtMapFor(row.code);
+    assert.ok(map);
+    assert.ok(map.districts.length);
+    for (const [index, item] of map.districts.entries()) {
+      assert.equal(item.district, map.districts.length === 1 ? "00" : String(index + 1).padStart(2, "0"));
+      assert.match(item.d, /^M/);
+      assert.deepEqual(item.candidates, []);
+    }
+  }
 });

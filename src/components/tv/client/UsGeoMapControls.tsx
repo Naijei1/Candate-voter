@@ -2,6 +2,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 
+import { createPortal } from "react-dom";
+
 type Mark = { code: string; d: string };
 
 const ARROW: Record<string, readonly [number, number]> = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
@@ -76,10 +78,10 @@ export function UsGeoMapControls({
   const moving = useRef(Boolean(zoomedFrom));
   const [clipped, setClipped] = useState(Boolean(zoomedFrom));
   const timer = useRef<number | undefined>(undefined);
-  const viewBox = useRef("0 0 960 600");
+  const [layer, setLayer] = useState<SVGGElement | null>(null);
 
   useEffect(() => {
-    viewBox.current = box.current?.querySelector("svg.geo")?.getAttribute("viewBox") ?? viewBox.current;
+    setLayer(box.current?.querySelector<SVGGElement>(".geo-g") ?? null);
     return () => window.clearTimeout(timer.current);
   }, []);
 
@@ -88,7 +90,7 @@ export function UsGeoMapControls({
     const svg = box.current?.querySelector<SVGSVGElement>("svg.geo");
     const group = svg?.querySelector<SVGGElement>(".geo-g");
     const el = box.current?.querySelector<HTMLElement>(`[data-code="${zoomedFrom}"]`);
-    const frame = svg && el ? zoomFrame(svg, el, zoomAspect) : null;
+    const frame = svg && el ? zoomFrame(svg, el, el.classList.contains("live") ? zoomAspect : undefined) : null;
     box.current?.scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" });
     const land = () => {
       moving.current = false;
@@ -115,7 +117,7 @@ export function UsGeoMapControls({
       timer.current = window.setTimeout(land, ZOOM_MS);
     });
     return () => window.cancelAnimationFrame(raf);
-  }, []);
+  }, [zoomAspect, zoomedFrom]);
 
   const states = () => Array.from(box.current?.querySelectorAll<HTMLElement>("[data-code]") ?? []);
 
@@ -124,11 +126,11 @@ export function UsGeoMapControls({
   };
 
   const zoom = (el: HTMLElement) => {
-    if (!onZoom || zooming) return;
+    if (!onZoom || moving.current) return;
     const code = el.dataset.code ?? "";
     const svg = box.current?.querySelector<SVGSVGElement>("svg.geo");
     const group = svg?.querySelector<SVGGElement>(".geo-g");
-    const frame = svg ? zoomFrame(svg, el, zoomAspect) : null;
+    const frame = svg ? zoomFrame(svg, el, el.classList.contains("live") ? zoomAspect : undefined) : null;
     if (!group || !frame || reducedMotion()) {
       onZoom(code);
       return;
@@ -144,7 +146,7 @@ export function UsGeoMapControls({
   };
 
   const onPointerOver = (event: PointerEvent<HTMLDivElement>) => {
-    if (moving.current) return;
+    if (moving.current || event.pointerType === "touch") return;
     const el = stateOf(event.target);
     const next = mark(el);
     if (next?.code === hover?.code) return;
@@ -204,6 +206,10 @@ export function UsGeoMapControls({
       ref={box}
       className={`geo-box${zooming ? " zooming" : ""}${clipped ? " moving" : ""}${className ? ` ${className}` : ""}`}
       onPointerOver={onPointerOver}
+      onPointerUp={(event) => {
+        if (event.pointerType === "touch") onPointerLeave();
+      }}
+      onPointerCancel={onPointerLeave}
       onPointerLeave={onPointerLeave}
       onFocus={onFocus}
       onBlur={onBlur}
@@ -211,10 +217,10 @@ export function UsGeoMapControls({
       onClick={onClick}
     >
       {children}
-      <svg className="geo-over" viewBox={viewBox.current} aria-hidden="true" focusable="false">
+      {layer && createPortal(<g aria-hidden="true">
         {hover && hover.code !== focus?.code ? <path className="geo-hov" d={hover.d} /> : null}
         {focus ? <path className="geo-foc" d={focus.d} /> : null}
-      </svg>
+      </g>, layer)}
     </div>
   );
 }

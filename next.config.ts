@@ -13,6 +13,7 @@ const basePath = normalizeBasePath(process.env.NEXT_PUBLIC_BASE_PATH);
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   outputFileTracingIncludes: {
+    "/": ["./public/geo/cd119/*.json"],
     "/api/alerts/dispatch": ["./data/ky-certified-results.json"],
   },
   async redirects() {

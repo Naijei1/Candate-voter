@@ -2,7 +2,7 @@ import React from "react";
 import { CALLOUT_POSTALS } from "@/lib/geo/state-labels";
 import { US_MAP_VIEW, US_STATE_SHAPES, type UsStateShape } from "@/lib/geo/us-states";
 
-export type GeoState = { code: string; name: string; href: string; covered: boolean };
+export type GeoState = { code: string; name: string; href: string; houseDistricts?: number; covered: boolean };
 
 const HIT_RADIUS: Record<string, number> = { MA: 12, MD: 12, NH: 12, NJ: 12, VT: 13, CT: 13, DE: 15, RI: 15, DC: 15 };
 const NO_LABEL = new Set([...CALLOUT_POSTALS, "MD", "HI"]);
@@ -11,11 +11,11 @@ const ORDER = [...US_STATE_SHAPES].sort((a, b) => Number(a.postal in HIT_RADIUS)
 
 function stateLabel(row: GeoState, zoomable: boolean): string {
   if (row.covered) return zoomable ? `${row.name}: full ballot guide. Zoom in` : `${row.name}: full ballot guide. Open the state page`;
-  return `${row.name}: members of Congress and FEC filings. Open the state page`;
+  return zoomable ? `${row.name}: U.S. House districts. Zoom in` : `${row.name}: members of Congress and FEC filings. Open the state page`;
 }
 
 function Shape({ shape, row, zoomable, tabbable, idBase }: { shape: UsStateShape; row: GeoState; zoomable: boolean; tabbable: boolean; idBase: string }) {
-  const zoom = zoomable && row.covered;
+  const zoom = zoomable;
   const hit = HIT_RADIUS[shape.postal];
   return (
     <a

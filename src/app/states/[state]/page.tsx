@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import calendar from "../../../../data/ky-election-calendar.json";
 import { FollowButton } from "@/components/tv/client/Follow";
 import { CountyPicker, DistrictPicker, ZoomBox } from "@/components/tv/client/Maps";
@@ -27,7 +27,7 @@ import { incomingFor } from "@/lib/congress/incoming";
 import { delegationFor } from "@/lib/congress/officeholders";
 import { governorOf, GOVERNORS_AS_OF, hasGovernorRecord } from "@/lib/governors/us-governors";
 import { newsDirectory } from "@/lib/news/sources";
-import { ELECTION_OFFICE_SOURCE, fullGuideStates, hasFullGuide, isStateCode, stateConfig, type FederalStateConfig, type FullStateConfig, type StateConfig } from "@/lib/states";
+import { ELECTION_OFFICE_SOURCE, enabledStates, fullGuideStates, hasFullGuide, isStateCode, stateConfig, type FederalStateConfig, type FullStateConfig, type StateConfig } from "@/lib/states";
 import { federalRecordsFor } from "@/lib/tv/federal";
 import { MY_RACES_CRUMB } from "@/lib/tv/nav";
 import { allRaces, type RaceView } from "@/lib/tv/people";
@@ -522,9 +522,9 @@ async function FederalState({ state }: { state: FederalStateConfig }) {
 
 export default async function StatePage({ params }: PageProps) {
   const raw = (await params).state;
-  const code = raw.toUpperCase();
-  if (raw !== raw.toLowerCase() || !US_POSTALS.has(code)) notFound();
-  const state = covered(code);
+  const slug = raw.replaceAll("%20", " ").toLowerCase().replaceAll(" ", "-");
+  const state = enabledStates().find((row) => row.slug === slug || row.name.toLowerCase().replaceAll(" ", "-") === slug);
   if (!state) notFound();
+  if (raw !== state.slug) permanentRedirect(`/states/${state.slug}`);
   return hasFullGuide(state) ? <CoveredState state={state} /> : <FederalState state={state} />;
 }

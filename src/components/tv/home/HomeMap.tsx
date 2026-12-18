@@ -1,5 +1,5 @@
 import { stateRows } from "../StateExplorer";
-import { stateConfig } from "@/lib/states";
+import { isStateCode, stateConfig } from "@/lib/states";
 import { electionMapData } from "@/lib/tv/home";
 import { ElectionMap } from "../client/home/ElectionMap";
 import { UsGeoMap } from "../UsGeoMap";
@@ -7,14 +7,14 @@ import { SectionLead } from "./SectionLead";
 
 export function HomeMap() {
   const state = stateConfig();
-  const states = stateRows();
+  const states = stateRows().map((row) => ({ ...row, houseDistricts: isStateCode(row.code) ? stateConfig(row.code).houseDistricts : undefined }));
   return (
     <section className="hs hs-map" id="map" aria-labelledby="h-map">
       <div className="wrap">
         <SectionLead id="h-map" title="Find your races by state">
-          Pick any state on the map. {state.name} has the full ballot guide and zooms in; every other state opens its members of Congress, FEC filings and local offices.
+          Pick a state to zoom into its U.S. House districts. {state.name} also has a full ballot guide.
         </SectionLead>
-        <ElectionMap data={electionMapData(state)} states={states} usMap={<UsGeoMap states={states} zoomable idBase="home-map" label={`United States map. ${state.name} zooms in; every other state opens its page.`} />} />
+        <ElectionMap data={electionMapData(state)} states={states} usMap={<UsGeoMap states={states} zoomable idBase="home-map" label="United States map. Select any state to zoom in." />} />
       </div>
     </section>
   );
