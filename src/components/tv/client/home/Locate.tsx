@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { HOUSE_SEATS } from "@/lib/data/at-large";
 import { stateName } from "@/lib/data/states";
 import { districtFromPoint } from "@/lib/geo/address-district";
 import { findRacesByZip } from "@/lib/lookup/find-races";
-import { normalizeZip, settleZipLookup, zipLookupErrorCopy } from "@/lib/lookup/zip-view";
+import { type ZipLookupPayload, normalizeZip, settleZipLookup, zipLookupErrorCopy } from "@/lib/lookup/zip-view";
 import type { ZipRace } from "@/lib/tv/home";
 import { Icon } from "../../Icon";
 
@@ -30,30 +31,30 @@ export function MatchView({ match, races, onClear }: { match: Match; races: Reco
       </p>
       {"outside" in match ? (
         <p className="match-n">
-          {match.outside} THE VOTE covers Kentucky right now. <Link href="/states">See every state</Link>
+          <Link href={`/states/${match.outside.toLowerCase()}`}>{stateName(match.outside)} federal races and members of Congress</Link>
+          <br />State and county ballots are coming next.
         </p>
       ) : (
-        <ul className="match-l" role="list">
-          {match.raceIds.map((raceId) => {
-            const race = races[raceId];
-            if (!race) return null;
-            return (
-              <li key={raceId}>
-                <Link href={`/races/${raceId}`}>
-                  <b>{race.title}</b>
-                  <span>
-                    {race.people
-                      .slice(0, 4)
-                      .map((person) => `${person.name} (${person.partyTag})${person.won ? ", won" : ""}`)
-                      .join(" · ")}
-                    {race.people.length > 4 ? ` and ${race.people.length - 4} more` : ""}
-                  </span>
-                  <Icon name="right" size="sm" />
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <>
+          <ul className="match-l" role="list">
+            {match.raceIds.map((raceId) => {
+              const race = races[raceId];
+              if (!race) return null;
+              return (
+                <li key={raceId}>
+                  <Link href={`/races/${raceId}`}>
+                    <b>{race.title}</b>
+                    {race.people.map((person) => (
+                      <span key={person.name}>{person.name} ({person.partyTag}) {person.won && <strong className="won-h">Won</strong>}</span>
+                    ))}
+                    <Icon name="right" size="sm" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          <Link className="btn ghost sm" href="/ballot">Kentucky ballot guide</Link>
+        </>
       )}
     </div>
   );
@@ -114,6 +115,22 @@ export function LocateButton({ cycle, state, races, className = "btn red" }: { c
   );
 }
 
+export function zipMatch(payload: ZipLookupPayload, races: Record<string, ZipRace>): Match | null {
+  const { zip, state, districts, senateRaceId } = payload;
+  if (!state || !HOUSE_SEATS[state] || !districts.length) {
+    return null;
+  }
+  const numbers = districts.map((row) => Number(row.district));
+  const label =
+    numbers.length > 1
+      ? `ZIP ${zip} touches ${stateName(state)}’s Districts ${numbers.join(" and ")}. Your street address decides which one is yours.`
+      : `ZIP ${zip} is in ${stateName(state)}’s ${numbers[0] === 0 ? "at-large" : ordinal(numbers[0])} Congressional District.`;
+  if (state !== "KY") {
+    return { label, outside: state };
+  }
+  return { label, raceIds: [senateRaceId, ...districts.map((row) => row.raceId)].filter((raceId): raceId is string => Boolean(raceId && races[raceId])) };
+}
+
 export function ZipFinder({ cycle, races, id = "zip" }: { cycle: number; races: Record<string, ZipRace>; id?: string }) {
   const [value, setValue] = useState("");
   const [pending, setPending] = useState(false);
@@ -124,8 +141,12 @@ export function ZipFinder({ cycle, races, id = "zip" }: { cycle: number; races: 
   async function submit() {
     const zip = normalizeZip(value);
     setMatch(null);
-    if (!zip) {
+    if (!zip || value.trim().length !== 5) {
       setError("Enter a 5-digit ZIP code.");
+      return;
+    }
+    if (zip === "00000") {
+      setError("That ZIP did not match a district.");
       return;
     }
     const ticket = ++flight.current;
@@ -138,21 +159,9 @@ export function ZipFinder({ cycle, races, id = "zip" }: { cycle: number; races: 
       setError(zipLookupErrorCopy(result));
       return;
     }
-    const { state, districts, senateRaceId } = result.payload;
-    if (!state) {
-      setError("That ZIP did not match a state.");
-      return;
-    }
-    if (!races[senateRaceId ?? ""] && !districts.some((row) => races[row.raceId])) {
-      setMatch({ label: `ZIP ${zip} is in ${stateName(state)}.`, outside: "" });
-      return;
-    }
-    const numbers = districts.map((row) => Number(row.district));
-    const label =
-      numbers.length > 1
-        ? `ZIP ${zip} touches ${stateName(state)}’s Districts ${numbers.join(" and ")}. Your street address decides which one is yours.`
-        : `ZIP ${zip} is in ${stateName(state)}’s ${numbers[0] === 0 ? "at-large" : ordinal(numbers[0])} Congressional District.`;
-    setMatch({ label, raceIds: [senateRaceId, ...districts.map((row) => row.raceId)].filter((raceId): raceId is string => Boolean(raceId && races[raceId])) });
+    const found = zipMatch(result.payload, races);
+    if (found) setMatch(found);
+    else setError("That ZIP did not match a district in the 50 states.");
   }
 
   return (
@@ -181,7 +190,10 @@ export function ZipFinder({ cycle, races, id = "zip" }: { cycle: number; races: 
           aria-describedby={`${id}-out`}
           onChange={(event) => {
             setError(null);
-            setValue(event.target.value.replace(/[^\d-]/g, "").slice(0, 10));
+            flight.current += 1;
+            setPending(false);
+            setMatch(null);
+            setValue(event.target.value);
           }}
         />
         <button className="btn red sm" type="submit" disabled={pending}>
@@ -191,7 +203,7 @@ export function ZipFinder({ cycle, races, id = "zip" }: { cycle: number; races: 
       <div id={`${id}-out`} aria-live="polite">
         {error ? (
           <p className="loc-note">
-            {error} <Link href="/ballot">Pick your county instead</Link>
+            {error} <Link href="/states">Pick a state</Link>
           </p>
         ) : null}
         {match ? <MatchView match={match} races={races} onClear={() => setMatch(null)} /> : null}

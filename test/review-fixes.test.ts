@@ -16,8 +16,10 @@ test("ballot buttons leave the film and open the guide", () => {
   const yours = readFileSync("src/components/tv/client/Yours.tsx", "utf8");
   const device = readFileSync("src/components/tv/client/device.ts", "utf8");
   const hero = readFileSync("src/components/tv/home/HomeHero.tsx", "utf8");
-  assert.match(hero, /<YoursLink /);
-  assert.match(hero, /<LocateButton /);
+  assert.equal(hero.match(/href=/g)?.length, 1);
+  assert.match(hero, /href="#start-here"/);
+  const map = readFileSync("src/components/tv/home/HomeMap.tsx", "utf8");
+  assert.match(map, /id="start-here"[\s\S]*id="map"[\s\S]*<ZipFinder [\s\S]*<ElectionMap /);
   assert.match(yours, /placeHref\(/);
   assert.match(device, /`\/ballot\?county=\$\{encodeURIComponent\(place\.c\)\}` : "\/ballot"/);
 });

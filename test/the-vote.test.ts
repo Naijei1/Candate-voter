@@ -401,9 +401,9 @@ test("the full Senate comparison allows enough output for cited differences and 
     claim.cites.every((id) => summary.evidence.some((row) => row.id === id && row.sourceUrl))));
 });
 
-test("home runs the eight sections in nav order, with pause controls on everything that moves", () => {
+test("home runs seven sections, with pause controls on everything that moves", () => {
   const page = readFileSync("src/app/page.tsx", "utf8");
-  const order = ["<HomeHero", "<HomeMap", "<HomeAsk", "<HomeNews", "<HomeMoney", "<HomeRaces", "<HomeCompare", "<HomeAffects"].map((tag) => page.indexOf(tag));
+  const order = ["<HomeHero", "<HomeMap", "<HomeAsk", "<HomeNews", "<HomeMoney", "<HomeRaces", "<HomeCompare"].map((tag) => page.indexOf(tag));
   assert.ok(order.every((index) => index > 0), String(order));
   assert.deepEqual([...order].sort((a, b) => a - b), order);
   const film = readFileSync("src/components/tv/client/home/HeroFilm.tsx", "utf8");

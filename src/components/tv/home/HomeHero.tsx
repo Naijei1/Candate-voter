@@ -1,8 +1,6 @@
+import { RESULTS_VISIBLE } from "@/lib/tv/results-gate";
 import { stateConfig } from "@/lib/states";
-import { zipRaceIndex } from "@/lib/tv/home";
 import { HeroFilm } from "../client/home/HeroFilm";
-import { LocateButton } from "../client/home/Locate";
-import { YoursLink } from "../client/Yours";
 import { Icon } from "../Icon";
 import { electionStatus } from "@/lib/tv/election";
 import { ElectionStatus } from "../Status";
@@ -23,8 +21,8 @@ export function HomeHero() {
           </h1>
           <span className="hh-rule" aria-hidden="true" />
           <p className="hh-s">
-            Every race. Every candidate. Every dollar.
-            <b>From your school board to the White House.</b>
+            Explore U.S. Senate and House races and campaign finance in all 50 states.
+            <b>Kentucky’s full ballot guide includes {RESULTS_VISIBLE && `${state.cycle} winners, `}officeholders and districts.</b>
           </p>
           {over ? null : (
             <p className="hh-live">
@@ -33,11 +31,9 @@ export function HomeHero() {
             </p>
           )}
           <div className="hh-a">
-            <LocateButton cycle={state.cycle} state={state.code} races={zipRaceIndex(state)} className="btn red lg" />
-            <YoursLink className="btn ghost lg">
-              See My Races
-              <Icon name="arrow" size="sm" />
-            </YoursLink>
+            <a href="#start-here" className="btn red lg">
+              Find my races <Icon name="arrow" size="sm" />
+            </a>
           </div>
         </div>
       </section>

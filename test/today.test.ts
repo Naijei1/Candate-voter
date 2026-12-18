@@ -39,10 +39,10 @@ test("the home page leads with the hero, the Kentucky map, and FEC activity", ()
   assert.ok(page.indexOf("<HomeMap") > page.indexOf("<HomeHero"));
   assert.ok(page.indexOf("<HomeMoney") > page.indexOf("<HomeMap"));
   assert.match(hero, /<ElectionStatus where \/>/);
-  assert.match(hero, /Every race\. Every candidate\. Every dollar\./);
-  assert.match(hero, /From your school board to the White House\./);
-  assert.match(hero, /<LocateButton /);
-  assert.match(hero, /<YoursLink [^>]*>\s*See My Races/);
+  assert.match(hero, /Senate and House races and campaign finance in all 50 states/);
+  assert.match(hero, /full ballot guide includes .* winners, .*officeholders and districts/);
+  assert.doesNotMatch(hero, /school board|Every candidate|LocateButton|YoursLink/);
+  assert.doesNotMatch(page, /HomeAffects/);
   assert.equal(page.includes("Kentucky Lantern"), false);
   assert.equal(page.includes("<input"), false);
   assert.match(readFileSync("src/components/tv/client/device.ts", "utf8"), /\/ballot\?county=/);

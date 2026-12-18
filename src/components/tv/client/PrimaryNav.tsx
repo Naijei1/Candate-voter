@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { SECTIONS, sectionOf, type SectionId } from "@/lib/tv/nav";
+import { PopMenu } from "./PopMenu";
+import { PRIMARY, MORE, menuLabel, SECTIONS, sectionOf, type SectionId } from "@/lib/tv/nav";
 
 export { sectionOf };
 
@@ -42,11 +43,16 @@ export function PrimaryNav() {
   const inView = useSectionInView(pathname === "/");
   return (
     <nav className="nav" aria-label="Primary">
-      {SECTIONS.map((item) => (
+      {PRIMARY.map((item) => (
         <Link key={item.id} href={item.href} aria-current={current === item.id ? "page" : undefined} data-inview={inView === item.id ? "" : undefined}>
           {item.label}
         </Link>
       ))}
+      <PopMenu label="More" button="More ▾" buttonClass={MORE.some(({ id }) => id === (current ?? inView)) ? "nav-b cur" : "nav-b"}>
+        {MORE.map((item) => (
+          <Link role="menuitem" key={item.id} href={item.href} aria-current={current === item.id ? "page" : undefined}>{menuLabel(item)}</Link>
+        ))}
+      </PopMenu>
     </nav>
   );
 }

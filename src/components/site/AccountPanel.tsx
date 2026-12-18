@@ -1,6 +1,7 @@
 "use client";
 
 import { withBasePath } from "@/lib/base-path";
+import { SignOutForm } from "./AccountMenu";
 import Link from "next/link";
 import { useState } from "react";
 import type { Follow } from "@/lib/users/follows";
@@ -58,6 +59,7 @@ export function AccountPanel({
 
   return (
     <div>
+      <SignOutForm />
       <p>{email}</p>
       {alerts !== null ? (
         <button className={`btn ${alerts ? "btn-navy" : "btn-ghost"}`} type="button" aria-pressed={alerts} aria-disabled={busy} onClick={toggleAlerts}>

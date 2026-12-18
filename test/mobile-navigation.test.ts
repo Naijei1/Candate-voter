@@ -5,7 +5,7 @@ import test from "node:test";
 import { currentTab, keyboardOpen, MOBILE_TABS, raisesKeyboard } from "../src/components/site/MobileNavigation";
 
 test("phone navigation goes directly to Home and four existing section pages", () => {
-  assert.deepEqual(MOBILE_TABS.map(({ href }) => href), ["/", "/states/ky", "/ask", "/news", "/finance"]);
+  assert.deepEqual(MOBILE_TABS.map(({ href }) => href), ["/", "/states", "/ask", "/news", "/finance"]);
   for (const tab of MOBILE_TABS) {
     const page = tab.href.startsWith("/states/") ? "src/app/states/[state]/page.tsx" : join("src/app", tab.href, "page.tsx");
     assert.ok(existsSync(page), tab.href);

@@ -211,20 +211,21 @@ export async function getZipLookup(request: Request, deps: ApiDeps): Promise<Res
     );
   }
 
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const body = { ...parsed.query, hit };
   try {
-    const repo = deps.repository();
-    const stored = visibleRaces(await repo.listRacesByCycle(parsed.query.year));
-    return json(
-      zipLookupBody({
-        zip: parsed.query.zip,
-        year: parsed.query.year,
-        hit,
-        races: stored,
+    const stored = await Promise.race([
+      deps.repository().listRacesByCycle(parsed.query.year),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error("ZIP race read timed out")), 650);
       }),
-    );
+    ]);
+    return json(zipLookupBody({ ...body, races: visibleRaces(stored) }));
   } catch (error) {
     logReadError("lookupZip", error);
-    return unavailable();
+    return json(zipLookupBody({ ...body, races: [] }));
+  } finally {
+    clearTimeout(timer);
   }
 }
 

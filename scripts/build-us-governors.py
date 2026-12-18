@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build data/us-governors.json: the 50 sitting state governors.
 
 Primary source: the National Governors Association (NGA) governor pages
@@ -37,7 +36,6 @@ STATES = {
     "WI": "Wisconsin", "WY": "Wyoming",
 }
 
-# Each governor's official state page. The last name must appear on the page.
 OFFICIAL = {
     "AL": "https://governor.alabama.gov/", "AK": "https://gov.alaska.gov/", "AZ": "https://azgovernor.gov/",
     "AR": "https://governor.arkansas.gov/about/", "CA": "https://www.ca.gov/", "CO": "https://www.colorado.gov/governor/",
@@ -59,9 +57,6 @@ OFFICIAL = {
     "WY": "https://governor.wyo.gov/",
 }
 
-# Scheduled end of each current term (calendar year), from Wikipedia's "List of
-# current United States governors" (CC BY-SA; a year is a fact, no text is copied),
-# read on the as-of date. NGA does not publish end dates for sitting terms.
 TERM_ENDS_YEAR = {
     "AL": 2027, "AK": 2030, "AZ": 2027, "AR": 2027, "CA": 2027, "CO": 2027, "CT": 2027, "DE": 2029, "FL": 2027,
     "GA": 2027, "HI": 2030, "ID": 2027, "IL": 2027, "IN": 2029, "IA": 2027, "KS": 2027, "KY": 2027, "LA": 2028,
@@ -120,8 +115,6 @@ ALTERNATES = {
 }
 
 
-# Pages that rate-limit scripts but were read by hand on the as-of date and name
-# the governor. Used only when the automated check cannot reach the page.
 HAND_CHECKED = {
     "MA": "https://www.mass.gov/orgs/office-of-the-governor",
     "MN": "https://www.mn.gov/governor/",

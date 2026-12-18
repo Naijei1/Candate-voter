@@ -6,7 +6,7 @@ import { longDayLabel } from "../src/lib/format";
 import { stateConfig } from "../src/lib/states";
 import { answerQuestion } from "../src/lib/tv/ask";
 import { electionStatus } from "../src/lib/tv/election";
-import { HOME_NAV, MOBILE_TAB_IDS, SECTIONS } from "../src/lib/tv/nav";
+import { HOME_NAV, MOBILE_TAB_IDS, SECTIONS, PRIMARY, MORE, sectionOf } from "../src/lib/tv/nav";
 import { partyInfo } from "../src/lib/tv/party";
 import { siteIndex } from "../src/lib/tv/site-index";
 import { MOBILE_TABS } from "../src/components/site/MobileNavigation";
@@ -14,14 +14,18 @@ import { MOBILE_TABS } from "../src/components/site/MobileNavigation";
 test("header, phone menu and tab bar share one list of section names", () => {
   assert.deepEqual(
     SECTIONS.map((item) => item.label),
-    ["Election Map", "AI Tool", "News", "Finances", "Races to Watch", "Compare", "Affects Me", "Podcast & Videos"],
+    ["Election Map", "AI Tool", "News", "Finances", "Races to Watch", "Compare", "Affects Me", "Podcast & Videos", "Ballot Measures"],
   );
   assert.deepEqual(MOBILE_TABS.map((tab) => tab.href), [HOME_NAV.href, ...MOBILE_TAB_IDS.map((id) => SECTIONS.find((item) => item.id === id)?.href)]);
   const chrome = readFileSync("src/components/tv/Chrome.tsx", "utf8");
   assert.match(chrome, /SECTIONS\.map/);
   assert.match(chrome, /<AlertsButton \/>/);
   assert.doesNotMatch(chrome, /\/polls|\/measures|ScopeNav/);
-  assert.doesNotMatch(readFileSync("src/components/tv/client/PrimaryNav.tsx", "utf8"), /PopMenu|Polls/);
+  assert.deepEqual(PRIMARY.map(item => item.id), ["map", "ask", "news", "money", "compare"]);
+  assert.deepEqual(MORE.map(item => item.href), ["/races", "/affects-me", "/videos", "/measures"]);
+  for (const item of MORE) assert.equal(sectionOf(item.href), item.id);
+  assert.match(chrome, /MORE\.map/);
+  assert.match(readFileSync("src/components/tv/client/PrimaryNav.tsx", "utf8"), /PRIMARY\.map[\s\S]*<PopMenu label="More"[\s\S]*MORE\.map/);
   assert.equal(
     siteIndex().some((entry) => /^\/(polls|measures)$/.test(entry.h)),
     false,

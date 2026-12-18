@@ -3,6 +3,7 @@ import { Public_Sans, Source_Serif_4 } from "next/font/google";
 import { Suspense } from "react";
 import { GoatCounter } from "@/components/site/GoatCounter";
 import { MobileNavigation } from "@/components/site/MobileNavigation";
+import { SessionProvider } from "@/components/site/SessionProvider";
 import { ServiceWorker } from "@/components/site/ServiceWorker";
 import { SiteFooter, SiteHeader } from "@/components/tv/Chrome";
 import { OfflineNotice } from "@/components/tv/client/Offline";
@@ -39,7 +40,7 @@ export const metadata: Metadata = {
     default: "THE VOTE: Your U.S. Senate and House races",
     template: `%s · ${brand.name}`,
   },
-  description: "Every race. Every candidate. Every dollar. Kentucky’s 2026 U.S. Senate and House races, each fact with its source.",
+  description: brand.description,
   applicationName: brand.name,
   appleWebApp: { title: brand.name },
   icons: { apple: [{ url: withBasePath("/icons/apple-touch-icon.png"), sizes: "180x180" }] },
@@ -74,13 +75,15 @@ export default function RootLayout({
         <a className="skip" href="#main">
           Skip to content
         </a>
-        <SiteHeader />
-        <main id="main" tabIndex={-1}>
-          <OfflineNotice />
-          {children}
-        </main>
-        <SiteFooter />
-        <MobileNavigation />
+        <SessionProvider>
+          <SiteHeader />
+          <main id="main" tabIndex={-1}>
+            <OfflineNotice />
+            {children}
+          </main>
+          <SiteFooter />
+          <MobileNavigation />
+        </SessionProvider>
       </body>
     </html>
   );

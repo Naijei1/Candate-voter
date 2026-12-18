@@ -21,14 +21,21 @@ test("watchlist can remove follows and separately update email alerts", () => {
   assert.equal(existsSync("src/app/api/alerts/route.ts"), false);
 });
 
-test("follow buttons save on this device and public pages never read a session", () => {
+test("follow buttons save on this device and public pages keep session reads on the client", () => {
   const follow = readFileSync("src/components/tv/client/Follow.tsx", "utf8");
   assert.match(follow, /toggleSaved\(id, name\)/);
   assert.match(follow, /aria-pressed=\{on\}/);
   assert.equal(follow.includes("fetch("), false);
   assert.equal(follow.includes("sign-in"), false);
   const layout = readFileSync("src/app/layout.tsx", "utf8");
-  assert.equal(layout.includes("SessionProvider"), false);
+  assert.match(layout, /<SessionProvider>[\s\S]*<SiteHeader \/>[\s\S]*<\/SessionProvider>/);
+  const chrome = readFileSync("src/components/tv/Chrome.tsx", "utf8");
+  assert.match(chrome, /<AccountMenu \/>/);
+  assert.match(chrome, /<AccountMenu drawer \/>/);
+  const menu = readFileSync("src/components/site/AccountMenu.tsx", "utf8");
+  assert.match(menu, /clearSession\(\);\s*return signOutAction\(\)/);
+  assert.match(menu, /<SignOutForm \/>/);
+  assert.match(readFileSync("src/components/site/AccountPanel.tsx", "utf8"), /<SignOutForm \/>/);
   assert.equal(layout.includes("currentUser"), false);
   for (const page of ["states/[state]", "races/[raceId]", "candidates/[candidateId]"]) {
     const source = readFileSync(`src/app/${page}/page.tsx`, "utf8");

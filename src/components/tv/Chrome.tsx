@@ -1,7 +1,8 @@
+import { AccountMenu } from "../site/AccountMenu";
 import Link from "next/link";
 import { dayLabel } from "@/lib/format";
 import { stateConfig, statePath } from "@/lib/states";
-import { HOME_NAV, MY_RACES, SECTIONS } from "@/lib/tv/nav";
+import { HOME_NAV, MY_RACES, PRIMARY, MORE, menuLabel, SECTIONS } from "@/lib/tv/nav";
 import { siteIndex } from "@/lib/tv/site-index";
 import { CommandPalette, SearchButton } from "./client/CommandPalette";
 import { MenuSheet } from "./client/MenuSheet";
@@ -63,17 +64,14 @@ export function SiteHeader() {
           <div className="hdr-end">
             <SearchButton />
             <AlertsButton />
-            <Link className="signin" href="/sign-in">
-              <Icon name="user" size="sm" />
-              <span>Sign in</span>
-            </Link>
+            <AccountMenu />
             <MenuSheet>
               <nav className="sh-b mnav" aria-label="All sections">
                 <Link className="top" href={HOME_NAV.href}>
                   <Icon name={HOME_NAV.icon} size="sm" />
                   {HOME_NAV.label}
                 </Link>
-                {SECTIONS.map((item) => (
+                {PRIMARY.map((item) => (
                   <Link key={item.id} className="top" href={item.href}>
                     <Icon name={item.icon} size="sm" />
                     {item.label}
@@ -82,8 +80,9 @@ export function SiteHeader() {
                 <h3>Your races</h3>
                 <YoursLink>{MY_RACES.label}</YoursLink>
                 <WhereToVote className="wtv" />
-                <Link href="/sign-in">Sign in</Link>
+                <AccountMenu drawer />
                 <h3>More</h3>
+                {MORE.map((item) => <Link key={item.id} href={item.href}>{menuLabel(item)}</Link>)}
                 <Link href={statePath(state)}>All {state.name} races</Link>
                 <Link href="/officeholders">Who holds office now</Link>
                 <Link href="/history">Presidents and Congress, 1789 to now</Link>
@@ -106,12 +105,12 @@ export function SiteFooter() {
         <div className="wrap">
           <div className="f-brand">
             <Brand />
-            <p>{state.name}’s U.S. Senate and House races. Every fact links to its source.</p>
+            <p>U.S. Senate and House races in all 50 states. Full ballot guide for {state.name}.</p>
           </div>
           <nav className="f-sections" aria-label="Footer sections">
             {SECTIONS.map((item) => (
               <Link key={item.id} href={item.href}>
-                {item.label}
+                {menuLabel(item)}
               </Link>
             ))}
           </nav>

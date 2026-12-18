@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Convert Luke Wyatt's The_Vote_Local_Government_Directory.xlsx into per-state JSON.
 
 Usage:  python3 scripts/build-local-governments.py [path/to/The_Vote_Local_Government_Directory.xlsx]
@@ -36,7 +35,6 @@ STATES = {
     "Utah": "UT", "Vermont": "VT", "Virginia": "VA", "Washington": "WA", "West Virginia": "WV",
     "Wisconsin": "WI", "Wyoming": "WY",
 }
-# Census government category -> short id used by the site, in display order.
 CATEGORIES = [
     ("County government", "county"),
     ("Municipal government", "municipal"),
@@ -150,8 +148,6 @@ def main():
             if activity not in ("Active", "Dormant"):
                 sys.exit(f"Unknown activity {activity!r}")
             if basis.startswith(NACO_BASIS):
-                # NACo's county labels have no license, so they are not republished.
-                # The label stays blank; Census, WhoGoverns and CivicPatch labels remain.
                 body, basis = "", ""
                 dropped_naco += 1
             council = -1

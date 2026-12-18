@@ -21,6 +21,7 @@ export function MenuSheet({ children }: { children: ReactNode }) {
         className="sheet"
         ref={dialogRef}
         aria-labelledby="mn-h"
+        onSubmit={() => dialogRef.current?.close()}
         onClick={(event) => {
           const target = event.target as HTMLElement;
           if (target === dialogRef.current || target.closest("a")) dialogRef.current?.close();

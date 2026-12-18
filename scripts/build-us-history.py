@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build data/us-history.json.
 
 Presidents, Vice Presidents and the incoming 120th Congress come from the owner's
@@ -23,7 +22,6 @@ SENATE_URL = "https://www.senate.gov/about/parties-leadership/party-division.htm
 HOUSE_URL = "https://history.house.gov/Institution/Party-Divisions/Party-Divisions/"
 UA = {"User-Agent": "Mozilla/5.0 (THE VOTE history build script)"}
 
-# Short notes taken from the Senate.gov footnotes for Congresses where control moved or was contested.
 SENATE_CONTROL_NOTES = {
     7: "Federalists outnumbered Democratic-Republicans during the March 1801 special session. Democratic-Republicans held the majority by the first regular session in December 1801.",
     24: "Anti-Jacksonians held a slight majority at the start. Jacksonians gained the majority about halfway through the first session.",
@@ -33,8 +31,6 @@ SENATE_CONTROL_NOTES = {
     117: "Republicans held the majority until the Georgia runoff winners were seated in January 2021. Democrats held it after that, with both independents caucusing with them and Vice President Kamala Harris's tie-break.",
 }
 
-# House notes where the initial election result and who organized the House differed. The party with the
-# most seats stays in "control"; the note says what happened after. Checked against Wikipedia, Party divisions.
 HOUSE_CONTROL_NOTES = {
     65: "Republicans won the most seats in the 1916 election, but Democrats organized the House with support from members of smaller parties. Champ Clark stayed Speaker.",
     72: "Initial results gave Republicans 218 of 435 seats. Deaths among members shifted the count, and Democrats organized the House with John Nance Garner as Speaker in December 1931.",
@@ -171,15 +167,14 @@ def build(workbook, cache):
     for n in range(1, 120):
         s, h = senate[n], house[n]
         s_control = s["seats"][0]["party"]
-        # Senate.gov lists the controlling party first. "majority" means more than half of all seats.
         s_basis = "majority"
         top, second = s["seats"][0]["count"], s["seats"][1]["count"]
         if top == second:
-            s_basis = "tie"  # even split, control per Senate.gov (vice president's tie-break)
+            s_basis = "tie"
         elif top < second:
-            s_basis = "listed"  # the listed party has fewer seats than the other party; control is as Senate.gov lists it
+            s_basis = "listed"
         elif top * 2 <= s["total"] - s["vacant"]:
-            s_basis = "plurality"  # most seats but not more than half
+            s_basis = "plurality"
         s_note = SENATE_CONTROL_NOTES.get(n)
         h_control, h_basis = control_from_counts(h["seats"], h["otherDetail"], h["voting"])
         congresses.append({
@@ -188,7 +183,6 @@ def build(workbook, cache):
             "house": {"control": h_control, "basis": h_basis, "controlNote": HOUSE_CONTROL_NOTES.get(n), "seats": h["seats"], "other": h["other"], "otherDetail": h["otherDetail"], "total": h["voting"], "delegates": h["delegates"], "residentCommissioners": h["residentCommissioners"]},
         })
 
-    # 120th Congress: counts from the workbook tabs, unofficial until certified.
     sen = sheet_rows(wb, "120th Senate", 4)
     parties = {}
     for r in sen:
@@ -207,7 +201,7 @@ def build(workbook, cache):
     dem, rep, ind = parties.get("Democrat", 0), parties.get("Republican", 0), parties.get("Independent", 0)
     congresses.append({
         "number": 120, "start": "2027-01-03", "end": "2029-01-03", "unofficial": True,
-        "senate": {"control": "Democratic" if dem + ind > rep else ("Republican" if rep > dem + ind else None),  # independents caucus with the Democrats per the workbook
+        "senate": {"control": "Democratic" if dem + ind > rep else ("Republican" if rep > dem + ind else None),
                    "basis": "majority" if max(dem, rep) * 2 > 100 else "plurality",
                    "controlNote": "Incoming senators from the 2026 elections. Results are unofficial until certified.",
                    "seats": [{"party": "Democratic", "count": dem}, {"party": "Republican", "count": rep}], "other": ind, "vacant": 100 - dem - rep - ind, "total": 100},

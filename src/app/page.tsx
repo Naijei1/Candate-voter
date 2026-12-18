@@ -1,4 +1,3 @@
-import { HomeAffects } from "@/components/tv/home/HomeAffects";
 import { HomeAsk } from "@/components/tv/home/HomeAsk";
 import { HomeCompare } from "@/components/tv/home/HomeCompare";
 import { HomeHero } from "@/components/tv/home/HomeHero";
@@ -19,7 +18,6 @@ export default function HomePage() {
       <HomeMoney />
       <HomeRaces />
       <HomeCompare />
-      <HomeAffects />
     </div>
   );
 }

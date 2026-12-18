@@ -352,3 +352,43 @@ test("openapi and llms.txt document ZIP lookup and the scoreboard fields", () =>
   const text = llmsText({ origin: "https://voter.example", basePath: "" });
   assert.match(text, /\/api\/v1\/lookup\/zip\?zip=40502&year=2026/);
 });
+
+test("ZIP matches keep Kentucky guide races and nationwide districts when storage fails or stalls", async () => {
+  const { zipMatch } = await import("../src/components/tv/client/home/Locate");
+  const { zipRaceIndex } = await import("../src/lib/tv/home");
+  const races = zipRaceIndex();
+  for (const [zip, state, district] of [["40502", "KY", "06"], ["43215", "OH", "03"]]) {
+    const repo = new MemoryVoterRepository();
+    repo.listRacesByCycle = async () => {
+      if (state === "KY") throw new Error("unavailable");
+      return new Promise(() => {});
+    };
+    const response = await getZipLookup(
+      authed(`https://voter.example/api/v1/lookup/zip?zip=${zip}&year=2026`),
+      deps(repo, async () => ({ state, districts: [district] })),
+    );
+    assert.equal(response.status, 200);
+    const payload = await response.json();
+    assert.deepEqual(payload.races, []);
+    const match = zipMatch(payload, races);
+    assert.ok(match);
+    if (state === "KY") {
+      assert.ok("raceIds" in match);
+      assert.deepEqual(match.raceIds, ["2026-senate-KY", "2026-house-KY-06"]);
+      for (const id of match.raceIds) assert.ok(races[id].people.some(person => person.won && person.partyTag));
+    } else {
+      assert.deepEqual(match, { label: "ZIP 43215 is in Ohio’s 3rd Congressional District.", outside: "OH" });
+    }
+  }
+});
+
+test("invalid and unknown ZIP codes return no race links", async () => {
+  for (const zip of ["abc", "123", "00000"]) {
+    const response = await getZipLookup(
+      authed(`https://voter.example/api/v1/lookup/zip?zip=${zip}&year=2026`),
+      deps(new MemoryVoterRepository(), async () => null),
+    );
+    assert.equal(response.status, zip === "00000" ? 404 : 400);
+    assert.equal((await response.json()).raceIds, undefined);
+  }
+});

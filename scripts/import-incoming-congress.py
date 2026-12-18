@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build data/incoming-congress-120.json from Luke Wyatt's research workbook.
 
     python3 scripts/import-incoming-congress.py US_Presidents_VPs_and_Congress.xlsx
