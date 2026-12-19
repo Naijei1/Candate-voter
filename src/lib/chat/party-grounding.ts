@@ -1,3 +1,4 @@
+import { aliases } from "./roster";
 import { stateName } from "../data/states";
 import { STATE_CODES } from "../states";
 import type { ChatSource } from "./types";
@@ -47,6 +48,7 @@ function partyRows(value: unknown, inherited: Record<string, string> = {}, into:
   for (const [key, child] of Object.entries(obj)) {
     if (typeof child === "string") scalars[key] = child;
   }
+  if (typeof obj.displayName === "string" && typeof obj.partyLabel === "string") into.push({obj:{...obj,name:obj.displayName,party:obj.partyLabel},scalars});
   if (typeof obj.party === "string" && obj.party.trim()) into.push({ obj, scalars });
   for (const child of Object.values(obj)) partyRows(child, scalars, into);
   return into;
@@ -122,7 +124,7 @@ function rowMatches(row: Row, subject: Subject): boolean {
     if (code !== subject.state && named !== clean(stateName(subject.state))) return false;
   }
   if (subject.nameTokens.length > 0) {
-    const name = typeof row.obj.name === "string" ? clean(row.obj.name).split(" ").filter(Boolean) : [];
+    const name = typeof row.obj.name === "string" ? [...aliases(row.obj.name)].flatMap(n=>clean(n).split(" ")).filter(Boolean) : [];
     if (name.length === 0) return false;
     const surname = subject.nameTokens[subject.nameTokens.length - 1];
     if (!name.includes(surname)) return false;

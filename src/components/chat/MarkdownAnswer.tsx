@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, type ReactNode } from "react";
+import { ExtLink } from "../tv/ExtLink";
 import Link from "next/link";
 import { basePathFromEnv } from "@/lib/base-path";
 import { presentAskMarkdown } from "@/lib/chat/polish";
@@ -75,9 +76,9 @@ function Inline({ node }: { node: InlineNode }): ReactNode {
     "underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
   if (node.external) {
     return (
-      <a href={node.href} className={className} target="_blank" rel="noopener noreferrer">
+      <ExtLink href={node.href} className={className}>
         <Inlines nodes={node.children} />
-      </a>
+      </ExtLink>
     );
   }
   return (

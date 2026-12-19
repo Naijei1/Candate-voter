@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import React, { type ReactNode } from "react";
 import { Icon } from "./Icon";
 
 export function ExtLink({ href, children, className, icon = false, title, label }: { href: string; children: ReactNode; className?: string; icon?: boolean; title?: string; label?: string }) {

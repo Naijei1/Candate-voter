@@ -86,20 +86,18 @@ test("a JSON reply, even wrapped in prose, is used without a retry", async () =>
   assert.match(body.answer_markdown, /57 counties/);
 });
 
-test("a prose reply gets one JSON reminder, and the retried JSON answer is used", async () => {
+test("a grounded prose reply needs no JSON reminder", async () => {
   const converse = model([tool(), text(PROSE), text(json("California has **57 counties** and 1,056 school districts."))]);
   const body = await ask(converse);
-  assert.equal(converse.seen.length, 3);
-  assert.equal(converse.seen[2]?.noTools, true);
-  assert.match(JSON.stringify(converse.seen[2]?.messages.at(-1)), /required format/);
+  assert.equal(converse.seen.length, 2);
   assert.match(body.answer_markdown, /57 counties/);
   assert.doesNotMatch(body.answer_markdown, /Based on public FEC records:\n\n- /);
 });
 
-test("when the reminder also fails, the prose answer is shown with the tool citations", async () => {
+test("the prose answer is shown with the tool citations", async () => {
   const converse = model([tool(), text(PROSE), text("Still prose: California has 57 counties.")]);
   const body = await ask(converse);
-  assert.equal(converse.seen.length, 3);
+  assert.equal(converse.seen.length, 2);
   assert.match(body.answer_markdown, /57 counties/);
   assert.doesNotMatch(body.answer_markdown, /Based on public FEC records:\n\n- /);
   assert.equal(body.refused, false);

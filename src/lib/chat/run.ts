@@ -1,5 +1,6 @@
 import { logReadError } from "../data/read";
-import { finalizeAnswer, idsIn, parseModelAnswer } from "./answer";
+import { citationIds, completeLines } from "./citations";
+import { finalizeAnswer, idsIn } from "./answer";
 import { CHAT_MAX_TOKENS, chatModelId } from "./config";
 import { textOf, toolUses } from "./converse";
 import {
@@ -38,6 +39,7 @@ export async function runGroundedChat(input: {
   const modelId = chatModelId(input.env);
   const prompt = userPrompt(input.request);
   const messages: ChatMessage[] = [
+    ...(input.request.history ?? []).map(({ role, text }) => ({ role, content: [{ text }] })),
     { role: "user", content: [{ text: prompt }] },
   ];
   const grounded = idsIn(prompt);
@@ -90,6 +92,7 @@ export async function runGroundedChat(input: {
         modelId,
         tools: toolNames,
         usage,
+        outcome: "out_of_scope",
         guardrail: true,
       };
     }
@@ -103,30 +106,12 @@ export async function runGroundedChat(input: {
     }
     messages.push({ role: "assistant", content: response.message.content });
     if (calls.length === 0) {
-      let modelText = textOf(response.message);
-      const needsRetry =
-        response.stopReason !== "max_tokens" &&
-        parseModelAnswer(modelText) == null &&
-        records > 0 &&
-        toolsCalled > 0;
-      if (needsRetry) {
-        const retried = await retryForJson({
-          converse: input.converse,
-          modelId,
-          messages,
-          deadlineMs: input.deadlineMs,
-          signal: input.signal,
-          skipPartisanTopic,
-        });
-        if (retried) {
-          usage.inputTokens += retried.usage.inputTokens;
-          usage.outputTokens += retried.usage.outputTokens;
-          if (retried.text && parseModelAnswer(retried.text) != null) modelText = retried.text;
-        }
-      }
+      const text = textOf(response.message);
+      const modelText = response.stopReason === "max_tokens" ? completeLines(text) : text;
       const finalized = withoutVoteAdvice(
         finalizeAnswer({
           modelText,
+          root: input.ctx.root,
           toolRecords: records,
           toolSources: sources,
           recordUrls: [...recordUrls],
@@ -198,9 +183,7 @@ export async function runGroundedChat(input: {
         continue;
       }
       records += executed.records;
-      for (const source of executed.sources) {
-        if (!sources.some((item) => item.url === source.url)) sources.push(source);
-      }
+      const citations = citationIds(sources, executed.sources);
       snippets.push(...executed.snippets);
       toolContents.push(executed.content);
       for (const id of idsIn(JSON.stringify(executed.content))) grounded.add(id);
@@ -209,7 +192,7 @@ export async function runGroundedChat(input: {
         toolResult: {
           toolUseId: call.toolUseId,
           status: "success",
-          content: modelToolContent(executed.content),
+          content: { ...modelToolContent(executed.content), citations },
         },
       });
     }
@@ -217,45 +200,6 @@ export async function runGroundedChat(input: {
   }
 
   throw new ChatUnavailableError(CHAT_INCOMPLETE_MESSAGE, "incomplete");
-}
-
-const JSON_REMINDER =
-  'Your last reply was not in the required format. Reply again with one JSON object and no other text: {"answer_markdown":"string","sources":[{"title":"string","url":"string","as_of":"string"}],"refused":false,"mode":"factual"}. Keep the same facts; do not add anything new.';
-
-async function retryForJson(input: {
-  converse: ConverseFn;
-  modelId: string;
-  messages: ChatMessage[];
-  deadlineMs: number | undefined;
-  signal: AbortSignal | undefined;
-  skipPartisanTopic?: boolean;
-}): Promise<{ text: string | null; usage: { inputTokens: number; outputTokens: number } } | null> {
-  const remaining = remainingMs(input.deadlineMs);
-  if (input.signal?.aborted || (remaining != null && remaining < 3_000)) return null;
-  const last = input.messages[input.messages.length - 1];
-  const retryMessages: ChatMessage[] = [
-    ...input.messages,
-    ...(last?.role === "user" ? [] : [{ role: "user" as const, content: [{ text: JSON_REMINDER }] }]),
-  ];
-  if (last?.role === "user") {
-    retryMessages[retryMessages.length - 1] = { role: "user", content: [...last.content, { text: JSON_REMINDER }] };
-  }
-  try {
-    const response = await input.converse({
-      modelId: input.modelId,
-      system: CHAT_SYSTEM_PROMPT,
-      messages: retryMessages,
-      maxTokens: CHAT_MAX_TOKENS,
-      noTools: true,
-      ...(input.skipPartisanTopic ? { skipPartisanTopic: true } : {}),
-      ...converseSignal(input.signal, remaining),
-    });
-    const usage = { inputTokens: response.usage?.inputTokens ?? 0, outputTokens: response.usage?.outputTokens ?? 0 };
-    if (response.stopReason === "guardrail_intervened") return null;
-    return { text: textOf(response.message), usage };
-  } catch {
-    return null;
-  }
 }
 
 function converseSignal(
@@ -306,12 +250,13 @@ function collectRecordUrls(value: unknown, into: Set<string>): void {
   }
 }
 
-function withoutVoteAdvice<T extends { answer_markdown: string; sources: ChatAnswer["sources"]; refused: boolean }>(
+export function withoutVoteAdvice<T extends { answer_markdown: string; sources: ChatAnswer["sources"]; refused: boolean }>(
   answer: T,
 ): T {
-  if (!/\bvote for\b/i.test(answer.answer_markdown)) return answer;
+  if (!/(?:\b(?:you should|you must|i recommend|we recommend)\s+(?:vote|voting) for\b|\b(?:i|we) endorse\b|(?:^|[.!?]\s+)vote for\s+\S|\bvote for [^.!?\n]+ to win\b)/im.test(answer.answer_markdown)) return answer;
   return {
     ...answer,
+    outcome: "advice_refused",
     answer_markdown: VOTING_ADVICE_MARKDOWN,
     sources: [],
     refused: true,

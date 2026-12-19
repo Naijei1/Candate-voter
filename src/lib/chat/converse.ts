@@ -8,7 +8,7 @@ import {
   type Tool,
 } from "@aws-sdk/client-bedrock-runtime";
 import type { DocumentType } from "@smithy/types";
-import { bedrockMaxAttempts, CHAT_MAX_TOKENS, guardrailSettings, isNovaModel, noPartisanGuardrailVersion, type GuardrailSettings } from "./config";
+import { bedrockMaxAttempts, CHAT_MAX_TOKENS, guardrailSettings, isAnthropicModel, isNovaModel, noPartisanGuardrailVersion, type GuardrailSettings } from "./config";
 import { stripThinking } from "./thinking";
 import { CHAT_TOOL_SPECS } from "./tools";
 import type { ChatContentBlock, ChatMessage, ConverseFn, ConverseResponse } from "./types";
@@ -56,11 +56,16 @@ export function buildConverseInput(
   input: Parameters<ConverseFn>[0],
   guardrail: GuardrailSettings | null,
 ): ConverseCommandInput {
+  const cache = isAnthropicModel(input.modelId) ? [{ cachePoint: { type: "default" as const } }] : [];
+  let lastUserIndex = -1;
+  input.messages.forEach((message, index) => {
+    if (message.role === "user" && message.content.some(block => "text" in block)) lastUserIndex = index;
+  });
   return {
     modelId: input.modelId,
-    system: [{ text: input.system }],
-    messages: input.messages.map((message, index) => toSdkMessage(message, guardrail != null && index === 0)),
-    ...(input.noTools ? {} : { toolConfig: { tools: bedrockTools } }),
+    system: [{ text: input.system }, ...cache],
+    messages: input.messages.map((message, index) => toSdkMessage(message, guardrail != null && index === lastUserIndex)),
+    ...(input.noTools ? {} : { toolConfig: { tools: [...bedrockTools, ...cache] } }),
     inferenceConfig: inferenceConfigFor(input.modelId, input.maxTokens),
     ...(isNovaModel(input.modelId)
       ? { additionalModelRequestFields: { inferenceConfig: { topK: 1 } } as DocumentType }

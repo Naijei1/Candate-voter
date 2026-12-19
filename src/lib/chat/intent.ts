@@ -1,3 +1,4 @@
+import { isStateCode } from "../states";
 import { parseCycle } from "../data/cycles";
 import { isPostalState, stateOptions } from "../data/states";
 import { clarifyRaceMarkdown } from "./state-copy";
@@ -34,23 +35,13 @@ export function isUpcomingElectionsQuestion(message: string): boolean {
   return UPCOMING.some((pattern) => pattern.test(message));
 }
 
+const namedStates = stateOptions().filter(s => isStateCode(s.postal))
+  .sort((a, b) => b.name.length - a.name.length)
+  .map(s => ({ postal: s.postal, pattern: new RegExp(`\\b${s.name}\\b`, "i") }));
+
 export function stateMentionedIn(message: string): string | null {
-  const lower = message.toLowerCase();
-  const longestFirst = stateOptions().sort((a, b) => b.name.length - a.name.length);
-  for (const option of longestFirst) {
-    if (option.name.length < 4) continue;
-    if (lower.includes(option.name.toLowerCase())) return option.postal;
-  }
-  const prefixed = /\b(?:in|for|from|of)\s+([a-z]{2})\b/gi;
-  for (const match of message.matchAll(prefixed)) {
-    const code = match[1]?.toUpperCase() ?? "";
-    if (isPostalState(code)) return code;
-  }
-  for (const match of message.matchAll(/\b([A-Z]{2})\b/g)) {
-    const code = match[1] ?? "";
-    if (isPostalState(code)) return code;
-  }
-  return null;
+  return namedStates.find(s => s.pattern.test(message))?.postal ??
+    message.match(/\b[A-Z]{2}\b/g)?.find(isStateCode) ?? null;
 }
 
 export function cycleMentionedIn(message: string): number | null {

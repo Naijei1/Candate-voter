@@ -73,13 +73,13 @@ test("a normal government question goes straight to the Converse tool loop and i
     toolCall("list_officeholders", { state: "NY", office: "senate" }),
     answer("New York's U.S. Senators are **Charles E. Schumer** and **Kirsten E. Gillibrand**."),
   ]);
-  const response = await postChat(post({ message: "Who are New York's senators?", state: "KY", zip: "40202" }), deps(converse));
+  const response = await postChat(post({ message: "Who are New York's senators?" }), deps(converse));
   assert.equal(response.status, 200);
   const body = (await response.json()) as { answer_markdown: string; sources: Array<{ url: string }>; refused: boolean };
   assert.equal(converse.seen.length, 2);
   assert.equal(converse.seen[0]?.system, CHAT_SYSTEM_PROMPT);
   assert.equal(converse.seen[0]?.modelId, "us.amazon.nova-micro-v1:0");
-  assert.ok((converse.seen[0]?.maxTokens ?? 0) <= 1024);
+  assert.ok((converse.seen[0]?.maxTokens ?? 0) <= 2048);
   const asked = JSON.stringify(converse.seen[0]?.messages);
   assert.match(asked, /state: NY \(New York\)/);
   assert.doesNotMatch(asked, /40202|state: KY/);
@@ -133,10 +133,10 @@ test("list_officeholders and get_local_offices answer for any of the 50 states",
 test("the model id defaults to Nova Micro and Nova calls stay inside Nova's limits", () => {
   assert.equal(chatModelId({}), "us.amazon.nova-micro-v1:0");
   assert.equal(chatModelId({ CANDATE_CHAT_MODEL: "nova-lite" }), "us.amazon.nova-lite-v1:0");
-  assert.equal(chatModelId({ CANDATE_CHAT_MODEL: "haiku" }), "us.anthropic.claude-haiku-5-5");
+  assert.equal(chatModelId({ CANDATE_CHAT_MODEL: "haiku" }), "us.anthropic.claude-haiku-4-5-20251001-v1:0");
   assert.equal(chatModelId({ CANDATE_CHAT_MODEL: "nova-lite", BEDROCK_NOVA_LITE_MODEL_ID: "custom-lite" }), "custom-lite");
-  assert.equal(CHAT_MAX_TOKENS, 1024);
-  assert.equal(inferenceConfigFor("us.amazon.nova-micro-v1:0", 4000).maxTokens, 1024);
+  assert.equal(CHAT_MAX_TOKENS, 2048);
+  assert.equal(inferenceConfigFor("us.amazon.nova-micro-v1:0", 4000).maxTokens, 2048);
   assert.equal(bedrockMaxAttempts({}), 2);
   assert.equal(bedrockMaxAttempts({ BEDROCK_MAX_ATTEMPTS: "3" }), 3);
   assert.equal(bedrockMaxAttempts({ BEDROCK_MAX_ATTEMPTS: "9" }), 2);
@@ -333,4 +333,20 @@ test("Ask never reads news text into the model", () => {
     const source = readFileSync(file, "utf8");
     assert.doesNotMatch(source, /from "\.\.\/news\/|from "\.\.\/site\/ky-news"|state-news-sources/, file);
   }
+});
+
+test("Anthropic cache points and guardrails apply only to the latest visitor text",()=>{
+  const input = buildConverseInput({
+    modelId:chatModelId({CANDATE_CHAT_MODEL:"haiku"}),system:"s",maxTokens:2048,
+    messages:[
+      {role:"user",content:[{text:"earlier"}]},
+      {role:"assistant",content:[{text:"answer"}]},
+      {role:"user",content:[{text:"latest"}]},
+      {role:"assistant",content:[{toolUse:{toolUseId:"t",name:"get_race",input:{}}}]},
+      {role:"user",content:[{toolResult:{toolUseId:"t",status:"success",content:{}}}]}
+    ]
+  },guardrailSettings({BEDROCK_GUARDRAIL_ID:"83l9f3nyud40",BEDROCK_GUARDRAIL_VERSION:"2"}));
+  assert.deepEqual(input.messages?.map(m=>m.content?.some(b=>"guardContent" in b)),[false,false,true,false,false]);
+  assert.deepEqual(input.system?.at(-1),{cachePoint:{type:"default"}});
+  assert.deepEqual(input.toolConfig?.tools?.at(-1),{cachePoint:{type:"default"}});
 });

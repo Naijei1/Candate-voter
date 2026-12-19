@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { resolveEntities } from "@/lib/chat/resolve";
 import { ChatCancelled, postChatMessage, type ChatCallResult } from "@/lib/chat/browser";
 import {
   applyPagePrefix,
@@ -29,6 +30,7 @@ export type AssistantTurn =
       role: "assistant";
       status: "done";
       markdown: string;
+      suggestions?: string[];
       sources: ChatSource[];
       mode: ChatMode | null;
     }
@@ -37,6 +39,7 @@ export type AssistantTurn =
       role: "assistant";
       status: "refused";
       markdown: string;
+      suggestions?: string[];
       sources: ChatSource[];
       mode: ChatMode | null;
     }
@@ -130,6 +133,7 @@ export function useChat() {
   const [ready, setReady] = useState(false);
   const [pending, setPending] = useState(false);
   const turnsRef = useRef(turns);
+  const resolved = useRef<ChatContextInput>({});
   const threadRef = useRef(threadId);
   const draftRef = useRef(draft);
   const bindingRef = useRef<string | null>(null);
@@ -166,6 +170,7 @@ export function useChat() {
       abortRef.current?.abort();
       setPending(false);
     }
+    resolved.current = {};
     bindingRef.current = applied.state.bindingKey;
     historyScopeRef.current = applied.state.historyScope;
     threadRef.current = applied.state.threadId;
@@ -197,7 +202,11 @@ export function useChat() {
       const controller = new AbortController();
       abortRef.current = controller;
       try {
-        const scoped = narrowAskContext(message, context);
+        const entities = resolveEntities(message);
+        const followUp = /\b(?:them|they|their|those|that race|this race|he|she|his|her)\b/i.test(message);
+        const inherit = followUp && !entities.state && !entities.zip && !entities.office && !entities.cycle &&
+          !context.raceId && (!context.zip || context.zip === resolved.current.zip);
+        const scoped = narrowAskContext(message, inherit ? { ...context, ...resolved.current } : context);
         const built = buildChatRequestBody({
           message: applyPagePrefix(scoped.messagePrefix, message),
           raceId: scoped.raceId,
@@ -220,8 +229,13 @@ export function useChat() {
           return;
         }
 
+        built.body.history = turnsRef.current.slice(-6).map(turn => ({
+          role: turn.role,
+          text: (turn.role === "user" ? turn.text : "markdown" in turn ? turn.markdown : "").slice(0, 600),
+        })).filter(t => t.text);
         const result = await postChatMessage({ body: built.body, signal: controller.signal });
         if (flightRef.current !== flight) return;
+        if (result.ok && result.context) resolved.current = result.context;
         if (result.ok && result.threadId) setThreadId(result.threadId);
         if (!result.ok && result.kind === "bad_request") setDraft(message);
         setTurns((current) => settleAssistantTurn(current, assistantId, result, Date.now()));
@@ -372,6 +386,7 @@ function applyAssistantResult(
             role: "assistant" as const,
             status: "refused" as const,
             markdown: result.answer_markdown,
+            ...(result.suggestions ? {suggestions:result.suggestions} : {}),
             sources: result.sources,
             mode: result.mode,
           }
@@ -380,6 +395,7 @@ function applyAssistantResult(
             role: "assistant" as const,
             status: "done" as const,
             markdown: result.answer_markdown,
+            ...(result.suggestions ? {suggestions:result.suggestions} : {}),
             sources: result.sources,
             mode: result.mode,
           };

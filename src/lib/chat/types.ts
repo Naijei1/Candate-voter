@@ -7,6 +7,8 @@ export type ChatSource = {
 export type ChatMode = "factual" | "alignment";
 
 export type ChatAnswer = {
+  outcome?: "answered" | "needs_clarification" | "coverage_gap" | "no_match" | "out_of_scope" | "advice_refused";
+  suggestions?: string[];
   answer_markdown: string;
   sources: ChatSource[];
   refused: boolean;
@@ -15,6 +17,9 @@ export type ChatAnswer = {
 };
 
 export type ChatRequest = {
+  history?: { role: "user" | "assistant"; text: string }[];
+  districts?: string[];
+  office?: "senate" | "house" | "president" | "governor";
   message: string;
   raceId?: string;
   candidateId?: string;

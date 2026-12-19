@@ -4,6 +4,7 @@ import {
   parseChatSuccess,
   parseRetryAfterSeconds,
   type ChatErrorKind,
+  type ChatContextInput,
 } from "./ui";
 import type { ChatMode, ChatRequest, ChatSource } from "./types";
 
@@ -24,6 +25,8 @@ export type ChatCallResult =
       sources: ChatSource[];
       mode: ChatMode | null;
       threadId?: string;
+      suggestions?: string[];
+      context?: ChatContextInput;
     }
   | {
       ok: false;
@@ -116,6 +119,8 @@ async function requestChat(
       ok: true,
       refused: parsed.refused,
       answer_markdown: parsed.answer_markdown,
+      ...(parsed.context ? { context: parsed.context } : {}),
+      ...(parsed.suggestions ? {suggestions:parsed.suggestions} : {}),
       sources: parsed.sources,
       mode: parsed.mode,
       ...(parsed.threadId ? { threadId: parsed.threadId } : {}),

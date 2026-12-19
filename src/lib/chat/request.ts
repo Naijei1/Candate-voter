@@ -70,10 +70,19 @@ export function parseChatRequest(body: unknown): ParseChatResult {
   const zip = readZipField(record);
   if (!zip.ok) return zip;
 
+  const history: NonNullable<ChatRequest["history"]> = [];
+  if (record.history !== undefined) {
+    if (!Array.isArray(record.history)) return { ok: false, message: "Invalid history" };
+    for (const turn of record.history.slice(-8)) {
+      if (!turn || !["user", "assistant"].includes(turn.role) || typeof turn.text !== "string") return { ok: false, message: "Invalid history turn" };
+      if (turn.text.trim()) history.push({ role: turn.role, text: turn.text.trim().slice(0, 1000) });
+    }
+  }
   return {
     ok: true,
     value: {
       message,
+      ...(history.length ? { history } : {}),
       ...(raceId.value ? { raceId: raceId.value } : {}),
       ...(candidateId.value ? { candidateId: candidateId.value } : {}),
       ...(cycle != null ? { cycle } : {}),

@@ -261,16 +261,27 @@ export function parseChatSuccess(data: unknown):
       refused: boolean;
       mode: ChatMode | null;
       threadId?: string;
+      suggestions?: string[];
+      context?: ChatContextInput;
     }
   | { ok: false } {
   if (!data || typeof data !== "object" || Array.isArray(data)) return { ok: false };
   const record = data as Record<string, unknown>;
   if (typeof record.answer_markdown !== "string") return { ok: false };
+  const raw = record.context as Record<string, unknown> | undefined;
+  const context = raw && typeof raw === "object" ? {
+    state: typeof raw.state === "string" ? readPostal(raw.state) : undefined,
+    raceId: typeof raw.raceId === "string" && isResourceId(raw.raceId) ? raw.raceId : undefined,
+    cycle: typeof raw.cycle === "number" ? raw.cycle : undefined,
+    zip: typeof raw.zip === "string" ? readZip(raw.zip) : undefined,
+  } : undefined;
   const answer = record.answer_markdown.trim();
   if (!answer || answer.length > 20_000) return { ok: false };
   return {
     ok: true,
     answer_markdown: record.answer_markdown,
+    ...(context ? { context } : {}),
+    ...(Array.isArray(record.suggestions) ? {suggestions:record.suggestions.filter((s):s is string=>typeof s==="string").slice(0,4)} : {}),
     sources: parseSources(record.sources),
     refused: record.refused === true,
     mode: record.mode === "alignment" || record.mode === "factual" ? record.mode : null,

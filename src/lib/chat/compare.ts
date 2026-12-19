@@ -25,9 +25,29 @@ export async function comparisonAnswer(
 ): Promise<{ answer: ChatAnswer; headers?: Record<string, string>; status?: number } | null> {
   const question = visitorQuestion(request.message);
   if (!/\b(?:compar(?:e|ed|ing|ison)|differ(?:s|ed|ences?|ent)?|agree(?:s|d|ment)?|common ground|in common|similarities|versus|vs\.?)\b/i.test(question)) return null;
-  const state = stateMentionedIn(question) ?? request.state ?? stateFromRaceId(request.raceId);
-  const cycle = cycleMentionedIn(question) ?? request.cycle ?? yearFromRaceId(request.raceId);
-  if ((state && state !== "KY") || (cycle && cycle !== 2026)) return null;
+  const state = request.state ?? stateMentionedIn(question) ?? stateFromRaceId(request.raceId);
+  const cycle = request.cycle ?? cycleMentionedIn(question) ?? yearFromRaceId(request.raceId);
+  const topic = requestedTopic(question);
+  const suffix = topic ? " on " + topic.slice(0, 80) : "";
+  const clarification: ChatAnswer = {
+    outcome: "needs_clarification",
+    refused: false,
+    sources: [],
+    answer_markdown: "Which race should I compare? Issue records are available for Kentucky’s 2026 federal races.",
+    suggestions: ["Compare Kentucky Senate candidates" + suffix, "Compare Kentucky district 6 candidates" + suffix],
+  };
+  if ((state && state !== "KY") || (cycle && cycle !== 2026)) {
+    if (!request.raceId) return /\b(candidates|them)\b/i.test(question) ? { answer: clarification } : null;
+    if (!topic && !/\b(candidates|positions|issues|them)\b/i.test(question)) return null;
+    return {
+      answer: {
+        outcome: "coverage_gap",
+        refused: false,
+        sources: [],
+        answer_markdown: `Issue comparisons are missing for this race. [View race records](/races/${request.raceId})`,
+      },
+    };
+  }
 
   const people = mentionedCandidates(question, true);
   if (!people.length && /\bhouse\b/i.test(question) && /\bsenate\b/i.test(question) && !/\bdistrict\b/i.test(question)) return null;
@@ -35,8 +55,7 @@ export async function comparisonAnswer(
   const raceIds = [...new Set([...people.map((person) => person.raceId), ...reportRaces])];
   if (!raceIds.length && request.raceId && !isStatePanelMessage(request.message) &&
       /\b(?:they|them|their|candidates?|this race)\b/i.test(question) && compareBasis(request.raceId)) raceIds.push(request.raceId);
-  if (!raceIds.length) return null;
-  const topic = requestedTopic(question);
+  if (!raceIds.length) return /\b(candidates|them)\b/i.test(question) ? { answer: clarification } : null;
 
   const sources = new Map<string, ChatSource>();
   function add(row: Evidence) {
@@ -67,27 +86,34 @@ export async function comparisonAnswer(
       return [{ basis: selectCandidates(basis, names.map((person) => person.id)), names }];
     });
     const focused = topic ? bases.map((entry) => ({ ...entry, basis: comparisonOnTopic(entry.basis, topic) })) : null;
-    const matching = focused?.every(({ basis }) => candidatesWithEvidence(basis) > 0) ? focused : null;
-    const lines = (matching ?? bases).flatMap(({ basis, names }) => {
+    const lines = (focused ?? bases).flatMap(({ basis, names }) => {
       const list = records(basis.evidence);
       const ballot = basis.evidence.find((row) => !row.personId);
       if (ballot) add(ballot);
       return [`## ${basis.title}`, ...(names.length ? [names.map((person) => person.name).join(", ")] : []),
-        ...(list.length ? [list.join("\n")] : []), `[Compare this race](/races/${basis.raceId}/compare)`];
+        ...(list.length ? [list.join("\n")] : ["No matching records for this issue."]), `[Compare this race](/races/${basis.raceId}/compare)`];
     });
-    return { answer: answer([topic && !matching ? REFUSALS.topic : "Here are the candidate records for each race.", ...lines]) };
+    return { answer: answer(["Here are the candidate records for each race.", ...lines]) };
   }
 
   const [raceId] = raceIds;
   const basis = compareBasis(raceId);
   if (!basis) return null;
   const personIds = people.length > 1 ? people.map((person) => person.id) : undefined;
-  const result = await service?.handle(raceId, clientKey, personIds, topic);
   const selected = selectCandidates(basis, personIds);
-  const focused = !result && topic ? comparisonOnTopic(selected, topic) : null;
-  const summary = result?.body ?? (focused && candidatesWithEvidence(focused) >= 2
-    ? recordsOnlySummary(focused, null)
-    : recordsOnlySummary(selected, topic ? REFUSALS.topic : null));
+  const focused = topic ? comparisonOnTopic(selected, topic) : null;
+  if (focused && candidatesWithEvidence(focused) < 2) {
+    const missing = selected.people.filter(p => !focused.evidence.some(row => row.personId === p.id));
+    const lines = [
+      `## ${basis.title}`,
+      ...records(focused.evidence),
+      ...missing.map(p => `${p.name} — no matching record on ${topic}.`),
+      `[Compare this race](/races/${raceId}/compare)`
+    ];
+    return { answer: { ...answer(lines), outcome: "coverage_gap" } };
+  }
+  const result = await service?.handle(raceId, clientKey, personIds, topic);
+  const summary = result?.body ?? recordsOnlySummary(focused ?? selected, null);
   const byId = new Map([...basis.evidence.filter((row) => !row.personId), ...summary.evidence].map((row) => [row.id, row]));
   function claims(rows: readonly Claim[]) {
     return rows.map((claim) => {
@@ -98,7 +124,7 @@ export async function comparisonAnswer(
       return `- ${claim.text}${[...links].join("")}`;
     }).join("\n");
   }
-  const lines = [summary.notice ?? "", "## What to know", claims(summary.know)];
+  const lines = [summary.notice === REFUSALS.topic && (summary.differ.length || summary.agree.length) ? "" : summary.notice ?? "", "## What to know", claims(summary.know)];
   if (summary.mode === "ai" && (summary.differ.length || summary.agree.length)) lines.push("AI summary");
   const differ = claims(summary.differ) || summary.differRefusal;
   const agree = claims(summary.agree) || summary.agreeRefusal;

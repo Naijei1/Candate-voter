@@ -11,6 +11,8 @@ import { json } from "../api/http";
 import { originFromRequest } from "../api/public-origin";
 import { censusZipDistricts, type ZipDistrictHit } from "../geo/zip-districts";
 import { isStateCode } from "../states";
+import { fastAnswer } from "./fastpath";
+import { resolveEntities } from "./resolve";
 import {
   ALIGNMENT_DISABLED_MARKDOWN,
   answerAlignment,
@@ -28,7 +30,6 @@ import { createBedrockConverse } from "./converse";
 import {
   isAlignmentRequest,
   isSingleContestScope,
-  stateMentionedIn,
   chamberFromRaceId,
   stateFromRaceId,
   visitorQuestion,
@@ -132,16 +133,21 @@ async function answerChat(
   }
 
   const threadId = parsed.threadId ?? randomUUID();
-  const refuse = (answer_markdown: string) => {
+  const refuse = (answer_markdown: string, outcome: ChatAnswer["outcome"] = "no_match") => {
     logOutcome({ refused: true, tools: [], latencyMs: Date.now() - started, mode: "factual" });
-    return json(chatBody({ answer_markdown, sources: [], refused: true, mode: "factual" }, threadId, parsed.message, parsed, origin));
+    return json(chatBody({ answer_markdown, outcome, sources: [], refused: true, mode: "factual" }, threadId, parsed.message, parsed, origin));
   };
-  if (isVotingAdvice(parsed.message)) return refuse(VOTING_ADVICE_MARKDOWN);
-  if (isOutOfScope(visitorQuestion(parsed.message))) return refuse(GOVERNMENT_ONLY_MARKDOWN);
+  if (isVotingAdvice(parsed.message)) return refuse(VOTING_ADVICE_MARKDOWN, "advice_refused");
+  if (isOutOfScope(visitorQuestion(parsed.message))) return refuse(GOVERNMENT_ONLY_MARKDOWN, "out_of_scope");
 
-  const asked = withNamedState(await withZipState(parsed, deps));
+  const asked = await withZipDistricts(resolveEntities(parsed.message, parsed), deps);
   signal.throwIfAborted();
 
+  const fast = await fastAnswer(asked, chatCtx(deps, now, origin, asked));
+  if (fast) {
+    logOutcome({ refused: fast.refused, tools: [], latencyMs: Date.now() - started, mode: "factual" });
+    return json(chatBody(fast, threadId, asked.message, asked, origin, false));
+  }
   const comparison = await comparisonAnswer(asked, trustedClientAddress(request), deps.compare);
   if (comparison) {
     logOutcome({ refused: false, tools: ["compare"], latencyMs: Date.now() - started, mode: "factual" });
@@ -208,15 +214,6 @@ async function answerChat(
   return json(chatBody(answer, threadId, asked.message, asked, origin));
 }
 
-function withNamedState(asked: ChatRequest): ChatRequest {
-  if (asked.raceId || asked.candidateId || !asked.state) return asked;
-  const named = stateMentionedIn(visitorQuestion(asked.message));
-  if (!named || named === asked.state || !isStateCode(named)) return asked;
-  const { zip: _zip, ...rest } = asked;
-  void _zip;
-  return { ...rest, state: named };
-}
-
 function chatBody(
   answer: ChatAnswer,
   threadId: string,
@@ -235,6 +232,9 @@ function chatBody(
     sources: polished.sources
       .filter((source) => citationLink(source.url, { origin }))
       .map((source) => alignSourceAsOf(source, refreshedAt)),
+    context: { state: asked.state, raceId: asked.raceId, cycle: asked.cycle, zip: asked.zip },
+    outcome: answer.outcome ?? (polished.refused ? "no_match" : "answered"),
+    ...(answer.suggestions ? { suggestions: answer.suggestions } : {}),
     refused: polished.refused,
     mode: polished.mode ?? "factual",
     threadId,
@@ -283,6 +283,7 @@ function chatCtx(deps: ChatDeps, now: Date, siteRoot: string, asked: ChatRequest
   const locked = isSingleContestScope(asked);
   const office = locked ? chamberFromRaceId(asked.raceId) ?? undefined : undefined;
   return {
+    lookupZip: deps.lookupZip,
     repo: askRepository(deps.repository()),
     env: deps.env,
     now,
@@ -308,14 +309,15 @@ function answerScope(asked: ChatRequest): AnswerScope | undefined {
   };
 }
 
-async function withZipState(asked: ChatRequest, deps: ChatDeps): Promise<ChatRequest> {
-  if (asked.state || !asked.zip) return asked;
+async function withZipDistricts(asked: ChatRequest, deps: ChatDeps): Promise<ChatRequest> {
+  if (!asked.zip || (asked.state && asked.districts?.length)) return asked;
   if (stateFromRaceId(asked.raceId)) return asked;
   const lookup = deps.lookupZip ?? censusZipDistricts;
   try {
     const hit = await lookup(asked.zip);
-    if (!hit?.state) return asked;
-    return { ...asked, state: hit.state };
+    if (!hit || !isStateCode(hit.state) || (asked.state && asked.state !== hit.state)) return asked;
+    const districts = hit.districts.map(d => d.padStart(2, "0"));
+    return resolveEntities(asked.message, { ...asked, state: hit.state, districts });
   } catch (error) {
     const name = error instanceof Error ? error.name : "Error";
     console.error(`ZIP context lookup failed: ${name}`);

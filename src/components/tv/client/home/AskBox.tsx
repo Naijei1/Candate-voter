@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { MarkdownAnswer } from "@/components/chat/MarkdownAnswer";
 import { ChatCancelled, postChatMessage, type ChatCallResult } from "@/lib/chat/browser";
+import { resolveEntities } from "@/lib/chat/resolve";
 import { buildChatRequestBody } from "@/lib/chat/ui";
 import { ExtLink } from "../../ExtLink";
 import { Icon } from "../../Icon";
@@ -44,7 +45,8 @@ export function AskBox({ prompts, cycle, state: postal }: { prompts: string[]; c
   useEffect(() => () => abortRef.current?.abort(), []);
 
   async function ask(text: string) {
-    const built = buildChatRequestBody({ message: text, cycle, state: postal });
+    const parsed = resolveEntities(text);
+    const built = buildChatRequestBody({ message: text, cycle: parsed.cycle ?? cycle, state: parsed.zip ? undefined : parsed.state ?? postal });
     if (!built.ok) return;
     abortRef.current?.abort();
     const controller = new AbortController();
@@ -122,7 +124,7 @@ export function AskBox({ prompts, cycle, state: postal }: { prompts: string[]; c
                   <ol className="ab-src">
                     {state.result.sources.slice(0, 4).map((source, index) => (
                       <li key={`${source.url}-${index}`}>
-                        <ExtLink href={source.url}>{source.title || source.url}</ExtLink>
+                        {source.url.startsWith("/") ? <Link href={source.url}>{source.title}</Link> : <ExtLink href={source.url}>{source.title || source.url}</ExtLink>}
                       </li>
                     ))}
                   </ol>
@@ -130,7 +132,7 @@ export function AskBox({ prompts, cycle, state: postal }: { prompts: string[]; c
               </>
             ) : (
               <p>
-                The AI tool could not answer right now. <Link href={records(state.question)}>See the answer from our records</Link>
+                The AI tool could not answer right now. <Link href="/states">Browse state records</Link>
               </p>
             )}
             <p className="ab-more">

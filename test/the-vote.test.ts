@@ -282,7 +282,7 @@ test("compare basis holds only cited records and ballot facts", () => {
   }
   assert.equal(compareBasis("2026-house-CA-01"), null);
   const senate = senateBasis();
-  assert.ok(senate.know.some((claim) => /Open seat/.test(claim.text)));
+  assert.ok(!senate.know.some((claim) => /Open seat/.test(claim.text)));
 });
 
 test("compare vote evidence names the bill and retains its roll-call citation", () => {

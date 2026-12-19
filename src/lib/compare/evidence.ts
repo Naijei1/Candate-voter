@@ -101,9 +101,7 @@ export function compareBasis(raceId: string): CompareBasis | null {
   const holder = people.find((person) => person.holdsOffice);
   const know: Claim[] = [
     { text: `${people.length} candidates were on the November 3, 2026 ballot: ${names.join(", ")}.`, cites: [ballotId] },
-    holder
-      ? { text: `${holder.name} held this seat and was running again.`, cites: [clerkId] }
-      : { text: "Open seat: no current officeholder was running.", cites: [clerkId] },
+    ...(holder ? [{ text: `${holder.name} held this seat and was running again.`, cites: [clerkId] }] : []),
   ];
   if (race.note) know.push({ text: pastBallotNote(race.note), cites: [ballotId] });
   return { raceId, title: compareTitle(raceId), people, evidence, know: know.filter((claim) => claim.cites.length > 0) };

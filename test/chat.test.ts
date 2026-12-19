@@ -343,7 +343,7 @@ test("an empty tool result refuses instead of keeping an invented candidate", as
     sources: unknown[];
   };
   assert.equal(payload.refused, true);
-  assert.match(payload.answer_markdown, /will not invent/i);
+  assert.match(payload.answer_markdown, /matching record/i);
   assert.equal(payload.answer_markdown.includes("S0WY00999"), false);
   assert.equal(payload.answer_markdown.includes("evil.example"), false);
   assert.deepEqual(payload.sources, []);
@@ -505,7 +505,7 @@ test("Nova Micro is the default Bedrock model; Nova Lite, Haiku and Sonnet are o
   assert.equal(chatModelId({ CANDATE_CHAT_MODEL: "nova-micro" }), "us.amazon.nova-micro-v1:0");
   assert.equal(chatModelId({ CANDATE_CHAT_MODEL: "nova-lite" }), "us.amazon.nova-lite-v1:0");
   assert.equal(chatModelId({ CANDATE_CHAT_MODEL: "haiku" }), DEFAULT_HAIKU_MODEL_ID);
-  assert.equal(DEFAULT_HAIKU_MODEL_ID, "us.anthropic.claude-haiku-5-5");
+  assert.equal(DEFAULT_HAIKU_MODEL_ID, "us.anthropic.claude-haiku-4-5-20251001-v1:0");
   assert.equal(chatModelId({ CANDATE_CHAT_MODEL: "sonnet" }), DEFAULT_SONNET_MODEL_ID);
   assert.equal(DEFAULT_SONNET_MODEL_ID, "us.anthropic.claude-sonnet-5-5");
   assert.equal(chatModelId({ BEDROCK_MODEL_ID: "custom-model" }), "custom-model");
@@ -612,7 +612,7 @@ test("a vague who-is-running question goes to the Converse tool loop", async () 
   }
 });
 
-test("who is running with a state or ZIP sends that place to the model", async () => {
+test("who is running with a state or ZIP uses the state or resolves local races", async () => {
   const repo = new MemoryVoterRepository();
   const answer = modelJson({ answer_markdown: "Based on public FEC records, nothing matched.", sources: [], refused: true, mode: "factual" });
   const byState = recording([answer]);
@@ -628,8 +628,8 @@ test("who is running with a state or ZIP sends that place to the model", async (
     chatDeps(repo, byZip, { lookupZip: async () => ({ state: "KY", districts: ["03"] }) }),
   );
   assert.equal(zipResponse.status, 200);
-  assert.match(byZip.seen[0]?.messages ?? "", /state: KY \(Kentucky\)/);
-  assert.match(byZip.seen[0]?.messages ?? "", /zip: 40202/);
+  assert.equal(byZip.calls,0);
+  assert.match((await zipResponse.json()).answer_markdown,/KY-03/);
 
   const prompt = userPrompt({
     message: "Who's running",
@@ -657,7 +657,7 @@ test("a Senate question does not hand the model House candidates from other dist
     modelJson({ answer_markdown: "**Ada Lovelace** filed for U.S. Senate, Kentucky.", sources: [], refused: false, mode: "factual" }),
   ]);
   const senate = await postChat(
-    post({ message: "Who's running for Senate?", state: "KY", raceId: "2026-senate-KY", cycle: 2026, year: 2026 }),
+    post({ message: "Who filed for Senate?", state: "KY", raceId: "2026-senate-KY", cycle: 2026, year: 2026 }),
     chatDeps(repo, converse),
   );
   assert.equal(senate.status, 200);
@@ -1188,7 +1188,7 @@ test("a Senate race lookup stays on that contest and does not scan the state", a
     skipped: 0,
     updatedAt: refreshedAt,
   });
-  for (const message of ["How many Senate candidates have filed?", "Who is running for Senate?", "How many House candidates have filed?"]) {
+  for (const message of ["How many Senate candidates have filed?", "Who filed for Senate?", "How many House candidates have filed?"]) {
     const converse = recording([
       toolUse("list_races", { state: "KY", office: "house", cycle: 2028 }),
       toolUse("get_race", { raceId: "2026-senate-KY" }),
@@ -1221,7 +1221,7 @@ test("a Senate count or who-list returns the timeout code when the race read doe
   }
   for (const message of [
     "How many Senate candidates have filed?",
-    "Who is running for Senate?",
+    "Who filed for Senate?",
     "List the candidates",
   ]) {
     const started = Date.now();
@@ -1286,7 +1286,7 @@ test("a future row stamp is not the Ask as-of when the page refresh is known", a
   });
   const answer = modelJson({ answer_markdown: "**Ada Senate** filed for U.S. Senate, Kentucky.", sources: [], refused: false, mode: "factual" });
   const response = await postChat(
-    post({ message: "Who is running for Senate?", raceId: "2026-senate-KY", cycle: 2026 }),
+    post({ message: "Who filed for Senate?", raceId: "2026-senate-KY", cycle: 2026 }),
     chatDeps(repo, scripted([toolUse("get_race", { raceId: "2026-senate-KY" }), answer])),
   );
   assert.equal(response.status, 200);
@@ -1306,7 +1306,7 @@ test("a future row stamp is not the Ask as-of when the page refresh is known", a
   assert.equal(bareBody.sources[0]?.as_of, "unknown");
 });
 
-test("a live repository still answers who-is-running from prototype reads", async () => {
+test("a live repository still answers filing questions from prototype reads", async () => {
   class LiveFake extends MemoryVoterRepository {
     readonly liveReads = true;
   }
@@ -1317,7 +1317,7 @@ test("a live repository still answers who-is-running from prototype reads", asyn
     toolUse("get_race", { raceId: "2026-senate-KY" }),
     modelJson({ answer_markdown: "**Ada Senate** filed for U.S. Senate, Kentucky.", sources: [], refused: false, mode: "factual" }),
   ]);
-  const response = await postChat(post({ message: "Who is running for Senate?", raceId: "2026-senate-KY", cycle: 2026 }), chatDeps(repo, converse));
+  const response = await postChat(post({ message: "Who filed for Senate?", raceId: "2026-senate-KY", cycle: 2026 }), chatDeps(repo, converse));
   assert.equal(response.status, 200);
   assert.match(converse.seen[1]?.messages ?? "", /Ada Senate/);
   assert.match(((await response.json()) as { answer_markdown: string }).answer_markdown, /Ada Senate/);
@@ -1492,7 +1492,7 @@ test("a Senate page question about District 3 stays on the Senate race", async (
     toolUse("get_race", { raceId: "2026-senate-KY" }),
     modelJson({ answer_markdown: "**Ada Lovelace** filed for U.S. Senate, Kentucky.", sources: [], refused: false, mode: "factual" }),
   ]);
-  const response = await postChat(post({ message: "Who is running in District 3?", state: "KY", raceId: "2026-senate-KY", cycle: 2026 }), chatDeps(repo, converse));
+  const response = await postChat(post({ message: "Who filed in District 3?", state: "KY", raceId: "2026-senate-KY", cycle: 2026 }), chatDeps(repo, converse));
   assert.equal(response.status, 200);
   assert.match(converse.seen[1]?.messages ?? "", /Stay on the page contest/);
   const { answer_markdown: answer } = await response.json();
@@ -1569,7 +1569,9 @@ test("Ask scopes comparison evidence, prompts and cached answers to the requeste
 
   const general = await ask("Where do Barr and Booker differ?");
   const immigration = await ask("Where do Barr and Booker differ on immigration?");
-  assert.equal(immigration, `The records don’t support a comparison on this issue.\n\n${general}`);
+  assert.match(immigration,/border wall/);
+  assert.match(immigration,/Charles Booker — no matching record/);
+  assert.doesNotMatch(immigration,/fuel prices/);
   assert.equal(await ask("How do Barr and Booker’s immigration policies differ?"), immigration);
   assert.equal(prompts.length, 1);
 
@@ -1587,4 +1589,52 @@ test("Ask scopes comparison evidence, prompts and cached answers to the requeste
   assert.equal(await ask("Where do Barr and Booker differ?"), general);
   assert.equal(prompts.length, 3);
   assert.equal(fallback.calls, 0);
+});
+
+test("audited ballot, coverage, finance, comparison and party questions resolve without Converse", async () => {
+  const repo = new MemoryVoterRepository();
+  await repo.upsertCandidate(candidate({raceId:"2026-senate-TX", candidateId:"S6TX00123",displayName:"WARREN KENNETH PAXTON"}));
+  const converse = recording([]);
+  const deps = chatDeps(repo,converse,{lookupZip:async zip=>({state:"KY",districts:zip==="40507"?["06"]:["03","06"]})});
+  async function ask(message:string,extra:Record<string,unknown>={}) {
+    const response = await postChat(post({message,...extra}),deps);
+    assert.equal(response.status,200,message);
+    const body = await response.json();
+    assert.equal(body.refused,false,message);
+    return body;
+  }
+  const question = "Who is running for U.S. Senate in Kentucky in 2026?";
+  const senate = await ask(question);
+  assert.match(senate.answer_markdown,/Andy Barr.*Republican nominee/);
+  for (const name of ["Charles Booker","Christopher Campbell","Thomas Michael Murphy"]) assert.ok(senate.answer_markdown.includes(name));
+  assert.doesNotMatch(senate.answer_markdown, /Nate Morris/);
+  assert.match(senate.answer_markdown, /Christopher Campbell.*Kentucky Party nominee/);
+  assert.match(senate.answer_markdown,/\]\(\/candidates\/S6KY00286\)/);
+  const zip = await ask("Who is on my ballot for ZIP 40507?");
+  assert.match(zip.answer_markdown,/\/races\/2026-house-KY-06/);
+  assert.match(zip.answer_markdown,/\/races\/2026-senate-KY/);
+  assert.doesNotMatch(zip.answer_markdown,/KY-0[123]/);
+  const split = await ask("Who is on my ballot?",{zip:"40202"});
+  assert.match(split.answer_markdown,/street address[\s\S]*KY-03[\s\S]*KY-06/);
+  for (const extra of [{},{state:"OH",cycle:2026}]) {
+    const ohio = await ask("Who is running for Congress in Ohio district 3?",extra);
+    assert.equal(ohio.outcome,"coverage_gap");
+    assert.match(ohio.answer_markdown,/Beatty/);
+    assert.match(ohio.answer_markdown,/\/states\/oh/);
+    assert.match(ohio.answer_markdown,/fec\.gov/);
+    assert.doesNotMatch(ohio.answer_markdown,/No candidates have filed/i);
+  }
+  const finance = await ask("Who raised the most money in the Kentucky Senate race?");
+  assert.match(finance.answer_markdown,/Andy Barr.*12,476,747.89.*2026-10-14.*committee report/);
+  const vague = await ask("Compare the candidates on healthcare");
+  assert.equal(vague.outcome,"needs_clarification");
+  assert.ok(vague.suggestions.length);
+  for (const result of [await ask("Compare Andy Barr and Charles Booker on healthcare"),await ask("Compare them on healthcare",{history:[{role:"user",text:question}]})]) {
+    assert.match(result.answer_markdown,/Andy Barr/);
+    assert.match(result.answer_markdown,/Charles Booker/);
+    assert.doesNotMatch(result.answer_markdown,/Open seat|support a comparison on this issue/);
+  }
+  assert.match((await ask("What party is Andy Barr?")).answer_markdown,/Republican/);
+  assert.match((await ask("Who is running for U.S. Senate in Texas in 2026?")).answer_markdown,/Warren Kenneth Paxton/);
+  assert.equal(converse.calls,0);
 });

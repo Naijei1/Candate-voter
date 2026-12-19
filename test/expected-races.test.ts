@@ -204,7 +204,7 @@ test("chat list_races returns the state slate and does not invent an off-cycle S
   assert.equal(stub.ok, true);
   if (!stub.ok) return;
   const body = stub.content.race as Race;
-  assert.equal(body.empty, true);
+  assert.equal(body.empty, false);
   assert.equal(body.title, "U.S. House, Kentucky District 3");
-  assert.deepEqual(stub.content.candidates, []);
+  assert.match(JSON.stringify(stub.content.candidates), /Morgan McGarvey/);
 });

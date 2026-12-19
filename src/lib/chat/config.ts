@@ -2,11 +2,11 @@ export const DEFAULT_NOVA_MICRO_MODEL_ID = "us.amazon.nova-micro-v1:0";
 
 export const DEFAULT_NOVA_LITE_MODEL_ID = "us.amazon.nova-lite-v1:0";
 
-export const DEFAULT_HAIKU_MODEL_ID = "us.anthropic.claude-haiku-5-5";
+export const DEFAULT_HAIKU_MODEL_ID = "us.anthropic.claude-haiku-4-5-20251001-v1:0";
 
 export const DEFAULT_SONNET_MODEL_ID = "us.anthropic.claude-sonnet-5-5";
 
-export const CHAT_MAX_TOKENS = 1024;
+export const CHAT_MAX_TOKENS = 2048;
 
 export const CHAT_PROMPT_VERSION = "2026-12-02.1";
 
@@ -116,4 +116,8 @@ function boundedInt(
   const parsed = Number(value.trim());
   if (parsed < min || parsed > max) return fallback;
   return parsed;
+}
+
+export function isAnthropicModel(modelId: string) {
+  return /anthropic\.claude-/i.test(modelId);
 }

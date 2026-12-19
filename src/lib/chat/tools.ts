@@ -1,3 +1,5 @@
+import { censusZipDistricts, type ZipDistrictHit } from "../geo/zip-districts";
+import { buildRoster } from "./roster";
 import type { ApiRepository } from "../api/deps";
 import { contestAnnotation, cycleCalendar, upcomingRaceRank } from "../data/calendar";
 import { FORM2_SCOPE, FORM2_SCOPE_NOTE, houseCoverageForRaces } from "../data/coverage";
@@ -45,7 +47,7 @@ import {
 } from "../local/governments";
 import { runUsHistory, US_HISTORY_TOOL } from "./history-tool";
 import { runStateExecutives, STATE_EXECUTIVES_TOOL } from "./executives-tool";
-import { KY_BALLOT_CHECKED, kyBallot, type KyFinance } from "../site/ky-ballot";
+import { KY_BALLOT_SOURCES, KY_BALLOT_CHECKED, kyBallot, type KyFinance } from "../site/ky-ballot";
 import { generalResult, KY_ELECTION_CALENDAR, KY_FEDERAL_RACES, primaryResults } from "../site/certified-results";
 import { winnerName } from "../tv/results-gate";
 import { ELECTION_OFFICE_SOURCE, isStateCode, stateConfig } from "../states";
@@ -72,6 +74,7 @@ export type ToolContext = {
   cycle?: number;
   state?: string;
   zip?: string;
+  lookupZip?: (zip: string) => Promise<ZipDistrictHit | null>;
   raceId?: string;
   office?: Race["office"];
 };
@@ -101,6 +104,29 @@ const officeSchema = {
 
 const tools: readonly ToolSpec[] = [
   {
+    name: "lookup_zip",
+    staticData: true,
+    description: "Find a ZIP's state and every matching congressional district.",
+    inputSchema: { type: "object", properties: { zip: { type: "string" } }, required: ["zip"] },
+    async run(input, ctx) {
+      const zip = typeof input.zip === "string" ? input.zip.match(/^(\d{5})(?:-\d{4})?$/)?.[1] : null;
+      if (!zip) return toolError("Use five ZIP digits.");
+      try {
+        const result = await (ctx.lookupZip ?? censusZipDistricts)(zip);
+        const hit = result && isStateCode(result.state) ? result : null;
+        const source = pageSource("U.S. Census Bureau", "https://tigerweb.geo.census.gov/", "unknown");
+        const districts = hit?.districts ?? [];
+        const split = districts.length > 1;
+        return ok(hit ? 1 : 0, [source], [], {
+          zip, state: hit?.state ?? null, districts, split, source,
+          ...(split ? { note: "Enter a street address in the official voter lookup." } : {}),
+        });
+      } catch {
+        return toolError("ZIP lookup unavailable.");
+      }
+    },
+  },
+  {
     name: "list_races",
     description:
       "List federal races. Pass a state, or office president. Do not call this without a state to list every Senate or House race. If the page context already includes a state, omit state and that state is used. Do not ask the visitor which state. An even-year state list includes every apportioned House district, including districts with no Form 2 filing (empty: true, candidates none), and a Senate race when that state's class is up. At-large is district 00 and only for a single-seat state. Multi-seat states do not include district 00. Off-cycle Senate seats and odd years are not invented. This is not a ranking. Omit cycle to use the public index year window. A state list defaults to 80 so the full slate fits. The result includes house coverage (districts with Form 2 filings out of apportioned districts; empty stubs are not counted) and cycleCalendar. A presidential race in a year that is not divisible by 4 has ballotRole out-of-cycle-presidential-filing. That is an early or out-of-cycle Form 2 filing, not a general election. Midterm onBallot is senate and house.",
@@ -121,7 +147,7 @@ const tools: readonly ToolSpec[] = [
   {
     name: "get_race",
     description:
-      "Get one race and its candidates by raceId, for example 2026-senate-CA or 2028-president. An even-year House district, or a Senate race whose class is up, returns an empty stub and candidates [] when nothing is stored. Other unknown ids return no race. Candidates are alphabetical by display name. The same normalized name on this race is one row; multiFilingNote lists the other FEC ids and parties. Read ballotRole before calling a presidential race a general election.",
+      "Get one race and its candidates by raceId, for example 2026-senate-CA or 2028-president. Coverage complete means the curated ballot. Other filings are not nominees. Missing filings do not mean no one filed. Incumbents are separate. Other unknown ids return no race. Candidates are alphabetical by display name. The same normalized name on this race is one row; multiFilingNote lists the other FEC ids and parties. Read ballotRole before calling a presidential race a general election.",
     inputSchema: {
       type: "object",
       properties: {
@@ -435,16 +461,22 @@ async function getRace(
     const candidates = ctx.raceId
       ? loaded
       : await withCrossContestFilings(ctx.repo, loaded, race);
+    const roster = await buildRoster(race.raceId,ctx,candidates);
     const annotated = chatRace(race);
     const sources = [
       ...sourcesForRace(annotated, ctx.root),
+      ...(roster.coverage === "complete" ? [
+        pageSource(KY_BALLOT_SOURCES[0].name, KY_BALLOT_SOURCES[0].url, KY_BALLOT_CHECKED),
+        ...roster.candidates.map(p => pageSource(p.displayName, `${ctx.root}/candidates/${p.candidateId}`, KY_BALLOT_CHECKED)),
+      ] : []),
+      ...roster.incumbents.map(p => pageSource(p.name, p.url ?? CONGRESS_SOURCE.href, CONGRESS_SOURCE.retrievedAt)),
       ...candidates.flatMap((candidate) => sourcesForCandidate(candidate, ctx.root)),
     ];
     return ok(
-      1 + candidates.length,
+      1 + roster.candidates.length,
       sources,
-      [raceSnippet(annotated), ...candidates.map(candidateSnippet)],
-      { race: annotated, candidates, sources: sources.slice(0, MAX_SOURCES) },
+      [raceSnippet(annotated), ...roster.candidates.map(p=>p.displayName+" — "+p.partyLabel+" "+p.status)],
+      { race: roster.coverage === "complete" ? { ...annotated, empty: false } : annotated, ...roster, sources: sources.slice(0, MAX_SOURCES) },
     );
   } catch (error) {
     return unavailable("getRace", error);

@@ -1,6 +1,13 @@
-import { EMPTY_RECORDS_MARKDOWN } from "./prompt";
+import { completeLines, resolveCitations } from "./citations";
+import { GOVERNMENT_ONLY_MARKDOWN } from "./prompt";
 import { stripThinking } from "./thinking";
 import type { ChatAnswer, ChatSource } from "./types";
+
+const NO_MATCH = "I couldn’t find a matching record. Try a full name, state or district, or [browse state records](/states).";
+
+function noMatch(): ChatAnswer {
+  return { outcome: "no_match", answer_markdown: NO_MATCH, sources: [], refused: true };
+}
 
 const MAX_ANSWER = 8000;
 const ENTITY_ID_SOURCE =
@@ -15,6 +22,7 @@ type ModelAnswer = {
 
 export function finalizeAnswer(input: {
   modelText: string | null;
+  root?: string;
   toolRecords: number;
   toolSources: readonly ChatSource[];
   recordUrls?: readonly string[];
@@ -40,21 +48,16 @@ export function finalizeAnswer(input: {
       prose = summaryFromSnippets(input.snippets, input.summaryLead);
     }
     if (hasUngroundedId(prose, grounded) || hasUngroundedUrl(prose, allowedUrls)) {
-      return {
-        answer_markdown: EMPTY_RECORDS_MARKDOWN,
-        sources: allowed,
-        refused: true,
-      };
+      return noMatch();
+    }
+    if (!parsed && /\[S\d+\]/.test(prose)) {
+      const resolved = resolveCitations(prose, input.toolSources, input.root);
+      if (!resolved.markdown || !resolved.sources.length) return noMatch();
+      return { outcome: "answered", answer_markdown: cap(resolved.markdown), sources: resolved.sources, refused: false };
     }
     const cited = (parsed?.sources ?? []).filter((source) => allowedUrls.has(source.url));
     const sources = cited.length > 0 ? cited : allowed;
-    if (sources.length === 0) {
-      return {
-        answer_markdown: EMPTY_RECORDS_MARKDOWN,
-        sources: [],
-        refused: true,
-      };
-    }
+    if (!sources.length || prose === NO_MATCH) return noMatch();
     return {
       answer_markdown: cap(prose),
       sources,
@@ -62,25 +65,14 @@ export function finalizeAnswer(input: {
     };
   }
 
-  if (input.toolsCalled > 0 || !parsed) {
-    const prose = parsed?.answer_markdown.trim() || EMPTY_RECORDS_MARKDOWN;
-    if (hasUngroundedId(prose, grounded) || hasUngroundedUrl(prose, allowedUrls)) {
-      return { answer_markdown: EMPTY_RECORDS_MARKDOWN, sources: [], refused: true };
-    }
-    return { answer_markdown: cap(prose), sources: [], refused: true };
+  const text = parsed?.answer_markdown.trim() || input.modelText?.trim();
+  if (text === GOVERNMENT_ONLY_MARKDOWN) {
+    return { outcome: "out_of_scope", answer_markdown: text, refused: true, sources: [] };
   }
-
-  if (
-    hasUngroundedId(parsed.answer_markdown, grounded) ||
-    hasUngroundedUrl(parsed.answer_markdown, allowedUrls)
-  ) {
-    return { answer_markdown: EMPTY_RECORDS_MARKDOWN, sources: [], refused: true };
+  if (input.toolsCalled || !parsed || !text || hasUngroundedId(text, grounded) || hasUngroundedUrl(text, allowedUrls)) {
+    return noMatch();
   }
-  return {
-    answer_markdown: cap(parsed.answer_markdown.trim()),
-    sources: [],
-    refused: parsed.refused,
-  };
+  return { answer_markdown: cap(text), sources: [], refused: parsed.refused };
 }
 
 export function parseModelAnswer(text: string): ModelAnswer | null {
@@ -205,6 +197,7 @@ function hasUngroundedId(answer: string, grounded: Set<string>): boolean {
 }
 
 function hasUngroundedUrl(answer: string, allowed: Set<string>): boolean {
+  if (/\]\(\//.test(answer)) return true;
   const matches = answer.match(new RegExp(URL_SOURCE, "gi")) ?? [];
   for (const match of matches) {
     const url = match.replace(/[.,]$/, "");
@@ -215,7 +208,7 @@ function hasUngroundedUrl(answer: string, allowed: Set<string>): boolean {
 
 function summaryFromSnippets(snippets: readonly string[], lead = "Based on public FEC records:"): string {
   const lines = snippets.slice(0, 12).map((snippet) => `- ${snippet}`);
-  if (lines.length === 0) return EMPTY_RECORDS_MARKDOWN;
+  if (lines.length === 0) return NO_MATCH;
   return `${lead}\n\n${lines.join("\n")}`;
 }
 
@@ -231,5 +224,5 @@ function dedupe(sources: readonly ChatSource[]): ChatSource[] {
 }
 
 function cap(text: string): string {
-  return text.length > MAX_ANSWER ? `${text.slice(0, MAX_ANSWER - 1)}…` : text;
+  return text.length > MAX_ANSWER ? completeLines(text.slice(0, MAX_ANSWER)) || NO_MATCH : text;
 }
