@@ -28,12 +28,13 @@ export function Crumbs({ items }: { items: Crumb[] }) {
   return (
     <nav className="crumbs" aria-label="Breadcrumb">
       {parent?.yours ? (
-        <YoursLink className="crumb-up">← {parent.label}</YoursLink>
+        <YoursLink className="crumb-up sm:hidden">← {parent.label}</YoursLink>
       ) : parent?.href ? (
-        <Link className="crumb-up" href={parent.href}>
+        <Link className="crumb-up sm:hidden" href={parent.href}>
           ← {parent.label}
         </Link>
       ) : null}
+      <span className="hidden flex-wrap items-center gap-1 sm:flex">
       {items.map((item, index) => (
         <Fragment key={`${item.label}-${index}`}>
           {index > 0 ? (
@@ -50,6 +51,7 @@ export function Crumbs({ items }: { items: Crumb[] }) {
           )}
         </Fragment>
       ))}
+      </span>
     </nav>
   );
 }

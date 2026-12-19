@@ -49,6 +49,11 @@ export function settleAssistantTurn(turns: ChatTurn[], id: string, result: ChatC
   });
 }
 
+export function postTurn(built: Extract<ReturnType<typeof buildChatRequestBody>, { ok: true }>, before: Pick<History, "turns">, drop: boolean, signal: AbortSignal, fetchImpl?: typeof fetch) {
+  built.body.history = drop ? [] : historyPairs(before.turns);
+  return postChatMessage({ body: built.body, signal, fetchImpl });
+}
+
 function historyPairs(turns: ChatTurn[]) {
   return turns.flatMap((turn, index) => {
     const user = turns[index - 1];
@@ -126,8 +131,7 @@ export function useChat(persist = true) {
         threadId: current.current.threadId,
       });
       if (built.ok) {
-        built.body.history = historyPairs(before.turns);
-        result = await postChatMessage({ body: built.body, signal: controller.signal });
+        result = await postTurn(built, before, drop, controller.signal);
       } else result = { ok: false, kind: "bad_request", retryAfterSeconds: null };
     } catch (error) {
       if (active.current !== controller) return;

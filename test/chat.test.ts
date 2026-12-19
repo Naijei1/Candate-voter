@@ -16,8 +16,8 @@ import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
 import { type Candidate } from "../src/lib/types";
 import { AskChat, applyAskQuestion } from "../src/components/chat/AskChat";
 import { renderToStaticMarkup } from "react-dom/server";
-import { applyAskBinding, settleAssistantTurn, type ChatTurn } from "../src/components/chat/useChat";
-import { resolveEntities } from "../src/lib/chat/scope";
+import { postTurn, applyAskBinding, settleAssistantTurn, type ChatTurn } from "../src/components/chat/useChat";
+import { shouldDropHistoryForSend, resolveEntities } from "../src/lib/chat/scope";
 import { timeUntil } from "../src/lib/core/async";
 
 const NEUTRAL = /rank|endorse|should vote|best candidate|worst candidate|vote for/i;
@@ -30,6 +30,23 @@ function post(body: unknown, headers: Record<string, string> = {}): Request { re
 function toolUse(name: string, input: Record<string, unknown>): ConverseResponse { return { stopReason: "tool_use", message: { role: "assistant", content: [{ toolUse: { toolUseId: "tool-1", name, input } }] } }; }
 cases("chat rejects malformed input", [ { body: "nope", message: "Request body must be JSON" }, { body: [], message: "Request body must be a JSON object" }, { body: {}, message: "message must be a string from 1 to 2000 characters" }, { body: { message: "  " }, message: "message must be a string from 1 to 2000 characters" }, { body: { message: "a".repeat(2001) }, message: "message must be a string from 1 to 2000 characters" }, { body: { message: "hello", cycle: "2026" }, message: "cycle must be an integer from 1980 to 2100" }, { body: { message: "hello", cycle: 2026.5 }, message: "cycle must be an integer from 1980 to 2100" }, { body: { message: "hello", raceId: "bad id" }, message: "raceId is invalid" }, { body: { message: "hello", candidateId: "" }, message: "candidateId is invalid" }, { body: { message: "hello", threadId: "has space" }, message: "threadId is invalid" }, { body: { message: "hello", state: "Kentucky" }, message: "state must be a two-letter postal code" }, { body: { message: "hello", zip: "4020" }, message: "zip must be a 5-digit ZIP code" }, ], async ({ body, message }) => {
   const converse = scripted([]); const response = await postChat(post(body), chatDeps(new MemoryVoterRepository(), converse)); equal(response.status, 400); deepEqual(await response.json(), { error: "bad_request", message }); equal(converse.calls, 0);
+});
+test("chat limits UTF-8 bytes without Content-Length", async () => {
+  const request = post({ message: "é".repeat(8200) }); equal(request.headers.has("content-length"), false);
+  const response = await postChat(request, chatDeps(new MemoryVoterRepository(), scripted([])));
+  equal(response.status, 400); equal((await response.json()).message, "Request body is too large");
+});
+test("a scope-dropping send posts empty history", async () => {
+  const turns: ChatTurn[] = [{ id:"u", role:"user", text:"House?" }, { id:"a", role:"assistant", status:"done", markdown:"House records", sources:[], mode:null }];
+  const message = "Who is running for Senate?", drop = shouldDropHistoryForSend("mixed", message, { state:"CA", cycle:2026, raceId:"2026-senate-CA", messagePrefix:"Page context: browsing California · 2026. Stored Senate and House race ids: 2026-senate-CA, 2026-house-CA-11." });
+  equal(drop, true);
+  for (const reset of [false, drop]) {
+    let history: unknown;
+    await postTurn({ ok:true, body:{ message } }, { turns }, reset, new AbortController().signal, async (_, init) => {
+      history = JSON.parse(String(init?.body)).history; return jsonResponse({ answer_markdown:"Records", sources:[], refused:false });
+    });
+    deepEqual(history, reset ? [] : [{ role:"user", text:"House?" }, { role:"assistant", text:"House records" }]);
+  }
 });
 test("chat rejects oversized requests", async () => { const deps = chatDeps(new MemoryVoterRepository(), scripted([])); const huge = await postChat(post({ message: "hello" }, { "content-length": "20000" }), deps); equal(huge.status, 400); });
 test("voting advice is a 200 refusal and does not call the model", async () => {

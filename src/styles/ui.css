@@ -4,7 +4,7 @@
 .ui-btn--secondary{background:var(--ui-ctl);color:var(--text);border-color:var(--ui-ctl-border);box-shadow:var(--ui-lift)}
 .ui-btn--secondary:not(.ui-chip):hover{background:var(--ui-ctl-hover);border-color:var(--border-strong)}.ui-btn--ghost{background:var(--surface);color:var(--text);border-color:var(--border)}
 .ui-btn--ghost:hover{background:var(--ui-blue-soft)}.ui-btn--icon{flex:none;min-width:var(--h);padding:0;width:var(--h);background:transparent;color:var(--text)}.ui-btn--icon:hover{background:var(--ui-ctl-hover)}
-.ui-btn:not(:disabled,[aria-disabled="true"]):hover{transform:translateY(-1px)}.ui-btn:not(:disabled,[aria-disabled="true"]):active,.ui-chip:active{transform:scale(.98)}
+.ui-btn:not(:disabled,[aria-disabled="true"]):hover{transform:translateY(-1px)}.ui-btn:not(:disabled,[aria-disabled="true"]):active,.ui-chip:not(:disabled):active{transform:scale(.98)}
 .ui-btn:disabled,.ui-btn[aria-disabled="true"]{opacity:.5;cursor:not-allowed;box-shadow:none}.ui-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:white}
 .ui-btn.is-loading{cursor:progress}.ui-spinner{width:1em;height:1em;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:ui-spin .7s linear infinite}
 :where(.ui-btn,.ui-select,.ui-input,.ui-chip,.ui-tab,.ui-menu-item,.ui-option,.ui-sheet button):focus-visible,.ui-input-wrap:focus-within{outline:2px solid var(--focus);outline-offset:2px}
@@ -46,7 +46,7 @@
 .ui-sheet-f{position:sticky;bottom:0;padding:12px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:var(--surface)}
 @keyframes ui-spin{to{transform:rotate(360deg)}}@keyframes ui-pop{from{opacity:0;transform:translateY(-4px) scale(.98)}}@keyframes ui-in-r{from{transform:translateX(100%)}}
 @keyframes ui-in-l{from{transform:translateX(-100%)}}@keyframes ui-in-b{from{transform:translateY(100%)}}@keyframes ui-out-r{to{transform:translateX(100%)}}
-@media (prefers-reduced-motion:reduce){.ui-btn,.ui-chip,.ui-select,.ui-chev,.ui-tab,.ui-tabs-ind,.ui-menu,.ui-list,.ui-sheet{transition:none!important;animation:none!important}.ui-btn:hover,.ui-btn:active,.ui-chip:active{transform:none!important}
+@media (prefers-reduced-motion:reduce){.ui-btn,.ui-chip,.ui-select,.ui-chev,.ui-tab,.ui-tabs-ind,.ui-menu,.ui-list,.ui-sheet{transition:none!important;animation:none!important}.ui-btn:hover,.ui-btn:active,.ui-chip:not(:disabled):active{transform:none!important}
 .ui-spinner{animation:none!important}}
 @media (forced-colors:active){.ui-btn,.ui-select,.ui-chip,.ui-input-wrap{border:1px solid ButtonText}}
 .ui-btn,.ui-chip,.ui-tabs,.ui-field,.ui-select-wrap,.ui-input-wrap{max-width:100%}.ui-btn,.ui-chip{line-height:1.25;overflow-wrap:anywhere}.ui-btn--icon .ic,.ui-option .ui-check,.ui-select .ui-chev{flex:none}

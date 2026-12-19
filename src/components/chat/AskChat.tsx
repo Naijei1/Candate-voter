@@ -60,6 +60,14 @@ export function AskChat({ question = "", prompts, state, raceId, cycle, compact,
     input.current.focus();
   }
 
+  const last = turns.at(-1);
+  const retryAt = last && "retryAt" in last ? last.retryAt ?? 0 : 0;
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    if (retryAt <= now) return;
+    const timer = setTimeout(() => setNow(Date.now()), Math.max(0, retryAt - Date.now()));
+    return () => clearTimeout(timer);
+  }, [retryAt, now]);
   const previous = turns.at(-2);
   const lastQuestion = previous?.role === "user" ? previous.text : "";
 
@@ -86,8 +94,8 @@ export function AskChat({ question = "", prompts, state, raceId, cycle, compact,
             return (
               <div key={turn.id}>
                 {errorCopy(turn.kind, turn.retryAfterSeconds)}
-                {index === chat.turns.length - 1 && (
-                  <Chip onClick={() => void chat.retry(context(lastQuestion))}>Retry</Chip>
+                {turn.kind !== "bad_request" && index === chat.turns.length - 1 && (
+                  <Chip disabled={retryAt > now} onClick={() => void chat.retry(context(lastQuestion))}>Retry</Chip>
                 )}
               </div>
             );
@@ -119,7 +127,7 @@ export function AskChat({ question = "", prompts, state, raceId, cycle, compact,
             />
           </div>
         )}
-        <div className="min-w-0 basis-full sm:flex-1">
+        <div className="order-first min-w-0 basis-full sm:order-none sm:flex-1">
           <Input
             hideLabel
             label={place ? `Your question about ${place}` : "Your question"}

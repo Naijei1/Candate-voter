@@ -226,7 +226,9 @@ export function liveChatDeps(env: Record<string, string | undefined> = process.e
 export async function postChat(request: Request, deps: ChatDeps): Promise<Response> { const origin = deps.siteRoot ? new URL(deps.siteRoot).origin : originFromRequest(request);
   const started = Date.now(); if (request.method !== "POST") return json({ error: "bad_request", message: "Use POST" }, 400); const declared = request.headers.get("content-length");
   if (declared && /^\d+$/.test(declared) && Number(declared) > 16_384) { return json({ error: "bad_request", message: "Request body is too large" }, 400); }
-  let body: unknown; try { body = await request.json(); } catch { return json({ error: "bad_request", message: "Request body must be JSON" }, 400); }
+  let body: unknown; try { const raw = await request.text();
+    if (Buffer.byteLength(raw, "utf8") > 16_384) return json({ error: "bad_request", message: "Request body is too large" }, 400);
+    body = JSON.parse(raw); } catch { return json({ error: "bad_request", message: "Request body must be JSON" }, 400); }
   const parsed = parseChatRequest(body); if (!parsed.ok) return json({ error: "bad_request", message: parsed.message }, 400); const deadline = started + budgetMs(deps);
   try { return await withBudget( (signal) => runWithReadAbort(signal, () => answerChat(request, parsed.value, deps, { origin, started, deadline, signal })), deadline - Date.now(), ); } catch (error) { return json(unavailableBody(error), 503); } }
 
