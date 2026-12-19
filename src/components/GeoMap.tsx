@@ -1,5 +1,5 @@
 "use client";
-import React, { useRef, useState } from "react"; import { normalizeRegionId, regionState, type GeoRegion, type RegionKind } from "@/lib/region";
+import React, { useRef, useState } from "react"; import { normalizeRegionId, regionState, type GeoRegion, type RegionKind } from "@/lib/region"; import { withBasePath } from "@/lib/model";
 
 export const GEO_TOKENS = { base: { fill: "#171E2E", stroke: "#2A364F", strokeWidth: 0.9 }, featured: { fill: "#1E2B45", stroke: "#3D5584", strokeWidth: 1 },
   hover: { fill: "#243456", stroke: "#6B8CE0", strokeWidth: 1.3 }, selected: { fill: "#3C5AA6", stroke: "#9BB6F7", strokeWidth: 1.8 },
@@ -35,7 +35,7 @@ export function GeoMap({ kind, idBase, label, viewBox, regions, selected, onSele
           onBlur={() => setFocused(null)}
           onClick={event => {
             if (pointer.current === "touch") clear();
-            if ((event.metaKey || event.ctrlKey) && row.href) return void window.open(row.href, "_blank", "noopener");
+            if ((event.metaKey || event.ctrlKey) && row.href) return void window.open(withBasePath(row.href), "_blank", "noopener");
             onSelect(id); }}
           onDoubleClick={event => { if (!event.metaKey && !event.ctrlKey) onZoom?.(id); }}
           onKeyDown={event => {

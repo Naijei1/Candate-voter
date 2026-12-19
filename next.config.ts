@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   outputFileTracingIncludes: {
     "/": ["./public/geo/cd119/*.json"],
+    "/llms.txt": ["./data/llms.txt"],
+    "/openapi.yaml": ["./data/openapi.yaml"],
   },
   async redirects() {
     return [

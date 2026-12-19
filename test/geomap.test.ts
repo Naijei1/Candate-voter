@@ -128,3 +128,46 @@ test("Home receives ZIP results after a different state was selected", context =
   events.dispatchEvent(new CustomEvent("vote:zip", { detail }));
   deepEqual(draw().map(row => row.selected), ["KY", "KY-06"]);
 });
+
+test("split ZIP highlights only the state and leaves the district unchosen", context => {
+  const reset = hooks(context, true);
+  context.mock.method(React, "useId", () => "home");
+  const events = new EventTarget();
+  const previous = Object.getOwnPropertyDescriptors(globalThis);
+  Object.assign(globalThis, { window: events, React });
+  context.after(() => { for (const key of ["window", "React"]) previous[key] ? Object.defineProperty(globalThis, key, previous[key]) : Reflect.deleteProperty(globalThis, key); });
+  const usMap = stateRegions();
+  const states = usMap.regions.map(row => ({ code: row.id, name: row.label, covered: !!row.featured, href: row.href! }));
+  const data = electionMapData();
+  function draw() {
+    reset();
+    const maps: GeoMapProps[] = [];
+    function visit(node: React.ReactNode) {
+      React.Children.forEach(node, child => {
+        if (!React.isValidElement<{ children?: React.ReactNode }>(child)) return;
+        if (child.type === GeoMap) maps.push(child.props as GeoMapProps);
+        else visit(child.props.children);
+      });
+    }
+    visit(ElectionMap({ data, states, usMap }));
+    return maps;
+  }
+  const split = zipLookupBody({ zip: "40241", year: 2026, hit: { state: "KY", districts: ["3", "4"] }, races: [] });
+  deepEqual(zipSelection(split), { postal: "KY", district: null });
+  events.dispatchEvent(new CustomEvent("vote:zip", { detail: split }));
+  deepEqual(draw().map(row => [row.kind, row.selected]), [["state", "KY"]]);
+  const single = zipLookupBody({ zip: "40507", year: 2026, hit: { state: "KY", districts: ["6"] }, races: [] });
+  events.dispatchEvent(new CustomEvent("vote:zip", { detail: single }));
+  deepEqual(draw().map(row => row.selected), ["KY", "KY-06"]);
+});
+
+test("public API docs routes stay available", async () => {
+  const llms = await (await import("../src/app/llms.txt/route")).GET(new Request("https://voter.naijei.com/llms.txt"));
+  equal(llms.status, 200);
+  match(await llms.text(), /https:\/\/voter\.naijei\.com\/openapi\.yaml/);
+  const openapi = await (await import("../src/app/openapi.yaml/route")).GET(new Request("https://voter.naijei.com/openapi.yaml"));
+  equal(openapi.status, 200);
+  const doc = await openapi.text();
+  match(doc, /^openapi: 3\.0\.3/);
+  doesNotMatch(doc, /__SERVER_URL__/);
+});
