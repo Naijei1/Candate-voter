@@ -1,4 +1,5 @@
 "use client";
+import { Button, Input, Textarea } from "@/components/ui";
 
 import { useState, type FormEvent } from "react";
 import { withBasePath } from "@/lib/base-path";
@@ -44,10 +45,9 @@ export function CorrectionForm({ source, candidateId }: { source: string | null;
 
   return (
     <form className="finder" method="post" action={withBasePath("/api/corrections")} aria-labelledby="corrections" onSubmit={submit}>
-      <input className="sr-only" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-      <label htmlFor="correction-note">What needs correcting?</label>
-      <textarea id="correction-note" name="note" rows={4} required maxLength={2000 - (source ? source.length + 2 : 0)} />
-      <button className="btn btn-navy" type="submit" disabled={pending}>Send correction</button>
+      <div className="hp" aria-hidden="true"><Input label="Website" hideLabel type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" /></div>
+      <Textarea label="What needs correcting?" id="correction-note" name="note" rows={4} required maxLength={2000 - (source ? source.length + 2 : 0)} />
+      <Button variant="primary" type="submit" loading={pending}>Send correction</Button>
       <p role="status">{status}</p>
     </form>
   );

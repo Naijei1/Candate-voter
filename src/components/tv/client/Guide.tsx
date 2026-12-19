@@ -1,11 +1,12 @@
 "use client";
+import { Button, Input, Chip } from "@/components/ui";
 
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { ExtLink } from "../ExtLink";
 import { Icon } from "@/components/ui/Icon";
 import { readPlace, savePlace } from "./device";
 
-export type GuideCounty = { fips: string; name: string; d: string; districts: number[]; clerkUrl: string | null };
+export type GuideCounty = { fips: string; name: string; d: string; districts: number[]; clerkUrl: string | null; };
 
 function canon(counties: GuideCounty[], value: string): GuideCounty | null {
   const want = value
@@ -29,7 +30,7 @@ function setParams(county: string | null, district: number | null) {
   history.replaceState(history.state, "", url);
 }
 
-type View = { step: "ask" } | { step: "split"; county: GuideCounty } | { step: "out"; county: GuideCounty; districts: number[] };
+type View = { step: "ask"; } | { step: "split"; county: GuideCounty; } | { step: "out"; county: GuideCounty; districts: number[]; };
 
 export function CountyGuide({
   viewBox,
@@ -151,8 +152,9 @@ export function CountyGuide({
               {county.name} County
             </span>
             <span aria-hidden="true">·</span>
-            <button
-              className="linkbtn"
+            <Button
+              variant="ghost"
+              size="sm"
               type="button"
               aria-label="Change county"
               onClick={() => {
@@ -162,7 +164,7 @@ export function CountyGuide({
               }}
             >
               Change
-            </button>
+            </Button>
           </p>
           {summary}
         </div>
@@ -182,11 +184,11 @@ export function CountyGuide({
             Which county do you vote in?
           </h2>
           <div className="field cbox">
-            <label htmlFor="gcounty">Your county</label>
+
             <div className="cb-w">
-              <input
+              <Input
+                label="Your county"
                 ref={input}
-                className={`input${error ? " err" : ""}`}
                 id="gcounty"
                 type="text"
                 role="combobox"
@@ -246,14 +248,14 @@ export function CountyGuide({
           <div className="quick" role="group" aria-label="Largest counties">
             <span>Or pick one:</span>
             {quick.filter((name) => names.includes(name)).map((name) => (
-              <button key={name} className="chip" type="button" onClick={() => choose(canon(counties, name))}>
+              <Chip key={name} onClick={() => choose(canon(counties, name))}>
                 {name}
-              </button>
+              </Chip>
             ))}
           </div>
-          <button className="btn primary" type="button" onClick={() => choose(current)}>
+          <Button variant="primary" type="button" onClick={() => choose(current)}>
             Show my races
-          </button>
+          </Button>
         </div>
         <div className="gq-m">
           <div className="mapbox plain">
@@ -278,9 +280,15 @@ export function CountyGuide({
           <p className="sec-sub">Pick the one on your voter card.</p>
           <div className="row">
             {view.county.districts.map((district, index) => (
-              <button key={district} ref={index === 0 ? splitFirst : undefined} className="btn outline" type="button" onClick={() => show(view.county, [district])}>
+              <Button
+                key={district}
+                ref={index === 0 ? splitFirst : undefined}
+                variant="secondary"
+                type="button"
+                onClick={() => show(view.county, [district])}
+              >
                 District {district}
-              </button>
+              </Button>
             ))}
           </div>
           <p className="sec-sub">
@@ -290,9 +298,9 @@ export function CountyGuide({
                 {" · "}
               </>
             ) : null}
-            <button className="linkbtn" type="button" onClick={() => show(view.county, view.county.districts)}>
+            <Button variant="ghost" size="sm" type="button" onClick={() => show(view.county, view.county.districts)}>
               Show both
-            </button>
+            </Button>
           </p>
         </section>
       ) : null}

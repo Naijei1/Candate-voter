@@ -1,11 +1,12 @@
 "use client";
+import { Button, Input } from "@/components/ui";
 
 import { useState, type FormEvent } from "react";
 import { withBasePath } from "@/lib/base-path";
 
 type Mode = "sign-in" | "create" | "confirm";
 
-export function SignInForm({ configured, googleError, googleUrl = null, returnTo }: { configured: boolean; googleError?: boolean; googleUrl?: string | null; returnTo?: string | null }) {
+export function SignInForm({ configured, googleError, googleUrl = null, returnTo }: { configured: boolean; googleError?: boolean; googleUrl?: string | null; returnTo?: string | null; }) {
   const [mode, setMode] = useState<Mode>("sign-in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -79,77 +80,71 @@ export function SignInForm({ configured, googleError, googleUrl = null, returnTo
       {banner}
       {googleUrl ? (
         <p>
-          <a className="btn btn-navy" href={googleUrl}>
+          <Button variant="primary" href={googleUrl} reloadDocument>
             Continue with Google
-          </a>
+          </Button>
         </p>
       ) : null}
       <p>Use your email and a password.</p>
-      <label htmlFor="email">
-        Email
-        <input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="username"
-          required
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-        />
-      </label>
+      <Input
+        label="Email"
+        id="email"
+        name="email"
+        type="email"
+        autoComplete="username"
+        required
+        value={email}
+        onChange={(event) => setEmail(event.target.value)}
+      />
       {mode === "confirm" ? (
-        <label htmlFor="code">
-          Code
-          <input
-            id="code"
-            name="code"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            required
-            value={code}
-            onChange={(event) => setCode(event.target.value)}
-          />
-        </label>
+        <Input
+          label="Code"
+          id="code"
+          name="code"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          required
+          value={code}
+          onChange={(event) => setCode(event.target.value)}
+        />
       ) : (
-        <label htmlFor="password">
-          Password
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete={mode === "create" ? "new-password" : "current-password"}
-            required
-            minLength={12}
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
-        </label>
+        <Input
+          label="Password"
+          id="password"
+          name="password"
+          type="password"
+          autoComplete={mode === "create" ? "new-password" : "current-password"}
+          required
+          minLength={12}
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+        />
       )}
-      <button className="btn btn-navy" type="submit" disabled={busy}>
+      <Button variant="primary" type="submit" loading={busy} fullWidth>
         {title}
-      </button>
+      </Button>
       {message ? (
         <p role="status" className="notice">
           {message}
         </p>
       ) : null}
       {mode === "sign-in" ? (
-        <button className="btn btn-ghost" type="button" onClick={() => setMode("create")}>
+        <Button variant="ghost" type="button" onClick={() => setMode("create")}>
           Create an account
-        </button>
+        </Button>
       ) : (
-        <button className="btn btn-ghost" type="button" onClick={() => setMode("sign-in")}>
+        <Button variant="ghost" type="button" onClick={() => setMode("sign-in")}>
           Back to sign in
-        </button>
+        </Button>
       )}
     </form>
   );
 }
 
-async function readJson(response: Response): Promise<{ message?: string }> {
+async function readJson(response: Response): Promise<{ message?: string; }> {
   try {
     const body = await response.json();
-    return body && typeof body === "object" ? (body as { message?: string }) : {};
+    return body && typeof body === "object" ? (body as { message?: string; }) : {};
   } catch {
     return {};
   }

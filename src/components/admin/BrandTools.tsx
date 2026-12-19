@@ -1,10 +1,11 @@
 "use client";
+import { Button, Input, Textarea } from "@/components/ui";
 
 import { useState } from "react";
 import { COPY_FIELDS, COPY_LABELS, type SiteCopy } from "@/lib/content/copy";
 import { clampCrop, type MediaSlot } from "@/lib/content/media-rules";
 
-export function BrandTools({ initial }: { initial: SiteCopy }) {
+export function BrandTools({ initial }: { initial: SiteCopy; }) {
   const [copy, setCopy] = useState(initial);
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -34,19 +35,18 @@ export function BrandTools({ initial }: { initial: SiteCopy }) {
     <div>
       <form className="finder" onSubmit={save}>
         {COPY_FIELDS.map((field) => (
-          <label key={field} htmlFor={field}>
-            {COPY_LABELS[field]}
-            <textarea
-              id={field}
-              rows={4}
-              value={copy[field] ?? ""}
-              onChange={(event) => setCopy((current) => ({ ...current, [field]: event.target.value }))}
-            />
-          </label>
+          <Textarea
+            key={field}
+            label={COPY_LABELS[field]}
+            id={field}
+            rows={4}
+            value={copy[field] ?? ""}
+            onChange={(event) => setCopy((current) => ({ ...current, [field]: event.target.value }))}
+          />
         ))}
-        <button className="btn btn-cta" type="submit" disabled={busy}>
+        <Button variant="primary" type="submit" disabled={busy}>
           Save copy
-        </button>
+        </Button>
       </form>
       <h2>Images</h2>
       <p>Crop, then upload. Empty slots stay a placeholder.</p>
@@ -58,7 +58,7 @@ export function BrandTools({ initial }: { initial: SiteCopy }) {
   );
 }
 
-function ImageSlot({ slot, label, current }: { slot: MediaSlot; label: string; current: string | null }) {
+function ImageSlot({ slot, label, current }: { slot: MediaSlot; label: string; current: string | null; }) {
   const [preview, setPreview] = useState<string | null>(current ? `/media/${slot}` : null);
   const [message, setMessage] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -119,42 +119,52 @@ function ImageSlot({ slot, label, current }: { slot: MediaSlot; label: string; c
     <fieldset>
       <legend>{label}</legend>
       {preview ? <img src={preview} alt="" width={160} height={160} /> : <p>No image.</p>}
-      <label>
-        File
-        <input
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          onChange={(event) => {
-            const next = event.target.files?.[0] ?? null;
-            setFile(next);
-            if (next) setPreview(URL.createObjectURL(next));
-          }}
-        />
-      </label>
-      <label>
-        Crop x
-        <input type="range" min={0} max={80} value={crop.x} onChange={(event) => setCrop({ ...crop, x: Number(event.target.value) })} />
-      </label>
-      <label>
-        Crop y
-        <input type="range" min={0} max={80} value={crop.y} onChange={(event) => setCrop({ ...crop, y: Number(event.target.value) })} />
-      </label>
-      <label>
-        Crop size
-        <input type="range" min={20} max={100} value={crop.size} onChange={(event) => setCrop({ ...crop, size: Number(event.target.value) })} />
-      </label>
-      <button className="btn btn-navy" type="button" onClick={upload} disabled={!file}>
+      <Input
+        label="File"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        onChange={(event) => {
+          const next = event.target.files?.[0] ?? null;
+          setFile(next);
+          if (next) setPreview(URL.createObjectURL(next));
+        }}
+      />
+      <Input
+        label="Crop x"
+        type="range"
+        min={0}
+        max={80}
+        value={crop.x}
+        onChange={(event) => setCrop({ ...crop, x: Number(event.target.value) })}
+      />
+      <Input
+        label="Crop y"
+        type="range"
+        min={0}
+        max={80}
+        value={crop.y}
+        onChange={(event) => setCrop({ ...crop, y: Number(event.target.value) })}
+      />
+      <Input
+        label="Crop size"
+        type="range"
+        min={20}
+        max={100}
+        value={crop.size}
+        onChange={(event) => setCrop({ ...crop, size: Number(event.target.value) })}
+      />
+      <Button variant="primary" type="button" onClick={upload} disabled={!file}>
         Upload cropped image
-      </button>
+      </Button>
       {message ? <p role="status">{message}</p> : null}
     </fieldset>
   );
 }
 
-async function readJson(response: Response): Promise<{ message?: string; uploadUrl?: string; key?: string }> {
+async function readJson(response: Response): Promise<{ message?: string; uploadUrl?: string; key?: string; }> {
   try {
     const body = await response.json();
-    return body && typeof body === "object" ? (body as { message?: string; uploadUrl?: string; key?: string }) : {};
+    return body && typeof body === "object" ? (body as { message?: string; uploadUrl?: string; key?: string; }) : {};
   } catch {
     return {};
   }

@@ -1,4 +1,5 @@
 "use client";
+import { Button, Input, Chip } from "@/components/ui";
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -9,11 +10,11 @@ import { buildChatRequestBody } from "@/lib/chat/ui";
 import { ExtLink } from "../../ExtLink";
 import { Icon } from "@/components/ui/Icon";
 
-type State = { status: "idle" } | { status: "loading"; question: string } | { status: "done"; question: string; result: ChatCallResult };
+type State = { status: "idle"; } | { status: "loading"; question: string; } | { status: "done"; question: string; result: ChatCallResult; };
 
 const ROTATE_MS = 2800;
 
-export function AskBox({ prompts, cycle, state: postal }: { prompts: string[]; cycle: number; state: string }) {
+export function AskBox({ prompts, cycle, state: postal }: { prompts: string[]; cycle: number; state: string; }) {
   const [draft, setDraft] = useState("");
   const [state, setState] = useState<State>({ status: "idle" });
   const [lit, setLit] = useState(0);
@@ -73,37 +74,44 @@ export function AskBox({ prompts, cycle, state: postal }: { prompts: string[]; c
           else inputRef.current?.focus();
         }}
       >
-        <label className="sr" htmlFor="ab-q">
-          Ask about a candidate or a race
-        </label>
-        <input id="ab-q" ref={inputRef} value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Ask about a candidate or a race…" autoComplete="off" enterKeyHint="send" maxLength={300} />
-        <button className="btn red" type="submit" disabled={state.status === "loading"}>
+        <Input
+          hideLabel
+          label="Ask about a candidate or a race"
+          id="ab-q"
+          ref={inputRef}
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          placeholder="Ask about a candidate or a race…"
+          autoComplete="off"
+          enterKeyHint="send"
+          maxLength={300}
+        />
+        <Button variant="primary" type="submit" disabled={state.status === "loading"}>
           Ask
           <Icon name="arrow" size="sm" />
-        </button>
+        </Button>
       </form>
 
       <div className="ab-chips" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onFocus={() => setHold(true)} onBlur={() => setHold(false)}>
         <ul role="list" aria-label="Sample questions">
           {prompts.map((prompt, index) => (
             <li key={prompt}>
-              <button
-                type="button"
-                className={`chip ab-c${rotating && index === lit ? " lit" : ""}`}
+              <Chip
+                className={`ab-c${rotating && index === lit ? " lit" : ""}`}
                 onClick={() => {
                   setDraft(prompt);
                   void ask(prompt);
                 }}
               >
                 {prompt}
-              </button>
+              </Chip>
             </li>
           ))}
         </ul>
-        <button className="linkbtn ab-rot" type="button" onClick={() => setRotating(!rotating)}>
+        <Button variant="ghost" size="sm" className="ab-rot" type="button" onClick={() => setRotating(!rotating)}>
           <Icon name={rotating ? "pause" : "play"} size="xs" />
           {rotating ? "Stop highlighting questions" : "Highlight questions"}
-        </button>
+        </Button>
       </div>
 
       <div className="ab-out" aria-live="polite" aria-busy={state.status === "loading"}>

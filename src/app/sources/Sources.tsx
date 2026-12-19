@@ -1,3 +1,4 @@
+import { Input } from "@/components/ui";
 import calendar from "../../../data/ky-election-calendar.json";
 import film from "../../../data/ky-hero-film.json";
 import stanceData from "../../../data/ky-stances.json";
@@ -188,10 +189,7 @@ export default async function SourcesPage() {
             </div>
           </div>
           <div className="field sf">
-            <label htmlFor="sfilter" className="sr">
-              Filter sources
-            </label>
-            <input className="input" id="sfilter" type="search" placeholder="Filter sources and credits…" />
+            <Input hideLabel label="Filter sources"  id="sfilter" type="search" placeholder="Filter sources and credits…" />
           </div>
           <div className="sgrid">
             {groups

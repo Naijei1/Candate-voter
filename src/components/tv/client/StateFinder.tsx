@@ -1,10 +1,11 @@
 "use client";
+import { Input } from "@/components/ui";
 
 import Link from "next/link";
 import { useState } from "react";
-import { Icon } from "@/components/ui/Icon";
 
-export type StateRow = { code: string; name: string; href: string; covered: boolean };
+
+export type StateRow = { code: string; name: string; href: string; covered: boolean; };
 
 function matches(row: StateRow, query: string): boolean {
   if (!query) return true;
@@ -12,19 +13,17 @@ function matches(row: StateRow, query: string): boolean {
   return words.split(" ").some((word) => word.startsWith(query)) || words.includes(query);
 }
 
-export function StateFinder({ id, rows }: { id: string; rows: StateRow[] }) {
+export function StateFinder({ id, rows }: { id: string; rows: StateRow[]; }) {
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
   const shown = rows.filter((row) => matches(row, q));
   return (
     <div className="sfind">
-      <label htmlFor={`${id}-q`} className="lbl-s">
-        Search states
-      </label>
-      <div className="inwrap">
-        <Icon name="search" size="sm" />
-        <input
-          className="input"
+      <div>
+        <Input
+          leadingIcon="search"
+          clearable
+          label="Search states"
           id={`${id}-q`}
           type="search"
           placeholder="Type a state name…"

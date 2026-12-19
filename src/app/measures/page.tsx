@@ -1,3 +1,4 @@
+import { buttonClass } from "@/components/ui";
 import { buildMetadata } from "@/lib/seo";
 import { Crumbs, NextNote } from "@/components/ui/Guide";
 import { ExtLink } from "@/components/tv/ExtLink";
@@ -17,7 +18,7 @@ export default function MeasuresPage() {
         No {state.cycle} statewide ballot measure for {state.name} is in our records. The state election office has the official list.
       </p>
       <p>
-        <ExtLink className="btn ghost sm" href={state.electionOffice.href} icon>
+        <ExtLink className={buttonClass({variant:"ghost",size:"sm"})} href={state.electionOffice.href} icon>
           {state.name} election office
         </ExtLink>
       </p>

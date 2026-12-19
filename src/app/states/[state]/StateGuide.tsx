@@ -1,3 +1,4 @@
+import { buttonClass } from "@/components/ui";
 import Link from "next/link";
 import calendar from "../../../../data/ky-election-calendar.json";
 import { FollowButton } from "@/components/tv/client/Follow";
@@ -395,7 +396,7 @@ export async function FederalState({ state }: { state: FederalStateConfig }) {
           </ExtLink>
         </p>
         <p>
-          <ExtLink className="btn ghost sm" href={state.voterInfo.href} icon>
+          <ExtLink className={buttonClass({variant:"ghost",size:"sm"})} href={state.voterInfo.href} icon>
             Where to vote: {state.voterInfo.label}
           </ExtLink>
         </p>

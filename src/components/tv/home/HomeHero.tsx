@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui";
 import { RESULTS_VISIBLE } from "@/lib/tv/results-gate";
 import { stateConfig } from "@/lib/states";
 import { HeroFilm } from "../client/home/HeroFilm";
@@ -27,7 +28,7 @@ export function HomeHero() {
             </p>
           )}
           <div className="hh-a">
-            <a href="#start-here" className="btn red lg">Find my races <Icon name="arrow" size="sm" /></a>
+            <Button href="#start-here" variant="primary" size="lg">Find my races <Icon name="arrow" size="sm" /></Button>
           </div>
         </div>
       </section>

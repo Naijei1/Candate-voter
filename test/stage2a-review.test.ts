@@ -1,3 +1,4 @@
+import { Button } from "../src/components/ui/Button";
 import { styles } from "./helpers/styles";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -11,11 +12,11 @@ import { FederalMap } from "../src/components/tv/client/home/FederalMap";
 const css = styles;
 
 test("the danger button variant sets its own background and has a hover state", () => {
-  const block = /\.btn\.danger \{([^}]*)\}/.exec(css);
-  assert.ok(block, ".btn.danger rule exists");
+  const block = /\.ui-btn--danger\s*\{([^}]*)\}/.exec(css);
+  assert.ok(block, ".ui-btn--danger rule exists");
   assert.match(block[1], /background:/);
-  assert.match(css, /\.btn\.danger:hover/);
-  assert.match(css, /\.btn \{[^}]*background: transparent/);
+  assert.match(css, /\.ui-btn--danger:hover/);
+  assert.match(block[1], /background:\s*transparent/);
 });
 
 test("map hover fill stays available for pointer devices and not for touch", () => {
@@ -74,7 +75,7 @@ test("FederalMap offers a working retry after a failed load", (t) => {
   function clickRetry(node: React.ReactNode): boolean {
     return React.Children.toArray(node).some((child) => {
       if (!React.isValidElement<{ children?: React.ReactNode; onClick?: () => void }>(child)) return false;
-      if (child.type === "button" && child.props.children === "Try again") {
+      if (child.type === Button && child.props.children === "Try again") {
         child.props.onClick?.();
         return true;
       }
@@ -87,5 +88,5 @@ test("FederalMap offers a working retry after a failed load", (t) => {
 
 test("the More menu hides its decorative triangle from screen readers", () => {
   const nav = readFileSync("src/components/tv/client/PrimaryNav.tsx", "utf8");
-  assert.match(nav, /<PopMenu label="More" button=\{<>More <span aria-hidden="true">▾<\/span><\/>\}/);
+  assert.match(nav, /<DropdownMenu label="More" trigger=\{<>More <span aria-hidden="true">▾<\/span><\/>\}/);
 });

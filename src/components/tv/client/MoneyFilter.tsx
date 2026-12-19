@@ -1,13 +1,14 @@
 "use client";
+import { Chip } from "@/components/ui";
 
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { placeHref, placeName } from "./device";
 import { usePlace } from "./Yours";
 
-export type MoneyRace = { key: string; label: string };
+export type MoneyRace = { key: string; label: string; };
 
-export function MoneyFilter({ races, sets }: { races: MoneyRace[]; sets: Record<string, ReactNode> }) {
+export function MoneyFilter({ races, sets }: { races: MoneyRace[]; sets: Record<string, ReactNode>; }) {
   const place = usePlace();
   const [shown, setShown] = useState<string[]>(["senate"]);
 
@@ -24,15 +25,15 @@ export function MoneyFilter({ races, sets }: { races: MoneyRace[]; sets: Record<
           <p>Showing races for <b>{placeName(place)}</b>. <Link href="/ballot?change=1">Change county</Link></p>
         ) : (
           <p className="mfil-p">
-            <Link className="chip pick-c" href={placeHref(null)}>Pick your county</Link>
+            <Chip className="pick-c" href={placeHref(null)}>Pick your county</Chip>
             <span>to see only your races.</span>
           </p>
         )}
         <div className="quick mfil-c" role="group" aria-label="Races shown">
           {races.map((race) => (
-            <button key={race.key} className="chip" type="button" aria-pressed={shown.includes(race.key)} onClick={() => toggle(race.key)}>
+            <Chip key={race.key} active={shown.includes(race.key)} onClick={() => toggle(race.key)}>
               {race.label}
-            </button>
+            </Chip>
           ))}
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { Button, Input, Select } from "@/components/ui";
 import Link from "next/link";
 import { withBasePath } from "@/lib/base-path";
 import { dayLabel } from "@/lib/format";
@@ -47,59 +48,61 @@ export function GovernmentFilters({
   code: string;
   counties: string[];
   kinds?: string[];
-  values: { q?: string; county?: string; type?: string; kind?: string };
+  values: { q?: string; county?: string; type?: string; kind?: string; };
   idPrefix?: string;
 }) {
   const action = withBasePath(`/states/${code.toLowerCase()}/local-governments`);
   return (
     <form className="cj lg-form" action={action} method="get" role="search" aria-label="Search local governments">
       <div className="field lg-q">
-        <label htmlFor={`${idPrefix}-q`}>Name</label>
-        <input id={`${idPrefix}-q`} className="input" type="search" name="q" defaultValue={values.q ?? ""} maxLength={MAX_QUERY_LENGTH} placeholder="Fire, school, city of…" autoComplete="off" />
+        <Input
+          label="Name"
+          id={`${idPrefix}-q`}
+          type="search"
+          name="q"
+          defaultValue={values.q ?? ""}
+          maxLength={MAX_QUERY_LENGTH}
+          placeholder="Fire, school, city of…"
+          autoComplete="off"
+        />
       </div>
       <div className="field">
-        <label htmlFor={`${idPrefix}-county`}>County</label>
-        <select id={`${idPrefix}-county`} className="input" name="county" defaultValue={values.county ?? ""}>
-          <option value="">All counties</option>
-          {counties.map((county) => (
-            <option key={county} value={county}>
-              {county}
-            </option>
-          ))}
-        </select>
+        <Select
+          label="County"
+          id={`${idPrefix}-county`}
+          name="county"
+          defaultValue={values.county ?? ""}
+          options={[{ value: "", label: "All counties" }, ...counties.map((county) => ({ value: county, label: county }))]}
+        />
       </div>
       <div className="field">
-        <label htmlFor={`${idPrefix}-type`}>Type</label>
-        <select id={`${idPrefix}-type`} className="input" name="type" defaultValue={values.type ?? ""}>
-          <option value="">All types</option>
-          {GOVERNMENT_TYPES.map((type) => (
-            <option key={type.id} value={type.id}>
-              {type.label}
-            </option>
-          ))}
-        </select>
+        <Select
+          label="Type"
+          id={`${idPrefix}-type`}
+          name="type"
+          defaultValue={values.type ?? ""}
+          options={[{ value: "", label: "All types" }, ...GOVERNMENT_TYPES.map((type) => ({ value: type.id, label: type.label }))]}
+        />
       </div>
       {kinds ? (
         <div className="field">
-          <label htmlFor={`${idPrefix}-kind`}>Function</label>
-          <select id={`${idPrefix}-kind`} className="input" name="kind" defaultValue={values.kind ?? ""}>
-            <option value="">Any function</option>
-            {kinds.map((kind) => (
-              <option key={kind} value={kind}>
-                {kind}
-              </option>
-            ))}
-          </select>
+          <Select
+            label="Function"
+            id={`${idPrefix}-kind`}
+            name="kind"
+            defaultValue={values.kind ?? ""}
+            options={[{ value: "", label: "Any function" }, ...kinds.map((kind) => ({ value: kind, label: kind }))]}
+          />
         </div>
       ) : null}
-      <button className="btn red" type="submit">
+      <Button variant="primary" type="submit">
         Search
-      </button>
+      </Button>
     </form>
   );
 }
 
-function CouncilLine({ council }: { council: NonNullable<Government["council"]> }) {
+function CouncilLine({ council }: { council: NonNullable<Government["council"]>; }) {
   return (
     <p className="lg-council">
       <span className="lg-k">Council offices:</span>{" "}
@@ -116,7 +119,7 @@ function CouncilLine({ council }: { council: NonNullable<Government["council"]> 
   );
 }
 
-function GovernmentCard({ item }: { item: Government }) {
+function GovernmentCard({ item }: { item: Government; }) {
   const typeLabel = GOVERNMENT_TYPES.find((type) => type.id === item.type)?.label ?? "";
   return (
     <li className="lg-c">
@@ -147,7 +150,7 @@ function GovernmentCard({ item }: { item: Government }) {
   );
 }
 
-export function GovernmentList({ page }: { page: GovernmentPage }) {
+export function GovernmentList({ page }: { page: GovernmentPage; }) {
   return (
     <ul className="lg-g" role="list">
       {page.items.map((item) => (
@@ -157,40 +160,40 @@ export function GovernmentList({ page }: { page: GovernmentPage }) {
   );
 }
 
-export function GovernmentPager({ code, page, query }: { code: string; page: GovernmentPage; query: { q?: string; county?: string; type?: string; kind?: string } }) {
+export function GovernmentPager({ code, page, query }: { code: string; page: GovernmentPage; query: { q?: string; county?: string; type?: string; kind?: string; }; }) {
   if (page.pages <= 1) return null;
   return (
     <nav className="lg-pager" aria-label="Pages of local governments">
       {page.page > 1 ? (
-        <Link className="btn outline sm" href={governmentsHref(code, { ...query, page: page.page - 1 })} rel="prev">
+        <Button variant="secondary" size="sm" href={governmentsHref(code, { ...query, page: page.page - 1 })} rel="prev">
           <Icon name="left" size="sm" />
           Previous
-        </Link>
+        </Button>
       ) : (
-        <span className="btn outline sm lg-off" aria-disabled="true">
+        <Button variant="secondary" size="sm" className="lg-off" aria-disabled="true" disabled>
           <Icon name="left" size="sm" />
           Previous
-        </span>
+        </Button>
       )}
       <p aria-live="polite">
         Page {number.format(page.page)} of {number.format(page.pages)}
       </p>
       {page.page < page.pages ? (
-        <Link className="btn outline sm" href={governmentsHref(code, { ...query, page: page.page + 1 })} rel="next">
+        <Button variant="secondary" size="sm" href={governmentsHref(code, { ...query, page: page.page + 1 })} rel="next">
           Next
           <Icon name="right" size="sm" />
-        </Link>
+        </Button>
       ) : (
-        <span className="btn outline sm lg-off" aria-disabled="true">
+        <Button variant="secondary" size="sm" className="lg-off" aria-disabled="true" disabled>
           Next
           <Icon name="right" size="sm" />
-        </span>
+        </Button>
       )}
     </nav>
   );
 }
 
-export function CountyBoardPanel({ board, county, body }: { board: CountyBoard | null; county: string; body: Government | null }) {
+export function CountyBoardPanel({ board, county, body }: { board: CountyBoard | null; county: string; body: Government | null; }) {
   return (
     <section className="lg-board" aria-label={`${county} county board`}>
       <h3>{county} board</h3>
@@ -224,7 +227,7 @@ export function CountyBoardPanel({ board, county, body }: { board: CountyBoard |
   );
 }
 
-export async function LocalGovernmentsSection({ code, stateName, headingId = "h-lg", headingLevel = 2 }: { code: string; stateName: string; headingId?: string; headingLevel?: 2 | 3 }) {
+export async function LocalGovernmentsSection({ code, stateName, headingId = "h-lg", headingLevel = 2 }: { code: string; stateName: string; headingId?: string; headingLevel?: 2 | 3; }) {
   const summary = governmentSummary(code);
   const loading = loadGovernments(code);
   if (!summary || !loading) {
@@ -282,7 +285,7 @@ export async function LocalGovernmentsSection({ code, stateName, headingId = "h-
 
 export type { GovernmentType };
 
-export async function CountyGovernmentsSection({ code, countyName, stateName }: { code: string; countyName: string; stateName: string }) {
+export async function CountyGovernmentsSection({ code, countyName, stateName }: { code: string; countyName: string; stateName: string; }) {
   const loading = loadGovernments(code);
   if (!loading) return null;
   const state = await loading;

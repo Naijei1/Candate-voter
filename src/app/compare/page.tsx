@@ -1,5 +1,5 @@
+import { Button } from "@/components/ui";
 import { buildMetadata } from "@/lib/seo";
-import Link from "next/link";
 import { Crumbs } from "@/components/ui/Guide";
 import { HomeCompare } from "@/components/tv/home/HomeCompare";
 import { Icon } from "@/components/ui/Icon";
@@ -20,14 +20,14 @@ export default function ComparePage() {
       <HomeCompare lead={false} />
       <div className="wrap">
         <p className="hub-more">
-          <Link className="btn ghost sm" href={section("races").href}>
+          <Button variant="ghost" size="sm" href={section("races").href}>
             Races to Watch
             <Icon name="arrow" size="sm" />
-          </Link>
-          <Link className="btn ghost sm" href={section("ask").href}>
+          </Button>
+          <Button variant="ghost" size="sm" href={section("ask").href}>
             Ask the AI Tool how they differ
             <Icon name="arrow" size="sm" />
-          </Link>
+          </Button>
         </p>
       </div>
     </div>

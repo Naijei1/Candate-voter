@@ -26,7 +26,7 @@ test("header, phone menu and tab bar share one list of section names", () => {
   assert.deepEqual(MORE.map(item => item.href), ["/races", "/affects-me", "/videos", "/measures"]);
   for (const item of MORE) assert.equal(sectionOf(item.href), item.id);
   assert.match(chrome, /MORE\.map/);
-  assert.match(readFileSync("src/components/tv/client/PrimaryNav.tsx", "utf8"), /PRIMARY\.map[\s\S]*<PopMenu label="More"[\s\S]*MORE\.map/);
+  assert.match(readFileSync("src/components/tv/client/PrimaryNav.tsx", "utf8"), /PRIMARY\.map[\s\S]*<DropdownMenu label="More"[\s\S]*MORE\.map/);
   assert.equal(siteIndex().some((entry) => /^\/(polls|measures)$/.test(entry.h)), false);
 });
 
@@ -72,7 +72,7 @@ test("race page has Compare at the top and a single Ask panel", () => {
   const order = ["<ElectionNote", "<RaceCards", "Compare {lastName(pair[0].name)}", "<Tabs "].map((tag) => race.indexOf(tag));
   assert.ok(order.every((index) => index > 0), String(order));
   assert.deepEqual([...order].sort((a, b) => a - b), order);
-  assert.match(race, /<Link className="btn outline" href=\{compareHref\}>/);
+  assert.match(race, /<Button variant="secondary" href=\{compareHref\}>/);
   assert.equal(race.match(/<RaceAsk /g)?.length, 1);
   assert.doesNotMatch(race, /ask-fab|id: "overview"|id: "polls"/);
 });

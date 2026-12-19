@@ -1,8 +1,9 @@
 "use client";
+import { Tabs as UiTabs } from "@/components/ui";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
-export type TabPanel = { id: string; label: string; panel: ReactNode };
+export type TabPanel = { id: string; label: string; panel: ReactNode; };
 
 export function Tabs({
   label,
@@ -18,7 +19,6 @@ export function Tabs({
   aliases?: Record<string, string>;
 }) {
   const [active, setActive] = useState(tabs[0]?.id ?? "");
-  const buttons = useRef<Array<HTMLButtonElement | null>>([]);
 
   useEffect(() => {
     const sync = () => {
@@ -31,50 +31,20 @@ export function Tabs({
     return () => window.removeEventListener("popstate", sync);
   }, [tabs, param, aliases]);
 
-  const choose = (id: string, focus = false) => {
+  const choose = (id: string) => {
     setActive(id);
     const url = new URL(location.href);
     if (id === tabs[0]?.id) url.searchParams.delete(param);
     else url.searchParams.set(param, id);
     history.replaceState(history.state, "", url);
-    if (focus) buttons.current[tabs.findIndex((tab) => tab.id === id)]?.focus();
   };
 
-  const onKey = (event: React.KeyboardEvent, index: number) => {
-    const last = tabs.length - 1;
-    const next = event.key === "ArrowRight" ? (index === last ? 0 : index + 1) : event.key === "ArrowLeft" ? (index === 0 ? last : index - 1) : event.key === "Home" ? 0 : event.key === "End" ? last : null;
-    if (next == null) return;
-    event.preventDefault();
-    choose(tabs[next].id, true);
-  };
-
-  return (
-    <>
-      <div className={listClass} role="tablist" aria-label={label}>
-        {tabs.map((tab, index) => (
-          <button
-            key={tab.id}
-            ref={(node) => {
-              buttons.current[index] = node;
-            }}
-            role="tab"
-            type="button"
-            id={`tab-${tab.id}`}
-            aria-controls={`pn-${tab.id}`}
-            aria-selected={active === tab.id}
-            tabIndex={active === tab.id ? 0 : -1}
-            onClick={() => choose(tab.id)}
-            onKeyDown={(event) => onKey(event, index)}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-      {tabs.map((tab) => (
-        <section key={tab.id} role="tabpanel" id={`pn-${tab.id}`} aria-labelledby={`tab-${tab.id}`} tabIndex={0} hidden={active !== tab.id}>
-          {tab.panel}
-        </section>
-      ))}
-    </>
-  );
+  return <UiTabs
+    label={label}
+    tabs={tabs}
+    idBase="pn"
+    value={active}
+    onChange={choose}
+    variant={listClass === "seg" ? "segmented" : "underline"}
+  />;
 }

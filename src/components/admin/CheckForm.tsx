@@ -1,4 +1,5 @@
 "use client";
+import { Button, Input, Select } from "@/components/ui";
 
 import { useState } from "react";
 
@@ -22,24 +23,17 @@ export function CheckForm() {
 
   return (
     <form className="finder" onSubmit={save}>
-      <label>
-        Record
-        <select value={targetType} onChange={(event) => setTargetType(event.target.value)}>
-          <option value="race">Race</option>
-          <option value="candidate">Candidate</option>
-        </select>
-      </label>
-      <label>
-        Id
-        <input value={targetId} onChange={(event) => setTargetId(event.target.value)} required />
-      </label>
-      <label>
-        Note
-        <input value={note} onChange={(event) => setNote(event.target.value)} maxLength={280} />
-      </label>
-      <button className="btn btn-cta" type="submit">
+      <Select
+        label="Record"
+        value={targetType}
+        onChange={(value) => setTargetType(value)}
+        options={[{ value: "race", label: "Race" }, { value: "candidate", label: "Candidate" }]}
+      />
+      <Input label="Id" value={targetId} onChange={(event) => setTargetId(event.target.value)} required />
+      <Input label="Note" value={note} onChange={(event) => setNote(event.target.value)} maxLength={280} />
+      <Button variant="primary" type="submit">
         Record check
-      </button>
+      </Button>
       {message ? <p role="status">{message}</p> : null}
     </form>
   );

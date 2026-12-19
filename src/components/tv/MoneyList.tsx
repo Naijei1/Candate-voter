@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui";
 import Link from "next/link";
 import { shortMoney } from "@/lib/finance/model";
 import { lastName } from "@/lib/tv/party";
@@ -31,9 +32,9 @@ export function MoneyList({ race, level = 3 }: { race: RaceView; level?: 3 | 4 }
                 <p className="ml-a none">No totals reported to the Federal Election Commission.</p>
               )}
               {ok && (row?.receipts ?? 0) > 0 ? (
-                <Link className="btn outline sm" href={`/finance/candidates/${person.id}`}>
+                <Button variant="secondary" size="sm" href={`/finance/candidates/${person.id}`}>
                   Who gives to {lastName(person.name)}
-                </Link>
+                </Button>
               ) : null}
             </li>
           );

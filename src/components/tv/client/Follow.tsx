@@ -1,4 +1,5 @@
 "use client";
+import { Button } from "@/components/ui";
 
 import { useEffect, useState } from "react";
 import { useSession } from "@/components/site/SessionProvider";
@@ -7,7 +8,7 @@ import type { FollowType } from "@/lib/users/follows";
 import { Icon } from "@/components/ui/Icon";
 import { SAVED_EVENT, savedKeys, toast, setSaved } from "./device";
 
-export function FollowButton({ id, name, type, label = "Follow", className = "btn pill-o follow" }: { type?: FollowType; id: string; name: string; label?: string; className?: string }) {
+export function FollowButton({ id, name, type, label = "Follow", className = "follow" }: { type?: FollowType; id: string; name: string; label?: string; className?: string }) {
   const { signedIn, follows, pending, updateFollow } = useSession();
   const target = followTarget(id, type);
   const [local, setOn] = useState(false);
@@ -22,11 +23,11 @@ export function FollowButton({ id, name, type, label = "Follow", className = "bt
   }, [id]);
 
   return (
-    <button
+    <Button
       className={className}
       type="button"
       aria-pressed={on}
-      disabled={signedIn && pending}
+      size="sm" loading={signedIn && pending}
       onClick={async () => {
         const next = !on;
         if (signedIn) {
@@ -41,6 +42,6 @@ export function FollowButton({ id, name, type, label = "Follow", className = "bt
     >
       <Icon name={on ? "check" : "star"} size="sm" />
       <span>{on ? "Following" : label}</span>
-    </button>
+    </Button>
   );
 }

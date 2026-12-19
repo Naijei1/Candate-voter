@@ -1,4 +1,5 @@
 "use client";
+import { Button, Select } from "@/components/ui";
 
 import { useState } from "react";
 
@@ -11,10 +12,10 @@ type ReviewRow = {
   raceId: string | null;
   candidateId: string | null;
   status: (typeof STATUSES)[number];
-  statusLog: { at: string; status: string }[];
+  statusLog: { at: string; status: string; }[];
 };
 
-export function ReviewList({ items }: { items: ReviewRow[] }) {
+export function ReviewList({ items }: { items: ReviewRow[]; }) {
   const [rows, setRows] = useState(items);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -48,26 +49,23 @@ export function ReviewList({ items }: { items: ReviewRow[] }) {
             {item.raceId ? ` · ${item.raceId}` : ""}
             {item.candidateId ? ` · ${item.candidateId}` : ""}
           </p>
-          <label>
-            Status
-            <select defaultValue={item.status} id={`status-${item.correctionId}`} name={item.correctionId}>
-              {STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  {status}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button
-            className="btn btn-navy"
+          <Select
+            label="Status"
+            defaultValue={item.status}
+            id={`status-${item.correctionId}`}
+            name={item.correctionId}
+            options={[...STATUSES.map((status) => ({ value: status, label: status }))]}
+          />
+          <Button
+            variant="primary"
             type="button"
             onClick={() => {
-              const selected = document.getElementById(`status-${item.correctionId}`) as HTMLSelectElement | null;
+              const selected = document.getElementById(`status-${item.correctionId}`) as HTMLButtonElement | null;
               if (selected) void save(item.correctionId, selected.value);
             }}
           >
             Save status
-          </button>
+          </Button>
           {item.statusLog.length > 0 ? (
             <ul>
               {item.statusLog.map((event) => (

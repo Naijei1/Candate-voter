@@ -1,6 +1,6 @@
+import { Button } from "@/components/ui";
 import { AskChat } from "@/components/chat/AskChat";
 import { buildMetadata } from "@/lib/seo";
-import Link from "next/link";
 import { Crumbs } from "@/components/ui/Guide";
 import { SAMPLE_QUESTIONS } from "@/components/tv/home/HomeAsk";
 import { federalAskQuestions } from "@/lib/chat/state-copy";
@@ -23,7 +23,7 @@ export default async function AskPage({ searchParams }: PageProps) {
         <p className="lede ask-l">Ask about candidates, members of Congress, local offices and elections in {state.name} or any other state.</p>
       </div>
       <AskChat question={question} prompts={hasFullGuide(state) ? SAMPLE_QUESTIONS : federalAskQuestions(state)} state={stateFromParam(params.state) ?? undefined} />
-      <Link className="btn" href="/states">Browse all states</Link>
+      <Button variant="secondary" href="/states">Browse all states</Button>
     </div>
   );
 }

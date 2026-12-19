@@ -1,4 +1,5 @@
 "use client";
+import { Sheet, Button, Input, Textarea } from "@/components/ui";
 
 import { useEffect, useRef, useState } from "react";
 import { withBasePath } from "@/lib/base-path";
@@ -7,21 +8,21 @@ import { openReport, toast, type ReportTarget } from "./device";
 
 const MAX_NOTE = 2000;
 
-export function ReportButton({ candidateId, className = "linkbtn", children }: { candidateId?: string; className?: string; children?: React.ReactNode }) {
+export function ReportButton({ candidateId, className, children }: { candidateId?: string; className?: string; children?: React.ReactNode; }) {
   return (
-    <button className={className} type="button" onClick={() => openReport({ candidateId })}>
+    <Button variant="ghost" size="sm" className={className} type="button" onClick={() => openReport({ candidateId })}>
       {children ?? (
         <>
           <Icon name="flag" size="sm" />
           Report an error
         </>
       )}
-    </button>
+    </Button>
   );
 }
 
 export function ReportDialog() {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
   const whatRef = useRef<HTMLTextAreaElement>(null);
   const [target, setTarget] = useState<ReportTarget>({});
   const [page, setPage] = useState("");
@@ -34,11 +35,7 @@ export function ReportDialog() {
       setTarget(detail);
       setError(null);
       setPage(`${document.title.replace(/ · THE VOTE$/, "")} (${location.pathname})`);
-      document.querySelectorAll<HTMLElement>("[popover]").forEach((pop) => {
-        if (pop.matches(":popover-open")) pop.hidePopover();
-      });
-      dialogRef.current?.showModal();
-      setTimeout(() => whatRef.current?.focus(), 30);
+      setOpen(true);
     };
     window.addEventListener("tv:report", onOpen);
     return () => window.removeEventListener("tv:report", onOpen);
@@ -68,13 +65,13 @@ export function ReportDialog() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ candidateId: target.candidateId, note, website: String(data.get("website") ?? "") }),
       });
-      const body = (await response.json().catch(() => ({}))) as { stored?: boolean; message?: string };
+      const body = (await response.json().catch(() => ({}))) as { stored?: boolean; message?: string; };
       if (!response.ok || body.stored === false) {
         setError(body.message ?? "Couldn't send. Try again.");
         return;
       }
       form.reset();
-      dialogRef.current?.close();
+      setOpen(false);
       toast("Report sent. Thank you.");
     } catch {
       setError("Couldn't send. Check your connection and try again.");
@@ -84,36 +81,36 @@ export function ReportDialog() {
   };
 
   return (
-    <dialog
-      className="sheet report"
-      ref={dialogRef}
-      aria-labelledby="rp-h"
-      onClick={(event) => {
-        if (event.target === dialogRef.current) dialogRef.current?.close();
-      }}
-    >
-      <div className="sh-h">
-        <h2 id="rp-h">Report an error</h2>
-        <button className="icon-btn" type="button" aria-label="Close" onClick={() => dialogRef.current?.close()}>
-          <Icon name="close" />
-        </button>
-      </div>
-      <form className="sh-b" onSubmit={submit} noValidate>
+    <Sheet title="Report an error" open={open} onClose={() => setOpen(false)} initialFocus={whatRef}>
+      <form className="ui-report" onSubmit={submit} noValidate>
         <div className="field">
-          <label htmlFor="rp-what">What is wrong?</label>
-          <textarea ref={whatRef} className="input" id="rp-what" name="what" rows={4} required maxLength={1500} placeholder="For example: the filing date for this candidate is wrong…" />
+          <Textarea
+            label="What is wrong?"
+            ref={whatRef}
+            id="rp-what"
+            name="what"
+            rows={4}
+            required
+            maxLength={1500}
+            placeholder="For example: the filing date for this candidate is wrong…"
+          />
         </div>
         <div className="field">
-          <label htmlFor="rp-src">Link to a source that shows the right information (optional)</label>
-          <input className="input" id="rp-src" name="source" type="url" inputMode="url" autoComplete="off" placeholder="https://" />
+          <Input
+            label="Link to a source that shows the right information (optional)"
+            id="rp-src"
+            name="source"
+            type="url"
+            inputMode="url"
+            autoComplete="off"
+            placeholder="https://"
+          />
         </div>
         <div className="field">
-          <label htmlFor="rp-page">Page</label>
-          <input className="input" id="rp-page" readOnly value={page} />
+          <Input label="Page" id="rp-page" readOnly value={page} />
         </div>
         <div className="hp" aria-hidden="true">
-          <label htmlFor="rp-web">Website</label>
-          <input id="rp-web" name="website" tabIndex={-1} autoComplete="off" />
+          <Input label="Website" id="rp-web" name="website" tabIndex={-1} autoComplete="off" />
         </div>
         {error ? (
           <p className="err-msg" role="alert">
@@ -121,14 +118,14 @@ export function ReportDialog() {
           </p>
         ) : null}
         <div className="row">
-          <button className="btn primary" type="submit" disabled={sending}>
+          <Button variant="primary" type="submit" disabled={sending}>
             {sending ? "Sending…" : "Send report"}
-          </button>
-          <button className="btn ghost" type="button" onClick={() => dialogRef.current?.close()}>
+          </Button>
+          <Button variant="ghost" type="button" onClick={() => setOpen(false)}>
             Cancel
-          </button>
+          </Button>
         </div>
       </form>
-    </dialog>
+    </Sheet>
   );
 }

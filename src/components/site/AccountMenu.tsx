@@ -1,9 +1,11 @@
 "use client";
+import { Button, DropdownMenu } from "@/components/ui";
+import { startTransition } from "react";
+
 
 import Link from "next/link";
 import { signOutAction } from "@/lib/auth/actions";
 import { useSession } from "./SessionProvider";
-import { PopMenu } from "../tv/client/PopMenu";
 import { Icon } from "../ui/Icon";
 
 export function SignOutForm() {
@@ -13,17 +15,17 @@ export function SignOutForm() {
       clearSession();
       return signOutAction();
     }}>
-      <button className="btn ghost sm" type="submit">Sign out</button>
+      <Button variant="ghost" size="sm" type="submit">Sign out</Button>
     </form>
   );
 }
 
-export function AccountMenu({ drawer = false }: { drawer?: boolean }) {
-  const { signedIn, email, admin } = useSession();
+export function AccountMenu({ drawer = false }: { drawer?: boolean; }) {
+  const { signedIn, email, admin, clearSession } = useSession();
   const icon = <Icon name="user" size="sm" />;
   if (!signedIn || !email) {
     return drawer ? <Link href="/sign-in">Sign in</Link> : (
-      <Link href="/sign-in" className="signin nav-signin">{icon}<span>Sign in</span></Link>
+      <Button variant="ghost" size="sm" href="/sign-in" className="signin nav-signin">{icon}<span>Sign in</span></Button>
     );
   }
   const links = (
@@ -35,8 +37,10 @@ export function AccountMenu({ drawer = false }: { drawer?: boolean }) {
     </>
   );
   return drawer ? links : (
-    <PopMenu label="Account" kind="dialog" className="menu account-menu" buttonClass="signin nav-signin" button={<>{icon}<span>Account</span></>}>
-      {links}
-    </PopMenu>
+    <DropdownMenu label="Account" triggerClassName="signin nav-signin" trigger={<>{icon}<span>Account</span></>} align="end" header={<p className="ui-menu-h">{email}</p>} items={[
+      { kind: "link", label: "My watchlist", href: "/account", icon: "star" },
+      ...(admin ? [{ kind: "link" as const, label: "Admin", href: "/admin" }] : []),
+      { kind: "divider" }, { kind: "button", label: "Sign out", danger: true, onSelect: () => { clearSession(); startTransition(signOutAction); } }
+    ]} />
   );
 }

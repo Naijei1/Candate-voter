@@ -1,4 +1,5 @@
 "use client";
+import { Button } from "@/components/ui";
 
 import { useEffect, useRef, useState } from "react";
 import { shouldPlayFilm } from "@/lib/site/film";
@@ -80,7 +81,7 @@ export function HeroFilm({ targetId }: { targetId: string }) {
         ) : null}
         <div className="hf-shade" />
       </div>
-      <button
+      <Button
         className="hf-toggle"
         type="button"
         onClick={() => {
@@ -91,7 +92,7 @@ export function HeroFilm({ targetId }: { targetId: string }) {
       >
         <Icon name={playing ? "pause" : "play"} size="sm" />
         {playing ? "Pause film" : "Play film"}
-      </button>
+      </Button>
     </>
   );
 }

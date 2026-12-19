@@ -1,3 +1,4 @@
+import { Button, Input, Chip } from "@/components/ui";
 import Link from "next/link";
 import { Fragment } from "react";
 import { ExtLink } from "@/components/tv/ExtLink";
@@ -44,13 +45,10 @@ export default async function SearchPage({ searchParams }: PageProps) {
       <h1 className="t-h1 pt">{query ? `Search: ${query}` : "Search"}</h1>
       <form className="composer big" role="search" action={withBasePath("/search")} method="get">
         <Icon name="search" />
-        <label className="sr" htmlFor="s-q">
+        <Input hideLabel label="Search" id="s-q" name="q" defaultValue={query} autoComplete="off" placeholder="Name or district" maxLength={120} />
+        <Button variant="primary" type="submit">
           Search
-        </label>
-        <input id="s-q" name="q" defaultValue={query} autoComplete="off" placeholder="Name or district" maxLength={120} />
-        <button className="btn primary" type="submit">
-          Search
-        </button>
+        </Button>
       </form>
       {query ? (
         <>
@@ -114,16 +112,16 @@ export default async function SearchPage({ searchParams }: PageProps) {
             <ul className="pick" role="list" aria-labelledby="s-cty">
               {state.quickCounties.map((county) => (
                 <li key={county}>
-                  <Link className="chip" href={`/ballot?county=${encodeURIComponent(county)}`}>
+                  <Chip  href={`/ballot?county=${encodeURIComponent(county)}`}>
                     {county}
-                  </Link>
+                  </Chip>
                 </li>
               ))}
               <li>
-                <Link className="chip more" href="/ballot">
+                <Chip  className="more" href="/ballot">
                   Another county
                   <Icon name="right" size="sm" />
-                </Link>
+                </Chip>
               </li>
             </ul>
           </section>
@@ -134,9 +132,9 @@ export default async function SearchPage({ searchParams }: PageProps) {
             <ul className="pick" role="list" aria-labelledby="s-rc">
               {allRaces(state).map((race) => (
                 <li key={race.raceId}>
-                  <Link className="chip" href={`/races/${race.raceId}`}>
+                  <Chip  href={`/races/${race.raceId}`}>
                     {race.office === "senate" ? "U.S. Senate" : race.short}
-                  </Link>
+                  </Chip>
                 </li>
               ))}
             </ul>

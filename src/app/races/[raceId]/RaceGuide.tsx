@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FollowButton } from "@/components/tv/client/Follow";
@@ -143,14 +144,14 @@ function Contact({ people }: { people: PersonView[] }) {
               {person.website || social.length ? (
                 <div className="chips">
                   {person.website ? (
-                    <ExtLink className="chip" href={person.website.url}>
+                    <ExtLink className="ui-chip" href={person.website.url}>
                       <Icon name="link" size="sm" />
                       Website
                       <Icon name="ext" size="xs" />
                     </ExtLink>
                   ) : null}
                   {social.map((row) => (
-                    <ExtLink key={row.url} className="chip" href={row.url} label={row.kind === "office" ? "official office" : "campaign"}>
+                    <ExtLink key={row.url} className="ui-chip" href={row.url} label={row.kind === "office" ? "official office" : "campaign"}>
                       {row.platform}
                       <Icon name="ext" size="xs" />
                     </ExtLink>
@@ -252,9 +253,9 @@ export async function FederalRacePage({ raceId, state }: { raceId: string; state
       </p>
       <NextNote>The certified ballot, positions and campaign money for this race.</NextNote>
       <p>
-        <Link className="btn ghost sm" href={statePath(state)}>
+        <Button variant="ghost" size="sm" href={statePath(state)}>
           All {state.name} races
-        </Link>
+        </Button>
       </p>
     </div>
   );
@@ -368,10 +369,10 @@ export async function RaceGuide({ race }: { race: RaceView }) {
           ) : null}
           <div className="ract">
             {pair && compareHref ? (
-              <Link className="btn outline" href={compareHref}>
+              <Button variant="secondary" href={compareHref}>
                 Compare {lastName(pair[0].name)} and {lastName(pair[1].name)}
                 <Icon name="right" size="sm" />
-              </Link>
+              </Button>
             ) : null}
             <FollowButton type="race" id={race.raceId} name={race.title} label="Follow race" />
           </div>

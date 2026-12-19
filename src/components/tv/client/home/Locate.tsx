@@ -1,4 +1,5 @@
 "use client";
+import { Button, Input } from "@/components/ui";
 
 import Link from "next/link";
 import { Fragment, useRef, useState } from "react";
@@ -9,8 +10,8 @@ import { type ZipLookupPayload, normalizeZip, settleZipLookup, zipLookupErrorCop
 import type { ZipRace } from "@/lib/tv/home";
 import { Icon } from "@/components/ui/Icon";
 
-export type MatchRace = { raceId: string; title: string };
-export type Match = { label: string; raceIds: string[] } | { label: string; outside: string; races: MatchRace[] };
+export type MatchRace = { raceId: string; title: string; };
+export type Match = { label: string; raceIds: string[]; } | { label: string; outside: string; races: MatchRace[]; };
 
 function ordinal(n: number): string {
   const tail = n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th";
@@ -23,14 +24,14 @@ export function zipInputCode(value: string): string | null {
   return normalizeZip(trimmed);
 }
 
-export function MatchView({ match, races, onClear }: { match: Match; races: Record<string, ZipRace>; onClear?: () => void }) {
+export function MatchView({ match, races, onClear }: { match: Match; races: Record<string, ZipRace>; onClear?: () => void; }) {
   return (
     <div className="match" role="status">
       <p className="match-h">
         <Icon name="pin" size="sm" />
         <b>{match.label}</b>
         {onClear ? (
-          <button className="linkbtn" type="button" onClick={onClear}>Clear</button>
+          <Button variant="ghost" size="sm" type="button" onClick={onClear}>Clear</Button>
         ) : null}
       </p>
       {"outside" in match ? (
@@ -80,7 +81,7 @@ export function MatchView({ match, races, onClear }: { match: Match; races: Reco
               );
             })}
           </ul>
-          <Link className="btn ghost sm" href="/ballot">Kentucky ballot guide</Link>
+          <Button variant="ghost" size="sm" href="/ballot">Kentucky ballot guide</Button>
         </>
       )}
     </div>
@@ -104,7 +105,7 @@ export function zipMatch(payload: ZipLookupPayload, races: Record<string, ZipRac
   return { label, raceIds: [senateRaceId, ...districts.map((row) => row.raceId)].filter((raceId): raceId is string => Boolean(raceId && races[raceId])) };
 }
 
-export function ZipFinder({ cycle, races, id = "zip" }: { cycle: number; races: Record<string, ZipRace>; id?: string }) {
+export function ZipFinder({ cycle, races, id = "zip" }: { cycle: number; races: Record<string, ZipRace>; id?: string; }) {
   const [value, setValue] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -146,9 +147,11 @@ export function ZipFinder({ cycle, races, id = "zip" }: { cycle: number; races: 
           if (!pending) void submit();
         }}
       >
-        <Icon name="pin" size="sm" />
-        <label className="sr" htmlFor={`${id}-in`}>ZIP code</label>
-        <input
+        <Input
+          leadingIcon="pin"
+          clearable
+          hideLabel
+          label="ZIP code"
           id={`${id}-in`}
           name="zip"
           value={value}
@@ -167,7 +170,7 @@ export function ZipFinder({ cycle, races, id = "zip" }: { cycle: number; races: 
             setValue(event.target.value.replace(/[^\d-]/g, "").slice(0, 10));
           }}
         />
-        <button className="btn red sm" type="submit" disabled={pending}>{pending ? "Looking…" : "Find my races"}</button>
+        <Button variant="primary" size="sm" type="submit" loading={pending}>{pending ? "Looking…" : "Find my races"}</Button>
       </form>
       <div id={`${id}-out`} aria-live="polite">
         {error ? (

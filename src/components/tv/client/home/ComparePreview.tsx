@@ -1,17 +1,18 @@
 "use client";
+import { Sheet, Button, Select } from "@/components/ui";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { withBasePath } from "@/lib/base-path";
 import type { CompareRace, CompareSide, HomePerson } from "@/lib/tv/home";
 import { initials } from "@/lib/tv/party";
 import { ExtLink } from "../../ExtLink";
 import { Icon } from "@/components/ui/Icon";
 
-type Claim = { text: string };
-type Summary = { mode: "ai" | "records"; differ: Claim[]; agree: Claim[] };
+type Claim = { text: string; };
+type Summary = { mode: "ai" | "records"; differ: Claim[]; agree: Claim[]; };
 
-function Face({ person }: { person: HomePerson }) {
+function Face({ person }: { person: HomePerson; }) {
   return (
     <div className="cp-who">
       <span className={`cp-ph ${person.party}`}>{person.photo ? <img src={person.photo} alt="" loading="lazy" width={112} height={112} /> : <span className="ini">{initials(person.name)}</span>}</span>
@@ -26,7 +27,7 @@ function Face({ person }: { person: HomePerson }) {
   );
 }
 
-function Said({ who, side }: { who: string; side: CompareSide }) {
+function Said({ who, side }: { who: string; side: CompareSide; }) {
   if (!side) return <p className="cp-s none">No statement from {who} in our records.</p>;
   return (
     <p className="cp-s">
@@ -39,21 +40,21 @@ function Said({ who, side }: { who: string; side: CompareSide }) {
   );
 }
 
-function status(a: CompareSide, b: CompareSide, aLast: string, bLast: string): { cls: string; text: string } {
+function status(a: CompareSide, b: CompareSide, aLast: string, bLast: string): { cls: string; text: string; } {
   if (a && b) return { cls: "both", text: "Both on record" };
   if (a) return { cls: "one", text: `Only ${aLast} on record` };
   if (b) return { cls: "one", text: `Only ${bLast} on record` };
   return { cls: "none", text: "Not on record" };
 }
 
-export function ComparePreview({ issues, races, initial }: { issues: Array<{ id: string; label: string }>; races: CompareRace[]; initial: string }) {
+export function ComparePreview({ issues, races, initial }: { issues: Array<{ id: string; label: string; }>; races: CompareRace[]; initial: string; }) {
   const base = useId().replace(/:/g, "");
   const [raceId, setRaceId] = useState(initial);
   const race = races.find((row) => row.raceId === raceId) ?? races[0];
   const [aId, setA] = useState(race.people[0].id);
   const [bId, setB] = useState(race.people[1].id);
   const [summary, setSummary] = useState<Summary | null>(null);
-  const contactRef = useRef<HTMLDialogElement>(null);
+  const [contact, setContact] = useState(false);
   const a = race.people.find((person) => person.id === aId) ?? race.people[0];
   const b = race.people.find((person) => person.id === bId && person.id !== a.id) ?? race.people.find((person) => person.id !== a.id)!;
 
@@ -76,47 +77,39 @@ export function ComparePreview({ issues, races, initial }: { issues: Array<{ id:
     <div className="cp">
       <div className="cp-pick">
         <div className="field">
-          <label htmlFor={`${base}-race`}>Race</label>
-          <select
+          <Select
+            label="Race"
             id={`${base}-race`}
-            className="input"
             value={race.raceId}
-            onChange={(event) => {
-              const next = races.find((row) => row.raceId === event.target.value)!;
+            onChange={(value) => {
+              const next = races.find((row) => row.raceId === value)!;
               setRaceId(next.raceId);
               setA(next.people[0].id);
               setB(next.people[1].id);
             }}
-          >
-            {races.map((row) => (
-              <option key={row.raceId} value={row.raceId}>
-                {row.title}
-              </option>
-            ))}
-          </select>
+            options={[...races.map((row) => ({ value: row.raceId, label: row.title }))]}
+          />
         </div>
         <div className="field">
-          <label htmlFor={`${base}-a`}>First candidate</label>
-          <select id={`${base}-a`} className="input" value={a.id} onChange={(event) => setA(event.target.value)}>
-            {race.people.map((person) => (
-              <option key={person.id} value={person.id} disabled={person.id === b.id}>
-                {person.name}
-              </option>
-            ))}
-          </select>
+          <Select
+            label="First candidate"
+            id={`${base}-a`}
+            value={a.id}
+            onChange={(value) => setA(value)}
+            options={[...race.people.map((person) => ({ value: person.id, label: person.name, disabled: person.id === b.id }))]}
+          />
         </div>
         <span className="cp-vs" aria-hidden="true">
           VS
         </span>
         <div className="field">
-          <label htmlFor={`${base}-b`}>Second candidate</label>
-          <select id={`${base}-b`} className="input" value={b.id} onChange={(event) => setB(event.target.value)}>
-            {race.people.map((person) => (
-              <option key={person.id} value={person.id} disabled={person.id === a.id}>
-                {person.name}
-              </option>
-            ))}
-          </select>
+          <Select
+            label="Second candidate"
+            id={`${base}-b`}
+            value={b.id}
+            onChange={(value) => setB(value)}
+            options={[...race.people.map((person) => ({ value: person.id, label: person.name, disabled: person.id === a.id }))]}
+          />
         </div>
       </div>
 
@@ -188,31 +181,18 @@ export function ComparePreview({ issues, races, initial }: { issues: Array<{ id:
       ) : null}
 
       <div className="cp-act">
-        <Link className="btn ghost" href={`/races/${race.raceId}/compare?a=${a.id}&b=${b.id}`}>
+        <Button variant="ghost" href={`/races/${race.raceId}/compare?a=${a.id}&b=${b.id}`}>
           Full comparison
           <Icon name="arrow" size="sm" />
-        </Link>
-        <button className="btn red" type="button" aria-haspopup="dialog" onClick={() => contactRef.current?.showModal()}>
+        </Button>
+        <Button variant="primary" type="button" aria-haspopup="dialog" onClick={() => setContact(true)}>
           <Icon name="send" size="sm" />
           Contact a candidate
-        </button>
+        </Button>
       </div>
 
-      <dialog
-        className="sheet cp-dlg"
-        ref={contactRef}
-        aria-labelledby={`${base}-ct`}
-        onClick={(event) => {
-          if (event.target === contactRef.current) contactRef.current?.close();
-        }}
-      >
-        <div className="sh-h">
-          <h2 id={`${base}-ct`}>Contact a candidate</h2>
-          <button className="icon-btn" type="button" aria-label="Close" onClick={() => contactRef.current?.close()}>
-            <Icon name="close" />
-          </button>
-        </div>
-        <div className="sh-b">
+      <Sheet title="Contact a candidate" open={contact} onClose={() => setContact(false)}>
+        <div>
           <p>Reach them through their own websites:</p>
           <ul className="cp-sites" role="list">
             {[a, b].map((person) => (
@@ -228,7 +208,7 @@ export function ComparePreview({ issues, races, initial }: { issues: Array<{ id:
             ))}
           </ul>
         </div>
-      </dialog>
+      </Sheet>
     </div>
   );
 }

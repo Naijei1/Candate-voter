@@ -1,5 +1,5 @@
+import { Button } from "@/components/ui";
 import { buildMetadata } from "@/lib/seo";
-import Link from "next/link";
 import { AccountPanel } from "@/components/site/AccountPanel";
 import { alertsTopic } from "@/lib/alerts/sns";
 import { getEmailSubscription } from "@/lib/alerts/subscriptions";
@@ -23,9 +23,9 @@ export default async function AccountPage() {
         <h1 className="t-h1 pt">My watchlist</h1>
         <p className="lede">Follow a candidate, a race, or a state. What you follow is listed here.</p>
         <p className="acct-actions">
-          <Link className="btn btn-navy" href="/sign-in">
+          <Button variant="primary" href="/sign-in">
             Sign in
-          </Link>
+          </Button>
         </p>
         <p className="muted">{installHint}</p>
       </article>

@@ -1,7 +1,7 @@
 "use client";
+import { Button, Select } from "@/components/ui";
 import React from "react";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { districtMapFor } from "@/lib/tv/district-map";
 import type { GeoState } from "../../UsGeoMap";
@@ -10,7 +10,7 @@ function label(code: string) {
   return code === "00" ? "At-large" : `District ${Number(code)}`;
 }
 
-export function FederalMap({ state, back }: { state: GeoState; back: () => void }) {
+export function FederalMap({ state, back }: { state: GeoState; back: () => void; }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const [map, setMap] = useState<Awaited<ReturnType<typeof districtMapFor>>>();
   const [active, setActive] = useState("");
@@ -30,17 +30,17 @@ export function FederalMap({ state, back }: { state: GeoState; back: () => void 
         <div className="em-list">
           <h3 className="em-n" ref={heading} tabIndex={-1}>{state.name}</h3>
           {picked && map ? (
-            <label className="field">
-              U.S. House district
-              <select className="input" value={picked.district} onChange={(event) => setActive(event.target.value)}>
-                {map.districts.map(({ district }) => <option key={district} value={district}>{label(district)}</option>)}
-              </select>
-            </label>
+            <Select
+              label="U.S. House district"
+              value={picked.district}
+              onChange={(value) => setActive(value)}
+              options={[...map.districts.map(({ district }) => ({ value: district, label: label(district) }))]}
+            />
           ) : null}
           <div aria-live="polite">
             {picked ? (
               <>
-                {picked.raceId ? <Link className="btn outline sm" href={`/races/${picked.raceId}`}>{label(picked.district)} race</Link> : null}
+                {picked.raceId ? <Button variant="secondary" size="sm" href={`/races/${picked.raceId}`}>{label(picked.district)} race</Button> : null}
                 {picked.candidates.length ? (
                   <ul className="em-ps" role="list">
                     {picked.candidates.map((person) => <li key={person.id}>{person.name} · {person.party}</li>)}
@@ -50,13 +50,13 @@ export function FederalMap({ state, back }: { state: GeoState; back: () => void 
             ) : map === undefined ? <p>Loading districts…</p> : (
               <>
                 <p>We couldn’t load this district map.</p>
-                <button className="btn outline sm" type="button" onClick={() => { setMap(undefined); setAttempt((n) => n + 1); }}>Try again</button>
+                <Button variant="secondary" size="sm" type="button" onClick={() => { setMap(undefined); setAttempt((n) => n + 1); }}>Try again</Button>
               </>
             )}
           </div>
           <p className="em-soon">County ballots are coming next.</p>
-          <Link className="btn primary sm" href={state.href}>Open {state.name}</Link>
-          <button className="linkbtn em-back" type="button" onClick={back}>Back to the U.S. map</button>
+          <Button variant="primary" size="sm" href={state.href}>Open {state.name}</Button>
+          <Button variant="ghost" size="sm" className="em-back" type="button" onClick={back}>Back to the U.S. map</Button>
         </div>
       </div>
       <div className="em-stage">

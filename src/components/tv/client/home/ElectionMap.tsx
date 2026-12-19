@@ -1,8 +1,9 @@
 "use client";
+import { Button, Chip, Select, Tabs as UiTabs } from "@/components/ui";
 
 import Link from "next/link";
 import { countySlug } from "@/lib/local/slug";
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import type { ElectionMapData, HomePerson, MapDistrict, MapOfficer } from "@/lib/tv/home";
 import type { GeoState } from "../../UsGeoMap";
 import { ExtLink } from "../../ExtLink";
@@ -12,13 +13,13 @@ import { UsGeoMapControls } from "../UsGeoMapControls";
 
 type Level = "federal" | "officers" | "local";
 
-const LEVELS: Array<{ id: Level; label: string }> = [
+const LEVELS: Array<{ id: Level; label: string; }> = [
   { id: "federal", label: "Federal" },
   { id: "officers", label: "State Officers" },
   { id: "local", label: "Local" },
 ];
 
-function Person({ person }: { person: HomePerson }) {
+function Person({ person }: { person: HomePerson; }) {
   return (
     <li>
       <Link className={`em-p ${person.party}`} href={person.href}>
@@ -33,7 +34,7 @@ function Person({ person }: { person: HomePerson }) {
   );
 }
 
-function Officer({ row }: { row: MapOfficer }) {
+function Officer({ row }: { row: MapOfficer; }) {
   return (
     <li className={`em-o ${row.party}`}>
       <span className="em-ph">{row.photo ? <img src={row.photo} alt="" loading="lazy" width={40} height={40} /> : <Icon name="user" size="sm" />}</span>
@@ -46,7 +47,7 @@ function Officer({ row }: { row: MapOfficer }) {
   );
 }
 
-function DistrictMap({ data, active, onPick }: { data: ElectionMapData; active: string; onPick: (code: string) => void }) {
+function DistrictMap({ data, active, onPick }: { data: ElectionMapData; active: string; onPick: (code: string) => void; }) {
   return (
     <svg className="em-svg" viewBox={data.districtViewBox} role="group" aria-label={`${data.state.name}’s ${data.districts.length} congressional districts`}>
       {data.districts.map((district) => (
@@ -75,7 +76,7 @@ function DistrictMap({ data, active, onPick }: { data: ElectionMapData; active: 
   );
 }
 
-function Legend({ items }: { items: Array<[string, string]> }) {
+function Legend({ items }: { items: Array<[string, string]>; }) {
   return (
     <p className="em-key">
       {items.map(([cls, label]) => (
@@ -93,7 +94,7 @@ function aspect(viewBox: string): number | undefined {
   return width && height ? height / width : undefined;
 }
 
-export function ElectionMap({ data, states, usMap }: { data: ElectionMapData; states: GeoState[]; usMap: ReactNode }) {
+export function ElectionMap({ data, states, usMap }: { data: ElectionMapData; states: GeoState[]; usMap: ReactNode; }) {
   const base = useId().replace(/:/g, "");
   const [zoomed, setZoomed] = useState(false);
   const [selected, setSelected] = useState<string>(data.state.code);
@@ -103,7 +104,6 @@ export function ElectionMap({ data, states, usMap }: { data: ElectionMapData; st
   const [district, setDistrict] = useState(data.districts[0]?.code ?? "");
   const [county, setCounty] = useState(data.counties.find((row) => row.name === "Marshall")?.fips ?? data.counties[0]?.fips ?? "");
   const [hover, setHover] = useState<string>(data.state.code);
-  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const hovered = states.find((row) => row.code === hover) ?? null;
   const picked: MapDistrict | undefined = data.districts.find((row) => row.code === district);
   const pickedCounty = data.counties.find((row) => row.fips === county);
@@ -113,7 +113,7 @@ export function ElectionMap({ data, states, usMap }: { data: ElectionMapData; st
     setLevel("federal");
     setReturning(false);
     setZoomed(true);
-    window.requestAnimationFrame(() => tabRefs.current[0]?.focus());
+    window.requestAnimationFrame(() => document.getElementById(base + "-tab-federal")?.focus());
   };
 
   const chooseLevel = (next: Level) => {
@@ -121,15 +121,6 @@ export function ElectionMap({ data, states, usMap }: { data: ElectionMapData; st
     setLevel(next);
     setReturning(false);
     setZoomed(true);
-  };
-
-  const onTabKey = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    const delta = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
-    if (!delta) return;
-    event.preventDefault();
-    const next = (index + delta + LEVELS.length) % LEVELS.length;
-    chooseLevel(LEVELS[next].id);
-    tabRefs.current[next]?.focus();
   };
 
   const back = () => {
@@ -145,26 +136,14 @@ export function ElectionMap({ data, states, usMap }: { data: ElectionMapData; st
   return (
     <div className={`em${zoomed ? " zoomed" : ""}`}>
       <div className="em-side">
-        <div className="em-seg" role="tablist" aria-label="Level of government">
-          {LEVELS.map((item, index) => (
-            <button
-              key={item.id}
-              ref={(node) => {
-                tabRefs.current[index] = node;
-              }}
-              id={`${base}-${item.id}`}
-              role="tab"
-              type="button"
-              aria-selected={level === item.id}
-              aria-controls={zoomed ? panelId : undefined}
-              tabIndex={level === item.id ? 0 : -1}
-              onClick={() => chooseLevel(item.id)}
-              onKeyDown={(event) => onTabKey(event, index)}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
+        <UiTabs
+          idBase={base}
+          label="Level of government"
+          tabs={[...LEVELS]}
+          value={level}
+          onChange={id => chooseLevel(id as Level)}
+          panelId={zoomed ? panelId : undefined}
+        />
 
         {!zoomed ? (
           <div className="em-card" aria-live="polite">
@@ -175,31 +154,31 @@ export function ElectionMap({ data, states, usMap }: { data: ElectionMapData; st
                 <p className="em-f">
                   {data.state.houseDistricts} U.S. House districts · 1 Senate race · {data.state.counties} counties
                 </p>
-                <button className="btn primary sm" type="button" onClick={() => zoomIn(data.state.code)}>
+                <Button variant="primary" size="sm" type="button" onClick={() => zoomIn(data.state.code)}>
                   Zoom into {data.state.name}
                   <Icon name="arrow" size="sm" />
-                </button>
+                </Button>
               </>
             ) : (
               <>
                 <p className="em-f">{hovered.houseDistricts} U.S. House {hovered.houseDistricts === 1 ? "district" : "districts"}</p>
-                <Link className="btn ghost sm" href={hovered.href}>
+                <Button variant="ghost" size="sm" href={hovered.href}>
                   Open {hovered.name}
-                </Link>
+                </Button>
               </>
             )}
           </div>
         ) : (
-          <div className="em-list" id={panelId} role="tabpanel" aria-labelledby={`${base}-${level}`} aria-live="polite">
+          <div className="em-list" id={panelId} role="tabpanel" aria-labelledby={`${base}-tab-${level}`} aria-live="polite">
             {level === "federal" ? (
               <>
                 <div className="em-sub" role="group" aria-label="Federal races">
-                  <button type="button" aria-pressed={fed === "house"} onClick={() => setFed("house")}>
+                  <Chip active={fed === "house"} onClick={() => setFed("house")}>
                     House districts
-                  </button>
-                  <button type="button" aria-pressed={fed === "senate"} onClick={() => setFed("senate")}>
+                  </Chip>
+                  <Chip active={fed === "senate"} onClick={() => setFed("senate")}>
                     Senate race
-                  </button>
+                  </Chip>
                 </div>
                 {fed === "house" && picked ? (
                   <>
@@ -251,14 +230,13 @@ export function ElectionMap({ data, states, usMap }: { data: ElectionMapData; st
             {level === "local" && pickedCounty ? (
               <>
                 <div className="field">
-                  <label htmlFor={`${base}-county`}>County</label>
-                  <select id={`${base}-county`} className="input" value={county} onChange={(event) => setCounty(event.target.value)}>
-                    {data.counties.map((row) => (
-                      <option key={row.fips} value={row.fips}>
-                        {row.name}
-                      </option>
-                    ))}
-                  </select>
+                  <Select
+                    label="County"
+                    id={`${base}-county`}
+                    value={county}
+                    onChange={(value) => setCounty(value)}
+                    options={[...data.counties.map((row) => ({ value: row.fips, label: row.name }))]}
+                  />
                 </div>
                 <h3 className="em-h">{pickedCounty.name} County</h3>
                 <p className="em-f">
@@ -276,14 +254,16 @@ export function ElectionMap({ data, states, usMap }: { data: ElectionMapData; st
                 </p>
               </>
             ) : null}
-            <button
-              className="linkbtn em-back"
+            <Button
+              variant="ghost"
+              size="sm"
+              className="em-back"
               type="button"
               onClick={back}
             >
               <Icon name="left" size="sm" />
               Back to the U.S. map
-            </button>
+            </Button>
           </div>
         )}
       </div>

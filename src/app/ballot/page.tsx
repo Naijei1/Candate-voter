@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui";
 import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { CountyGuide } from "@/components/tv/client/Guide";
@@ -32,9 +33,9 @@ function RaceSet({ race }: { race: RaceView }) {
       <RaceCards race={race} />
       <p className="gset-a">
         {pair ? (
-          <Link className="btn outline" href={`/races/${race.raceId}/compare?a=${pair[0].id}&b=${pair[1].id}`}>
+          <Button variant="secondary" href={`/races/${race.raceId}/compare?a=${pair[0].id}&b=${pair[1].id}`}>
             Compare {lastName(pair[0].name)} and {lastName(pair[1].name)}
-          </Link>
+          </Button>
         ) : null}
         <Link className="gset-m" href={`/races/${race.raceId}?tab=money`}>
           <Icon name="money" size="sm" />

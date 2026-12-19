@@ -1,4 +1,5 @@
 "use client";
+import { Button } from "@/components/ui";
 
 import { withBasePath } from "@/lib/base-path";
 import { SignOutForm } from "./AccountMenu";
@@ -18,7 +19,7 @@ export function AccountPanel({
 }: {
   email: string;
   states: Record<string, string>;
-  follows: Array<Follow & { label: string }>;
+  follows: Array<Follow & { label: string; }>;
   emailEnabled: boolean | null;
   loadError: boolean;
 }) {
@@ -63,9 +64,9 @@ export function AccountPanel({
       <SignOutForm />
       <p>{email}</p>
       {alerts !== null ? (
-        <button className={`btn ${alerts ? "btn-navy" : "btn-ghost"}`} type="button" aria-pressed={alerts} aria-disabled={busy} onClick={toggleAlerts}>
+        <Button variant={alerts ? "primary" : "ghost"} type="button" aria-pressed={alerts} aria-disabled={busy} onClick={toggleAlerts}>
           Email me about what I follow
-        </button>
+        </Button>
       ) : null}
       {saved.length === 0 ? (
         <p>
@@ -77,10 +78,16 @@ export function AccountPanel({
             const href = followHref(follow, states);
             return (
               <li key={`${follow.targetType}:${follow.targetId}`}>
-                {href ? <Link className="btn btn-ghost" href={href}>{follow.label}</Link> : follow.label}{" "}
-                <button className="btn btn-ghost" type="button" disabled={!account || session.pending} aria-label={`Remove ${follow.label}`} onClick={() => unfollow(follow)}>
+                {href ? <Button variant="ghost" href={href}>{follow.label}</Button> : follow.label}{" "}
+                <Button
+                  variant="danger"
+                  type="button"
+                  disabled={!account || session.pending}
+                  aria-label={`Remove ${follow.label}`}
+                  onClick={() => unfollow(follow)}
+                >
                   Remove
-                </button>
+                </Button>
               </li>
             );
           })}

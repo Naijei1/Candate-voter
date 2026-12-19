@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui";
 import Link from "next/link";
 import type { FundingBreakdown } from "@/lib/finance/breakdown";
 import { formatMoney, shortMoney } from "@/lib/finance/model";
@@ -146,9 +147,9 @@ export function MoneyView({ person }: { person: PersonView & { funding: FundingB
       ) : null}
 
       <p className="page-f">
-        <Link className="btn primary" href={`/candidates/${person.id}`}>
+        <Button variant="primary" href={`/candidates/${person.id}`}>
           See {surname}’s profile
-        </Link>
+        </Button>
         {committee ? (
           <ExtLink className="xl" href={`https://www.fec.gov/data/receipts/?committee_id=${committee.committeeId}`} icon>
             People who gave over $200, on the FEC website

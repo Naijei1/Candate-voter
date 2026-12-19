@@ -1,4 +1,5 @@
 "use client";
+import { Button, Input } from "@/components/ui";
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -9,9 +10,9 @@ type Row = IndexEntry | { g: "Ask"; t: string; s: string; h: string; i: "ask" };
 
 export function SearchButton() {
   return (
-    <button className="icon-btn srch-b" type="button" aria-label="Search" onClick={() => window.dispatchEvent(new Event("tv:search"))}>
+    <Button variant="icon" className="srch-b" type="button" aria-label="Search" onClick={() => window.dispatchEvent(new Event("tv:search"))}>
       <Icon name="search" />
-    </button>
+    </Button>
   );
 }
 
@@ -94,8 +95,7 @@ export function CommandPalette({ index }: { index: IndexEntry[] }) {
       }}
     >
       <div className="ck-in">
-        <Icon name="search" />
-        <input
+        <Input leadingIcon="search" clearable hideLabel label="Search"
           ref={inputRef}
           type="search"
           placeholder="Name, district, state or a question…"
@@ -110,9 +110,9 @@ export function CommandPalette({ index }: { index: IndexEntry[] }) {
           }}
           onKeyDown={onKeyDown}
         />
-        <button className="icon-btn" type="button" aria-label="Close search" onClick={() => dialogRef.current?.close()}>
+        <Button variant="icon" type="button" aria-label="Close search" onClick={() => dialogRef.current?.close()}>
           <Icon name="close" />
-        </button>
+        </Button>
       </div>
       <div className="ck-list" id="ck-list" role="listbox" aria-label="Results">
         {rows.map((row, n) => {

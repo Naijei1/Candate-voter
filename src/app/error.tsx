@@ -1,4 +1,5 @@
 "use client";
+import { Button } from "@/components/ui";
 
 import { Icon } from "@/components/ui/Icon";
 
@@ -11,10 +12,10 @@ export default function ErrorBoundary({ reset }: { reset: () => void }) {
         <div>
           <b>A source did not respond.</b>
           <p>Try again in a moment.</p>
-          <button className="btn outline sm" type="button" onClick={reset}>
+          <Button variant="secondary" size="sm" type="button" onClick={reset}>
             <Icon name="retry" size="sm" />
             Try again
-          </button>
+          </Button>
         </div>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui";
 import { loadPerson } from "@/lib/tv/loaders";
 import Link from "next/link";
 import { FollowButton } from "@/components/tv/client/Follow";
@@ -108,10 +109,10 @@ export async function CandidateProfile({ person }: { person: NonNullable<ReturnT
           </p>
           <div className="pact">
             {rival ? (
-              <Link className="btn primary" href={`/races/${race.raceId}/compare?a=${person.id}&b=${rival.id}`}>
+              <Button variant="primary" href={`/races/${race.raceId}/compare?a=${person.id}&b=${rival.id}`}>
                 Compare with {lastName(rival.name)}
                 <Icon name="right" size="sm" />
-              </Link>
+              </Button>
             ) : null}
             <FollowButton type="candidate" id={person.id} name={person.name} />
             <ReportButton candidateId={person.id} />
@@ -231,14 +232,14 @@ export async function CandidateProfile({ person }: { person: NonNullable<ReturnT
                 <h3>{website?.kind === "office" && campaignLinks.length === 0 ? "Official office" : "Campaign"}</h3>
                 <div className="chips">
                   {website ? (
-                    <ExtLink className="chip" href={website.url}>
+                    <ExtLink className="ui-chip" href={website.url}>
                       <Icon name="link" size="sm" />
                       Website
                       <Icon name="ext" size="xs" />
                     </ExtLink>
                   ) : null}
                   {campaignLinks.map((row) => (
-                    <ExtLink key={row.url} className="chip" href={row.url}>
+                    <ExtLink key={row.url} className="ui-chip" href={row.url}>
                       {row.platform}
                       <Icon name="ext" size="xs" />
                     </ExtLink>
@@ -251,7 +252,7 @@ export async function CandidateProfile({ person }: { person: NonNullable<ReturnT
                 <h3>Official office</h3>
                 <div className="chips">
                   {officeLinks.map((row) => (
-                    <ExtLink key={row.url} className="chip" href={row.url}>
+                    <ExtLink key={row.url} className="ui-chip" href={row.url}>
                       {row.platform}
                       <Icon name="ext" size="xs" />
                     </ExtLink>
@@ -270,10 +271,10 @@ export async function CandidateProfile({ person }: { person: NonNullable<ReturnT
         <FundingBlock name={person.name} row={person.funding} />
         {person.funding?.status === "ok" ? (
           <p className="whence-b">
-            <Link className="btn primary" href={`/finance/candidates/${person.id}`}>
+            <Button variant="primary" href={`/finance/candidates/${person.id}`}>
               <Icon name="money" size="sm" />
               See who funds {person.name}
-            </Link>
+            </Button>
           </p>
         ) : null}
       </section>

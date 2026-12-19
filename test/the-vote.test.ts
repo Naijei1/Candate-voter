@@ -68,7 +68,7 @@ test("accent, text and status tokens are AA on their surfaces and party is never
   const css = styles;
   const dark = css.split('[data-theme="dark"] {')[1].split("}")[0];
   const light = css.split(':root, [data-theme="light"] {')[1].split("}")[0];
-  assert.equal(token(dark, "accent").toLowerCase(), "#2f63d8");
+  assert.equal(token(dark, "accent").toLowerCase(), "#3c5aa6");
   assert.equal(token(dark, "link").toLowerCase(), "#8fb2ff");
   assert.equal(token(dark, "surface").toLowerCase(), "#1d232a");
   assert.equal(token(dark, "band").toLowerCase(), "#191e24");

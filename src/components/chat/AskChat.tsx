@@ -1,4 +1,5 @@
 "use client";
+import { Button, Input, Chip } from "@/components/ui";
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -9,7 +10,7 @@ import { MarkdownAnswer } from "./MarkdownAnswer";
 import { askHistoryKey } from "@/lib/chat/routing";
 import { useChat } from "./useChat";
 
-function Sources({ sources }: { sources: ChatSource[] }) {
+function Sources({ sources }: { sources: ChatSource[]; }) {
   if (!sources.length) return null;
   return (
     <details>
@@ -27,7 +28,7 @@ function Sources({ sources }: { sources: ChatSource[] }) {
   );
 }
 
-type Props = { question: string; prompts: string[]; state?: string };
+type Props = { question: string; prompts: string[]; state?: string; };
 
 export function applyAskQuestion(question: string, turnCount: number, setDraft: (text: string) => void, submit: (text: string) => void) {
   if (!question.trim()) return;
@@ -59,9 +60,9 @@ export function AskChat({ question, prompts, state }: Props) {
     return (
       <div className="chips">
         {items.map(text => (
-          <button className="chip" key={text} type="button" disabled={chat.pending} onClick={() => send(text)}>
+          <Chip key={text} disabled={chat.pending} onClick={() => send(text)}>
             {text}
-          </button>
+          </Chip>
         ))}
       </div>
     );
@@ -79,7 +80,7 @@ export function AskChat({ question, prompts, state }: Props) {
               <div key={turn.id}>
                 {errorCopy(turn.kind, turn.retryAfterSeconds)}
                 {index === chat.turns.length - 1 && (
-                  <button type="button" className="chip" onClick={() => void chat.retry(context)}>Retry</button>
+                  <Chip onClick={() => void chat.retry(context)}>Retry</Chip>
                 )}
               </div>
             );
@@ -95,17 +96,31 @@ export function AskChat({ question, prompts, state }: Props) {
         })}
       </div>
       <form className="mt-5" onSubmit={event => { event.preventDefault(); send(chat.draft); }} aria-label="Ask THE VOTE">
-        <label>
-          ZIP code (optional){" "}
-          <input className="chip w-28" inputMode="numeric" autoComplete="postal-code" pattern="[0-9]{5}"
-            title="Enter five digits" maxLength={5} value={zip} onChange={e => setZip(e.target.value)} />
-        </label>
+        <Input
+          label="ZIP code (optional)"
+          className="w-28"
+          inputMode="numeric"
+          autoComplete="postal-code"
+          pattern="[0-9]{5}"
+          title="Enter five digits"
+          maxLength={5}
+          value={zip}
+          onChange={e => setZip(e.target.value)}
+        />
         <div className="ab-f mt-3">
-          <input ref={input} aria-label="Your question" placeholder={chat.turns.length ? "Ask a follow-up…" : "Ask about a race…"}
-            maxLength={2000} value={chat.draft} onChange={e => chat.setDraft(e.target.value)} />
+          <Input
+            hideLabel
+            label="Your question"
+            ref={input}
+            aria-label="Your question"
+            placeholder={chat.turns.length ? "Ask a follow-up…" : "Ask about a race…"}
+            maxLength={2000}
+            value={chat.draft}
+            onChange={e => chat.setDraft(e.target.value)}
+          />
           {chat.pending
-            ? <button type="button" className="btn primary" onClick={chat.cancel}>Cancel</button>
-            : <button className="btn primary" type="submit">Ask</button>}
+            ? <Button type="button" variant="primary" onClick={chat.cancel}>Cancel</Button>
+            : <Button variant="primary" type="submit">Ask</Button>}
         </div>
       </form>
     </div>

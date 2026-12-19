@@ -1,3 +1,4 @@
+import { Chip } from "@/components/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -95,13 +96,13 @@ export default async function LocalGovernmentsPage({ params, searchParams }: Pag
         <h2 id="h-lg-search" className="sr">Search and filter</h2>
         <GovernmentFilters code={code} counties={countyNames(state)} kinds={kinds} values={filters} idPrefix="lgp" />
         <div className="chips lg-chips" role="group" aria-label="Filter by type">
-          <Link className="chip" aria-current={type === "" ? "true" : undefined} data-active={type === "" ? "true" : undefined} href={governmentsHref(code, { q, county })}>
+          <Chip  active={type === ""} data-active={type === "" ? "true" : undefined} href={governmentsHref(code, { q, county })}>
             All types <span className="ct">{number.format(Object.values(byType).reduce((sum, count) => sum + count, 0))}</span>
-          </Link>
+          </Chip>
           {GOVERNMENT_TYPES.map((item) => (
-            <Link key={item.id} className="chip" aria-current={type === item.id ? "true" : undefined} data-active={type === item.id ? "true" : undefined} href={governmentsHref(code, { q, county, type: item.id })}>
+            <Chip key={item.id}  active={type === item.id} data-active={type === item.id ? "true" : undefined} href={governmentsHref(code, { q, county, type: item.id })}>
               {item.plural} <span className="ct">{number.format(byType[item.id])}</span>
-            </Link>
+            </Chip>
           ))}
         </div>
       </section>

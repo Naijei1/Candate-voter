@@ -1,3 +1,4 @@
+import { Button, DropdownMenu } from "@/components/ui";
 import { AccountMenu } from "../site/AccountMenu";
 import Link from "next/link";
 import { dayLabel } from "@/lib/format";
@@ -5,8 +6,7 @@ import { stateConfig, statePath } from "@/lib/states";
 import { HOME_NAV, MY_RACES, PRIMARY, MORE, menuLabel, SECTIONS } from "@/lib/tv/nav";
 import { siteIndex } from "@/lib/tv/site-index";
 import { CommandPalette, SearchButton } from "@/components/tv/client/CommandPalette";
-import { MenuSheet } from "@/components/tv/client/MenuSheet";
-import { PopMenu } from "@/components/tv/client/PopMenu";
+import { NavigationDrawer } from "@/components/tv/client/NavigationDrawer";
 import { PrimaryNav } from "@/components/tv/client/PrimaryNav";
 import { ReportButton, ReportDialog } from "@/components/tv/client/Report";
 import { Toast } from "@/components/tv/client/Toast";
@@ -38,18 +38,18 @@ function Brand() {
 
 function AlertsButton() {
   return (
-    <PopMenu label="Alerts" kind="dialog" className="pop alerts-pop" buttonClass="icon-btn bell" buttonLabel="Alerts" button={<Icon name="bell" />}>
-      <div className="pop-h">
+    <DropdownMenu label="Alerts" align="end" width={320} triggerVariant="icon" triggerClassName="bell" trigger={<Icon name="bell"/>} panel={<>
+      <div className="alert-h">
         <h2>Alerts</h2>
       </div>
-      <p className="pop-p">Follow a race or candidate. We email you when a new FEC report, a new candidate filing or certified results are posted.</p>
-      <p className="pop-p">Alerts on bills and new laws are coming next.</p>
-      <p className="pop-a">
-        <Link className="btn primary sm" href="/account">
+      <p className="alert-p">Follow a race or candidate. We email you when a new FEC report, a new candidate filing or certified results are posted.</p>
+      <p className="alert-p">Alerts on bills and new laws are coming next.</p>
+      <p className="alert-a">
+        <Button variant="primary" size="sm" href="/account">
           My watchlist
-        </Link>
+        </Button>
       </p>
-    </PopMenu>
+    </>}/>
   );
 }
 
@@ -65,8 +65,8 @@ export function SiteHeader() {
             <SearchButton />
             <AlertsButton />
             <AccountMenu />
-            <MenuSheet>
-              <nav className="sh-b mnav" aria-label="All sections">
+            <NavigationDrawer>
+              <nav className="mnav" aria-label="All sections">
                 <Link className="top" href={HOME_NAV.href}>
                   <Icon name={HOME_NAV.icon} size="sm" />
                   {HOME_NAV.label}
@@ -88,7 +88,7 @@ export function SiteHeader() {
                 <Link href="/history">Presidents and Congress, 1789 to now</Link>
                 <Link href="/sources">Where our facts come from</Link>
               </nav>
-            </MenuSheet>
+            </NavigationDrawer>
           </div>
         </div>
       </header>

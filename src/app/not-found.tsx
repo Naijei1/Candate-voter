@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Button } from "@/components/ui";
 import Link from "next/link";
 import { section } from "@/lib/tv/nav";
 
@@ -13,7 +14,7 @@ export default function NotFound() {
         <li><Link href={section("map").href}>Election Map</Link></li>
         <li><Link href={section("races").href}>Races to Watch</Link></li>
         <li><Link href="/search">Search</Link></li>
-        <li><Link href="/">Home</Link></li>
+        <li><Button variant="primary" href="/">Home</Button></li>
       </ul>
     </div>
   );

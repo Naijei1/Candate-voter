@@ -1,6 +1,6 @@
+import { Button, DropdownMenu } from "@/components/ui";
 import Link from "next/link";
 import { ReactNode } from "react";
-import { PopMenu } from "@/components/tv/client/PopMenu";
 import { ReportButton } from "@/components/tv/client/Report";
 import { Crumbs, Face, PartyTag, WonTag } from "@/components/ui/Guide";
 import { ExtLink } from "@/components/tv/ExtLink";
@@ -100,14 +100,7 @@ function Swap({ race, person, other, side }: { race: RaceView; person: PersonVie
   const choices = race.people.filter((row) => row.id !== person.id && row.id !== other.id);
   if (choices.length === 0) return null;
   return (
-    <PopMenu label={`Compare ${lastName(other.name)} with`} button={<>Change {lastName(person.name)}</>} buttonClass="btn outline sm">
-      {choices.map((row) => (
-        <Link key={row.id} href={side === "a" ? compareHref(race, row.id, other.id) : compareHref(race, other.id, row.id)} role="menuitem">
-          <b>{row.name}</b>
-          <span>{row.role}</span>
-        </Link>
-      ))}
-    </PopMenu>
+    <DropdownMenu label={`Change ${lastName(person.name)} to compare with ${lastName(other.name)}`} trigger={<>Change {lastName(person.name)}</>} triggerVariant="secondary" items={choices.map(row=>({kind:"link",label:row.name,badge:row.role,href:side==="a"?compareHref(race,row.id,other.id):compareHref(race,other.id,row.id)}))}/>
   );
 }
 
@@ -300,10 +293,10 @@ export async function Comparison({ race, pair }: { race: RaceView; pair: [Person
       </div>
       <p className="page-f">
         {funded.map((person) => (
-          <Link key={person.id} className="btn primary" href={`/finance/candidates/${person.id}`}>
+          <Button key={person.id} variant="primary" href={`/finance/candidates/${person.id}`}>
             <Icon name="money" size="sm" />
             See who funds {lastName(person.name)}
-          </Link>
+          </Button>
         ))}
         <ReportButton />
       </p>

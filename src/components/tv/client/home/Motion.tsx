@@ -1,4 +1,5 @@
 "use client";
+import { Button } from "@/components/ui";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "@/components/ui/Icon";
@@ -24,10 +25,10 @@ export function MotionGroup({ label, className, children }: { label: string; cla
 
   return (
     <div ref={ref} className={`motion ${className}`} data-paused={paused || away ? "" : undefined}>
-      <button className="motion-b" type="button" onClick={() => setPaused(!paused)}>
+      <Button className="motion-b" type="button" onClick={() => setPaused(!paused)}>
         <Icon name={paused ? "play" : "pause"} size="xs" />
         {paused ? `Play ${label}` : `Pause ${label}`}
-      </button>
+      </Button>
       {children}
     </div>
   );

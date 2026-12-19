@@ -1,4 +1,5 @@
 "use client";
+import { Button } from "@/components/ui";
 
 import { useState } from "react";
 
@@ -8,10 +9,10 @@ export function More({ short, rest, context, className = "mo" }: { short: string
     <span className={className}>
       <span>{short}</span>
       <span className="mo-rest" hidden={!open}>{rest}</span>{" "}
-      <button className="more" type="button" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+      <Button className="more" type="button" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
         <span className="mo-l">{open ? "Less" : "More"}</span>
         <span className="sr"> of {context}</span>
-      </button>
+      </Button>
     </span>
   );
 }

@@ -1,4 +1,5 @@
 "use client";
+import { Chip, Button, Input, Select } from "@/components/ui";
 
 import Link from "next/link";
 import { useEffect, useId, useMemo, useState } from "react";
@@ -8,10 +9,10 @@ import { ExtLink } from "../ExtLink";
 import { Icon } from "@/components/ui/Icon";
 import { usePlace } from "./Yours";
 
-export type FeedRace = { raceId: string; title: string; district: number | null };
-export type FeedCard = FeedItem & { lean: FeedLean; level: FeedLevel; districtPage: boolean };
+export type FeedRace = { raceId: string; title: string; district: number | null; };
+export type FeedCard = FeedItem & { lean: FeedLean; level: FeedLevel; districtPage: boolean; };
 
-const LEVELS: Array<{ id: FeedLevel; label: string }> = [
+const LEVELS: Array<{ id: FeedLevel; label: string; }> = [
   { id: "federal", label: "Federal" },
   { id: "state", label: "State" },
   { id: "local", label: "Local" },
@@ -22,7 +23,7 @@ const LEANS = [
   { id: "conservative", label: "Conservative" },
 ] as const;
 
-function Card({ item }: { item: FeedCard }) {
+function Card({ item }: { item: FeedCard; }) {
   const levelLabel = LEVELS.find((level) => level.id === item.level)?.label;
   return (
     <li className={`nf-card${item.image ? " has-img" : ""}`}>
@@ -46,7 +47,7 @@ function Card({ item }: { item: FeedCard }) {
   );
 }
 
-export function NewsFeed({ items, topics, races }: { items: FeedCard[]; topics: ReadonlyArray<{ id: string; label: string }>; races: FeedRace[] }) {
+export function NewsFeed({ items, topics, races }: { items: FeedCard[]; topics: ReadonlyArray<{ id: string; label: string; }>; races: FeedRace[]; }) {
   const base = useId().replace(/:/g, "");
   const place = usePlace();
   const [mine, setMine] = useState(false);
@@ -112,87 +113,84 @@ export function NewsFeed({ items, topics, races }: { items: FeedCard[]; topics: 
   const extra = [race, source, topic].filter(Boolean).length;
 
   const placeControl = myRaces ? (
-    <button className="nf-place" type="button" aria-pressed={mine} onClick={() => setMine(!mine)}>
+    <Chip className="nf-place" active={mine} onClick={() => setMine(!mine)}>
       <Icon name="pin" size="sm" />
       My races
-    </button>
+    </Chip>
   ) : (
-    <Link className="nf-place" href="/ballot">
+    <Chip className="nf-place" href="/ballot">
       <Icon name="pin" size="sm" />
       Set my county
-    </Link>
+    </Chip>
   );
 
   return (
     <div className="nf">
       <div className="nf-bar" role="group" aria-label="Filter news">
         <div className="nf-tool">
-          <label className="nf-search">
-            <span className="sr">Search headlines</span>
-            <input id={`${base}-q`} className="input" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search headlines" autoComplete="off" />
-          </label>
-          <label className="nf-pick">
-            <span>Level</span>
-            <select value={level} onChange={(event) => setLevel(event.target.value as FeedLevel | "")}>
-              <option value="">All</option>
-              {LEVELS.map((row) => (
-                <option key={row.id} value={row.id}>
-                  {row.label} · {headlines.filter((item) => item.level === row.id).length}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="nf-pick">
-            <span>Lean</span>
-            <select value={lean} onChange={(event) => setLean(event.target.value as "" | "liberal" | "conservative")}>
-              <option value="">All</option>
-              {LEANS.map((row) => (
-                <option key={row.id} value={row.id}>
-                  {row.label} · {headlines.filter((item) => item.lean.side === row.id).length}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button className={`nf-more${extra ? " on" : ""}`} type="button" aria-expanded={more} aria-controls={`${base}-more`} onClick={() => setMore((open) => !open)}>
+          <Input
+            clearable
+            hideLabel
+            label="Search headlines"
+            id={`${base}-q`}
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search headlines"
+            autoComplete="off"
+          />
+          <Select
+            label="Level"
+            value={level}
+            onChange={(value) => setLevel(value as FeedLevel | "")}
+            options={[{ value: "", label: "All" }, ...LEVELS.map((row) => ({ value: row.id, label: `${row.label} · ${headlines.filter((item) => item.level === row.id).length}` }))]}
+          />
+          <Select
+            label="Lean"
+            value={lean}
+            onChange={(value) => setLean(value as "" | "liberal" | "conservative")}
+            options={[{ value: "", label: "All" }, ...LEANS.map((row) => ({ value: row.id, label: `${row.label} · ${headlines.filter((item) => item.lean.side === row.id).length}` }))]}
+          />
+          <Button
+            className={`nf-more${extra ? " on" : ""}`}
+            type="button"
+            aria-expanded={more}
+            aria-controls={`${base}-more`}
+            onClick={() => setMore((open) => !open)}
+          >
             Filters{extra ? ` · ${extra}` : ""}
-          </button>
+          </Button>
         </div>
         <div className="nf-panel" id={`${base}-more`} hidden={!more}>
+          <div className="field">
+            <Select
+              label="Race"
+              id={`${base}-r`}
+              value={race}
+              onChange={(value) => chooseRace(value)}
+              options={[{ value: "", label: "All races" }, ...races.map((row) => ({ value: row.raceId, label: row.title }))]}
+            />
+          </div>
+          <div className="field">
+            <Select
+              label="Source"
+              id={`${base}-s`}
+              value={source}
+              onChange={(value) => setSource(value)}
+              options={[{ value: "", label: "All sources" }, ...sources.map((name) => ({ value: name, label: name }))]}
+            />
+          </div>
+          {used.length ? (
             <div className="field">
-              <label htmlFor={`${base}-r`}>Race</label>
-              <select id={`${base}-r`} className="input" value={race} onChange={(event) => chooseRace(event.target.value)}>
-                <option value="">All races</option>
-                {races.map((row) => (
-                  <option key={row.raceId} value={row.raceId}>
-                    {row.title}
-                  </option>
-                ))}
-              </select>
+              <Select
+                label="Topic"
+                id={`${base}-t`}
+                value={topic}
+                onChange={(value) => setTopic(value)}
+                options={[{ value: "", label: "All topics" }, ...used.map((row) => ({ value: row.id, label: row.label }))]}
+              />
             </div>
-            <div className="field">
-              <label htmlFor={`${base}-s`}>Source</label>
-              <select id={`${base}-s`} className="input" value={source} onChange={(event) => setSource(event.target.value)}>
-                <option value="">All sources</option>
-                {sources.map((name) => (
-                  <option key={name} value={name}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            {used.length ? (
-              <div className="field">
-                <label htmlFor={`${base}-t`}>Topic</label>
-                <select id={`${base}-t`} className="input" value={topic} onChange={(event) => setTopic(event.target.value)}>
-                  <option value="">All topics</option>
-                  {used.map((row) => (
-                    <option key={row.id} value={row.id}>
-                      {row.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            ) : null}
+          ) : null}
         </div>
       </div>
 
@@ -202,9 +200,9 @@ export function NewsFeed({ items, topics, races }: { items: FeedCard[]; topics: 
         </span>
         {placeControl}
         {filtered ? (
-          <button className="linkbtn" type="button" onClick={reset}>
+          <Button variant="ghost" size="sm" type="button" onClick={reset}>
             Clear filters
-          </button>
+          </Button>
         ) : null}
       </p>
 

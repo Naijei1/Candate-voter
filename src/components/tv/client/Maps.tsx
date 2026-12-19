@@ -1,4 +1,5 @@
 "use client";
+import { Button, Select } from "@/components/ui";
 
 import Link from "next/link";
 import { countySlug } from "@/lib/local/slug";
@@ -8,7 +9,7 @@ import { Icon } from "@/components/ui/Icon";
 
 const ZOOMS = [1, 1.5, 2, 3];
 
-export function ZoomBox({ children }: { children: ReactNode }) {
+export function ZoomBox({ children }: { children: ReactNode; }) {
   const [level, setLevel] = useState(0);
   return (
     <div className="mapbox">
@@ -18,20 +19,32 @@ export function ZoomBox({ children }: { children: ReactNode }) {
         </div>
       </div>
       <div className="zoom" role="group" aria-label="Zoom">
-        <button type="button" aria-label="Zoom in" disabled={level === ZOOMS.length - 1} onClick={() => setLevel((n) => Math.min(n + 1, ZOOMS.length - 1))}>
+        <Button
+          variant="icon"
+          type="button"
+          aria-label="Zoom in"
+          disabled={level === ZOOMS.length - 1}
+          onClick={() => setLevel((n) => Math.min(n + 1, ZOOMS.length - 1))}
+        >
           <Icon name="plus" />
-        </button>
-        <button type="button" aria-label="Zoom out" disabled={level === 0} onClick={() => setLevel((n) => Math.max(n - 1, 0))}>
+        </Button>
+        <Button
+          variant="icon"
+          type="button"
+          aria-label="Zoom out"
+          disabled={level === 0}
+          onClick={() => setLevel((n) => Math.max(n - 1, 0))}
+        >
           <Icon name="minus" />
-        </button>
+        </Button>
       </div>
     </div>
   );
 }
 
-export type DistrictItem = { code: string; number: number; d: string; labelX: number; labelY: number; href: string; label: string; small?: boolean };
+export type DistrictItem = { code: string; number: number; d: string; labelX: number; labelY: number; href: string; label: string; small?: boolean; };
 
-export function DistrictPicker({ viewBox, title, districts, sets, after }: { viewBox: string; title: string; districts: DistrictItem[]; sets: Record<string, ReactNode>; after?: ReactNode }) {
+export function DistrictPicker({ viewBox, title, districts, sets, after }: { viewBox: string; title: string; districts: DistrictItem[]; sets: Record<string, ReactNode>; after?: ReactNode; }) {
   const [active, setActive] = useState(districts[0]?.code ?? "");
   return (
     <>
@@ -84,7 +97,7 @@ export function DistrictPicker({ viewBox, title, districts, sets, after }: { vie
   );
 }
 
-export type CountyItem = { fips: string; name: string; d: string; districts: number[]; clerk: string | null; clerkUrl: string | null };
+export type CountyItem = { fips: string; name: string; d: string; districts: number[]; clerk: string | null; clerkUrl: string | null; };
 
 function districtLine(districts: number[]): string {
   if (districts.length === 0) return "House district not in our records.";
@@ -134,14 +147,13 @@ export function CountyPicker({
       {after}
       <div className="sec county-g">
         <div className="field">
-          <label htmlFor="cpick">County</label>
-          <select id="cpick" className="input" value={county.fips} onChange={(event) => setFips(event.target.value)}>
-            {counties.map((item) => (
-              <option key={item.fips} value={item.fips}>
-                {item.name}
-              </option>
-            ))}
-          </select>
+          <Select
+            label="County"
+            id="cpick"
+            value={county.fips}
+            onChange={(value) => setFips(value)}
+            options={[...counties.map((item) => ({ value: item.fips, label: item.name }))]}
+          />
         </div>
         <div aria-live="polite">
           <h2 className="sec-t">{county.name} County</h2>

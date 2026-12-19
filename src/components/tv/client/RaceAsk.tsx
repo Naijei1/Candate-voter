@@ -1,4 +1,5 @@
 "use client";
+import { Button, Input, Chip } from "@/components/ui";
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
@@ -8,9 +9,9 @@ import { buildChatRequestBody } from "@/lib/chat/ui";
 import { ExtLink } from "../ExtLink";
 import { Icon } from "@/components/ui/Icon";
 
-type Turn = { question: string; result: ChatCallResult | null };
+type Turn = { question: string; result: ChatCallResult | null; };
 
-export function RaceAsk({ raceId, place, questions, state: postal }: { raceId: string; place: string; questions: string[]; state: string }) {
+export function RaceAsk({ raceId, place, questions, state: postal }: { raceId: string; place: string; questions: string[]; state: string; }) {
   const id = useId().replace(/:/g, "");
   const [draft, setDraft] = useState("");
   const [turn, setTurn] = useState<Turn | null>(null);
@@ -80,9 +81,9 @@ export function RaceAsk({ raceId, place, questions, state: postal }: { raceId: s
       <ul className="ra-chips" role="list" aria-label="Suggested questions">
         {questions.map((question) => (
           <li key={question}>
-            <button
-              className="chip"
-              type="button"
+            <Chip
+
+
               disabled={turn?.result === null}
               onClick={() => {
                 setDraft(question);
@@ -90,7 +91,7 @@ export function RaceAsk({ raceId, place, questions, state: postal }: { raceId: s
               }}
             >
               {question}
-            </button>
+            </Chip>
           </li>
         ))}
       </ul>
@@ -101,13 +102,20 @@ export function RaceAsk({ raceId, place, questions, state: postal }: { raceId: s
           if (draft.trim()) void ask(draft.trim());
         }}
       >
-        <label className="sr" htmlFor={`${id}-q`}>
-          Your question about {place}
-        </label>
-        <input className="input" id={`${id}-q`} value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Ask a question…" autoComplete="off" enterKeyHint="send" maxLength={300} />
-        <button className="btn red sm" type="submit" disabled={turn?.result === null || !draft.trim()}>
+        <Input
+          hideLabel
+          label={`Your question about ${place}`}
+          id={`${id}-q`}
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          placeholder="Ask a question…"
+          autoComplete="off"
+          enterKeyHint="send"
+          maxLength={300}
+        />
+        <Button variant="primary" size="sm" type="submit" disabled={turn?.result === null || !draft.trim()}>
           Ask
-        </button>
+        </Button>
       </form>
     </div>
   );

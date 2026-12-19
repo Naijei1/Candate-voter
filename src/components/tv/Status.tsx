@@ -1,3 +1,4 @@
+import { buttonClass } from "@/components/ui/Button";
 import { stateConfig } from "@/lib/states";
 import { electionStatus } from "@/lib/tv/election";
 import { WHERE_TO_VOTE } from "@/lib/tv/nav";
@@ -5,7 +6,7 @@ import { RESULTS_VISIBLE, winnerName } from "@/lib/tv/results-gate";
 import { ExtLink } from "./ExtLink";
 import { Icon } from "@/components/ui/Icon";
 
-export function WhereToVote({ className = "wtv" }: { className?: string }) {
+export function WhereToVote({ className = buttonClass({className:"wtv"}) }: { className?: string }) {
   const info = stateConfig().voterInfo;
   return (
     <ExtLink className={className} href={info.href} label={info.label} icon><Icon name="pin" size="sm" />{WHERE_TO_VOTE}</ExtLink>

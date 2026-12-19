@@ -1,3 +1,4 @@
+import { buttonClass } from "@/components/ui";
 import Link from "next/link";
 import { Crumbs, NextNote } from "@/components/ui/Guide";
 import { LocalOffices } from "@/components/tv/client/LocalOffices";
@@ -47,11 +48,11 @@ export function CountyGuide({ county }: { county: ReturnType<typeof stateMap>["c
         </p>
         <p className="lc-links">
           {county.clerkUrl ? (
-            <ExtLink className="btn red sm" href={county.clerkUrl} icon>
+            <ExtLink className={buttonClass({variant:"primary",size:"sm"})} href={county.clerkUrl} icon>
               {clerkName}’s website
             </ExtLink>
           ) : null}
-          <ExtLink className="btn ghost sm" href={state.voterInfo.href} icon>
+          <ExtLink className={buttonClass({variant:"ghost",size:"sm"})} href={state.voterInfo.href} icon>
             Where to vote
           </ExtLink>
         </p>
