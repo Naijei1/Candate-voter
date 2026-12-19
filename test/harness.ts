@@ -1,6 +1,8 @@
 import test from "node:test";
 import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
 import type { Candidate, Race } from "../src/lib/types";
+import assert from "node:assert/strict";
+
 export { makeRace, makeCandidate, makeFiling } from "./fixtures/factories";
 
 export function cases<const T>(
@@ -36,4 +38,8 @@ export function callRoute<T extends unknown[]>(
   const headers = new Headers();
   if (token) headers.set("authorization", `Bearer ${token}`);
   return handler(new Request(url, { headers }), ...args);
+}
+
+export function checkFields<T extends object>(actual: T, expected: Partial<T>) {
+  for (const key of Object.keys(expected) as (keyof T)[]) assert.equal(actual[key], expected[key], String(key));
 }

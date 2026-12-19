@@ -8,7 +8,7 @@
 
 ## How it is built and checked
 
-`python3 scripts/build-us-governors.py` (needs network, about two minutes):
+Restore the offline builder with `git show 7e4d15e:scripts/build-us-governors.py > scripts/build-us-governors.py`. Run `python3 scripts/build-us-governors.py` with network access. It takes about two minutes.
 
 1. **nga**: name, party and every term with dates are read from the governor's page on nga.org (`/governors/<state>/`). The NGA current-governors index lists the same 50 names.
 2. **official-site**: the governor's official state page must load and name the governor. A few state sites rate-limit scripts; those pages are listed in `HAND_CHECKED` in the script after being read by hand on the as-of date. A row still shows only the checks it passed.

@@ -40,11 +40,12 @@ Not imported: the "Places and towns" tab (41,946 geographic names and IDs, not g
 ## Rebuild
 
 ```
+git show 7e4d15e:scripts/build-local-governments.py > scripts/build-local-governments.py
 pip install openpyxl
 python3 scripts/build-local-governments.py /path/to/The_Vote_Local_Government_Directory.xlsx
 ```
 
-Writes `data/local-governments/<code>.json` (50 files, about 7 MB, largest 0.5 MB) and `index.json` (source notes, totals, per-state counts). Output is deterministic and the script stops on a duplicate ID, an unknown category, a missing county or a council unit without a record. `test/local-governments.test.ts` checks the totals.
+Writes `data/local-governments/<code>.json` (50 files, about 7 MB, largest 0.5 MB) and `index.json` (source notes, totals, per-state counts). Output is deterministic and the script stops on a duplicate ID, an unknown category, a missing county or a council unit without a record. `test/local-geo-lookup.test.ts` checks the totals.
 
 File shape (`<code>.json`): string tables (`counties`, `types`, `bodies`, `bases`, `parents`) and `rows`, each `[name, countyIndex, categoryIndex, typeIndex, bodyIndex, basisIndex, website, censusUnitId, parentIndex, dormant, councilIndex]` with `-1` for blank. `councils` holds office titles and source-link indexes per unit; `boards` holds county board offices.
 

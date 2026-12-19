@@ -29,7 +29,7 @@ When FEC raises the key (to 7,200 per hour on request), set `FEC_HOURLY_LIMIT` t
 2. `buildCongressDataset` keeps the 50 states, spells out party names ("Democratic", "Republican"), uses district `0` for at-large seats and skips rows missing a name, id, state or term dates.
 3. `datasetProblems` blocks the write when the result looks wrong: fewer than 90 senators, a House outside 400–435, or more than two senators in a state.
 4. The file is rewritten only when the member list changed. It records `source`, `sourceUrl`, `license` and `retrievedAt`.
-5. `test/congress.test.ts` must pass, then the workflow opens a pull request on `automation/sync-congress-legislators` for review.
+5. `test/officials.test.ts` must pass, then the workflow opens a pull request on `automation/sync-congress-legislators` for review.
 
 Run it locally with `npm run sync:congress`, or `npm run sync:congress -- --check` to exit 1 when the file is out of date.
 
