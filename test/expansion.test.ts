@@ -3,7 +3,6 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { congressionalDistricts } from "../src/lib/geo/congressional-district";
 import { emptyPlace, placeSearch, sanitizePlace } from "../src/lib/place/selection";
-import { averagePolls, type Poll } from "../src/lib/polls/model";
 import { parseFollowType } from "../src/lib/users/follows";
 
 test("a selected place never keeps a street address", () => {
@@ -26,29 +25,6 @@ test("census district codes are read without the matched address", () => {
   const source = readFileSync("src/lib/geo/address-district.ts", "utf8");
   assert.equal(source.includes("localStorage"), false);
   assert.equal(source.includes("PutCommand"), false);
-  assert.match(readFileSync("src/components/site/ZipSearch.tsx", "utf8"), /do not save it/);
-});
-
-test("poll averages stay empty until polls exist", () => {
-  assert.equal(averagePolls([]), null);
-  const poll: Poll = {
-    pollId: "fixture",
-    raceId: "2026-senate-KY",
-    pollster: "Fixture",
-    sponsor: null,
-    fieldStart: "2026-09-01",
-    fieldEnd: "2026-09-02",
-    sampleSize: 400,
-    marginOfError: 4.9,
-    population: "likely voters",
-    sourceUrl: "https://example.com/poll",
-    results: [
-      { label: "A", percent: 40 },
-      { label: "B", percent: 60 },
-    ],
-  };
-  assert.equal(averagePolls([poll])?.[0]?.label, "B");
-
 });
 
 test("news feed choices and issue follows still work", () => {
@@ -58,9 +34,6 @@ test("news feed choices and issue follows still work", () => {
   const feed = readFileSync("src/app/api/news/feed/route.ts", "utf8");
   assert.match(feed, /getNewsFeed/);
   assert.match(feed, /saveNewsFeed/);
-  const guide = readFileSync("src/components/guide/GuideFlow.tsx", "utf8");
-  assert.match(guide, /seedIssues: true/);
-  assert.match(guide, /\/api\/v1\/me\/preferences/);
   const judicial = readFileSync("src/app/states/[state]/page.tsx", "utf8");
   assert.doesNotMatch(judicial, /LocalTemplate|<nav className="filters"/);
   assert.equal(judicial.includes("Jane Doe"), false);

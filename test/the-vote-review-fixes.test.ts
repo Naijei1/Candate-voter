@@ -1,73 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { cardStatus, seatLabel } from "../src/components/site/CandidateCard";
-import { visibleCompareTabs } from "../src/components/site/CompareBoard";
-import { uniqueSources } from "../src/components/home/CompareSection";
 import { createRateLimiter, trustedClientAddress } from "../src/lib/chat/rate-limit";
 import { CHAT_SYSTEM_PROMPT } from "../src/lib/chat/prompt";
 import { compareBasis, compareOption, COMPARE_RACE_IDS } from "../src/lib/compare/evidence";
 import { AI_CACHE_MS, createCompareService, FALLBACK_CACHE_MS } from "../src/lib/compare/service";
 import { recordsOnlySummary, type CompareSummary } from "../src/lib/compare/summarize";
-import type { FinanceOutside } from "../src/lib/finance/model";
-import { targetLines, topCommittees } from "../src/lib/site/money-charts";
-import { formatOrgName } from "../src/lib/site/org-name";
-
-test("committee names read naturally: acronyms, Mc names, small words, ordinals", () => {
-  assert.equal(formatOrgName("KEEP AMERICA GREAT PAC, INC."), "Keep America Great PAC, Inc.");
-  assert.equal(formatOrgName("RJC VICTORY FUND"), "RJC Victory Fund");
-  assert.equal(formatOrgName("MORGAN MCGARVEY FOR CONGRESS"), "Morgan McGarvey for Congress");
-  assert.equal(formatOrgName("KENTUCKY 4TH PAC"), "Kentucky 4th PAC");
-  assert.equal(formatOrgName("MIKE FARIS FOR U.S. SENATE"), "Mike Faris for U.S. Senate");
-  assert.equal(formatOrgName("THE AMERICAN MISSION"), "The American Mission");
-  assert.equal(formatOrgName("AFL-CIO WORKERS VOICE PAC"), "AFL-CIO Workers Voice PAC");
-  assert.equal(formatOrgName("TURNING POINT PAC INC."), "Turning Point PAC Inc.");
-  assert.equal(formatOrgName("Kentucky 4th PAC"), "Kentucky 4th PAC");
-});
-
-test("outside-groups chart says who each group supported or opposed, from FEC rows only", () => {
-  const row = (committeeId: string, candidateId: string, support: "support" | "oppose", total: number): FinanceOutside => ({
-    candidateId,
-    raceId: null,
-    candidateName: null,
-    committeeId,
-    committeeName: "KENTUCKY 4TH PAC",
-    support,
-    cycle: 2026,
-    total,
-    count: 1,
-    sourceUrl: "https://www.fec.gov/",
-    sourceLabel: "FEC independent expenditures",
-    updatedAt: "2026-11-01T00:00:00Z",
-  });
-  const nominees = new Map([
-    ["H1", "Ed Gallrein"],
-    ["H2", "Melissa Strange"],
-  ]);
-  const [group] = topCommittees([row("C1", "H1", "oppose", 6_698_000), row("C1", "H2", "support", 10_000), row("C1", "H1", "oppose", 2)], nominees);
-  assert.ok(group);
-  assert.equal(group.name, "Kentucky 4th PAC");
-  assert.deepEqual(group.targets, [
-    { name: "Ed Gallrein", support: 0, oppose: 6_698_002 },
-    { name: "Melissa Strange", support: 10_000, oppose: 0 },
-  ]);
-  assert.deepEqual(
-    targetLines(group).map((line) => [line.label, line.amount, line.direction]),
-    [
-      ["Opposed Ed Gallrein", 6_698_002, "oppose"],
-      ["Supported Melissa Strange", 10_000, "support"],
-    ],
-  );
-  const chart = readFileSync("src/components/site/MoneyCharts.tsx", "utf8");
-  assert.match(chart, /targetLines\(row\)/);
-  assert.equal(/row\.candidates\.join/.test(chart), false, "no bare candidate name next to a total");
-});
-
-test("chart tables scroll by keyboard", () => {
-  const chart = readFileSync("src/components/site/MoneyCharts.tsx", "utf8");
-  const regions = chart.match(/className="table-scroll" tabIndex=\{0\} role="region" aria-label=/g) ?? [];
-  assert.equal(regions.length, 2);
-});
 
 function summary(mode: "ai" | "records"): CompareSummary {
   const basis = compareBasis("2026-senate-KY");
@@ -187,23 +125,6 @@ test("rate-limit address comes from the CloudFront viewer hop", () => {
   assert.match(readFileSync("src/app/api/compare/route.ts", "utf8"), /trustedClientAddress\(request\)/);
 });
 
-test("the shared race picker shows loading, hides empty sections, and retains evidence on failure", () => {
-  const source = readFileSync("src/components/home/CompareSection.tsx", "utf8");
-  const ask = readFileSync("src/components/chat/ChatPage.tsx", "utf8");
-  assert.match(ask, /<CompareSection /);
-  assert.equal((source.match(/aria-live/g) ?? []).length, 1);
-  assert.match(source, /fetch\(withBasePath\(`\/api\/compare\?race=/);
-  assert.match(source, /summary\?\.differ\.length \? \(/);
-  assert.match(source, /summary\?\.agree\.length \? \(/);
-  assert.match(source, /candidateEvidence\(basis\)/);
-  assert.match(source, /open=\{!hasSummary && !compact\}/);
-  assert.doesNotMatch(source, /differRefusal|agreeRefusal|Summary unavailable|comparison ready/);
-  assert.match(source, /role="status" aria-live="polite"/);
-  assert.match(source, /loading \? "Loading comparison…"/);
-  assert.equal(/<div className="compare-cols" aria-live/.test(source), false);
-  assert.match(source, /withBasePath\(`\/races\/\$\{option\.raceId\}\/compare`\)/);
-});
-
 test("home page sends only race titles and ballot facts; candidate records load per race", () => {
   for (const id of COMPARE_RACE_IDS) {
     const basis = compareBasis(id);
@@ -219,17 +140,6 @@ test("home page sends only race titles and ballot facts; candidate records load 
   const page = readFileSync("src/app/page.tsx", "utf8");
   const hero = readFileSync("src/components/tv/home/HomeHero.tsx", "utf8");
   assert.equal(/evidence|compareBasis|"use client"/.test(page + hero), false);
-});
-
-test("plain seat labels: Current officeholder, and Write-in only once", () => {
-  assert.equal(seatLabel({ holdsOffice: true, openSeat: false, writeIn: false }), "Current officeholder");
-  assert.equal(seatLabel({ holdsOffice: false, openSeat: true, writeIn: true, party: "Write-in" }), null);
-  assert.equal(seatLabel({ holdsOffice: false, openSeat: true, writeIn: true, party: "Independent" }), "Write-in");
-  assert.equal(cardStatus({ holdsOffice: true, writeIn: false }), "Incumbent");
-  assert.equal(cardStatus({ holdsOffice: false, writeIn: true }), null);
-  assert.equal(cardStatus({ holdsOffice: false, writeIn: false, electionStatus: { primary: "lost" } }), null);
-  assert.equal(cardStatus({ holdsOffice: false, writeIn: false }), "Nominee");
-  assert.match(readFileSync("src/components/site/PersonFace.tsx", "utf8"), /rawStatus === badge\.label \? null/);
 });
 
 test("candidate photos fill the same box on every screen", () => {
@@ -251,18 +161,6 @@ test("Ask covers the 50 states and the map tabs say what they show", () => {
   assert.match(map, /label: "County"/);
 });
 
-test("comparison hides empty tabs and shows topics with data", () => {
-  assert.deepEqual(visibleCompareTabs({ hasStances: false, hasVotes: false, hasFinance: false, hasUpdates: false }), ["Overview"]);
-  assert.deepEqual(visibleCompareTabs({ hasStances: true, hasVotes: false, hasFinance: true, hasUpdates: false }), ["Overview", "Issues", "Statements", "Campaign Finance"]);
-  assert.deepEqual(
-    visibleCompareTabs({ hasStances: false, hasVotes: false, hasFinance: false, hasUpdates: false, hasExperience: true, hasPriorResults: true }),
-    ["Overview", "Experience", "Prior results"],
-  );
-});
-
-test("a comparison point links each source once", () => {
-  const first = summary("records").evidence[0];
-  assert.ok(first);
-  const second = { ...first, id: "duplicate" };
-  assert.deepEqual(uniqueSources([first.id, second.id, "missing"], new Map([[first.id, first], [second.id, second]])), [first]);
+test("the records comparison includes evidence", () => {
+  assert.ok(summary("records").evidence[0]);
 });

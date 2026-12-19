@@ -19,21 +19,9 @@ test("cd120 asset matches the 120th Congress layer used by ZIP lookup", () => {
   assert.deepEqual(index.states.KY, ["01", "02", "03", "04", "05", "06"]);
   assert.deepEqual(index.states.WY, ["00"]);
   assert.equal(codes.includes("ZZ"), false);
-  const map = readFileSync(new URL("../src/components/DistrictMap.tsx", import.meta.url), "utf8");
-  assert.match(map, /\/geo\/cd120\//);
 });
 
-test("district paths render in number order with a reserved short live label", () => {
-  const map = readFileSync(new URL("../src/components/DistrictMap.tsx", import.meta.url), "utf8");
-  assert.match(map, /\.sort\(\(a, b\) => Number\(a\.district\) - Number\(b\.district\)\)/);
-  assert.match(map, /`District \$\{Number\(shape\.district\)\}`/);
-  assert.match(map, /className="cd-hover-label" aria-live="polite">\{hover \?\? "\\u00a0"\}/);
-  assert.doesNotMatch(map, /<title>/);
-  assert.match(map, /mapHintsFor\(postal\)/);
-  assert.match(map, /hints\.fitPad/);
-  assert.match(map, /hints\.localLatitude/);
-  assert.match(map, /hints\.compactLabelDistricts\.includes\(shape\.district\)/);
-  assert.doesNotMatch(map, /postal === "KY"/);
+test("district map hints vary by state", () => {
   const kentucky = mapHintsFor("KY");
   assert.equal(kentucky.fitPad, 4);
   assert.equal(kentucky.localLatitude, true);

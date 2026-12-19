@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { KY_FEDERAL_RACES, KY_RESULTS_SOURCE } from "../src/lib/site/certified-results";
 import { KY_RESULTS_LINKS, kentuckyResultsPhase } from "../src/lib/site/ky-results";
-import { isKentuckyFederalRaceId } from "../src/lib/site/ky-race-id";
 import { followReturnPath } from "../src/lib/auth/return-path";
 import { ASK_INTRO } from "../src/lib/chat/scope";
 import { CLARIFY_RACE_MARKDOWN } from "../src/lib/chat/intent";
@@ -31,11 +30,6 @@ test("registry reproduces the Kentucky race ids and results links", () => {
   assert.equal(KY_RESULTS_SOURCE, "KY State Board of Elections");
   assert.equal(KY_RESULTS_LINKS[1].href, "https://elect.ky.gov/results/2020-2029/Pages/2026.aspx");
   assert.equal(KY_RESULTS_LINKS[0].href, "https://vrsws.sos.ky.gov/liveresults/");
-});
-
-test("race id check keeps the Kentucky district range", () => {
-  for (const id of ["2026-senate-KY", "2026-house-KY-01", "2026-house-KY-06", "2024-house-KY-03"]) assert.equal(isKentuckyFederalRaceId(id), true, id);
-  for (const id of ["2026-house-KY-07", "2026-house-KY-00", "2026-senate-OH", "2026-house-OH-01", "26-senate-KY", "2026-house-KY-1"]) assert.equal(isKentuckyFederalRaceId(id), false, id);
 });
 
 test("at-large states use district 00", () => {

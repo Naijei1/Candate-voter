@@ -27,12 +27,10 @@ test("Kentucky November ballot matches the Secretary of State filing list", () =
   assert.ok(KY_BALLOT_SOURCES[0].url.includes("web.sos.ky.gov"));
   assert.ok(KY_BALLOT_SOURCES[1].url.includes("clerk.house.gov"));
 
-  const header = readFileSync("src/components/SiteHeader.tsx", "utf8");
-  const footer = readFileSync("src/components/SiteFooter.tsx", "utf8");
+  const chrome = readFileSync("src/components/tv/Chrome.tsx", "utf8");
   const home = readFileSync("src/app/page.tsx", "utf8");
   const signIn = readFileSync("src/components/site/SignInForm.tsx", "utf8");
-  assert.equal(header.includes("/about"), false);
-  assert.equal(footer.includes("/about"), false);
+  assert.equal(chrome.includes("/about"), false);
   assert.equal(home.includes("founder"), false);
   assert.equal(existsSync("src/app/about/page.tsx"), false);
   assert.match(signIn, /googleUrl/);

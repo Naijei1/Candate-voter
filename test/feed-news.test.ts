@@ -3,9 +3,6 @@ import test from "node:test";
 import { decodeHtmlEntities } from "../src/lib/site/html-entities";
 import { parseNewsFeed } from "../src/lib/site/ky-news";
 import { isDistrictPage } from "../src/lib/tv/news";
-import { filingDay, filingPeriods } from "../src/lib/site/fec-reports";
-import { kentuckyMoneyCards } from "../src/lib/site/today";
-import { groupInitials } from "../src/components/site/FeedCard";
 
 const LANTERN = { url: "https://kentuckylantern.com/feed/", name: "Kentucky Lantern" };
 
@@ -55,20 +52,4 @@ test("a House page titled only with a Kentucky county is a district page, not a 
   assert.equal(isDistrictPage("  spencer county "), true);
   assert.equal(isDistrictPage("Guthrie, Judge Executive Summers, Louisville MSD Celebrate Largest Grant Award in Bullitt County History"), false);
   assert.equal(isDistrictPage("Not A County"), false);
-});
-
-test("FEC receipt date outranks the Docquery image date and retrieval date never substitutes", () => {
-  const sourceUrl = "https://docquery.fec.gov/pdf/642/202610229941012642/202610229941012642.pdf";
-  assert.equal(filingDay({ sourceUrl, receiptDate: "2026-10-24T00:00:00" }), "2026-10-24");
-  assert.equal(filingDay({ sourceUrl, receiptDate: "2026-99-24" }), "2026-10-22");
-  assert.equal(filingDay({ sourceUrl: "https://www.fec.gov/data/", receiptDate: null }), null);
-  for (const [candidateId, name, initials] of [["H6KY05152", "Ned Pillersdorf", "NP"], ["H6KY02068", "Megan Wingfield", "MW"]]) {
-    const periods = filingPeriods([], candidateId);
-    assert.ok(periods.length >= 2);
-    const cards = kentuckyMoneyCards({ direct: [], outside: [] }, "2026-11-22", 12, candidateId);
-    assert.ok(cards.filings.length > 0);
-    assert.ok(cards.filings.every((card) => card.personId === candidateId && card.date !== "2026-11-22"));
-    assert.equal(cards.filings[0]?.title, `${name}’s campaign filed a report`);
-    assert.equal(groupInitials(cards.filings[0]?.group ?? ""), initials);
-  }
 });

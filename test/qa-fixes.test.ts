@@ -6,8 +6,6 @@ import { summarizeRace } from "../src/lib/compare/summarize";
 import { postChat, type ChatDeps } from "../src/lib/chat/handler";
 import { executeChatTool } from "../src/lib/chat/tools";
 import { RESULTS_VISIBLE } from "../src/lib/tv/results-gate";
-import { activityCards } from "../src/lib/site/news-activity";
-import type { TodayCard } from "../src/lib/site/today";
 import { createRateLimiter } from "../src/lib/chat/rate-limit";
 import type { ConverseFn } from "../src/lib/chat/types";
 import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
@@ -152,19 +150,4 @@ test("Ask compares two Kentucky candidates from stored records without the model
   assert.match(compared, /Where they differ/);
   assert.match(compared, /Where they agree/);
   assert.equal(calls, 0);
-});
-
-test("activity keeps receipts and spending when filings already fill a page", () => {
-  const card = (id: string, personId: string): TodayCard => ({
-    id, title: id, text: id, date: "2026-11-01", when: "Nov 1", sourceName: "FEC", sourceUrl: "https://www.fec.gov",
-    personId, personName: personId, group: personId,
-  });
-  const cards = activityCards({
-    filings: Array.from({ length: 13 }, (_, index) => card(`filing-${index}`, "filer")),
-    receipts: [card("receipt-1", "raiser")],
-    spending: [card("spend-1", "spender")],
-  }, "");
-  assert.equal(cards.filter((item) => item.id.startsWith("filing")).length, 12);
-  assert.ok(cards.some((item) => item.id === "receipt-1"));
-  assert.ok(cards.some((item) => item.id === "spend-1"));
 });

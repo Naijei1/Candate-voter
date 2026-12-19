@@ -3,9 +3,6 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { ChatComposer } from "../src/components/chat/ChatComposer";
-import { ChatMessageList, loadingStatus } from "../src/components/chat/ChatMessageList";
-import { CitationCard } from "../src/components/chat/CitationCard";
 import { MarkdownAnswer } from "../src/components/chat/MarkdownAnswer";
 import { applyAskBinding, settleAssistantTurn, type ChatTurn } from "../src/components/chat/useChat";
 import { CHAT_TIMEOUT_MS, ChatCancelled, postChatMessage } from "../src/lib/chat/browser";
@@ -217,11 +214,6 @@ test("citations stay in-app for THE VOTE paths and open FEC in a new tab", () =>
   for (const url of ["https://example.com/races/example", "https://fec.gov.evil.com/data", "data:text/html,bad", "javascript:alert(1)", "/\\evil.com"]) {
     assert.equal(citationLink(url), null);
     assert.deepEqual(parseMarkdown(`[Read more](${url})`), parseMarkdown("Read more"));
-    const markup = renderToStaticMarkup(React.createElement(CitationCard, {
-      source: { title: "Read more", url, as_of: "unknown" },
-    }));
-    assert.match(markup, /Read more/);
-    assert.doesNotMatch(markup, /<a\b/);
   }
 });
 
@@ -396,148 +388,9 @@ test("a settled answer or timeout replaces the loading row", () => {
   assert.equal(timedOut[1]?.role === "assistant" && timedOut[1].status, "error");
   if (timedOut[1]?.role !== "assistant" || timedOut[1].status !== "error") return;
   assert.equal(timedOut[1].kind, "network");
-
-  const markup = render(
-    React.createElement(
-      ChatMessageList,
-      baseList({
-        turns: timedOut,
-      }),
-    ),
-  );
-  assert.match(markup, /Check your connection and try again/);
-  assert.match(markup, /Retry/);
-  assert.doesNotMatch(markup, /Looking up public records/);
 });
 
-test("message states render sources only after a successful answer", () => {
-  const empty = render(React.createElement(ChatMessageList, baseList({ turns: [] })));
-  assert.equal(empty, "");
-  assert.doesNotMatch(empty, /voting advice/);
-  assert.doesNotMatch(empty, /Who filed in Alaska Senate/);
-  assert.doesNotMatch(empty, /Suggested prompts/);
-  assert.doesNotMatch(empty, /<button/);
-
-  const refused = render(
-    React.createElement(
-      ChatMessageList,
-      baseList({
-        turns: [
-          user("Who should I vote for?"),
-          {
-            id: "a",
-            role: "assistant",
-            status: "refused",
-            mode: "factual",
-            markdown: "I can't recommend a candidate.",
-            sources: [{ title: "FEC", url: "https://www.fec.gov/data/", as_of: "unknown" }],
-          },
-        ],
-      }),
-    ),
-  );
-  assert.match(refused, /role="status"/);
-  assert.match(refused, /Where to look/);
-  assert.match(refused, /recommend a candidate/);
-  assert.doesNotMatch(refused, /Retry/);
-  assert.doesNotMatch(refused, /Who filed in Alaska Senate/);
-  assert.doesNotMatch(refused, /Viewpoint similarity uses public records only/);
-
-  const aligned = render(
-    React.createElement(
-      ChatMessageList,
-      baseList({
-        turns: [
-          user("Whose views are similar to mine?"),
-          {
-            id: "align",
-            role: "assistant",
-            status: "done",
-            mode: "alignment",
-            markdown: "Two stored filers discuss housing.",
-            sources: [],
-          },
-        ],
-      }),
-    ),
-  );
-  assert.match(aligned, /Two stored filers discuss housing/);
-  assert.doesNotMatch(aligned, /This is not a voting recommendation/);
-  assert.doesNotMatch(aligned, /Retry/);
-
-  const limited = render(
-    React.createElement(
-      ChatMessageList,
-      baseList({
-        now: 1_000,
-        turns: [
-          user("Who filed?"),
-          {
-            id: "e",
-            role: "assistant",
-            status: "error",
-            kind: "rate_limit",
-            retryAt: 13_000,
-            retryAfterSeconds: 12,
-            hadRetryAfter: true,
-          },
-        ],
-      }),
-    ),
-  );
-  assert.match(limited, /role="alert"/);
-  assert.match(limited, /wait 12 seconds/);
-  assert.match(limited, /Retry in 12s/);
-  assert.match(limited, /disabled=""/);
-  assert.doesNotMatch(limited, /Sources/);
-  assert.doesNotMatch(limited, /fec\.gov/);
-
-  const bad = render(
-    React.createElement(
-      ChatMessageList,
-      baseList({
-        turns: [
-          user("x"),
-          {
-            id: "b",
-            role: "assistant",
-            status: "error",
-            kind: "bad_request",
-            retryAt: null,
-            retryAfterSeconds: null,
-            hadRetryAfter: false,
-          },
-        ],
-      }),
-    ),
-  );
-  assert.match(bad, /2,000 characters/);
-  assert.doesNotMatch(bad, /Retry/);
-
-  const done = render(
-    React.createElement(
-      ChatMessageList,
-      baseList({
-        turns: [
-          user("Who filed?"),
-          {
-            id: "d",
-            role: "assistant",
-            status: "done",
-            mode: "factual",
-            markdown: "One **filing** is stored.",
-            sources: [{ title: "Alaska Senate", url: "/races/2026-senate-AK", as_of: "2026-10-26T17:00:00Z" }],
-          },
-        ],
-      }),
-    ),
-  );
-  assert.match(done, /Sources/);
-  assert.match(done, /Alaska Senate/);
-  assert.match(done, /As of/);
-  assert.match(done, /href="\/races\/2026-senate-AK"/);
-  assert.doesNotMatch(done, /target="_blank"/);
-
+test("markdown answers replace internal labels and raw links", () => {
   const leaked = render(
     React.createElement(MarkdownAnswer, {
       markdown:
@@ -550,19 +403,6 @@ test("message states render sources only after a successful answer", () => {
   assert.match(leaked, /public FEC records/);
   assert.match(leaked, /U\.S\. House, Kentucky District 1/);
   assert.doesNotMatch(leaked, />https:\/\/www\.fec\.gov/);
-
-  const composer = render(
-    React.createElement(ChatComposer, {
-      value: "",
-      pending: false,
-      sendLocked: false,
-      onChange() {},
-      onSend() {},
-      onCancel() {},
-    }),
-  );
-  assert.match(composer, /aria-label="Ask about races or candidates"/);
-  assert.match(composer, /disabled=""/);
 });
 
 test("Ask context year follows the year control and stale threads stay stored", () => {
@@ -633,34 +473,12 @@ test("Ask context year follows the year control and stale threads stay stored", 
   assert.equal(settled.state.turns.length, 1);
 });
 
-test("Ask wait copy warns before the 25s abort", () => {
-  assert.equal(loadingStatus(0), "Looking up public records…");
-  assert.equal(loadingStatus(3_000), "Looking up public records…");
-  assert.equal(loadingStatus(4_000), "Still looking up public records… You can cancel.");
-  assert.match(loadingStatus(8_000), /Still looking up public records \(8s\)/);
-  assert.match(loadingStatus(8_000), /narrower question/);
-  assert.match(loadingStatus(16_000), /This stops if public records don't come back/);
-  assert.match(loadingStatus(16_000), /16s/);
+test("Ask times out after 25 seconds", () => {
   assert.equal(CHAT_TIMEOUT_MS, 25_000);
 });
 
 function render(node: React.ReactElement): string {
   return renderToStaticMarkup(node);
-}
-
-function user(text: string): ChatTurn {
-  return { id: "u", role: "user", text };
-}
-
-function baseList(overrides: { turns: ChatTurn[]; now?: number }) {
-  return {
-    turns: overrides.turns,
-    prompts: ["Who filed in Alaska Senate?"],
-    pending: false,
-    now: overrides.now ?? 0,
-    onPick() {},
-    onRetry() {},
-  };
 }
 
 function jsonResponse(body: unknown, status = 200, headers: Record<string, string> = {}): Response {

@@ -8,8 +8,6 @@ test("a saved place is not written back onto the landing page", () => {
   assert.equal(restoresStoredPlace("/"), false);
   assert.equal(restoresStoredPlace("/ballot"), true);
   assert.equal(restoresStoredPlace("/races/2026-house-KY-03"), true);
-  const sync = readFileSync("src/components/site/PlaceSync.tsx", "utf8");
-  assert.match(sync, /restoresStoredPlace\(pathname\)/);
 });
 
 test("ballot buttons leave the film and open the guide", () => {

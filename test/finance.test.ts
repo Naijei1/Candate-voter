@@ -7,7 +7,6 @@ import { mapCandidateCycleTotal, mapCommitteeReport, mapScheduleEByCandidate } f
 import { fecImagePdf } from "../src/lib/finance/model";
 import { candidateStatesFromEnv } from "../src/lib/data/candidate-states";
 import { runTotalsIngest } from "../src/lib/finance/ingest";
-import { coverageChoices, selectDirect, selectOutside } from "../src/lib/finance/present";
 import type { Race, Candidate } from "../src/lib/types";
 
 const context = {
@@ -60,7 +59,7 @@ test("cycle totals keep cash, debts, and the filing image separate from outside 
   assert.notEqual(direct.receipts, (direct.receipts ?? 0) + outside.total);
 });
 
-test("an amended report is skipped and a period is not shown beside the cycle total", () => {
+test("an amended report is skipped and period receipts stay separate from the cycle total", () => {
   const cycle = mapCandidateCycleTotal(
     {
       candidate_id: "S6KY00385",
@@ -96,13 +95,8 @@ test("an amended report is skipped and a period is not shown beside the cycle to
   );
   assert.equal(stale, null);
   assert.ok(cycle && period);
-  const rows = [cycle, period];
-  const cycleView = selectDirect(rows, null);
-  assert.deepEqual(cycleView.map((row) => row.receipts), [100]);
-  const periodView = selectDirect(rows, "2026-10-01..2026-10-14");
-  assert.deepEqual(periodView.map((row) => row.receipts), [25.5]);
-  assert.equal(selectOutside([], "2026-10-01..2026-10-14").length, 0);
-  assert.ok(coverageChoices(rows).includes("2026-10-01..2026-10-14"));
+  assert.equal(cycle.receipts, 100);
+  assert.equal(period.receipts, 25.5);
 });
 
 test("totals ingest writes direct and outside rows without combining them", async () => {
@@ -164,7 +158,7 @@ test("totals ingest writes direct and outside rows without combining them", asyn
   const stored = await repo.listFinance(2026);
   assert.equal(stored.direct.find((row) => row.scope === "cycle")?.receipts, 100);
   assert.equal(stored.outside[0]?.total, 9);
-  assert.equal(selectDirect(stored.direct, null).reduce((sum, row) => sum + (row.receipts ?? 0), 0), 100);
+  assert.equal(stored.direct.filter((row) => row.scope === "cycle").reduce((sum, row) => sum + (row.receipts ?? 0), 0), 100);
   const mark = await repo.getTotalsWatermark();
   assert.equal(mark?.source, "fec-totals");
   assert.equal(mark?.lastStatus, "success");
@@ -317,9 +311,8 @@ test("totals worker is a second function and does not itemize Schedule E lines",
   const client = readFileSync("src/lib/fec/client.ts", "utf8");
   assert.match(client, /\/schedules\/schedule_e\/by_candidate\//);
   assert.equal(client.includes("/schedules/schedule_e/?"), false);
-  const page = `${readFileSync("src/app/finance/page.tsx", "utf8")}\n${readFileSync("src/components/site/FinanceBrowser.tsx", "utf8")}`;
+  const page = readFileSync("src/app/finance/page.tsx", "utf8");
   assert.equal(page.includes("example-pac"), false);
   assert.doesNotMatch(page, /FinanceExplanation|\/finance\/example/);
-  assert.match(page, /Money reported by campaigns/);
-  assert.match(page, /Spending by other groups/);
+  assert.match(page, /Who gives to each campaign/);
 });

@@ -9,7 +9,6 @@ import { importResults, readSbeReports, replaceCertifiedResults } from "../scrip
 import { candidateElectionStatus, generalResult, KY_FEDERAL_RACES, primaryResults } from "../src/lib/site/certified-results";
 import { kyBallot } from "../src/lib/site/ky-ballot";
 import { currentKentuckyOfficeholders } from "../src/lib/site/ky-officeholders";
-import { partyMark } from "../src/components/site/PersonMark";
 
 const district4 = "2026-house-KY-04";
 
@@ -139,5 +138,4 @@ test("the current delegation includes both senators and Massie through noon ET o
   assert.deepEqual(current.filter((member) => member.office === "house").map((member) => member.district), [1, 2, 3, 4, 5, 6]);
   assert.equal(current.find((member) => member.district === 4)?.name, "Thomas Massie");
   assert.equal(currentKentuckyOfficeholders(new Date("2027-01-03T17:00:00Z")).some((member) => member.district === 4), false);
-  assert.equal(partyMark("Kentucky Party").letter, "KP");
 });

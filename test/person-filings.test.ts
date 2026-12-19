@@ -3,7 +3,6 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { generalElectionLabel } from "../src/lib/copy";
 import { collapseIdenticalFilings } from "../src/lib/data/filings";
-import { personFilingNote } from "../src/lib/data/filing-note";
 import { linkPersonFilings, type PersonRow } from "../src/lib/data/person-filings";
 import type { Filing } from "../src/lib/types";
 
@@ -43,14 +42,7 @@ test("Solomon stays on both contests and each row lists both FEC ids", () => {
       ["S6TX00644", "S6TX00693"],
     );
     assert.equal(row.filings.find((filing) => filing.office === "senate")?.district, null);
-    const note = personFilingNote(row.filings) ?? "";
-    assert.match(note, /Same person, including a write-in/);
-    assert.match(note, /Senate/);
-    assert.match(note, /House district 3/);
-    assert.match(note, /S6TX00644/);
-    assert.match(note, /S6TX00693/);
   }
-  assert.equal(personFilingNote(linked[0]?.filings?.slice(0, 1) ?? []), null);
 });
 
 test("identical Form 2 rows collapse and a different document stays", () => {

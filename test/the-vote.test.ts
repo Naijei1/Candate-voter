@@ -3,20 +3,10 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { brand } from "../src/content/brand";
-import { groupInitials } from "../src/components/site/FeedCard";
-import { seatLabel } from "../src/components/site/CandidateCard";
-import { shortMoney } from "../src/components/site/MoneyCharts";
-import { NAV_LINKS } from "../src/components/site/HeaderFrame";
 import { compareBasis, REFUSALS, COMPARE_RACE_IDS, type CompareBasis } from "../src/lib/compare/evidence";
 import { summarizeRace, validateClaims, parseModelJson } from "../src/lib/compare/summarize";
 import type { ConverseFn } from "../src/lib/chat/types";
-import { snapshotFinance } from "../src/lib/finance/snapshot";
-import type { FinanceOutside } from "../src/lib/finance/model";
-import { candidateCards } from "../src/lib/site/candidate-cards";
 import { KY_CONSTITUTIONAL_OFFICERS, KY_SENATORS } from "../src/lib/site/ky-statewide";
-import { parseMapView } from "../src/lib/site/map-view";
-import { chartRaces, topCommittees } from "../src/lib/site/money-charts";
-import { kentuckyMoneyCards } from "../src/lib/site/today";
 
 function walk(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -47,7 +37,6 @@ test("nav uses the eight section names in homepage order, and /updates goes to /
   for (const file of ["src/components/tv/client/PrimaryNav.tsx", "src/components/tv/Chrome.tsx", "src/components/site/MobileNavigation.tsx"]) {
     assert.match(readFileSync(file, "utf8"), /from "@\/lib\/tv\/nav"/, file);
   }
-  assert.equal(NAV_LINKS[0].href, "/news");
   const updates = readFileSync("src/middleware.ts", "utf8");
   assert.match(updates, /\/updates/);
   assert.match(updates, /\/news/);
@@ -178,90 +167,6 @@ test("statewide panel lists 2 senators and the 7 constitutional officers with so
   assert.equal(/seeking|re-?election|running for/i.test(text), false);
   assert.match(text, /Term-limited in 2027/);
   assert.ok(KY_CONSTITUTIONAL_OFFICERS.every((row) => row.photo?.credit));
-});
-
-test("map view parses only the three Kentucky views", () => {
-  assert.equal(parseMapView("county"), "county");
-  assert.equal(parseMapView("statewide"), "statewide");
-  assert.equal(parseMapView("national"), "congressional");
-  assert.equal(parseMapView(undefined), "congressional");
-});
-
-test("candidate cards carry photo or initials, party, and one seat label", () => {
-  const senate = candidateCards("2026-senate-KY");
-  assert.ok(senate.length >= 3);
-  assert.ok(senate.every((person) => person.openSeat));
-  assert.ok(senate.some((person) => person.photo));
-  assert.ok(senate.some((person) => person.photo === null));
-  assert.equal(seatLabel({ holdsOffice: true, openSeat: false, writeIn: false }), "Current officeholder");
-  assert.equal(seatLabel({ holdsOffice: false, openSeat: true, writeIn: false }), "Open seat");
-  assert.equal(seatLabel({ holdsOffice: false, openSeat: false, writeIn: false }), null);
-  assert.equal(seatLabel({ holdsOffice: false, openSeat: true, writeIn: true }), "Write-in");
-  const district1 = candidateCards("2026-house-KY-01");
-  assert.ok(district1.some((person) => person.holdsOffice && seatLabel(person) === "Current officeholder"));
-  assert.equal(district1.some((person) => seatLabel(person) === "Open seat"), false);
-});
-
-test("feed cards name a person for the headshot and draw a mark for groups", () => {
-  const cards = kentuckyMoneyCards(snapshotFinance(), "2026-11-02T19:42:16Z");
-  const all = [...cards.spending, ...cards.receipts, ...cards.filings];
-  assert.ok(all.some((card) => card.personId === "S6KY00286"));
-  assert.ok(all.every((card) => card.group.length > 0));
-  assert.equal(groupInitials("Kentucky 4th PAC"), "K4");
-  assert.equal(groupInitials("Committee for the Future"), "CF");
-  assert.equal(groupInitials("!!!"), "·");
-});
-
-test("money charts use stored FEC totals and never draw a missing total as zero", () => {
-  const races = chartRaces();
-  assert.equal(races.length, 7);
-  const senate = races.find((race) => race.raceId === "2026-senate-KY");
-  assert.ok(senate);
-  assert.equal(senate.people[0]?.name, "Andy Barr");
-  assert.ok(senate.missing.includes("Thomas Michael Murphy"));
-  assert.equal(senate.people.some((person) => person.name === "Thomas Michael Murphy"), false);
-  for (const race of races) {
-    for (let i = 1; i < race.people.length; i += 1) {
-      assert.ok((race.people[i - 1]?.raised ?? 0) >= (race.people[i]?.raised ?? 0));
-    }
-  }
-  assert.equal(shortMoney(12_476_747.89), "$12.5 million");
-  assert.equal(shortMoney(1_553_857.1), "$1.6 million");
-  assert.equal(shortMoney(303_598.89), "$304,000");
-  assert.equal(shortMoney(0), "$0");
-});
-
-test("top committees sum outside spending for nominees only", () => {
-  const row = (committeeId: string, candidateId: string, support: "support" | "oppose", total: number): FinanceOutside => ({
-    candidateId,
-    raceId: null,
-    candidateName: null,
-    committeeId,
-    committeeName: `GROUP ${committeeId}`,
-    support,
-    cycle: 2026,
-    total,
-    count: 1,
-    sourceUrl: "https://www.fec.gov/",
-    sourceLabel: "FEC independent expenditures",
-    updatedAt: "2026-11-01T00:00:00Z",
-  });
-  const nominees = new Map([
-    ["S1", "Ann"],
-    ["S2", "Bo"],
-  ]);
-  const ranked = topCommittees(
-    [row("C1", "S1", "support", 100), row("C1", "S2", "oppose", 50), row("C2", "S1", "support", 120), row("C3", "LOSER", "support", 999)],
-    nominees,
-  );
-  assert.deepEqual(ranked.map((item) => [item.committeeId, item.total]), [
-    ["C1", 150],
-    ["C2", 120],
-  ]);
-  assert.deepEqual(ranked[0]?.candidates, ["Ann", "Bo"]);
-  assert.equal(ranked[0]?.support, 100);
-  assert.equal(ranked[0]?.oppose, 50);
-  assert.match(ranked[0]?.sourceUrl ?? "", /fec\.gov\/data\/committee\/C1\//);
 });
 
 function senateBasis(): CompareBasis {

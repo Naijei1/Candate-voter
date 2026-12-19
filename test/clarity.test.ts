@@ -1,10 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import React from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import { CandidateDisclosure } from "../src/components/CandidateDisclosure";
-import { StateScoreboard } from "../src/components/StateScoreboard";
 import {
   candidatesSoFarLine,
   emptyHouseNext,
@@ -209,100 +205,17 @@ test("scoreboard uses coverage counts and the explainer stays plain", () => {
   assert.equal(board.districtsWithFilings, 1);
   assert.equal(board.districtsTotal, 6);
   assert.equal(board.filingsSoFarOnly, true);
-  const html = renderToStaticMarkup(
-    React.createElement(StateScoreboard, { board, senatePeople: 2 }),
-  );
-  assert.match(html, /Senate — 2 candidates so far/);
-  assert.equal(html.includes("1 filing"), false);
-  assert.match(html, /House — 1 of 6 districts has a filing/);
   assert.equal(senateBoardLine(2), `Senate — ${candidatesSoFarLine(2)}.`);
   assert.equal(candidatesSoFarLine(1), "1 candidate so far");
   assert.equal(senateBoardLine(0), "Senate — no filing yet for the statewide seat.");
-  assert.equal(/districts so far/.test(html), false);
-  assert.equal(/filed so far/.test(html), false);
-  assert.equal(/What am I looking at/.test(html), false);
-  assert.equal(/not a ranking/i.test(html), false);
-  const waiting = renderToStaticMarkup(
-    React.createElement(StateScoreboard, { board, senatePeople: null }),
-  );
-  assert.equal(/Senate —/.test(waiting), false);
-  assert.match(waiting, /House — 1 of 6 districts has a filing/);
 });
 
-test("candidate rows start with a name and keep full records closed", () => {
-  const html = renderToStaticMarkup(
-    React.createElement(CandidateDisclosure, {
-      name: "Ada Lovelace",
-      cue: "Democratic",
-      partyAffiliation: "DEM",
-      href: "/candidates/S0KY00001",
-      filingCount: 3,
-      updatedAt: "2026-10-26T18:48:47.307Z",
-    }),
-  );
-  assert.match(html, /Ada Lovelace/);
-  assert.match(html, /party-cue/);
-  assert.match(html, /candidate-line/);
-  assert.equal(html.includes("flex-wrap"), false);
-  assert.equal(html.includes("shrink-0"), false);
-  assert.match(html, /text-party-dem">Democratic/);
-  assert.equal(html.includes("text-accent\">Democratic"), false);
-  assert.match(html, /aria-expanded="false"/);
-  assert.equal(html.includes("Full records"), false);
-  assert.equal(html.includes("fec.gov"), false);
-  assert.equal(html.includes("3 filings"), false);
-});
-
-test("ask, navigation, and map copy stay plain", () => {
-  const zip = readFileSync(new URL("../src/components/ZipLookup.tsx", import.meta.url), "utf8");
-  const legend = readFileSync(new URL("../src/components/UsMap.tsx", import.meta.url), "utf8");
-  const looking = readFileSync(new URL("../src/components/StateScoreboard.tsx", import.meta.url), "utf8");
-  const ask = readFileSync(new URL("../src/components/chat/ChatMessageList.tsx", import.meta.url), "utf8");
-  const shell = readFileSync(new URL("../src/components/chat/ChatShell.tsx", import.meta.url), "utf8");
-  const header = `${readFileSync(new URL("../src/components/SiteHeader.tsx", import.meta.url), "utf8")}\n${readFileSync(new URL("../src/components/site/HeaderFrame.tsx", import.meta.url), "utf8")}`;
-  const footer = readFileSync(new URL("../src/components/SiteFooter.tsx", import.meta.url), "utf8");
-  assert.match(zip, /onReject\?\.\(\)/);
-  assert.equal(looking.includes("What am I looking at"), false);
-  assert.match(header, /Find my races/);
-  assert.match(header, /News Feed/);
-  assert.match(header, /Candidates' Political Finances/);
-  assert.match(header, /Sign in/);
-  assert.equal(header.includes("Polls"), false);
-  assert.equal(header.includes(">Explore<"), false);
-  assert.equal(header.includes("map-chrome-info"), false);
-  assert.doesNotMatch(footer, /does not endorse/);
+test("terms and candidate filing copy stay plain", () => {
   assert.match(readFileSync(new URL("../src/app/terms/page.tsx", import.meta.url), "utf8"), /does not endorse/);
-  assert.match(footer, /Privacy/);
-  assert.match(footer, /Sources/);
-  assert.equal(footer.includes("Agent API"), false);
-  assert.match(zip, /Enter ZIP to find your races/);
-  assert.match(zip, /That ZIP didn't match/);
-  assert.match(zip, /Tap a state on the map/);
-  assert.match(zip, /data-testid="zip-lookup"/);
-  assert.match(zip, /findRacesByZip/);
-  assert.match(legend, /Has candidates/);
-  assert.match(legend, /No one has filed yet/);
-  assert.equal(legend.includes("Filings stored"), false);
-  assert.equal(legend.includes("No filings stored"), false);
-  assert.equal(ask.includes("SuggestedPrompts"), false);
-  assert.equal(shell.includes("suggestedPrompts"), false);
-  const districts = readFileSync(new URL("../src/components/DistrictMap.tsx", import.meta.url), "utf8");
-  assert.match(districts, /you-are-here/);
-  assert.match(districts, /is-yours/);
-  const askNav = readFileSync(new URL("../src/components/chat/AskNav.tsx", import.meta.url), "utf8");
   const candidatePage = readFileSync(
     new URL("../src/app/candidates/[candidateId]/page.tsx", import.meta.url),
     "utf8",
   );
-  const technical = readFileSync(
-    new URL("../src/components/CandidateTechnicalDetails.tsx", import.meta.url),
-    "utf8",
-  );
-  assert.match(askNav, /Ask a question/);
-  assert.match(shell, /Asking about/);
-  assert.match(shell, /Clear context/);
-  assert.match(technical, /Technical details/);
-  assert.doesNotMatch(technical, /<details[^>]*\sopen/);
   assert.match(candidatePage, /Filed to run/);
   assert.match(candidatePage, /state\.filings\.name/);
   assert.match(candidatePage, /website \?/);

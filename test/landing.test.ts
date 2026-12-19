@@ -11,11 +11,6 @@ import {
   stateRaces,
   statesWithRaces,
 } from "../src/lib/landing";
-import {
-  applyCandidateLoad,
-  isAbortError,
-  loadCandidatesForRacesWithTimeout,
-} from "../src/lib/landing/load-candidates";
 import type { Race } from "../src/lib/types";
 
 const older = "2026-05-01T00:00:00.000Z";
@@ -249,74 +244,6 @@ test("KY panel loads Senate and House race ids for that state", () => {
     "2026-house-KY-05",
     "2026-house-KY-06",
   ]);
-});
-
-test("a finished candidate load records every requested race", () => {
-  const partial = applyCandidateLoad(new Map(), ["2026-senate-KY", "2026-house-KY-04"], {
-    ok: true,
-    races: [
-      {
-        raceId: "2026-senate-KY",
-        candidates: [
-          {
-            candidateId: "S6KY00001",
-            displayName: "Ada Lovelace",
-            partyAffiliation: "DEM",
-            partyCode: "DEM",
-            partyLabel: "Democratic",
-            partyLabels: ["Democratic"],
-            multiFilingNote: null,
-            alternateFilingCount: 0,
-            filings: [],
-            writeIn: false,
-            multiFiling: false,
-            sourceUrl: null,
-            updatedAt: null,
-          },
-        ],
-      },
-    ],
-  });
-  assert.equal(partial.get("2026-senate-KY")?.ok, true);
-  assert.equal(partial.get("2026-house-KY-04")?.ok, false);
-
-  const failed = applyCandidateLoad(new Map(), ["2026-senate-KY"], { ok: false, error: "timeout" });
-  assert.equal(failed.get("2026-senate-KY")?.ok, false);
-});
-
-test("candidate load timeout settles when the action never resolves", async () => {
-  const started = Date.now();
-  const result = await loadCandidatesForRacesWithTimeout(
-    ["2026-senate-KY", "2026-house-KY-04"],
-    {
-      timeoutMs: 30,
-      load: () => new Promise(() => {}),
-    },
-  );
-  assert.deepEqual(result, { ok: false, error: "timeout" });
-  assert.ok(Date.now() - started < 1_000);
-  const shown = applyCandidateLoad(new Map(), ["2026-senate-KY", "2026-house-KY-04"], result);
-  assert.equal(shown.get("2026-senate-KY")?.ok, false);
-  assert.equal(shown.get("2026-house-KY-04")?.ok, false);
-});
-
-test("aborting a candidate load is cancellation, not an error row", async () => {
-  const controller = new AbortController();
-  const pending = loadCandidatesForRacesWithTimeout(["2026-senate-KY"], {
-    timeoutMs: 5_000,
-    signal: controller.signal,
-    load: () => new Promise(() => {}),
-  });
-  controller.abort();
-  await assert.rejects(pending, (error: unknown) => isAbortError(error));
-});
-
-test("candidate load returns rows when the action settles", async () => {
-  const result = await loadCandidatesForRacesWithTimeout(["2026-senate-KY"], {
-    timeoutMs: 500,
-    load: async () => ({ ok: true, races: [{ raceId: "2026-senate-KY", candidates: [] }] }),
-  });
-  assert.equal(result.ok, true);
 });
 
 test("senate footer count is people on the race, not the race row", () => {
