@@ -1,7 +1,7 @@
 "use client";
 import { countyRegion } from "@/components/GeoExplorer"; import { GeoMap } from "@/components/GeoMap"; import { usePlace } from "@/components/tv/client/Follow";
-import { Button, Chip, Select, TextLink, Tabs as UiTabs } from "@/components/ui"; import { placeHref, placeName } from "@/lib/device";
-import { districtText, useCounty, type GuideCounty } from "@/lib/useCounty"; import { useEffect, useState, type ReactNode } from "react";
+import { Button, Chip, Select, TextLink, Tabs as UiTabs } from "@/components/ui"; import { placeHref, placeName } from "@/lib/hooks";
+import { districtText, useCounty, type GuideCounty } from "@/lib/hooks"; import { useEffect, useState, type ReactNode } from "react";
 export function CountyGuide({ viewBox, counties, sets, stateName, quick, summary, }: { viewBox: string; counties: GuideCounty[]; sets: Record<string, ReactNode>; stateName: string; quick: readonly string[]; summary?: ReactNode; }) {
   const { pick, value, selected, shown, show, county } = useCounty(counties);
   if (shown.length && county) return <><h2>{county.name} County</h2><Button onClick={() => pick(value)}>Change county</Button>

@@ -1,6 +1,6 @@
 "use client";
 import { EmptyState, FilterBar, FilterSelect } from "@/components/layout"; import { usePlace } from "@/components/tv/client/Follow"; import { ExtLink } from "@/components/tv/ExtLink";
-import { Icon, TextLink } from "@/components/ui"; import { dayLabel } from "@/lib/model"; import { useNews, type FeedCard, type FeedRace } from "@/lib/useNews";
+import { Icon, TextLink } from "@/components/ui"; import { dayLabel } from "@/lib/model"; import { useNews, type FeedCard, type FeedRace } from "@/lib/hooks";
 import { FeedLevel } from "@/lib/view"; import { useId, type ReactNode } from "react";
 export type { FeedCard, FeedRace };
 const LEVELS: Array<{ id: FeedLevel; label: string; }> = [ { id: "federal", label: "Federal" }, { id: "state", label: "State" }, { id: "local", label: "Local" }, ];

@@ -1,4 +1,4 @@
-import { pageMeta, countySlug } from "@/lib/site"; import { cache } from "react"; import type { Metadata } from "next"; import { notFound } from "next/navigation"; import { stateMap } from "@/lib/geo";
+import { pageMeta, countySlug } from "@/lib/model"; import { cache } from "react"; import type { Metadata } from "next"; import { notFound } from "next/navigation"; import { stateMap } from "@/lib/geo";
  import { stateConfig } from "@/lib/model"; import { CountyGuide } from "./CountyGuide";
 export const revalidate = 3600;
 type PageProps = { params: Promise<{ county: string }> };

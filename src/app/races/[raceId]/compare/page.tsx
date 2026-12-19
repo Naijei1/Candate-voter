@@ -1,4 +1,4 @@
-import { pageMeta, lastName } from "@/lib/site"; import { loadRace, defaultPair, mainRival, type PersonView, type RaceView } from "@/lib/view"; import type { Metadata } from "next";
+import { pageMeta, lastName } from "@/lib/model"; import { loadRace, defaultPair, mainRival, type PersonView, type RaceView } from "@/lib/view"; import type { Metadata } from "next";
 import { notFound } from "next/navigation";  import { Comparison } from "./Comparison";
 type PageProps = { params: Promise<{ raceId: string }>; searchParams: Promise<{ a?: string | string[]; b?: string | string[] }>; };
 function one(value: string | string[] | undefined): string | undefined { return Array.isArray(value) ? value[0] : value; }

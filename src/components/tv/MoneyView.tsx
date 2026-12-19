@@ -1,6 +1,6 @@
 import { TextLink } from "@/components/ui"; import { sectionClasses } from "@/components/layout"; import { PageShell } from "@/components/layout";
 import { SourceFooter } from "@/components/layout"; import { Button } from "@/components/ui"; import { type FundingBreakdown } from "@/lib/finance";
-import { money as formatMoney, shortMoney, lastName } from "@/lib/site";
+import { money as formatMoney, shortMoney, lastName } from "@/lib/model";
 import { type PersonView, type RaceView, campaignCommittee, latestGifts, pacPath, periodLong, reportsFor, type GiftRow, outsideFor, outsideSpending } from "@/lib/view";
 import { ReportButton } from "@/components/tv/client/Report"; import { SectionHead, PartyTag } from "@/components/ui"; import { ExtLink } from "@/components/tv/ExtLink";
 import { dayLabel } from "@/lib/model";
@@ -41,7 +41,7 @@ export function MoneyList({ race, level = 3 }: { race: RaceView; level?: 3 | 4 }
             {outside.map((row) => (<li key={row.person.id}><p>For {row.person.name}: <b className="num tabular-nums">{shortMoney(row.support)}</b></p><p>Against {row.person.name}: <b className="num tabular-nums">{shortMoney(row.oppose)}</b></p></li>))}
           </ul> <details className="srcd"> <summary>Sources</summary>
             <ul className="my-4 grid">{outside.map((row) => (<li key={row.person.id}><ExtLink href={row.sourceUrl} icon>FEC outside spending, {row.person.name}</ExtLink></li>))}</ul></details> </>) : null} </>); }
-import { largestFirst, lowerFirst, fundingLabel } from "@/lib/funding";
+import { largestFirst, lowerFirst, fundingLabel } from "@/lib/finance";
 export function FundingBar({ name, row }: { name: string; row: FundingBreakdown; compact?: boolean }) { const parts = largestFirst(row); if (parts.length === 0 || !row.receipts || row.receipts <= 0) return null;
   return (<div className="flex h-8 overflow-hidden gap-1" role="img" aria-label={fundingLabel(name, row)}>
       {parts.map((part) => (<span key={part.key} className={`flex items-center overflow-hidden ${part.className}`} style={{ flexGrow: Number(((part.amount / (row.receipts || 1)) * 1000).toFixed(1)) }} title={`${part.label} ${dollars(part.amount)}`} />))}</div>); }

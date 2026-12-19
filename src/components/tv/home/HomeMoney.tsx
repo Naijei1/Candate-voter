@@ -1,4 +1,4 @@
-import { StatGrid } from "@/components/layout"; import { shortMoney, section } from "@/lib/site"; import { dayLabel, stateConfig } from "@/lib/model";
+import { StatGrid } from "@/components/layout"; import { shortMoney, section } from "@/lib/model"; import { dayLabel, stateConfig } from "@/lib/model";
 import { moneyTicker, moneyTotals, type TickerItem } from "@/lib/view";  import { MotionGroup } from "@/components/tv/client/home/ElectionMap";
 import { SectionLead } from "@/components/tv/home/HomeView";
 const PARTY_LETTER: Record<string, string> = { rep: "R", dem: "D", ind: "I", lib: "L", kp: "KP", wi: "W", oth: "O" };

@@ -3,7 +3,7 @@ import { fecImagePdf, mapCandidateCycleTotal, mapCommitteeReport, mapScheduleEBy
 import { isCdFeatureCollection, labelPoint, projectCollection, signedDistance, type Point } from "../src/lib/geo";
 import { DEFAULT_STATE, enabledStates, fullGuideStates, hasFullGuide, isStateCode, STATE_CODES, stateConfig, statePath } from "../src/lib/model";
 import { COMPARE_RACE_IDS, compareBasis, parseModelJson, validateClaims, type CompareBasis } from "../src/lib/view";
-import { countyOffices, LOCAL_CATEGORIES, localOffices, localOfficeStates } from "../src/lib/local";
+import { countyOffices, LOCAL_CATEGORIES, localOffices, localOfficeStates } from "../src/lib/officials";
 import { delegationFor, governors, GOVERNORS_AS_OF } from "../src/lib/officials"; import { MemoryVoterRepository } from "../src/lib/store";
 import { kyBallotSeed } from "../src/lib/view";
 
@@ -90,4 +90,8 @@ test("ballot records round trip through the store", async () => {
     const ids = (await repo.listCandidatesForRace(race.raceId)).map(row => row.candidateId);
     deepEqual(ids.sort(), candidates.filter(row => row.raceId === race.raceId).map(row => row.candidateId).sort());
   }
+});
+test("the server resolves 40507 to Kentucky district 06 offline", async () => {
+  const { censusZipDistricts } = await import("../src/lib/geo");
+  deepEqual(await censusZipDistricts("40507", async () => { throw Error("offline"); }), { state: "KY", districts: ["06"] });
 });

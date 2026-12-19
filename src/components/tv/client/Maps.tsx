@@ -2,8 +2,8 @@
 import { GeoMap } from "@/components/GeoMap"; import { GeoExplorer, countyRegion, districtRegion, useGeoSelection } from "@/components/GeoExplorer";
 import type { GeoRegion } from "@/lib/region"; import { FederalMap } from "./home/FederalMap";
 import { TextLink } from "@/components/ui"; import { Button, Select, Chip, ChipGroup } from "@/components/ui";
-import { countySlug, withBasePath } from "@/lib/site"; import { useState, type ReactNode } from "react"; import { ExtLink } from "@/components/tv/ExtLink"; import { Icon } from "@/components/ui";
-import { type LocalCategory, LocalOffice } from "@/lib/local";
+import { countySlug, withBasePath } from "@/lib/model"; import { useState, type ReactNode } from "react"; import { ExtLink } from "@/components/tv/ExtLink"; import { Icon } from "@/components/ui";
+import { type LocalCategory, LocalOffice } from "@/lib/officials";
 const openCounty = (slug: string) => location.assign(withBasePath(`/local/${slug}`));
 const ZOOMS = [1, 1.5, 2, 3];
 export function ZoomBox({ children }: { children: ReactNode; }) {
@@ -20,7 +20,7 @@ export function DistrictPicker({ postal, viewBox, title, districts, sets, after 
     const region = regions.find(row => row.id === id);
     return region && <><h3>{region.label}</h3>{sets[region.id.slice(3)] ?? <p>Candidates not in our records yet.</p>}</>; }} />{after}</>; }
 export type CountyItem = { fips: string; name: string; d: string; x: number; y: number; districts: number[]; clerk: string | null; clerkUrl: string | null; };
-import { districtLine } from "@/lib/useCounty";
+import { districtLine } from "@/lib/hooks";
 export function CountyPicker({ viewBox, counties, initial, statewide, rows, after, }: { viewBox: string; counties: CountyItem[]; initial: string; statewide: ReactNode; rows: Record<string, ReactNode>; after?: ReactNode; }) {
   const [fips, setFips] = useGeoSelection("county", initial, "county");
   const county = counties.find(row => row.fips === fips) ?? counties[0];

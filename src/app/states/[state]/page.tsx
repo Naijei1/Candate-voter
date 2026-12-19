@@ -1,4 +1,4 @@
-import { pageMeta } from "@/lib/site"; import type { Metadata } from "next"; import { notFound, permanentRedirect } from "next/navigation"; import { stateName, enabledStates, fullGuideStates, hasFullGuide, isStateCode, stateConfig, type StateConfig } from "@/lib/model";
+import { pageMeta } from "@/lib/model"; import type { Metadata } from "next"; import { notFound, permanentRedirect } from "next/navigation"; import { stateName, enabledStates, fullGuideStates, hasFullGuide, isStateCode, stateConfig, type StateConfig } from "@/lib/model";
 import { normalizeRegionId } from "@/lib/region"; import { CoveredState, FederalState } from "./StateViews";
 export const revalidate = 3600;
 type PageProps = { params: Promise<{ state: string }> };

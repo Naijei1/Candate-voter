@@ -1,7 +1,7 @@
 "use client";
 import React, { type ReactNode } from "react"; import { GEO_TOKENS, GeoMap, type GeoMapProps } from "./GeoMap"; import { Select } from "./ui";
 
-import { useGeoSelection } from "@/lib/useGeoSelection"; export { countyRegion, districtRegion, useGeoSelection } from "@/lib/useGeoSelection";
+import { useGeoSelection } from "@/lib/hooks"; export { countyRegion, districtRegion, useGeoSelection } from "@/lib/hooks";
 type Props = Omit<GeoMapProps, "selected" | "onSelect"> & { initial?: string | null; param?: string; selectLabel: string; placeholder?: string;
   panel: (id: string | null) => ReactNode; value?: string | null; onChange?: (id: string) => void; legend?: boolean; };
 export function GeoExplorer({ initial = null, param, selectLabel, placeholder, panel, value, onChange, legend = true, ...map }: Props) {

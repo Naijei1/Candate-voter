@@ -1,4 +1,4 @@
-import { PageShell, SourceFooter } from "@/components/layout"; import { pageMeta } from "@/lib/site"; import { ExtLink } from "@/components/tv/ExtLink";
+import { PageShell, SourceFooter } from "@/components/layout"; import { pageMeta } from "@/lib/model"; import { ExtLink } from "@/components/tv/ExtLink";
 import { RaceSection } from "@/components/tv/RaceCard"; import { KY_BALLOT_SOURCES, allRaces } from "@/lib/view"; import { stateConfig } from "@/lib/model";
 export const metadata = pageMeta({ title: "Candidates", path: "/candidates" });
 export const revalidate = 3600;

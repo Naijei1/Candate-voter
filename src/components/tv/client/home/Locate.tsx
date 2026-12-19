@@ -1,5 +1,5 @@
 "use client";
-import { Button, Icon, Input, TextLink } from "@/components/ui"; import { stateName } from "@/lib/model"; import { useZip, type Match } from "@/lib/useZip";
+import { Button, Icon, Input, TextLink } from "@/components/ui"; import { stateName } from "@/lib/model"; import { useZip, type Match } from "@/lib/hooks";
 import { type ZipRace } from "@/lib/view";
 export function MatchView({ match, races, onClear }: { match: Match; races: Record<string, ZipRace>; onClear?: () => void; }) { return (<div className="card mt-3" role="status">
     <p className="flex items-center gap-2 flex-wrap"><Icon name="pin" size="sm" /><b>{match.label}</b>{onClear ? (<Button variant="ghost" size="sm" type="button" onClick={onClear}>Clear</Button>) : null}</p>

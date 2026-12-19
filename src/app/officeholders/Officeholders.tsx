@@ -3,7 +3,7 @@ import { CommitteeRoles, CommitteeSourceLine, IncomingElsewhere, IncomingList, S
 import { ExtLink } from "@/components/tv/ExtLink"; import { Icon } from "@/components/ui"; import { StatePick } from "@/components/tv/StateExplorer";
 import { incomingFor, memberByBioguide } from "@/lib/officials"; import { dayLabel, stateConfig, statePath } from "@/lib/model";
 import { currentKentuckyOfficeholders, KY_CONGRESSIONAL_ROSTER_SOURCE, kyStatewide, type StatewideOfficial, portraitFor, RESULTS_SOURCE, RESULTS_VISIBLE, winnerName, allRaces } from "@/lib/view";
-import { initials, partyInfo } from "@/lib/site";
+import { initials, partyInfo } from "@/lib/model";
 type Row = { key: string; bioguide: string; name: string; url: string; party: string; line: string; photo: string | null; race?: { href: string; title: string } | null };
 function Person({ row }: { row: Row }) { return (<li className="grid gap-5 p-3 rounded-none md:grid-cols-2">
       <span className={`oph w-16 h-20 rounded-card overflow-hidden flex-none grid place-items-center${row.photo ? "" : " noimg"}`}>{row.photo ? <img src={row.photo} alt="" width={64} height={80} loading="lazy" /> : <span className="ini">{initials(row.name)}</span>}</span>

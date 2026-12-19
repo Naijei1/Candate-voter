@@ -1,4 +1,4 @@
-import type { MetadataRoute } from "next"; import { withBasePath, brand } from "@/lib/site";
+import type { MetadataRoute } from "next"; import { withBasePath, brand } from "@/lib/model";
 
 export default function manifest(): MetadataRoute.Manifest { return { name: brand.name, short_name: brand.shortName, description: brand.description,
     start_url: withBasePath("/"), scope: withBasePath("/"), display: "standalone", background_color: "#14171A", theme_color: "#14171A",

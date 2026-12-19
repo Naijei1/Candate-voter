@@ -1,8 +1,8 @@
-import { PageShell } from "@/components/layout"; import type { Metadata } from "next"; import { withBasePath } from "@/lib/site";
+import { PageShell } from "@/components/layout"; import type { Metadata } from "next"; import { withBasePath } from "@/lib/model";
 import { followReturnPath, cognitoSettings, googleSignInConfigured } from "@/lib/auth"; import { SignInForm } from "@/components/auth";
 export const metadata: Metadata = { alternates: { canonical: "/sign-in" }, title: "Sign in" };
 export const dynamic = "force-dynamic";
 export default async function SignInPage({ searchParams }: { searchParams: Promise<{ error?: string | string[]; returnTo?: string | string[] }> }) { const params = await searchParams; const returnTo = followReturnPath(params.returnTo); const start = withBasePath("/sign-in/google/start");
   const googleUrl = googleSignInConfigured() ? returnTo ? `${start}?returnTo=${encodeURIComponent(returnTo)}` : start : null;
-  return (<PageShell as="article" className="auth" title="Sign in" lede={<>Sign in to get email alerts for the races and candidates you follow. Everything else on THE VOTE works without an account.</>}>
+  return (<PageShell as="article" className="auth" title="Sign in" lede={<>Sign in to see your watchlist. Everything else on THE VOTE works without an account.</>}>
       <SignInForm configured={cognitoSettings() !== null} googleUrl={googleUrl} googleError={params.error === "google"} returnTo={returnTo} /></PageShell>); }

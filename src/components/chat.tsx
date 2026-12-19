@@ -1,8 +1,8 @@
 "use client";
 import { ExtLink } from "@/components/tv/ExtLink"; import { Button, Chip, Input, NavigationLink as Link, TextLink } from "@/components/ui";
-import { History, saveSession, applyAskBinding, empty, readSession, useSend } from "@/lib/chat-history";
+import { History, saveSession, applyAskBinding, empty, readSession, useSend } from "@/lib/hooks";
 import { ChatContextInput, ChatSource, InlineNode, askHistoryKey, citationLink, displayText, errorCopy, parseMarkdown, resolveEntities } from "@/lib/model";
-import { basePathFromEnv } from "@/lib/site"; import React, { ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { basePathFromEnv } from "@/lib/model"; import React, { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 export function useChat(persist = true) {
   const [state, render] = useState(empty); const current = useRef(state); const active = useRef<AbortController | null>(null);
   const resolved = useRef<ChatContextInput>({}); const update = useCallback((patch: Partial<History>) => {

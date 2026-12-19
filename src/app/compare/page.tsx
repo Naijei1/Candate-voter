@@ -1,4 +1,4 @@
-import { Button, Icon } from "@/components/ui"; import { pageMeta, section } from "@/lib/site"; import { PageShell, wrapperClasses } from "@/components/layout";
+import { Button, Icon } from "@/components/ui"; import { pageMeta, section } from "@/lib/model"; import { PageShell, wrapperClasses } from "@/components/layout";
 import { HomeCompare } from "@/components/tv/home/HomeView";
 export const metadata = pageMeta({ title: "Compare", path: "/compare" });
 export default function ComparePage() { return (<div> <PageShell nested title="Compare" crumbs={[{ href: "/", label: "Home" }, { label: "Compare" }]} headerClassName="mb-8 text-left" lede="Pick a race and any two candidates. Each issue shows what both said, with the source for every line." />

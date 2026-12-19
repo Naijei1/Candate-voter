@@ -1,4 +1,4 @@
-import type { MetadataRoute } from "next"; import { PRODUCTION_ORIGIN } from "@/lib/api"; import { normalizeBasePath, countySlug } from "@/lib/site";
+import type { MetadataRoute } from "next"; import { PRODUCTION_ORIGIN } from "@/lib/api"; import { normalizeBasePath, countySlug } from "@/lib/model";
 import { kyBallotSeed } from "@/lib/view"; import { stateMap } from "@/lib/geo";
 
 import { enabledStates, statePath } from "@/lib/model";

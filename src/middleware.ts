@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { stateFromParam, enabledStates } from "./lib/model";
-import { cognitoSettings, InvalidRefreshTokenError, refreshIdToken, ID_COOKIE, ID_MAX_AGE, REFRESH_COOKIE, sessionCookie, shouldRefresh } from "./lib/session";
+import { cognitoSettings, InvalidRefreshTokenError, refreshIdToken, ID_COOKIE, ID_MAX_AGE, REFRESH_COOKIE, sessionCookie, shouldRefresh } from "./lib/auth";
 
 const redirects = new Map(Object.entries({ "/admin": "/", "/polls": "/news", "/measures": "/states/ky", "/media": "/news", "/history": "/officeholders" }));
 export async function middleware(request: NextRequest) {

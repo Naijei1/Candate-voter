@@ -2,7 +2,7 @@ import { Input, Icon } from "@/components/ui"; import { Section, DataTable, Page
 import { ReportButton } from "@/components/tv/client/Report"; import { SourceFilter } from "@/components/tv/client/NewsFeed"; import { ExtLink } from "@/components/tv/ExtLink";
 type Status = "working" | "demonstration" | "awaiting" | "planned";
 const STATUS_LABEL: Record<Status, string> = { working: "Working", demonstration: "Demonstration", awaiting: "Awaiting content", planned: "Planned" };
-import { sourceDirectory } from "@/lib/sources";
+import { sourceDirectory } from "@/lib/view";
 export default async function SourcesPage() {
   const { coverage, groups, credits } = await sourceDirectory();
   return (<PageShell nested crumbs={[{ href: "/", label: "Home" }, { label: "Sources and methodology" }]} title="Sources and methodology" >

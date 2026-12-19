@@ -1,4 +1,4 @@
-import { pageMeta } from "@/lib/site"; import { Button } from "@/components/ui"; import { AskChat } from "@/components/chat"; import { PageShell } from "@/components/layout";
+import { pageMeta } from "@/lib/model"; import { Button } from "@/components/ui"; import { AskChat } from "@/components/chat"; import { PageShell } from "@/components/layout";
 import { SAMPLE_QUESTIONS } from "@/components/tv/home/HomeView"; import { federalAskQuestions, DEFAULT_STATE, hasFullGuide, stateConfig, stateFromParam } from "@/lib/model";
 
 export const metadata = pageMeta({ title: "AI Tool", path: "/ask" });

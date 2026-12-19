@@ -1,0 +1,656 @@
+{
+  "zipDistricts": {
+    "40507": {
+      "state": "KY",
+      "districts": [
+        "06"
+      ]
+    }
+  },
+  "facts": {
+    "AL": {
+      "fips": "01",
+      "zones": [
+        "America/Chicago"
+      ],
+      "name": "Alabama",
+      "seats": 7
+    },
+    "AK": {
+      "fips": "02",
+      "zones": [
+        "America/Anchorage",
+        "America/Adak"
+      ],
+      "name": "Alaska",
+      "seats": 1
+    },
+    "AZ": {
+      "fips": "04",
+      "zones": [
+        "America/Phoenix"
+      ],
+      "name": "Arizona",
+      "seats": 9
+    },
+    "AR": {
+      "fips": "05",
+      "zones": [
+        "America/Chicago"
+      ],
+      "name": "Arkansas",
+      "seats": 4
+    },
+    "CA": {
+      "fips": "06",
+      "zones": [
+        "America/Los_Angeles"
+      ],
+      "name": "California",
+      "seats": 52
+    },
+    "CO": {
+      "fips": "08",
+      "zones": [
+        "America/Denver"
+      ],
+      "name": "Colorado",
+      "seats": 8
+    },
+    "CT": {
+      "fips": "09",
+      "zones": [
+        "America/New_York"
+      ],
+      "name": "Connecticut",
+      "seats": 5
+    },
+    "DE": {
+      "fips": "10",
+      "zones": [
+        "America/New_York"
+      ],
+      "name": "Delaware",
+      "seats": 1
+    },
+    "FL": {
+      "fips": "12",
+      "zones": [
+        "America/New_York",
+        "America/Chicago"
+      ],
+      "name": "Florida",
+      "seats": 28
+    },
+    "GA": {
+      "fips": "13",
+      "zones": [
+        "America/New_York"
+      ],
+      "name": "Georgia",
+      "seats": 14
+    },
+    "HI": {
+      "fips": "15",
+      "zones": [
+        "Pacific/Honolulu"
+      ],
+      "name": "Hawaii",
+      "seats": 2
+    },
+    "ID": {
+      "fips": "16",
+      "zones": [
+        "America/Boise",
+        "America/Los_Angeles"
+      ],
+      "name": "Idaho",
+      "seats": 2
+    },
+    "IL": {
+      "fips": "17",
+      "zones": [
+        "America/Chicago"
+      ],
+      "name": "Illinois",
+      "seats": 17
+    },
+    "IN": {
+      "fips": "18",
+      "zones": [
+        "America/Indiana/Indianapolis",
+        "America/Chicago"
+      ],
+      "name": "Indiana",
+      "seats": 9
+    },
+    "IA": {
+      "fips": "19",
+      "zones": [
+        "America/Chicago"
+      ],
+      "name": "Iowa",
+      "seats": 4
+    },
+    "KS": {
+      "fips": "20",
+      "zones": [
+        "America/Chicago",
+        "America/Denver"
+      ],
+      "name": "Kansas",
+      "seats": 4
+    },
+    "KY": {
+      "fips": "21",
+      "zones": [
+        "America/New_York",
+        "America/Chicago"
+      ],
+      "name": "Kentucky",
+      "seats": 6
+    },
+    "LA": {
+      "fips": "22",
+      "zones": [
+        "America/Chicago"
+      ],
+      "name": "Louisiana",
+      "seats": 6
+    },
+    "ME": {
+      "fips": "23",
+      "zones": [
+        "America/New_York"
+      ],
+      "name": "Maine",
+      "seats": 2
+    },
+    "MD": {
+      "fips": "24",
+      "zones": [
+        "America/New_York"
+      ],
+      "name": "Maryland",
+      "seats": 8
+    },
+    "MA": {
+      "fips": "25",
+      "zones": [
+        "America/New_York"
+      ],
+      "name": "Massachusetts",
+      "seats": 9
+    },
+    "MI": {
+      "fips": "26",
+      "zones": [
+        "America/Detroit",
+        "America/Menominee"
+      ],
+      "name": "Michigan",
+      "seats": 13
+    },
+    "MN": {
+      "fips": "27",
+      "zones": [
+        "America/Chicago"
+      ],
+      "name": "Minnesota",
+      "seats": 8
+    },
+    "MS": {
+      "fips": "28",
+      "zones": [
+        "America/Chicago"
+      ],
+      "name": "Mississippi",
+      "seats": 4
+    },
+    "MO": {
+      "fips": "29",
+      "zones": [
+        "America/Chicago"
+      ],
+      "name": "Missouri",
+      "seats": 8
+    },
+    "MT": {
+      "fips": "30",
+      "zones": [
+        "America/Denver"
+      ],
+      "name": "Montana",
+      "seats": 2
+    },
+    "NE": {
+      "fips": "31",
+      "zones": [
+        "America/Chicago",
+        "America/Denver"
+      ],
+      "name": "Nebraska",
+      "seats": 3
+    },
+    "NV": {
+      "fips": "32",
+      "zones": [
+        "America/Los_Angeles"
+      ],
+      "name": "Nevada",
+      "seats": 4
+    },
+    "NH": {
+      "fips": "33",
+      "zones": [
+        "America/New_York"
+      ],
+      "name": "New Hampshire",
+      "seats": 2
+    },
+    "NJ": {
+      "fips": "34",
+      "zones": [
+        "America/New_York"
+      ],
+      "name": "New Jersey",
+      "seats": 12
+    },
+    "NM": {
+      "fips": "35",
+      "zones": [
+        "America/Denver"
+      ],
+      "name": "New Mexico",
+      "seats": 3
+    },
+    "NY": {
+      "fips": "36",
+      "zones": [
+        "America/New_York"
+      ],
+      "name": "New York",
+      "seats": 26
+    },
+    "NC": {
+      "fips": "37",
+      "zones": [
+        "America/New_York"
+      ],
+      "name": "North Carolina",
+      "seats": 14
+    },
+    "ND": {
+      "fips": "38",
+      "zones": [
+        "America/Chicago",
+        "America/Denver"
+      ],
+      "name": "North Dakota",
+      "seats": 1
+    },
+    "OH": {
+      "fips": "39",
+      "zones": [
+        "America/New_York"
+      ],
+      "name": "Ohio",
+      "seats": 15
+    },
+    "OK": {
+      "fips": "40",
+      "zones": [
+        "America/Chicago"
+      ],
+      "name": "Oklahoma",
+      "seats": 5
+    },
+    "OR": {
+      "fips": "41",
+      "zones": [
+        "America/Boise",
+        "America/Los_Angeles"
+      ],
+      "display": "America/Los_Angeles",
+      "name": "Oregon",
+      "seats": 6
+    },
+    "PA": {
+      "fips": "42",
+      "zones": [
+        "America/New_York"
+      ],
+      "name": "Pennsylvania",
+      "seats": 17
+    },
+    "RI": {
+      "fips": "44",
+      "zones": [
+        "America/New_York"
+      ],
+      "name": "Rhode Island",
+      "seats": 2
+    },
+    "SC": {
+      "fips": "45",
+      "zones": [
+        "America/New_York"
+      ],
+      "name": "South Carolina",
+      "seats": 7
+    },
+    "SD": {
+      "fips": "46",
+      "zones": [
+        "America/Chicago",
+        "America/Denver"
+      ],
+      "name": "South Dakota",
+      "seats": 1
+    },
+    "TN": {
+      "fips": "47",
+      "zones": [
+        "America/New_York",
+        "America/Chicago"
+      ],
+      "display": "America/Chicago",
+      "name": "Tennessee",
+      "seats": 9
+    },
+    "TX": {
+      "fips": "48",
+      "zones": [
+        "America/Chicago",
+        "America/Denver"
+      ],
+      "name": "Texas",
+      "seats": 38
+    },
+    "UT": {
+      "fips": "49",
+      "zones": [
+        "America/Denver"
+      ],
+      "name": "Utah",
+      "seats": 4
+    },
+    "VT": {
+      "fips": "50",
+      "zones": [
+        "America/New_York"
+      ],
+      "name": "Vermont",
+      "seats": 1
+    },
+    "VA": {
+      "fips": "51",
+      "zones": [
+        "America/New_York"
+      ],
+      "name": "Virginia",
+      "seats": 11
+    },
+    "WA": {
+      "fips": "53",
+      "zones": [
+        "America/Los_Angeles"
+      ],
+      "name": "Washington",
+      "seats": 10
+    },
+    "WV": {
+      "fips": "54",
+      "zones": [
+        "America/New_York"
+      ],
+      "name": "West Virginia",
+      "seats": 2
+    },
+    "WI": {
+      "fips": "55",
+      "zones": [
+        "America/Chicago"
+      ],
+      "name": "Wisconsin",
+      "seats": 8
+    },
+    "WY": {
+      "fips": "56",
+      "zones": [
+        "America/Denver"
+      ],
+      "name": "Wyoming",
+      "seats": 1
+    }
+  },
+  "fips": {
+    "10": "DE",
+    "11": "DC",
+    "12": "FL",
+    "13": "GA",
+    "15": "HI",
+    "16": "ID",
+    "17": "IL",
+    "18": "IN",
+    "19": "IA",
+    "20": "KS",
+    "21": "KY",
+    "22": "LA",
+    "23": "ME",
+    "24": "MD",
+    "25": "MA",
+    "26": "MI",
+    "27": "MN",
+    "28": "MS",
+    "29": "MO",
+    "30": "MT",
+    "31": "NE",
+    "32": "NV",
+    "33": "NH",
+    "34": "NJ",
+    "35": "NM",
+    "36": "NY",
+    "37": "NC",
+    "38": "ND",
+    "39": "OH",
+    "40": "OK",
+    "41": "OR",
+    "42": "PA",
+    "44": "RI",
+    "45": "SC",
+    "46": "SD",
+    "47": "TN",
+    "48": "TX",
+    "49": "UT",
+    "50": "VT",
+    "51": "VA",
+    "53": "WA",
+    "54": "WV",
+    "55": "WI",
+    "56": "WY",
+    "60": "AS",
+    "66": "GU",
+    "69": "MP",
+    "72": "PR",
+    "78": "VI",
+    "01": "AL",
+    "02": "AK",
+    "04": "AZ",
+    "05": "AR",
+    "06": "CA",
+    "08": "CO",
+    "09": "CT"
+  },
+  "electionOffices": {
+    "source": "USAGov, State election offices",
+    "sourceUrl": "https://www.usa.gov/state-election-office",
+    "retrievedAt": "2026-12-02",
+    "offices": {
+      "AK": "https://www.elections.alaska.gov/",
+      "AL": "https://www.sos.alabama.gov/alabama-votes",
+      "AR": "https://www.sos.arkansas.gov/elections",
+      "AZ": "https://azsos.gov/elections",
+      "CA": "https://www.sos.ca.gov/elections",
+      "CO": "https://www.sos.state.co.us/pubs/elections/main.html",
+      "CT": "https://portal.ct.gov/sots/common-elements/v5-template---redesign/elections--voting--home-page",
+      "DE": "https://elections.delaware.gov/index.shtml",
+      "FL": "https://www.dos.myflorida.com/elections/",
+      "GA": "https://sos.ga.gov/elections-division-georgia-secretary-states-office",
+      "HI": "https://elections.hawaii.gov/",
+      "IA": "https://sos.iowa.gov/elections/voterinformation/index.html",
+      "ID": "https://voteidaho.gov/",
+      "IL": "https://www.elections.il.gov/",
+      "IN": "https://indianavoters.in.gov/",
+      "KS": "https://sos.ks.gov/elections/elections.html",
+      "KY": "https://elect.ky.gov/Pages/default.aspx",
+      "LA": "https://www.sos.la.gov/ElectionsAndVoting/Pages/default.aspx",
+      "MA": "https://www.sec.state.ma.us/divisions/elections/elections-and-voting.htm",
+      "MD": "https://elections.maryland.gov/",
+      "ME": "https://www.maine.gov/sos/cec/elec/index.html",
+      "MI": "https://www.michigan.gov/sos/elections",
+      "MN": "https://www.sos.state.mn.us/elections-voting/",
+      "MO": "https://www.sos.mo.gov/elections/",
+      "MS": "https://www.sos.ms.gov/elections-voting",
+      "MT": "https://sosmt.gov/elections/",
+      "NC": "https://www.ncsbe.gov/",
+      "ND": "https://vip.sos.nd.gov/PortalList.aspx",
+      "NE": "https://www.nebraska.gov/featured/elections-voting/",
+      "NH": "https://www.sos.nh.gov/elections/voters",
+      "NJ": "https://www.nj.gov/state/elections/vote.shtml",
+      "NM": "https://www.sos.nm.gov/voting-and-elections/voter-information-portal-nmvote-org/",
+      "NV": "https://www.nvsos.gov/sos/elections",
+      "NY": "https://www.elections.ny.gov/",
+      "OH": "https://www.sos.state.oh.us/elections/voters/",
+      "OK": "https://oklahoma.gov/elections.html",
+      "OR": "https://sos.oregon.gov/voting-elections/Pages/default.aspx",
+      "PA": "https://www.dos.pa.gov/VotingElections/Pages/default.aspx",
+      "RI": "https://vote.sos.ri.gov/",
+      "SC": "https://www.scvotes.org/",
+      "SD": "https://sdsos.gov/elections-voting/default.aspx",
+      "TN": "https://sos.tn.gov/elections",
+      "TX": "https://www.sos.state.tx.us/elections/index.shtml",
+      "UT": "https://vote.utah.gov/",
+      "VA": "https://www.elections.virginia.gov/",
+      "VT": "https://sos.vermont.gov/elections/",
+      "WA": "https://www.sos.wa.gov/elections",
+      "WI": "https://myvote.wi.gov/en-us/",
+      "WV": "https://sos.wv.gov/elections/pages/default.aspx",
+      "WY": "https://sos.wyo.gov/Elections/Default.aspx"
+    }
+  },
+  "GENERIC_MAP_HINTS": {
+    "fitPad": 20,
+    "localLatitude": false,
+    "compactLabelDistricts": [],
+    "hideHouseLegend": false
+  },
+  "CLASS_STATES": {
+    "1": [
+      "AZ",
+      "CA",
+      "CT",
+      "DE",
+      "FL",
+      "HI",
+      "IN",
+      "ME",
+      "MD",
+      "MA",
+      "MI",
+      "MN",
+      "MS",
+      "MO",
+      "MT",
+      "NE",
+      "NV",
+      "NJ",
+      "NM",
+      "NY",
+      "ND",
+      "OH",
+      "PA",
+      "RI",
+      "TN",
+      "TX",
+      "UT",
+      "VT",
+      "VA",
+      "WA",
+      "WV",
+      "WI",
+      "WY"
+    ],
+    "2": [
+      "AL",
+      "AK",
+      "AR",
+      "CO",
+      "DE",
+      "GA",
+      "ID",
+      "IL",
+      "IA",
+      "KS",
+      "KY",
+      "LA",
+      "ME",
+      "MA",
+      "MI",
+      "MN",
+      "MS",
+      "MT",
+      "NE",
+      "NH",
+      "NJ",
+      "NM",
+      "NC",
+      "OK",
+      "OR",
+      "RI",
+      "SC",
+      "SD",
+      "TN",
+      "TX",
+      "VA",
+      "WV",
+      "WY"
+    ],
+    "3": [
+      "AL",
+      "AK",
+      "AZ",
+      "AR",
+      "CA",
+      "CO",
+      "CT",
+      "FL",
+      "GA",
+      "HI",
+      "ID",
+      "IL",
+      "IN",
+      "IA",
+      "KS",
+      "KY",
+      "LA",
+      "MD",
+      "MO",
+      "NV",
+      "NH",
+      "NY",
+      "NC",
+      "ND",
+      "OH",
+      "OK",
+      "OR",
+      "PA",
+      "SC",
+      "SD",
+      "UT",
+      "VT",
+      "WA",
+      "WI"
+    ]
+  }
+}

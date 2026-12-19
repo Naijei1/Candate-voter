@@ -1,5 +1,5 @@
 import { Section, SourceFooter } from "@/components/layout"; import { ExtLink } from "@/components/tv/ExtLink";
-import { DIRECTORY_AS_OF, DIRECTORY_CENSUS_URL, GOVERNMENT_TYPES, countByType, governmentSummary, loadGovernments } from "@/lib/local"; import { dayLabel } from "@/lib/model";
+import { DIRECTORY_AS_OF, DIRECTORY_CENSUS_URL, GOVERNMENT_TYPES, countByType, governmentSummary, loadGovernments } from "@/lib/officials"; import { dayLabel } from "@/lib/model";
 const number = new Intl.NumberFormat("en-US");
 export function GovernmentSourceLine() {
   return (<SourceFooter>Source:{" "}<ExtLink href={DIRECTORY_CENSUS_URL} icon>U.S. Census Bureau, Government Units Listing</ExtLink>, as of {dayLabel(DIRECTORY_AS_OF)} (public domain). Websites are as governments reported them to the Census and may have changed.</SourceFooter>); }

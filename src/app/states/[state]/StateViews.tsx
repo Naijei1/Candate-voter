@@ -1,10 +1,10 @@
 import { Icon } from "@/components/ui"; import { PageHeader, StatGrid, wrapperClasses, Section, sectionClasses, sectionTitleClasses, SourceFooter } from "@/components/layout";
-import { TextLink, NavigationLink as Link } from "@/components/ui"; import calendar from "../../../../data/ky-election-calendar.json"; import { FollowButton } from "@/components/tv/client/Follow";
+import { TextLink, NavigationLink as Link } from "@/components/ui"; import { KY_ELECTION_CALENDAR as calendar } from "@/lib/view"; import { FollowButton } from "@/components/tv/client/Follow";
 import { CountyPicker, DistrictPicker, SenateMap, CountyJump } from "@/components/tv/client/Maps"; import { ReportButton } from "@/components/tv/client/Report";
 import { Tabs } from "@/components/tv/client/Guide"; import { Crumbs, NextNote } from "@/components/ui"; import { ExtLink } from "@/components/tv/ExtLink";
 import { RaceCards, RaceRow, candidateCount, ElectionStatus, DelegationList, FederalRaces } from "@/components/tv/RaceCard"; import { KY_BALLOT_SOURCES, federalRecordsFor, allRaces, type RaceView } from "@/lib/view";
-import { dayLabel, longDayLabel, ELECTION_OFFICE_SOURCE, type FederalStateConfig, type FullStateConfig } from "@/lib/model"; import { countyRegions, stateMap, outlineMap } from "@/lib/geo"; import { LOCAL_CATEGORIES, localOffices } from "@/lib/local";
-import { countySlug, newsDirectory, MY_RACES_CRUMB } from "@/lib/site"; import { IncomingList, NewsSources } from "@/components/tv/Congress"; import { LocalGovernmentsSection } from "@/components/tv/LocalGovernments";
+import { dayLabel, longDayLabel, ELECTION_OFFICE_SOURCE, type FederalStateConfig, type FullStateConfig } from "@/lib/model"; import { countyRegions, stateMap, outlineMap } from "@/lib/geo"; import { LOCAL_CATEGORIES, localOffices } from "@/lib/officials";
+import { countySlug, newsDirectory, MY_RACES_CRUMB } from "@/lib/model"; import { IncomingList, NewsSources } from "@/components/tv/Congress"; import { LocalGovernmentsSection } from "@/components/tv/LocalGovernments";
 import { incomingFor, delegationFor, governorOf, GOVERNORS_AS_OF, hasGovernorRecord } from "@/lib/officials";
 
 type CalendarRow = { label: string; date: string; sourceUrl: string; sourceName: string; };

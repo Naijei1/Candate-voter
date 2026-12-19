@@ -1,7 +1,7 @@
-import { Button } from "@/components/ui"; import { RESULTS_VISIBLE, alertExamples, zipRaceIndex, racesToWatch, type WatchCard, compareRaces, electionMapData, feedLean, newsFeed } from "@/lib/view";
+import { Button } from "@/components/ui"; import { RESULTS_VISIBLE, filingUpdates, zipRaceIndex, racesToWatch, type WatchCard, compareRaces, electionMapData, feedLean, newsFeed } from "@/lib/view";
  import { stateConfig, dayLabel } from "@/lib/model";
 import { HeroFilm, ElectionMap } from "@/components/tv/client/home/ElectionMap"; import { ElectionStatus } from "@/components/tv/RaceCard";
-import { TextLink, NavigationLink as Link } from "@/components/ui"; import { ZipFinder } from "@/components/tv/client/home/Locate"; import { section } from "@/lib/site";
+import { TextLink, NavigationLink as Link } from "@/components/ui"; import { ZipFinder } from "@/components/tv/client/home/Locate"; import { section } from "@/lib/model";
 import { AskChat } from "@/components/chat"; import { ComparePreview } from "@/components/tv/client/home/ComparePreview";
 import { ExtLink } from "@/components/tv/ExtLink"; import { stateRows } from "@/components/tv/StateExplorer"; import {stateRegions} from "@/lib/geo"; import { type ReactNode } from "react";
 export function HomeHero() { const state = stateConfig(); return (<> <section className="relative isolate overflow-hidden text-center px-5 py-24" id="hero">
@@ -11,7 +11,7 @@ export function HomeHero() { const state = stateConfig(); return (<> <section cl
 export function HomeAffects({ headingLevel = 2 }: { headingLevel?: 1 | 2 }) { const state = stateConfig(), Heading = headingLevel === 1 ? "h1" : "h2";
   return <section className="wrap grid gap-8 md:grid-cols-2 py-14" id="affects">
     <div className="space-y-4"><Heading>What affects you</Heading><ZipFinder cycle={state.cycle} races={zipRaceIndex(state)} id="aff-zip" /><TextLink href="/ballot">Or pick your county</TextLink></div>
-    <div className="card space-y-4"><p className="eyebrow">Sample email alerts</p>{alertExamples().map(row => <p key={row.kind}><TextLink href={row.href}>{row.text}</TextLink> {row.date}</p>)}
+    <div className="card space-y-4"><p className="eyebrow">Recent filings</p>{filingUpdates().map(row => <p key={row.kind}><TextLink href={row.href}>{row.text}</TextLink> {row.date}</p>)}
     <Button href="/account">My watchlist</Button></div></section>; }
 export const SAMPLE_QUESTIONS = [ "How much has each Senate candidate raised?", "Who won the 6th District?", "Where does Zach Dembo stand on health care costs?", "Who ran in the 4th District?", "Who gives to Andy Barr’s campaign?", "What did Comer and Williams say about data centers?", ];
 export function HomeAsk() { const state = stateConfig(); return (<section className="py-14 bg-band" id="ask" aria-labelledby="h-ask"> <div className="wrap">

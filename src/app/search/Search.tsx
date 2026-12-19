@@ -1,5 +1,5 @@
 import { PageShell } from "@/components/layout"; import { Button, Input, Chip, Icon } from "@/components/ui"; import { TextLink, NavigationLink as Link } from "@/components/ui"; import { Fragment } from "react";
-import { ExtLink } from "@/components/tv/ExtLink"; import { withBasePath, searchIndex, type IndexEntry } from "@/lib/site"; import { dayLabel, stateConfig } from "@/lib/model";
+import { ExtLink } from "@/components/tv/ExtLink"; import { withBasePath, searchIndex, type IndexEntry } from "@/lib/model"; import { dayLabel, stateConfig } from "@/lib/model";
  import { newsFeed, allRaces, siteIndex } from "@/lib/view";
 type PageProps = { searchParams: Promise<{ q?: string | string[] }> };
 const KIND: Record<IndexEntry["g"], string> = { Pages: "Page", Races: "Race", Candidates: "Candidate", Committees: "Committee" };

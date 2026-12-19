@@ -1,7 +1,7 @@
 import { Icon } from "@/components/ui"; import { PageHeader, Section, sectionClasses, sectionTitleClasses, SourceFooter } from "@/components/layout";
 import { NavigationLink as Link } from "@/components/ui"; import { Crumbs, NextNote } from "@/components/ui"; import { LocalMap, LocalOffices } from "@/components/tv/client/Maps";
 import { ExtLink } from "@/components/tv/ExtLink"; import { CountyGovernmentsSection } from "@/components/tv/LocalGovernments"; import { RaceRow } from "@/components/tv/RaceCard";
-import { countyRegions,stateMap } from "@/lib/geo"; import { LOCAL_CATEGORIES, countyOffices, localOffices } from "@/lib/local"; import { stateConfig, statePath } from "@/lib/model";
+import { countyRegions,stateMap } from "@/lib/geo"; import { LOCAL_CATEGORIES, countyOffices, localOffices } from "@/lib/officials"; import { stateConfig, statePath } from "@/lib/model";
 import { allRaces } from "@/lib/view";
 export function CountyGuide({ county }: { county: ReturnType<typeof stateMap>["counties"][number] }) { const state = stateConfig(); const map = stateMap(); const taxonomy = localOffices(state.code); const offices = countyOffices(state.code, county.name); const races = allRaces(state);
   const senate = races.find((race) => race.office === "senate"); const house = races.filter((race) => race.office === "house" && county.districts.includes(Number(race.district))); const clerkName = `${county.name} County Clerk`; return (<div className="wrap page-root">

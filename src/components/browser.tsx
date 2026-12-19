@@ -1,13 +1,13 @@
 "use client";
-import { Button, DropdownMenu, Icon, NavigationLink as Link, Sheet, SheetTrigger } from "@/components/ui"; import { HOME_NAV, MOBILE_TAB_IDS, SECTIONS, sectionOf, PRIMARY, MORE, menuLabel, type SectionId } from "@/lib/site";
+import { Button, DropdownMenu, Icon, NavigationLink as Link, Sheet, SheetTrigger } from "@/components/ui"; import { HOME_NAV, MOBILE_TAB_IDS, SECTIONS, sectionOf, PRIMARY, MORE, menuLabel, type SectionId } from "@/lib/model";
 import { usePathname } from "next/navigation"; import Script from "next/script";
 import { useEffect, useState } from "react";
 const MOBILE_TABS = [{ ...HOME_NAV, id: "home" }, ...MOBILE_TAB_IDS.map(id => SECTIONS.find(item => item.id === id)!)];
-import { useKeyboardFlag } from "@/lib/useKeyboard";
+import { useKeyboardFlag } from "@/lib/hooks";
 export function MobileNavigation() { const path = usePathname(); useKeyboardFlag();
   return (<nav className="tabbar hidden" aria-label="Sections">{MOBILE_TABS.map((tab) => (<Link key={tab.id} href={tab.href} aria-current={path === tab.href ? "page" : path && sectionOf(path) === tab.id ? "location" : undefined}><Icon name={tab.icon} /><span>{tab.short}</span></Link>))}</nav>); }
 
-import { usePageviews, useVisits } from "@/lib/useVisits";
+import { usePageviews, useVisits } from "@/lib/hooks";
 export function ServiceWorker() { return useVisits(); }
 export function GoatCounter() {
   const { enabled, setReady } = usePageviews();

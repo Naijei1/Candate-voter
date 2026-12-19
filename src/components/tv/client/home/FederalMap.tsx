@@ -1,6 +1,6 @@
 "use client";
 import { GeoExplorer } from "@/components/GeoExplorer"; import { Button } from "@/components/ui";
-import { useDistricts } from "@/lib/useElection"; import type { StateRow } from "../Maps";
+import { useDistricts } from "@/lib/hooks"; import type { StateRow } from "../Maps";
 
 type Props = { state: StateRow; back: () => void; initial?: string | null; };
 

@@ -1,10 +1,10 @@
 import { DeleteCommand, DynamoDBDocumentClient, PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb"; import headers from "next/headers";
 import { NextRequest } from "next/server"; import assert, { deepEqual, equal, match } from "node:assert/strict"; import test, { describe } from "node:test";
 import { GET as callback } from "../src/app/sign-in/google/route"; import { GET as start } from "../src/app/sign-in/google/start/route";
-import { changeFollow, ID_COOKIE, ID_MAX_AGE, REFRESH_COOKIE, REFRESH_MAX_AGE, sessionCookie, shouldRefresh } from "../src/lib/auth";
-import { deviceKey, FOLLOW_LIMIT, FOLLOW_LIMIT_MESSAGE, followSortKey, followTarget, loadFollows, writeFollow } from "../src/lib/site";
+import { changeFollow } from "../src/lib/store"; import { ID_COOKIE, ID_MAX_AGE, REFRESH_COOKIE, REFRESH_MAX_AGE, sessionCookie, shouldRefresh } from "../src/lib/auth";
+import { deviceKey, FOLLOW_LIMIT, FOLLOW_LIMIT_MESSAGE, followSortKey, followTarget, loadFollows, writeFollow } from "../src/lib/model";
 import { amplifyServerEnvLines, mergeEnvFile, quoteEnvValue } from "../scripts/write-amplify-server-env.mjs";
-import { getCandidate, getCandidateFilings, getFreshness, getRace, getRaces, postAuthSignIn, postCorrection, postFollows, putAdminCopy, type ApiDeps } from "../src/lib/api";
+import { getCandidate, getCandidateFilings, getFreshness, getRace, getRaces, postAuthSignIn, postCorrection, postFollows, type ApiDeps } from "../src/lib/api";
 import { middleware } from "../src/middleware"; import { FORM2_SCOPE_NOTE, type IngestWatermark } from "../src/lib/model";
 import { MemoryVoterRepository } from "../src/lib/store";
 
@@ -62,7 +62,7 @@ describe("Cookie refresh", () => {
 });
 const request = (headers = {}) => new Request("https://vote.example/", { method: "POST", headers, body: JSON.stringify({ note: "Check date" }) });
 test("writes require same origin and JSON before authentication", async () => {
-  for (const write of [postAuthSignIn, postFollows, putAdminCopy]) {
+  for (const write of [postAuthSignIn, postFollows]) {
     for (const origin of ["https://evil.example", ""]) {
       const response = await write(request({ "content-type": "application/json", ...origin && { origin } }));
       equal(response.status, 403);
@@ -117,8 +117,8 @@ test("amplify server env copy allowlists the API key and drops the FEC key", () 
 });
 const endpoints = {
   GET: ["health", "compare", "auth/session", "v1/races", "v1/races/[raceId]", "v1/lookup/zip", "v1/candidates/[candidateId]", "v1/candidates/[candidateId]/filings", "v1/freshness"],
-  POST: ["alerts/dispatch", "admin/checks", "admin/corrections", "auth/sign-up", "auth/sign-out", "auth/sign-in", "chat", "corrections"],
-  PUT: ["alerts/email", "admin/copy"], "GET PUT": ["v1/me/preferences", "news/feed"], "DELETE GET PUT": ["v1/me/follows"], "POST PUT": ["admin/media"], "DELETE GET POST": ["follows"]
+  POST: ["auth/sign-up", "auth/sign-out", "auth/sign-in", "chat", "corrections"],
+  "GET PUT": ["v1/me/preferences", "news/feed"], "DELETE GET PUT": ["v1/me/follows"], "DELETE GET POST": ["follows"]
 };
 for (const [methods, paths] of Object.entries(endpoints)) for (const path of paths) test(`/api/${path} supports ${methods}`, async () => {
   const handlers = await import(`../src/app/api/${path}/route.ts`);

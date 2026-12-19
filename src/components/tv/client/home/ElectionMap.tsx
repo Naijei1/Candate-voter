@@ -1,10 +1,10 @@
 "use client";
 import { countyRegion } from "@/components/GeoExplorer"; import { GeoMap } from "@/components/GeoMap"; import { FederalMap } from "@/components/tv/client/home/FederalMap";
 import { ExtLink } from "@/components/tv/ExtLink"; import { Button, Chip, Icon, NavigationLink as Link, Select, TextLink, Tabs as UiTabs } from "@/components/ui";
-import { type GeoRegion } from "@/lib/region"; import { countySlug, withBasePath } from "@/lib/site"; import { HomePerson, MapOfficer, type ElectionMapData } from "@/lib/view";
+import { type GeoRegion } from "@/lib/region"; import { countySlug, withBasePath } from "@/lib/model"; import { HomePerson, MapOfficer, type ElectionMapData } from "@/lib/view";
 import { useRef, useState, type ReactNode } from "react"; import type { StateRow as GeoState } from "../Maps";
 
-import { useElection, type Level } from "@/lib/useElection"; import { useFilm, useOffscreen } from "@/lib/useMotion";
+import { useElection, type Level } from "@/lib/hooks"; import { useFilm, useOffscreen } from "@/lib/hooks";
 const LEVELS: Array<{ id: Level; label: string; }> = [{ id: "federal", label: "Federal" }, { id: "officers", label: "State Officers" }, { id: "local", label: "Local" },];
 function Person({ person }: { person: HomePerson | MapOfficer }) {
   const info = <>{person.photo && <img className="portrait w-10 h-10 rounded-ui" src={person.photo} alt="" loading="lazy" width={40} height={40} />}
@@ -12,7 +12,7 @@ function Person({ person }: { person: HomePerson | MapOfficer }) {
       <span className={`pt font-semibold ${person.party}`}>{person.partyTag}</span></span>{"won" in person && person.won && <span className="won">Won</span>}</>;
   return <li className="flex items-center gap-3 p-3">{"href" in person ? <Link className="flex items-center gap-3" href={person.href}>{info}</Link> : info}</li>;
 }
-export { zipSelection } from "@/lib/useElection";
+export { zipSelection } from "@/lib/hooks";
 export function ElectionMap({ data, states, usMap }: { data: ElectionMapData; states: GeoState[]; usMap: { regions: GeoRegion[]; viewBox: string; }; }) {
   const { base, zoomed, setZoomed, selected, level, fed, setFed, regions, fromZip, district, setDistrict, active, chooseState, county, setCounty, picked, pickedCounty, zoomIn, chooseLevel, back, state } = useElection(data, states);
   const overview = zoomed && fromZip && ( <div className="max-w-sm mx-auto"><GeoMap kind="state" idBase="home-map" label="United States" {...usMap} selected={selected}

@@ -1,13 +1,13 @@
 import type { NextConfig } from "next";
-import { normalizeBasePath, cityPageviewEndpoint } from "./src/lib/site";
+import { normalizeBasePath, cityPageviewEndpoint } from "./src/lib/model";
 
 const basePath = normalizeBasePath(process.env.NEXT_PUBLIC_BASE_PATH);
 
 const nextConfig: NextConfig = {
+  outputFileTracingRoot: process.cwd(),
   poweredByHeader: false,
   outputFileTracingIncludes: {
     "/": ["./public/geo/cd119/*.json"],
-    "/api/alerts/dispatch": ["./data/ky-certified-results.json"],
   },
   async redirects() {
     return [

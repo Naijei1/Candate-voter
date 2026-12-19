@@ -2,7 +2,7 @@ import { AccountMenu } from "@/components/auth"; import { Toast, YoursLink } fro
 import { MobileNavigation, NavigationDrawer, PrimaryNav, SearchButton } from "./browser"; import { ReportButton, ReportDialog } from "@/components/tv/client/Report";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { Button, Chip, Crumb, Crumbs, DropdownMenu, Empty, Icon, Input, NavigationLink as Link, Select, SelectProps, TextLink } from "@/components/ui";
-import { dayLabel, stateConfig, statePath } from "@/lib/model"; import { HOME_NAV, MORE, MY_RACES, PRIMARY, SECTIONS, WHERE_TO_VOTE, menuLabel } from "@/lib/site";
+import { dayLabel, stateConfig, statePath } from "@/lib/model"; import { HOME_NAV, MORE, MY_RACES, PRIMARY, SECTIONS, WHERE_TO_VOTE, menuLabel } from "@/lib/model";
 import { Key, ReactNode } from "react"; export { MobileNavigation }; export { GoatCounter, ServiceWorker } from "./browser";
 export function WhereToVote({ className = "ui-btn ui-btn--secondary ui-btn--md" }: { className?: string }) { const info = stateConfig().voterInfo; return (<ExtLink className={className} href={info.href} label={info.label} icon><Icon name="pin" size="sm" />{WHERE_TO_VOTE}</ExtLink>); }
 const DATA_CHECKED = "2026-11-22";

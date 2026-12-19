@@ -2,7 +2,7 @@ import { Button, Icon } from "@/components/ui"; import { PageHeader, SourceFoote
 import { notFound } from "next/navigation"; import { FollowButton } from "@/components/tv/client/Follow"; import { AskChat } from "@/components/chat";
 import { RaceReport, ReportButton } from "@/components/tv/client/Report"; import { Tabs } from "@/components/tv/client/Guide"; import { Crumbs, Empty, Face, NextNote } from "@/components/ui";
 import { ExtLink } from "@/components/tv/ExtLink"; import { NewsList } from "@/components/tv/Congress"; import { MoneyList } from "@/components/tv/MoneyView";
-import { RaceCards, ElectionNote, VoteRecord, FederalRaceRow } from "@/components/tv/RaceCard"; import { shortMoney, initials, lastName } from "@/lib/site"; import { dayLabel, stateConfig, statePath, type FederalStateConfig } from "@/lib/model";
+import { RaceCards, ElectionNote, VoteRecord, FederalRaceRow } from "@/components/tv/RaceCard"; import { shortMoney, initials, lastName } from "@/lib/model"; import { dayLabel, stateConfig, statePath, type FederalStateConfig } from "@/lib/model";
 import { KY_BALLOT_SOURCES, profileFor, type SocialAccount, stanceIssues, isWinner, winnerName, federalRaceFor, federalRaceTitle, raceQuestions, newsForRace, splitSentence, defaultPair, isHouseVote, stanceFor, voteChoice, type PersonView, type RaceView, raceTimeline, recordNote } from "@/lib/view"; import { CONGRESS_SOURCE, memberForRace } from "@/lib/officials";
 
 const OLD_TABS = { overview: "record", issues: "record", finance: "money", statements: "news", polls: "record" };

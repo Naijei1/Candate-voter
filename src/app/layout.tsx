@@ -1,4 +1,4 @@
-import { DocumentLink } from "@/components/ui"; import { pageMeta, brand, withBasePath } from "@/lib/site"; import type { Metadata, Viewport } from "next";
+import { DocumentLink } from "@/components/ui"; import { pageMeta, brand, withBasePath } from "@/lib/model"; import type { Metadata, Viewport } from "next";
 import { Public_Sans, Source_Serif_4 } from "next/font/google"; import { Suspense } from "react"; import { Chrome, GoatCounter, ServiceWorker } from "@/components/layout";
 import { SessionProvider } from "@/components/auth"; import { OfflineNotice } from "@/components/tv/client/Follow";
  import { PRODUCTION_ORIGIN } from "@/lib/api"; import "./globals.css";

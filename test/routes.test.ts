@@ -1,7 +1,7 @@
 import { unstable_getResponseFromNextConfig } from "next/experimental/testing/server"; import assert, { deepEqual, equal, match } from "node:assert/strict";
 import { PassThrough } from "node:stream"; import { text } from "node:stream/consumers"; import test from "node:test"; import React from "react";
 import { renderToPipeableStream } from "react-dom/server"; import nextConfig from "../next.config"; import robots from "../src/app/robots";
-import sitemap from "../src/app/sitemap"; import { SECTIONS } from "../src/lib/site"; import { NextRequest } from "next/server";
+import sitemap from "../src/app/sitemap"; import { SECTIONS } from "../src/lib/model"; import { NextRequest } from "next/server";
 import { middleware } from "../src/middleware";
 
 test("sitewide security headers coexist with asset caching", async () => {

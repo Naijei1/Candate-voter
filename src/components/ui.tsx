@@ -1,7 +1,7 @@
 "use client";
-import { useCorrection } from "@/lib/useCorrection";
-import { YoursLink } from "@/components/tv/client/Follow"; import { PartyInfo, initials, publishedCopy, withBasePath } from "@/lib/site";
-import { lockScroll, moveIndex, typeahead, useMenu, useSheet } from "@/lib/useMenu"; import { PersonView } from "@/lib/view"; import Link from "next/link";
+import { useCorrection } from "@/lib/hooks";
+import { YoursLink } from "@/components/tv/client/Follow"; import { PartyInfo, initials, withBasePath } from "@/lib/model";
+import { lockScroll, moveIndex, typeahead, useMenu, useSheet } from "@/lib/hooks"; import { PersonView } from "@/lib/view"; import Link from "next/link";
 
 import React, { AnchorHTMLAttributes, ButtonHTMLAttributes, ComponentProps, Fragment, InputHTMLAttributes, ReactNode, Ref, RefObject, TextareaHTMLAttributes, useId, useState } from "react";
 export function PartyTag({ party, size, corner }: { party: PartyInfo; size?: "sm"; corner?: boolean }) {
@@ -169,11 +169,6 @@ export function Textarea({ label, hideLabel, hint, error, size, fullWidth, autoG
           if (autoGrow) { const el = e.currentTarget; el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; }
           onInput?.(e); }} /></div><Messages {...field} hint={hint} error={error} /></div>; }
 
-export function CopyText({ text }: { text: string | null }) {
-  const [status, setStatus] = useState(""); const value = publishedCopy(text);
-  if (!value) return null;
-  async function copy(content: string) { try { await navigator.clipboard.writeText(content); setStatus("Copied"); } catch { setStatus("Select the text to copy it."); } }
-  return (<div><p>{value}</p><Button variant="ghost" size="sm" onClick={() => void copy(value)}>Copy text</Button><span role="status">{status}</span></div> ); }
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "icon";
 export type ButtonSize = "sm" | "md" | "lg";

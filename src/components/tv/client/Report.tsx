@@ -1,5 +1,5 @@
 "use client";
-import { Button, CorrectionForm, Icon, Sheet, TextLink } from "@/components/ui"; import { openReport, type ReportTarget } from "@/lib/device"; import { useSummary } from "@/lib/useSummary";
+import { Button, CorrectionForm, Icon, Sheet, TextLink } from "@/components/ui"; import { openReport, type ReportTarget } from "@/lib/hooks"; import { useSummary } from "@/lib/hooks";
 import { useEffect, useState } from "react";
 export function ReportButton({ candidateId, className, children }: { candidateId?: string; className?: string; children?: React.ReactNode; }) { return (<Button variant="ghost" size="sm" className={className} type="button" onClick={() => openReport({ candidateId })}>{children ?? (<><Icon name="flag" size="sm" />Report an error</>)}</Button>); }
 export function ReportDialog() {

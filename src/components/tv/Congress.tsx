@@ -1,6 +1,6 @@
 import { Section } from "@/components/layout"; import { SourceFooter } from "@/components/layout"; import { ExtLink } from "@/components/tv/ExtLink";
 import { assignmentsFor, COMMITTEE_SOURCE, type MemberAssignment, INCOMING, INCOMING_HEADING, MEMBERS_ELECT_HEADING, incomingCounts, incomingPhase, incomingSeatLabel, incomingSource, incomingStatusLabel, type IncomingDelegation, type IncomingSeat, type CongressMember, socialLabel, socialLinks, CONGRESS_SOURCE } from "@/lib/officials";
-import { StatePick } from "@/components/tv/StateExplorer"; import { dayLabel } from "@/lib/model"; import { type NewsSource, StateNewsDirectory, usageLine } from "@/lib/site";
+import { StatePick } from "@/components/tv/StateExplorer"; import { dayLabel } from "@/lib/model"; import { type NewsSource, StateNewsDirectory, usageLine } from "@/lib/model";
 import { feedLean, type FeedItem } from "@/lib/view";
 function partyClass(party: string | null): string { if (party && /^democrat/i.test(party)) return " dem"; if (party && /^republican/i.test(party)) return " rep"; return ""; }
 export function SocialLinks({ name, social }: { name: string; social: CongressMember["social"] | undefined }) { const links = socialLinks(social); if (links.length === 0) return null;

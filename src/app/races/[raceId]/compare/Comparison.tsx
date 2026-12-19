@@ -1,6 +1,6 @@
 import { PageHeader } from "@/components/layout"; import { Button, DropdownMenu, Icon } from "@/components/ui"; import { TextLink, NavigationLink as Link } from "@/components/ui"; import { SourceFooter } from "@/components/layout";
 import { ReactNode } from "react"; import { ReportButton } from "@/components/tv/client/Report"; import { Crumbs, Face, PartyTag, WonTag } from "@/components/ui";
-import { ExtLink } from "@/components/tv/ExtLink"; import { FundingBar, fundingCoverage, FundingKey } from "@/components/tv/MoneyView"; import { money as formatMoney, shortMoney, MY_RACES_CRUMB, lastName } from "@/lib/site";
+import { ExtLink } from "@/components/tv/ExtLink"; import { FundingBar, fundingCoverage, FundingKey } from "@/components/tv/MoneyView"; import { money as formatMoney, shortMoney, MY_RACES_CRUMB, lastName } from "@/lib/model";
 import { dayLabel, stateConfig } from "@/lib/model"; import { profileFor, stanceIssues, type Stance, isWinner, newsForRace, backgroundParts, isHouseVote, voteChoice, stanceFor, type PersonView, type RaceView, outsideFor, recordNote } from "@/lib/view";
 
 function compareHref(race: RaceView, a: string, b: string): string { return `/races/${race.raceId}/compare?a=${a}&b=${b}`; }

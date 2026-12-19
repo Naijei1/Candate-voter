@@ -1,4 +1,4 @@
-import { pageMeta } from "@/lib/site"; import { loadRace, federalRaceTitle, allRaces } from "@/lib/view"; import type { Metadata } from "next"; import { notFound } from "next/navigation";
+import { pageMeta } from "@/lib/model"; import { loadRace, federalRaceTitle, allRaces } from "@/lib/view"; import type { Metadata } from "next"; import { notFound } from "next/navigation";
 import { hasFullGuide, stateConfig, stateForFederalRaceId, type FederalStateConfig } from "@/lib/model"; import { RaceGuide, FederalRacePage, raceShape } from "./RaceViews";
 export const revalidate = 3600;
 type PageProps = { params: Promise<{ raceId: string }> };
