@@ -1,5 +1,5 @@
 import ky from "../../data/ky-ballot.json"; import site from "../../data/site.json"; const certifiedResultsData = ky.results; const calendar = ky.calendar; import { default as named } from "../../data/html-character-references.json"; const ballot = ky.roster;
-import { calendarDay, contestFields, dayLabel, federalRaceIds, isFederalRaceIdFor, loadPublicCandidates, longDayLabel, stateConfig, statePath, type Candidate, type FullStateConfig, type Race, type StateConfig, type ConverseFn, clean, committeeTitle, displayName, lettersKey as nameKey, money as formatMoney, raceTitle, shortMoney, lastName, partyInfo, roleLine, type IndexEntry, type PartyInfo, type PartyKey, sourceForFeed, type Side } from "./model";
+import { enabledStates, calendarDay, contestFields, dayLabel, federalRaceIds, isFederalRaceIdFor, loadPublicCandidates, longDayLabel, stateConfig, statePath, type Candidate, type FullStateConfig, type Race, type StateConfig, type ConverseFn, clean, committeeTitle, displayName, lettersKey as nameKey, money as formatMoney, raceTitle, shortMoney, lastName, partyInfo, roleLine, type IndexEntry, type PartyInfo, type PartyKey, sourceForFeed, type Side } from "./model";
 import { default as snapshot } from "../../data/ky-news-snapshot.json"; import { default as winners } from "../../data/ky-2026-general-winners.json"; import { default as headlines } from "../../data/ky-result-headlines.json"; import { inTerm, DIRECTORY_SOURCES } from "./officials"; import { default as kyOfficeholdersData } from "../../data/ky-congressional-officeholders.json";
 import { default as records } from "../data/ky-statewide.json"; import { default as stancesData } from "../../data/ky-stances.json"; import { default as photos } from "../../data/ky-photos.json"; import { default as overrides } from "../../data/ky-profile-overrides.json"; import { default as profilesData } from "../../data/ky-profiles.json"; import { default as counties } from "../../data/ky-counties.json";
 import { default as filings } from "../../data/ky-sos-filing-snapshot.json"; import { fundingFor, type FundingBreakdown } from "./finance"; import { default as feed } from "../../data/ky-fec-feed-finance.json"; import { type ApiRepository } from "./api"; import { DAILY_LIMIT_MESSAGE, createDynamoRepository, loadRaceIndex, logReadError, runWithReadAbort, type RateLimiter } from "./store";
@@ -114,7 +114,30 @@ export function backgroundParts(person: PersonView): Array<{ says: boolean; text
 export function stanceFor(id: string, issueId: string): Stance | null { return stancesFor(id).find(stance => stance.issueId === issueId) ?? null; }
 export function raceQuestions(race: RaceView): string[] { const name = race.office === "senate" ? "Senate" : race.short; return [`Where do the ${name} candidates stand on health care?`, `How much has each ${name} candidate raised?`]; } type ElectionStatus = { over: boolean; day: string; text: string; };
 export function electionStatus(state: StateConfig = stateConfig(), now: Date = new Date()): ElectionStatus { const today = calendarDay(now, state.displayTimeZone); const day = longDayLabel(state.generalElection); if (today > state.generalElection) return { over: true, day, text: `${state.name}’s general election was ${day}. It is over.` }; if (today === state.generalElection) return { over: false, day, text: `Today is election day in ${state.name}: ${day}.` }; return { over: false, day, text: `${state.name}’s general election is ${day}.` }; }
-function latestFiling() { const rows = feed.reports.filter(report => report.receiptDate && report.sourceUrl && kyPerson(report.candidateId)).sort((a, b) => b.receiptDate.localeCompare(a.receiptDate) || b.fileNumber.localeCompare(a.fileNumber)); const report = rows[0]; if (!report) return null; const hit = kyPerson(report.candidateId); return hit ? { report, person: hit.person, raceId: hit.race.raceId } : null; }
+function filingReports() {
+  return feed.reports.filter(report => report.receiptDate && report.sourceUrl && kyPerson(report.candidateId)
+    && Number.isFinite(Date.parse(report.receiptDate)));
+}
+
+export type Telemetry = { label: string; value: string; href?: string }[];
+
+export function heroTelemetry(): Telemetry {
+  const races = allRaces();
+  const candidates = new Set(races.flatMap(race => race.people.map(person => person.id).filter(Boolean)));
+  const counts: [string, number][] = [
+    ["States", enabledStates().length],
+    ["Races", races.length],
+    ["Candidates", candidates.size],
+    ["FEC filings", filingReports().length],
+  ];
+  const metrics = counts.filter(([, count]) => Number.isFinite(count) && count > 0)
+    .map(([label, count]) => ({ label, value: count.toLocaleString("en-US") }));
+  const latest = latestFiling();
+  if (latest) metrics.push({ label: "Latest filing", value: dayLabel(latest.report.receiptDate.slice(0, 10)) });
+  return metrics;
+}
+
+function latestFiling() { const rows = filingReports().sort((a, b) => b.receiptDate.localeCompare(a.receiptDate) || b.fileNumber.localeCompare(a.fileNumber)); const report = rows[0]; if (!report) return null; const hit = kyPerson(report.candidateId); return hit ? { report, person: hit.person, raceId: hit.race.raceId } : null; }
 type FederalCandidate = { id: string; name: string; party: string; writeIn: boolean; fecUrl: string | null; }; export type FederalRace = { raceId: string; office: "senate" | "house"; district: string | null; title: string; candidates: FederalCandidate[]; sourceUrl: string | null; empty: boolean; }; export type FederalRecords = { status: "ok"; races: FederalRace[]; refreshedAt: string | null; } | { status: "missing"; }; const READ_BUDGET_MS = 4_000;
 export function federalRaceTitle(race: Pick<Race, "office" | "district">, stateName: string): string { if (race.office === "senate") return `U.S. Senate, ${stateName}`; const district = race.district ?? "00"; return district === "00" ? `U.S. House at-large, ${stateName}` : `U.S. House District ${Number(district)}, ${stateName}`; }
 function raceOrder(a: FederalRace, b: FederalRace): number { if (a.office !== b.office) return a.office === "senate" ? -1 : 1; return (a.district ?? "").localeCompare(b.district ?? ""); }

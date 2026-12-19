@@ -90,7 +90,7 @@ export function GeoMap({ kind, idBase, label, viewBox, regions, selected, onSele
     const row = id ? byId.get(id) : undefined; const token = GEO_TOKENS[layer];
     return <g data-layer={layer} pointerEvents="none" aria-hidden="true">
       {row && <path data-region-id={id} className={layer === "selected" ? "geo-sel" : "geo-" + layer} aria-hidden="true" pointerEvents="none" d={row.d} fillRule="evenodd" vectorEffect="non-scaling-stroke" strokeLinejoin="round"
-        {...token} style={{ ...token, filter: "none" }} />}</g>; };
+        {...token} />}</g>; };
   return <svg data-hovered={hot ? true : undefined} data-geo={kind} viewBox={viewBox} role="group" aria-label={label + ". Arrow keys move between regions."}
     className="block w-full h-auto overflow-visible" style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent" }}
     onPointerLeave={clear} onMouseLeave={clear} onPointerCancel={clear} onTouchStart={clear}>
