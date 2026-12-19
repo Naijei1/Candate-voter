@@ -56,11 +56,7 @@ test("api routes return 401 without a key and do not read the repository", async
   const list = await getRaces(new Request("https://voter.example/api/v1/races"), calls);
   const race = await getRace(new Request("https://voter.example/api/v1/races/2026-senate-CA"), "2026-senate-CA", calls);
   const person = await getCandidate(new Request("https://voter.example/api/v1/candidates/S0CA00123"), "S0CA00123", calls);
-  const filings = await getCandidateFilings(
-    new Request("https://voter.example/api/v1/candidates/S0CA00123/filings"),
-    "S0CA00123",
-    calls,
-  );
+  const filings = await getCandidateFilings(new Request("https://voter.example/api/v1/candidates/S0CA00123/filings"), "S0CA00123", calls);
   for (const response of [fresh, list, race, person, filings]) {
     assert.equal(response.status, 401);
     assert.equal(response.headers.get("www-authenticate"), 'Bearer realm="candate"');
@@ -71,37 +67,17 @@ test("api routes return 401 without a key and do not read the repository", async
 
 test("a wrong key, a non-bearer scheme, and a missing server key are 401", async () => {
   const repo = new MemoryVoterRepository();
-  const wrong = await getFreshness(
-    new Request("https://voter.example/api/v1/freshness", { headers: { authorization: "Bearer other-key" } }),
-    deps(repo),
-  );
-  assert.equal(wrong.status, 401);
-
-  const header = await getFreshness(
-    new Request("https://voter.example/api/v1/freshness", { headers: { "x-api-key": "other-key" } }),
-    deps(repo),
-  );
-  assert.equal(header.status, 401);
-
-  const basic = await getFreshness(
-    new Request("https://voter.example/api/v1/freshness", { headers: { authorization: "Basic abc", "x-api-key": KEY } }),
-    deps(repo),
-  );
-  assert.equal(basic.status, 401);
-
-  const mismatch = await getFreshness(
-    new Request("https://voter.example/api/v1/freshness", {
-      headers: { authorization: `Bearer ${KEY}`, "x-api-key": "other-key" },
-    }),
-    deps(repo),
-  );
-  assert.equal(mismatch.status, 401);
-
-  const unset = await getFreshness(
-    new Request("https://voter.example/api/v1/freshness", { headers: { authorization: "Bearer test-key" } }),
-    deps(repo, { CANDATE_API_KEY: "  " }),
-  );
-  assert.equal(unset.status, 401);
+  const cases: [Record<string, string>, string?][] = [
+    [{ authorization: "Bearer other-key" }],
+    [{ "x-api-key": "other-key" }],
+    [{ authorization: "Basic abc", "x-api-key": KEY }],
+    [{ authorization: `Bearer ${KEY}`, "x-api-key": "other-key" }],
+    [{ authorization: "Bearer test-key" }, "  "],
+  ];
+  for (const [headers, key = KEY] of cases) {
+    const request = new Request("https://voter.example/api/v1/freshness", { headers });
+    assert.equal((await getFreshness(request, deps(repo, { CANDATE_API_KEY: key }))).status, 401);
+  }
 });
 
 test("bearer and x-api-key both authorize a freshness read", async () => {
@@ -128,10 +104,7 @@ test("bearer and x-api-key both authorize a freshness read", async () => {
   assert.equal(bearer.status, 200);
   assert.deepEqual(await bearer.json(), freshnessBody(watermark));
 
-  const apiKey = await getFreshness(
-    new Request("https://voter.example/api/v1/freshness", { headers: { "x-api-key": KEY } }),
-    deps(repo),
-  );
+  const apiKey = await getFreshness(new Request("https://voter.example/api/v1/freshness", { headers: { "x-api-key": KEY } }), deps(repo));
   assert.equal(apiKey.status, 200);
   assert.deepEqual(await apiKey.json(), freshnessBody(watermark));
 
@@ -143,10 +116,7 @@ test("bearer and x-api-key both authorize a freshness read", async () => {
 test("race list filters, paginates, and keeps domain fields", async () => {
   const repo = await seededRepository();
 
-  const filtered = await getRaces(
-    authed("https://voter.example/api/v1/races?cycle=2026&state=ca&office=Senate"),
-    deps(repo),
-  );
+  const filtered = await getRaces(authed("https://voter.example/api/v1/races?cycle=2026&state=ca&office=Senate"), deps(repo));
   assert.equal(filtered.status, 200);
   const body = await filtered.json();
   assert.deepEqual(body.cycles, [2026]);
@@ -236,11 +206,7 @@ test("empty house stubs stay on the state list and out of coverage", async () =>
   assert.equal(body.races[5].empty, undefined);
   assert.deepEqual(body.coverage.house, [{ cycle: 2026, state: "KY", districtsWithFilings: 3, districtsTotal: 6 }]);
 
-  const detail = await getRace(
-    authed("https://voter.example/api/v1/races/2026-house-KY-01"),
-    "2026-house-KY-01",
-    deps(repo),
-  );
+  const detail = await getRace(authed("https://voter.example/api/v1/races/2026-house-KY-01"), "2026-house-KY-01", deps(repo));
   assert.equal(detail.status, 200);
   const detailBody = await detail.json();
   assert.equal(detailBody.race.empty, true);
@@ -253,11 +219,7 @@ test("empty house stubs stay on the state list and out of coverage", async () =>
 test("race, candidate, and filing routes return stored shapes", async () => {
   const repo = await seededRepository();
 
-  const raceResponse = await getRace(
-    authed("https://voter.example/api/v1/races/2026-senate-CA"),
-    "2026-senate-CA",
-    deps(repo),
-  );
+  const raceResponse = await getRace(authed("https://voter.example/api/v1/races/2026-senate-CA"), "2026-senate-CA", deps(repo));
   assert.equal(raceResponse.status, 200);
   const raceBody = await raceResponse.json();
   assert.equal(raceBody.race.raceId, "2026-senate-CA");
@@ -273,40 +235,24 @@ test("race, candidate, and filing routes return stored shapes", async () => {
   assert.equal(raceBody.candidates[0].multiFilingNote, null);
   assert.deepEqual(raceBody.candidates[0].alternateFilings, []);
 
-  const missingRace = await getRace(
-    authed("https://voter.example/api/v1/races/2026-senate-NY"),
-    "2026-senate-NY",
-    deps(repo),
-  );
+  const missingRace = await getRace(authed("https://voter.example/api/v1/races/2026-senate-NY"), "2026-senate-NY", deps(repo));
   assert.equal(missingRace.status, 404);
 
-  const senateStub = await getRace(
-    authed("https://voter.example/api/v1/races/2026-senate-WY"),
-    "2026-senate-WY",
-    deps(repo),
-  );
+  const senateStub = await getRace(authed("https://voter.example/api/v1/races/2026-senate-WY"), "2026-senate-WY", deps(repo));
   assert.equal(senateStub.status, 200);
   const senateBody = await senateStub.json();
   assert.equal(senateBody.race.raceId, "2026-senate-WY");
   assert.equal(senateBody.race.empty, true);
   assert.deepEqual(senateBody.candidates, []);
 
-  const houseStub = await getRace(
-    authed("https://voter.example/api/v1/races/2026-house-WY-00"),
-    "2026-house-WY-00",
-    deps(repo),
-  );
+  const houseStub = await getRace(authed("https://voter.example/api/v1/races/2026-house-WY-00"), "2026-house-WY-00", deps(repo));
   assert.equal(houseStub.status, 200);
   const houseBody = await houseStub.json();
   assert.equal(houseBody.race.district, "00");
   assert.match(houseBody.race.title, /at-large/);
   assert.deepEqual(houseBody.candidates, []);
 
-  const candidateResponse = await getCandidate(
-    authed("https://voter.example/api/v1/candidates/S0CA00123"),
-    "S0CA00123",
-    deps(repo),
-  );
+  const candidateResponse = await getCandidate(authed("https://voter.example/api/v1/candidates/S0CA00123"), "S0CA00123", deps(repo));
   const candidateBody = await candidateResponse.json();
   assert.equal(candidateBody.candidate.displayName, "Ada Klein");
   assert.equal(candidateBody.candidate.partyAffiliation, "REP");
@@ -330,11 +276,7 @@ test("race, candidate, and filing routes return stored shapes", async () => {
   );
   assert.equal(missingFilings.status, 404);
 
-  const badId = await getCandidate(
-    authed("https://voter.example/api/v1/candidates/not%20an%20id"),
-    "not an id",
-    deps(repo),
-  );
+  const badId = await getCandidate(authed("https://voter.example/api/v1/candidates/not%20an%20id"), "not an id", deps(repo));
   assert.equal(badId.status, 404);
 });
 
@@ -353,11 +295,7 @@ test("route modules require a key before touching the table", async () => {
   const previous = process.env.CANDATE_API_KEY;
   delete process.env.CANDATE_API_KEY;
   try {
-    const routes = [
-      "../src/app/api/v1/freshness/route.ts",
-      "../src/app/api/v1/races/route.ts",
-      "../src/app/api/v1/lookup/zip/route.ts",
-    ];
+    const routes = ["../src/app/api/v1/freshness/route.ts", "../src/app/api/v1/races/route.ts", "../src/app/api/v1/lookup/zip/route.ts"];
     for (const path of routes) {
       const routeModule = await import(path);
       const response = await routeModule.GET(new Request("https://voter.example/api/v1/freshness"));
@@ -418,18 +356,11 @@ test("race index, state filter, and race detail share top-level refreshedAt", as
   assert.equal(stateBody.races.filter((item: Race) => item.office === "house").length, 52);
   assert.equal(stateBody.races.find((item: Race) => item.raceId === "2026-house-CA-07")?.empty, undefined);
   assert.equal(stateBody.races.find((item: Race) => item.raceId === "2026-house-CA-01")?.empty, true);
-  assert.equal(
-    stateBody.races.filter((item: Race) => item.office === "senate").map((item: Race) => item.raceId).join(),
-    "2026-senate-CA",
-  );
+  assert.equal(stateBody.races.filter((item: Race) => item.office === "senate").map((item: Race) => item.raceId).join(), "2026-senate-CA");
   assert.equal(stateBody.coverage.house[0].districtsWithFilings, 1);
   assert.equal(stateBody.coverage.house[0].districtsTotal, 52);
 
-  const raceResponse = await getRace(
-    authed("https://voter.example/api/v1/races/2026-senate-CA"),
-    "2026-senate-CA",
-    deps(repo),
-  );
+  const raceResponse = await getRace(authed("https://voter.example/api/v1/races/2026-senate-CA"), "2026-senate-CA", deps(repo));
   const raceBody = await raceResponse.json();
   assert.equal(raceBody.refreshedAt, updatedAt);
   assert.equal(raceBody.coverage.refreshedAt, updatedAt);
@@ -487,12 +418,7 @@ test("amplify server env copy allowlists the API key and drops the FEC key", () 
       FEC_API_KEY: "should-not-be-written",
       PATH: "/usr/bin",
     }),
-    [
-      "CANDATE_TABLE_NAME=candate-voter",
-      'CANDATE_API_KEY="test-key-#1"',
-      "AWS_REGION=us-east-1",
-      "NEXT_PUBLIC_BASE_PATH=/voter",
-    ],
+    ["CANDATE_TABLE_NAME=candate-voter", 'CANDATE_API_KEY="test-key-#1"', "AWS_REGION=us-east-1", "NEXT_PUBLIC_BASE_PATH=/voter"],
   );
   assert.equal(quoteEnvValue("ab$cd"), '"ab\\$cd"');
   assert.throws(() => amplifyServerEnvLines({ CANDATE_API_KEY: "line\nbreak" }), /single-line/);
@@ -574,21 +500,14 @@ test("Texas does not expose a stored at-large House race", async () => {
       jurisdiction: "Texas District 7",
     }),
   );
-  const list = await getRaces(
-    authed("https://voter.example/api/v1/races?cycle=2026&state=TX&office=house&limit=100"),
-    deps(repo),
-  );
+  const list = await getRaces(authed("https://voter.example/api/v1/races?cycle=2026&state=TX&office=house&limit=100"), deps(repo));
   assert.equal(list.status, 200);
   const body = await list.json();
   const ids = body.races.map((item: Race) => item.raceId);
   assert.equal(ids.includes("2026-house-TX-00"), false);
   assert.equal(ids.includes("2026-house-TX-07"), true);
   assert.equal(ids.filter((id: string) => id.startsWith("2026-house-TX-")).length, 38);
-  const detail = await getRace(
-    authed("https://voter.example/api/v1/races/2026-house-TX-00"),
-    "2026-house-TX-00",
-    deps(repo),
-  );
+  const detail = await getRace(authed("https://voter.example/api/v1/races/2026-house-TX-00"), "2026-house-TX-00", deps(repo));
   assert.equal(detail.status, 404);
   assert.deepEqual(await detail.json(), { error: "not_found" });
 });

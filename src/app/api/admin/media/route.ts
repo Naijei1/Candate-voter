@@ -1,4 +1,4 @@
-import { adminActor } from "@/lib/auth/guard";
+import { adminActor } from "@/lib/auth/guards";
 import { getSiteCopy, saveSiteCopy } from "@/lib/content/store";
 import {
   brandObjectKey,

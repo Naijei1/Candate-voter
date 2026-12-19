@@ -21,41 +21,18 @@ import {
   pageContextFromScope,
   parseChatResponse,
   retryAfterSeconds,
-} from "../src/lib/chat/scope";
+} from "../src/lib/chat/routing";
 import type { Candidate, Race } from "../src/lib/types";
 
 function race(partial: Pick<Race, "raceId" | "office" | "title"> & Partial<Race>): Race {
-  return makeRace({
-    cycle: 2026,
-    sourceUrl: "https://www.fec.gov/data/candidates/",
-    updatedAt: "2026-10-01T00:00:00.000Z",
-    ...partial,
-  });
+  return makeRace({ cycle: 2026, sourceUrl: "https://www.fec.gov/data/candidates/", updatedAt: "2026-10-01T00:00:00.000Z", ...partial });
 }
 
 const races: Race[] = [
   race({ raceId: "2026-president", office: "president", title: "President" }),
-  race({
-    raceId: "2026-senate-CA",
-    office: "senate",
-    title: "U.S. Senate, California",
-    state: "CA",
-    jurisdiction: "California",
-  }),
-  race({
-    raceId: "2026-house-CA-11",
-    office: "house",
-    title: "U.S. House, California District 11",
-    state: "CA",
-    district: "11",
-  }),
-  race({
-    raceId: "2026-house-CA-02",
-    office: "house",
-    title: "U.S. House, California District 2",
-    state: "CA",
-    district: "02",
-  }),
+  race({ raceId: "2026-senate-CA", office: "senate", title: "U.S. Senate, California", state: "CA", jurisdiction: "California" }),
+  race({ raceId: "2026-house-CA-11", office: "house", title: "U.S. House, California District 11", state: "CA", district: "11" }),
+  race({ raceId: "2026-house-CA-02", office: "house", title: "U.S. House, California District 2", state: "CA", district: "02" }),
 ];
 
 test("ask payload carries real ids, cycle, and the page state", () => {
@@ -78,30 +55,13 @@ test("ask payload carries real ids, cycle, and the page state", () => {
   const year = buildChatPayload({ message: "What is stored?", scope: askScopeForYear(2026) });
   assert.deepEqual(year, { message: "What is stored?", cycle: 2026, year: 2026 });
 
-  const contest = race({
-    raceId: "2026-senate-VA",
-    office: "senate",
-    title: "U.S. Senate, Virginia",
-    state: "VA",
-    cycle: 2026,
-  });
+  const contest = race({ raceId: "2026-senate-VA", office: "senate", title: "U.S. Senate, Virginia", state: "VA", cycle: 2026 });
   const raceBody = buildChatPayload({ message: "List candidates", scope: askScopeForRace(contest), threadId: "thread-1" });
-  assert.deepEqual(raceBody, {
-    message: "List candidates",
-    raceId: "2026-senate-VA",
-    cycle: 2026,
-    year: 2026,
-    threadId: "thread-1",
-  });
+  assert.deepEqual(raceBody, { message: "List candidates", raceId: "2026-senate-VA", cycle: 2026, year: 2026, threadId: "thread-1" });
 
   const candidateBody = buildChatPayload({
     message: "Show filings",
-    scope: askScopeForCandidate({
-      candidateId: "S0CA00123",
-      raceId: "2026-senate-CA",
-      displayName: "Ada Klein",
-      cycle: 2026,
-    }),
+    scope: askScopeForCandidate({ candidateId: "S0CA00123", raceId: "2026-senate-CA", displayName: "Ada Klein", cycle: 2026 }),
   });
   assert.equal(candidateBody.candidateId, "S0CA00123");
   assert.equal(candidateBody.raceId, "2026-senate-CA");
@@ -127,11 +87,7 @@ test("a Senate question keeps that race and drops other House districts", () => 
         "**U.S. Senate**\n\n- **Ada** — Democratic\n\n**U.S. House**\n\n- **Grace** — Democratic — District 2",
       sources: [
         { title: "U.S. Senate, California", url: "https://voter.example/races/2026-senate-CA", as_of: "unknown" },
-        {
-          title: "U.S. House, California District 2",
-          url: "https://voter.example/races/2026-house-CA-02",
-          as_of: "unknown",
-        },
+        { title: "U.S. House, California District 2", url: "https://voter.example/races/2026-house-CA-02", as_of: "unknown" },
       ],
       refused: false,
       mode: "factual",
@@ -155,10 +111,7 @@ test("Ask history drops when the year, state, race, or Senate scope changes", ()
   assert.notEqual(askHistoryKey(state), askHistoryKey(senate));
   assert.notEqual(askHistoryKey({ cycle: 2026, state: "CA" }), askHistoryKey({ cycle: 2028, state: "CA" }));
   assert.notEqual(askHistoryKey({ cycle: 2026, state: "CA" }), askHistoryKey({ cycle: 2026, state: "TX" }));
-  assert.notEqual(
-    askHistoryKey({ cycle: 2026, state: "CA", raceId: "2026-senate-CA" }),
-    askHistoryKey({ cycle: 2026, state: "CA" }),
-  );
+  assert.notEqual(askHistoryKey({ cycle: 2026, state: "CA", raceId: "2026-senate-CA" }), askHistoryKey({ cycle: 2026, state: "CA" }));
   assert.equal(shouldDropHistoryForSend("mixed", "Who is running for Senate?", state), true);
   assert.equal(shouldDropHistoryForSend("senate", "Who else filed for Senate?", state), false);
   assert.equal(shouldDropHistoryForSend("mixed", "Who is running?", state), false);
@@ -178,11 +131,7 @@ test("chat responses keep API markdown and only flag alignment mode", () => {
   const alignment = parseChatResponse({
     answer_markdown: "Two stored filers discuss housing in their statements.",
     sources: [
-      {
-        title: "U.S. Senate, California",
-        url: "https://www.fec.gov/data/elections/senate/CA/2026/",
-        as_of: "2026-10-26T05:00:00.000Z",
-      },
+      { title: "U.S. Senate, California", url: "https://www.fec.gov/data/elections/senate/CA/2026/", as_of: "2026-10-26T05:00:00.000Z" },
     ],
     refused: false,
     mode: "alignment",
@@ -199,12 +148,7 @@ test("chat responses keep API markdown and only flag alignment mode", () => {
   assert.equal(refused?.refused, true);
   assert.equal(refused?.answerMarkdown, "I can't recommend a candidate.");
 
-  const factual = parseChatResponse({
-    answer_markdown: "One Senate race is stored.",
-    sources: [],
-    refused: false,
-    mode: "factual",
-  });
+  const factual = parseChatResponse({ answer_markdown: "One Senate race is stored.", sources: [], refused: false, mode: "factual" });
   assert.equal(factual?.mode, "factual");
   assert.equal(parseChatResponse({ refused: false }), null);
   assert.equal(retryAfterSeconds("12"), 12);

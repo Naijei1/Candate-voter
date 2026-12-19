@@ -1,3 +1,4 @@
+import metadata from "../content/state-facts.json";
 import electionOffices from "../../data/state-election-offices.json";
 import { HOUSE_SEATS } from "./data/at-large";
 import { stateName } from "./data/states";
@@ -83,58 +84,7 @@ const GENERIC_MAP_HINTS: MapHints = {
 const CYCLE = 2026;
 const GENERAL_ELECTION = "2026-11-03";
 
-const FACTS: Record<StateCode, { fips: string; zones: readonly [string, ...string[]]; display?: string }> = {
-  AL: { fips: "01", zones: ["America/Chicago"] },
-  AK: { fips: "02", zones: ["America/Anchorage", "America/Adak"] },
-  AZ: { fips: "04", zones: ["America/Phoenix"] },
-  AR: { fips: "05", zones: ["America/Chicago"] },
-  CA: { fips: "06", zones: ["America/Los_Angeles"] },
-  CO: { fips: "08", zones: ["America/Denver"] },
-  CT: { fips: "09", zones: ["America/New_York"] },
-  DE: { fips: "10", zones: ["America/New_York"] },
-  FL: { fips: "12", zones: ["America/New_York", "America/Chicago"] },
-  GA: { fips: "13", zones: ["America/New_York"] },
-  HI: { fips: "15", zones: ["Pacific/Honolulu"] },
-  ID: { fips: "16", zones: ["America/Boise", "America/Los_Angeles"] },
-  IL: { fips: "17", zones: ["America/Chicago"] },
-  IN: { fips: "18", zones: ["America/Indiana/Indianapolis", "America/Chicago"] },
-  IA: { fips: "19", zones: ["America/Chicago"] },
-  KS: { fips: "20", zones: ["America/Chicago", "America/Denver"] },
-  KY: { fips: "21", zones: ["America/New_York", "America/Chicago"] },
-  LA: { fips: "22", zones: ["America/Chicago"] },
-  ME: { fips: "23", zones: ["America/New_York"] },
-  MD: { fips: "24", zones: ["America/New_York"] },
-  MA: { fips: "25", zones: ["America/New_York"] },
-  MI: { fips: "26", zones: ["America/Detroit", "America/Menominee"] },
-  MN: { fips: "27", zones: ["America/Chicago"] },
-  MS: { fips: "28", zones: ["America/Chicago"] },
-  MO: { fips: "29", zones: ["America/Chicago"] },
-  MT: { fips: "30", zones: ["America/Denver"] },
-  NE: { fips: "31", zones: ["America/Chicago", "America/Denver"] },
-  NV: { fips: "32", zones: ["America/Los_Angeles"] },
-  NH: { fips: "33", zones: ["America/New_York"] },
-  NJ: { fips: "34", zones: ["America/New_York"] },
-  NM: { fips: "35", zones: ["America/Denver"] },
-  NY: { fips: "36", zones: ["America/New_York"] },
-  NC: { fips: "37", zones: ["America/New_York"] },
-  ND: { fips: "38", zones: ["America/Chicago", "America/Denver"] },
-  OH: { fips: "39", zones: ["America/New_York"] },
-  OK: { fips: "40", zones: ["America/Chicago"] },
-  OR: { fips: "41", zones: ["America/Boise", "America/Los_Angeles"], display: "America/Los_Angeles" },
-  PA: { fips: "42", zones: ["America/New_York"] },
-  RI: { fips: "44", zones: ["America/New_York"] },
-  SC: { fips: "45", zones: ["America/New_York"] },
-  SD: { fips: "46", zones: ["America/Chicago", "America/Denver"] },
-  TN: { fips: "47", zones: ["America/New_York", "America/Chicago"], display: "America/Chicago" },
-  TX: { fips: "48", zones: ["America/Chicago", "America/Denver"] },
-  UT: { fips: "49", zones: ["America/Denver"] },
-  VT: { fips: "50", zones: ["America/New_York"] },
-  VA: { fips: "51", zones: ["America/New_York"] },
-  WA: { fips: "53", zones: ["America/Los_Angeles"] },
-  WV: { fips: "54", zones: ["America/New_York"] },
-  WI: { fips: "55", zones: ["America/Chicago"] },
-  WY: { fips: "56", zones: ["America/Denver"] },
-};
+const FACTS = metadata as Record<StateCode, { fips: string; zones: [string, ...string[]]; display?: string }>;
 
 const OFFICES = electionOffices.offices as Record<StateCode, string>;
 

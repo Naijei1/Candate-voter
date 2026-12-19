@@ -2,7 +2,7 @@ import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { AdminDenied } from "@/components/admin/AdminDenied";
 import { BrandTools } from "@/components/admin/BrandTools";
-import { adminActor } from "@/lib/auth/guard";
+import { adminActor } from "@/lib/auth/guards";
 import { loadSiteCopy } from "@/lib/content/store";
 import { currentUser } from "@/lib/auth/session";
 

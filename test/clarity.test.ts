@@ -2,27 +2,13 @@ import { pageSource } from "./helpers/source";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import {
-  candidatesSoFarLine,
-  emptyHouseNext,
-  emptyRaceSentence,
-  jurisdictionRepeatsTitle,
-  officeOneLiner,
-  runningForLine,
-  senateBoardLine,
-} from "../src/lib/copy";
+import { candidatesSoFarLine, emptyHouseNext, emptyRaceSentence, jurisdictionRepeatsTitle, officeOneLiner, runningForLine, senateBoardLine } from "../src/lib/copy";
 import { partyCue } from "../src/lib/format";
 import { presentAskMarkdown } from "../src/lib/chat/polish";
 import { citationLabel } from "../src/lib/chat/ui";
 import { stateRaces, stateScoreboard } from "../src/lib/landing";
 import { buildZipLookupRequest, requestZipLookup } from "../src/lib/lookup/zip-request";
-import {
-  parseZipLookup,
-  settleZipLookup,
-  zipLookupErrorCopy,
-  zipRaceSlots,
-  zipSlotTitle,
-} from "../src/lib/lookup/zip-view";
+import { parseZipLookup, settleZipLookup, zipLookupErrorCopy, zipRaceSlots, zipSlotTitle } from "../src/lib/lookup/zip-view";
 import type { Race } from "../src/lib/types";
 
 const kyBody = {
@@ -85,12 +71,7 @@ test("stored race titles win and a broken district is not invented", () => {
   assert.equal(slots[0]?.race?.title, "U.S. Senate, Kentucky");
   assert.equal(zipSlotTitle(slots[0]!, "KY"), "U.S. Senate, Kentucky");
 
-  const dropped = parseZipLookup({
-    ...kyBody,
-    districts: [{ district: "06" }],
-    raceIds: ["2026-senate-KY"],
-    senateRaceId: "2026-senate-KY",
-  });
+  const dropped = parseZipLookup({ ...kyBody, districts: [{ district: "06" }], raceIds: ["2026-senate-KY"], senateRaceId: "2026-senate-KY" });
   assert.ok(dropped);
   if (!dropped) return;
   assert.deepEqual(zipRaceSlots([], dropped).map((slot) => slot.raceId), ["2026-senate-KY"]);
@@ -104,10 +85,7 @@ test("unknown ZIP is an error and does not yield districts", async () => {
     env: { CANDATE_API_KEY: "secret" },
     callHandler: async (request) => {
       assert.equal(new URL(request.url).searchParams.get("zip"), "00000");
-      return Response.json(
-        { error: "not_found", message: "No congressional district is published for that ZIP" },
-        { status: 404 },
-      );
+      return Response.json({ error: "not_found", message: "No congressional district is published for that ZIP" }, { status: 404 });
     },
   });
   assert.equal(result.ok, false);
@@ -280,10 +258,7 @@ test("empty district copy follows returned stubs and leaves coverage on filings"
   assert.equal(emptyRaceSentence(atLarge), "No one has filed for the at-large seat yet.");
   assert.deepEqual(emptyHouseNext(emptyHouse[0]!, races), { raceId: "2026-house-KY-04", label: "See a nearby district" });
   assert.equal(
-    emptyHouseNext(
-      emptyHouse[0]!,
-      races.map((race) => (race.office === "senate" ? { ...race, empty: undefined } : race)),
-    )?.raceId,
+    emptyHouseNext(emptyHouse[0]!, races.map((race) => (race.office === "senate" ? { ...race, empty: undefined } : race)))?.raceId,
     "2026-senate-KY",
   );
   assert.equal(emptyHouseNext(listed[0]!, races), null);
@@ -325,21 +300,12 @@ test("empty district copy follows returned stubs and leaves coverage on filings"
   assert.equal(stateScoreboard([atLarge], "WY", 2026).districtsTotal, 1);
 
   assert.equal(
-    runningForLine({
-      office: "senate",
-      title: "U.S. Senate, Kentucky",
-      jurisdiction: "Kentucky",
-      state: "KY",
-      district: null,
-    }),
+    runningForLine({ office: "senate", title: "U.S. Senate, Kentucky", jurisdiction: "Kentucky", state: "KY", district: null }),
     "U.S. Senate — Kentucky",
   );
   assert.equal(partyCue(["Write-in", "Republican"]), "Write-in candidate (Republican)");
   assert.equal(
-    citationLabel({
-      title: "https://www.fec.gov/data/elections/senate/KY/2026/",
-      url: "https://www.fec.gov/data/elections/senate/KY/2026/",
-    }),
+    citationLabel({ title: "https://www.fec.gov/data/elections/senate/KY/2026/", url: "https://www.fec.gov/data/elections/senate/KY/2026/" }),
     "Source",
   );
   assert.equal(citationLabel({ title: "2026-senate-KY", url: "/races/2026-senate-KY" }), "U.S. Senate, Kentucky");

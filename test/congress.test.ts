@@ -1,12 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import {
-  buildCongressDataset,
-  datasetProblems,
-  LEGISLATORS_PROJECT_URL,
-  type CongressDataset,
-} from "../src/lib/congress/legislators";
+import { buildCongressDataset, datasetProblems, LEGISLATORS_PROJECT_URL, type CongressDataset } from "../src/lib/congress/legislators";
 import { CONGRESS_SOURCE, delegationFor, memberForRace, seatLabel } from "../src/lib/congress/officeholders";
 import { STATE_CODES } from "../src/lib/states";
 

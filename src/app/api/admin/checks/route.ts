@@ -1,4 +1,4 @@
-import { adminActor } from "@/lib/auth/guard";
+import { adminActor } from "@/lib/auth/guards";
 import { parseCheckId, parseCheckNote, parseCheckTarget } from "@/lib/content/checks";
 import { addCheck } from "@/lib/content/store";
 

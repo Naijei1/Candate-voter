@@ -1,4 +1,4 @@
-import { adminActor } from "@/lib/auth/guard";
+import { adminActor } from "@/lib/auth/guards";
 import { COPY_FIELDS, readCopyField, type SiteCopy } from "@/lib/content/copy";
 import { getSiteCopy, saveSiteCopy } from "@/lib/content/store";
 

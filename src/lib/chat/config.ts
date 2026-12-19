@@ -1,3 +1,4 @@
+
 export const DEFAULT_NOVA_MICRO_MODEL_ID = "us.amazon.nova-micro-v1:0";
 
 const DEFAULT_NOVA_LITE_MODEL_ID = "us.amazon.nova-lite-v1:0";
@@ -17,12 +18,7 @@ export const ASK_CLIENT_ABORT_MS = 25_000;
 const COLD_RESPONSE_SLACK_MS = 2_000;
 const COLD_BUDGET_FLOOR_MS = 800;
 
-export function coldAskBudgetMs(input: {
-  configured: number;
-  bootedAt: number;
-  now: number;
-  firstRequest: boolean;
-}): number {
+export function coldAskBudgetMs(input: { configured: number; bootedAt: number; now: number; firstRequest: boolean; }): number {
   if (!input.firstRequest) return input.configured;
   const elapsed = Math.max(0, input.now - input.bootedAt);
   if (elapsed >= ASK_CLIENT_ABORT_MS) return input.configured;
@@ -61,11 +57,7 @@ export function isNovaModel(modelId: string): boolean {
   return /(?:^|[.:/])amazon\.nova-/i.test(modelId);
 }
 
-export type GuardrailSettings = {
-  guardrailIdentifier: string;
-  guardrailVersion: string;
-  trace: "disabled";
-};
+export type GuardrailSettings = { guardrailIdentifier: string; guardrailVersion: string; trace: "disabled"; };
 
 export function guardrailSettings(env: Record<string, string | undefined>): GuardrailSettings | null {
   const id = env.BEDROCK_GUARDRAIL_ID?.trim() ?? "";
@@ -89,19 +81,11 @@ export function chatBudgetMs(env: Record<string, string | undefined>): number {
   return boundedInt(env.CANDATE_CHAT_BUDGET_MS, DEFAULT_CHAT_BUDGET_MS, 3_000, 25_000);
 }
 
-export function rateLimitSettings(env: Record<string, string | undefined>): {
-  limit: number;
-  windowMs: number;
-} {
+export function rateLimitSettings(env: Record<string, string | undefined>): { limit: number; windowMs: number; } {
   return {
     limit: boundedInt(env.CANDATE_CHAT_RATE_LIMIT, DEFAULT_RATE_LIMIT, 1, 1000),
     windowMs:
-      boundedInt(
-        env.CANDATE_CHAT_RATE_WINDOW_SECONDS,
-        DEFAULT_RATE_WINDOW_SECONDS,
-        1,
-        3600,
-      ) * 1000,
+      boundedInt(env.CANDATE_CHAT_RATE_WINDOW_SECONDS, DEFAULT_RATE_WINDOW_SECONDS, 1, 3600) * 1000,
   };
 }
 
@@ -120,4 +104,12 @@ function boundedInt(
 
 export function isAnthropicModel(modelId: string) {
   return /anthropic\.claude-/i.test(modelId);
+}
+
+export function stripThinking(text: string): string {
+  return text .replace(/<thinking\b[^>]*>[\s\S]*?<\/thinking\s*>/gi, "") .replace(/<thinking\b[^>]*>[\s\S]*$/i, "")
+    .replace(/<\/thinking\s*>/gi, "")
+    .replace(/<\/?response\s*>/gi, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }

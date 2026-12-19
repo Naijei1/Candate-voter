@@ -1,4 +1,4 @@
-import { liveChatDeps, postChat } from "@/lib/chat/handler";
+import { liveChatDeps, postChat } from "@/lib/chat/pipeline";
 import { warmTableReads } from "@/lib/data/repository";
 
 export const dynamic = "force-dynamic";

@@ -1,6 +1,6 @@
 import { stateName } from "../data/states";
 import { stateConfig } from "../states";
-import { askedChamber, chamberFromRaceId, stateFromRaceId } from "./intent";
+import { askedChamber, chamberFromRaceId, stateFromRaceId } from "./routing";
 import { houseDistrictPhrase, votingAdviceMarkdown } from "./state-copy";
 import type { ChatRequest } from "./types";
 

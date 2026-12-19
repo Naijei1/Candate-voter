@@ -22,13 +22,8 @@ const report: FinanceDirect = {
 
 test("SNS filters cover every saved race and candidate, including legacy watchlists over 100", () => {
   assert.equal(followFilter([{ targetType: "issue", targetId: "health" }]), MUTED_FILTER);
-  const sample = [
-    { targetType: "race" as const, targetId: "2026-senate-KY" },
-    { targetType: "candidate" as const, targetId: "S6KY00286" },
-  ];
-  assert.deepEqual(JSON.parse(followFilter([...sample, ...sample])), {
-    follow: ["candidate:S6KY00286", "race:2026-senate-KY"],
-  });
+  const sample = [{ targetType: "race" as const, targetId: "2026-senate-KY" }, { targetType: "candidate" as const, targetId: "S6KY00286" }];
+  assert.deepEqual(JSON.parse(followFilter([...sample, ...sample])), { follow: ["candidate:S6KY00286", "race:2026-senate-KY"] });
   const long = Array.from({ length: 110 }, (_, id) => ({ targetType: "race" as const, targetId: String(id) }));
   assert.equal(JSON.parse(followFilter(long)).follow.length, 110);
 });

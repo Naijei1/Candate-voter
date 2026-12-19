@@ -96,9 +96,7 @@ test("the AI tool never reads the news directory, and the news page keeps the ba
   const page = readFileSync("src/app/news/page.tsx", "utf8");
   const directory = readFileSync("src/components/tv/NewsSources.tsx", "utf8");
   assert.match(page, /<NewsSources /);
-  assert.match(directory, /directory\.mix\.liberal/);
-  assert.match(directory, /directory\.mix\.conservative/);
-  assert.match(directory, /Lean key/);
-  assert.match(directory, /MBFC/);
-  assert.match(directory, /AllSides/);
+  for (const pattern of [
+    /directory\.mix\.liberal/, /directory\.mix\.conservative/, /Lean key/, /MBFC/, /AllSides/,
+  ]) assert.match(directory, pattern);
 });

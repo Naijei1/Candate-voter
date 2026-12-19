@@ -70,14 +70,8 @@ test("getZipLookup returns 503 when repository fails", async () => {
     throw new Error("storage offline");
   };
   const response = await getZipLookup(
-    new Request("https://voter.example/api/v1/lookup/zip?zip=43215&year=2026", {
-      headers: { authorization: "Bearer test-key" },
-    }),
-    {
-      env: { CANDATE_API_KEY: "test-key" },
-      repository: () => repo,
-      lookupZip: async () => ({ state: "OH", districts: ["03"] }),
-    },
+    new Request("https://voter.example/api/v1/lookup/zip?zip=43215&year=2026", { headers: { authorization: "Bearer test-key" } }),
+    { env: { CANDATE_API_KEY: "test-key" }, repository: () => repo, lookupZip: async () => ({ state: "OH", districts: ["03"] }) },
   );
   assert.equal(response.status, 503);
 });

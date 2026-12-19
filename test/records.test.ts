@@ -9,7 +9,7 @@ import { planPresidentialDuplicates } from "../src/lib/data/dedupe";
 import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
 import { normalizePersonName } from "../src/lib/data/names";
 import { loadPublicCandidates, loadVisibleCandidates, loadVisibleRace, visibleRaces } from "../src/lib/data/view";
-import { answerAlignment } from "../src/lib/chat/alignment";
+import { answerAlignment } from "../src/lib/chat/compose";
 import { executeChatTool } from "../src/lib/chat/tools";
 import type { Candidate, Filing, Race } from "../src/lib/types";
 
@@ -156,14 +156,7 @@ test("visible races fold Wyoming district 1 into at-large and count it once", as
 
   const repo = new MemoryVoterRepository();
   for (const item of [
-    race({
-      raceId: "2026-house-WY-01",
-      office: "house",
-      cycle: 2026,
-      state: "WY",
-      district: "01",
-      title: "U.S. House, Wyoming District 1",
-    }),
+    race({ raceId: "2026-house-WY-01", office: "house", cycle: 2026, state: "WY", district: "01", title: "U.S. House, Wyoming District 1" }),
   ]) {
     await repo.upsertRace(item);
   }
@@ -226,14 +219,7 @@ test("presidential duplicates collapse on read and consolidate copies filings", 
 test("chat coverage tool reports filings so far", async () => {
   const repo = new MemoryVoterRepository();
   await repo.upsertRace(
-    race({
-      raceId: "2026-house-WY-00",
-      office: "house",
-      cycle: 2026,
-      state: "WY",
-      district: "00",
-      title: "U.S. House, Wyoming at-large",
-    }),
+    race({ raceId: "2026-house-WY-00", office: "house", cycle: 2026, state: "WY", district: "00", title: "U.S. House, Wyoming at-large" }),
   );
   const result = await executeChatTool(
     "get_coverage",
@@ -258,14 +244,7 @@ test("chat coverage tool reports filings so far", async () => {
 test("same-name senate filings collapse to one row and name each party once", async () => {
   const repo = new MemoryVoterRepository();
   await repo.upsertRace(
-    race({
-      raceId: "2026-senate-NY",
-      office: "senate",
-      cycle: 2026,
-      state: "NY",
-      title: "U.S. Senate, New York",
-      jurisdiction: "New York",
-    }),
+    race({ raceId: "2026-senate-NY", office: "senate", cycle: 2026, state: "NY", title: "U.S. Senate, New York", jurisdiction: "New York" }),
   );
   const parties = ["REP", "REP", "REP", "REP", "WRI", "WRI", "WRI", "WRI"];
   for (let index = 0; index < parties.length; index += 1) {
@@ -283,20 +262,10 @@ test("same-name senate filings collapse to one row and name each party once", as
     );
   }
   await repo.upsertCandidate(
-    candidate({
-      candidateId: "S6NY00999",
-      displayName: "Maria Chen",
-      raceId: "2026-senate-NY",
-      office: "senate",
-      partyAffiliation: "DEM",
-    }),
+    candidate({ candidateId: "S6NY00999", displayName: "Maria Chen", raceId: "2026-senate-NY", office: "senate", partyAffiliation: "DEM" }),
   );
-  await repo.upsertCandidate(
-    candidate({ candidateId: "S6NY00111", displayName: "Cher", raceId: "2026-senate-NY", office: "senate" }),
-  );
-  await repo.upsertCandidate(
-    candidate({ candidateId: "S6NY00112", displayName: "CHER", raceId: "2026-senate-NY", office: "senate" }),
-  );
+  await repo.upsertCandidate(candidate({ candidateId: "S6NY00111", displayName: "Cher", raceId: "2026-senate-NY", office: "senate" }));
+  await repo.upsertCandidate(candidate({ candidateId: "S6NY00112", displayName: "CHER", raceId: "2026-senate-NY", office: "senate" }));
 
   const visible = await loadPublicCandidates(repo, "2026-senate-NY");
   const names = visible.map((item) => item.displayName);
@@ -319,18 +288,12 @@ test("same-name senate filings collapse to one row and name each party once", as
   const listed = await executeChatTool("get_race", { raceId: "2026-senate-NY" }, ctx);
   assert.equal(listed.ok, true);
   if (!listed.ok) return;
-  const candidates = listed.content.candidates as Array<{
-    displayName: string;
-    alternateFilings?: Array<{ sourceUrl: string | null }>;
-  }>;
+  const candidates = listed.content.candidates as Array<{ displayName: string; alternateFilings?: Array<{ sourceUrl: string | null }>; }>;
   assert.equal(candidates.filter((item) => item.displayName === "Gavin Solomon").length, 1);
   const row = candidates.find((item) => item.displayName === "Gavin Solomon");
   assert.equal(row?.alternateFilings?.some((filing) => filing.sourceUrl?.includes("S6NY00008")), true);
 
-  const alignment = await answerAlignment({
-    request: { message: "Whose views align with mine?", raceId: "2026-senate-NY" },
-    ctx,
-  });
+  const alignment = await answerAlignment({ request: { message: "Whose views align with mine?", raceId: "2026-senate-NY" }, ctx });
   assert.equal("unavailable" in alignment, false);
   if ("unavailable" in alignment) return;
   assert.equal((alignment.answer_markdown.match(/Gavin Solomon/g) ?? []).length, 1);

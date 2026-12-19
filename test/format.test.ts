@@ -1,16 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {
-  calendarDay,
-  dayLabel,
-  fecCandidateLabel,
-  formatInstant,
-  httpsUrl,
-  collapseRepeatedParty,
-  partyCue,
-  partyLabel,
-  partyToneClass,
-} from "../src/lib/format";
+import { calendarDay, dayLabel, fecCandidateLabel, formatInstant, httpsUrl, collapseRepeatedParty, partyCue, partyLabel, partyToneClass } from "../src/lib/format";
 
 test("calendar days use the state zone for timestamps and keep date-only values", () => {
   assert.equal(calendarDay("2026-11-22"), "2026-11-22");

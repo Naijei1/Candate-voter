@@ -43,10 +43,7 @@ test("senate classes partition the 50 states and follow the six-year calendar", 
 
 test("even-year lists include every House district and only in-cycle Senate seats", () => {
   const ky = appendExpectedRaces([], [2026], { state: "KY" });
-  assert.deepEqual(
-    ky.filter((item) => item.office === "house").map((item) => item.district),
-    ["01", "02", "03", "04", "05", "06"],
-  );
+  assert.deepEqual(ky.filter((item) => item.office === "house").map((item) => item.district), ["01", "02", "03", "04", "05", "06"]);
   assert.equal(ky.filter((item) => item.office === "senate").map((item) => item.raceId).join(), "2026-senate-KY");
   assert.equal(ky.every((item) => item.empty === true && item.updatedAt == null), true);
   const coverage = houseCoverageForRaces(ky, [2026], "KY");

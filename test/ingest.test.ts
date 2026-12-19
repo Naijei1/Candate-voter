@@ -70,12 +70,7 @@ test("upserts filings idempotently and does not regress a newer candidate", asyn
 
 test("presidential filings for the same person share one candidate id", async () => {
   const repo = new MemoryVoterRepository();
-  const base = {
-    candidate_office: "P",
-    candidate_party: "REP",
-    election_year: 2028,
-    load_timestamp: "2026-05-01 00:00:00",
-  };
+  const base = { candidate_office: "P", candidate_party: "REP", election_year: 2028, load_timestamp: "2026-05-01 00:00:00" };
   await runIngest({
     repo,
     fec: client([
@@ -84,20 +79,8 @@ test("presidential filings for the same person share one candidate id", async ()
         pages: 1,
         perPage: 100,
         results: [
-          {
-            ...base,
-            candidate_id: "P80009640",
-            candidate_first_name: "CYRUS",
-            candidate_last_name: "SAJNA",
-            file_number: 11,
-          },
-          {
-            ...base,
-            candidate_id: "P00006890",
-            candidate_name: "SAJNA, CYRUS",
-            file_number: 12,
-            load_timestamp: "2026-05-02 00:00:00",
-          },
+          { ...base, candidate_id: "P80009640", candidate_first_name: "CYRUS", candidate_last_name: "SAJNA", file_number: 11 },
+          { ...base, candidate_id: "P00006890", candidate_name: "SAJNA, CYRUS", file_number: 12, load_timestamp: "2026-05-02 00:00:00" },
         ],
       },
     ]),
@@ -116,12 +99,7 @@ test("records a skip and still advances the cursor past it", async () => {
   const summary = await runIngest({
     repo,
     fec: client([
-      {
-        page: 1,
-        pages: 1,
-        perPage: 100,
-        results: [{ file_number: 5, load_timestamp: "2026-04-01 00:00:00", candidate_office: "X" }],
-      },
+      { page: 1, pages: 1, perPage: 100, results: [{ file_number: 5, load_timestamp: "2026-04-01 00:00:00", candidate_office: "X" }] },
     ]),
     now: () => new Date("2026-10-26T05:00:00.000Z"),
   });

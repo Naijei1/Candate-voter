@@ -2,7 +2,7 @@ import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { AdminDenied } from "@/components/admin/AdminDenied";
 import { ReviewList } from "@/components/admin/ReviewList";
-import { adminActor } from "@/lib/auth/guard";
+import { adminActor } from "@/lib/auth/guards";
 import { createDynamoRepository } from "@/lib/data/repository";
 import { currentUser } from "@/lib/auth/session";
 

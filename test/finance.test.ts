@@ -37,10 +37,7 @@ test("cycle totals keep cash, debts, and the filing image separate from outside 
   assert.equal(direct.cashOnHand, 303598.89);
   assert.equal(direct.debts, 130576.87);
   assert.equal(direct.sourceLabel, "FEC filing");
-  assert.equal(
-    fecImagePdf("202610229941012642"),
-    "https://docquery.fec.gov/pdf/642/202610229941012642/202610229941012642.pdf",
-  );
+  assert.equal(fecImagePdf("202610229941012642"), "https://docquery.fec.gov/pdf/642/202610229941012642/202610229941012642.pdf");
   const outside = mapScheduleEByCandidate(
     {
       candidate_id: "S6KY00385",

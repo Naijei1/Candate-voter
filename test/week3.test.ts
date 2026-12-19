@@ -7,7 +7,7 @@ import sitemap from "../src/app/sitemap";
 import { postCorrection } from "../src/lib/corrections";
 import { createCorrectionLimits } from "../src/lib/limits/dynamo-limit";
 import { isVotingAdvice } from "../src/lib/chat/prompt";
-import { isVagueRunningQuestion } from "../src/lib/chat/intent";
+import { isVagueRunningQuestion } from "../src/lib/chat/routing";
 
 function corrections() {
   const counts = new Map<string, number>();

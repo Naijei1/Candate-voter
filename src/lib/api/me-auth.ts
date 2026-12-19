@@ -1,5 +1,5 @@
 import { CognitoJwtVerifier } from "aws-jwt-verify";
-import { cognitoSettings } from "../auth/cognito-settings";
+import { cognitoSettings } from "../auth/tokens";
 import { currentUser } from "../auth/session";
 import { originFromRequest } from "./public-origin";
 

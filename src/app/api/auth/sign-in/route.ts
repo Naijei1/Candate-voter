@@ -1,5 +1,4 @@
-import { cognitoSettings, normalizeEmail, signIn } from "@/lib/auth/cognito";
-import { cognitoFailure, notConfigured } from "@/lib/auth/errors";
+import { cognitoSettings, normalizeEmail, signIn, cognitoFailure, notConfigured } from "@/lib/auth/cognito";
 import { setSessionCookies } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";

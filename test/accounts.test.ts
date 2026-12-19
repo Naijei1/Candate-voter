@@ -2,7 +2,7 @@ import { pageSource } from "./helpers/source";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
-import { isAdmin } from "../src/lib/auth/admin";
+import { isAdmin } from "../src/lib/auth/guards";
 import { passwordError } from "../src/lib/auth/cognito";
 import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
 import { followSortKey, userPartition } from "../src/lib/users/follows";
@@ -89,16 +89,12 @@ test("account infrastructure stays least privilege and separate from filings", (
     /AmplifyComputePolicy:/,
   ]) assert.match(template, pattern);
   assert.equal(template.includes("ManagedPolicyName:"), false);
-  assert.match(template, /dynamodb:LeadingKeys:/);
-  assert.match(template, /CORRECTION#\*/);
-  assert.match(template, /- CORRECTIONS/);
-  assert.match(template, /dynamodb:PutItem/);
-  assert.match(template, /dynamodb:UpdateItem/);
-  assert.match(template, /GoogleClientId:/);
-  assert.match(template, /Condition: HasGoogle/);
-  assert.match(template, /AttributeMapping:\s*\n\s*email: email\s*\n\s*email_verified: email_verified/);
-  assert.match(template, /Default: ""/);
-  assert.match(template, /!Ref GoogleProvider/);
+  for (const pattern of [
+    /dynamodb:LeadingKeys:/, /CORRECTION#\*/, /- CORRECTIONS/, /dynamodb:PutItem/, /dynamodb:UpdateItem/,
+    /GoogleClientId:/, /Condition: HasGoogle/,
+    /AttributeMapping:\s*\n\s*email: email\s*\n\s*email_verified: email_verified/, /Default: ""/,
+    /!Ref GoogleProvider/,
+  ]) assert.match(template, pattern);
   assert.equal(template.includes("DependsOn: !If"), false);
   assert.equal(template.includes("AWS::SES"), false);
   const script = readFileSync("scripts/write-amplify-server-env.mjs", "utf8");
@@ -116,7 +112,7 @@ test("account infrastructure stays least privilege and separate from filings", (
   assert.match(footer, /href="\/privacy"/);
   assert.match(footer, /href="\/terms"/);
   const admin = readFileSync("src/app/admin/corrections/page.tsx", "utf8");
-  const guard = readFileSync("src/lib/auth/guard.ts", "utf8");
+  const guard = readFileSync("src/lib/auth/guards.ts", "utf8");
   assert.match(admin, /adminActor/);
   assert.match(guard, /isAdmin/);
 });

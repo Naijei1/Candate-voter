@@ -4,14 +4,45 @@ import { resolveCycle } from "../data/cycles";
 import { isPostalState, stateName } from "../data/states";
 import { GOVERNOR_SOURCE_HOSTS } from "../governors/source-hosts";
 import { normalizeZip } from "../lookup/zip-view";
-import {
-  CHAT_INCOMPLETE_MESSAGE,
-  CHAT_MODEL_UNAVAILABLE_MESSAGE,
-  CHAT_TIMEOUT_MESSAGE,
-} from "./errors";
 import { isRaceSlug, labelForRaceId, presentAskMarkdown } from "./polish";
 import { askSampleQuestions } from "./state-copy";
-import type { ChatMode, ChatRequest, ChatSource } from "./types";
+import { type ChatMode, type ChatRequest, type ChatSource } from "./types";
+
+type ChatFailureCode = "timeout" | "model_unavailable" | "incomplete";
+
+export const CHAT_TIMEOUT_MESSAGE =
+  "The answer took too long. Try a narrower question.";
+
+export const CHAT_INCOMPLETE_MESSAGE =
+  "The answer was incomplete. Try one race at a time.";
+
+export const CHAT_MODEL_UNAVAILABLE_MESSAGE = "The model is unavailable.";
+
+export function isAbortError(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const name = "name" in error ? String(error.name) : "";
+  return name === "AbortError" || name === "TimeoutError";
+}
+
+export class ChatUnavailableError extends Error {
+  readonly code?: ChatFailureCode;
+
+  constructor(message: string, code?: ChatFailureCode) {
+    super(message);
+    this.name = "ChatUnavailableError";
+    this.code = code;
+  }
+}
+
+export function unavailableBody(error: unknown): { error: "unavailable"; message: string; code?: ChatFailureCode; } {
+  if (error instanceof ChatUnavailableError) {
+    return { error: "unavailable", message: error.message, ...(error.code ? { code: error.code } : {}) };
+  }
+  const name = error instanceof Error ? error.name : "Error";
+  console.error(`Chat failed: ${name}`);
+  return { error: "unavailable", message: CHAT_MODEL_UNAVAILABLE_MESSAGE, code: "model_unavailable" };
+}
+
 
 const MAX_CHAT_MESSAGE = 2000;
 
@@ -38,7 +69,6 @@ export type ChatErrorKind =
   | "model_unavailable"
   | "incomplete";
 
-export type ChatFailureCode = "timeout" | "model_unavailable" | "incomplete";
 
 export type ChatContextInput = {
   raceId?: string;
@@ -50,26 +80,20 @@ export type ChatContextInput = {
   label?: string;
 };
 
-export type CitationView = {
-  href: string;
-  external: boolean;
-};
+type CitationView = { href: string; external: boolean; };
 
 export type InlineNode =
   | { type: "text"; text: string }
   | { type: "bold"; children: InlineNode[] }
   | { type: "link"; href: string; external: boolean; children: InlineNode[] };
 
-export type MarkdownBlock =
+type MarkdownBlock =
   | { type: "h"; level: 1 | 2 | 3; inlines: InlineNode[] }
   | { type: "p"; lines: InlineNode[][] }
   | { type: "ul"; items: InlineNode[][] }
   | { type: "ol"; items: InlineNode[][] };
 
-export type CitationOptions = {
-  origin?: string;
-  basePath?: string;
-};
+type CitationOptions = { origin?: string; basePath?: string; };
 
 export function contextFromLocation(input: {
   pathname: string;
@@ -112,12 +136,8 @@ export function presentedAskContext<T extends ChatContextInput>(
     ...located,
     cycle,
     ...(page.raceId || located.raceId ? { raceId: page.raceId ?? located.raceId } : {}),
-    ...(page.candidateId || located.candidateId
-      ? { candidateId: page.candidateId ?? located.candidateId }
-      : {}),
-    ...(page.messagePrefix || located.messagePrefix
-      ? { messagePrefix: page.messagePrefix ?? located.messagePrefix }
-      : {}),
+    ...(page.candidateId || located.candidateId ? { candidateId: page.candidateId ?? located.candidateId } : {}),
+    ...(page.messagePrefix || located.messagePrefix ? { messagePrefix: page.messagePrefix ?? located.messagePrefix } : {}),
     ...(page.label || located.label ? { label: page.label ?? located.label } : {}),
     ...(page.state || located.state ? { state: page.state ?? located.state } : {}),
     ...(page.zip || located.zip ? { zip: page.zip ?? located.zip } : {}),
@@ -190,11 +210,7 @@ export function suggestedPrompts(context: ChatContextInput): string[] {
     ];
   }
   if (context.candidateId) {
-    return [
-      "What was the last FEC update for this candidate?",
-      "Show sources for this candidate",
-      "Which race is this candidate filed in?",
-    ];
+    return ["What was the last FEC update for this candidate?", "Show sources for this candidate", "Which race is this candidate filed in?"];
   }
   if (context.raceId) {
     return [
@@ -277,9 +293,7 @@ export function parseChatSuccess(data: unknown):
     sources: parseSources(record.sources),
     refused: record.refused === true,
     mode: record.mode === "alignment" || record.mode === "factual" ? record.mode : null,
-    ...(typeof record.threadId === "string" && THREAD_ID.test(record.threadId)
-      ? { threadId: record.threadId }
-      : {}),
+    ...(typeof record.threadId === "string" && THREAD_ID.test(record.threadId) ? { threadId: record.threadId } : {}),
   };
 }
 
@@ -338,10 +352,7 @@ export function formatAsOf(value: string): string {
   return `As of ${AS_OF_FORMAT.format(date)}`;
 }
 
-const APP_ORIGINS = new Set([
-  "https://voter.naijei.com",
-  "https://main.d253xhq1uabld3.amplifyapp.com",
-]);
+const APP_ORIGINS = new Set(["https://voter.naijei.com", "https://main.d253xhq1uabld3.amplifyapp.com"]);
 
 const SOURCE_HOSTS = new Set([
   "api.open.fec.gov", "docquery.fec.gov", "www.fec.gov",
@@ -396,10 +407,7 @@ export function parseMarkdown(source: string, options: CitationOptions = {}): Ma
 
   const flushParagraph = () => {
     if (paragraph.length === 0) return;
-    blocks.push({
-      type: "p",
-      lines: paragraph.map((line) => parseInlines(line, options, false)),
-    });
+    blocks.push({ type: "p", lines: paragraph.map((line) => parseInlines(line, options, false)) });
     paragraph = [];
   };
 
@@ -410,11 +418,7 @@ export function parseMarkdown(source: string, options: CitationOptions = {}): Ma
       flushParagraph();
       const marks = heading[1] ?? "#";
       const level = marks.length === 1 ? 1 : marks.length === 2 ? 2 : 3;
-      blocks.push({
-        type: "h",
-        level,
-        inlines: parseInlines(heading[2] ?? "", options, false),
-      });
+      blocks.push({ type: "h", level, inlines: parseInlines(heading[2] ?? "", options, false) });
       index += 1;
       continue;
     }
@@ -483,10 +487,7 @@ function parseInlines(text: string, options: CitationOptions, inBold: boolean): 
       const end = text.indexOf("**", index + 2);
       if (end > index + 2) {
         flush();
-        nodes.push({
-          type: "bold",
-          children: parseInlines(text.slice(index + 2, end), options, true),
-        });
+        nodes.push({ type: "bold", children: parseInlines(text.slice(index + 2, end), options, true) });
         index = end + 2;
         continue;
       }
@@ -587,10 +588,7 @@ function raceChipLabel(raceId: string): string {
 function pageGeo(state: string | null, zip: string | null): { state?: string; zip?: string } {
   const postal = readPostal(state);
   const code = readZip(zip);
-  return {
-    ...(postal ? { state: postal } : {}),
-    ...(code ? { zip: code } : {}),
-  };
+  return { ...(postal ? { state: postal } : {}), ...(code ? { zip: code } : {}) };
 }
 
 function readPostal(value: string | null | undefined): string | undefined {

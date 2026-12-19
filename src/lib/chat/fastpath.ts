@@ -2,7 +2,7 @@ import { CONGRESS_SOURCE } from "../congress/officeholders";
 import { expectedRaceById } from "../data/expected-races";
 import { kyBallot, KY_BALLOT_CHECKED, KY_BALLOT_SOURCES } from "../site/ky-ballot";
 import { isStateCode, stateConfig } from "../states";
-import { isAlignmentRequest, visitorQuestion } from "./intent";
+import { isAlignmentRequest, visitorQuestion } from "./routing";
 import { affiliationSubject } from "./party-affiliation";
 import { buildRoster, indexedPerson } from "./roster";
 import type { ToolContext } from "./tools";
@@ -62,8 +62,7 @@ export async function fastAnswer(q: ChatRequest, ctx: ToolContext): Promise<Chat
   const state = stateConfig(q.state);
   const ballot = q.raceId && kyBallot(q.raceId);
   if (ballot && /\braised?\b/i.test(question) && /\b(most|each|all)\b/i.test(question)) {
-    const rows = ballot.people.flatMap(p => p.finance ? [{ name: p.name, ...p.finance }] : [])
-      .sort((a, b) => b.receipts - a.receipts);
+    const rows = ballot.people.flatMap(p => p.finance ? [{ name: p.name, ...p.finance }] : []) .sort((a, b) => b.receipts - a.receipts);
     if (!rows.length) return null;
     const header = link("Federal Election Commission receipts", "/races/" + ballot.raceId);
     const amounts = rows.map(r => {

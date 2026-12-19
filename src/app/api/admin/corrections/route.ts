@@ -1,4 +1,4 @@
-import { adminActor } from "@/lib/auth/guard";
+import { adminActor } from "@/lib/auth/guards";
 import { createDynamoRepository, parseCorrectionStatus } from "@/lib/data/repository";
 
 export const dynamic = "force-dynamic";

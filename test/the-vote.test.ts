@@ -52,20 +52,6 @@ function luminance(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-function contrastWithWhite(hex: string): number {
-  return 1.05 / (luminance(hex) + 0.05);
-}
-
-function hue(hex: string): number {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  if (max === min) return 0;
-  let h = max === r ? (g - b) / (max - min) : max === g ? 2 + (b - r) / (max - min) : 4 + (r - g) / (max - min);
-  h *= 60;
-  return h < 0 ? h + 360 : h;
-}
-
 function token(css: string, name: string): string {
   const match = new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, "i").exec(css);
   assert.ok(match, name);
@@ -90,7 +76,7 @@ test("accent, text and status tokens are AA on their surfaces and party is never
   assert.ok(ratio(token(dark, "cream"), token(dark, "bg")) >= 7, "cream on bg");
   assert.ok(ratio(token(dark, "map-ky"), token(dark, "map-1")) >= 3, "Kentucky stands out on the map");
   assert.equal(token(dark, "err").toLowerCase(), "#ff8f85");
-  const hsl = (hex: string) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b); const l = (mx + mn) / 2; return { s: mx === mn ? 0 : (mx - mn) / mx }; };
+  const hsl = (hex: string) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b); return { s: mx === mn ? 0 : (mx - mn) / mx }; };
   assert.ok(hsl(token(dark, "accent")).s - hsl(token(dark, "party-d")).s >= 0.2, "brand blue vs D stripe saturation");
   const redUses = css.split("\n").filter((l) => /var\(--flag-red\)/.test(l));
   assert.ok(redUses.length > 0);

@@ -176,8 +176,7 @@ test("the server layout renders the dark theme without an inline theme script", 
 
 test("raw form actions and requests keep the configured base path", () => {
   const files = ["src/components/tv", "src/app"].flatMap((dir) =>
-    readdirSync(dir, { recursive: true, encoding: "utf8" })
-      .filter((file) => /\.tsx?$/.test(file) && !file.startsWith("api"))
+    readdirSync(dir, { recursive: true, encoding: "utf8" }) .filter((file) => /\.tsx?$/.test(file) && !file.startsWith("api"))
       .map((file) => join(dir, file)),
   );
   for (const file of files) {

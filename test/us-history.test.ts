@@ -5,7 +5,7 @@ import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import HistoryPage from "../src/app/history/page";
-import { postChat, type ChatDeps } from "../src/lib/chat/handler";
+import { postChat, type ChatDeps } from "../src/lib/chat/pipeline";
 import { CHAT_SYSTEM_PROMPT } from "../src/lib/chat/prompt";
 import { CHAT_TOOL_SPECS, executeChatTool } from "../src/lib/chat/tools";
 import type { ConverseFn, ConverseResponse } from "../src/lib/chat/types";

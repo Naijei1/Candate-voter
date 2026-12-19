@@ -2,7 +2,7 @@ import { candidatesWithEvidence, compareBasis, comparisonOnTopic, normalizeTopic
 import type { CompareService } from "../compare/service";
 import { recordsOnlySummary } from "../compare/summarize";
 import { mentionedCandidates, mentionedRaces } from "../site/ky-candidate-mentions";
-import { cycleMentionedIn, isStatePanelMessage, stateFromRaceId, stateMentionedIn, visitorQuestion, yearFromRaceId } from "./intent";
+import { cycleMentionedIn, isStatePanelMessage, stateFromRaceId, stateMentionedIn, visitorQuestion, yearFromRaceId } from "./routing";
 import { citationLink } from "./ui";
 import type { ChatAnswer, ChatRequest, ChatSource } from "./types";
 
@@ -11,9 +11,7 @@ function requestedTopic(question: string): string | undefined {
     /\b(?:on|about|regarding|when it comes to)\s+([^,?!]+)/i.exec(question)?.[1] ??
     /(?:['’]s|\btheir)\s+([^,?!]+?)\s+(?:polic(?:y|ies)|positions?|stances?)\b/i.exec(question)?.[1];
   if (!phrase) return;
-  const topic = normalizeTopic(phrase
-    .replace(/^their\s+/i, "")
-    .replace(/(?:^|\s)and (?:where|how|what)\b.*$/i, "")
+  const topic = normalizeTopic(phrase .replace(/^their\s+/i, "") .replace(/(?:^|\s)and (?:where|how|what)\b.*$/i, "")
     .replace(/\s+(?:in this race|differ|compare)\s*\.?$/i, "")
     .replace(/\s+(?:polic(?:y|ies)|positions?|stances?)\s*\.?$/i, ""));
   if (!topic || /^(?:(?:\w+ )?ballot|(?:general |policy )?issues|policy|positions|records|stances)$/.test(topic)) return;

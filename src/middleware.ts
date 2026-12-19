@@ -1,8 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { enabledStates } from "./lib/states";
-import { cognitoSettings } from "./lib/auth/cognito-settings";
-import { InvalidRefreshTokenError, refreshIdToken } from "./lib/auth/cognito-session";
-import { ID_COOKIE, ID_MAX_AGE, REFRESH_COOKIE, sessionCookie, shouldRefresh } from "./lib/auth/session-cookies";
+import { cognitoSettings, InvalidRefreshTokenError, refreshIdToken, ID_COOKIE, ID_MAX_AGE, REFRESH_COOKIE, sessionCookie, shouldRefresh } from "./lib/auth/tokens";
 
 export async function middleware(request: NextRequest) {
   const moved = legacyRedirect(request);

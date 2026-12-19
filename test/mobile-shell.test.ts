@@ -6,9 +6,7 @@ import test from "node:test";
 
 test("public shell scrolls and keeps large navigation targets", () => {
   const css = styles;
-  for (const pattern of [
-    /env\(safe-area-inset-top/, /env\(safe-area-inset-bottom/, /min-height:\s*44px/, /font-size:\s*18px/,
-  ]) assert.match(css, pattern);
+  for (const pattern of [/env\(safe-area-inset-top/, /env\(safe-area-inset-bottom/, /min-height:\s*44px/, /font-size:\s*18px/]) assert.match(css, pattern);
   assert.equal(/body\s*\{[^}]*overflow:\s*hidden/.test(css), false);
   assert.equal(/\.national-shell/.test(css), false);
   assert.match(css, /color-scheme: dark;/);

@@ -1,8 +1,7 @@
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { cognitoSettings, verifyIdToken, type VerifiedUser } from "./cognito";
-import { revokeRefreshToken } from "./cognito-session";
-import { ID_COOKIE, ID_MAX_AGE, REFRESH_COOKIE, REFRESH_MAX_AGE, sessionCookie } from "./session-cookies";
+import { revokeRefreshToken, ID_COOKIE, ID_MAX_AGE, REFRESH_COOKIE, REFRESH_MAX_AGE, sessionCookie } from "./tokens";
 
 export const currentUser = cache(async (): Promise<VerifiedUser | null> => {
   const jar = await cookies();

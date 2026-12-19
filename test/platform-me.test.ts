@@ -6,7 +6,7 @@ import { CognitoJwtVerifier } from "aws-jwt-verify";
 import { GET as getFollows } from "../src/app/api/v1/me/follows/route";
 import { GET as getPreferences, PUT as putPreferences } from "../src/app/api/v1/me/preferences/route";
 import { meUser } from "../src/lib/api/me-auth";
-import { followReturnPath } from "../src/lib/auth/return-path";
+import { followReturnPath } from "../src/lib/auth/guards";
 
 const origin = "https://voter.example";
 const pool = "us-east-1_PlatformTest";

@@ -1,17 +1,12 @@
 import { isIP } from "node:net";
 
-export type RateLimitDecision =
+type RateLimitDecision =
   | { ok: true }
   | { ok: false; retryAfterSeconds: number };
 
-export type RateLimiter = {
-  take(key: string, nowMs: number): RateLimitDecision | Promise<RateLimitDecision>;
-};
+export type RateLimiter = { take(key: string, nowMs: number): RateLimitDecision | Promise<RateLimitDecision>; };
 
-export function createRateLimiter(config: {
-  limit: number;
-  windowMs: number;
-}): { take(key: string, nowMs: number): RateLimitDecision } {
+export function createRateLimiter(config: { limit: number; windowMs: number; }): { take(key: string, nowMs: number): RateLimitDecision } {
   const hits = new Map<string, number[]>();
   return {
     take(key, nowMs) {
@@ -19,10 +14,7 @@ export function createRateLimiter(config: {
       const recent = (hits.get(key) ?? []).filter((stamp) => stamp > windowStart);
       if (recent.length >= config.limit) {
         const oldest = recent[0] ?? nowMs;
-        const retryAfterSeconds = Math.max(
-          1,
-          Math.ceil((oldest + config.windowMs - nowMs) / 1000),
-        );
+        const retryAfterSeconds = Math.max(1, Math.ceil((oldest + config.windowMs - nowMs) / 1000));
         hits.set(key, recent);
         return { ok: false, retryAfterSeconds };
       }

@@ -1,12 +1,10 @@
 import { fastAnswer } from "../src/lib/chat/fastpath";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { finalizeAnswer } from "../src/lib/chat/answer";
-import { citationIds, completeLines, resolveCitations } from "../src/lib/chat/citations";
-import { parseChatRequest } from "../src/lib/chat/request";
-import { resolveEntities } from "../src/lib/chat/resolve";
+import { finalizeAnswer, citationIds, completeLines, resolveCitations } from "../src/lib/chat/compose";
+import { parseChatRequest, withoutVoteAdvice } from "../src/lib/chat/pipeline";
+import { resolveEntities } from "../src/lib/chat/routing";
 import { indexedPerson } from "../src/lib/chat/roster";
-import { withoutVoteAdvice } from "../src/lib/chat/run";
 import { executeChatTool } from "../src/lib/chat/tools";
 import type { ChatSource } from "../src/lib/chat/types";
 import { parseChatSuccess, parseMarkdown } from "../src/lib/chat/ui";

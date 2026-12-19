@@ -80,12 +80,11 @@ test("the checked-in members file carries official accounts for nearly every mem
 
 test("social links render with accessible names, a 44px class and no empty list", () => {
   const markup = html(React.createElement(SocialLinks, { name: "Tommy Tuberville", social: { twitter: "SenTuberville", instagram: "sentuberville" } }));
-  assert.match(markup, /aria-label="Official social media accounts for Tommy Tuberville"/);
-  assert.match(markup, /class="soc-l"/);
-  assert.match(markup, /Tommy Tuberville on X, @SenTuberville/);
-  assert.match(markup, /Tommy Tuberville on Instagram, @sentuberville/);
-  assert.match(markup, /rel="noopener noreferrer"/);
-  assert.match(markup, /opens in new tab/);
+  for (const pattern of [
+    /aria-label="Official social media accounts for Tommy Tuberville"/, /class="soc-l"/,
+    /Tommy Tuberville on X, @SenTuberville/, /Tommy Tuberville on Instagram, @sentuberville/,
+    /rel="noopener noreferrer"/, /opens in new tab/,
+  ]) assert.match(markup, pattern);
   assert.equal(html(React.createElement(SocialLinks, { name: "Nobody", social: {} })), "");
   const css = styles;
   assert.match(css, /\.soc-l \{[^}]*min-height: 44px/);
@@ -278,16 +277,13 @@ test("the state section is labeled and sourced, and never shows votes, margins o
   const markup = html(React.createElement(IncomingList, { delegation: incomingFor("AL"), stateName: "Alabama", now: before }));
   assert.ok(markup.includes(INCOMING_HEADING));
   assert.ok(markup.includes(MEMBERS_ELECT_HEADING));
-  for (const pattern of [
-    /id="incoming"/, /Barry Moore/, /Unofficial/, /Luke Wyatt/, /unofficial until their state certifies/,
-  ]) assert.match(markup, pattern);
+  for (const pattern of [/id="incoming"/, /Barry Moore/, /Unofficial/, /Luke Wyatt/, /unofficial until their state certifies/]) assert.match(markup, pattern);
   assert.doesNotMatch(markup, /votes|margin|projected|flip/i);
 
   const ky = html(React.createElement(IncomingList, { delegation: incomingFor("KY"), stateName: "Kentucky", headingId: "o-inc", now: before }));
-  assert.match(ky, /Certified results/);
-  assert.match(ky, /Senators whose terms continue/);
-  assert.match(ky, /Nov 23, 2026/);
-  assert.match(ky, /Kentucky State Board of Elections/);
+  for (const pattern of [
+    /Certified results/, /Senators whose terms continue/, /Nov 23, 2026/, /Kentucky State Board of Elections/,
+  ]) assert.match(ky, pattern);
   assert.doesNotMatch(ky, /Luke Wyatt/, "Kentucky is certified, so the workbook is not its source");
 
   const la = html(React.createElement(IncomingList, { delegation: incomingFor("LA"), stateName: "Louisiana", now: before }));

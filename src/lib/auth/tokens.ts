@@ -1,4 +1,15 @@
-import type { CognitoSettings } from "./cognito-settings";
+
+export type CognitoSettings = { userPoolId: string; clientId: string; region: string; };
+
+export function cognitoSettings(
+  env: Record<string, string | undefined> = process.env,
+): CognitoSettings | null {
+  const userPoolId = env.COGNITO_USER_POOL_ID?.trim() ?? "";
+  const clientId = env.COGNITO_CLIENT_ID?.trim() ?? "";
+  const region = env.AWS_REGION?.trim() || env.AWS_DEFAULT_REGION?.trim() || "us-east-1";
+  if (!userPoolId || !clientId) return null;
+  return { userPoolId, clientId, region };
+}
 
 export class InvalidRefreshTokenError extends Error {}
 
@@ -50,4 +61,23 @@ export async function refreshIdToken(settings: CognitoSettings, token: string): 
 
 export async function revokeRefreshToken(settings: CognitoSettings, token: string): Promise<void> {
   await cognitoRequest(settings, "RevokeToken", { ClientId: settings.clientId, Token: token });
+}
+
+export const ID_COOKIE = "candate_id";
+export const REFRESH_COOKIE = "candate_refresh";
+
+export const sessionCookie = { httpOnly: true, sameSite: "lax" as const, secure: true, path: "/" };
+export const ID_MAX_AGE = 60 * 60;
+export const REFRESH_MAX_AGE = 30 * 24 * ID_MAX_AGE;
+
+export function shouldRefresh(idToken: string | undefined, refreshToken: string | undefined, nowSeconds = Date.now() / 1000): boolean {
+  if (!refreshToken) return false;
+  const payload = idToken?.split(".")[1];
+  if (!payload) return true;
+  try {
+    const { exp } = JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/"))) as { exp?: unknown };
+    return typeof exp !== "number" || !Number.isFinite(exp) || exp <= nowSeconds + 60;
+  } catch {
+    return true;
+  }
 }

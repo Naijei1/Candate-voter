@@ -1,5 +1,4 @@
-import { confirmSignUp, cognitoSettings, normalizeEmail, passwordError, signUp } from "@/lib/auth/cognito";
-import { cognitoFailure, notConfigured } from "@/lib/auth/errors";
+import { confirmSignUp, cognitoSettings, normalizeEmail, passwordError, signUp, cognitoFailure, notConfigured } from "@/lib/auth/cognito";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

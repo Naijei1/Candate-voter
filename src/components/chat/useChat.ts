@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { resolveEntities } from "@/lib/chat/resolve";
+import { resolveEntities } from "@/lib/chat/routing";
 import { ChatCancelled, postChatMessage, type ChatCallResult } from "@/lib/chat/browser";
 import {
   applyPagePrefix,
@@ -10,7 +10,7 @@ import {
   scopeFromHistoryKey,
   shouldDropHistoryForSend,
   type AskHistoryScope,
-} from "@/lib/chat/scope";
+} from "@/lib/chat/routing";
 import {
   buildChatRequestBody,
   rateLimitRemainingSeconds,

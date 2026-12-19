@@ -44,9 +44,6 @@ test("counter writes time out even when DynamoDB ignores the abort", { timeout: 
       return new Promise(() => {});
     },
   });
-  assert.deepEqual(await Promise.all([
-    limits.perIp.take("unknown", now),
-    limits.daily.take("daily", now),
-  ]), [{ ok: true }, { ok: false, retryAfterSeconds: 1 }]);
+  assert.deepEqual(await Promise.all([limits.perIp.take("unknown", now), limits.daily.take("daily", now)]), [{ ok: true }, { ok: false, retryAfterSeconds: 1 }]);
   assert.deepEqual(signals.map((signal) => signal.aborted), [true, true]);
 });

@@ -1,7 +1,7 @@
 import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { AdminDenied } from "@/components/admin/AdminDenied";
-import { adminActor } from "@/lib/auth/guard";
+import { adminActor } from "@/lib/auth/guards";
 import { FEATURES } from "@/lib/content/features";
 import { currentUser } from "@/lib/auth/session";
 

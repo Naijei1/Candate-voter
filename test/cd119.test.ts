@@ -131,9 +131,7 @@ test("all six Kentucky labels are inside their own rendered district", () => {
   const paths = projectCollection(ky, 1000, 640, 20, true);
   assert.deepEqual(paths.map(({ district }) => district).sort(), ["01", "02", "03", "04", "05", "06"]);
   for (const { d, district, labelX, labelY } of paths) {
-    const rings = d.split("Z").filter(Boolean).map((ring) =>
-      ring.slice(1).split("L").map((point) => point.split(" ").map(Number) as Point),
-    );
+    const rings = d.split("Z").filter(Boolean).map((ring) => ring.slice(1).split("L").map((point) => point.split(" ").map(Number) as Point));
     assert.ok(signedDistance([labelX, labelY], rings) > 0, `District ${district}`);
   }
 });

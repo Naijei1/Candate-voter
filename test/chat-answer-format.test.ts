@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { finalizeAnswer, parseModelAnswer, proseFromModelText } from "../src/lib/chat/answer";
-import { postChat, type ChatDeps } from "../src/lib/chat/handler";
+import { finalizeAnswer, parseModelAnswer, proseFromModelText } from "../src/lib/chat/compose";
+import { postChat, type ChatDeps } from "../src/lib/chat/pipeline";
 import { createRateLimiter } from "../src/lib/chat/rate-limit";
 import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
 import type { ConverseFn, ConverseResponse } from "../src/lib/chat/types";
@@ -35,10 +35,7 @@ const tool = (name = "get_local_governments", input: Record<string, unknown> = {
   stopReason: "tool_use",
   message: { role: "assistant", content: [{ toolUse: { toolUseId: `t-${name}`, name, input } }] },
 });
-const text = (value: string): ConverseResponse => ({
-  stopReason: "end_turn",
-  message: { role: "assistant", content: [{ text: value }] },
-});
+const text = (value: string): ConverseResponse => ({ stopReason: "end_turn", message: { role: "assistant", content: [{ text: value }] } });
 
 type Seen = Parameters<ConverseFn>[0];
 function model(steps: ConverseResponse[]): ConverseFn & { seen: Seen[] } {

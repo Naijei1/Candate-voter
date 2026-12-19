@@ -1,11 +1,4 @@
-import {
-  chatFailureCode,
-  classifyChatStatus,
-  parseChatSuccess,
-  parseRetryAfterSeconds,
-  type ChatErrorKind,
-  type ChatContextInput,
-} from "./ui";
+import { chatFailureCode, classifyChatStatus, parseChatSuccess, parseRetryAfterSeconds, type ChatErrorKind, type ChatContextInput } from "./ui";
 import type { ChatMode, ChatRequest, ChatSource } from "./types";
 
 export const CHAT_TIMEOUT_MS = 25_000;
@@ -28,11 +21,7 @@ export type ChatCallResult =
       suggestions?: string[];
       context?: ChatContextInput;
     }
-  | {
-      ok: false;
-      kind: ChatErrorKind;
-      retryAfterSeconds: number | null;
-    };
+  | { ok: false; kind: ChatErrorKind; retryAfterSeconds: number | null; };
 
 const NETWORK_ERROR: ChatCallResult = { ok: false, kind: "network", retryAfterSeconds: null };
 const TIMEOUT_ERROR: ChatCallResult = { ok: false, kind: "timeout", retryAfterSeconds: null };
@@ -98,10 +87,7 @@ async function requestChat(
 ): Promise<ChatCallResult> {
   const response = await fetchImpl("/api/chat", {
     method: "POST",
-    headers: {
-      accept: "application/json",
-      "content-type": "application/json",
-    },
+    headers: { accept: "application/json", "content-type": "application/json" },
     body: JSON.stringify(body),
     signal,
   });

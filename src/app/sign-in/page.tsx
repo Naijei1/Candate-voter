@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { withBasePath } from "@/lib/base-path";
-import { followReturnPath } from "@/lib/auth/return-path";
+import { followReturnPath } from "@/lib/auth/guards";
 import { SignInForm } from "@/components/site/SignInForm";
 import { cognitoSettings, googleSignInConfigured } from "@/lib/auth/cognito";
 

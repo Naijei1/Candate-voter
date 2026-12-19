@@ -9,16 +9,12 @@ import {
 } from "@aws-sdk/client-bedrock-runtime";
 import type { DocumentType } from "@smithy/types";
 import { bedrockMaxAttempts, CHAT_MAX_TOKENS, guardrailSettings, isAnthropicModel, isNovaModel, noPartisanGuardrailVersion, type GuardrailSettings } from "./config";
-import { stripThinking } from "./thinking";
+import { stripThinking } from "./config";
 import { CHAT_TOOL_SPECS } from "./tools";
 import type { ChatContentBlock, ChatMessage, ConverseFn, ConverseResponse } from "./types";
 
 const bedrockTools = CHAT_TOOL_SPECS.map((tool) => ({
-  toolSpec: {
-    name: tool.name,
-    description: tool.description,
-    inputSchema: { json: tool.inputSchema },
-  },
+  toolSpec: { name: tool.name, description: tool.description, inputSchema: { json: tool.inputSchema } },
 })) as Tool[];
 
 export function createBedrockConverse(
@@ -44,10 +40,7 @@ export function createBedrockConverse(
     return {
       stopReason: normalizeStopReason(response.stopReason),
       message: fromSdkMessage(response.output?.message),
-      usage: {
-        inputTokens: response.usage?.inputTokens ?? 0,
-        outputTokens: response.usage?.outputTokens ?? 0,
-      },
+      usage: { inputTokens: response.usage?.inputTokens ?? 0, outputTokens: response.usage?.outputTokens ?? 0 },
     };
   };
 }
@@ -63,9 +56,7 @@ export function buildConverseInput(
     messages: input.messages.map(message => toSdkMessage(message, guardrail != null)),
     ...(input.noTools ? {} : { toolConfig: { tools: [...bedrockTools, ...cache] } }),
     inferenceConfig: inferenceConfigFor(input.modelId, input.maxTokens),
-    ...(isNovaModel(input.modelId)
-      ? { additionalModelRequestFields: { inferenceConfig: { topK: 1 } } as DocumentType }
-      : {}),
+    ...(isNovaModel(input.modelId) ? { additionalModelRequestFields: { inferenceConfig: { topK: 1 } } as DocumentType } : {}),
     ...(guardrail ? { guardrailConfig: { ...guardrail } } : {}),
   };
 }
@@ -87,37 +78,23 @@ export function inferenceConfigFor(
 
 function modelOmitsTemperature(modelId: string): boolean {
   const id = modelId.toLowerCase();
-  return (
-    id.includes("haiku-5") ||
-    id.includes("sonnet-5") ||
-    /claude-[a-z0-9]+-5-5/.test(id)
-  );
+  return (id.includes("haiku-5") || id.includes("sonnet-5") || /claude-[a-z0-9]+-5-5/.test(id));
 }
 
 function toSdkMessage(message: ChatMessage, guardVisitorText = false): Message {
-  const content = message.content
-    .filter((block) => !("text" in block) || block.text.trim().length > 0)
+  const content = message.content .filter((block) => !("text" in block) || block.text.trim().length > 0)
     .map((block) =>
       guardVisitorText && "text" in block
         ? ({ guardContent: { text: { text: block.text } } } as ContentBlock)
         : toSdkBlock(block),
     );
-  return {
-    role: message.role,
-    content: content.length > 0 ? content : [{ text: "(no text)" }],
-  };
+  return { role: message.role, content: content.length > 0 ? content : [{ text: "(no text)" }] };
 }
 
 function toSdkBlock(block: ChatContentBlock): ContentBlock {
   if ("text" in block) return { text: block.text };
   if ("toolUse" in block) {
-    return {
-      toolUse: {
-        toolUseId: block.toolUse.toolUseId,
-        name: block.toolUse.name,
-        input: asDocument(block.toolUse.input),
-      },
-    };
+    return { toolUse: { toolUseId: block.toolUse.toolUseId, name: block.toolUse.name, input: asDocument(block.toolUse.input) } };
   }
   return {
     toolResult: {
@@ -136,13 +113,7 @@ function fromSdkMessage(message: Message | undefined): ChatMessage {
       continue;
     }
     if ("toolUse" in block && block.toolUse?.toolUseId && block.toolUse.name) {
-      content.push({
-        toolUse: {
-          toolUseId: block.toolUse.toolUseId,
-          name: block.toolUse.name,
-          input: block.toolUse.input ?? {},
-        },
-      });
+      content.push({ toolUse: { toolUseId: block.toolUse.toolUseId, name: block.toolUse.name, input: block.toolUse.input ?? {} } });
     }
   }
   return { role: "assistant", content };
@@ -154,19 +125,9 @@ function asDocument(value: unknown): DocumentType {
 }
 
 export function textOf(message: ChatMessage): string {
-  return stripThinking(
-    message.content
-      .flatMap((block) => ("text" in block ? [block.text] : []))
-      .join("\n"),
-  );
+  return stripThinking(message.content .flatMap((block) => ("text" in block ? [block.text] : [])) .join("\n"));
 }
 
-export function toolUses(message: ChatMessage): Array<{
-  toolUseId: string;
-  name: string;
-  input: unknown;
-}> {
-  return message.content.flatMap((block) =>
-    "toolUse" in block ? [block.toolUse] : [],
-  );
+export function toolUses(message: ChatMessage): Array<{ toolUseId: string; name: string; input: unknown; }> {
+  return message.content.flatMap((block) => "toolUse" in block ? [block.toolUse] : []);
 }

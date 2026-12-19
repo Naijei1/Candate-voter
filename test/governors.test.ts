@@ -1,10 +1,9 @@
 import { pageSource } from "./helpers/source";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
-import { postChat, type ChatDeps } from "../src/lib/chat/handler";
+import { postChat, type ChatDeps } from "../src/lib/chat/pipeline";
 import { CHAT_SYSTEM_PROMPT } from "../src/lib/chat/prompt";
-import { NO_PARTY_RECORD_MARKDOWN, partyTerms } from "../src/lib/chat/party-grounding";
+import { NO_PARTY_RECORD_MARKDOWN, partyTerms } from "../src/lib/chat/compose";
 import { createRateLimiter } from "../src/lib/chat/rate-limit";
 import { CHAT_TOOL_SPECS, executeChatTool } from "../src/lib/chat/tools";
 import type { ConverseFn, ConverseResponse } from "../src/lib/chat/types";
@@ -221,9 +220,7 @@ test("the governor tool answers a governor party question in another state than 
 
 test("a state page shows its governor from the records, with the source and check date", () => {
   const page = pageSource("states/[state]");
-  for (const pattern of [
-    /governorOf\(code\)/, /hasGovernorRecord\(governor\)/, /id="governor"/, /National Governors Association/,
-  ]) assert.match(page, pattern);
+  for (const pattern of [/governorOf\(code\)/, /hasGovernorRecord\(governor\)/, /id="governor"/, /National Governors Association/]) assert.match(page, pattern);
 });
 
 test("a senator question sent to the governor tool is answered from the senators' records", async () => {

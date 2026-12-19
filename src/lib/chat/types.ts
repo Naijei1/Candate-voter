@@ -1,8 +1,4 @@
-export type ChatSource = {
-  title: string;
-  url: string;
-  as_of: string;
-};
+export type ChatSource = { title: string; url: string; as_of: string; };
 
 export type ChatMode = "factual" | "alignment";
 
@@ -33,18 +29,9 @@ export type ChatRequest = {
 export type ChatContentBlock =
   | { text: string }
   | { toolUse: { toolUseId: string; name: string; input: unknown } }
-  | {
-      toolResult: {
-        toolUseId: string;
-        status: "success" | "error";
-        content: Record<string, unknown>;
-      };
-    };
+  | { toolResult: { toolUseId: string; status: "success" | "error"; content: Record<string, unknown>; }; };
 
-export type ChatMessage = {
-  role: "user" | "assistant";
-  content: ChatContentBlock[];
-};
+export type ChatMessage = { role: "user" | "assistant"; content: ChatContentBlock[]; };
 
 export type ConverseResponse = {
   stopReason: "end_turn" | "tool_use" | "max_tokens" | "guardrail_intervened" | "other";

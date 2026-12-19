@@ -37,8 +37,7 @@ const membersNamed = nameIndex(allMembers());
 const candidatesNamed = nameIndex(KY_FEDERAL_RACES.flatMap(id => kyBallot(id)?.people ?? []));
 
 export function indexedPerson(subject: string, now: Date) {
-  const members = membersNamed(subject).filter(m =>
-    Date.parse(m.termStart + "T17:00Z") <= +now && +now < Date.parse(m.termEnd + "T17:00Z"));
+  const members = membersNamed(subject).filter(m => Date.parse(m.termStart + "T17:00Z") <= +now && +now < Date.parse(m.termEnd + "T17:00Z"));
   if (members.length) return members.length === 1 ? members[0] : undefined;
   const people = candidatesNamed(subject);
   return people.length === 1 ? people[0] : undefined;
@@ -63,11 +62,7 @@ export async function buildRoster(raceId: string, ctx: ToolContext, loaded?: Pub
   }
   const filings = (loaded ?? await loadPublicCandidates(ctx.repo, raceId))
     .filter(p => !ids?.has(p.fecCandidateId ?? p.candidateId) && ![...aliases(p.displayName)].some(n => names.has(n)))
-    .map(p => ({
-      ...p,
-      displayName: normalizePersonName(p.displayName) ?? p.displayName,
-      status: filingStatus(p),
-    }));
+    .map(p => ({ ...p, displayName: normalizePersonName(p.displayName) ?? p.displayName, status: filingStatus(p) }));
   const candidates = ballot ? nominees : filings;
   const coverage = ballot ? "complete" : filings.length ? "fec_only" : incumbents.length ? "officeholder_only" : "none";
   return { candidates, otherFilings: ballot ? filings : [], incumbents, coverage };

@@ -240,10 +240,7 @@ test("skips filings that cannot form a stable race", () => {
     { ok: false, reason: "unsupported-office" },
   );
   assert.deepEqual(
-    mapForm2Filing(
-      { file_number: 1, load_timestamp: "2026-01-01 00:00:00", candidate_office: "H", election_year: "2026" },
-      { retrievedAt },
-    ),
+    mapForm2Filing({ file_number: 1, load_timestamp: "2026-01-01 00:00:00", candidate_office: "H", election_year: "2026" }, { retrievedAt }),
     { ok: false, reason: "missing-state" },
   );
   assert.equal(buildRaceId({ office: "president", cycle: 2028, state: "US", district: "00" }), "2028-president");

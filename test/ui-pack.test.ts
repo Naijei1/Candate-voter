@@ -21,13 +21,7 @@ test("race pages omit duplicate filing notes", () => {
 test("Ask parses a human citation title with optional refreshedAt", () => {
   const parsed = parseChatSuccess({
     answer_markdown: "Stored filings for U.S. Senate, Kentucky.",
-    sources: [
-      {
-        title: "U.S. Senate, Kentucky",
-        url: "https://www.fec.gov/data/elections/senate/KY/2026/",
-        as_of: "2026-10-26T17:00:00Z",
-      },
-    ],
+    sources: [{ title: "U.S. Senate, Kentucky", url: "https://www.fec.gov/data/elections/senate/KY/2026/", as_of: "2026-10-26T17:00:00Z" }],
     refused: false,
     mode: "factual",
     refreshedAt: "2026-10-26T18:48:47.307Z",

@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { createCompareService } from "../src/lib/compare/service";
 import { summarizeRace } from "../src/lib/compare/summarize";
-import { postChat, type ChatDeps } from "../src/lib/chat/handler";
+import { postChat, type ChatDeps } from "../src/lib/chat/pipeline";
 import { executeChatTool } from "../src/lib/chat/tools";
 import { RESULTS_VISIBLE } from "../src/lib/tv/results-gate";
 import { createRateLimiter } from "../src/lib/chat/rate-limit";

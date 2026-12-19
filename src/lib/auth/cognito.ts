@@ -1,13 +1,7 @@
-import {
-  CognitoIdentityProviderClient,
-  ConfirmSignUpCommand,
-  InitiateAuthCommand,
-  SignUpCommand,
-} from "@aws-sdk/client-cognito-identity-provider";
+import { CognitoIdentityProviderClient, ConfirmSignUpCommand, InitiateAuthCommand, SignUpCommand } from "@aws-sdk/client-cognito-identity-provider";
 import { CognitoJwtVerifier } from "aws-jwt-verify";
-
 import { withBasePath } from "../base-path";
-import { cognitoSettings, type CognitoSettings } from "./cognito-settings";
+import { cognitoSettings, type CognitoSettings } from "./tokens";
 
 export { cognitoSettings, type CognitoSettings };
 
@@ -70,13 +64,7 @@ export async function signUp(settings: CognitoSettings, email: string, password:
 }
 
 export async function confirmSignUp(settings: CognitoSettings, email: string, code: string): Promise<void> {
-  await cognitoClient(settings).send(
-    new ConfirmSignUpCommand({
-      ClientId: settings.clientId,
-      Username: email,
-      ConfirmationCode: code,
-    }),
-  );
+  await cognitoClient(settings).send(new ConfirmSignUpCommand({ ClientId: settings.clientId, Username: email, ConfirmationCode: code }));
 }
 
 export async function signIn(
@@ -106,11 +94,7 @@ export async function verifyIdToken(
   token: string,
 ): Promise<VerifiedUser | null> {
   if (!verifier) {
-    verifier = CognitoJwtVerifier.create({
-      userPoolId: settings.userPoolId,
-      tokenUse: "id",
-      clientId: settings.clientId,
-    });
+    verifier = CognitoJwtVerifier.create({ userPoolId: settings.userPoolId, tokenUse: "id", clientId: settings.clientId });
   }
   try {
     const payload = await verifier.verify(token);
@@ -126,4 +110,31 @@ export async function verifyIdToken(
   } catch {
     return null;
   }
+}
+
+export function cognitoFailure(error: unknown): { status: number; message: string } {
+  const name = error instanceof Error ? error.name : "";
+  if (name === "UsernameExistsException") {
+    return { status: 409, message: "An account with that email already exists." };
+  }
+  if (name === "NotAuthorizedException" || name === "UserNotFoundException") {
+    return { status: 401, message: "Email or password is incorrect." };
+  }
+  if (name === "UserNotConfirmedException") {
+    return { status: 403, message: "Confirm the code sent to your email." };
+  }
+  if (name === "CodeMismatchException" || name === "ExpiredCodeException") {
+    return { status: 400, message: "That code does not match." };
+  }
+  if (name === "InvalidPasswordException" || name === "InvalidParameterException") {
+    return { status: 400, message: "Use at least 12 characters, with upper case, lower case, and a number." };
+  }
+  if (name === "LimitExceededException" || name === "TooManyRequestsException") {
+    return { status: 429, message: "Too many attempts. Try again later." };
+  }
+  return { status: 502, message: "Sign-in is unavailable." };
+}
+
+export function notConfigured(): Response {
+  return Response.json({ ok: false, reason: "not_configured", message: "Sign-in is not set up on this server." }, { status: 503 });
 }
