@@ -1,6 +1,8 @@
-import { buildMetadata } from "@/lib/seo";
+import { PageShell } from "@/components/page/PageShell";
+import { SourceFooter } from "@/components/page/SourceFooter";
+import { pageMeta } from "@/lib/core/meta";
 import Link from "next/link";
-import { Crumbs, NextNote } from "@/components/ui/Guide";
+import { NextNote } from "@/components/ui/Guide";
 import { CountyJump } from "@/components/tv/client/CountyJump";
 import { LocalOffices } from "@/components/tv/client/LocalOffices";
 import { LocalGovernmentsSection } from "@/components/tv/LocalGovernments";
@@ -9,7 +11,7 @@ import { stateMap } from "@/lib/geo/state-maps";
 import { LOCAL_CATEGORIES, countySlug, localOffices } from "@/lib/local/offices";
 import { stateConfig, statePath } from "@/lib/states";
 
-export const metadata = buildMetadata("Local races", "/local");
+export const metadata = pageMeta({ title: "Local races", path: "/local" });
 export const revalidate = 3600;
 
 export default async function LocalPage() {
@@ -19,10 +21,11 @@ export default async function LocalPage() {
   const offices = (taxonomy?.offices ?? []).filter((office) => !office.onlyCounty);
   const fayette = counties.find((county) => county.name === "Fayette")?.slug;
   return (
-    <div className="wrap [@media(max-width:760px)]:[padding-inline:16px] [margin:0_auto] [max-width:calc(var(--content)_+_2_*_var(--gutter))] [padding-inline:var(--gutter)] [&.page-top]:[padding-top:var(--page-top)] [&.page-top_>_h1:first-child]:mt-0 [&.page-top_>_.crumbs_+_h1]:mt-0 page-root [@media(min-width:761px)]:pt-[32px] [@media(max-width:600px)]:[&_.sec-head]:flex-wrap [@media(max-width:600px)]:[&_.sec-head]:items-start [@media(max-width:760px)]:[&:has(.nf)_>_.lede]:mt-[8px]">
-      <Crumbs items={[{ href: "/", label: "Home" }, { href: statePath(state), label: "Election Map" }, { label: "Local" }]} />
-      <h1 className="t-h1 [&.pt]:mt-[8px] [@media(max-width:760px)]:text-[36px] [@media(max-width:760px)]:[body:has(.chead)_&.pt]:text-[28px] [@media(max-width:760px)]:[body:has(.chead)_&.pt]:pt-[12px] [text-wrap:balance] text-(--text) [font:700_var(--fs-5)/1.15_var(--serif)] tracking-[-.02em] pt [p&]:text-[16px] [p&]:leading-[1.45] [&:has(~_.pmore[open])]:hidden font-semibold [&.rep]:text-(--text) [&.dem]:text-(--text) [&.ind]:text-(--text) [&.oth]:text-(--text) [&.wi]:text-(--text) [&.lib]:text-(--text) [&.kp]:text-(--text)">Local races in {state.name}</h1>
-      <p className="lede text-[18px] text-(--text-muted) mt-[12px] max-w-[62ch] [@media(max-width:760px)]:text-[18px] [@media(max-width:760px)]:[body:has(.chead)_&]:text-[16px] [@media(max-width:760px)]:[body:has(.chead)_&]:[margin-block:4px_8px] [@media(min-width:761px)]:text-[18px] [&.sm]:text-[16px] [&.sm]:mt-0 [&.sm]:mb-[16px]">Pick your county to see the offices on your local ballot and your county clerk.</p>
+    <PageShell
+      title={<>Local races in {state.name}</>}
+      crumbs={[{ href: "/", label: "Home" }, { href: statePath(state), label: "Election Map" }, { label: "Local" }]}
+      lede="Pick your county to see the offices on your local ballot and your county clerk."
+    >
 
       <div className="lc-note grid gap-[8px] mt-[24px] p-0 rounded-none [background:none] [border:0] [&_p]:text-(--text) [&_.cj]:mb-[6px] max-w-[none] [&_.next-note]:[border:0] [&_.next-note]:p-0 [&_.next-note]:m-0 [&_p]:max-w-[none]">
         <CountyJump counties={counties} initial={fayette} />
@@ -52,7 +55,7 @@ export default async function LocalPage() {
         </ul>
       </details>
 
-      <p className="src text-[16px] text-(--ink-2) mt-[16px] [&_a]:text-(--ink-2) [&_.ck]:text-(--ink) [&_.ck]:font-semibold [@media(max-width:760px)]:text-[16px] max-w-[none]">Office list: Elected Offices by State{taxonomy?.sources.length ? ` (${taxonomy.sources.join(", ").toLowerCase()})` : ""}.</p>
-    </div>
+      <SourceFooter>Office list: Elected Offices by State{taxonomy?.sources.length ? ` (${taxonomy.sources.join(", ").toLowerCase()})` : ""}.</SourceFooter>
+    </PageShell>
   );
 }

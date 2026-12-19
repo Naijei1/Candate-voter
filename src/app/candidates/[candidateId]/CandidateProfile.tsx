@@ -1,3 +1,5 @@
+import { Section } from "@/components/page/Section";
+import { SourceFooter } from "@/components/page/SourceFooter";
 import { Button } from "@/components/ui";
 import { loadPerson } from "@/lib/tv/loaders";
 import Link from "next/link";
@@ -130,10 +132,7 @@ export async function CandidateProfile({ person }: { person: NonNullable<ReturnT
         {news.length > 0 ? <a href="#updates">News ({news.length})</a> : null}
       </nav>
 
-      <section id="facts" className={sectionClasses} aria-labelledby="h-vf">
-        <h2 id="h-vf" className={sectionTitleClasses}>
-          Key facts
-        </h2>
+      <Section id="facts" headingId="h-vf" title="Key facts">
         {keyFact ? (
           <dl className={factsClasses}>
             <FactRow fact={keyFact} />
@@ -151,8 +150,7 @@ export async function CandidateProfile({ person }: { person: NonNullable<ReturnT
             </dl>
           </details>
         ) : null}
-        <details className={srcdClasses}>
-          <summary>Sources</summary>
+        <SourceFooter summary="Sources">
           <ul className="srcl-list [&_a]:min-h-[44px] [&_a]:inline-flex [&_a]:items-center [&_a]:gap-[6px] [list-style:none] p-[0] [margin:4px_0_0] grid gap-[0]">
             {factSources.map((source) => (
               <li key={source.url}>
@@ -162,13 +160,10 @@ export async function CandidateProfile({ person }: { person: NonNullable<ReturnT
               </li>
             ))}
           </ul>
-        </details>
-      </section>
+        </SourceFooter>
+      </Section>
 
-      <section id="own" className="sec [@media(max-width:760px)]:mt-[48px] [margin-top:var(--sec-gap)] [&_.sec-head_+_.sec]:mt-[32px] [&_.sec_+_.sec]:mt-[56px] [@media(max-width:760px)]:[&_.sec-head_+_.sec]:mt-[24px] [@media(max-width:760px)]:[&_.sec_+_.sec]:mt-[40px] [@media(max-width:760px)]:[body:has(.phead)_&]:mt-[24px] claims [background:none] rounded-none p-0 [&_.sec-t]:[border-left:0] [&_.sec-t]:pl-0 [&_.chips]:mt-[20px] [@media(max-width:760px)]:p-[20px] [body:has(.crumbs,_.page-root)_&_.sec-t]:[border-left:0] [body:has(.crumbs,_.page-root)_&_.sec-t]:pl-0 [@media(max-width:760px)]:[body:has(.phead)_&]:p-[14px] [&_.own-g]:max-w-[none] [&_.own]:max-w-[none] [&_.own-i]:max-w-[none] [&_.own-i_p]:max-w-[none] [&_p]:max-w-[none]" aria-labelledby="h-own">
-        <h2 id="h-own" className={sectionTitleClasses}>
-          In their own words
-        </h2>
+      <Section id="own" headingId="h-own" title="In their own words" className="sec [@media(max-width:760px)]:mt-[48px] [margin-top:var(--sec-gap)] [&_.sec-head_+_.sec]:mt-[32px] [&_.sec_+_.sec]:mt-[56px] [@media(max-width:760px)]:[&_.sec-head_+_.sec]:mt-[24px] [@media(max-width:760px)]:[&_.sec_+_.sec]:mt-[40px] [@media(max-width:760px)]:[body:has(.phead)_&]:mt-[24px] claims [background:none] rounded-none p-0 [&_.sec-t]:[border-left:0] [&_.sec-t]:pl-0 [&_.chips]:mt-[20px] [@media(max-width:760px)]:p-[20px] [body:has(.crumbs,_.page-root)_&_.sec-t]:[border-left:0] [body:has(.crumbs,_.page-root)_&_.sec-t]:pl-0 [@media(max-width:760px)]:[body:has(.phead)_&]:p-[14px] [&_.own-g]:max-w-[none] [&_.own]:max-w-[none] [&_.own-i]:max-w-[none] [&_.own-i_p]:max-w-[none] [&_p]:max-w-[none]">
         <p className="sec-sub text-(--text-muted) [@media(min-width:761px)]:text-[16px] text-(--ink-2) mt-[6px] max-w-[64ch]">What {surname} or the campaign has said.</p>
         {record.claims.length === 0 ? <p className="none text-(--ink-2) italic">No sourced statements in our records.</p> : null}
         <div className="own-g [&_.own]:m-0 [&_.own:first-of-type]:m-0 [&_.own_+_.own]:m-0 [@media(max-width:760px)]:grid-cols-[minmax(0,_1fr)] [@media(max-width:760px)]:gap-[12px] [&:has(>_.own:only-child)]:grid-cols-[minmax(0,_1fr)] grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-[16px] mt-[16px] [align-items:start]">
@@ -212,15 +207,14 @@ export async function CandidateProfile({ person }: { person: NonNullable<ReturnT
                   </div>
                 );
               })}
-              <details className={srcdClasses}>
-                <summary>Sources</summary>
+              <SourceFooter summary="Sources">
                 <p className="srcl2 text-[16px] text-(--ink-2) [margin:6px_0_0] [&_.xl]:[display:inline] [&_.xl]:m-0 [&.top]:[margin:0_0_8px]">
                   <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none srcl block text-[16px] text-(--ink-2) mt-[6px] [@media(max-width:760px)]:text-[16px]" href={group.source.url} icon>
                     {group.source.label}
                   </ExtLink>
                   {group.source.date ? `, ${dayLabel(group.source.date)}` : null}
                 </p>
-              </details>
+              </SourceFooter>
             </div>
           ))}
         </div>
@@ -262,12 +256,9 @@ export async function CandidateProfile({ person }: { person: NonNullable<ReturnT
             ) : null}
           </>
         ) : null}
-      </section>
+      </Section>
 
-      <section id="money" className={sectionClasses} aria-labelledby="h-mo">
-        <h2 id="h-mo" className={sectionTitleClasses}>
-          Campaign money
-        </h2>
+      <Section id="money" headingId="h-mo" title="Campaign money">
         <FundingBlock name={person.name} row={person.funding} />
         {person.funding?.status === "ok" ? (
           <p className="whence-b [&_.ui-btn]:max-w-[100%] [&_.ui-btn]:[white-space:normal] [&_.ui-btn]:text-center [&_.ui-btn]:justify-center [&_.ui-btn]:h-auto [&_.ui-btn]:min-h-[48px] [&_.ui-btn]:[padding-block:8px] [&_a.ui-btn]:max-w-[100%] [&_a.ui-btn]:[white-space:normal] [&_a.ui-btn]:text-center [&_a.ui-btn]:justify-center [&_a.ui-btn]:h-auto [&_a.ui-btn]:min-h-[48px] [&_a.ui-btn]:[padding-block:8px] [@media(max-width:600px)]:[&_.ui-btn]:w-full mt-[12px] flex flex-wrap gap-[12px]">
@@ -277,7 +268,7 @@ export async function CandidateProfile({ person }: { person: NonNullable<ReturnT
             </Button>
           </p>
         ) : null}
-      </section>
+      </Section>
 
       <div className="discs mt-[32px] grid gap-[8px]">
         {news.length > 0 ? (
@@ -354,19 +345,6 @@ export async function CandidateProfile({ person }: { person: NonNullable<ReturnT
   );
 }
 
-const sectionClasses = [
-  "sec [@media(max-width:760px)]:mt-[48px] [margin-top:var(--sec-gap)] [&_.sec-head_+_.sec]:mt-[32px]",
-  "[&_.sec_+_.sec]:mt-[56px] [@media(max-width:760px)]:[&_.sec-head_+_.sec]:mt-[24px]",
-  "[@media(max-width:760px)]:[&_.sec_+_.sec]:mt-[40px] [@media(max-width:760px)]:[body:has(.phead)_&]:mt-[24px]",
-].join(" ");
-
-const sectionTitleClasses = [
-  "sec-t [body:has(.crumbs,_.page-root)_&:not(.sm)]:[border-left:0] [body:has(.crumbs,_.page-root)_&:not(.sm)]:pl-0",
-  "[body:has(.crumbs,_.page-root)_&]:[border-left-color:var(--red-600)]",
-  "[body:has(.crumbs,_.page-root)_&]:[border-left:0] [body:has(.crumbs,_.page-root)_&]:pl-0",
-  "[font:700_var(--fs-3)/1.2_var(--serif)] tracking-[-.01em]",
-].join(" ");
-
 const factsClasses = [
   "facts [margin:16px_0_0] [border-top:1px_solid_var(--line)] [&_>_div]:grid [&_>_div]:grid-cols-[170px_1fr]",
   "[&_>_div]:gap-[16px] [&_>_div]:[padding:14px_0] [&_>_div]:[border-bottom:1px_solid_var(--line)]",
@@ -376,11 +354,6 @@ const factsClasses = [
   "[&_dd_.muted]:font-normal [@media(max-width:760px)]:[body:has(.phead)_&_>_div]:[padding:8px_0]",
   "[#facts_&]:max-w-[none] [@media(min-width:761px)]:[&_dd]:text-[16px] [@media(max-width:760px)]:[&_dt]:text-[16px]",
   "max-w-[none] [dl&]:max-w-[none]",
-].join(" ");
-
-const srcdClasses = [
-  "srcd [&_>_summary]:cursor-pointer [&_>_summary]:inline-flex [&_>_summary]:items-center [&_>_summary]:min-h-[44px]",
-  "[&_>_summary]:font-semibold [&_>_summary]:text-(--link) [&[open]_>_summary]:mb-[4px] max-w-[none]",
 ].join(" ");
 
 const chipsClasses = [

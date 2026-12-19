@@ -1,5 +1,5 @@
-import { buildMetadata } from "@/lib/seo";
+import { pageMeta } from "@/lib/core/meta";
 
-export const metadata = buildMetadata("Search", "/search", { robots: { index: false } });
+export const metadata = pageMeta({ title: "Search", path: "/search",  robots: { index: false } });
 
 export { default } from "./Search";

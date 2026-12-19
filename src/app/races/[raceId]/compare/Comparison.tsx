@@ -1,3 +1,4 @@
+import { SourceFooter } from "@/components/page/SourceFooter";
 import { Button, DropdownMenu } from "@/components/ui";
 import Link from "next/link";
 import { ReactNode } from "react";
@@ -247,14 +248,13 @@ export async function Comparison({ race, pair }: { race: RaceView; pair: [Person
               pair={pair}
               cell={(person) =>
                 person.funding ? (
-                  <details className="srcd [&_>_summary]:cursor-pointer [&_>_summary]:inline-flex [&_>_summary]:items-center [&_>_summary]:min-h-[44px] [&_>_summary]:font-semibold [&_>_summary]:text-(--link) [&[open]_>_summary]:mb-[4px] max-w-[none]">
-                    <summary>Sources</summary>
+                  <SourceFooter summary="Sources">
                     <p className="fnote text-[14px] mt-[10px] text-(--ink-2)">
                       <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={person.funding.sourceUrl} icon>
                         {person.funding.status === "ok" ? fundingCoverage(person.funding) : "FEC committee page"}
                       </ExtLink>
                     </p>
-                  </details>
+                  </SourceFooter>
                 ) : null
               }
             />

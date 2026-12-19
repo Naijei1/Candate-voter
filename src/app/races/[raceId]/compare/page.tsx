@@ -1,4 +1,4 @@
-import { buildMetadata } from "@/lib/seo";
+import { pageMeta } from "@/lib/core/meta";
 import { loadRace } from "@/lib/tv/loaders";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -33,7 +33,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   if (!race) return { title: "Compare" };
   const query = await searchParams;
   const pair = pick(race, one(query.a), one(query.b));
-  return buildMetadata(pair ? `Compare ${lastName(pair[0].name)} and ${lastName(pair[1].name)}` : `Compare · ${race.title}`, `/races/${race.raceId}/compare`);
+  return pageMeta({ title: pair ? `Compare ${lastName(pair[0].name)} and ${lastName(pair[1].name)}` : `Compare · ${race.title}`, path: `/races/${race.raceId}/compare` });
 }
 
 export default async function ComparePage({ params, searchParams }: PageProps) {

@@ -1,3 +1,4 @@
+import { SourceFooter } from "@/components/page/SourceFooter";
 import type { NewsSource, StateNewsDirectory } from "@/lib/news/sources";
 import { usageLine } from "@/lib/news/sources";
 import { ExtLink } from "./ExtLink";
@@ -70,8 +71,7 @@ export function NewsSources({ directory }: { directory: StateNewsDirectory }) {
           </ul>
         </div>
       </div>
-      <details className="srcd [&_>_summary]:cursor-pointer [&_>_summary]:inline-flex [&_>_summary]:items-center [&_>_summary]:min-h-[44px] [&_>_summary]:font-semibold [&_>_summary]:text-(--link) [&[open]_>_summary]:mb-[4px] max-w-[none] ns-key [&_dl]:grid [&_dl]:grid-cols-[repeat(auto-fit,_minmax(220px,_1fr))] [&_dl]:[gap:12px_24px] [&_dl]:mt-[12px] [&_dt]:flex [&_dt]:flex-wrap [&_dt]:gap-[6px] [&_dt]:font-bold [&_dt]:text-(--text) [&_dt]:text-[16px] [&_dd]:[margin:4px_0_0] [&_dd]:text-[14px] [&_dd]:text-(--text-muted) mt-[20px]" open>
-        <summary>Lean key</summary>
+      <SourceFooter open summary="Lean key" className="srcd [&_>_summary]:cursor-pointer [&_>_summary]:inline-flex [&_>_summary]:items-center [&_>_summary]:min-h-[44px] [&_>_summary]:font-semibold [&_>_summary]:text-(--link) [&[open]_>_summary]:mb-[4px] max-w-[none] ns-key [&_dl]:grid [&_dl]:grid-cols-[repeat(auto-fit,_minmax(220px,_1fr))] [&_dl]:[gap:12px_24px] [&_dl]:mt-[12px] [&_dt]:flex [&_dt]:flex-wrap [&_dt]:gap-[6px] [&_dt]:font-bold [&_dt]:text-(--text) [&_dt]:text-[16px] [&_dd]:[margin:4px_0_0] [&_dd]:text-[14px] [&_dd]:text-(--text-muted) mt-[20px]">
         <dl>
           <div>
             <dt>
@@ -98,7 +98,7 @@ export function NewsSources({ directory }: { directory: StateNewsDirectory }) {
             <dd>From a candidate’s or officeholder’s own office. No lean label.</dd>
           </div>
         </dl>
-      </details>
+      </SourceFooter>
     </section>
   );
 }

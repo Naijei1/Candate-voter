@@ -1,4 +1,4 @@
-import { buildMetadata } from "@/lib/seo";
+import { pageMeta } from "@/lib/core/meta";
 import { loadRace } from "@/lib/tv/loaders";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -22,14 +22,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const federal = race ? null : federalState(raceId);
   if (federal) {
     const title = federalRaceTitle(raceShape(raceId), federal.name);
-    return {
-      alternates: { canonical: `/races/${raceId}` },
+    return pageMeta({
+      path: `/races/${raceId}`,
       title,
       description: `People who filed FEC Form 2 for ${title}, and who holds the seat now.`,
-    };
+    });
   }
   if (!race) return { title: "Race not found" };
-  return buildMetadata(`${race.title}, ${stateConfig().name}`, `/races/${race.raceId}`, {
+  return pageMeta({
+    title: `${race.title}, ${stateConfig().name}`,
+    path: `/races/${race.raceId}`,
     description: `Everyone running for ${race.title} in ${stateConfig().name}, with sourced facts, positions and campaign money.`,
   });
 }

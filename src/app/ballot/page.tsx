@@ -1,5 +1,6 @@
+import { PageShell } from "@/components/page/PageShell";
+import { pageMeta } from "@/lib/core/meta";
 import { Button } from "@/components/ui";
-import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { CountyGuide } from "@/components/tv/client/Guide";
 import { FollowButton } from "@/components/tv/client/Follow";
@@ -11,7 +12,7 @@ import { stateConfig } from "@/lib/states";
 import { lastName } from "@/lib/tv/party";
 import { allRaces, defaultPair, type RaceView } from "@/lib/tv/people";
 
-export const metadata = buildMetadata("My races", "/ballot");
+export const metadata = pageMeta({ title: "My races", path: "/ballot" });
 
 function RaceSet({ race }: { race: RaceView }) {
   const pair = defaultPair(race);
@@ -53,12 +54,13 @@ export default function BallotPage() {
   const races = allRaces(state);
   const sets = Object.fromEntries(races.map((race) => [race.office === "senate" ? "senate" : String(Number(race.district)), <RaceSet key={race.raceId} race={race} />]));
   return (
-    <div className="wrap [@media(max-width:760px)]:[padding-inline:16px] [margin:0_auto] [max-width:calc(var(--content)_+_2_*_var(--gutter))] [padding-inline:var(--gutter)] [&.page-top]:[padding-top:var(--page-top)] [&.page-top_>_h1:first-child]:mt-0 [&.page-top_>_.crumbs_+_h1]:mt-0 page-root [@media(min-width:761px)]:pt-[32px] [@media(max-width:600px)]:[&_.sec-head]:flex-wrap [@media(max-width:600px)]:[&_.sec-head]:items-start [@media(max-width:760px)]:[&:has(.nf)_>_.lede]:mt-[8px]">
-      <h1 className="t-h1 [&.pt]:mt-[8px] [@media(max-width:760px)]:text-[36px] [@media(max-width:760px)]:[body:has(.chead)_&.pt]:text-[28px] [@media(max-width:760px)]:[body:has(.chead)_&.pt]:pt-[12px] [text-wrap:balance] text-(--text) [font:700_var(--fs-5)/1.15_var(--serif)] tracking-[-.02em] pt [p&]:text-[16px] [p&]:leading-[1.45] [&:has(~_.pmore[open])]:hidden font-semibold [&.rep]:text-(--text) [&.dem]:text-(--text) [&.ind]:text-(--text) [&.oth]:text-(--text) [&.wi]:text-(--text) [&.lib]:text-(--text) [&.kp]:text-(--text)">My races</h1>
+    <PageShell
+      title="My races"
+    >
       <CountyGuide viewBox={map.viewBox} stateName={state.name} quick={state.quickCounties} summary={<ElectionNote />} counties={map.counties.map(({ fips, name, d, districts, clerkUrl }) => ({ fips, name, d, districts, clerkUrl }))} sets={sets} />
       <p className="sec-sub text-(--text-muted) [@media(min-width:761px)]:text-[16px] text-(--ink-2) mt-[6px] max-w-[64ch] pt-sub [&_.wtv]:min-h-[44px] flex flex-wrap items-center [gap:4px_16px] page-f [&_a]:min-h-[44px] [&_a]:inline-flex [&_a]:items-center flex flex-wrap [gap:8px_24px] items-center mt-[48px] pt-[24px] [border-top:1px_solid_var(--line)]">
         U.S. Senate and House races only. <WhereToVote />
       </p>
-    </div>
+    </PageShell>
   );
 }

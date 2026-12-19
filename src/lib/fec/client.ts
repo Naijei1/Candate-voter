@@ -128,21 +128,11 @@ export class FecClient {
 
   async *iterateCandidateTotals(query: { cycle: number; state: string; maxPages?: number }): AsyncGenerator<Record<string, unknown>[]> {
     const cap = Math.min(Math.max(query.maxPages ?? 20, 1), 20);
-    for (let page = 1; page <= cap; page += 1) {
-      const url = this.endpoint("/candidates/totals/", {
-        cycle: String(query.cycle),
-        state: query.state,
-        per_page: "100",
-        page: String(page),
-        sort: "candidate_id",
-      });
-      const body = await this.requestPage(url);
-      const results = asRecords(body.results);
-      if (results.length === 0) return;
-      yield results;
-      const pages = typeof body.pagination?.pages === "number" ? body.pagination.pages : page;
-      if (page >= pages) return;
-    }
+    yield* this.recordPages("/candidates/totals/", {
+      cycle: String(query.cycle),
+      state: query.state,
+      sort: "candidate_id",
+    }, cap);
   }
 
   async getCandidateTotals(candidateId: string, cycle: number): Promise<Record<string, unknown> | null> {
@@ -184,20 +174,22 @@ export class FecClient {
     maxPages = 5,
   ): AsyncGenerator<Record<string, unknown>[]> {
     const cap = Math.min(Math.max(maxPages, 1), 5);
+    yield* this.recordPages(`/committee/${encodeURIComponent(committeeId)}/reports/`, {
+      cycle: String(cycle),
+      sort: "-coverage_end_date",
+    }, cap, this.minDelayMs);
+  }
+
+  private async *recordPages(path: string, params: Record<string, string>, cap: number, delayMs = 0) {
     for (let page = 1; page <= cap; page += 1) {
-      const url = this.endpoint(`/committee/${encodeURIComponent(committeeId)}/reports/`, {
-        cycle: String(cycle),
-        per_page: "100",
-        page: String(page),
-        sort: "-coverage_end_date",
-      });
+      const url = this.endpoint(path, { ...params, per_page: "100", page: String(page) });
       const body = await this.requestPage(url);
       const results = asRecords(body.results);
       if (results.length === 0) return;
       yield results;
       const pages = typeof body.pagination?.pages === "number" ? body.pagination.pages : page;
       if (page >= pages) return;
-      if (this.minDelayMs > 0) await this.sleepImpl(this.minDelayMs);
+      if (delayMs > 0) await this.sleepImpl(delayMs);
     }
   }
 

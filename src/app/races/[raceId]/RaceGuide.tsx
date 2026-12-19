@@ -1,3 +1,6 @@
+import { SourceFooter } from "@/components/page/SourceFooter";
+import { PageShell } from "@/components/page/PageShell";
+import { Section } from "@/components/page/Section";
 import { Button } from "@/components/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -191,12 +194,12 @@ function Record({ race }: { race: RaceView }) {
           </div>
         );
       })}
-      <p className="src text-[16px] text-(--ink-2) mt-[16px] [&_a]:text-(--ink-2) [&_.ck]:text-(--ink) [&_.ck]:font-semibold [@media(max-width:760px)]:text-[16px] max-w-[none]">
+      <SourceFooter>
         Source:{" "}
         <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href="https://clerk.house.gov/Votes" icon>
           House Clerk roll-call votes
         </ExtLink>
-      </p>
+      </SourceFooter>
     </>
   );
 }
@@ -205,14 +208,13 @@ function Finance({ race }: { race: RaceView }) {
   return (
     <>
       <MoneyList race={race} />
-      <details className="srcd [&_>_summary]:cursor-pointer [&_>_summary]:inline-flex [&_>_summary]:items-center [&_>_summary]:min-h-[44px] [&_>_summary]:font-semibold [&_>_summary]:text-(--link) [&[open]_>_summary]:mb-[4px] max-w-[none]">
-        <summary>Sources</summary>
+      <SourceFooter summary="Sources">
         <p className="fnote text-[14px] mt-[10px] text-(--ink-2)">
           <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={KY_BALLOT_SOURCES[2].url} icon>
             FEC candidate totals
           </ExtLink>
         </p>
-      </details>
+      </SourceFooter>
     </>
   );
 }
@@ -223,15 +225,14 @@ export async function FederalRacePage({ raceId, state }: { raceId: string; state
   const title = federalRaceTitle(raceShape(raceId), state.name);
   const holders = memberForRace(raceId);
   return (
-    <div className="wrap [@media(max-width:760px)]:[padding-inline:16px] [margin:0_auto] [max-width:calc(var(--content)_+_2_*_var(--gutter))] [padding-inline:var(--gutter)] [&.page-top]:[padding-top:var(--page-top)] [&.page-top_>_h1:first-child]:mt-0 [&.page-top_>_.crumbs_+_h1]:mt-0 page-root [@media(min-width:761px)]:pt-[32px] [@media(max-width:600px)]:[&_.sec-head]:flex-wrap [@media(max-width:600px)]:[&_.sec-head]:items-start [@media(max-width:760px)]:[&:has(.nf)_>_.lede]:mt-[8px]">
-      <Crumbs items={[{ href: "/", label: "Home" }, { href: statePath(state), label: state.name }, { label: title }]} />
-      <h1 className="t-h1 [&.pt]:mt-[8px] [@media(max-width:760px)]:text-[36px] [@media(max-width:760px)]:[body:has(.chead)_&.pt]:text-[28px] [@media(max-width:760px)]:[body:has(.chead)_&.pt]:pt-[12px] [text-wrap:balance] text-(--text) [font:700_var(--fs-5)/1.15_var(--serif)] tracking-[-.02em] pt [p&]:text-[16px] [p&]:leading-[1.45] [&:has(~_.pmore[open])]:hidden font-semibold [&.rep]:text-(--text) [&.dem]:text-(--text) [&.ind]:text-(--text) [&.oth]:text-(--text) [&.wi]:text-(--text) [&.lib]:text-(--text) [&.kp]:text-(--text)">{title}</h1>
-      <p className="lede text-[18px] text-(--text-muted) mt-[12px] max-w-[62ch] [@media(max-width:760px)]:text-[18px] [@media(max-width:760px)]:[body:has(.chead)_&]:text-[16px] [@media(max-width:760px)]:[body:has(.chead)_&]:[margin-block:4px_8px] [@media(min-width:761px)]:text-[18px] [&.sm]:text-[16px] [&.sm]:mt-0 [&.sm]:mb-[16px]">
-        {holders.length
+    <PageShell
+      title={title}
+      crumbs={[{ href: "/", label: "Home" }, { href: statePath(state), label: state.name }, { label: title }]}
+      lede={<>{holders.length
           ? `Held now by ${holders.map((member) => `${member.name} (${member.party})`).join(" and ")}.`
           : "No current officeholder for this seat in our records."}{" "}
-        General election: {dayLabel(state.generalElection)}.
-      </p>
+        General election: {dayLabel(state.generalElection)}.</>}
+    >
       {found === "missing" ? (
         <p className="em-soon max-w-[none] [margin:6px_0_12px] text-(--text-muted) text-[16px]">
           The FEC filing records for this race did not load. Try again shortly.
@@ -241,7 +242,7 @@ export async function FederalRacePage({ raceId, state }: { raceId: string; state
           <FederalRaceRow race={found} />
         </ul>
       )}
-      <p className="src text-[16px] text-(--ink-2) mt-[16px] [&_a]:text-(--ink-2) [&_.ck]:text-(--ink) [&_.ck]:font-semibold [@media(max-width:760px)]:text-[16px] max-w-[none]">
+      <SourceFooter>
         Source:{" "}
         <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={found !== "missing" && found.sourceUrl ? found.sourceUrl : "https://www.fec.gov/data/"} icon>
           Federal Election Commission (FEC) Form 2 filings
@@ -250,14 +251,14 @@ export async function FederalRacePage({ raceId, state }: { raceId: string; state
         <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={CONGRESS_SOURCE.href} icon>
           {CONGRESS_SOURCE.name}
         </ExtLink>
-      </p>
+      </SourceFooter>
       <NextNote>The certified ballot, positions and campaign money for this race.</NextNote>
       <p>
         <Button variant="ghost" size="sm" href={statePath(state)}>
           All {state.name} races
         </Button>
       </p>
-    </div>
+    </PageShell>
   );
 }
 
@@ -360,12 +361,9 @@ export async function RaceGuide({ race }: { race: RaceView }) {
           ) : null}
 
           {others.length > 0 ? (
-            <section className="sec [@media(max-width:760px)]:mt-[48px] [margin-top:var(--sec-gap)] [&_.sec-head_+_.sec]:mt-[32px] [&_.sec_+_.sec]:mt-[56px] [@media(max-width:760px)]:[&_.sec-head_+_.sec]:mt-[24px] [@media(max-width:760px)]:[&_.sec_+_.sec]:mt-[40px] [@media(max-width:760px)]:[body:has(.phead)_&]:mt-[24px] rp-all [&_.sub-h]:[margin:0_0_12px] [&_.sub-h]:text-[18px] mt-[24px]" aria-labelledby="h-all">
-              <h2 id="h-all" className="sub-h [&:first-child]:mt-0 text-(--text) [font:700_22px/1.2_var(--serif)] [margin:40px_0_8px]">
-                {pair ? "Also on the ballot" : "Everyone on the ballot"}
-              </h2>
+            <Section headingId="h-all" title={pair ? "Also on the ballot" : "Everyone on the ballot"} className="sec [@media(max-width:760px)]:mt-[48px] [margin-top:var(--sec-gap)] [&_.sec-head_+_.sec]:mt-[32px] [&_.sec_+_.sec]:mt-[56px] [@media(max-width:760px)]:[&_.sec-head_+_.sec]:mt-[24px] [@media(max-width:760px)]:[&_.sec_+_.sec]:mt-[40px] [@media(max-width:760px)]:[body:has(.phead)_&]:mt-[24px] rp-all [&_.sub-h]:[margin:0_0_12px] [&_.sub-h]:text-[18px] mt-[24px]" titleClassName="sub-h [&:first-child]:mt-0 text-(--text) [font:700_22px/1.2_var(--serif)] [margin:40px_0_8px]">
               <RaceCards race={{ ...race, people: others }} />
-            </section>
+            </Section>
           ) : null}
           <div className="ract flex-none [@media(max-width:760px)]:justify-start flex flex-wrap gap-[8px] items-center mt-[16px] justify-start">
             {pair && compareHref ? (
@@ -378,17 +376,14 @@ export async function RaceGuide({ race }: { race: RaceView }) {
           </div>
 
           {pair ? (
-            <section className="sec [@media(max-width:760px)]:mt-[48px] [margin-top:var(--sec-gap)] [&_.sec-head_+_.sec]:mt-[32px] [&_.sec_+_.sec]:mt-[56px] [@media(max-width:760px)]:[&_.sec-head_+_.sec]:mt-[24px] [@media(max-width:760px)]:[&_.sec_+_.sec]:mt-[40px] [@media(max-width:760px)]:[body:has(.phead)_&]:mt-[24px]" aria-labelledby="h-issues">
-              <h2 id="h-issues" className="sec-t [body:has(.crumbs,_.page-root)_&:not(.sm)]:[border-left:0] [body:has(.crumbs,_.page-root)_&:not(.sm)]:pl-0 [body:has(.crumbs,_.page-root)_&]:[border-left-color:var(--red-600)] [body:has(.crumbs,_.page-root)_&]:[border-left:0] [body:has(.crumbs,_.page-root)_&]:pl-0 [font:700_var(--fs-3)/1.2_var(--serif)] tracking-[-.01em] sm">
-                Side by side, issue by issue
-              </h2>
+            <Section headingId="h-issues" title="Side by side, issue by issue" titleClassName="sec-t [body:has(.crumbs,_.page-root)_&:not(.sm)]:[border-left:0] [body:has(.crumbs,_.page-root)_&:not(.sm)]:pl-0 [body:has(.crumbs,_.page-root)_&]:[border-left-color:var(--red-600)] [body:has(.crumbs,_.page-root)_&]:[border-left:0] [body:has(.crumbs,_.page-root)_&]:pl-0 [font:700_var(--fs-3)/1.2_var(--serif)] tracking-[-.01em] sm">
               <IssueRows pair={pair} />
               {compareHref ? (
                 <p className="tabfoot mt-[24px]">
                   <Link href={compareHref}>Read the full statements side by side</Link>
                 </p>
               ) : null}
-            </section>
+            </Section>
           ) : null}
 
           <div className="rp-two [@media(max-width:1100px)]:grid-cols-[minmax(0,_1fr)] grid grid-cols-[minmax(0,_1fr)_minmax(0,_1fr)] gap-[16px] [margin:32px_0_40px] [align-items:start]">

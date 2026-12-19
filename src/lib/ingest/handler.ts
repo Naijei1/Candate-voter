@@ -1,7 +1,5 @@
+import { ingestDependencies } from "../ingest/dependencies";
 import { numberFromEnv } from "@/lib/core/env";
-import { candidateStatesFromEnv } from "../data/states";
-import { createDynamoRepository } from "../data/repository";
-import { FecClient, fecApiKeyFromEnv, fecHourlyLimitFromEnv } from "../fec/client";
 import { runIngest, type IngestSummary } from "./run";
 
 export type IngestLambdaEvent = {
@@ -11,23 +9,13 @@ export type IngestLambdaEvent = {
   minLoadTimestamp?: string | null;
 };
 
-let repo: ReturnType<typeof createDynamoRepository> | undefined;
+const dependencies = ingestDependencies(250);
 
 export async function handler(
   event: IngestLambdaEvent = {},
 ): Promise<IngestSummary> {
-  repo ??= createDynamoRepository();
-  const fec = new FecClient({
-    apiKey: fecApiKeyFromEnv(),
-    baseUrl: process.env.FEC_API_BASE_URL,
-    minDelayMs: numberFromEnv(process.env.FEC_MIN_DELAY_MS) ?? 250,
-    hourlyLimit: fecHourlyLimitFromEnv(),
-  });
-
   return runIngest({
-    repo,
-    fec,
-    states: candidateStatesFromEnv(),
+    ...dependencies(),
     maxPages: event.maxPages ?? numberFromEnv(process.env.INGEST_MAX_PAGES),
     perPage: event.perPage ?? numberFromEnv(process.env.INGEST_PER_PAGE),
     resetWatermark: event.resetWatermark ?? false,

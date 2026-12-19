@@ -1,8 +1,11 @@
+import { PageShell } from "@/components/page/PageShell";
+import { Section, sectionClasses } from "@/components/page/Section";
+import { SourceFooter } from "@/components/page/SourceFooter";
+import { pageMeta } from "@/lib/core/meta";
 import { Chip } from "@/components/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Crumbs } from "@/components/ui/Guide";
 import {
   CountyBoardPanel,
   GovernmentFilters,
@@ -51,12 +54,12 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   if (!US_POSTALS.has(code) || !isStateCode(code) || !governmentSummary(code)) return { title: "State not found", robots: { index: false } };
   const state = stateConfig(code);
   const filtered = Object.keys(await searchParams).length > 0;
-  return {
+  return pageMeta({
     title: `Local governments in ${state.name}`,
     description: `Every county, city, township, special district and school system in ${state.name}, with its type, county and website, from the Census Bureau.`,
-    alternates: { canonical: `/states/${code.toLowerCase()}/local-governments` },
+    path: `/states/${code.toLowerCase()}/local-governments`,
     robots: filtered ? { index: false, follow: true } : undefined,
-  };
+  });
 }
 
 export default async function LocalGovernmentsPage({ params, searchParams }: PageProps) {
@@ -85,15 +88,13 @@ export default async function LocalGovernmentsPage({ params, searchParams }: Pag
   const sources = DIRECTORY_SOURCES.filter((source) => ["census", "whogoverns", "civicpatch"].includes(source.id));
 
   return (
-    <div className="wrap [@media(max-width:760px)]:[padding-inline:16px] [margin:0_auto] [max-width:calc(var(--content)_+_2_*_var(--gutter))] [padding-inline:var(--gutter)] [&.page-top]:[padding-top:var(--page-top)] [&.page-top_>_h1:first-child]:mt-0 [&.page-top_>_.crumbs_+_h1]:mt-0 page-root [@media(min-width:761px)]:pt-[32px] [@media(max-width:600px)]:[&_.sec-head]:flex-wrap [@media(max-width:600px)]:[&_.sec-head]:items-start [@media(max-width:760px)]:[&:has(.nf)_>_.lede]:mt-[8px]">
-      <Crumbs items={[{ href: "/", label: "Home" }, { href: "/states", label: "States" }, { href: statePage, label: config.name }, { label: "Local governments" }]} />
-      <h1 className="t-h1 [&.pt]:mt-[8px] [@media(max-width:760px)]:text-[36px] [@media(max-width:760px)]:[body:has(.chead)_&.pt]:text-[28px] [@media(max-width:760px)]:[body:has(.chead)_&.pt]:pt-[12px] [text-wrap:balance] text-(--text) [font:700_var(--fs-5)/1.15_var(--serif)] tracking-[-.02em] pt [p&]:text-[16px] [p&]:leading-[1.45] [&:has(~_.pmore[open])]:hidden font-semibold [&.rep]:text-(--text) [&.dem]:text-(--text) [&.ind]:text-(--text) [&.oth]:text-(--text) [&.wi]:text-(--text) [&.lib]:text-(--text) [&.kp]:text-(--text)">Local governments in {config.name}</h1>
-      <p className="lede text-[18px] text-(--text-muted) mt-[12px] max-w-[62ch] [@media(max-width:760px)]:text-[18px] [@media(max-width:760px)]:[body:has(.chead)_&]:text-[16px] [@media(max-width:760px)]:[body:has(.chead)_&]:[margin-block:4px_8px] [@media(min-width:761px)]:text-[18px] [&.sm]:text-[16px] [&.sm]:mt-0 [&.sm]:mb-[16px]">
-        {number.format(summary.total)} counties, cities, townships, special districts and school systems, from the U.S. Census Bureau.
-      </p>
+    <PageShell
+      title={<>Local governments in {config.name}</>}
+      crumbs={[{ href: "/", label: "Home" }, { href: "/states", label: "States" }, { href: statePage, label: config.name }, { label: "Local governments" }]}
+      lede={<>{number.format(summary.total)} counties, cities, townships, special districts and school systems, from the U.S. Census Bureau.</>}
+    >
 
-      <section className={sectionClasses} aria-labelledby="h-lg-search">
-        <h2 id="h-lg-search" className="sr">Search and filter</h2>
+      <Section headingId="h-lg-search" title="Search and filter" titleClassName="sr">
         <GovernmentFilters code={code} counties={countyNames(state)} kinds={kinds} values={filters} idPrefix="lgp" />
         <div className="chips flex flex-wrap gap-[8px] [&.col]:flex-col [&.col]:items-stretch [@media(max-width:600px)]:[&_.chip]:pt-[8px] [@media(max-width:600px)]:[&_.chip]:pb-[8px] [&.col_.chip]:rounded-[12px] [&.col_.chip]:[padding:10px_14px] [&.col_.chip]:min-h-[44px] [&[role='group']]:flex [&[role='group']]:flex-wrap [&[role='group']]:[gap:0_24px] [&[role='group']]:[border-bottom:1px_solid_var(--border)] [&[role='group']]:mb-[16px] [&_>_a.chip]:min-h-[44px] [&_>_a.chip]:p-0 [&_>_a.chip]:[border:0] [&_>_a.chip]:rounded-none [&_>_a.chip]:[background:none] [&_>_a.chip]:text-(--link) [&_>_a.chip]:font-normal [&_>_a.chip]:underline [&_>_a.chip]:[text-underline-offset:3px] [&_>_a.chip:hover]:text-(--text) [&_>_a.chip:hover]:[background:none] lg-chips [&_.chip[aria-current='true']]:[background:var(--accent)] [&_.chip[aria-current='true']]:text-(--on-accent) [&_.chip[aria-current='true']]:[border-color:var(--accent)] [&_.chip[aria-current='true']_.ct]:[color:inherit] [&_.chip[aria-current='true']_.ct]:font-bold flex flex-wrap [gap:0_24px] [border-bottom:1px_solid_var(--border)] mb-[16px] [&_.chip_.ct]:text-(--text-muted) [&_.chip_.ct]:font-normal mt-[20px]" role="group" aria-label="Filter by type">
           <Chip  active={type === ""} data-active={type === "" ? "true" : undefined} href={governmentsHref(code, { q, county })}>
@@ -105,7 +106,7 @@ export default async function LocalGovernmentsPage({ params, searchParams }: Pag
             </Chip>
           ))}
         </div>
-      </section>
+      </Section>
 
       {county ? <CountyBoardPanel board={board} county={county} body={countyGovernment(state, county)} /> : null}
 
@@ -136,20 +137,14 @@ export default async function LocalGovernmentsPage({ params, searchParams }: Pag
             </li>
           ))}
         </ul>
-        <p className="src text-[16px] text-(--ink-2) mt-[16px] [&_a]:text-(--ink-2) [&_.ck]:text-(--ink) [&_.ck]:font-semibold [@media(max-width:760px)]:text-[16px] max-w-[none]">
+        <SourceFooter>
           A blank means the source did not report it. “Dormant” is Census’s status for a unit with no recent activity. Governing-body labels are descriptive and may differ from local charters. “×2” means two offices with that title.
-        </p>
+        </SourceFooter>
       </details>
       <p className="page-f [&_a]:min-h-[44px] [&_a]:inline-flex [&_a]:items-center flex flex-wrap [gap:8px_24px] items-center mt-[48px] pt-[24px] [border-top:1px_solid_var(--line)]"><Link href={statePage}>Back to {config.name}</Link></p>
-    </div>
+    </PageShell>
   );
 }
-
-const sectionClasses = [
-  "sec [@media(max-width:760px)]:mt-[48px] [margin-top:var(--sec-gap)] [&_.sec-head_+_.sec]:mt-[32px]",
-  "[&_.sec_+_.sec]:mt-[56px] [@media(max-width:760px)]:[&_.sec-head_+_.sec]:mt-[24px]",
-  "[@media(max-width:760px)]:[&_.sec_+_.sec]:mt-[40px] [@media(max-width:760px)]:[body:has(.phead)_&]:mt-[24px]",
-].join(" ");
 
 const countClasses = [
   "ct [background:var(--band)] [border:1px_solid_var(--line)] rounded-[12px] [&[open]]:[flex-basis:100%]",

@@ -1,3 +1,5 @@
+import { Section, sectionClasses, sectionTitleClasses } from "@/components/page/Section";
+import { SourceFooter } from "@/components/page/SourceFooter";
 import { buttonClass } from "@/components/ui";
 import Link from "next/link";
 import { Crumbs, NextNote } from "@/components/ui/Guide";
@@ -58,15 +60,12 @@ export function CountyGuide({ county }: { county: ReturnType<typeof stateMap>["c
         </p>
       </div>
 
-      <section className={sectionClasses} aria-labelledby="h-local">
-        <div className="sec-head flex [align-items:flex-end] justify-between gap-[16px] mb-[24px]">
-          <div>
-            <h2 id="h-local" className={sectionTitleClasses}>
-              Local offices
-            </h2>
-            <p className="sec-sub text-(--text-muted) [@media(min-width:761px)]:text-[16px] text-(--ink-2) mt-[6px] max-w-[64ch]">Which of these are on a given ballot depends on the year and where you live in the county.</p>
-          </div>
-        </div>
+      <Section
+        grouped
+        headingId="h-local"
+        title="Local offices"
+        sub="Which of these are on a given ballot depends on the year and where you live in the county."
+      >
         <LocalOffices
           offices={offices}
           categories={LOCAL_CATEGORIES}
@@ -80,7 +79,7 @@ export function CountyGuide({ county }: { county: ReturnType<typeof stateMap>["c
             ) : null
           }
         />
-      </section>
+      </Section>
 
       <CountyGovernmentsSection code={state.code} countyName={county.name} stateName={state.name} />
 
@@ -107,7 +106,7 @@ export function CountyGuide({ county }: { county: ReturnType<typeof stateMap>["c
         </div>
       </section>
 
-      <p className="src text-[16px] text-(--ink-2) mt-[16px] [&_a]:text-(--ink-2) [&_.ck]:text-(--ink) [&_.ck]:font-semibold [@media(max-width:760px)]:text-[16px] max-w-[none]">
+      <SourceFooter>
         Office list: Elected Offices by State{taxonomy?.sources.length ? ` (${taxonomy.sources.join(", ").toLowerCase()})` : ""}.
         {map.clerkSource ? (
           <>
@@ -119,20 +118,7 @@ export function CountyGuide({ county }: { county: ReturnType<typeof stateMap>["c
             .
           </>
         ) : null}
-      </p>
+      </SourceFooter>
     </div>
   );
 }
-
-const sectionClasses = [
-  "sec [@media(max-width:760px)]:mt-[48px] [margin-top:var(--sec-gap)] [&_.sec-head_+_.sec]:mt-[32px]",
-  "[&_.sec_+_.sec]:mt-[56px] [@media(max-width:760px)]:[&_.sec-head_+_.sec]:mt-[24px]",
-  "[@media(max-width:760px)]:[&_.sec_+_.sec]:mt-[40px] [@media(max-width:760px)]:[body:has(.phead)_&]:mt-[24px]",
-].join(" ");
-
-const sectionTitleClasses = [
-  "sec-t [body:has(.crumbs,_.page-root)_&:not(.sm)]:[border-left:0] [body:has(.crumbs,_.page-root)_&:not(.sm)]:pl-0",
-  "[body:has(.crumbs,_.page-root)_&]:[border-left-color:var(--red-600)]",
-  "[body:has(.crumbs,_.page-root)_&]:[border-left:0] [body:has(.crumbs,_.page-root)_&]:pl-0",
-  "[font:700_var(--fs-3)/1.2_var(--serif)] tracking-[-.01em]",
-].join(" ");

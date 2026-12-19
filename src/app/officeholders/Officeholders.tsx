@@ -1,7 +1,10 @@
+import { Section } from "@/components/page/Section";
+import { PageShell } from "@/components/page/PageShell";
+import { SourceFooter } from "@/components/page/SourceFooter";
 import Link from "next/link";
 import { ReportButton } from "@/components/tv/client/Report";
 import { CommitteeRoles, CommitteeSourceLine, IncomingElsewhere, IncomingList, SocialLinks, SocialSourceLine } from "@/components/tv/Congress";
-import { Crumbs, PartyTag, WonTag } from "@/components/ui/Guide";
+import { PartyTag, WonTag } from "@/components/ui/Guide";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { Icon } from "@/components/ui/Icon";
 import { StatePick } from "@/components/tv/StatePick";
@@ -74,57 +77,49 @@ export default function OfficeholdersPage() {
   const incoming = RESULTS_VISIBLE ? races.flatMap((race) => (winnerName(race.raceId) ? [{ race, name: winnerName(race.raceId) as string }] : [])) : [];
   return (
     <>
-      <div className="wrap [@media(max-width:760px)]:[padding-inline:16px] [margin:0_auto] [max-width:calc(var(--content)_+_2_*_var(--gutter))] [padding-inline:var(--gutter)] [&.page-top]:[padding-top:var(--page-top)] [&.page-top_>_h1:first-child]:mt-0 [&.page-top_>_.crumbs_+_h1]:mt-0">
-        <Crumbs items={[{ href: "/", label: "Home" }, { label: "Officeholders" }]} />
-        <h1 className="t-h1 [&.pt]:mt-[8px] [@media(max-width:760px)]:text-[36px] [@media(max-width:760px)]:[body:has(.chead)_&.pt]:text-[28px] [@media(max-width:760px)]:[body:has(.chead)_&.pt]:pt-[12px] [text-wrap:balance] text-(--text) [font:700_var(--fs-5)/1.15_var(--serif)] tracking-[-.02em] pt [p&]:text-[16px] [p&]:leading-[1.45] [&:has(~_.pmore[open])]:hidden font-semibold [&.rep]:text-(--text) [&.dem]:text-(--text) [&.ind]:text-(--text) [&.oth]:text-(--text) [&.wi]:text-(--text) [&.lib]:text-(--text) [&.kp]:text-(--text)">Officeholders</h1>
+      <PageShell nested
+      crumbs={[{ href: "/", label: "Home" }, { label: "Officeholders" }]}
+      title="Officeholders"
+    >
         <p className="lede text-[18px] text-(--text-muted) mt-[12px] max-w-[62ch] [@media(max-width:760px)]:text-[18px] [@media(max-width:760px)]:[body:has(.chead)_&]:text-[16px] [@media(max-width:760px)]:[body:has(.chead)_&]:[margin-block:4px_8px] [@media(min-width:761px)]:text-[18px] [&.sm]:text-[16px] [&.sm]:mt-0 [&.sm]:mb-[16px]">
           Who holds office now. <Link href={statePath(state)}>Who is running</Link>
         </p>
-        <section className={sectionClasses} aria-labelledby="o-s">
-          <div className="sec-head flex [align-items:flex-end] justify-between gap-[16px] mb-[24px]">
-            <div>
-              <h2 id="o-s" className={sectionTitleClasses}>
-                U.S. Senate
-              </h2>
-            </div>
-          </div>
+        <Section
+          grouped
+          headingId="o-s"
+          title="U.S. Senate"
+        >
           <ul className={olistClasses}>
             {senateRows.map((row) => (
               <Person key={row.key} row={row} />
             ))}
           </ul>
-        </section>
-        <section className={sectionClasses} aria-labelledby="o-h">
-          <div className="sec-head flex [align-items:flex-end] justify-between gap-[16px] mb-[24px]">
-            <div>
-              <h2 id="o-h" className={sectionTitleClasses}>
-                U.S. House
-              </h2>
-            </div>
-          </div>
+        </Section>
+        <Section
+          grouped
+          headingId="o-h"
+          title="U.S. House"
+        >
           <ul className={olistClasses}>
             {houseRows.map((row) => (
               <Person key={row.key} row={row} />
             ))}
           </ul>
-          <p className="src text-[16px] text-(--ink-2) mt-[16px] [&_a]:text-(--ink-2) [&_.ck]:text-(--ink) [&_.ck]:font-semibold [@media(max-width:760px)]:text-[16px] max-w-[none]">
+          <SourceFooter>
             Source:{" "}
             <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={KY_CONGRESSIONAL_ROSTER_SOURCE} icon>
               Congress legislators, current members
             </ExtLink>
-          </p>
+          </SourceFooter>
           <SocialSourceLine />
           <CommitteeSourceLine />
-        </section>
+        </Section>
         {incoming.length ? (
-          <section className={sectionClasses} aria-labelledby="o-i">
-            <div className="sec-head flex [align-items:flex-end] justify-between gap-[16px] mb-[24px]">
-              <div>
-                <h2 id="o-i" className={sectionTitleClasses}>
-                  Elected in {state.cycle}
-                </h2>
-              </div>
-            </div>
+          <Section
+            grouped
+            headingId="o-i"
+            title={<>Elected in {state.cycle}</>}
+          >
             <ul className="rlist flex flex-col [border:0] rounded-none [background:none] overflow-hidden [&_>_*_+_*]:[border-top:1px_solid_var(--line)] [&_[hidden]]:hidden [&_.rrow.sr-row]:grid-cols-[48px_1fr_24px] [border-top:1px_solid_var(--border)] [border-bottom:1px_solid_var(--border)] [body:has(.crumbs,_.page-root)_&]:[border:0] [body:has(.crumbs,_.page-root)_&]:[border-top:1px_solid_var(--border)] [body:has(.crumbs,_.page-root)_&]:[border-bottom:1px_solid_var(--border)] [body:has(.crumbs,_.page-root)_&]:rounded-none [body:has(.crumbs,_.page-root)_&]:[background:none] [&_.rrow]:[padding-inline:0]">
               {incoming.map(({ race, name }) => (
                 <li key={race.raceId}>
@@ -143,30 +138,27 @@ export default function OfficeholdersPage() {
                 </li>
               ))}
             </ul>
-            <p className="src text-[16px] text-(--ink-2) mt-[16px] [&_a]:text-(--ink-2) [&_.ck]:text-(--ink) [&_.ck]:font-semibold [@media(max-width:760px)]:text-[16px] max-w-[none]">
+            <SourceFooter>
               Source:{" "}
               <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={RESULTS_SOURCE.url} icon>
                 {RESULTS_SOURCE.label}
               </ExtLink>
-            </p>
-          </section>
+            </SourceFooter>
+          </Section>
         ) : null}
         <IncomingList delegation={incomingFor(state.code)} stateName={state.name} headingId="o-inc" />
         <IncomingElsewhere />
-        <section className={sectionClasses} aria-labelledby="o-w">
-          <div className="sec-head flex [align-items:flex-end] justify-between gap-[16px] mb-[24px]">
-            <div>
-              <h2 id="o-w" className={sectionTitleClasses}>
-                Statewide offices
-              </h2>
-            </div>
-          </div>
+        <Section
+          grouped
+          headingId="o-w"
+          title="Statewide offices"
+        >
           <ul className={olistClasses}>
             {officers.map((person) => (
               <Person key={person.id} row={statewideRow(person)} />
             ))}
           </ul>
-          <p className="src text-[16px] text-(--ink-2) mt-[16px] [&_a]:text-(--ink-2) [&_.ck]:text-(--ink) [&_.ck]:font-semibold [@media(max-width:760px)]:text-[16px] max-w-[none]">
+          <SourceFooter>
             Source:{" "}
             {[...new Map(officers.flatMap((person) => person.sources).map((source) => [source.url, source])).values()].map((source, index) => (
               <span key={source.url}>
@@ -176,42 +168,26 @@ export default function OfficeholdersPage() {
                 </ExtLink>
               </span>
             ))}
-          </p>
-        </section>
-        <section className={sectionClasses} aria-labelledby="h-us">
-          <div className="sec-head flex [align-items:flex-end] justify-between gap-[16px] mb-[24px]">
-            <div>
-              <h2 id="h-us" className={sectionTitleClasses}>
-                Members of Congress in every state
-              </h2>
-              <p className="sec-sub text-(--text-muted) [@media(min-width:761px)]:text-[16px] text-(--ink-2) mt-[6px] max-w-[64ch]">Each state’s current U.S. Senators and Representatives.</p>
-            </div>
-          </div>
+          </SourceFooter>
+        </Section>
+        <Section
+          grouped
+          headingId="h-us"
+          title="Members of Congress in every state"
+          sub="Each state’s current U.S. Senators and Representatives."
+        >
           <StatePick to="delegation" label="State" />
-        </section>
+        </Section>
         <p className="page-f [&_a]:min-h-[44px] [&_a]:inline-flex [&_a]:items-center flex flex-wrap [gap:8px_24px] items-center mt-[48px] pt-[24px] [border-top:1px_solid_var(--line)]">
           <ReportButton>
             <Icon name="flag" size="sm" />
             Report an error
           </ReportButton>
         </p>
-      </div>
+      </PageShell>
     </>
   );
 }
-
-const sectionClasses = [
-  "sec [@media(max-width:760px)]:mt-[48px] [margin-top:var(--sec-gap)] [&_.sec-head_+_.sec]:mt-[32px]",
-  "[&_.sec_+_.sec]:mt-[56px] [@media(max-width:760px)]:[&_.sec-head_+_.sec]:mt-[24px]",
-  "[@media(max-width:760px)]:[&_.sec_+_.sec]:mt-[40px] [@media(max-width:760px)]:[body:has(.phead)_&]:mt-[24px]",
-].join(" ");
-
-const sectionTitleClasses = [
-  "sec-t [body:has(.crumbs,_.page-root)_&:not(.sm)]:[border-left:0] [body:has(.crumbs,_.page-root)_&:not(.sm)]:pl-0",
-  "[body:has(.crumbs,_.page-root)_&]:[border-left-color:var(--red-600)]",
-  "[body:has(.crumbs,_.page-root)_&]:[border-left:0] [body:has(.crumbs,_.page-root)_&]:pl-0",
-  "[font:700_var(--fs-3)/1.2_var(--serif)] tracking-[-.01em]",
-].join(" ");
 
 const olistClasses = [
   "olist grid-cols-[repeat(auto-fill,_minmax(min(340px,_100%),_1fr))] gap-[16px]",

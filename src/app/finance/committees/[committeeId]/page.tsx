@@ -1,8 +1,11 @@
+import { PageShell } from "@/components/page/PageShell";
+import { SourceFooter } from "@/components/page/SourceFooter";
+import { pageMeta } from "@/lib/core/meta";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ReportButton } from "@/components/tv/client/Report";
-import { Crumbs, SectionHead } from "@/components/ui/Guide";
+import { SectionHead } from "@/components/ui/Guide";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { MoneyView, dollars } from "@/components/tv/MoneyView";
 import { allPeople, personView } from "@/lib/tv/people";
@@ -33,9 +36,9 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const committeeId = (await params).committeeId.trim().toUpperCase();
   const owner = ownerOf(committeeId);
-  if (owner) return { alternates: { canonical: `/finance/candidates/${owner.id}` }, title: `Who gives to ${owner.name}` };
+  if (owner) return pageMeta({ path: `/finance/candidates/${owner.id}`, title: `Who gives to ${owner.name}` });
   const pac = pacFor(committeeId);
-  return pac ? { alternates: { canonical: `/finance/committees/${committeeId}` }, title: pac.name } : { title: "Committee not found" };
+  return pac ? pageMeta({ path: `/finance/committees/${committeeId}`, title: pac.name }) : { title: "Committee not found" };
 }
 
 function periodWords(start: string, end: string): string {
@@ -56,9 +59,10 @@ export default async function CommitteePage({ params }: PageProps) {
   if (!pac) notFound();
 
   return (
-    <div className="wrap [@media(max-width:760px)]:[padding-inline:16px] [margin:0_auto] [max-width:calc(var(--content)_+_2_*_var(--gutter))] [padding-inline:var(--gutter)] [&.page-top]:[padding-top:var(--page-top)] [&.page-top_>_h1:first-child]:mt-0 [&.page-top_>_.crumbs_+_h1]:mt-0">
-      <Crumbs items={[{ href: "/", label: "Home" }, { href: "/finance", label: "Finances" }, { label: pac.name }]} />
-      <h1 className="t-h1 [&.pt]:mt-[8px] [@media(max-width:760px)]:text-[36px] [@media(max-width:760px)]:[body:has(.chead)_&.pt]:text-[28px] [@media(max-width:760px)]:[body:has(.chead)_&.pt]:pt-[12px] [text-wrap:balance] text-(--text) [font:700_var(--fs-5)/1.15_var(--serif)] tracking-[-.02em] pt [p&]:text-[16px] [p&]:leading-[1.45] [&:has(~_.pmore[open])]:hidden font-semibold [&.rep]:text-(--text) [&.dem]:text-(--text) [&.ind]:text-(--text) [&.oth]:text-(--text) [&.wi]:text-(--text) [&.lib]:text-(--text) [&.kp]:text-(--text)">{pac.name}</h1>
+    <PageShell nested
+      crumbs={[{ href: "/", label: "Home" }, { href: "/finance", label: "Finances" }, { label: pac.name }]}
+      title={pac.name}
+    >
       <p className="lede text-[18px] text-(--text-muted) mt-[12px] max-w-[62ch] [@media(max-width:760px)]:text-[18px] [@media(max-width:760px)]:[body:has(.chead)_&]:text-[16px] [@media(max-width:760px)]:[body:has(.chead)_&]:[margin-block:4px_8px] [@media(min-width:761px)]:text-[18px] [&.sm]:text-[16px] [&.sm]:mt-0 [&.sm]:mb-[16px]">
         A political action committee (PAC). It gave <b className="num tabular-nums">{dollars(pac.total)}</b> to {stateConfig().name} campaigns.
       </p>
@@ -83,8 +87,7 @@ export default async function CommitteePage({ params }: PageProps) {
             );
           })}
         </ul>
-        <details className="srcd [&_>_summary]:cursor-pointer [&_>_summary]:inline-flex [&_>_summary]:items-center [&_>_summary]:min-h-[44px] [&_>_summary]:font-semibold [&_>_summary]:text-(--link) [&[open]_>_summary]:mb-[4px] max-w-[none]">
-          <summary>Sources</summary>
+        <SourceFooter summary="Sources">
           <ul className="srcl-list [&_a]:min-h-[44px] [&_a]:inline-flex [&_a]:items-center [&_a]:gap-[6px] [list-style:none] p-[0] [margin:4px_0_0] grid gap-[0]">
             <li>
               <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={`https://www.fec.gov/data/committee/${pac.committeeId}/`} icon>
@@ -99,11 +102,11 @@ export default async function CommitteePage({ params }: PageProps) {
               </li>
             ))}
           </ul>
-        </details>
+        </SourceFooter>
       </section>
       <p className="page-f [&_a]:min-h-[44px] [&_a]:inline-flex [&_a]:items-center flex flex-wrap [gap:8px_24px] items-center mt-[48px] pt-[24px] [border-top:1px_solid_var(--line)]">
         <ReportButton />
       </p>
-    </div>
+    </PageShell>
   );
 }

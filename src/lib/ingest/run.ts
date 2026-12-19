@@ -1,3 +1,4 @@
+import { defineIngest } from "./define-ingest";
 import { includesCandidateState } from "../data/states";
 import { presidentialPersonKey } from "../data/dedupe";
 import { mapForm2Filing, normalizeLoadTimestamp } from "../fec/map-form2";
@@ -67,82 +68,86 @@ export async function runIngest(options: RunIngestOptions): Promise<IngestSummar
   const seenPerson = new Map<string, string>();
 
   try {
-    for await (const page of options.fec.iterateForm2({
-      minLoadTimestamp: cursor,
-      perPage,
+    let retrievedAt = "";
+    let timestamps: string[] = [];
+    await defineIngest({
+      pages: options.fec.iterateForm2({ minLoadTimestamp: cursor, perPage, maxPages: options.maxPages }),
       maxPages: options.maxPages,
-    })) {
-      pagesFetched += 1;
-      const retrievedAt = now().toISOString();
-      const timestamps: string[] = [];
+      rows(page, metrics) {
+        pagesFetched = metrics.pages;
+        retrievedAt = now().toISOString();
+        timestamps = [];
+        return page.results;
+      },
+      async writeBatch(batch) {
+        for (const row of batch) {
+          filingsSeen += 1;
+          const normalized = normalizeLoadTimestamp(row.load_timestamp);
+          if (normalized) timestamps.push(normalized);
 
-      for (const row of page.results) {
-        filingsSeen += 1;
-        const normalized = normalizeLoadTimestamp(row.load_timestamp);
-        if (normalized) timestamps.push(normalized);
+          const mapped = mapForm2Filing(row, { retrievedAt });
+          if (!mapped.ok) {
+            skipped += 1;
+            skipReasons[mapped.reason] = (skipReasons[mapped.reason] ?? 0) + 1;
+            continue;
+          }
 
-        const mapped = mapForm2Filing(row, { retrievedAt });
-        if (!mapped.ok) {
-          skipped += 1;
-          skipReasons[mapped.reason] = (skipReasons[mapped.reason] ?? 0) + 1;
-          continue;
+          if (!includesCandidateState(options.states, mapped.race.state)) {
+            skipped += 1;
+            skipReasons.state_filtered = (skipReasons.state_filtered ?? 0) + 1;
+            continue;
+          }
+
+          const identity = await assignPresidentialIdentity(
+            options.repo,
+            mapped.candidate,
+            mapped.filing,
+            seenPerson,
+          );
+          await options.repo.upsertRace(mapped.race);
+          races.add(mapped.race.raceId);
+          if (mapped.race.cycle != null) cycles.add(mapped.race.cycle);
+          const candidateResult = await options.repo.upsertCandidate(identity.candidate);
+          if (candidateResult === "applied") candidatesApplied += 1;
+          else candidatesKeptNewer += 1;
+          await options.repo.upsertFiling(identity.filing);
+          filingsUpserted += 1;
         }
+      },
+      async checkpoint(page) {
+        cursor = nextWatermark({
+          current: cursor,
+          timestamps,
+          pageIsFull: page.results.length >= page.perPage,
+        });
+        const persistedCursor = notBefore(storedCursor, cursor);
 
-        if (!includesCandidateState(options.states, mapped.race.state)) {
-          skipped += 1;
-          skipReasons.state_filtered = (skipReasons.state_filtered ?? 0) + 1;
-          continue;
-        }
-
-        const identity = await assignPresidentialIdentity(
-          options.repo,
-          mapped.candidate,
-          mapped.filing,
-          seenPerson,
+        await options.repo.saveWatermark(
+          watermarkBody({
+            cursor: persistedCursor,
+            now: retrievedAt,
+            status: "running",
+            error: null,
+            pagesFetched,
+            filingsUpserted,
+            skipped,
+          }),
         );
-        await options.repo.upsertRace(mapped.race);
-        races.add(mapped.race.raceId);
-        if (mapped.race.cycle != null) cycles.add(mapped.race.cycle);
-        const candidateResult = await options.repo.upsertCandidate(identity.candidate);
-        if (candidateResult === "applied") candidatesApplied += 1;
-        else candidatesKeptNewer += 1;
-        await options.repo.upsertFiling(identity.filing);
-        filingsUpserted += 1;
-      }
 
-      cursor = nextWatermark({
-        current: cursor,
-        timestamps,
-        pageIsFull: page.results.length >= page.perPage,
-      });
-      const persistedCursor = notBefore(storedCursor, cursor);
+        logger.info("ingest page stored", {
+          page: page.page,
+          pages: page.pages,
+          rows: page.results.length,
+          watermark: persistedCursor,
+          dryRun: options.dryRun ?? false,
+        });
 
-      await options.repo.saveWatermark(
-        watermarkBody({
-          cursor: persistedCursor,
-          now: retrievedAt,
-          status: "running",
-          error: null,
-          pagesFetched,
-          filingsUpserted,
-          skipped,
-        }),
-      );
-
-      logger.info("ingest page stored", {
-        page: page.page,
-        pages: page.pages,
-        rows: page.results.length,
-        watermark: persistedCursor,
-        dryRun: options.dryRun ?? false,
-      });
-
-      const hitCap = options.maxPages != null && pagesFetched >= options.maxPages;
-      if (hitCap && page.results.length >= page.perPage) {
-        stoppedBecause = "max_pages";
-      }
-      if (hitCap) break;
-    }
+        const hitCap = options.maxPages != null && pagesFetched >= options.maxPages;
+        if (hitCap && page.results.length >= page.perPage) {
+          stoppedBecause = "max_pages";
+        }
+      },
+    });
 
     const finishedAt = now().toISOString();
     const persistedCursor = notBefore(storedCursor, cursor);

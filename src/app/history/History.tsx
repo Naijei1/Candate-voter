@@ -1,8 +1,11 @@
+import { DataTable } from "@/components/page/DataTable";
+import { Section } from "@/components/page/Section";
+import { PageShell } from "@/components/page/PageShell";
+import { SourceFooter } from "@/components/page/SourceFooter";
 import Link from "next/link";
-import { Crumbs } from "@/components/ui/Guide";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { dayLabel } from "@/lib/format";
-import { basisLabel, chamberControlLabel, congresses, congressStatus, congressYears, HISTORY_SOURCES, historyPartyKey, ordinal, presidents, seatsLine, termLabel, vicePresidents, vicePresidentsOf, type Chamber, type CongressRow } from "@/lib/history/us-history";
+import { basisLabel, chamberControlLabel, congresses, congressStatus, congressYears, HISTORY_SOURCES, historyPartyKey, ordinal, presidents, seatsLine, termLabel, vicePresidents, vicePresidentsOf, type Chamber, type President, type CongressRow } from "@/lib/history/us-history";
 
 function Tag({ label }: { label: string }) {
   return <span className={`ptag sm ${historyPartyKey(label)}`}>{label}</span>;
@@ -44,6 +47,57 @@ function CongressTableRow({ row, now }: { row: CongressRow; now: Date }) {
   );
 }
 
+function Terms<T extends President>({ rows, office, related, names }: {
+  rows: readonly T[];
+  office: "President" | "Vice president";
+  related: string;
+  names: (row: T) => string;
+}) {
+  const president = office === "President";
+  return (
+    <DataTable
+      rows={rows}
+      className={tableClasses}
+      caption={`${president ? "Presidents" : "Vice presidents"} of the United States, 1789 to now`}
+      keyOf={row => row.number}
+      rowId={row => `${president ? "president" : "vice-president"}-${row.number}`}
+      cols={[
+        {
+          label: "No.",
+          hideLabel: true,
+          headerClassName: "hist-no",
+          className: "num tabular-nums hist-no",
+          render: row => row.number,
+        },
+        {
+          label: office,
+          rowHeader: true,
+          render: row => (
+            <>
+              <span className="hist-n [@media(max-width:760px)]:[display:inline] hidden">{row.number}. </span>
+              {row.name}
+            </>
+          ),
+        },
+        { label: "Party", render: row => row.party },
+        {
+          label: "Term",
+          className: "num tabular-nums",
+          render: row => (
+            <>
+              {termLabel(row)}
+              <span className="hist-sub block mt-[4px] text-[14px] font-normal leading-[1.35] text-(--ink-2)">
+                {dayLabel(row.start)} to {row.end ? dayLabel(row.end) : "now"}
+              </span>
+            </>
+          ),
+        },
+        { label: related, render: names },
+      ]}
+    />
+  );
+}
+
 export default function HistoryPage() {
   const presidentRows = presidents();
   const vpRows = vicePresidents();
@@ -52,9 +106,10 @@ export default function HistoryPage() {
   const senate = HISTORY_SOURCES.senate;
   const house = HISTORY_SOURCES.house;
   return (
-    <div className="wrap [@media(max-width:760px)]:[padding-inline:16px] [margin:0_auto] [max-width:calc(var(--content)_+_2_*_var(--gutter))] [padding-inline:var(--gutter)] [&.page-top]:[padding-top:var(--page-top)] [&.page-top_>_h1:first-child]:mt-0 [&.page-top_>_.crumbs_+_h1]:mt-0">
-      <Crumbs items={[{ href: "/", label: "Home" }, { label: "History" }]} />
-      <h1 className="t-h1 [&.pt]:mt-[8px] [@media(max-width:760px)]:text-[36px] [@media(max-width:760px)]:[body:has(.chead)_&.pt]:text-[28px] [@media(max-width:760px)]:[body:has(.chead)_&.pt]:pt-[12px] [text-wrap:balance] text-(--text) [font:700_var(--fs-5)/1.15_var(--serif)] tracking-[-.02em] pt [p&]:text-[16px] [p&]:leading-[1.45] [&:has(~_.pmore[open])]:hidden font-semibold [&.rep]:text-(--text) [&.dem]:text-(--text) [&.ind]:text-(--text) [&.oth]:text-(--text) [&.wi]:text-(--text) [&.lib]:text-(--text) [&.kp]:text-(--text)">History: presidents and Congress</h1>
+    <PageShell nested
+      crumbs={[{ href: "/", label: "Home" }, { label: "History" }]}
+      title="History: presidents and Congress"
+    >
       <p className="lede text-[18px] text-(--text-muted) mt-[12px] max-w-[62ch] [@media(max-width:760px)]:text-[18px] [@media(max-width:760px)]:[body:has(.chead)_&]:text-[16px] [@media(max-width:760px)]:[body:has(.chead)_&]:[margin-block:4px_8px] [@media(min-width:761px)]:text-[18px] [&.sm]:text-[16px] [&.sm]:mt-0 [&.sm]:mb-[16px]">
         Every president and vice president since 1789, and which party held the Senate and the House in each Congress. Ask the <Link href="/ask">AI Tool</Link> about any of them.
       </p>
@@ -64,50 +119,21 @@ export default function HistoryPage() {
         <a href="#congress">Congress by Congress</a>
       </nav>
 
-      <section className={sectionClasses} id="presidents">
-        <div className="sec-head flex [align-items:flex-end] justify-between gap-[16px] mb-[24px]">
-          <div>
-            <h2 id="h-pres" className={sectionTitleClasses}>
-              Presidents
-            </h2>
-          </div>
-        </div>
+      <Section
+        grouped
+        id="presidents"
+        headingId="h-pres"
+        title="Presidents"
+      >
         <div className={tableScrollClasses} role="region" aria-labelledby="h-pres" tabIndex={0}>
-          <table className={tableClasses}>
-            <caption className="sr">Presidents of the United States, 1789 to now</caption>
-            <thead>
-              <tr>
-                <th scope="col" className="hist-no">
-                  No.
-                </th>
-                <th scope="col">President</th>
-                <th scope="col">Party</th>
-                <th scope="col">Term</th>
-                <th scope="col">Vice president</th>
-              </tr>
-            </thead>
-            <tbody>
-              {presidentRows.map((row) => (
-                <tr key={row.number} id={`president-${row.number}`}>
-                  <td className="num tabular-nums hist-no">{row.number}</td>
-                  <th scope="row">
-                    <span className="hist-n [@media(max-width:760px)]:[display:inline] hidden">{row.number}. </span>
-                    {row.name}
-                  </th>
-                  <td data-label="Party">{row.party}</td>
-                  <td className="num tabular-nums" data-label="Term">
-                    {termLabel(row)}
-                    <span className="hist-sub block mt-[4px] text-[14px] font-normal leading-[1.35] text-(--ink-2)">
-                      {dayLabel(row.start)} to {row.end ? dayLabel(row.end) : "now"}
-                    </span>
-                  </td>
-                  <td data-label="Vice president">{vicePresidentsOf(row).map((vp) => vp.name).join(", ") || "None"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <Terms
+            rows={presidentRows}
+            office="President"
+            related="Vice president"
+            names={row => vicePresidentsOf(row).map(vp => vp.name).join(", ") || "None"}
+          />
         </div>
-        <p className="src text-[16px] text-(--ink-2) mt-[16px] [&_a]:text-(--ink-2) [&_.ck]:text-(--ink) [&_.ck]:font-semibold [@media(max-width:760px)]:text-[16px] max-w-[none]">Grover Cleveland and Donald Trump each served two separate terms, so each has two numbers.</p>
+        <SourceFooter>Grover Cleveland and Donald Trump each served two separate terms, so each has two numbers.</SourceFooter>
         <details className={hnotesClasses}>
           <summary>Background notes on each president</summary>
           <dl>
@@ -121,52 +147,23 @@ export default function HistoryPage() {
             ))}
           </dl>
         </details>
-      </section>
+      </Section>
 
-      <section className={sectionClasses} id="vice-presidents">
-        <div className="sec-head flex [align-items:flex-end] justify-between gap-[16px] mb-[24px]">
-          <div>
-            <h2 id="h-vp" className={sectionTitleClasses}>
-              Vice presidents
-            </h2>
-          </div>
-        </div>
+      <Section
+        grouped
+        id="vice-presidents"
+        headingId="h-vp"
+        title="Vice presidents"
+      >
         <div className={tableScrollClasses} role="region" aria-labelledby="h-vp" tabIndex={0}>
-          <table className={tableClasses}>
-            <caption className="sr">Vice presidents of the United States, 1789 to now</caption>
-            <thead>
-              <tr>
-                <th scope="col" className="hist-no">
-                  No.
-                </th>
-                <th scope="col">Vice president</th>
-                <th scope="col">Party</th>
-                <th scope="col">Term</th>
-                <th scope="col">Served under</th>
-              </tr>
-            </thead>
-            <tbody>
-              {vpRows.map((row) => (
-                <tr key={row.number} id={`vice-president-${row.number}`}>
-                  <td className="num tabular-nums hist-no">{row.number}</td>
-                  <th scope="row">
-                    <span className="hist-n [@media(max-width:760px)]:[display:inline] hidden">{row.number}. </span>
-                    {row.name}
-                  </th>
-                  <td data-label="Party">{row.party}</td>
-                  <td className="num tabular-nums" data-label="Term">
-                    {termLabel(row)}
-                    <span className="hist-sub block mt-[4px] text-[14px] font-normal leading-[1.35] text-(--ink-2)">
-                      {dayLabel(row.start)} to {row.end ? dayLabel(row.end) : "now"}
-                    </span>
-                  </td>
-                  <td data-label="Served under">{row.servedUnder.join(", ")}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <Terms
+            rows={vpRows}
+            office="Vice president"
+            related="Served under"
+            names={row => row.servedUnder.join(", ")}
+          />
         </div>
-        <p className="src text-[16px] text-(--ink-2) mt-[16px] [&_a]:text-(--ink-2) [&_.ck]:text-(--ink) [&_.ck]:font-semibold [@media(max-width:760px)]:text-[16px] max-w-[none]">Years with no vice president, after a death or a resignation, are left blank. We do not fill them in.</p>
+        <SourceFooter>Years with no vice president, after a death or a resignation, are left blank. We do not fill them in.</SourceFooter>
         <details className={hnotesClasses}>
           <summary>Background notes on each vice president</summary>
           <dl>
@@ -180,16 +177,14 @@ export default function HistoryPage() {
             ))}
           </dl>
         </details>
-      </section>
+      </Section>
 
-      <section className={sectionClasses} id="congress">
-        <div className="sec-head flex [align-items:flex-end] justify-between gap-[16px] mb-[24px]">
-          <div>
-            <h2 id="h-con" className={sectionTitleClasses}>
-              Congress by Congress
-            </h2>
-          </div>
-        </div>
+      <Section
+        grouped
+        id="congress"
+        headingId="h-con"
+        title="Congress by Congress"
+      >
         <p className="lede text-[18px] text-(--text-muted) mt-[12px] max-w-[62ch] [@media(max-width:760px)]:text-[18px] [@media(max-width:760px)]:[body:has(.chead)_&]:text-[16px] [@media(max-width:760px)]:[body:has(.chead)_&]:[margin-block:4px_8px] [@media(min-width:761px)]:text-[18px] [&.sm]:text-[16px] [&.sm]:mt-0 [&.sm]:mb-[16px] sm">
           The party with the most seats in each chamber, newest first. Senate counts are the party balance for the whole Congress. House counts are the initial election results.
         </p>
@@ -211,7 +206,7 @@ export default function HistoryPage() {
             </tbody>
           </table>
         </div>
-        <p className="src text-[16px] text-(--ink-2) mt-[16px] [&_a]:text-(--ink-2) [&_.ck]:text-(--ink) [&_.ck]:font-semibold [@media(max-width:760px)]:text-[16px] max-w-[none]">
+        <SourceFooter>
           Sources:{" "}
           <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={senate.url as string} icon>
             U.S. Senate, party division
@@ -221,24 +216,11 @@ export default function HistoryPage() {
             U.S. House History, party divisions
           </ExtLink>
           {". The 120th Congress counts come from THE VOTE research files and are unofficial until certified."}
-        </p>
-      </section>
-    </div>
+        </SourceFooter>
+      </Section>
+    </PageShell>
   );
 }
-
-const sectionClasses = [
-  "sec [@media(max-width:760px)]:mt-[48px] [margin-top:var(--sec-gap)] [&_.sec-head_+_.sec]:mt-[32px]",
-  "[&_.sec_+_.sec]:mt-[56px] [@media(max-width:760px)]:[&_.sec-head_+_.sec]:mt-[24px]",
-  "[@media(max-width:760px)]:[&_.sec_+_.sec]:mt-[40px] [@media(max-width:760px)]:[body:has(.phead)_&]:mt-[24px]",
-].join(" ");
-
-const sectionTitleClasses = [
-  "sec-t [body:has(.crumbs,_.page-root)_&:not(.sm)]:[border-left:0] [body:has(.crumbs,_.page-root)_&:not(.sm)]:pl-0",
-  "[body:has(.crumbs,_.page-root)_&]:[border-left-color:var(--red-600)]",
-  "[body:has(.crumbs,_.page-root)_&]:[border-left:0] [body:has(.crumbs,_.page-root)_&]:pl-0",
-  "[font:700_var(--fs-3)/1.2_var(--serif)] tracking-[-.01em]",
-].join(" ");
 
 const tableScrollClasses = [
   "tscroll overflow-x-auto",

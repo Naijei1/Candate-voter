@@ -1,3 +1,6 @@
+import { sectionClasses } from "@/components/page/Section";
+import { PageShell } from "@/components/page/PageShell";
+import { SourceFooter } from "@/components/page/SourceFooter";
 import { Button } from "@/components/ui";
 import Link from "next/link";
 import type { FundingBreakdown } from "@/lib/finance/breakdown";
@@ -7,7 +10,7 @@ import type { PersonView } from "@/lib/tv/people";
 import { campaignCommittee, latestGifts, pacPath, periodLong, reportsFor, type GiftRow } from "@/lib/tv/money";
 import { outsideFor } from "@/lib/tv/race-extra";
 import { ReportButton } from "./client/Report";
-import { Crumbs, SectionHead } from "@/components/ui/Guide";
+import { SectionHead } from "@/components/ui/Guide";
 import { ExtLink } from "./ExtLink";
 import { FundingBlock } from "./Funding";
 
@@ -32,9 +35,10 @@ export function MoneyView({ person }: { person: PersonView & { funding: FundingB
   const surname = lastName(person.name);
 
   return (
-    <div className="wrap [@media(max-width:760px)]:[padding-inline:16px] [margin:0_auto] [max-width:calc(var(--content)_+_2_*_var(--gutter))] [padding-inline:var(--gutter)] [&.page-top]:[padding-top:var(--page-top)] [&.page-top_>_h1:first-child]:mt-0 [&.page-top_>_.crumbs_+_h1]:mt-0">
-      <Crumbs items={[{ href: "/", label: "Home" }, { href: "/finance", label: "Finances" }, { label: person.name }]} />
-      <h1 className="t-h1 [&.pt]:mt-[8px] [@media(max-width:760px)]:text-[36px] [@media(max-width:760px)]:[body:has(.chead)_&.pt]:text-[28px] [@media(max-width:760px)]:[body:has(.chead)_&.pt]:pt-[12px] [text-wrap:balance] text-(--text) [font:700_var(--fs-5)/1.15_var(--serif)] tracking-[-.02em] pt [p&]:text-[16px] [p&]:leading-[1.45] [&:has(~_.pmore[open])]:hidden font-semibold [&.rep]:text-(--text) [&.dem]:text-(--text) [&.ind]:text-(--text) [&.oth]:text-(--text) [&.wi]:text-(--text) [&.lib]:text-(--text) [&.kp]:text-(--text)">Who gives to {person.name}</h1>
+    <PageShell nested
+      crumbs={[{ href: "/", label: "Home" }, { href: "/finance", label: "Finances" }, { label: person.name }]}
+      title={<>Who gives to {person.name}</>}
+    >
 
       <section className={`sec [@media(max-width:760px)]:mt-[48px] [margin-top:var(--sec-gap)] [&_.sec-head_+_.sec]:mt-[32px] [&_.sec_+_.sec]:mt-[56px] [@media(max-width:760px)]:[&_.sec-head_+_.sec]:mt-[24px] [@media(max-width:760px)]:[&_.sec_+_.sec]:mt-[40px] [@media(max-width:760px)]:[body:has(.phead)_&]:mt-[24px]${ok ? " mv-top grid grid-cols-[minmax(0,_2fr)_minmax(0,_1fr)] [gap:24px_48px] [align-items:start] [@media(max-width:760px)]:grid-cols-[1fr]" : ""}`} aria-label="Where the money came from">
         <FundingBlock name={person.name} row={funding} />
@@ -74,14 +78,13 @@ export function MoneyView({ person }: { person: PersonView & { funding: FundingB
               </li>
             ))}
           </ul>
-          <details className={srcdClasses}>
-            <summary>Sources</summary>
+          <SourceFooter summary="Sources">
             <p className="fnote text-[14px] mt-[10px] text-(--ink-2)">
               <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={gifts.sourceUrl} icon>
                 {gifts.fileNumber ? `FEC filing ${gifts.fileNumber}` : "FEC filing"}
               </ExtLink>
             </p>
-          </details>
+          </SourceFooter>
         </section>
       ) : null}
 
@@ -109,8 +112,7 @@ export function MoneyView({ person }: { person: PersonView & { funding: FundingB
                 );
               })}
             </div>
-            <details className={srcdClasses}>
-              <summary>Sources</summary>
+            <SourceFooter summary="Sources">
               <ul className="srcl-list [&_a]:min-h-[44px] [&_a]:inline-flex [&_a]:items-center [&_a]:gap-[6px] [list-style:none] p-[0] [margin:4px_0_0] grid gap-[0]">
                 {[...reports].reverse().map((report) => (
                   <li key={report.fileNumber}>
@@ -120,7 +122,7 @@ export function MoneyView({ person }: { person: PersonView & { funding: FundingB
                   </li>
                 ))}
               </ul>
-            </details>
+            </SourceFooter>
           </div>
         </details>
       ) : null}
@@ -135,14 +137,13 @@ export function MoneyView({ person }: { person: PersonView & { funding: FundingB
           <p className="outl [margin:4px_0_0] [&_.num]:font-bold">
             Against {person.name}: <b className="num tabular-nums">{dollars(outside.oppose)}</b>
           </p>
-          <details className={srcdClasses}>
-            <summary>Sources</summary>
+          <SourceFooter summary="Sources">
             <p className="fnote text-[14px] mt-[10px] text-(--ink-2)">
               <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={outside.sourceUrl} icon>
                 FEC outside spending
               </ExtLink>
             </p>
-          </details>
+          </SourceFooter>
         </section>
       ) : null}
 
@@ -157,17 +158,6 @@ export function MoneyView({ person }: { person: PersonView & { funding: FundingB
         ) : null}
         <ReportButton candidateId={person.id} />
       </p>
-    </div>
+    </PageShell>
   );
 }
-
-const sectionClasses = [
-  "sec [@media(max-width:760px)]:mt-[48px] [margin-top:var(--sec-gap)] [&_.sec-head_+_.sec]:mt-[32px]",
-  "[&_.sec_+_.sec]:mt-[56px] [@media(max-width:760px)]:[&_.sec-head_+_.sec]:mt-[24px]",
-  "[@media(max-width:760px)]:[&_.sec_+_.sec]:mt-[40px] [@media(max-width:760px)]:[body:has(.phead)_&]:mt-[24px]",
-].join(" ");
-
-const srcdClasses = [
-  "srcd [&_>_summary]:cursor-pointer [&_>_summary]:inline-flex [&_>_summary]:items-center [&_>_summary]:min-h-[44px]",
-  "[&_>_summary]:font-semibold [&_>_summary]:text-(--link) [&[open]_>_summary]:mb-[4px] max-w-[none]",
-].join(" ");

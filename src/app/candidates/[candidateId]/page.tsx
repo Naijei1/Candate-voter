@@ -1,4 +1,4 @@
-import { buildMetadata } from "@/lib/seo";
+import { pageMeta } from "@/lib/core/meta";
 import { loadPerson } from "@/lib/tv/loaders";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -18,7 +18,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const id = (await params).candidateId;
   const person = loadPerson(id);
   if (!person) return { title: "Candidate not found" };
-  return buildMetadata(person.name, `/candidates/${encodeURIComponent(person.id)}`, {
+  return pageMeta({
+    title: person.name,
+    path: `/candidates/${encodeURIComponent(person.id)}`,
     description: `${person.name}, ${person.role} for ${person.race.title}: verified facts, statements and campaign money, each with its source.`,
   });
 }

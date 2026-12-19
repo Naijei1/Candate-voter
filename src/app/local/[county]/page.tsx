@@ -1,5 +1,5 @@
+import { pageMeta } from "@/lib/core/meta";
 import { cache } from "react";
-import { buildMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { stateMap } from "@/lib/geo/state-maps";
@@ -23,7 +23,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const county = countyFor((await params).county);
   if (!county) return { title: "County not found" };
   const state = stateConfig();
-  return buildMetadata(`${county.name} County, ${state.name}: local races`, `/local/${countySlug(county.name)}`, {
+  return pageMeta({
+    title: `${county.name} County, ${state.name}: local races`,
+    path: `/local/${countySlug(county.name)}`,
     description: `The local offices ${county.name} County voters elect, the county clerk’s website and the federal races on this county’s ballot.`,
   });
 }

@@ -1,31 +1,18 @@
+import { ingestDependencies } from "../ingest/dependencies";
 import { remainingMs } from "@/lib/core/async";
-import { numberFromEnv } from "@/lib/core/env";
-import { candidateStatesFromEnv } from "../data/states";
 import { cyclesFromEnv } from "../data/cycles";
-import { createDynamoRepository } from "../data/repository";
-import { FecClient, fecApiKeyFromEnv, fecHourlyLimitFromEnv } from "../fec/client";
 import { runTotalsIngest, type TotalsIngestSummary } from "./ingest";
 
 export const TOTALS_TIME_RESERVE_MS = 60_000;
 
 type LambdaContext = { getRemainingTimeInMillis?: () => number; };
 
-let repo: ReturnType<typeof createDynamoRepository> | undefined;
+const dependencies = ingestDependencies(0);
 
 export async function handler(event: unknown = {}, context?: LambdaContext): Promise<TotalsIngestSummary> {
   void event;
-  repo ??= createDynamoRepository();
-  const hourlyLimit = fecHourlyLimitFromEnv();
-  const fec = new FecClient({
-    apiKey: fecApiKeyFromEnv(),
-    baseUrl: process.env.FEC_API_BASE_URL,
-    minDelayMs: numberFromEnv(process.env.FEC_MIN_DELAY_MS) ?? 0,
-    hourlyLimit,
-  });
   return runTotalsIngest({
-    repo,
-    fec,
-    states: candidateStatesFromEnv(),
+    ...dependencies(),
     cycles: cyclesFromEnv(),
     shouldContinue: () => remainingMs(context, TOTALS_TIME_RESERVE_MS + 1) > TOTALS_TIME_RESERVE_MS,
   });

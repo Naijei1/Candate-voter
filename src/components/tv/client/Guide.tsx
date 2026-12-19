@@ -1,4 +1,6 @@
 "use client";
+import { Section, sectionTitleClasses } from "@/components/page/Section";
+import { FilterField } from "@/components/page/FilterBar";
 import { Button, Input, Chip } from "@/components/ui";
 
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
@@ -180,10 +182,10 @@ export function CountyGuide({
     <>
       <section className="gq grid grid-cols-[5fr_6fr] gap-[48px] mt-[32px] [align-items:start] [@media(max-width:1000px)]:grid-cols-[minmax(0,_1fr)] [@media(max-width:1000px)]:gap-[40px]" aria-labelledby="gq-h">
         <div className="gq-c [&_.ui-btn--primary]:[align-self:flex-start] flex flex-col gap-[20px]">
-          <h2 id="gq-h" className="sec-t [body:has(.crumbs,_.page-root)_&:not(.sm)]:[border-left:0] [body:has(.crumbs,_.page-root)_&:not(.sm)]:pl-0 [body:has(.crumbs,_.page-root)_&]:[border-left-color:var(--red-600)] [body:has(.crumbs,_.page-root)_&]:[border-left:0] [body:has(.crumbs,_.page-root)_&]:pl-0 [font:700_var(--fs-3)/1.2_var(--serif)] tracking-[-.01em]">
+          <h2 id="gq-h" className={sectionTitleClasses}>
             Which county do you vote in?
           </h2>
-          <div className="field flex flex-col gap-[6px] [&_label]:text-[16px] [&_label]:font-semibold cbox relative">
+          <FilterField className="cbox relative">
 
             <div className="cb-w relative">
               <Input
@@ -244,7 +246,7 @@ export function CountyGuide({
                 Choose a county from the list.
               </p>
             ) : null}
-          </div>
+          </FilterField>
           <div className="quick flex flex-wrap gap-[8px] items-center [&_>_span]:text-[16px] [&_>_span]:text-(--ink-2) [&_>_span]:mr-[4px] [&_>_.chip:not([aria-pressed])]:min-h-[44px] [&_>_.chip:not([aria-pressed])]:[padding:0_4px] [&_>_.chip:not([aria-pressed])]:[border:0] [&_>_.chip:not([aria-pressed])]:rounded-none [&_>_.chip:not([aria-pressed])]:[background:none] [&_>_.chip:not([aria-pressed])]:text-(--accent-t) [&_>_.chip:not([aria-pressed])]:underline [&_>_.chip:not([aria-pressed])]:[text-underline-offset:3px] [&_>_.chip:not([aria-pressed])]:[font-weight:500] [&_>_.chip:not([aria-pressed])]:[box-shadow:none] [&:has(>_.chip:not([aria-pressed]))]:[gap:0_12px] [&:has(>_.chip:not([aria-pressed]))]:items-center" role="group" aria-label="Largest counties">
             <span>Or pick one:</span>
             {quick.filter((name) => names.includes(name)).map((name) => (
@@ -273,11 +275,13 @@ export function CountyGuide({
         </div>
       </section>
       {view.step === "split" ? (
-        <section className="gd mt-[40px] p-[28px] rounded-[12px] [background:var(--band)] [&_.row]:[margin:16px_0] [@media(max-width:760px)]:p-[20px]" aria-labelledby="gs-h">
-          <h2 id="gs-h" className="sec-t [body:has(.crumbs,_.page-root)_&:not(.sm)]:[border-left:0] [body:has(.crumbs,_.page-root)_&:not(.sm)]:pl-0 [body:has(.crumbs,_.page-root)_&]:[border-left-color:var(--red-600)] [body:has(.crumbs,_.page-root)_&]:[border-left:0] [body:has(.crumbs,_.page-root)_&]:pl-0 [font:700_var(--fs-3)/1.2_var(--serif)] tracking-[-.01em] sm">
-            {view.county.name} County has {view.county.districts.length === 2 ? "two" : view.county.districts.length} House districts
-          </h2>
-          <p className="sec-sub text-(--text-muted) [@media(min-width:761px)]:text-[16px] text-(--ink-2) mt-[6px] max-w-[64ch]">Pick the one on your voter card.</p>
+        <Section
+          className="gd mt-[40px] p-[28px] rounded-[12px] [background:var(--band)] [&_.row]:[margin:16px_0] [@media(max-width:760px)]:p-[20px]"
+          headingId="gs-h"
+          titleClassName={`${sectionTitleClasses} sm`}
+          title={<>{view.county.name} County has {view.county.districts.length === 2 ? "two" : view.county.districts.length} House districts</>}
+          sub="Pick the one on your voter card."
+        >
           <div className="row flex flex-wrap gap-[12px] items-center">
             {view.county.districts.map((district, index) => (
               <Button
@@ -302,7 +306,7 @@ export function CountyGuide({
               Show both
             </Button>
           </p>
-        </section>
+        </Section>
       ) : null}
     </>
   );

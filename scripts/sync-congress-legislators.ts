@@ -1,3 +1,4 @@
+import { fetchJson } from "../src/lib/core/http";
 import { runCli } from "./_lib/cli";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -23,13 +24,12 @@ const DATA = path.join(process.cwd(), "data");
 const MEMBERS_OUT = path.join(DATA, "us-congressional-officeholders.json");
 const COMMITTEES_OUT = path.join(DATA, "congressional-committees.json");
 
-async function fetchJson(url: string): Promise<unknown> {
-  const response = await fetch(url, {
+async function fetchCongress(url: string): Promise<unknown> {
+  return fetchJson(url, {
+    responseError: async response => new Error(`${url} returned ${response.status}`),
     headers: { accept: "application/json", "user-agent": "THE VOTE congress sync (+https://github.com/Naijei1/Candate-voter)" },
     signal: AbortSignal.timeout(30_000),
   });
-  if (!response.ok) throw new Error(`${url} returned ${response.status}`);
-  return response.json();
 }
 
 async function readExisting<T>(file: string): Promise<T | null> {
@@ -45,10 +45,10 @@ async function main(): Promise<void> {
   const now = new Date();
   const retrievedAt = now.toISOString();
   const [current, social, committees, membership] = await Promise.all([
-    fetchJson(LEGISLATORS_CURRENT_URL),
-    fetchJson(LEGISLATORS_SOCIAL_URL),
-    fetchJson(COMMITTEES_URL),
-    fetchJson(COMMITTEE_MEMBERSHIP_URL),
+    fetchCongress(LEGISLATORS_CURRENT_URL),
+    fetchCongress(LEGISLATORS_SOCIAL_URL),
+    fetchCongress(COMMITTEES_URL),
+    fetchCongress(COMMITTEE_MEMBERSHIP_URL),
   ]);
 
   const members = buildCongressDataset({ current, social, retrievedAt });

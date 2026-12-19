@@ -1,3 +1,4 @@
+import { SourceFooter } from "@/components/page/SourceFooter";
 import { FUNDING_PARTS, type FundingBreakdown, type FundingPart } from "@/lib/finance/breakdown";
 import { dayLabel } from "@/lib/format";
 import { formatMoney, shortMoney } from "@/lib/finance/model";
@@ -87,14 +88,13 @@ export function FundingBlock({ name, row }: { name: string; row: FundingBreakdow
           <FundingBar name={name} row={row} />
         </>
       ) : null}
-      <details className="srcd [&_>_summary]:cursor-pointer [&_>_summary]:inline-flex [&_>_summary]:items-center [&_>_summary]:min-h-[44px] [&_>_summary]:font-semibold [&_>_summary]:text-(--link) [&[open]_>_summary]:mb-[4px] max-w-[none]">
-        <summary>Sources</summary>
+      <SourceFooter summary="Sources">
         <p className="fnote text-[14px] mt-[10px] text-(--ink-2)">
           <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={row.sourceUrl} icon>
             {fundingCoverage(row)}
           </ExtLink>
         </p>
-      </details>
+      </SourceFooter>
     </div>
   );
 }

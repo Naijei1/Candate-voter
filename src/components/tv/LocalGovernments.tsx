@@ -1,4 +1,7 @@
-import { Button, Input, Select } from "@/components/ui";
+import { SourceFooter } from "@/components/page/SourceFooter";
+import { FilterField, FilterSelect } from "@/components/page/FilterBar";
+import { Section, sectionTitleClasses } from "@/components/page/Section";
+import { Button, Input } from "@/components/ui";
 import Link from "next/link";
 import { withBasePath } from "@/lib/base-path";
 import { dayLabel } from "@/lib/format";
@@ -28,13 +31,13 @@ const number = new Intl.NumberFormat("en-US");
 
 export function GovernmentSourceLine() {
   return (
-    <p className="src text-[16px] text-(--ink-2) mt-[16px] [&_a]:text-(--ink-2) [&_.ck]:text-(--ink) [&_.ck]:font-semibold [@media(max-width:760px)]:text-[16px] max-w-[none]">
+    <SourceFooter>
       Source:{" "}
       <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={DIRECTORY_CENSUS_URL} icon>
         U.S. Census Bureau, Government Units Listing
       </ExtLink>
       , as of {dayLabel(DIRECTORY_AS_OF)} (public domain). Websites are as governments reported them to the Census and may have changed.
-    </p>
+    </SourceFooter>
   );
 }
 
@@ -54,7 +57,7 @@ export function GovernmentFilters({
   const action = withBasePath(`/states/${code.toLowerCase()}/local-governments`);
   return (
     <form className="cj flex flex-wrap items-end gap-[12px] [&_.field]:[min-width:min(280px,_100%)] [&_.field]:[flex:0_1_320px] [&_.field_label]:text-[16px] [&_.field_label]:text-(--text-muted) [@media(max-width:760px)]:[&_.ui-btn]:w-full lg-form [&_.field]:[flex:1_1_200px] [&_.field]:[min-width:min(200px,_100%)] [&_.lg-q]:[flex:2_1_260px] [@media(max-width:700px)]:[&_.ui-btn]:w-full mt-[8px]" action={action} method="get" role="search" aria-label="Search local governments">
-      <div className="field flex flex-col gap-[6px] [&_label]:text-[16px] [&_label]:font-semibold lg-q">
+      <FilterField className="lg-q">
         <Input
           label="Name"
           id={`${idPrefix}-q`}
@@ -65,35 +68,32 @@ export function GovernmentFilters({
           placeholder="Fire, school, city of…"
           autoComplete="off"
         />
-      </div>
-      <div className="field flex flex-col gap-[6px] [&_label]:text-[16px] [&_label]:font-semibold">
-        <Select
-          label="County"
-          id={`${idPrefix}-county`}
-          name="county"
-          defaultValue={values.county ?? ""}
-          options={[{ value: "", label: "All counties" }, ...counties.map((county) => ({ value: county, label: county }))]}
-        />
-      </div>
-      <div className="field flex flex-col gap-[6px] [&_label]:text-[16px] [&_label]:font-semibold">
-        <Select
-          label="Type"
-          id={`${idPrefix}-type`}
-          name="type"
-          defaultValue={values.type ?? ""}
-          options={[{ value: "", label: "All types" }, ...GOVERNMENT_TYPES.map((type) => ({ value: type.id, label: type.label }))]}
-        />
-      </div>
+      </FilterField>
+      <FilterSelect
+        label="County"
+        id={`${idPrefix}-county`}
+        name="county"
+        defaultValue={values.county ?? ""}
+        all="All counties"
+        options={counties.map((county) => ({ value: county, label: county }))}
+      />
+      <FilterSelect
+        label="Type"
+        id={`${idPrefix}-type`}
+        name="type"
+        defaultValue={values.type ?? ""}
+        all="All types"
+        options={GOVERNMENT_TYPES.map((type) => ({ value: type.id, label: type.label }))}
+      />
       {kinds ? (
-        <div className="field flex flex-col gap-[6px] [&_label]:text-[16px] [&_label]:font-semibold">
-          <Select
-            label="Function"
-            id={`${idPrefix}-kind`}
-            name="kind"
-            defaultValue={values.kind ?? ""}
-            options={[{ value: "", label: "Any function" }, ...kinds.map((kind) => ({ value: kind, label: kind }))]}
-          />
-        </div>
+        <FilterSelect
+          label="Function"
+          id={`${idPrefix}-kind`}
+          name="kind"
+          defaultValue={values.kind ?? ""}
+          all="Any function"
+          options={kinds.map((kind) => ({ value: kind, label: kind }))}
+        />
       ) : null}
       <Button variant="primary" type="submit">
         Search
@@ -212,13 +212,13 @@ export function CountyBoardPanel({ board, county, body }: { board: CountyBoard |
               </li>
             ))}
           </ul>
-          <p className="src text-[16px] text-(--ink-2) mt-[16px] [&_a]:text-(--ink-2) [&_.ck]:text-(--ink) [&_.ck]:font-semibold [@media(max-width:760px)]:text-[16px] max-w-[none]">
+          <SourceFooter>
             Board offices:{" "}
             <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href="https://whogoverns.org/data" icon>
               WhoGoverns
             </ExtLink>{" "}
             (CC0). Coverage varies by county.
-          </p>
+          </SourceFooter>
         </>
       ) : (
         <p className="em-soon max-w-[none] [margin:6px_0_12px] text-(--text-muted) text-[16px]">No county board offices are reported for this county in our records.</p>
@@ -232,12 +232,9 @@ export async function LocalGovernmentsSection({ code, stateName, headingId = "h-
   const loading = loadGovernments(code);
   if (!summary || !loading) {
     return (
-      <section className={sectionClasses} aria-labelledby={headingId} id="local-governments">
-        <h2 id={headingId} className={sectionTitleClasses}>
-          Local governments
-        </h2>
+      <Section id="local-governments" headingId={headingId} title="Local governments" className={sectionClasses}>
         <p className="em-soon max-w-[none] [margin:6px_0_12px] text-(--text-muted) text-[16px]">The local government directory for {stateName} is missing from our records.</p>
-      </section>
+      </Section>
     );
   }
   const state: LoadedState = await loading;
@@ -330,13 +327,6 @@ const sectionClasses = [
   "[&_.sec_+_.sec]:mt-[56px] [@media(max-width:760px)]:[&_.sec-head_+_.sec]:mt-[24px]",
   "[@media(max-width:760px)]:[&_.sec_+_.sec]:mt-[40px] [@media(max-width:760px)]:[body:has(.phead)_&]:mt-[24px] lg",
   "[&_.sec-head]:flex-wrap [&_.sec-head]:items-start [&_.viewall]:[white-space:normal]",
-].join(" ");
-
-const sectionTitleClasses = [
-  "sec-t [body:has(.crumbs,_.page-root)_&:not(.sm)]:[border-left:0] [body:has(.crumbs,_.page-root)_&:not(.sm)]:pl-0",
-  "[body:has(.crumbs,_.page-root)_&]:[border-left-color:var(--red-600)]",
-  "[body:has(.crumbs,_.page-root)_&]:[border-left:0] [body:has(.crumbs,_.page-root)_&]:pl-0",
-  "[font:700_var(--fs-3)/1.2_var(--serif)] tracking-[-.01em]",
 ].join(" ");
 
 const lgTypesClasses = [

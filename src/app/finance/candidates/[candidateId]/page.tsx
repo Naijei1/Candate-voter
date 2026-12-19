@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/core/meta";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MoneyView } from "@/components/tv/MoneyView";
@@ -17,11 +18,11 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const person = personView((await params).candidateId);
   if (!person?.funding) return { title: "Campaign money" };
-  return {
-    alternates: { canonical: `/finance/candidates/${person.id}` },
+  return pageMeta({
+    path: `/finance/candidates/${person.id}`,
     title: `Who gives to ${person.name}`,
     description: `Who gives to ${person.name}’s campaign, from Federal Election Commission reports.`,
-  };
+  });
 }
 
 export default async function MoneyPage({ params }: PageProps) {

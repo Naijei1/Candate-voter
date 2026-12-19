@@ -1,3 +1,4 @@
+import { StatGrid } from "@/components/page/StatGrid";
 import Link from "next/link";
 import { shortMoney } from "@/lib/finance/model";
 import { dayLabel } from "@/lib/format";
@@ -72,15 +73,11 @@ export function HomeMoney() {
           Who pays for each {state.name} campaign, what outside groups spend, and what is left in the bank.
         </SectionLead>
 
-        <dl className="mstats grid grid-cols-[repeat(4,_minmax(0,_1fr))] gap-[16px] [margin:0_0_24px] [&_>_div]:p-[22px] [&_>_div]:rounded-[12px] [&_>_div]:[background:var(--surface)] [&_>_div]:[border:1px_solid_var(--border)] [&_dt]:[font:700_14px/1_var(--sans)] [&_dt]:tracking-normal [&_dt]:text-(--text-muted) [&_dd]:m-0 [&_dd.num]:[font:700_clamp(28px,_3.4vw,_36px)/1.15_var(--sans)] [&_dd.num]:tracking-[-.02em] [&_dd.num]:text-(--text) [&_dd.num]:mt-[12px] [&_dd.num]:whitespace-nowrap [&_dd.num_.unit]:text-[18px] [&_dd.num_.unit]:font-semibold [&_dd.num_.unit]:tracking-normal [@media(max-width:1100px)]:grid-cols-[1fr_1fr] [@media(max-width:760px)]:gap-[10px] [@media(max-width:760px)]:[&_>_div]:p-[16px] [@media(max-width:380px)]:grid-cols-[1fr]">
-          {stats.map((stat) => (
-            <div key={stat.label}>
-              <dt>{stat.label}</dt>
-              <dd className="num tabular-nums">{moneyParts(shortMoney(stat.value))}</dd>
-              <dd className="mnote text-[16px] text-(--text-muted) mt-[6px]!">{stat.note}</dd>
-            </div>
-          ))}
-        </dl>
+        <StatGrid stats={stats.map(stat => ({
+          label: stat.label,
+          value: moneyParts(shortMoney(stat.value)),
+          hint: stat.note,
+        }))} />
 
         <div className="mgrid2 grid grid-cols-[1.3fr_1fr] gap-[16px] [@media(max-width:1100px)]:grid-cols-[1fr]">
           <div className={mboxClasses}>

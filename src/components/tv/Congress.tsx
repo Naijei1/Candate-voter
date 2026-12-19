@@ -1,3 +1,5 @@
+import { Section } from "@/components/page/Section";
+import { SourceFooter } from "@/components/page/SourceFooter";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { assignmentsFor, COMMITTEE_SOURCE, type MemberAssignment } from "@/lib/congress/committees";
 import {
@@ -78,25 +80,25 @@ export function CommitteeRoles({ bioguide, name }: { bioguide: string; name: str
 
 export function CommitteeSourceLine() {
   return (
-    <p className="src text-[16px] text-(--ink-2) mt-[16px] [&_a]:text-(--ink-2) [&_.ck]:text-(--ink) [&_.ck]:font-semibold [@media(max-width:760px)]:text-[16px] max-w-[none]">
+    <SourceFooter>
       Committees: {COMMITTEE_SOURCE.congress}th Congress assignments from{" "}
       <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={COMMITTEE_SOURCE.href} icon>
         {COMMITTEE_SOURCE.name}
       </ExtLink>{" "}
       (public domain), checked {dayLabel(COMMITTEE_SOURCE.retrievedAt.slice(0, 10))}. The {INCOMING.congress}th Congress sets its own assignments after it convenes.
-    </p>
+    </SourceFooter>
   );
 }
 
 export function SocialSourceLine() {
   return (
-    <p className="src text-[16px] text-(--ink-2) mt-[16px] [&_a]:text-(--ink-2) [&_.ck]:text-(--ink) [&_.ck]:font-semibold [@media(max-width:760px)]:text-[16px] max-w-[none]">
+    <SourceFooter>
       Social media: official accounts listed in{" "}
       <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={CONGRESS_SOURCE.href} icon>
         {CONGRESS_SOURCE.name}
       </ExtLink>
       , checked {dayLabel(CONGRESS_SOURCE.retrievedAt.slice(0, 10))}. Only accounts that dataset lists are linked.
-    </p>
+    </SourceFooter>
   );
 }
 
@@ -145,7 +147,7 @@ function SourceList({ ids }: { ids: string[] }) {
   });
   if (sources.length === 0) return null;
   return (
-    <p className="src text-[16px] text-(--ink-2) mt-[16px] [&_a]:text-(--ink-2) [&_.ck]:text-(--ink) [&_.ck]:font-semibold [@media(max-width:760px)]:text-[16px] max-w-[none]">
+    <SourceFooter>
       Source:{" "}
       {sources.map((source, index) => (
         <span key={source.id}>
@@ -160,7 +162,7 @@ function SourceList({ ids }: { ids: string[] }) {
         </span>
       ))}
       .{sources.some((source) => source.id === "luke-sheet") ? " Members-elect stay unofficial until their state certifies. Seats not yet decided say “Result pending”." : ""}
-    </p>
+    </SourceFooter>
   );
 }
 
@@ -185,25 +187,21 @@ export function IncomingList({
   const heading = phase.phase === "incoming" ? INCOMING_HEADING : "Incoming Congress (took office Jan 3, 2027)";
   const used = [...new Set(seats.map((seat) => seat.source))];
   return (
-    <section className={sectionClasses} aria-labelledby={headingId} id="incoming">
-      <div className="sec-head flex [align-items:flex-end] justify-between gap-[16px] mb-[24px]">
-        <div>
-          <h2 id={headingId} className={sectionTitleClasses}>
-            {heading}
-          </h2>
-          <p className="sec-sub text-(--text-muted) [@media(min-width:761px)]:text-[16px] text-(--ink-2) mt-[6px] max-w-[64ch]">
-            {phase.phase === "incoming"
+    <Section
+      grouped
+      id="incoming"
+      headingId={headingId}
+      title={heading}
+      sub={<>{phase.phase === "incoming"
               ? `Who will hold ${stateName}’s ${delegation.senators.length} Senate and ${delegation.representatives.length} House seats in the ${INCOMING.congress}th Congress.`
-              : `The ${INCOMING.congress}th Congress has convened. Our member list updates every Monday and will replace this section.`}
-          </p>
-        </div>
-      </div>
+              : `The ${INCOMING.congress}th Congress has convened. Our member list updates every Monday and will replace this section.`}</>}
+    >
       <IncomingGroup id={`${headingId}-c`} title="Certified results" seats={certified} />
       <IncomingGroup id={`${headingId}-u`} title={MEMBERS_ELECT_HEADING} seats={unofficial} />
       <IncomingGroup id={`${headingId}-k`} title="Senators whose terms continue" seats={continuing} />
       <IncomingGroup id={`${headingId}-p`} title="Result pending" seats={pending} />
       <SourceList ids={used} />
-    </section>
+    </Section>
   );
 }
 
@@ -211,32 +209,15 @@ export function IncomingElsewhere({ now = new Date() }: { now?: Date }) {
   if (incomingPhase(now).phase === "handed-over") return null;
   const counts = incomingCounts();
   return (
-    <section className={sectionClasses} aria-labelledby="h-inc-all">
-      <div className="sec-head flex [align-items:flex-end] justify-between gap-[16px] mb-[24px]">
-        <div>
-          <h2 id="h-inc-all" className={sectionTitleClasses}>
-            Incoming Congress in every state
-          </h2>
-          <p className="sec-sub text-(--text-muted) [@media(min-width:761px)]:text-[16px] text-(--ink-2) mt-[6px] max-w-[64ch]" id="incoming-summary">
-            {counts.total} seats in the 50 states: {counts.certified} certified, {counts.unofficial} members-elect (unofficial until certified), {counts.continuing} senators whose terms continue, {counts.pending} with the result pending.
-            {INCOMING.delegatesLeftOut.length ? ` The ${INCOMING.delegatesLeftOut.length} delegates for D.C. and the territories are not covered.` : ""}
-          </p>
-        </div>
-      </div>
+    <Section
+      grouped
+      headingId="h-inc-all"
+      title="Incoming Congress in every state"
+      subId="incoming-summary"
+      sub={<>{counts.total} seats in the 50 states: {counts.certified} certified, {counts.unofficial} members-elect (unofficial until certified), {counts.continuing} senators whose terms continue, {counts.pending} with the result pending.
+            {INCOMING.delegatesLeftOut.length ? ` The ${INCOMING.delegatesLeftOut.length} delegates for D.C. and the territories are not covered.` : ""}</>}
+    >
       <StatePick to="incoming" label="State" id="state-pick-incoming" />
-    </section>
+    </Section>
   );
 }
-
-const sectionClasses = [
-  "sec [@media(max-width:760px)]:mt-[48px] [margin-top:var(--sec-gap)] [&_.sec-head_+_.sec]:mt-[32px]",
-  "[&_.sec_+_.sec]:mt-[56px] [@media(max-width:760px)]:[&_.sec-head_+_.sec]:mt-[24px]",
-  "[@media(max-width:760px)]:[&_.sec_+_.sec]:mt-[40px] [@media(max-width:760px)]:[body:has(.phead)_&]:mt-[24px]",
-].join(" ");
-
-const sectionTitleClasses = [
-  "sec-t [body:has(.crumbs,_.page-root)_&:not(.sm)]:[border-left:0] [body:has(.crumbs,_.page-root)_&:not(.sm)]:pl-0",
-  "[body:has(.crumbs,_.page-root)_&]:[border-left-color:var(--red-600)]",
-  "[body:has(.crumbs,_.page-root)_&]:[border-left:0] [body:has(.crumbs,_.page-root)_&]:pl-0",
-  "[font:700_var(--fs-3)/1.2_var(--serif)] tracking-[-.01em]",
-].join(" ");

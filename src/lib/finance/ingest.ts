@@ -1,3 +1,4 @@
+import { defineIngest } from "../ingest/define-ingest";
 import { delay } from "@/lib/core/async";
 import { includesCandidateState } from "../data/states";
 import type { VoterRepository } from "../data/repository";
@@ -91,62 +92,66 @@ export async function runTotalsIngest(options: {
   try {
     const work = await listWork(options.repo, options.cycles, options.states);
     const listedTotals = await listedTotalsByCandidate(options.fec, work);
-    for (const item of work) {
-      if (isAtOrBeforeCursor(item, cursorCycle, cursorCandidateId)) continue;
-      if (!shouldContinue()) {
-        return save("partial", "Stopped with time reserved so the next run can continue.");
-      }
-      candidatesSeen += 1;
-      const updatedAt = now().toISOString();
-      const committees = await options.fec.getCandidateCommittees(item.fecId, item.cycle);
-      const principal = principalCommittee(committees);
-      const listedKey = `${item.cycle}#${item.fecId}`;
-      const totals = listedTotals
-        ? (listedTotals.get(listedKey) ?? null)
-        : await options.fec.getCandidateTotals(item.fecId, item.cycle);
-      if (totals) {
-        const direct = mapCandidateCycleTotal(totals, {
-          raceId: item.raceId,
-          name: item.name,
-          committeeId: principal?.committeeId ?? null,
-          committeeName: principal?.committeeName ?? null,
-          updatedAt,
-        });
-        if (direct) {
-          await options.repo.upsertFinanceDirect(direct);
-          directUpserted += 1;
-        } else skipped += 1;
-      }
-      if (principal) {
-        for await (const page of options.fec.iterateCommitteeReports(principal.committeeId, item.cycle)) {
-          for (const report of page) {
-            const period = mapCommitteeReport(report, {
-              candidateId: item.fecId,
-              raceId: item.raceId,
-              name: item.name,
-              committeeId: principal.committeeId,
-              committeeName: principal.committeeName,
-              updatedAt,
-            });
-            if (!period) continue;
-            await options.repo.upsertFinanceDirect(period);
-            periodsUpserted += 1;
+    const result = await defineIngest({
+      pages: work.filter(item => !isAtOrBeforeCursor(item, cursorCycle, cursorCandidateId)),
+      shouldContinue,
+      rows: item => [item],
+      async writeBatch([item]) {
+        candidatesSeen += 1;
+        const updatedAt = now().toISOString();
+        const committees = await options.fec.getCandidateCommittees(item.fecId, item.cycle);
+        const principal = principalCommittee(committees);
+        const listedKey = `${item.cycle}#${item.fecId}`;
+        const totals = listedTotals
+          ? (listedTotals.get(listedKey) ?? null)
+          : await options.fec.getCandidateTotals(item.fecId, item.cycle);
+        if (totals) {
+          const direct = mapCandidateCycleTotal(totals, {
+            raceId: item.raceId,
+            name: item.name,
+            committeeId: principal?.committeeId ?? null,
+            committeeName: principal?.committeeName ?? null,
+            updatedAt,
+          });
+          if (direct) {
+            await options.repo.upsertFinanceDirect(direct);
+            directUpserted += 1;
+          } else skipped += 1;
+        }
+        if (principal) {
+          for await (const page of options.fec.iterateCommitteeReports(principal.committeeId, item.cycle)) {
+            for (const report of page) {
+              const period = mapCommitteeReport(report, {
+                candidateId: item.fecId,
+                raceId: item.raceId,
+                name: item.name,
+                committeeId: principal.committeeId,
+                committeeName: principal.committeeName,
+                updatedAt,
+              });
+              if (!period) continue;
+              await options.repo.upsertFinanceDirect(period);
+              periodsUpserted += 1;
+            }
           }
         }
-      }
-      const outsideRows = await options.fec.getScheduleEByCandidate(item.fecId, item.cycle);
-      for (const row of outsideRows) {
-        const outside = mapScheduleEByCandidate(row, { raceId: item.raceId, candidateName: item.name, updatedAt });
-        if (!outside) {
-          skipped += 1;
-          continue;
+        const outsideRows = await options.fec.getScheduleEByCandidate(item.fecId, item.cycle);
+        for (const row of outsideRows) {
+          const outside = mapScheduleEByCandidate(row, { raceId: item.raceId, candidateName: item.name, updatedAt });
+          if (!outside) {
+            skipped += 1;
+            continue;
+          }
+          await options.repo.upsertFinanceOutside(outside);
+          outsideUpserted += 1;
         }
-        await options.repo.upsertFinanceOutside(outside);
-        outsideUpserted += 1;
-      }
-      cursorCycle = item.cycle;
-      cursorCandidateId = item.fecId;
-    }
+      },
+      async checkpoint(item) {
+        cursorCycle = item.cycle;
+        cursorCandidateId = item.fecId;
+      },
+    });
+    if (result.partial) return save("partial", "Stopped with time reserved so the next run can continue.");
     return save("success", null);
   } catch (error) {
     const fec = error instanceof FecApiError ? error : null;

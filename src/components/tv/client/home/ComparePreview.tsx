@@ -1,5 +1,6 @@
 "use client";
-import { Sheet, Button, Select } from "@/components/ui";
+import { FilterBar, FilterSelect } from "@/components/page/FilterBar";
+import { Sheet } from "@/components/ui";
 
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
@@ -75,43 +76,37 @@ export function ComparePreview({ issues, races, initial }: { issues: Array<{ id:
 
   return (
     <div className="cp">
-      <div className="cp-pick [&_.field]:min-w-[220px] [&_label]:text-[14px] [&_label]:text-(--text-muted) [@media(max-width:760px)]:flex-col [@media(max-width:760px)]:items-stretch [@media(max-width:760px)]:[&_.field]:min-w-0 justify-start flex flex-wrap [align-items:flex-end] justify-center [gap:12px_16px] mb-[32px]">
-        <div className="field flex flex-col gap-[6px] [&_label]:text-[16px] [&_label]:font-semibold">
-          <Select
-            label="Race"
-            id={`${base}-race`}
-            value={race.raceId}
-            onChange={(value) => {
-              const next = races.find((row) => row.raceId === value)!;
-              setRaceId(next.raceId);
-              setA(next.people[0].id);
-              setB(next.people[1].id);
-            }}
-            options={[...races.map((row) => ({ value: row.raceId, label: row.title }))]}
-          />
-        </div>
-        <div className="field flex flex-col gap-[6px] [&_label]:text-[16px] [&_label]:font-semibold">
-          <Select
-            label="First candidate"
-            id={`${base}-a`}
-            value={a.id}
-            onChange={(value) => setA(value)}
-            options={[...race.people.map((person) => ({ value: person.id, label: person.name, disabled: person.id === b.id }))]}
-          />
-        </div>
+      <FilterBar className="cp-pick [&_.field]:min-w-[220px] [&_label]:text-[14px] [&_label]:text-(--text-muted) [@media(max-width:760px)]:flex-col [@media(max-width:760px)]:items-stretch [@media(max-width:760px)]:[&_.field]:min-w-0 justify-start flex flex-wrap [align-items:flex-end] justify-center [gap:12px_16px] mb-[32px]">
+        <FilterSelect
+          label="Race"
+          id={`${base}-race`}
+          value={race.raceId}
+          onChange={(value) => {
+            const next = races.find((row) => row.raceId === value)!;
+            setRaceId(next.raceId);
+            setA(next.people[0].id);
+            setB(next.people[1].id);
+          }}
+          options={races.map((row) => ({ value: row.raceId, label: row.title }))}
+        />
+        <FilterSelect
+          label="First candidate"
+          id={`${base}-a`}
+          value={a.id}
+          onChange={setA}
+          options={race.people.map((person) => ({ value: person.id, label: person.name, disabled: person.id === b.id }))}
+        />
         <span className="cp-vs [@media(max-width:760px)]:[align-self:center] [@media(max-width:760px)]:p-0 [font:700_18px/1_var(--sans)] pb-[14px] text-(--text)" aria-hidden="true">
           VS
         </span>
-        <div className="field flex flex-col gap-[6px] [&_label]:text-[16px] [&_label]:font-semibold">
-          <Select
-            label="Second candidate"
-            id={`${base}-b`}
-            value={b.id}
-            onChange={(value) => setB(value)}
-            options={[...race.people.map((person) => ({ value: person.id, label: person.name, disabled: person.id === a.id }))]}
-          />
-        </div>
-      </div>
+        <FilterSelect
+          label="Second candidate"
+          id={`${base}-b`}
+          value={b.id}
+          onChange={setB}
+          options={race.people.map((person) => ({ value: person.id, label: person.name, disabled: person.id === a.id }))}
+        />
+      </FilterBar>
 
       <div className="cp-g [@media(max-width:1100px)]:grid-cols-[1fr_1fr] [@media(max-width:760px)]:gap-[16px] grid grid-cols-[200px_minmax(0,_1fr)_200px] gap-[28px] [align-items:start]" aria-live="polite">
         <Face person={a} />
@@ -181,14 +176,14 @@ export function ComparePreview({ issues, races, initial }: { issues: Array<{ id:
       ) : null}
 
       <div className="cp-act [@media(max-width:760px)]:[&_.ui-btn]:w-full justify-start flex flex-wrap justify-center gap-[12px] mt-[32px]">
-        <Button variant="ghost" href={`/races/${race.raceId}/compare?a=${a.id}&b=${b.id}`}>
+        <FilterBar.Button variant="ghost" href={`/races/${race.raceId}/compare?a=${a.id}&b=${b.id}`}>
           Full comparison
           <Icon name="arrow" size="sm" />
-        </Button>
-        <Button variant="primary" type="button" aria-haspopup="dialog" onClick={() => setContact(true)}>
+        </FilterBar.Button>
+        <FilterBar.Button variant="primary" type="button" aria-haspopup="dialog" onClick={() => setContact(true)}>
           <Icon name="send" size="sm" />
           Contact a candidate
-        </Button>
+        </FilterBar.Button>
       </div>
 
       <Sheet title="Contact a candidate" open={contact} onClose={() => setContact(false)}>

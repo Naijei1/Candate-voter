@@ -1,3 +1,6 @@
+import { wrapperClasses } from "@/components/page/PageShell";
+import { Section, sectionClasses, sectionTitleClasses } from "@/components/page/Section";
+import { SourceFooter } from "@/components/page/SourceFooter";
 import { buttonClass } from "@/components/ui";
 import Link from "next/link";
 import calendar from "../../../../data/ky-election-calendar.json";
@@ -140,7 +143,7 @@ export function CoveredState({ state }: { state: FullStateConfig }) {
   const statewidePanel = (
     <>
       {statewide}
-      <p className="src text-[16px] text-(--ink-2) mt-[16px] [&_a]:text-(--ink-2) [&_.ck]:text-(--ink) [&_.ck]:font-semibold [@media(max-width:760px)]:text-[16px] max-w-[none]">
+      <SourceFooter>
         Source: {filingSource}
         {KY_BALLOT_SOURCES.slice(1).map((source) => (
           <span key={source.url}>
@@ -150,7 +153,7 @@ export function CoveredState({ state }: { state: FullStateConfig }) {
             </ExtLink>
           </span>
         ))}
-      </p>
+      </SourceFooter>
       <div className={sectionClasses}>
         <div className="sec-head flex [align-items:flex-end] justify-between gap-[16px] mb-[24px]">
           <div>
@@ -204,7 +207,7 @@ export function CoveredState({ state }: { state: FullStateConfig }) {
               [`General election, ${state.cycle}`, generalShort],
             ]}
           />
-          <p className="src text-[16px] text-(--ink-2) mt-[16px] [&_a]:text-(--ink-2) [&_.ck]:text-(--ink) [&_.ck]:font-semibold [@media(max-width:760px)]:text-[16px] max-w-[none]">
+          <SourceFooter>
             Source: {filingSource}
             {map.districtSource ? (
               <>
@@ -214,7 +217,7 @@ export function CoveredState({ state }: { state: FullStateConfig }) {
                 </ExtLink>
               </>
             ) : null}
-          </p>
+          </SourceFooter>
         </>
       }
     />
@@ -309,7 +312,7 @@ export function CoveredState({ state }: { state: FullStateConfig }) {
               </li>
             ))}
           </ol>
-          <p className="src text-[16px] text-(--ink-2) mt-[16px] [&_a]:text-(--ink-2) [&_.ck]:text-(--ink) [&_.ck]:font-semibold [@media(max-width:760px)]:text-[16px] max-w-[none]">
+          <SourceFooter>
             Source:{" "}
             {[...new Map(rows.map((row) => [row.sourceUrl, row])).values()].map((row, index) => (
               <span key={row.sourceUrl}>
@@ -319,7 +322,7 @@ export function CoveredState({ state }: { state: FullStateConfig }) {
                 </ExtLink>
               </span>
             ))}
-          </p>
+          </SourceFooter>
         </section>
         <p className={pageFClasses}>
           <ReportButton>
@@ -381,20 +384,20 @@ export async function FederalState({ state }: { state: FederalStateConfig }) {
           [`General election, ${state.cycle}`, dayLabel(state.generalElection).replace(/, \d{4}$/, ""), "sm"],
         ]} />
         {hasGovernorRecord(governor) ? (
-          <p className="src text-[16px] text-(--ink-2) mt-[16px] [&_a]:text-(--ink-2) [&_.ck]:text-(--ink) [&_.ck]:font-semibold [@media(max-width:760px)]:text-[16px] max-w-[none]" id="governor">
+          <SourceFooter id="governor">
             Governor: <b>{governor.name}</b> ({governor.party}), in office since {dayLabel(governor.inOfficeSince ?? governor.termStart ?? GOVERNORS_AS_OF)}. Source:{" "}
             <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={governor.sources[0]?.url ?? "https://www.nga.org/governors/"} icon>
               National Governors Association
             </ExtLink>
             , checked {dayLabel(GOVERNORS_AS_OF)}.
-          </p>
+          </SourceFooter>
         ) : null}
-        <p className="src text-[16px] text-(--ink-2) mt-[16px] [&_a]:text-(--ink-2) [&_.ck]:text-(--ink) [&_.ck]:font-semibold [@media(max-width:760px)]:text-[16px] max-w-[none]">
+        <SourceFooter>
           District lines:{" "}
           <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href="https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html" icon>
             U.S. Census Bureau
           </ExtLink>
-        </p>
+        </SourceFooter>
         <p>
           <ExtLink className={buttonClass({variant:"ghost",size:"sm"})} href={state.voterInfo.href} icon>
             Where to vote: {state.voterInfo.label}
@@ -447,26 +450,23 @@ export async function FederalState({ state }: { state: FederalStateConfig }) {
           </div>
         ) : null}
 
-        <section className={sectionClasses} aria-labelledby="h-official">
-          <div className="sec-head flex [align-items:flex-end] justify-between gap-[16px] mb-[24px]">
-            <div>
-              <h2 id="h-official" className={sectionTitleClasses}>
-                Official election office
-              </h2>
-            </div>
-          </div>
+        <Section
+          grouped
+          headingId="h-official"
+          title="Official election office"
+        >
           <p>
             <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={state.electionOffice.href} icon>
               {state.electionOffice.label}
             </ExtLink>
           </p>
-          <p className="src text-[16px] text-(--ink-2) mt-[16px] [&_a]:text-(--ink-2) [&_.ck]:text-(--ink) [&_.ck]:font-semibold [@media(max-width:760px)]:text-[16px] max-w-[none]">
+          <SourceFooter>
             Source:{" "}
             <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={ELECTION_OFFICE_SOURCE.href} icon>
               {ELECTION_OFFICE_SOURCE.name}
             </ExtLink>
-          </p>
-        </section>
+          </SourceFooter>
+        </Section>
         <p className={pageFClasses}>
           <ReportButton>
             <Icon name="flag" size="sm" />
@@ -479,30 +479,11 @@ export async function FederalState({ state }: { state: FederalStateConfig }) {
   );
 }
 
-const sectionTitleClasses = [
-  "sec-t [body:has(.crumbs,_.page-root)_&:not(.sm)]:[border-left:0] [body:has(.crumbs,_.page-root)_&:not(.sm)]:pl-0",
-  "[body:has(.crumbs,_.page-root)_&]:[border-left-color:var(--red-600)]",
-  "[body:has(.crumbs,_.page-root)_&]:[border-left:0] [body:has(.crumbs,_.page-root)_&]:pl-0",
-  "[font:700_var(--fs-3)/1.2_var(--serif)] tracking-[-.01em]",
-].join(" ");
-
-const sectionClasses = [
-  "sec [@media(max-width:760px)]:mt-[48px] [margin-top:var(--sec-gap)] [&_.sec-head_+_.sec]:mt-[32px]",
-  "[&_.sec_+_.sec]:mt-[56px] [@media(max-width:760px)]:[&_.sec-head_+_.sec]:mt-[24px]",
-  "[@media(max-width:760px)]:[&_.sec_+_.sec]:mt-[40px] [@media(max-width:760px)]:[body:has(.phead)_&]:mt-[24px]",
-].join(" ");
-
 const lvGClasses = [
   "lv-g [&_li]:p-[16px] [&_li]:rounded-[12px] [&_li]:[background:var(--surface)]",
   "[&_li]:[border:1px_solid_var(--border)] [&_h3]:[font:700_16px/1.3_var(--sans)] [&_h3]:text-(--text)",
   "[&_p]:mt-[6px] [&_p]:text-[16px] [&_p]:text-(--text-muted) grid grid-cols-[repeat(auto-fit,_minmax(220px,_1fr))]",
   "gap-[12px] mt-[20px]",
-].join(" ");
-
-const wrapperClasses = [
-  "wrap [@media(max-width:760px)]:[padding-inline:16px] [margin:0_auto]",
-  "[max-width:calc(var(--content)_+_2_*_var(--gutter))] [padding-inline:var(--gutter)]",
-  "[&.page-top]:[padding-top:var(--page-top)] [&.page-top_>_h1:first-child]:mt-0 [&.page-top_>_.crumbs_+_h1]:mt-0",
 ].join(" ");
 
 const pageFClasses = [

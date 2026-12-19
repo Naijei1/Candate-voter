@@ -1,5 +1,6 @@
 "use client";
-import { Chip, Button, Input, Select } from "@/components/ui";
+import { FilterBar, FilterSelect } from "@/components/page/FilterBar";
+import { EmptyState } from "@/components/page/EmptyState";
 
 import Link from "next/link";
 import { useEffect, useId, useMemo, useState } from "react";
@@ -113,22 +114,22 @@ export function NewsFeed({ items, topics, races }: { items: FeedCard[]; topics: 
   const extra = [race, source, topic].filter(Boolean).length;
 
   const placeControl = myRaces ? (
-    <Chip className={nfPlaceClasses} active={mine} onClick={() => setMine(!mine)}>
+    <FilterBar.Chip className={nfPlaceClasses} active={mine} onClick={() => setMine(!mine)}>
       <Icon name="pin" size="sm" />
       My races
-    </Chip>
+    </FilterBar.Chip>
   ) : (
-    <Chip className={nfPlaceClasses} href="/ballot">
+    <FilterBar.Chip className={nfPlaceClasses} href="/ballot">
       <Icon name="pin" size="sm" />
       Set my county
-    </Chip>
+    </FilterBar.Chip>
   );
 
   return (
     <div className="nf mt-[28px]">
-      <div className="nf-bar grid gap-[12px] [padding:0_0_12px] rounded-none [background:none] [border:0] [&_>_.chips]:items-center [&_.chip]:min-h-[44px] [&_.chip[aria-pressed='true']]:[background:#fff] [&_.chip[aria-pressed='true']]:[color:#1B1E22] [&_.chip[aria-pressed='true']]:[border-color:#fff] [&_.chip[aria-pressed='true']_.ct]:[color:inherit] [&_.chip[aria-pressed='true']_.ct]:font-bold [border-bottom:1px_solid_var(--border)]" role="group" aria-label="Filter news">
+      <FilterBar className="nf-bar grid gap-[12px] [padding:0_0_12px] rounded-none [background:none] [border:0] [&_>_.chips]:items-center [&_.chip]:min-h-[44px] [&_.chip[aria-pressed='true']]:[background:#fff] [&_.chip[aria-pressed='true']]:[color:#1B1E22] [&_.chip[aria-pressed='true']]:[border-color:#fff] [&_.chip[aria-pressed='true']_.ct]:[color:inherit] [&_.chip[aria-pressed='true']_.ct]:font-bold [border-bottom:1px_solid_var(--border)]">
         <div className="nf-tool [@media(max-width:720px)]:grid [@media(max-width:720px)]:grid-cols-[minmax(0,_1fr)_minmax(0,_1fr)_auto] [@media(max-width:720px)]:gap-[8px] flex items-center gap-[8px]">
-          <Input
+          <FilterBar.Input
             clearable
             hideLabel
             label="Search headlines"
@@ -139,19 +140,19 @@ export function NewsFeed({ items, topics, races }: { items: FeedCard[]; topics: 
             placeholder="Search headlines"
             autoComplete="off"
           />
-          <Select
+          <FilterBar.Select
             label="Level"
             value={level}
             onChange={(value) => setLevel(value as FeedLevel | "")}
             options={[{ value: "", label: "All" }, ...LEVELS.map((row) => ({ value: row.id, label: `${row.label} · ${headlines.filter((item) => item.level === row.id).length}` }))]}
           />
-          <Select
+          <FilterBar.Select
             label="Lean"
             value={lean}
             onChange={(value) => setLean(value as "" | "liberal" | "conservative")}
             options={[{ value: "", label: "All" }, ...LEANS.map((row) => ({ value: row.id, label: `${row.label} · ${headlines.filter((item) => item.lean.side === row.id).length}` }))]}
           />
-          <Button
+          <FilterBar.Button
             className={`nf-more flex-none min-h-[44px] [padding:0_16px] [border:1px_solid_var(--border-strong)] [border-radius:var(--r)] [background:var(--surface)] text-(--text) [font:600_16px/1.2_var(--sans)] cursor-pointer whitespace-nowrap [&[aria-expanded='true']]:[background:var(--accent)] [&[aria-expanded='true']]:[border-color:var(--accent)] [&[aria-expanded='true']]:text-(--on-accent) [&.on]:[background:var(--accent)] [&.on]:[border-color:var(--accent)] [&.on]:text-(--on-accent) [@media(max-width:360px)]:[padding:0_10px] ${extra ? "on" : ""}`}
             type="button"
             aria-expanded={more}
@@ -159,40 +160,37 @@ export function NewsFeed({ items, topics, races }: { items: FeedCard[]; topics: 
             onClick={() => setMore((open) => !open)}
           >
             Filters{extra ? ` · ${extra}` : ""}
-          </Button>
+          </FilterBar.Button>
         </div>
         <div className="nf-panel [&_.field]:min-w-0 [&_label]:text-[14px] [&_label]:font-semibold [&_label]:text-(--text-muted) [@media(max-width:720px)]:grid-cols-[1fr] grid grid-cols-[repeat(3,_minmax(0,_1fr))] [gap:12px_16px]" id={`${base}-more`} hidden={!more}>
-          <div className="field flex flex-col gap-[6px] [&_label]:text-[16px] [&_label]:font-semibold">
-            <Select
-              label="Race"
-              id={`${base}-r`}
-              value={race}
-              onChange={(value) => chooseRace(value)}
-              options={[{ value: "", label: "All races" }, ...races.map((row) => ({ value: row.raceId, label: row.title }))]}
-            />
-          </div>
-          <div className="field flex flex-col gap-[6px] [&_label]:text-[16px] [&_label]:font-semibold">
-            <Select
-              label="Source"
-              id={`${base}-s`}
-              value={source}
-              onChange={(value) => setSource(value)}
-              options={[{ value: "", label: "All sources" }, ...sources.map((name) => ({ value: name, label: name }))]}
-            />
-          </div>
+          <FilterSelect
+            label="Race"
+            id={`${base}-r`}
+            value={race}
+            onChange={chooseRace}
+            all="All races"
+            options={races.map((row) => ({ value: row.raceId, label: row.title }))}
+          />
+          <FilterSelect
+            label="Source"
+            id={`${base}-s`}
+            value={source}
+            onChange={setSource}
+            all="All sources"
+            options={sources.map((name) => ({ value: name, label: name }))}
+          />
           {used.length ? (
-            <div className="field flex flex-col gap-[6px] [&_label]:text-[16px] [&_label]:font-semibold">
-              <Select
-                label="Topic"
-                id={`${base}-t`}
-                value={topic}
-                onChange={(value) => setTopic(value)}
-                options={[{ value: "", label: "All topics" }, ...used.map((row) => ({ value: row.id, label: row.label }))]}
-              />
-            </div>
+            <FilterSelect
+              label="Topic"
+              id={`${base}-t`}
+              value={topic}
+              onChange={setTopic}
+              all="All topics"
+              options={used.map((row) => ({ value: row.id, label: row.label }))}
+            />
           ) : null}
         </div>
-      </div>
+      </FilterBar>
 
       <p className="nf-count [@media(max-width:760px)]:[margin:8px_0_12px] flex items-center gap-[16px] text-(--text-muted) text-[16px] [margin:12px_0_16px]" aria-live="polite">
         <span>
@@ -200,9 +198,9 @@ export function NewsFeed({ items, topics, races }: { items: FeedCard[]; topics: 
         </span>
         {placeControl}
         {filtered ? (
-          <Button variant="ghost" size="sm" type="button" onClick={reset}>
+          <FilterBar.Button variant="ghost" size="sm" type="button" onClick={reset}>
             Clear filters
-          </Button>
+          </FilterBar.Button>
         ) : null}
       </p>
 
@@ -213,14 +211,11 @@ export function NewsFeed({ items, topics, races }: { items: FeedCard[]; topics: 
           ))}
         </ul>
       ) : pages.length ? null : (
-        <div className="empty">
-          <p className="empty-t [font:700_22px/1.2_var(--serif)]">
-            {lean === "conservative"
+        <EmptyState title={lean === "conservative"
               ? "No conservative outlet offers headlines we may show yet."
               : level === "state" || level === "local"
                 ? `No ${level} stories in our feed yet.`
-                : "No stories match these filters."}
-          </p>
+                : "No stories match these filters."}>
           <p>
             {lean === "conservative" ? (
               <>
@@ -232,7 +227,7 @@ export function NewsFeed({ items, topics, races }: { items: FeedCard[]; topics: 
               </>
             ) : null}
           </p>
-        </div>
+        </EmptyState>
       )}
 
       {pages.length ? (

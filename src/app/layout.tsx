@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/core/meta";
 import type { Metadata, Viewport } from "next";
 import { Public_Sans, Source_Serif_4 } from "next/font/google";
 import { Suspense } from "react";
@@ -33,9 +34,9 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   metadataBase: new URL(withBasePath("/"), PRODUCTION_ORIGIN),
-  alternates: { canonical: "./" },
+  path: "./",
   title: {
     default: "THE VOTE: Your U.S. Senate and House races",
     template: `%s · ${brand.name}`,
@@ -58,7 +59,7 @@ export const metadata: Metadata = {
     description: brand.description,
     images: ["/video/vote-hero.jpg"],
   },
-};
+});
 
 const iconStyles = [
   "[&_.ic]:w-[24px] [&_.ic]:h-[24px] [&_.ic]:[fill:none] [&_.ic]:[stroke:currentColor] [&_.ic]:[stroke-width:1.8]",

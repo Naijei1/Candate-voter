@@ -1,6 +1,6 @@
-import { buildMetadata } from "@/lib/seo";
+import { pageMeta } from "@/lib/core/meta";
 
-export const metadata = buildMetadata("Sources and methodology", "/sources");
+export const metadata = pageMeta({ title: "Sources and methodology", path: "/sources" });
 export const revalidate = 3600;
 
 export { default } from "./Sources";

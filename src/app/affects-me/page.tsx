@@ -1,7 +1,7 @@
-import { buildMetadata } from "@/lib/seo";
+import { pageMeta } from "@/lib/core/meta";
 import { HomeAffects } from "@/components/tv/home/HomeAffects";
 
-export const metadata = buildMetadata("Affects Me", "/affects-me");
+export const metadata = pageMeta({ title: "Affects Me", path: "/affects-me" });
 
 export default function AffectsMePage() {
   return (
