@@ -80,6 +80,15 @@ export function setSaved(key: string, label: string, type: FollowType, on: boole
   window.dispatchEvent(new Event(SAVED_EVENT));
 }
 
+export function clearSavedKey(key: string) {
+  const keys = savedKeys().filter((item) => item !== key);
+  const types = { ...readJson<Record<string, FollowType>>("tv-saved-types", {}) };
+  delete types[key];
+  writeJson("tv-saved-types", types);
+  writeJson("tv-saved", keys);
+  window.dispatchEvent(new Event(SAVED_EVENT));
+}
+
 export function toast(message: string) {
   window.dispatchEvent(new CustomEvent("tv:toast", { detail: message }));
 }

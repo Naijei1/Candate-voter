@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { withBasePath } from "@/lib/base-path";
 
 import { deviceKey, loadFollows, matches, writeFollow, type Target } from "@/lib/users/follow-keys";
-import { savedTargets, setSaved, toast } from "../tv/client/device";
+import { clearSavedKey, savedTargets, toast } from "../tv/client/device";
 
 export type ClientSession = {
   signedIn: boolean;
@@ -34,6 +34,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<ClientSession>(EMPTY);
   const [follows, setFollows] = useState<Target[] | null>(null);
   const [pending, setPending] = useState(false);
+  const pendingRef = useRef(false);
   const generation = useRef(0);
   const lastCheck = useRef(0);
   const clearSession = useCallback(() => {
@@ -45,6 +46,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const mine = ++generation.current;
     try {
       const response = await fetch(withBasePath("/api/auth/session"), { cache: "no-store" });
+      if (response.status === 401 || response.status === 403) {
+        if (mine === generation.current) setSession(EMPTY);
+        return;
+      }
       if (!response.ok) return;
       const body: ClientSession = await response.json();
       if (mine === generation.current) setSession(body.signedIn ? body : EMPTY);
@@ -69,33 +74,47 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const active = useRef<AbortController | null>(null);
   useEffect(() => {
     setFollows(null);
+    pendingRef.current = false;
     setPending(false);
     if (!session.signedIn) return;
     const controller = new AbortController();
     active.current = controller;
     const { signal } = controller;
+    pendingRef.current = true;
     setPending(true);
-    loadFollows(savedTargets, signal).then(({ follows, error }) => {
+    loadFollows(savedTargets, signal, (item) => clearSavedKey(deviceKey(item))).then(({ follows, error }) => {
       if (signal.aborted) return;
       setFollows(follows);
       if (error) toast(error);
     }).catch(() => {
       if (!signal.aborted) toast("Could not load your watchlist.");
     }).finally(() => {
-      if (!signal.aborted) setPending(false);
+      if (!signal.aborted) {
+        pendingRef.current = false;
+        setPending(false);
+      }
     });
     return () => controller.abort();
   }, [session.signedIn, session.email]);
 
-  async function updateFollow(target: Target, name: string, on: boolean) {
+  async function updateFollow(target: Target, _name: string, on: boolean) {
     const signal = active.current?.signal;
-    if (!follows || pending || !signal || signal.aborted) return "Watchlist unavailable. Please reload.";
+    if (!follows || pendingRef.current || !signal || signal.aborted) return "Watchlist unavailable. Please reload.";
+    pendingRef.current = true;
     setPending(true);
-    setFollows(on ? [...follows, target] : follows.filter((item) => !matches(target)(item)));
+    let previous: Target[] | null = null;
+    setFollows((current) => {
+      previous = current;
+      if (!current) return current;
+      return on
+        ? (current.some(matches(target)) ? current : [...current, target])
+        : current.filter((item) => !matches(target)(item));
+    });
     const error = await writeFollow(target, on);
     if (signal.aborted) return "Your session changed.";
-    if (error) setFollows(follows);
-    else setSaved(deviceKey(target), name, target.targetType, on);
+    if (error) setFollows(previous);
+    else if (!on) clearSavedKey(deviceKey(target));
+    pendingRef.current = false;
     setPending(false);
     return error;
   }

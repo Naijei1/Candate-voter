@@ -6,6 +6,7 @@ import {
 } from "@aws-sdk/client-cognito-identity-provider";
 import { CognitoJwtVerifier } from "aws-jwt-verify";
 
+import { withBasePath } from "../base-path";
 import { cognitoSettings, type CognitoSettings } from "./cognito-settings";
 
 export { cognitoSettings, type CognitoSettings };
@@ -24,7 +25,7 @@ export function googleAuthorizeUrl(
   const settings = cognitoSettings(env);
   const domain = env.COGNITO_DOMAIN?.trim().replace(/^https:\/\//, "") ?? "";
   if (!settings || env.COGNITO_GOOGLE !== "true" || !domain) return null;
-  const redirect = `${origin.replace(/\/$/, "")}/sign-in/google`;
+  const redirect = `${origin.replace(/\/$/, "")}${withBasePath("/sign-in/google", env)}`;
   const url = new URL(`https://${domain}/oauth2/authorize`);
   url.searchParams.set("identity_provider", "Google");
   url.searchParams.set("response_type", "code");

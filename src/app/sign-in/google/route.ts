@@ -16,10 +16,11 @@ export async function GET(request: NextRequest): Promise<Response> {
   const query = new URL(request.url).searchParams;
   const code = query.get("code");
   const returnTo = followReturnPath(request.cookies.get("candate_oauth_return")?.value);
+  const cookiePath = withBasePath("/sign-in/google");
   function redirect(url: URL) {
     const response = NextResponse.redirect(url, 302);
     for (const name of ["candate_oauth_state", "candate_oauth_return"]) {
-      response.cookies.set(name, "", { path: "/sign-in/google", maxAge: 0 });
+      response.cookies.set(name, "", { path: cookiePath, maxAge: 0 });
     }
     return response;
   }
@@ -37,7 +38,7 @@ export async function GET(request: NextRequest): Promise<Response> {
   const state = Buffer.from(query.get("state") ?? "");
   const expected = Buffer.from(request.cookies.get("candate_oauth_state")?.value ?? "");
   if (!state.length || state.length !== expected.length || !timingSafeEqual(state, expected)) return fail("invalid_state");
-  const redirectUri = `${origin}/sign-in/google`;
+  const redirectUri = `${origin.replace(/\/$/, "")}${cookiePath}`;
   const body = new URLSearchParams({
     grant_type: "authorization_code",
     client_id: settings.clientId,

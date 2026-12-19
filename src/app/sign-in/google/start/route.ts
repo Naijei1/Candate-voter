@@ -20,7 +20,7 @@ export function GET(request: Request) {
   }
   const response = NextResponse.redirect(url, 302);
   const options = {
-    path: "/sign-in/google",
+    path: withBasePath("/sign-in/google"),
     httpOnly: true,
     sameSite: "lax" as const,
     secure: origin.startsWith("https://") || process.env.NODE_ENV === "production",

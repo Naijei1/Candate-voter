@@ -4,14 +4,16 @@ import { FOLLOW_LIMIT_MESSAGE, parseFollowId, parseFollowType, type Follow, type
 export type Target = Pick<Follow, "targetType" | "targetId">;
 
 export function followTarget(key: string, type?: FollowType): Target {
-  const state = /^state-([A-Z]{2})$/.exec(key);
-  const race = /^\d{4}-(senate|house)-[A-Z]{2}(-\d{2})?$/.test(key);
+  const state = /^state-([A-Za-z]{2})$/i.exec(key);
+  const bareState = type === "jurisdiction" ? /^([A-Za-z]{2})$/.exec(key) : null;
+  const race = /^\d{4}-(senate|house)-[A-Za-z]{2}(-\d{2})?$/i.test(key);
   const targetType = parseFollowType(type) ?? (state ? "jurisdiction" : race ? "race" : "candidate");
-  return { targetType, targetId: targetType === "jurisdiction" && state ? state[1] : key };
+  const targetId = targetType === "jurisdiction" ? (state?.[1] ?? bareState?.[1] ?? key).toUpperCase() : key;
+  return { targetType, targetId };
 }
 
 export function deviceKey({ targetType, targetId }: Target) {
-  return targetType === "jurisdiction" ? `state-${targetId}` : targetId;
+  return targetType === "jurisdiction" ? `state-${targetId.toUpperCase()}` : targetId;
 }
 
 export function matches(target: Target) {
@@ -34,19 +36,28 @@ export async function writeFollow({ targetType, targetId }: Target, on: boolean)
   return "Could not update your watchlist. Please try again.";
 }
 
-export async function loadFollows(device: () => Target[], signal: AbortSignal) {
+export async function loadFollows(
+  device: () => Target[],
+  signal: AbortSignal,
+  onMerged?: (item: Target) => void,
+) {
   const response = await fetch(endpoint, { cache: "no-store", signal });
   if (!response.ok) throw new Error("Watchlist unavailable");
   const { follows } = await response.json() as { follows: Target[] };
   let error: string | null = null;
   for (const item of device()) {
     if (signal.aborted) break;
-    if (!parseFollowId(item.targetId) || follows.some(matches(item))) continue;
+    if (!parseFollowId(item.targetId) || follows.some(matches(item))) {
+      onMerged?.(item);
+      continue;
+    }
     const failure = await writeFollow(item, true);
-    if (!failure) follows.push(item);
-    else {
+    if (!failure) {
+      follows.push(item);
+      onMerged?.(item);
+    } else {
       error = failure;
-      if (failure !== FOLLOW_LIMIT_MESSAGE) break;
+      break;
     }
   }
   return { follows, error };
