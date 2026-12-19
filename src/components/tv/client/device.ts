@@ -1,5 +1,8 @@
 "use client";
 
+import { followTarget } from "@/lib/users/follow-keys";
+import type { FollowType } from "@/lib/users/follows";
+
 export function readJson<T>(key: string, fallback: T): T {
   try {
     const raw = localStorage.getItem(key);
@@ -46,22 +49,35 @@ export function placeHref(place: Place | null): string {
 export const SAVED_EVENT = "tv:saved";
 
 export function savedKeys(): string[] {
-  return readJson<string[]>("tv-saved", []);
+  const keys = readJson<unknown>("tv-saved", []);
+  return Array.isArray(keys) ? keys.filter((key): key is string => typeof key === "string") : [];
 }
 
 export function savedNames(): Record<string, string> {
   return readJson<Record<string, string>>("tv-saved-names", {});
 }
 
-export function toggleSaved(key: string, label: string): boolean {
-  const keys = savedKeys();
-  const on = keys.includes(key);
-  const names = savedNames();
-  names[key] = label;
+export function savedTargets() {
+  const types = readJson<Record<string, FollowType>>("tv-saved-types", {});
+  return savedKeys().map((key) => followTarget(key, types[key]));
+}
+
+export function setSaved(key: string, label: string, type: FollowType, on: boolean) {
+  const keys = savedKeys().filter((item) => item !== key);
+  const names = { ...savedNames() };
+  const types = { ...readJson<Record<string, FollowType>>("tv-saved-types", {}) };
+  if (on) {
+    keys.push(key);
+    names[key] = label;
+    types[key] = type;
+  } else {
+    delete names[key];
+    delete types[key];
+  }
+  writeJson("tv-saved-types", types);
   writeJson("tv-saved-names", names);
-  writeJson("tv-saved", on ? keys.filter((item) => item !== key) : [...keys, key]);
+  writeJson("tv-saved", keys);
   window.dispatchEvent(new Event(SAVED_EVENT));
-  return !on;
 }
 
 export function toast(message: string) {

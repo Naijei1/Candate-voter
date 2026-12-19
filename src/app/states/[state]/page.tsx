@@ -80,7 +80,7 @@ function StateTitle({ code, name, title = name, silhouette }: { code: string; na
         <h1 className="t-h1">{title}</h1>
         {silhouette}
       </div>
-      <FollowButton id={`state-${code}`} name={name} />
+      <FollowButton type="jurisdiction" id={`state-${code}`} name={name} />
     </div>
   );
 }

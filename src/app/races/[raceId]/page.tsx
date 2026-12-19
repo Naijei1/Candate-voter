@@ -415,7 +415,7 @@ export default async function RacePage({ params }: PageProps) {
                 <Icon name="right" size="sm" />
               </Link>
             ) : null}
-            <FollowButton id={race.raceId} name={race.title} label="Follow race" />
+            <FollowButton type="race" id={race.raceId} name={race.title} label="Follow race" />
           </div>
 
           {pair ? (

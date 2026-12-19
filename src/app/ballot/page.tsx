@@ -40,7 +40,7 @@ function RaceSet({ race }: { race: RaceView }) {
           <Icon name="money" size="sm" />
           Campaign money
         </Link>
-        <FollowButton id={race.raceId} name={race.title} label="Follow race" />
+        <FollowButton type="race" id={race.raceId} name={race.title} label="Follow race" />
       </p>
     </section>
   );

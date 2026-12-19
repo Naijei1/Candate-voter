@@ -16,16 +16,17 @@ test("follow keys and password validation stay explicit", () => {
 
 test("watchlist can remove follows and separately update email alerts", () => {
   const panel = readFileSync("src/components/site/AccountPanel.tsx", "utf8");
-  assert.match(panel, /fetch\(withBasePath\("\/api\/v1\/me\/follows"\)/);
+  assert.match(panel, /session.updateFollow\(follow, "", false\)/);
+  assert.ok(readFileSync("src/lib/users/follow-keys.ts", "utf8").includes('withBasePath("/api/v1/me/follows")'));
   assert.match(panel, /fetch\(withBasePath\("\/api\/alerts\/email"\)/);
   assert.equal(existsSync("src/app/api/alerts/route.ts"), false);
 });
 
-test("follow buttons save on this device and public pages keep session reads on the client", () => {
+test("follow buttons sync signed-in accounts and save on this device and public pages keep session reads on the client", () => {
   const follow = readFileSync("src/components/tv/client/Follow.tsx", "utf8");
-  assert.match(follow, /toggleSaved\(id, name\)/);
+  assert.match(follow, /setSaved\(id, name, target.targetType, next\)/);
   assert.match(follow, /aria-pressed=\{on\}/);
-  assert.equal(follow.includes("fetch("), false);
+  assert.match(follow, /if \(signedIn\)[\s\S]*await updateFollow\(target, name, next\)/);
   assert.equal(follow.includes("sign-in"), false);
   const layout = readFileSync("src/app/layout.tsx", "utf8");
   assert.match(layout, /<SessionProvider>[\s\S]*<SiteHeader \/>[\s\S]*<\/SessionProvider>/);

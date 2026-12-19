@@ -1,0 +1,53 @@
+import { withBasePath } from "../base-path";
+import { FOLLOW_LIMIT_MESSAGE, parseFollowId, parseFollowType, type Follow, type FollowType } from "./follows";
+
+export type Target = Pick<Follow, "targetType" | "targetId">;
+
+export function followTarget(key: string, type?: FollowType): Target {
+  const state = /^state-([A-Z]{2})$/.exec(key);
+  const race = /^\d{4}-(senate|house)-[A-Z]{2}(-\d{2})?$/.test(key);
+  const targetType = parseFollowType(type) ?? (state ? "jurisdiction" : race ? "race" : "candidate");
+  return { targetType, targetId: targetType === "jurisdiction" && state ? state[1] : key };
+}
+
+export function deviceKey({ targetType, targetId }: Target) {
+  return targetType === "jurisdiction" ? `state-${targetId}` : targetId;
+}
+
+export function matches(target: Target) {
+  return (item: Target) => item.targetType === target.targetType && item.targetId === target.targetId;
+}
+
+const endpoint = withBasePath("/api/v1/me/follows");
+
+export async function writeFollow({ targetType, targetId }: Target, on: boolean) {
+  try {
+    const response = await fetch(endpoint, {
+      method: on ? "PUT" : "DELETE",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ targetType, targetId }),
+    });
+    if (response.ok) return null;
+    if (response.status === 409) return FOLLOW_LIMIT_MESSAGE;
+  } catch {
+  }
+  return "Could not update your watchlist. Please try again.";
+}
+
+export async function loadFollows(device: () => Target[], signal: AbortSignal) {
+  const response = await fetch(endpoint, { cache: "no-store", signal });
+  if (!response.ok) throw new Error("Watchlist unavailable");
+  const { follows } = await response.json() as { follows: Target[] };
+  let error: string | null = null;
+  for (const item of device()) {
+    if (signal.aborted) break;
+    if (!parseFollowId(item.targetId) || follows.some(matches(item))) continue;
+    const failure = await writeFollow(item, true);
+    if (!failure) follows.push(item);
+    else {
+      error = failure;
+      if (failure !== FOLLOW_LIMIT_MESSAGE) break;
+    }
+  }
+  return { follows, error };
+}

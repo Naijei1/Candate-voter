@@ -18,8 +18,8 @@ export function googleSignInConfigured(
 
 export function googleAuthorizeUrl(
   origin: string,
+  state: string,
   env: Record<string, string | undefined> = process.env,
-  returnTo: string | null = null,
 ): string | null {
   const settings = cognitoSettings(env);
   const domain = env.COGNITO_DOMAIN?.trim().replace(/^https:\/\//, "") ?? "";
@@ -31,7 +31,7 @@ export function googleAuthorizeUrl(
   url.searchParams.set("client_id", settings.clientId);
   url.searchParams.set("redirect_uri", redirect);
   url.searchParams.set("scope", "openid email profile");
-  if (returnTo) url.searchParams.set("state", returnTo);
+  url.searchParams.set("state", state);
   return url.toString();
 }
 

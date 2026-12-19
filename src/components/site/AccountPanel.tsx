@@ -4,20 +4,32 @@ import { withBasePath } from "@/lib/base-path";
 import { SignOutForm } from "./AccountMenu";
 import Link from "next/link";
 import { useState } from "react";
+import { useSession } from "./SessionProvider";
+import { savedNames } from "../tv/client/device";
+import { deviceKey, matches, type Target } from "@/lib/users/follow-keys";
 import type { Follow } from "@/lib/users/follows";
 
 export function AccountPanel({
   email,
+  states,
   follows,
   loadError,
   emailEnabled,
 }: {
   email: string;
+  states: Record<string, string>;
   follows: Array<Follow & { label: string }>;
   emailEnabled: boolean | null;
   loadError: boolean;
 }) {
-  const [saved, setSaved] = useState(follows);
+  const session = useSession();
+  const account = session.email === email ? session.follows : null;
+  const names = account ? savedNames() : {};
+  const saved = account?.map((item) => ({
+    ...item,
+    label: follows.find(matches(item))?.label ??
+      (item.targetType === "jurisdiction" ? states[item.targetId.toUpperCase()] : names[deviceKey(item)]) ?? item.targetId,
+  })) ?? follows;
   const [message, setMessage] = useState<string | null>(loadError ? "Watchlist unavailable." : null);
   const [alerts, setAlerts] = useState(emailEnabled);
   const [busy, setBusy] = useState(false);
@@ -42,19 +54,8 @@ export function AccountPanel({
     }
   }
 
-  async function unfollow(follow: Follow) {
-    const response = await fetch(withBasePath("/api/v1/me/follows"), {
-      method: "DELETE",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ targetType: follow.targetType, targetId: follow.targetId }),
-    }).catch(() => null);
-    if (!response?.ok) {
-      setMessage("Could not remove that follow.");
-      return;
-    }
-    setSaved((current) =>
-      current.filter((item) => item.targetType !== follow.targetType || item.targetId !== follow.targetId),
-    );
+  async function unfollow(follow: Target) {
+    setMessage(await session.updateFollow(follow, "", false));
   }
 
   return (
@@ -73,11 +74,11 @@ export function AccountPanel({
       ) : (
         <ul className="plain-list">
           {saved.map((follow) => {
-            const href = followHref(follow);
+            const href = followHref(follow, states);
             return (
               <li key={`${follow.targetType}:${follow.targetId}`}>
                 {href ? <Link className="btn btn-ghost" href={href}>{follow.label}</Link> : follow.label}{" "}
-                <button className="btn btn-ghost" type="button" aria-label={`Remove ${follow.label}`} onClick={() => unfollow(follow)}>
+                <button className="btn btn-ghost" type="button" disabled={!account || session.pending} aria-label={`Remove ${follow.label}`} onClick={() => unfollow(follow)}>
                   Remove
                 </button>
               </li>
@@ -90,9 +91,9 @@ export function AccountPanel({
   );
 }
 
-function followHref(follow: Follow): string | null {
+function followHref(follow: Target, states: Record<string, string>): string | null {
   if (follow.targetType === "race") return `/races/${follow.targetId}`;
   if (follow.targetType === "candidate") return `/candidates/${follow.targetId}`;
-  if (follow.targetType === "jurisdiction" && follow.targetId.toUpperCase() === "KY") return "/";
+  if (follow.targetType === "jurisdiction" && states[follow.targetId.toUpperCase()]) return `/states/${follow.targetId.toLowerCase()}`;
   return null;
 }

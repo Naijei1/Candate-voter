@@ -5,7 +5,7 @@ import { withBasePath } from "@/lib/base-path";
 
 type Mode = "sign-in" | "create" | "confirm";
 
-export function SignInForm({ configured, googleUrl = null, returnTo }: { configured: boolean; googleUrl?: string | null; returnTo?: string | null }) {
+export function SignInForm({ configured, googleError, googleUrl = null, returnTo }: { configured: boolean; googleError?: boolean; googleUrl?: string | null; returnTo?: string | null }) {
   const [mode, setMode] = useState<Mode>("sign-in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -13,8 +13,10 @@ export function SignInForm({ configured, googleUrl = null, returnTo }: { configu
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const banner = googleError && <p role="alert" className="notice">Google sign-in didn&apos;t finish. Please try again.</p>;
+
   if (!configured) {
-    return <p className="notice">Sign-in unavailable.</p>;
+    return <>{banner}<p className="notice">Sign-in unavailable.</p></>;
   }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -23,7 +25,7 @@ export function SignInForm({ configured, googleUrl = null, returnTo }: { configu
     setMessage(null);
     try {
       if (mode === "confirm") {
-        const response = await fetch("/api/auth/sign-up", {
+        const response = await fetch(withBasePath("/api/auth/sign-up"), {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ email, code }),
@@ -38,7 +40,7 @@ export function SignInForm({ configured, googleUrl = null, returnTo }: { configu
         return;
       }
       if (mode === "create") {
-        const response = await fetch("/api/auth/sign-up", {
+        const response = await fetch(withBasePath("/api/auth/sign-up"), {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ email, password }),
@@ -52,7 +54,7 @@ export function SignInForm({ configured, googleUrl = null, returnTo }: { configu
         setMessage("Enter the code sent to your email.");
         return;
       }
-      const response = await fetch("/api/auth/sign-in", {
+      const response = await fetch(withBasePath("/api/auth/sign-in"), {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ email, password }),
@@ -74,6 +76,7 @@ export function SignInForm({ configured, googleUrl = null, returnTo }: { configu
 
   return (
     <form className="finder" onSubmit={onSubmit}>
+      {banner}
       {googleUrl ? (
         <p>
           <a className="btn btn-navy" href={googleUrl}>

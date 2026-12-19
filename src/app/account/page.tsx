@@ -7,7 +7,10 @@ import { readCandidate, readRace } from "@/lib/data/read";
 import { kyPerson } from "@/lib/site/ky-ballot";
 import type { Follow } from "@/lib/users/follows";
 import { currentUser } from "@/lib/auth/session";
+import { enabledStates } from "@/lib/states";
 import { listFollows } from "@/lib/users/store";
+
+const states = Object.fromEntries(enabledStates().map(({ code, name }) => [code, name]));
 
 export const metadata: Metadata = { alternates: { canonical: "/account" }, title: "My watchlist" };
 export const dynamic = "force-dynamic";
@@ -18,7 +21,7 @@ export default async function AccountPage() {
     return (
       <article className="wrap page-root page-top">
         <h1 className="t-h1 pt">My watchlist</h1>
-        <p className="lede">Follow a candidate, a race, or Kentucky. What you follow is listed here.</p>
+        <p className="lede">Follow a candidate, a race, or a state. What you follow is listed here.</p>
         <p className="acct-actions">
           <Link className="btn btn-navy" href="/sign-in">
             Sign in
@@ -45,7 +48,7 @@ export default async function AccountPage() {
   return (
     <article className="wrap page-root page-top">
       <h1 className="t-h1 pt">My watchlist</h1>
-      <AccountPanel email={user.email} follows={follows} loadError={loadError} emailEnabled={emailEnabled} />
+      <AccountPanel states={states} email={user.email} follows={follows} loadError={loadError} emailEnabled={emailEnabled} />
       <p>{installHint}</p>
     </article>
   );
@@ -60,5 +63,5 @@ async function followLabel(follow: Follow): Promise<string> {
     if (ballot) return ballot.person.name;
     return (await readCandidate(follow.targetId).catch(() => null))?.displayName ?? "Candidate";
   }
-  return follow.targetType === "jurisdiction" && follow.targetId === "KY" ? "Kentucky" : "Follow";
+  return follow.targetType === "jurisdiction" ? states[follow.targetId.toUpperCase()] ?? "Follow" : "Follow";
 }
