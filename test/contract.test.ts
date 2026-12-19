@@ -5,7 +5,7 @@ import test from "node:test";
 import type { ApiDeps } from "../src/lib/api/deps";
 import { getCandidate, getCandidateFilings, getRace, getRaces } from "../src/lib/api/handlers";
 import { openApiDocument } from "../src/lib/api/openapi-document";
-import { CHAT_INCOMPLETE_MESSAGE, CHAT_TIMEOUT_MESSAGE } from "../src/lib/chat/ui";
+import { CHAT_INCOMPLETE_MESSAGE, CHAT_TIMEOUT_MESSAGE } from "../src/lib/chat/browser";
 import { postChat } from "../src/lib/chat/pipeline";
 import { executeChatTool } from "../src/lib/chat/tools";
 import type { ConverseFn } from "../src/lib/chat/types";

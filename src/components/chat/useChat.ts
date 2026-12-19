@@ -1,441 +1,163 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { resolveEntities } from "@/lib/chat/entities";
-import { ChatCancelled, postChatMessage, type ChatCallResult } from "@/lib/chat/browser";
-import {
-  applyPagePrefix,
-  askHistoryScope,
-  narrowAskContext,
-  scopeFromHistoryKey,
-  shouldDropHistoryForSend,
-  type AskHistoryScope,
-} from "@/lib/chat/scope";
-import {
-  buildChatRequestBody,
-  rateLimitRemainingSeconds,
-  type ChatContextInput,
-  type ChatErrorKind,
-} from "@/lib/chat/ui";
+import { resolveEntities, applyPagePrefix, askHistoryScope, narrowAskContext,
+  scopeFromHistoryKey, shouldDropHistoryForSend, type AskHistoryScope } from "@/lib/chat/scope";
+import { ChatCancelled, postChatMessage, buildChatRequestBody,
+  type ChatCallResult, type ChatContextInput, type ChatErrorKind } from "@/lib/chat/browser";
 import type { ChatMode, ChatSource } from "@/lib/chat/types";
 
 const SESSION_KEY = "candate.chat.session";
 
 export type UserTurn = { id: string; role: "user"; text: string };
 
-export type AssistantTurn =
-  | { id: string; role: "assistant"; status: "loading" }
-  | {
-      id: string;
-      role: "assistant";
-      status: "done" | "refused";
-      markdown: string;
-      suggestions?: string[];
-      sources: ChatSource[];
-      mode: ChatMode | null;
-    }
-  | {
-      id: string;
-      role: "assistant";
-      status: "error";
-      kind: ChatErrorKind;
-      retryAt: number | null;
-      retryAfterSeconds: number | null;
-      hadRetryAfter: boolean;
-    };
-
+type AssistantTurn = { id: string; role: "assistant" } & (
+  | { status: "loading" }
+  | { status: "done" | "refused"; markdown: string; suggestions?: string[]; sources: ChatSource[]; mode: ChatMode | null }
+  | { status: "error"; kind: ChatErrorKind; retryAt: number | null; retryAfterSeconds: number | null; hadRetryAfter: boolean }
+);
 export type ChatTurn = UserTurn | AssistantTurn;
+type History = {
+  turns: ChatTurn[]; draft: string; threadId?: string;
+  bindingKey: string | null; historyScope: AskHistoryScope | null;
+};
+const empty: History = { turns: [], draft: "", bindingKey: null, historyScope: null };
 
-export function settleAssistantTurn(
-  turns: ChatTurn[],
-  assistantId: string,
-  result: ChatCallResult,
-  now: number,
-): ChatTurn[] {
-  const direct = applyAssistantResult(turns, assistantId, result, now);
-  if (direct.matched) return direct.turns;
-  const fallbackId = lastLoadingId(turns);
-  if (!fallbackId || fallbackId === assistantId) return direct.turns;
-  return applyAssistantResult(turns, fallbackId, result, now).turns;
+export function applyAskBinding(state: History, key: string, stored: History | null) {
+  if (state.bindingKey === key) return { state, restore: false, clear: false };
+  const clear = state.bindingKey != null;
+  const historyScope = scopeFromHistoryKey(key);
+  if (stored?.bindingKey === key && (!clear || (!state.turns.length && state.threadId == null))) {
+    return { state: { ...stored, historyScope: stored.historyScope ?? historyScope }, restore: true, clear: false };
+  }
+  return { state: { ...empty, bindingKey: key, historyScope, draft: clear ? "" : state.draft }, restore: false, clear };
 }
 
-type SessionShape = StoredAskHistory & { version: 2 };
-export type AskHistorySnapshot = Omit<StoredAskHistory, "bindingKey"> & { bindingKey: string | null };
-
-export type StoredAskHistory = {
-  bindingKey: string;
-  historyScope: AskHistoryScope | null;
-  threadId?: string;
-  draft: string;
-  turns: ChatTurn[];
-};
-
-export function applyAskBinding(
-  state: AskHistorySnapshot,
-  key: string,
-  stored: StoredAskHistory | null,
-): { state: AskHistorySnapshot; restore: boolean; clear: boolean } {
-  if (state.bindingKey === key) return { state, restore: false, clear: false };
-  const untouched = state.turns.length === 0 && state.threadId == null;
-  if (stored && stored.bindingKey === key && (state.bindingKey == null || untouched)) {
-    return {
-      restore: true,
-      clear: false,
-      state: {
-        bindingKey: key,
-        historyScope: stored.historyScope ?? scopeFromHistoryKey(key),
-        threadId: stored.threadId,
-        draft: stored.draft,
-        turns: stored.turns,
-      },
+export function settleAssistantTurn(turns: ChatTurn[], id: string, result: ChatCallResult, now: number): ChatTurn[] {
+  const target = turns.find(t => t.role === "assistant" && t.id === id)
+    ?? turns.findLast(t => t.role === "assistant" && t.status === "loading");
+  return turns.map((turn): ChatTurn => {
+    if (turn !== target || turn.role !== "assistant") return turn;
+    const base = { id: turn.id, role: turn.role };
+    if (result.ok) return {
+      ...base, status: result.refused ? "refused" : "done", markdown: result.answer_markdown,
+      suggestions: result.suggestions, sources: result.sources, mode: result.mode,
     };
-  }
-  return {
-    restore: false,
-    clear: state.bindingKey != null,
-    state: {
-      bindingKey: key,
-      historyScope: scopeFromHistoryKey(key),
-      threadId: undefined,
-      draft: state.bindingKey == null ? state.draft : "",
-      turns: [],
-    },
-  };
+    const wait = result.kind === "rate_limit" ? result.retryAfterSeconds : null;
+    return { ...base, status: "error", kind: result.kind, retryAfterSeconds: wait,
+      retryAt: wait && wait > 0 ? now + wait * 1000 : null, hadRetryAfter: wait != null };
+  });
+}
+
+function historyPairs(turns: ChatTurn[]) {
+  return turns.flatMap((turn, index) => {
+    const user = turns[index - 1];
+    if (user?.role !== "user" || !("markdown" in turn)) return [];
+    const text = turn.markdown.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").trim();
+    return text ? [{ role: user.role, text: user.text.slice(0, 600) }, { role: turn.role, text: text.slice(0, 600) }] : [];
+  }).slice(-6);
 }
 
 export function useChat(persist = true) {
-  const [turns, setTurns] = useState<ChatTurn[]>([]);
-  const [draft, setDraftState] = useState("");
-  const [threadId, setThreadId] = useState<string | undefined>(undefined);
-  const [ready, setReady] = useState(false);
-  const [pending, setPending] = useState(false);
-  const turnsRef = useRef(turns);
+  const [state, render] = useState(empty);
+  const current = useRef(state);
+  const active = useRef<AbortController | null>(null);
   const resolved = useRef<ChatContextInput>({});
-  const threadRef = useRef(threadId);
-  const draftRef = useRef(draft);
-  const bindingRef = useRef<string | null>(null);
-  const historyScopeRef = useRef<AskHistoryScope | null>(null);
-  const abortRef = useRef<AbortController | null>(null);
-  const flightRef = useRef(0);
-  const pendingRef = useRef(false);
-  turnsRef.current = turns;
-  threadRef.current = threadId;
-  draftRef.current = draft;
-
-  const setDraft = useCallback((value: string) => {
-    draftRef.current = value;
-    setDraftState(value);
+  const update = useCallback((patch: Partial<History>) => {
+    current.current = { ...current.current, ...patch };
+    render(current.current);
   }, []);
-
+  const setDraft = useCallback((draft: string) => update({ draft }), [update]);
   const syncBinding = useCallback((key: string) => {
-    const stored = persist ? readSession() : null;
-    const applied = applyAskBinding(
-      {
-        bindingKey: bindingRef.current,
-        historyScope: historyScopeRef.current,
-        threadId: threadRef.current,
-        draft: draftRef.current,
-        turns: turnsRef.current,
-      },
-      key,
-      stored,
-    );
-    if (applied.state.bindingKey === bindingRef.current && !applied.restore) return;
-    if (applied.clear) {
-      flightRef.current += 1;
-      pendingRef.current = false;
-      abortRef.current?.abort();
-      setPending(false);
-    }
+    if (current.current.bindingKey === key) return;
+    const next = applyAskBinding(current.current, key, persist ? readSession() : null);
+    active.current?.abort();
+    active.current = null;
     resolved.current = {};
-    bindingRef.current = applied.state.bindingKey;
-    historyScopeRef.current = applied.state.historyScope;
-    threadRef.current = applied.state.threadId;
-    draftRef.current = applied.state.draft;
-    setThreadId(applied.state.threadId);
-    setDraftState(applied.state.draft);
-    setTurns(applied.state.turns);
-    setReady(true);
-  }, [persist]);
+    update({ threadId: undefined, ...next.state });
+  }, [persist, update]);
 
   useEffect(() => {
-    if (!persist || !ready || !bindingRef.current) return;
-    if (turns.length === 0 && threadId == null) {
-      const stored = readSession();
-      if (stored && stored.bindingKey !== bindingRef.current && stored.turns.length > 0) return;
+    if (!persist || !state.bindingKey) return;
+    if (!state.turns.length && state.threadId == null) {
+      const old = readSession();
+      if (old?.turns.length && old.bindingKey !== state.bindingKey) return;
     }
-    writeSession({
-      version: 2,
-      bindingKey: bindingRef.current,
-      historyScope: historyScopeRef.current,
-      threadId,
-      draft,
-      turns: persistable(turns),
-    });
-  }, [persist, ready, threadId, draft, turns]);
-
-  const run = useCallback(
-    async (message: string, context: ChatContextInput, assistantId: string, flight: number) => {
-      const controller = new AbortController();
-      abortRef.current = controller;
-      try {
-        const entities = resolveEntities(message);
-        const followUp = /\b(?:them|they|their|those|that race|this race|he|she|his|her)\b/i.test(message);
-        const inherit = followUp && !entities.state && !entities.zip && !entities.office && !entities.cycle &&
-          !context.raceId && (!context.zip || context.zip === resolved.current.zip);
-        const scoped = narrowAskContext(message, inherit ? { ...context, ...resolved.current } : context);
-        const built = buildChatRequestBody({
-          ...scoped,
-          message: applyPagePrefix(scoped.messagePrefix, message),
-          threadId: threadRef.current,
-        });
-        if (!built.ok) {
-          setDraft(message);
-          setTurns((current) =>
-            settleAssistantTurn(
-              current,
-              assistantId,
-              { ok: false, kind: "bad_request", retryAfterSeconds: null },
-              Date.now(),
-            ),
-          );
-          return;
-        }
-
-        built.body.history = turnsRef.current.flatMap((turn, index, turns) => {
-          const user = turns[index - 1];
-          if (user?.role !== "user" || turn.role !== "assistant" || !("markdown" in turn)) return [];
-          const text = turn.markdown.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").trim();
-          return text ? [
-            { role: user.role, text: user.text.slice(0, 600) },
-            { role: turn.role, text: text.slice(0, 600) },
-          ] : [];
-        }).slice(-6);
-        const result = await postChatMessage({ body: built.body, signal: controller.signal });
-        if (flightRef.current !== flight) return;
-        if (result.ok && result.context) resolved.current = result.context;
-        if (result.ok && result.threadId) setThreadId(result.threadId);
-        if (!result.ok && result.kind === "bad_request") setDraft(message);
-        setTurns((current) => settleAssistantTurn(current, assistantId, result, Date.now()));
-      } catch (error) {
-        if (flightRef.current !== flight) return;
-        if (error instanceof ChatCancelled) {
-          dropInFlight(assistantId, message, setDraft, setTurns);
-          return;
-        }
-        setTurns((current) =>
-          settleAssistantTurn(
-            current,
-            assistantId,
-            { ok: false, kind: "network", retryAfterSeconds: null },
-            Date.now(),
-          ),
-        );
-      } finally {
-        if (abortRef.current === controller) abortRef.current = null;
-        if (flightRef.current === flight) {
-          pendingRef.current = false;
-          setPending(false);
-        }
-      }
-    },
-    [setDraft],
-  );
-
-  const send = useCallback(
-    async (message: string, context: ChatContextInput) => {
-      const trimmed = message.trim();
-      if (!trimmed || pendingRef.current) return;
-      if (rateLimitBlocks(turnsRef.current)) return;
-      const dropMixed = shouldDropHistoryForSend(historyScopeRef.current, trimmed, context);
-      pendingRef.current = true;
-      const flight = flightRef.current + 1;
-      flightRef.current = flight;
-      const userId = newId();
-      const assistantId = newId();
-      if (dropMixed) {
-        historyScopeRef.current = "senate";
-        threadRef.current = undefined;
-        setThreadId(undefined);
-      } else if (askHistoryScope(narrowAskContext(trimmed, context)) !== "senate") {
-        historyScopeRef.current = askHistoryScope(context);
-      } else if (historyScopeRef.current == null) {
-        historyScopeRef.current = "senate";
-      }
-      setPending(true);
-      setDraft("");
-      const userTurn: UserTurn = { id: userId, role: "user", text: trimmed };
-      const loading: AssistantTurn = { id: assistantId, role: "assistant", status: "loading" };
-      setTurns((current) => [...(dropMixed ? [] : current), userTurn, loading]);
-      await run(trimmed, context, assistantId, flight);
-    },
-    [run, setDraft],
-  );
-
-  const retry = useCallback(
-    async (context: ChatContextInput) => {
-      if (pendingRef.current || rateLimitBlocks(turnsRef.current)) return;
-      const current = turnsRef.current;
-      let errorIndex = -1;
-      for (let index = current.length - 1; index >= 0; index -= 1) {
-        const turn = current[index];
-        if (turn?.role === "assistant" && turn.status === "error") {
-          errorIndex = index;
-          break;
-        }
-      }
-      if (errorIndex < 1) return;
-      const errorTurn = current[errorIndex];
-      const userTurn = current[errorIndex - 1];
-      if (!errorTurn || errorTurn.role !== "assistant" || errorTurn.status !== "error") return;
-      if (!userTurn || userTurn.role !== "user") return;
-      if (errorTurn.kind === "bad_request") return;
-      pendingRef.current = true;
-      const flight = flightRef.current + 1;
-      flightRef.current = flight;
-      setPending(true);
-      setTurns((existing) =>
-        existing.map((turn) =>
-          turn.id === errorTurn.id ? { id: errorTurn.id, role: "assistant", status: "loading" } : turn,
-        ),
-      );
-      await run(userTurn.text, context, errorTurn.id, flight);
-    },
-    [run],
-  );
+    const turns = state.turns.filter(t => t.role === "user" || t.status !== "loading");
+    try { sessionStorage.setItem(SESSION_KEY, JSON.stringify({ ...state, turns, version: 2 })); } catch {}
+  }, [persist, state]);
 
   const cancel = useCallback(() => {
-    flightRef.current += 1;
-    pendingRef.current = false;
-    abortRef.current?.abort();
-    setPending(false);
-    const current = turnsRef.current;
-    let loadingIndex = -1;
-    for (let index = current.length - 1; index >= 0; index -= 1) {
-      const turn = current[index];
-      if (turn?.role === "assistant" && turn.status === "loading") {
-        loadingIndex = index;
-        break;
-      }
+    if (!active.current) return;
+    active.current.abort();
+    active.current = null;
+    const { turns } = current.current;
+    const user = turns.at(-2);
+    if (user?.role === "user") update({ draft: user.text, turns: turns.slice(0, -2) });
+  }, [update]);
+
+  const send = useCallback(async (input: string, context: ChatContextInput, retry = false) => {
+    const message = input.trim();
+    const before = current.current;
+    const last = before.turns.at(-1);
+    if (!message || active.current || (last && "retryAt" in last && (last.retryAt ?? 0) > Date.now())) return;
+    const drop = !retry && shouldDropHistoryForSend(before.historyScope, message, context);
+    const turns = retry ? before.turns.slice(0, -1) : drop ? [] : [...before.turns];
+    if (!retry) turns.push({ role: "user", text: message, id: newId() });
+    const id = retry && last ? last.id : newId();
+    turns.push({ role: "assistant", status: "loading", id });
+    const controller = new AbortController();
+    active.current = controller;
+    let historyScope = before.historyScope;
+    if (drop) historyScope = "senate";
+    else if (!retry) historyScope = askHistoryScope(narrowAskContext(message, context)) === "senate"
+      ? historyScope ?? "senate" : askHistoryScope(context);
+    update({ turns, historyScope, threadId: drop ? undefined : before.threadId, draft: retry ? before.draft : "" });
+    let result: ChatCallResult;
+    try {
+      const entities = resolveEntities(message);
+      const followUp = /\b(?:them|they|their|those|that race|this race|he|she|his|her)\b/i.test(message);
+      const inherit = followUp && !entities.state && !entities.zip && !entities.office && !entities.cycle &&
+        !context.raceId && (!context.zip || context.zip === resolved.current.zip);
+      const scoped = narrowAskContext(message, inherit ? { ...context, ...resolved.current } : context);
+      const built = buildChatRequestBody({
+        ...scoped,
+        message: applyPagePrefix(scoped.messagePrefix, message),
+        threadId: current.current.threadId,
+      });
+      if (built.ok) {
+        built.body.history = historyPairs(before.turns);
+        result = await postChatMessage({ body: built.body, signal: controller.signal });
+      } else result = { ok: false, kind: "bad_request", retryAfterSeconds: null };
+    } catch (error) {
+      if (active.current !== controller) return;
+      if (error instanceof ChatCancelled) return cancel();
+      result = { ok: false, kind: "network", retryAfterSeconds: null };
     }
-    if (loadingIndex < 0) return;
-    const loading = current[loadingIndex];
-    const previous = current[loadingIndex - 1];
-    if (previous?.role === "user") setDraft(previous.text);
-    setTurns((existing) =>
-      existing.filter((turn) => {
-        if (loading && turn.id === loading.id) return false;
-        if (previous?.role === "user" && turn.id === previous.id) return false;
-        return true;
-      }),
-    );
-  }, [setDraft]);
+    if (active.current !== controller) return;
+    active.current = null;
+    if (result.ok && result.context) resolved.current = result.context;
+    update({ turns: settleAssistantTurn(turns, id, result, Date.now()),
+      ...(result.ok && result.threadId ? { threadId: result.threadId } : {}),
+      ...(!result.ok && result.kind === "bad_request" ? { draft: message } : {}) });
+  }, [cancel, update]);
 
-  return {
-    turns,
-    draft,
-    setDraft,
-    threadId,
-    ready,
-    pending,
-    send,
-    retry,
-    cancel,
-    syncBinding,
-  };
-}
-
-export type ChatController = ReturnType<typeof useChat>;
-
-function applyAssistantResult(
-  turns: ChatTurn[],
-  assistantId: string,
-  result: ChatCallResult,
-  now: number,
-): { turns: ChatTurn[]; matched: boolean } {
-  let matched = false;
-  const next = turns.map((turn) => {
-    if (turn.id !== assistantId || turn.role !== "assistant") return turn;
-    matched = true;
-    if (result.ok) {
-      return {
-        id: assistantId,
-        role: "assistant" as const,
-        status: result.refused ? "refused" as const : "done" as const,
-        markdown: result.answer_markdown,
-        ...(result.suggestions ? { suggestions: result.suggestions } : {}),
-        sources: result.sources,
-        mode: result.mode,
-      };
-    }
-    const wait =
-      result.kind === "rate_limit" && result.retryAfterSeconds != null && result.retryAfterSeconds > 0
-        ? result.retryAfterSeconds
-        : null;
-    return {
-      id: assistantId,
-      role: "assistant" as const,
-      status: "error" as const,
-      kind: result.kind,
-      retryAt: wait != null ? now + wait * 1000 : null,
-      retryAfterSeconds: result.kind === "rate_limit" ? result.retryAfterSeconds : null,
-      hadRetryAfter: result.kind === "rate_limit" && result.retryAfterSeconds != null,
-    };
-  });
-  return { turns: next, matched };
-}
-
-function lastLoadingId(turns: readonly ChatTurn[]): string | null {
-  for (let index = turns.length - 1; index >= 0; index -= 1) {
-    const turn = turns[index];
-    if (turn?.role === "assistant" && turn.status === "loading") return turn.id;
+  function retry(context: ChatContextInput) {
+    const last = state.turns.at(-1);
+    const user = state.turns.at(-2);
+    if (last && "kind" in last && last.kind !== "bad_request" && user?.role === "user") return send(user.text, context, true);
   }
-  return null;
+  const last = state.turns.at(-1);
+  return { ...state, ready: !!state.bindingKey, pending: last?.role === "assistant" && last.status === "loading",
+    send, retry, cancel, setDraft, syncBinding };
 }
 
-function dropInFlight(
-  assistantId: string,
-  message: string,
-  setDraft: (value: string) => void,
-  setTurns: (value: ChatTurn[] | ((current: ChatTurn[]) => ChatTurn[])) => void,
-): void {
-  setDraft(message);
-  setTurns((current) => {
-    const index = current.findIndex((turn) => turn.id === assistantId);
-    const previous = index > 0 ? current[index - 1] : undefined;
-    return current.filter((turn) => {
-      if (turn.id === assistantId) return false;
-      if (previous?.role === "user" && turn.id === previous.id) return false;
-      return true;
-    });
-  });
-}
-
-function rateLimitBlocks(turns: ChatTurn[]): boolean {
-  const turn = latestAssistant(turns);
-  if (!turn || turn.status !== "error" || turn.kind !== "rate_limit") return false;
-  if (!turn.hadRetryAfter || turn.retryAt == null) return false;
-  return rateLimitRemainingSeconds(turn.retryAt, Date.now()) > 0;
-}
-
-function latestAssistant(turns: ChatTurn[]): Extract<ChatTurn, { role: "assistant" }> | undefined {
-  for (let index = turns.length - 1; index >= 0; index -= 1) {
-    const turn = turns[index];
-    if (turn?.role === "assistant") return turn;
-  }
-  return undefined;
-}
-
-function persistable(turns: ChatTurn[]): ChatTurn[] {
-  return turns.filter((turn) => !(turn.role === "assistant" && turn.status === "loading"));
-}
-
-function readSession(): StoredAskHistory | null {
+function readSession(): History | null {
   if (typeof window === "undefined") return null;
   try {
     const raw = window.sessionStorage.getItem(SESSION_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as SessionShape;
+    const parsed = JSON.parse(raw) as History & { version: number };
     if (!parsed || parsed.version !== 2 || typeof parsed.bindingKey !== "string" || !Array.isArray(parsed.turns)) {
       return null;
     }
@@ -451,42 +173,20 @@ function readSession(): StoredAskHistory | null {
   }
 }
 
-function writeSession(session: SessionShape): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
-  } catch {
-  }
+function readHistoryScope(value: unknown, key: string): AskHistoryScope {
+  return value === "senate" || value === "house" || value === "president" || value === "mixed" || value === "open"
+    ? value : scopeFromHistoryKey(key);
 }
 
-function readHistoryScope(value: unknown, bindingKey: string): AskHistoryScope {
-  if (value === "senate" || value === "house" || value === "president" || value === "mixed" || value === "open") {
-    return value;
-  }
-  return scopeFromHistoryKey(bindingKey);
-}
-
-function isTurn(value: unknown): value is ChatTurn {
-  if (!value || typeof value !== "object") return false;
-  const turn = value as ChatTurn;
-  if (typeof turn.id !== "string") return false;
+function isTurn(turn: ChatTurn): boolean {
+  if (!turn || typeof turn.id !== "string") return false;
   if (turn.role === "user") return typeof turn.text === "string";
   if (turn.role !== "assistant") return false;
-  if (turn.status === "loading") return false;
-  if (turn.status === "done" || turn.status === "refused") {
-    const mode = "mode" in turn ? turn.mode : null;
-    return (
-      typeof turn.markdown === "string" &&
-      Array.isArray(turn.sources) &&
-      (mode == null || mode === "factual" || mode === "alignment")
-    );
-  }
-  return turn.status === "error" && typeof turn.kind === "string";
+  if (turn.status === "error") return typeof turn.kind === "string";
+  return (turn.status === "done" || turn.status === "refused") && typeof turn.markdown === "string"
+    && Array.isArray(turn.sources) && (turn.mode == null || turn.mode === "factual" || turn.mode === "alignment");
 }
 
 function newId(): string {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
-    return crypto.randomUUID();
-  }
-  return `turn-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  return globalThis.crypto?.randomUUID?.() ?? `turn-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }

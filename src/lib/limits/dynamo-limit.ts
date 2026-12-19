@@ -1,7 +1,6 @@
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient, UpdateCommand } from "@aws-sdk/lib-dynamodb";
-import { rateLimitSettings } from "../chat/config";
-import type { RateLimiter } from "../chat/rate-limit";
+import { rateLimitSettings, type RateLimiter } from "../chat/rate-limit";
 import { usersTableName } from "../users/store";
 
 const DAY_MS = 86_400_000;

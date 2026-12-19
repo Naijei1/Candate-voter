@@ -6,7 +6,7 @@ import robots from "../src/app/robots";
 import sitemap from "../src/app/sitemap";
 import { postCorrection } from "../src/lib/corrections";
 import { createCorrectionLimits } from "../src/lib/limits/dynamo-limit";
-import { isVotingAdvice } from "../src/lib/chat/prompt";
+import { isVotingAdvice } from "../src/lib/chat/pipeline";
 
 function corrections() {
   const counts = new Map<string, number>();

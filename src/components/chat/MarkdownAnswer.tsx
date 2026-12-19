@@ -4,12 +4,12 @@ import React, { useEffect, useState, type ReactNode } from "react";
 import { ExtLink } from "../tv/ExtLink";
 import Link from "next/link";
 import { basePathFromEnv } from "@/lib/base-path";
-import { presentAskMarkdown } from "@/lib/chat/polish";
-import { parseMarkdown, type InlineNode } from "@/lib/chat/ui";
+import { displayText, parseMarkdown, type InlineNode } from "@/lib/chat/browser";
 
 export function MarkdownAnswer({ markdown }: { markdown: string }) {
-  const origin = useClientOrigin();
-  const blocks = parseMarkdown(presentAskMarkdown(markdown), { origin, basePath: basePathFromEnv() });
+  const [origin, setOrigin] = useState<string>();
+  useEffect(() => setOrigin(window.location.origin), []);
+  const blocks = parseMarkdown(displayText(markdown), { origin, basePath: basePathFromEnv() });
   if (blocks.length === 0) return null;
 
   return (
@@ -53,45 +53,13 @@ export function MarkdownAnswer({ markdown }: { markdown: string }) {
   );
 }
 
-function Inlines({ nodes }: { nodes: InlineNode[] }) {
-  return (
-    <>
-      {nodes.map((node, index) => (
-        <Inline key={index} node={node} />
-      ))}
-    </>
-  );
-}
-
-function Inline({ node }: { node: InlineNode }): ReactNode {
-  if (node.type === "text") return node.text;
-  if (node.type === "bold") {
-    return (
-      <strong className="font-semibold">
-        <Inlines nodes={node.children} />
-      </strong>
-    );
-  }
-  const className =
-    "underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
-  if (node.external) {
-    return (
-      <ExtLink href={node.href} className={className}>
-        <Inlines nodes={node.children} />
-      </ExtLink>
-    );
-  }
-  return (
-    <Link href={node.href} className={className}>
-      <Inlines nodes={node.children} />
-    </Link>
-  );
-}
-
-function useClientOrigin(): string | undefined {
-  const [origin, setOrigin] = useState<string | undefined>(undefined);
-  useEffect(() => {
-    setOrigin(window.location.origin);
-  }, []);
-  return origin;
+function Inlines({ nodes }: { nodes: InlineNode[] }): ReactNode {
+  return nodes.map((node, index) => {
+    if (node.type === "text") return node.text;
+    const children = <Inlines nodes={node.children} />;
+    if (node.type === "bold") return <strong key={index} className="font-semibold">{children}</strong>;
+    const Anchor = node.external ? ExtLink : Link;
+    const className = "underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+    return <Anchor key={index} href={node.href} className={className}>{children}</Anchor>;
+  });
 }

@@ -3,7 +3,7 @@ import { Button } from "@/components/ui";
 import { AskChat } from "@/components/chat/AskChat";
 import { Crumbs } from "@/components/ui/Guide";
 import { SAMPLE_QUESTIONS } from "@/components/tv/home/HomeAsk";
-import { federalAskQuestions } from "@/lib/chat/state-copy";
+import { federalAskQuestions } from "@/lib/chat/scope";
 import { DEFAULT_STATE, hasFullGuide, stateConfig, stateFromParam } from "@/lib/states";
 
 export const metadata = pageMeta({ title: "AI Tool", path: "/ask" });

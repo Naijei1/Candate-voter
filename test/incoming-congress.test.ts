@@ -11,7 +11,7 @@ import { buildCongressDataset, type CongressDataset, type CongressMember } from 
 import { allMembers, memberByBioguide } from "../src/lib/congress/officeholders";
 import { socialLabel, socialLinks } from "../src/lib/congress/social";
 import { CommitteeRoles, IncomingElsewhere, IncomingList, SocialLinks } from "../src/components/tv/Congress";
-import { polishChatAnswer } from "../src/lib/chat/polish";
+import { filterCycle } from "../src/lib/chat/pipeline";
 import { executeChatTool } from "../src/lib/chat/tools";
 import { generalResult, certifiedWinner } from "../src/lib/site/certified-results";
 import { houseDistrictCodes, stateConfig, STATE_CODES } from "../src/lib/states";
@@ -334,18 +334,17 @@ test("the committee file keeps its Congress label until the upstream assignments
 
 test("Ask keeps answers about the Jan 3, 2027 start of the next Congress and still drops other election years", () => {
   const scope = { cycle: 2026 };
-  const kept = polishChatAnswer(
+  const kept = filterCycle(
     {
       answer_markdown: "Andy Barr takes office Jan 3, 2027, in the 120th Congress.\n\nThe 2028 filings are not ready.",
       sources: [ { title: "Kentucky Incoming Congress (takes office Jan 3, 2027) — THE VOTE", url: "https://voter.example/officeholders#incoming", as_of: "2026-12-08" }, { title: "2028 filings", url: "https://voter.example/races/2028-senate-KY", as_of: "2026-12-08" } ],
       refused: false,
     },
-    "",
     scope,
   );
   assert.match(kept.answer_markdown, /Andy Barr takes office Jan 3, 2027/);
   assert.doesNotMatch(kept.answer_markdown, /2028/);
   assert.deepEqual(kept.sources.map((source) => source.title), ["Kentucky Incoming Congress (takes office Jan 3, 2027) — THE VOTE"]);
-  assert.match(polishChatAnswer({ answer_markdown: "Term ends 2027-01-03.", sources: [], refused: false }, "", scope).answer_markdown, /2027-01-03/);
-  assert.match(polishChatAnswer({ answer_markdown: "A 2027 special election.", sources: [], refused: false }, "", scope).answer_markdown, /only use 2026/);
+  assert.match(filterCycle({ answer_markdown: "Term ends 2027-01-03.", sources: [], refused: false }, scope).answer_markdown, /2027-01-03/);
+  assert.match(filterCycle({ answer_markdown: "A 2027 special election.", sources: [], refused: false }, scope).answer_markdown, /only use 2026/);
 });

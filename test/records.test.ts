@@ -8,7 +8,7 @@ import { fromRaceItem } from "../src/lib/data/mappers";
 import { planPresidentialDuplicates } from "../src/lib/data/dedupe";
 import { normalizePersonName } from "../src/lib/data/names";
 import { loadPublicCandidates, loadVisibleCandidates, loadVisibleRace, visibleRaces } from "../src/lib/data/view";
-import { answerAlignment } from "../src/lib/chat/compose";
+import { answerAlignment } from "../src/lib/chat/pipeline";
 import { executeChatTool } from "../src/lib/chat/tools";
 import type { Candidate, Filing, Race } from "../src/lib/types";
 

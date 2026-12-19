@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { fromCandidateItem, toCandidateItem } from "../src/lib/data/mappers";
 import { presentCandidate } from "../src/lib/data/view";
-import { parseMarkdown, buildChatRequestBody, parseChatSuccess, parseRetryAfterSeconds, type ChatContextInput } from "../src/lib/chat/ui";
+import { parseMarkdown, buildChatRequestBody, parseChatSuccess, parseRetryAfterSeconds, type ChatContextInput } from "../src/lib/chat/browser";
 import { applyPagePrefix, askHistoryKey, askHistoryScope, shouldDropHistoryForSend, limitAnswerToRaceScope, narrowAskContext } from "../src/lib/chat/scope";
-import { askIntro } from "../src/lib/chat/state-copy";
+import { askIntro } from "../src/lib/chat/scope";
 import type { Candidate, Race } from "../src/lib/types";
 
 function race(partial: Pick<Race, "raceId" | "office" | "title"> & Partial<Race>): Race { return makeRace({ cycle: 2026, sourceUrl: "https://www.fec.gov/data/candidates/", updatedAt: "2026-10-01T00:00:00.000Z", ...partial }); }

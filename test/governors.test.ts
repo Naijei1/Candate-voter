@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { postChat, type ChatDeps } from "../src/lib/chat/pipeline";
-import { CHAT_SYSTEM_PROMPT } from "../src/lib/chat/prompt";
-import { NO_PARTY_RECORD_MARKDOWN, partyTerms } from "../src/lib/chat/compose";
+import { CHAT_SYSTEM_PROMPT } from "../src/lib/chat/pipeline";
+import { NO_PARTY_RECORD_MARKDOWN, partyTerms } from "../src/lib/chat/pipeline";
 import { createRateLimiter } from "../src/lib/chat/rate-limit";
 import { CHAT_TOOL_SPECS, executeChatTool } from "../src/lib/chat/tools";
 import type { ConverseFn, ConverseResponse } from "../src/lib/chat/types";
 import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
 import { governorOf, governors, GOVERNORS_AS_OF } from "../src/lib/governors/us-governors";
 import { GOVERNOR_SOURCE_HOSTS } from "../src/lib/governors/source-hosts";
-import { citationLink } from "../src/lib/chat/ui";
+import { citationLink } from "../src/lib/chat/browser";
 import { STATE_CODES } from "../src/lib/states";
 
 const now = new Date("2026-12-09T12:00:00Z");

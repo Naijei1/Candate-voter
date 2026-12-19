@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createRateLimiter, trustedClientAddress } from "../src/lib/chat/rate-limit";
-import { CHAT_SYSTEM_PROMPT } from "../src/lib/chat/prompt";
+import { CHAT_SYSTEM_PROMPT } from "../src/lib/chat/pipeline";
 import { compareBasis, compareOption, COMPARE_RACE_IDS } from "../src/lib/compare/evidence";
 import { AI_CACHE_MS, createCompareService, FALLBACK_CACHE_MS } from "../src/lib/compare/service";
 import { recordsOnlySummary, type CompareSummary } from "../src/lib/compare/summarize";

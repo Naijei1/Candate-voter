@@ -1,5 +1,4 @@
-import { chatEnabled, chatModelId } from "@/lib/chat/config";
-import { createBedrockConverse } from "@/lib/chat/converse";
+import { chatEnabled, chatModelId, createBedrockConverse } from "@/lib/chat/model";
 import { createRateLimiter } from "@/lib/chat/rate-limit";
 import { createAiLimits } from "@/lib/limits/dynamo-limit";
 import { candidatesWithEvidence } from "./evidence";

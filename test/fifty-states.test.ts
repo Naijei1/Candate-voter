@@ -4,7 +4,7 @@ import test from "node:test";
 import { DEFAULT_STATE, enabledStates, federalRaceIds, fullGuideStates, hasFullGuide, isStateCode, STATE_CODES, stateConfig, stateForFederalRaceId, stateFromParam, statePath } from "../src/lib/states";
 import { stateRows } from "../src/components/tv/StateExplorer";
 import { localOffices } from "../src/lib/local/offices";
-import { federalAskQuestions } from "../src/lib/chat/state-copy";
+import { federalAskQuestions } from "../src/lib/chat/scope";
 
 test("the registry lists the 50 states, AL to WY, and Kentucky alone has the full guide", () => {
   assert.equal(STATE_CODES.length, 50);

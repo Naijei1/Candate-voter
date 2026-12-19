@@ -3,8 +3,8 @@ import test from "node:test";
 import { KY_FEDERAL_RACES, KY_RESULTS_SOURCE } from "../src/lib/site/certified-results";
 import { KY_RESULTS_LINKS, kentuckyResultsPhase } from "../src/lib/site/ky-results";
 import { followReturnPath } from "../src/lib/auth/guards";
-import { CHAT_SYSTEM_PROMPT, VOTING_ADVICE_MARKDOWN } from "../src/lib/chat/prompt";
-import { askSampleQuestions, askIntro, clarifyRaceMarkdown } from "../src/lib/chat/state-copy";
+import { CHAT_SYSTEM_PROMPT, VOTING_ADVICE_MARKDOWN } from "../src/lib/chat/pipeline";
+import { askSampleQuestions, askIntro, clarifyRaceMarkdown } from "../src/lib/chat/scope";
 import { DEFAULT_STATE, enabledStates, federalRaceIds, houseDistrictCodes, isStateCode, mentionedHouseDistrict, stateConfig, statePath } from "../src/lib/states";
 
 test("all 50 states are enabled and Kentucky is the default", () => {

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isFactualPartyAffiliationQuestion } from "../src/lib/chat/party-affiliation";
+import { isFactualPartyAffiliationQuestion } from "../src/lib/chat/scope";
 import { postChat, type ChatDeps } from "../src/lib/chat/pipeline";
 import { createRateLimiter } from "../src/lib/chat/rate-limit";
-import { noPartisanGuardrailVersion } from "../src/lib/chat/config";
+import { noPartisanGuardrailVersion } from "../src/lib/chat/model";
 import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
 import type { ConverseFn, ConverseResponse } from "../src/lib/chat/types";
 

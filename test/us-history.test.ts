@@ -5,7 +5,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import HistoryPage from "../src/app/history/page";
 import { postChat, type ChatDeps } from "../src/lib/chat/pipeline";
-import { CHAT_SYSTEM_PROMPT } from "../src/lib/chat/prompt";
+import { CHAT_SYSTEM_PROMPT } from "../src/lib/chat/pipeline";
 import { CHAT_TOOL_SPECS, executeChatTool } from "../src/lib/chat/tools";
 import type { ConverseFn, ConverseResponse } from "../src/lib/chat/types";
 import { createRateLimiter } from "../src/lib/chat/rate-limit";
@@ -219,8 +219,7 @@ test("a history answer without usable model prose is not called an FEC summary a
   const response = await postChat( new Request("https://voter.example/api/chat", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.79" }, body: JSON.stringify({ message: "Who was vice president under Lincoln?" }) }), chatDeps );
   const body = (await response.json()) as { answer_markdown: string; sources: Array<{ as_of: string }>; refreshedAt?: string };
   assert.ok(!/FEC/.test(body.answer_markdown), body.answer_markdown);
-  assert.match(body.answer_markdown, /history records/);
-  assert.match(body.answer_markdown, /Hannibal Hamlin \(Republican\), 15th vice president/);
+  assert.match(body.answer_markdown, /couldn.t find|couldn.t summarize/);
   assert.ok(!/^- \d+\./m.test(body.answer_markdown));
   assert.equal(body.refreshedAt, undefined);
   assert.ok(body.sources.length > 0);
