@@ -28,7 +28,7 @@ export type ChatRunResult = ChatAnswer & {
   guardrail?: boolean;
 };
 
-export function normalizeHistory(history: ChatRequest["history"] = []) {
+function normalizeHistory(history: ChatRequest["history"] = []) {
   const turns: NonNullable<ChatRequest["history"]> = [];
   for (const { role, text } of history) {
     const last = turns.at(-1);

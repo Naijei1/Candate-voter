@@ -2,7 +2,7 @@ import type { Candidate } from "../types";
 import { partyCode, partyLabel } from "../format";
 import { normalizePersonName } from "./names";
 
-export function samePersonKey(
+function samePersonKey(
   candidate: Pick<Candidate, "raceId" | "displayName">,
 ): string | null {
   const tokens = personTokens(candidate.displayName);
@@ -43,10 +43,6 @@ export function collapseSamePerson(candidates: readonly Candidate[]): CollapsedC
     kept.push({ ...keeper, alternateFilings });
   }
   return kept;
-}
-
-export function dedupePresidential(candidates: readonly Candidate[]): Candidate[] {
-  return collapseSamePerson(candidates);
 }
 
 export type SamePersonDuplicatePlan = {

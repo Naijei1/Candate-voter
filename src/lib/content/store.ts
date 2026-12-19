@@ -1,11 +1,11 @@
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
-import { DynamoDBDocumentClient, GetCommand, PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { DynamoDBDocumentClient, GetCommand, PutCommand } from "@aws-sdk/lib-dynamodb";
 import { tableNameFromEnv } from "../data/repository";
 import { checkPartition, type RecordCheck } from "./checks";
 import { COPY_FIELDS, copyFromItem, emptySiteCopy, type SiteCopy } from "./copy";
 
-export const CONTENT_PK = "CONTENT#site";
-export const CONTENT_SK = "META";
+const CONTENT_PK = "CONTENT#site";
+const CONTENT_SK = "META";
 
 let cached: DynamoDBDocumentClient | null = null;
 
@@ -68,41 +68,4 @@ export async function addCheck(check: RecordCheck): Promise<void> {
       },
     }),
   );
-}
-
-export async function listChecks(targetType: RecordCheck["targetType"], targetId: string): Promise<RecordCheck[]> {
-  const result = await client().send(
-    new QueryCommand({
-      TableName: tableNameFromEnv(),
-      KeyConditionExpression: "#pk = :pk",
-      ExpressionAttributeNames: { "#pk": "pk" },
-      ExpressionAttributeValues: { ":pk": checkPartition(targetType, targetId) },
-      ScanIndexForward: false,
-      Limit: 20,
-    }),
-  );
-  return (result.Items ?? []).flatMap((item) => {
-    if (typeof item.checkedAt !== "string" || typeof item.by !== "string") return [];
-    return [
-      {
-        targetType,
-        targetId,
-        checkedAt: item.checkedAt,
-        note: typeof item.note === "string" ? item.note : null,
-        by: item.by,
-      },
-    ];
-  });
-}
-
-export async function loadChecks(
-  targetType: RecordCheck["targetType"],
-  targetId: string,
-): Promise<RecordCheck[]> {
-  try {
-    return await listChecks(targetType, targetId);
-  } catch (error) {
-    console.error("check read failed:", error instanceof Error ? error.name : "Error");
-    return [];
-  }
 }

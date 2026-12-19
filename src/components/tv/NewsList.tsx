@@ -3,7 +3,7 @@ import type { FeedItem } from "@/lib/tv/news";
 import { NewsImg } from "./client/NewsImg";
 import { ExtLink } from "./ExtLink";
 
-export function NewsRow({ item, images = false }: { item: FeedItem; images?: boolean }) {
+function NewsRow({ item, images = false }: { item: FeedItem; images?: boolean }) {
   return (
     <li className="nitem" data-cats={item.cats.join(" ")} data-races={item.races.map((race) => race.raceId).join(" ")} data-kind={item.kind}>
       <time className="nd" dateTime={item.date}>

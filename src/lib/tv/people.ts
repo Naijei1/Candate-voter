@@ -147,7 +147,7 @@ function view(raceId: string, person: KyPerson): PersonView {
   };
 }
 
-export function raceIdsFor(state: StateConfig = stateConfig()): string[] {
+function raceIdsFor(state: StateConfig = stateConfig()): string[] {
   return federalRaceIds(state);
 }
 
@@ -207,12 +207,12 @@ const OFFICIAL_SOURCE =
   /\b(clerk|congress legislators|house biography|official house website|house oversight|legislative research|secretary of state|federal election commission|fec\b|state board of elections|membership resolution)/i;
 const CAMPAIGN_SOURCE = /\bcampaign\b/i;
 
-export function isOfficialSource(name: string, url?: string): boolean {
+function isOfficialSource(name: string, url?: string): boolean {
   if (OFFICIAL_SOURCE.test(name)) return true;
   return Boolean(url && /(\.house\.gov|\.senate\.gov|legislature\.ky\.gov|sos\.ky\.gov|elect\.ky\.gov|fec\.gov)(\/|$)/.test(url));
 }
 
-export function yearsLabel(entry: Pick<CareerEntry, "startYear" | "endYear">): string {
+function yearsLabel(entry: Pick<CareerEntry, "startYear" | "endYear">): string {
   return entry.endYear ? `${entry.startYear}–${entry.endYear}` : `since ${entry.startYear}`;
 }
 

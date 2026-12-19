@@ -46,8 +46,6 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
-// Client-side route changes don't produce a document request. Save a public HTML
-// snapshot of the most recently visited profile and race in separate cache slots.
 let visits = Promise.resolve();
 self.addEventListener('message', (event) => {
   if (event.data?.type !== 'visit' || typeof event.source?.url !== 'string') return;

@@ -1,3 +1,4 @@
+import { styles } from "./helpers/styles";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -23,7 +24,7 @@ test("ballot buttons leave the film and open the guide", () => {
 });
 
 test("footer links are white with a light focus ring", () => {
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = styles;
   assert.match(css, /\.ftr ul a, \.ftr \.f-link \{ color: var\(--navy-100\);/);
   assert.match(css, /\.ftr ul a:hover, \.ftr \.f-link:hover \{ text-decoration: underline; color: var\(--text\); \}/);
   assert.match(css, /\.ftr \{[^}]*--focus: #fff;/);

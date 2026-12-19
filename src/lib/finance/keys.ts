@@ -1,20 +1,20 @@
 import { GSI1 } from "../data/keys";
 import type { FinanceDirect, FinanceOutside } from "./model";
 
-export function financePartition(cycle: number, candidateId: string): string {
+function financePartition(cycle: number, candidateId: string): string {
   return `FINANCE#${cycle}#${candidateId}`;
 }
 
-export function financeDirectSort(row: Pick<FinanceDirect, "scope" | "coverageEnd" | "fileNumber" | "committeeId">): string {
+function financeDirectSort(row: Pick<FinanceDirect, "scope" | "coverageEnd" | "fileNumber" | "committeeId">): string {
   if (row.scope === "cycle") return "CYCLE";
   return `PERIOD#${row.coverageEnd ?? "none"}#${row.committeeId ?? "none"}#${row.fileNumber ?? "0"}`;
 }
 
-export function financeOutsideSort(row: Pick<FinanceOutside, "committeeId" | "support">): string {
+function financeOutsideSort(row: Pick<FinanceOutside, "committeeId" | "support">): string {
   return `OUTSIDE#${row.committeeId}#${row.support === "support" ? "S" : "O"}`;
 }
 
-export function financeCyclePartition(cycle: number): string {
+function financeCyclePartition(cycle: number): string {
   return `FINANCE#${cycle}`;
 }
 

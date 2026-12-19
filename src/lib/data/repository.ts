@@ -68,8 +68,7 @@ export type VoterRepository = {
   saveTotalsWatermark(watermark: TotalsWatermark): Promise<void>;
 };
 
-export const CORRECTION_STATUSES = ["new", "reviewing", "fixed", "rejected"] as const;
-export type CorrectionStatus = (typeof CORRECTION_STATUSES)[number];
+export type CorrectionStatus = "new" | "reviewing" | "fixed" | "rejected";
 
 export type CorrectionEvent = {
   at: string;

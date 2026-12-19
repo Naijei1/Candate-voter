@@ -13,7 +13,7 @@ export type PersonFiling = {
 
 const WRITE_IN_CODE = new Set(["W", "WRI"]);
 
-export function isWriteInParty(
+function isWriteInParty(
   code: string | null | undefined,
   label?: string | null,
 ): boolean {
@@ -22,7 +22,7 @@ export function isWriteInParty(
   return /^write[-\s]?in$/i.test((label ?? "").trim());
 }
 
-export function contestPlace(
+function contestPlace(
   raceId: string,
   office: FederalOffice,
 ): { cycle: number | null; state: string | null; district: string | null; office: FederalOffice } {

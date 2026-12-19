@@ -116,7 +116,7 @@ function CouncilLine({ council }: { council: NonNullable<Government["council"]> 
   );
 }
 
-export function GovernmentCard({ item }: { item: Government }) {
+function GovernmentCard({ item }: { item: Government }) {
   const typeLabel = GOVERNMENT_TYPES.find((type) => type.id === item.type)?.label ?? "";
   return (
     <li className="lg-c">

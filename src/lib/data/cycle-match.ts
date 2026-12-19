@@ -1,7 +1,7 @@
 import type { Race } from "../types";
 import { parseCycle } from "./cycles";
 
-export function cycleFromRaceId(raceId: string): number | null {
+function cycleFromRaceId(raceId: string): number | null {
   const match = /^(\d{4})-/.exec(raceId.trim());
   if (!match?.[1]) return null;
   return parseCycle(match[1]);

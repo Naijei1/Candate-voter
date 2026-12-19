@@ -2,12 +2,6 @@ import type { NextConfig } from "next";
 import { normalizeBasePath } from "./src/lib/base-path";
 import { cityPageviewEndpoint } from "./src/lib/goatcounter";
 
-/**
- * Optional path prefix for a future CloudFront mount at /voter.
- * Leave unset (or empty) for the voter.naijei.com subdomain MVP.
- * Next.js applies this prefix to routes, Link, and static assets.
- */
-
 const basePath = normalizeBasePath(process.env.NEXT_PUBLIC_BASE_PATH);
 
 const nextConfig: NextConfig = {
@@ -28,7 +22,7 @@ const nextConfig: NextConfig = {
     const evalSource = process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : "";
     const bucket = process.env.CANDATE_MEDIA_BUCKET?.trim() ?? "";
     const region = process.env.AWS_REGION ?? process.env.AWS_DEFAULT_REGION ?? "us-east-1";
-    // The admin uploads directly to a presigned URL for the configured media bucket.
+
     const uploadOrigin = /^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(bucket) && /^[a-z0-9-]+$/.test(region)
       ? ` https://${bucket}.s3.${region}.amazonaws.com`
       : "";
@@ -63,9 +57,7 @@ const nextConfig: NextConfig = {
       })),
     ];
   },
-  // SSR on Amplify Hosting compute. Do not set `output: "export"`.
-  // The data layer is server-side only. Keep the AWS SDK external so server
-  // components can read DynamoDB without bundling it for the browser.
+
   serverExternalPackages: [
     "@aws-sdk/client-dynamodb",
     "@aws-sdk/client-bedrock-runtime",

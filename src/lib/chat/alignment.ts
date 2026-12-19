@@ -8,7 +8,7 @@ import type { PublicCandidate } from "../data/view";
 const INSUFFICIENT =
   "Based on public FEC records, these **FEC Form 2 filings** include name, party, race, and dates. Those filings do not include votes or position statements, so I can't compare viewpoints. This is not an endorsement.";
 
-export const ALIGNMENT_NEEDS_RACE_MARKDOWN = `${INSUFFICIENT}
+const ALIGNMENT_NEEDS_RACE_MARKDOWN = `${INSUFFICIENT}
 
 Which state or race should I cite? For example, U.S. Senate, California.`;
 

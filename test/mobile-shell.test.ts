@@ -1,9 +1,10 @@
+import { styles } from "./helpers/styles";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
 test("public shell scrolls and keeps large navigation targets", () => {
-  const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  const css = styles;
   assert.match(css, /env\(safe-area-inset-top/);
   assert.match(css, /env\(safe-area-inset-bottom/);
   assert.match(css, /min-height:\s*44px/);

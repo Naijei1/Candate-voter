@@ -1,6 +1,5 @@
 import { houseContestJurisdiction, houseContestTitle } from "@/lib/data/at-large";
 import { stateName } from "@/lib/data/states";
-import type { FinanceDirect } from "@/lib/finance/model";
 import { candidateTotalsUrl, formatMoney } from "@/lib/finance/model";
 import { stateConfig } from "@/lib/states";
 import type { Candidate, Race } from "@/lib/types";
@@ -26,14 +25,6 @@ export const KY_BALLOT_SOURCES = [
     note: "Campaign totals through Oct 14, 2026.",
   },
 ] as const;
-
-export const KY_POLLS = {
-  hours: "6:00 a.m. to 6:00 p.m. local time",
-  hoursUrl: "https://elect.ky.gov/Frequently-Asked-Questions/Pages/Election-Day-Information.aspx",
-  lookupUrl: "https://www.govote.ky.gov",
-  lookupLabel: "govote.ky.gov",
-  noticeUrl: "https://govoteky.com",
-} as const;
 
 export type KyFinance = {
   receipts: number;
@@ -295,30 +286,6 @@ export function kyBallotIds(race: KyRace): Set<string> {
   );
 }
 
-export function rosterMoney(raceId: string, person: KyPerson): FinanceDirect | null {
-  if (!person.finance || !person.fecCandidateId) return null;
-  const row = person.finance;
-  return {
-    scope: "cycle",
-    candidateId: person.fecCandidateId,
-    raceId,
-    name: person.name,
-    committeeId: row.committeeId,
-    committeeName: row.committeeId === "C00467571" ? "ANDY BARR FOR SENATE, INC." : null,
-    cycle: 2026,
-    receipts: row.receipts,
-    disbursements: row.disbursements,
-    cashOnHand: row.cash,
-    debts: row.debts,
-    coverageStart: row.coverageStart,
-    coverageEnd: row.coverageEnd,
-    fileNumber: null,
-    sourceUrl: row.sourceUrl,
-    sourceLabel: row.sourceLabel,
-    updatedAt: `${KY_BALLOT_CHECKED}T00:00:00Z`,
-  };
-}
-
 const BALLOT_LOADED_AT = "2026-11-03 23:59:59";
 const BALLOT_UPDATED_AT = "2026-11-03T23:59:59.000Z";
 
@@ -328,18 +295,6 @@ export function kyBallotSeed(): { races: Race[]; candidates: Candidate[] } {
     ballot.people.map((person) => candidateRecord(ballot.raceId, person)),
   );
   return { races, candidates };
-}
-
-export function missingKyBallotCandidates(
-  raceId: string,
-  presentIds: ReadonlySet<string>,
-): Candidate[] {
-  return kyBallotSeed().candidates.filter((candidate) => {
-    if (candidate.raceId !== raceId) return false;
-    if (presentIds.has(candidate.candidateId)) return false;
-    if (candidate.fecCandidateId && presentIds.has(candidate.fecCandidateId)) return false;
-    return true;
-  });
 }
 
 function raceRecord(raceId: string): Race {

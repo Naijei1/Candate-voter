@@ -13,9 +13,7 @@ export type CompareSummary = {
   evidence: Evidence[];
 };
 
-export const COMPARE_PROMPT_VERSION = "2026-11-22.1";
-
-export const COMPARE_SYSTEM_PROMPT = `You compare candidates in one Kentucky race for voters who are short on time and new to politics.
+const COMPARE_SYSTEM_PROMPT = `You compare candidates in one Kentucky race for voters who are short on time and new to politics.
 Use ONLY the numbered records you are given. Do not use outside knowledge. Do not guess.
 If the user message specifies a topic, limit the comparison to that topic.
 Write plain, neutral sentences of 40 words or fewer. Name the candidates. Never say who is better, who to vote for, or who will win. No ratings or predictions.
@@ -39,7 +37,7 @@ const BANNED: readonly RegExp[] = [
 ];
 const banned = (text: string): boolean => BANNED.some((pattern) => pattern.test(text));
 
-export function compareUserMessage(basis: CompareBasis): string {
+function compareUserMessage(basis: CompareBasis): string {
   const lines = basis.evidence
     .filter((row) => row.personId)
     .map((row) => `${row.id} | ${row.personName} | ${row.kind}${row.issue ? ` | ${row.issue}` : ""} | ${row.text}`);

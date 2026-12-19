@@ -38,7 +38,7 @@ export const COMPARE_RACE_IDS = [
   "2026-house-KY-06",
 ] as const;
 
-export function compareTitle(raceId: string): string {
+function compareTitle(raceId: string): string {
   if (raceId.includes("senate")) return "U.S. Senate";
   return `U.S. House District ${Number(raceId.slice(-2))}`;
 }

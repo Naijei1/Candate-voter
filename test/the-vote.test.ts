@@ -1,3 +1,4 @@
+import { styles } from "./helpers/styles";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -79,7 +80,7 @@ function ratio(one: string, two: string): number {
 }
 
 test("accent, text and status tokens are AA on their surfaces and party is never the interface colour", () => {
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = styles;
   const dark = css.split('[data-theme="dark"] {')[1].split("}")[0];
   const light = css.split(':root, [data-theme="light"] {')[1].split("}")[0];
   assert.equal(token(dark, "accent").toLowerCase(), "#2f63d8");
@@ -113,7 +114,7 @@ test("accent, text and status tokens are AA on their surfaces and party is never
 });
 
 test("dark text, party chips and chart series retain contrast on their own surfaces", () => {
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = styles;
   const dark = css.split('[data-theme="dark"] {')[1].split("}")[0];
   const pairs = [
     ["text-muted", "surface", 4.5],
@@ -319,7 +320,7 @@ test("home runs seven sections, with pause controls on everything that moves", (
   assert.match(motion, /Pause \$\{label\}/);
   assert.doesNotMatch(readFileSync("src/components/tv/home/HomeNews.tsx", "utf8"), /belt/);
   assert.match(readFileSync("src/components/tv/home/HomeMoney.tsx", "utf8"), /<MotionGroup /);
-  assert.match(readFileSync("src/app/globals.css", "utf8"), /prefers-reduced-motion/);
+  assert.match(styles, /prefers-reduced-motion/);
 });
 
 test("comparison requests for the same race share one model call while it runs", async () => {

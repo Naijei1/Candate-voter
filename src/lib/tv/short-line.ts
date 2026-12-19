@@ -32,7 +32,7 @@ function sentenceEnd(text: string): number | null {
   return null;
 }
 
-export function withoutContext(text: string): string {
+function withoutContext(text: string): string {
   const match = CONTEXT.exec(text);
   if (!match) return text;
   const rest = text.slice(match[0].length - match[1].length);
@@ -81,10 +81,6 @@ export function shortLine(text: string): ShortLine {
   const longer = cuts.find((head) => words(head) <= MAX_WORDS);
   if (longer) return { short: longer, cut: true, full };
   return { short: first, cut: first !== stripped || body !== full, full };
-}
-
-export function clauseLine(text: string): string {
-  return shortLine(text).short;
 }
 
 export function splitSentence(text: string): [string, string] {

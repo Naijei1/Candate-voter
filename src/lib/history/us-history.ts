@@ -54,8 +54,6 @@ const history = data as unknown as HistoryFile;
 export const HISTORY_SOURCES = history.sources;
 export const HISTORY_RETRIEVED_AT = history.retrievedAt;
 
-export const OFFICEHOLDERS_CONFIRMED = "2026-12-03";
-
 export const presidents = (): readonly President[] => history.presidents;
 export const vicePresidents = (): readonly VicePresident[] => history.vicePresidents;
 export const congresses = (): readonly CongressRow[] => history.congresses;
@@ -83,10 +81,6 @@ function overlaps(a: { start: string; end: string | null }, b: { start: string; 
 
 export function vicePresidentsOf(president: President): VicePresident[] {
   return vicePresidents().filter((vp) => overlaps(vp, president));
-}
-
-export function presidentsOf(vp: VicePresident): string[] {
-  return vp.servedUnder;
 }
 
 export function presidentOn(day: string): President | null {

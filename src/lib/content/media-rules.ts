@@ -1,5 +1,4 @@
-export const MEDIA_SLOTS = ["logo", "hero", "founder"] as const;
-export type MediaSlot = (typeof MEDIA_SLOTS)[number];
+export type MediaSlot = "logo" | "hero" | "founder";
 
 const TYPES: Record<string, string> = {
   "image/jpeg": "jpg",

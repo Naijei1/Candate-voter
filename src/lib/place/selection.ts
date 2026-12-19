@@ -1,5 +1,3 @@
-export const PLACE_STORAGE_KEY = "candate-place";
-
 export type PlaceSelection = {
   state: string | null;
   year: number | null;
@@ -22,30 +20,12 @@ export function sanitizePlace(value: unknown): PlaceSelection {
   return { state, year, zip, district };
 }
 
-export function readPlaceParams(params: URLSearchParams): PlaceSelection {
-  return sanitizePlace({
-    state: params.get("state"),
-    year: params.get("year"),
-    zip: params.get("zip"),
-    district: params.get("district"),
-  });
-}
-
 export function hasPlace(place: PlaceSelection): boolean {
   return Boolean(place.state || place.year || place.zip || place.district);
 }
 
 export function restoresStoredPlace(pathname: string): boolean {
   return pathname !== "/";
-}
-
-export function mergePlace(base: PlaceSelection, next: PlaceSelection): PlaceSelection {
-  return {
-    state: next.state ?? base.state,
-    year: next.year ?? base.year,
-    zip: next.zip ?? base.zip,
-    district: next.district ?? base.district,
-  };
 }
 
 export function placeSearch(place: PlaceSelection): string {
@@ -55,11 +35,4 @@ export function placeSearch(place: PlaceSelection): string {
   if (place.zip) params.set("zip", place.zip);
   if (place.district) params.set("district", place.district);
   return params.toString();
-}
-
-export function withPlace(path: string, place: PlaceSelection): string {
-  const query = placeSearch(place);
-  if (!query) return path;
-  const join = path.includes("?") ? "&" : "?";
-  return `${path}${join}${query}`;
 }

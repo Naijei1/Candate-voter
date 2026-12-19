@@ -1,3 +1,4 @@
+import { styles } from "./helpers/styles";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -40,7 +41,7 @@ test("news feed choices and issue follows still work", () => {
 });
 
 test("keyboard focus stays visible on the map and in the header", () => {
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = styles;
   assert.match(css, /:focus-visible \{ outline: 3px solid var\(--focus\);/);
   assert.match(css, /\.kymap a:focus-visible \{ outline: none; \}\s*\.kymap a:focus-visible \.d \{ stroke: var\(--focus\); stroke-width: 4; \}/);
   assert.match(css, /\.geo-s:focus-visible \{ outline: none; \}/);

@@ -33,10 +33,6 @@ export function section(id: SectionId): Section {
   return SECTIONS.find((item) => item.id === id) as Section;
 }
 
-export function eyebrow(id: SectionId): string {
-  return SECTIONS.find((item) => item.id === id)?.label ?? "";
-}
-
 export const HOME_NAV = { href: "/", label: "Home", short: "Home", icon: "home" } as const;
 
 export const MOBILE_TAB_IDS = ["map", "ask", "news", "money"] as const satisfies ReadonlyArray<SectionId>;

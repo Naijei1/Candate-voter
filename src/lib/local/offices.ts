@@ -109,8 +109,4 @@ export function countyOffices(code: string, county: string): LocalOffice[] {
   return (localOffices(code)?.offices ?? []).filter((office) => !office.onlyCounty || office.onlyCounty === county);
 }
 
-export function categoryLabel(id: LocalCategory): string {
-  return LOCAL_CATEGORIES.find((category) => category.id === id)?.label ?? id;
-}
-
 export { countySlug } from "./slug";

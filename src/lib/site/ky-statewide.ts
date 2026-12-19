@@ -1,7 +1,5 @@
 import { portraitFor } from "./stances";
 
-export const KY_STATEWIDE_CHECKED = "2026-11-19";
-
 export type StatewideSource = { name: string; url: string };
 
 export type StatewideOfficial = {

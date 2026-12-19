@@ -1,5 +1,3 @@
-import { dayLabel } from "@/lib/format";
-
 export type FinanceDirect = {
   scope: "cycle" | "period";
   candidateId: string;
@@ -64,16 +62,6 @@ export function shortMoney(value: number): string {
   if (abs >= 999_500) return `$${(value / 1_000_000).toFixed(1).replace(/\.0$/, "")} million`;
   if (abs >= 1_000) return WHOLE_DOLLARS.format(Math.round(value / 1_000) * 1_000);
   return WHOLE_DOLLARS.format(value);
-}
-
-export function coverageKey(start: string | null, end: string | null): string | null {
-  if (!end) return null;
-  return `${start ?? ""}..${end}`;
-}
-
-export function coverageLabel(start: string | null, end: string | null): string {
-  if (start && end) return `${dayLabel(start)} to ${dayLabel(end)}`;
-  return dayLabel(end ?? start ?? "");
 }
 
 export function fecImagePdf(image: string | null | undefined): string | null {

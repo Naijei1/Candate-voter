@@ -40,7 +40,3 @@ export function assignmentLabel(item: MemberAssignment): string {
   const place = item.subcommittee ? `${item.committee}: ${item.subcommittee} Subcommittee` : item.committee;
   return item.role ? `${place} (${item.role})` : place;
 }
-
-export function leadershipAssignments(items: readonly MemberAssignment[]): MemberAssignment[] {
-  return items.filter((item) => item.role && item.role !== "Ex Officio");
-}

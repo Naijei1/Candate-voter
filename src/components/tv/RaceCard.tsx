@@ -5,7 +5,7 @@ import { initials } from "@/lib/tv/party";
 import type { PersonView, RaceView } from "@/lib/tv/people";
 import { isWinner } from "@/lib/tv/results-gate";
 
-export function winnerFirst(race: Pick<RaceView, "raceId" | "people">): PersonView[] {
+function winnerFirst(race: Pick<RaceView, "raceId" | "people">): PersonView[] {
   return [...race.people].sort((a, b) => Number(isWinner(race.raceId, b.name)) - Number(isWinner(race.raceId, a.name)));
 }
 

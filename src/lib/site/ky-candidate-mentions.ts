@@ -2,7 +2,7 @@ import { ballotCards, kyBallot } from "./ky-ballot";
 
 const raceIds = ballotCards().map((race) => race.raceId);
 
-export const kentuckyCandidates = raceIds.flatMap((raceId) =>
+const kentuckyCandidates = raceIds.flatMap((raceId) =>
   (kyBallot(raceId)?.people ?? []).map((person) => ({ ...person, raceId })),
 );
 

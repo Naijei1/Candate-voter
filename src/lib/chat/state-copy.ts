@@ -22,10 +22,6 @@ export function askIntro(state: StateConfig = stateConfig()): string {
   return `Ask about ${state.name}’s races.`;
 }
 
-export function askPlaceholder(state: StateConfig = stateConfig()): string {
-  return `Ask about ${state.name}’s races…`;
-}
-
 export function clarifyRaceMarkdown(state: StateConfig = stateConfig()): string {
   const example = state.houseDistricts <= 1
     ? "the at-large U.S. House seat"
@@ -35,14 +31,6 @@ export function clarifyRaceMarkdown(state: StateConfig = stateConfig()): string 
 
 export function votingAdviceMarkdown(): string {
   return "I can't tell you who to vote for. I can show who filed for each race, who holds office now and what they've reported.";
-}
-
-export function outOfScopeMarkdown(state: StateConfig = stateConfig()): string {
-  return `THE VOTE covers ${state.name} elections only.`;
-}
-
-export function whichRaceMarkdown(state: StateConfig = stateConfig()): string {
-  return `Which ${state.name} federal race?`;
 }
 
 export function askSampleQuestions(state: StateConfig = stateConfig()): readonly string[] {

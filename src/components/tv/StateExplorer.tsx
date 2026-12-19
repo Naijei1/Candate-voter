@@ -18,7 +18,7 @@ export function stateRows(): StateRow[] {
   return [...rows.filter((row) => row.covered), ...rows.filter((row) => !row.covered)];
 }
 
-export function StatesMap({ rows }: { rows: StateRow[] }) {
+function StatesMap({ rows }: { rows: StateRow[] }) {
   return (
     <div className="tmap">
       <UsGeoMapControls>

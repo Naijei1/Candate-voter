@@ -1,3 +1,4 @@
+import { styles } from "./helpers/styles";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -59,7 +60,7 @@ test("federal general election labels and district hover styles stay in sync wit
   assert.equal(generalElectionLabel(2026), "November 3, 2026");
   assert.equal(generalElectionLabel(2028), "November 7, 2028");
 
-  const css = readFileSync(new URL("../src/app/globals.css", import.meta.url), "utf8");
+  const css = styles;
   assert.match(css, /\.kymap a:hover \.d, \.kymap a:focus-visible \.d \{ fill: var\(--map-hover\); \}/);
   assert.match(css, /\.kymap \.d\.on, \.kymap a:nth-of-type\(2n\) \.d\.on \{ fill: var\(--map-on\); \}/);
 });

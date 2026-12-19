@@ -4,11 +4,6 @@ import { FORM2_SCOPE_NOTE, houseCoverageForRaces, raceHasCandidates } from "./da
 import { OFFICE_ORDER } from "./races";
 import type { Race } from "./types";
 
-const RACE_ID =
-  /^(\d{4})-(president|senate-[A-Z]{2}|house-[A-Z]{2}-\d{2})$/;
-
-const MAX_RACE_IDS = 80;
-
 export function spotlightRaces(races: readonly Race[]): Race[] {
   const stored = races.filter((race) => raceHasCandidates(race));
   const picks: Race[] = [];
@@ -105,7 +100,7 @@ export function stateScoreboard(
   };
 }
 
-export function stateCoverage(races: readonly Race[], postal: string, cycle?: number): StateCoverage {
+function stateCoverage(races: readonly Race[], postal: string, cycle?: number): StateCoverage {
   const board = stateScoreboard(races, postal, cycle);
   const lines: string[] = [];
   if (board.senateFilings > 0) lines.push(`${senateScoreSentence(board.senateFilings)}.`);
@@ -125,20 +120,6 @@ export function filingCoverageLabel(races: readonly Race[], postal: string, cycl
   return `${coverage.lines.join(" ")} ${coverage.scopeNote}`;
 }
 
-export function houseCoverageLine(
-  races: readonly Race[],
-  cycle: number,
-  state: string | null,
-): string | null {
-  const rows = houseCoverageForRaces(races, [cycle], state);
-  const row = state ? rows.find((item) => item.state === state) : rows.find((item) => item.state === null);
-  if (!row) return null;
-  if (row.districtsTotal > 0 || row.districtsWithFilings > 0) {
-    return `${houseScoreSentence(row.districtsWithFilings, row.districtsTotal)}.`;
-  }
-  return null;
-}
-
 export function statesWithRaces(races: readonly Race[]): string[] {
   return [
     ...new Set(
@@ -148,30 +129,6 @@ export function statesWithRaces(races: readonly Race[]): string[] {
         .filter((state): state is string => state != null && state.length > 0),
     ),
   ].sort();
-}
-
-export function parseRaceIds(
-  values: readonly string[],
-): { ok: true; ids: string[] } | { ok: false; error: string } {
-  if (values.length === 0) return { ok: false, error: "No races were requested." };
-  const ids: string[] = [];
-  const seen = new Set<string>();
-  for (const value of values) {
-    const id = value.trim();
-    const match = RACE_ID.exec(id);
-    if (!match) return { ok: false, error: "A race id was not recognized." };
-    const year = Number(match[1]);
-    if (year < 1980 || year > 2100) {
-      return { ok: false, error: "A race id was not recognized." };
-    }
-    if (seen.has(id)) continue;
-    seen.add(id);
-    ids.push(id);
-    if (ids.length > MAX_RACE_IDS) {
-      return { ok: false, error: "Too many races were requested." };
-    }
-  }
-  return { ok: true, ids };
 }
 
 function freshest(races: readonly Race[]): Race | null {

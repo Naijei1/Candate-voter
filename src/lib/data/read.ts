@@ -1,18 +1,11 @@
 import { memoizeRead } from "../cache/memo";
 import { cache } from "react";
 import { signalRace } from "./candidate-signal";
-import { cyclesFromEnv } from "./cycles";
 import { raceMatchesCycle } from "./cycle-match";
 import { appendExpectedRaces } from "./expected-races";
 import { collapseIdenticalFilings } from "./filings";
 import { createDynamoRepository, type VoterRepository } from "./repository";
-import {
-  cleanCandidate,
-  loadPublicCandidates,
-  loadVisibleRace,
-  visibleRaces,
-  type PublicCandidate,
-} from "./view";
+import { cleanCandidate, loadVisibleRace, visibleRaces } from "./view";
 import type { Candidate, Filing, IngestWatermark, Race } from "../types";
 
 export { racesByOffice } from "../races";
@@ -39,22 +32,6 @@ export async function listRacesForCycles(
   return groups.filter((group) => group.races.length > 0);
 }
 
-export async function readRaceIndex(
-  env: Record<string, string | undefined> = process.env,
-  now: Date = new Date(),
-): Promise<{
-  cycles: number[];
-  groups: Array<{ cycle: number; races: Race[] }>;
-  refreshedAt: string | null;
-}> {
-  const cycles = cyclesFromEnv(env, now);
-  const [groups, refreshedAt] = await Promise.all([
-    listRacesForCycles({ listRacesByCycle: readRacePartition }, cycles),
-    readIndexRefreshedAt(),
-  ]);
-  return { cycles, groups, refreshedAt };
-}
-
 export async function loadCycleRaces(
   repo: Pick<VoterRepository, "listRacesByCycle">,
   cycle: number,
@@ -64,10 +41,6 @@ export async function loadCycleRaces(
   );
   return appendExpectedRaces(stored, [cycle]).map(signalRace);
 }
-
-export const readRacesForCycle = cache((cycle: number) =>
-  loadCycleRaces({ listRacesByCycle: readRacePartition }, cycle),
-);
 
 export const readRace = cache(async (raceId: string): Promise<Race | null> => {
   return loadVisibleRace(createDynamoRepository(), raceId);
@@ -80,31 +53,15 @@ export async function loadCleanCandidate(repo: Pick<VoterRepository, "getCandida
 
 export const readCandidate = cache((candidateId: string) => loadCleanCandidate(createDynamoRepository(), candidateId));
 
-export const readCandidatesForRace = cache(memoizeRead(
-  (raceId: string): Promise<PublicCandidate[]> => loadPublicCandidates(createDynamoRepository(), raceId),
-  (error) => logReadError("listCandidatesForRace", error),
-));
-
 export const readWatermark = cache(
   async (): Promise<IngestWatermark | null> => {
     return createDynamoRepository().getWatermark();
   },
 );
 
-async function readIndexRefreshedAt(): Promise<string | null> {
-  try {
-    return (await readWatermark())?.updatedAt ?? null;
-  } catch (error) {
-    logReadError("getWatermark", error);
-    return null;
-  }
-}
-
 export async function loadCandidateFilings(repo: Pick<VoterRepository, "listFilingsForCandidate">, candidateId: string) {
   return collapseIdenticalFilings(await repo.listFilingsForCandidate(candidateId));
 }
-
-export const readFilingsForCandidate = cache((candidateId: string) => loadCandidateFilings(createDynamoRepository(), candidateId));
 
 export function sortCandidates(candidates: readonly Candidate[]): Candidate[] {
   return [...candidates].sort((a, b) => {

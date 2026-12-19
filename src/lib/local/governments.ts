@@ -1,8 +1,7 @@
 import directory from "../../../data/local-governments/index.json";
 import { STATE_CODES, isStateCode, type StateCode } from "../states";
 
-export const GOVERNMENT_CATEGORIES = ["county", "municipal", "township", "special", "school", "dependent-school"] as const;
-export type GovernmentCategory = (typeof GOVERNMENT_CATEGORIES)[number];
+export type GovernmentCategory = "county" | "municipal" | "township" | "special" | "school" | "dependent-school";
 
 export const GOVERNMENT_TYPES = [
   { id: "county", label: "County", plural: "Counties", categories: ["county"] },
@@ -27,7 +26,6 @@ const INDEX = directory as unknown as DirectoryIndex;
 
 export const DIRECTORY_AS_OF: string = INDEX.asOf;
 export const DIRECTORY_SOURCES: readonly DirectorySource[] = INDEX.sources;
-export const DIRECTORY_TOTALS = INDEX.totals;
 export const DIRECTORY_CENSUS_URL = INDEX.sources[0]?.url ?? "https://www.census.gov/data/datasets/2026/econ/gus/public-use-files.html";
 
 type StateFile = {
@@ -206,7 +204,7 @@ function decode(state: LoadedState, row: StateFile["rows"][number]): Government 
   };
 }
 
-export function countyIndex(state: LoadedState, county: string | null | undefined): number | null {
+function countyIndex(state: LoadedState, county: string | null | undefined): number | null {
   if (!county) return null;
   const index = state.file.counties.indexOf(county);
   return index >= 0 ? index : null;
@@ -278,10 +276,6 @@ export function countyGovernment(state: LoadedState, county: string | null | und
 
 export function countyNames(state: LoadedState): string[] {
   return state.file.counties.slice().sort((a, b) => a.localeCompare(b, "en"));
-}
-
-export function directorySources(ids: ReadonlyArray<string>): DirectorySource[] {
-  return DIRECTORY_SOURCES.filter((source) => ids.includes(source.id));
 }
 
 export function governmentsHref(code: string, query: { q?: string; county?: string; type?: string; kind?: string; page?: number } = {}): string {

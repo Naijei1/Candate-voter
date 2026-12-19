@@ -1,3 +1,4 @@
+import { styles } from "./helpers/styles";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -326,7 +327,7 @@ test("history is linked from the footer menu, search index and sitemap", () => {
 });
 
 test("the history file has no new hard-coded colors in its styles", () => {
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = styles;
   const start = css.indexOf("/* History page");
   const end = css.indexOf("/* ====", start);
   const block = css.slice(start, end === -1 ? undefined : end);

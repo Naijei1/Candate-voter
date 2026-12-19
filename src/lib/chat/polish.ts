@@ -15,13 +15,13 @@ const RACE_SLUG_SOURCE =
 const RACE_SLUG = new RegExp(RACE_SLUG_SOURCE, "g");
 const RACE_SLUG_EXACT = new RegExp(`^${RACE_SLUG_SOURCE}$`);
 
-export const FORM2_FILINGS_SENTENCE =
+const FORM2_FILINGS_SENTENCE =
   "Source: FEC Form 2 filings.";
 
-export const ASK_STATE_SENTENCE =
+const ASK_STATE_SENTENCE =
   "Ask for a state to list Senate and House filings.";
 
-export const ASK_PRESIDENTIAL_YEAR_SENTENCE =
+const ASK_PRESIDENTIAL_YEAR_SENTENCE =
   "Ask for a state to list Senate and House filings. In a presidential year, one national presidential contest is the presidential race when there are Form 2 filings.";
 
 const STATIC_CLAUSES = [
@@ -61,7 +61,7 @@ export function isRaceSlug(value: string): boolean {
   return RACE_SLUG_EXACT.test(value.trim());
 }
 
-export function replaceRaceSlugs(markdown: string): string {
+function replaceRaceSlugs(markdown: string): string {
   const withoutCode = markdown.replace(
     new RegExp(`\`(${RACE_SLUG_SOURCE})\``, "g"),
     (_match, id: string) => labelForRaceId(id) ?? id,
@@ -73,7 +73,7 @@ export function replaceRaceSlugs(markdown: string): string {
   });
 }
 
-export function collapseBoilerplate(markdown: string, priorText = ""): string {
+function collapseBoilerplate(markdown: string, priorText = ""): string {
   const clauses = boilerplateClauses(`${priorText}\n${markdown}`);
   const seen = new Set<string>();
   for (const clause of clauses) {
@@ -115,7 +115,7 @@ export function polishChatAnswer(
   };
 }
 
-export function dropOffScope(markdown: string, scope: AnswerScope): string {
+function dropOffScope(markdown: string, scope: AnswerScope): string {
   const kept = markdown
     .split(/\n{2,}/)
     .filter((paragraph) => paragraph.trim().length > 0 && !paragraphOffScope(paragraph, scope));

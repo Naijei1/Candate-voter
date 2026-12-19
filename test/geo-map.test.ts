@@ -1,3 +1,4 @@
+import { styles } from "./helpers/styles";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
@@ -24,7 +25,7 @@ test("the U.S. map draws every state's real outline, not a tile grid", () => {
   assert.match(html, /viewBox="0 0 960 600"/);
   assert.equal(existsSync("src/lib/geo/state-tiles.ts"), false);
   for (const file of ["src/components/tv/client/home/ElectionMap.tsx", "src/components/tv/StateExplorer.tsx", "src/app/globals.css"]) {
-    assert.doesNotMatch(readFileSync(file, "utf8"), /em-tile|stile|tgrid|one tile per state/, file);
+    assert.doesNotMatch(file.endsWith(".css") ? styles : readFileSync(file, "utf8"), /em-tile|stile|tgrid|one tile per state/, file);
   }
 });
 
@@ -43,7 +44,7 @@ test("one state holds the tab stop and every state has a plain accessible name",
 });
 
 test("the map draws hover and focus on the outline, and stills under reduced motion", () => {
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = styles;
   assert.match(css, /\.geo-s:focus-visible \{ outline: none; \}/);
   assert.match(css, /\.geo-foc \{ stroke: var\(--focus\); stroke-width: 3\.5;/);
   assert.match(css, /\.geo-p \{[^}]*vector-effect: non-scaling-stroke;/);

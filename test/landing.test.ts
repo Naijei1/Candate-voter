@@ -4,7 +4,6 @@ import { DC_CALLOUT } from "../src/lib/geo/dc-label";
 import { US_STATE_SHAPES } from "../src/lib/geo/us-states";
 import {
   filingCoverageLabel,
-  parseRaceIds,
   presidentialRace,
   senateCandidateCount,
   spotlightRaces,
@@ -141,22 +140,6 @@ test("state view lists Senate and House only, with president kept national", () 
     "2026-house-VA-01",
   ]);
   assert.deepEqual(statesWithRaces([onlyStub, ...races]), ["MD", "VA"]);
-});
-
-test("parseRaceIds accepts stored id shapes and rejects a long or malformed list", () => {
-  assert.deepEqual(parseRaceIds(["2026-president", "2026-president", "2026-house-CA-07"]), {
-    ok: true,
-    ids: ["2026-president", "2026-house-CA-07"],
-  });
-  assert.equal(parseRaceIds([]).ok, false);
-  assert.equal(parseRaceIds(["2026-senate-California"]).ok, false);
-  assert.equal(parseRaceIds(["1979-president"]).ok, false);
-  const tooMany = Array.from({ length: 81 }, (_, index) => {
-    const district = String((index % 53) + 1).padStart(2, "0");
-    const cycle = 2026 + Math.floor(index / 53);
-    return `${cycle}-house-CA-${district}`;
-  });
-  assert.equal(parseRaceIds(tooMany).ok, false);
 });
 
 test("the state map is one geographic outline per state and DC", () => {

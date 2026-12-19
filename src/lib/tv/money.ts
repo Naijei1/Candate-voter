@@ -115,12 +115,3 @@ export function pacPath(committeeId: string | null): string | null {
 export function committeeOwner(committeeId: string): string | null {
   return feed.committees.find((row) => row.committeeId === committeeId)?.candidateId ?? null;
 }
-
-export function outsideTotals(): { support: number; oppose: number; campaigns: number } {
-  const rows = feed.outside.filter((row) => row.support > 0 || row.oppose > 0);
-  return {
-    support: rows.reduce((sum, row) => sum + row.support, 0),
-    oppose: rows.reduce((sum, row) => sum + row.oppose, 0),
-    campaigns: rows.length,
-  };
-}

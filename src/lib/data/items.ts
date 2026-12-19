@@ -19,7 +19,7 @@ import type {
   Race,
 } from "../types";
 
-export const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 1;
 
 const OFFICES: readonly FederalOffice[] = ["president", "senate", "house"];
 

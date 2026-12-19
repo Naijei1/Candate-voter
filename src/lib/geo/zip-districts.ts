@@ -7,7 +7,7 @@ const ZCTA_LAYER = 2;
 const CD_LAYER = 54;
 const STATE_LAYER = 80;
 
-export const LOOKUP_BUDGET_MS = 7_000;
+const LOOKUP_BUDGET_MS = 7_000;
 const HIT_TTL_MS = 24 * 60 * 60 * 1000;
 const MISS_TTL_MS = 60 * 60 * 1000;
 const MAX_CACHE = 5_000;

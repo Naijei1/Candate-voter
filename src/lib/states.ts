@@ -73,7 +73,7 @@ export type MapHints = {
   readonly hideHouseLegend: boolean;
 };
 
-export const GENERIC_MAP_HINTS: MapHints = {
+const GENERIC_MAP_HINTS: MapHints = {
   fitPad: 20,
   localLatitude: false,
   compactLabelDistricts: [],
@@ -208,7 +208,7 @@ const KENTUCKY: FullStateConfig = {
   },
 };
 
-export const STATES: Readonly<Record<StateCode, StateConfig>> = Object.fromEntries(
+const STATES: Readonly<Record<StateCode, StateConfig>> = Object.fromEntries(
   STATE_CODES.map((code) => [code, code === "KY" ? KENTUCKY : federalState(code)]),
 ) as Record<StateCode, StateConfig>;
 

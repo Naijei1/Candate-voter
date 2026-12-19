@@ -2,9 +2,6 @@ import { houseContestJurisdiction, isBogusAtLargeContest } from "./data/at-large
 import { stateName } from "./data/states";
 import type { Race } from "./types";
 
-export const FILING_MEANS =
-  "A statement of candidacy (Form 2) tells the FEC someone intends to run — it is not the final ballot and not an endorsement.";
-
 const MONTHS = [
   "January",
   "February",
@@ -20,7 +17,7 @@ const MONTHS = [
   "December",
 ];
 
-export function generalElectionDay(year: number): number {
+function generalElectionDay(year: number): number {
   const weekday = new Date(Date.UTC(year, 10, 1)).getUTCDay();
   const firstMonday = 1 + ((8 - weekday) % 7);
   return firstMonday + 1;
@@ -28,18 +25,6 @@ export function generalElectionDay(year: number): number {
 
 export function generalElectionLabel(year: number): string {
   return `${MONTHS[10]} ${generalElectionDay(year)}, ${year}`;
-}
-
-export function federalScopeLine(): string {
-  return "Federal races only: President, Senate, and House.";
-}
-
-export function ballotVersusFilingLine(year: number): string {
-  return `A Form 2 is not the ballot. Primaries vary by state. The federal general election is ${generalElectionLabel(year)}.`;
-}
-
-export function splitZipLine(): string {
-  return "One ZIP can fall in two House districts. Both are listed when the map says the ZIP touches each one.";
 }
 
 export function senateScoreSentence(count: number): string {
@@ -57,17 +42,6 @@ export function candidatesSoFarLine(count: number): string {
 export function senateBoardLine(count: number): string {
   if (count <= 0) return "Senate — no filing yet for the statewide seat.";
   return `Senate — ${candidatesSoFarLine(count)}.`;
-}
-
-export function houseBoardLine(withFilings: number, total: number): string {
-  const filed = Math.max(0, withFilings);
-  if (total > 0) {
-    const verb = filed === 1 ? "has" : "have";
-    return `House — ${filed} of ${total} districts ${verb} a filing.`;
-  }
-  if (filed === 0) return "House — no filing yet.";
-  if (filed === 1) return "House — 1 filing.";
-  return `House — ${filed} filings.`;
 }
 
 export function officeOneLiner(
@@ -88,21 +62,6 @@ export function jurisdictionRepeatsTitle(title: string, jurisdiction: string): b
   return title.toLowerCase().includes(place);
 }
 
-export function stateHoverLine(
-  name: string,
-  senateFilings: number,
-  districtsWithFilings: number,
-  districtsTotal: number,
-): string {
-  if (senateFilings <= 0 && districtsWithFilings <= 0) return `${name} · No one has filed yet`;
-  const parts = [name];
-  if (senateFilings === 1) parts.push("Senate filed");
-  else if (senateFilings > 1) parts.push(`${senateFilings} Senate filed`);
-  if (districtsTotal > 0) parts.push(`${districtsWithFilings} of ${districtsTotal} House`);
-  else if (districtsWithFilings > 0) parts.push(`${districtsWithFilings} House`);
-  return parts.join(" · ");
-}
-
 export function houseScoreSentence(withFilings: number, total: number): string {
   const filed = Math.max(0, withFilings);
   if (total > 0) {
@@ -114,7 +73,7 @@ export function houseScoreSentence(withFilings: number, total: number): string {
   return `${filed} districts have a filing`;
 }
 
-export function emptyDistrictSentence(district: string | null | undefined): string {
+function emptyDistrictSentence(district: string | null | undefined): string {
   const code = district?.trim() ?? "";
   if (code === "00") return "No one has filed for the at-large seat yet.";
   if (/^\d+$/.test(code)) {
@@ -125,7 +84,7 @@ export function emptyDistrictSentence(district: string | null | undefined): stri
   return "No one has filed in this district yet.";
 }
 
-export function emptySenateSentence(): string {
+function emptySenateSentence(): string {
   return "No one has filed for Senate yet.";
 }
 

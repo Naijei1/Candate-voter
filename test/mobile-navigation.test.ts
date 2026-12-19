@@ -1,3 +1,4 @@
+import { styles } from "./helpers/styles";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -65,12 +66,12 @@ test("the tab bar hides while the on-screen keyboard is open", () => {
   assert.equal(raisesKeyboard(field("textarea")), true);
   assert.equal(raisesKeyboard(field("button")), false);
   assert.equal(raisesKeyboard(null), false);
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = styles;
   assert.match(css, /html\[data-keyboard="open"\] \.tabbar \{ display: none; \}/);
 });
 
 function phoneBlock(): string {
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = styles;
   const start = css.indexOf("@media (max-width: 760px) {\n  :root { --hh: 61px; }");
   assert.ok(start > 0);
   return css.slice(start);
@@ -83,7 +84,7 @@ test("the film stays full-screen on phones with the light shade", () => {
 });
 
 test("Back/Next and page action bars stay pinned above the tab bar", () => {
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = styles;
   assert.match(css, /\.tabbar \{ display: grid; grid-template-columns: repeat\(5, 1fr\); position: fixed;/);
   assert.match(phoneBlock(), /\.hero \.hero-g \{ padding-block: 40px calc\(var\(--tb\) \+ 40px\); \}/);
   assert.match(css, /main \{ padding-bottom: var\(--tb\); \}/);

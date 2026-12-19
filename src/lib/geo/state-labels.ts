@@ -13,7 +13,7 @@ export type StateCallout = {
 const LABEL_X = 1004;
 const LINE_X = 996;
 
-export const STATE_CALLOUTS: readonly StateCallout[] = [
+const STATE_CALLOUTS: readonly StateCallout[] = [
   { postal: "VT", x1: 868, y1: 142, x2: LINE_X, y2: 100, labelX: LABEL_X, labelY: 100 },
   { postal: "NH", x1: 893, y1: 145, x2: LINE_X, y2: 158, labelX: LABEL_X, labelY: 158 },
   { postal: "MA", x1: 900, y1: 172, x2: LINE_X, y2: 216, labelX: LABEL_X, labelY: 216 },
@@ -33,5 +33,3 @@ export const STATE_CALLOUTS: readonly StateCallout[] = [
 ];
 
 export const CALLOUT_POSTALS = new Set(STATE_CALLOUTS.map((row) => row.postal));
-
-export const LABEL_GUTTER = 180;

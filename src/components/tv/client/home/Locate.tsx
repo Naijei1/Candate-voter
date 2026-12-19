@@ -4,7 +4,6 @@ import Link from "next/link";
 import { Fragment, useRef, useState } from "react";
 import { HOUSE_SEATS } from "@/lib/data/at-large";
 import { stateName } from "@/lib/data/states";
-import { districtFromPoint } from "@/lib/geo/address-district";
 import { findRacesByZip } from "@/lib/lookup/find-races";
 import { type ZipLookupPayload, normalizeZip, settleZipLookup, zipLookupErrorCopy } from "@/lib/lookup/zip-view";
 import type { ZipRace } from "@/lib/tv/home";
@@ -87,61 +86,6 @@ export function MatchView({ match, races, onClear }: { match: Match; races: Reco
         </>
       )}
     </div>
-  );
-}
-
-function districtMatch(code: string, cycle: number, state: string, races: Record<string, ZipRace>): Match {
-  const number = Number(code);
-  const house = `${cycle}-house-${state}-${code.padStart(2, "0")}`;
-  const senate = `${cycle}-senate-${state}`;
-  return {
-    label: `You are in ${stateName(state)}’s ${number === 0 ? "at-large" : ordinal(number)} Congressional District.`,
-    raceIds: [senate, house].filter((id) => races[id]),
-  };
-}
-
-export function LocateButton({ cycle, state, races, className = "btn red" }: { cycle: number; state: string; races: Record<string, ZipRace>; className?: string }) {
-  const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState<string | null>(null);
-  const [match, setMatch] = useState<Match | null>(null);
-
-  function locate() {
-    setNote(null);
-    setMatch(null);
-    if (!("geolocation" in navigator)) {
-      setNote("Your browser does not share location. Enter a ZIP code or pick your county.");
-      return;
-    }
-    setBusy(true);
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        const found = await districtFromPoint({ latitude: position.coords.latitude, longitude: position.coords.longitude }).catch(() => null);
-        setBusy(false);
-        if (!found || !found.ok) {
-          setNote(found ? found.message : "Location could not be matched. It was not saved.");
-          return;
-        }
-        setMatch(districtMatch(found.district, cycle, state, races));
-      },
-      () => {
-        setBusy(false);
-        setNote("Location is off or was not shared. Enter a ZIP code or pick your county.");
-      },
-      { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 },
-    );
-  }
-
-  return (
-    <>
-      <button className={className} type="button" onClick={locate} disabled={busy} aria-describedby="loc-note">
-        <Icon name="pin" size="sm" />
-        {busy ? "Checking location…" : "Use My Location"}
-      </button>
-      <div id="loc-note" className="loc-out" aria-live="polite">
-        {note ? <p className="loc-note">{note}</p> : null}
-        {match ? <MatchView match={match} races={races} onClear={() => setMatch(null)} /> : null}
-      </div>
-    </>
   );
 }
 

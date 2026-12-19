@@ -1,9 +1,9 @@
 import type { FecForm2Filing, FecForm2Page, FecForm2Query } from "./types";
 
 export const FEC_API_BASE_URL = "https://api.open.fec.gov/v1";
-export const FORM2_PATH = "/efile/form2/";
+const FORM2_PATH = "/efile/form2/";
 
-export const MAX_PAGES_SAFETY = 500;
+const MAX_PAGES_SAFETY = 500;
 
 const MAX_ATTEMPTS = 5;
 const MAX_BACKOFF_MS = 120_000;
@@ -304,7 +304,7 @@ export class FecClient {
   }
 }
 
-export const DEFAULT_FEC_HOURLY_LIMIT = 900;
+const DEFAULT_FEC_HOURLY_LIMIT = 900;
 
 export function fecHourlyLimitFromEnv(
   env: Record<string, string | undefined> = process.env,
@@ -332,7 +332,7 @@ function clampPerPage(value: number | undefined): number {
   return Math.min(100, Math.max(1, Math.floor(value)));
 }
 
-export function fecLoadDate(timestamp: string): string {
+function fecLoadDate(timestamp: string): string {
   const date = timestamp.trim().slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
     throw new FecApiError(

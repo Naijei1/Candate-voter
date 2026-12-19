@@ -60,7 +60,7 @@ export function certifiedWinner(result: CertifiedResult) {
   return result.candidates.find((person) => person.winner);
 }
 
-export function shortElectionDate(date: string): string {
+function shortElectionDate(date: string): string {
   return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(date));
 }
 
@@ -85,20 +85,6 @@ function normalizedName(name: string) {
 export function resultCandidateMatches(candidate: Pick<CertifiedCandidate, "name" | "candidateId">, person: { id?: string; name: string }) {
   if (candidate.candidateId && person.id) return candidate.candidateId === person.id;
   return normalizedName(candidate.name) === normalizedName(person.name);
-}
-
-export function primaryProfileId(result: Primary, candidate: CertifiedCandidate) {
-  return `${result.raceId}-primary-${normalizedName(result.party).replaceAll(" ", "-")}-${normalizedName(candidate.name).replaceAll(" ", "-")}`;
-}
-
-export function primaryCandidateById(id: string) {
-  for (const raceId of KY_FEDERAL_RACES) {
-    for (const result of primaryResults(raceId)) {
-      const candidate = result.candidates.find((person) => person.candidateId === id || primaryProfileId(result, person) === id);
-      if (candidate) return { raceId, result, candidate };
-    }
-  }
-  return null;
 }
 
 export function candidateElectionStatus(raceId: string, person: { id?: string; name: string; party: string }): ElectionStatus {

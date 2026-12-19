@@ -5,9 +5,9 @@ import { parseChatSuccess } from "../src/lib/chat/ui";
 
 test("state data reads the refresh timestamp alongside groups", () => {
   const page = readFileSync(new URL("../src/app/states/[state]/page.tsx", import.meta.url), "utf8");
-  const read = readFileSync(new URL("../src/lib/data/read.ts", import.meta.url), "utf8");
+  const read = readFileSync(new URL("../src/lib/tv/federal.ts", import.meta.url), "utf8");
   assert.doesNotMatch(page, /DataRefreshedBanner/);
-  assert.match(read, /const \[groups, refreshedAt\] = await Promise\.all\(\[[^]*?readIndexRefreshedAt\(\)/);
+  assert.match(read, /const watermark = await repo\.getWatermark\(\)[^]*?refreshedAt: watermark\?\.updatedAt \?\? null/);
   assert.equal(page.includes("loadRefreshedAt"), false);
 });
 

@@ -14,7 +14,7 @@ type CounterClient = {
 
 let client: CounterClient | undefined;
 
-export function createCounterLimiter(
+function createCounterLimiter(
   { scope, limit, windowMs, failOpen }: {
     scope: string;
     limit: number;

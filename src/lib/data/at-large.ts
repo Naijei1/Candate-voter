@@ -1,6 +1,6 @@
 import { stateName } from "./states";
 
-export const SINGLE_SEAT_POSTALS = new Set([
+const SINGLE_SEAT_POSTALS = new Set([
   "AK",
   "AS",
   "DC",
@@ -120,14 +120,14 @@ export function raceIdAliases(raceId: string): string[] {
   return canonical === legacy ? [canonical] : [canonical, legacy];
 }
 
-export function isBogusAtLargeDistrict(
+function isBogusAtLargeDistrict(
   state: string | null | undefined,
   district: string | null | undefined,
 ): boolean {
   return districtCode(district) === "00" && !isSingleSeat(state);
 }
 
-export function isBogusAtLargeRaceId(raceId: string): boolean {
+function isBogusAtLargeRaceId(raceId: string): boolean {
   const match = HOUSE_RACE_ID.exec(raceId);
   if (!match?.[2] || !match[3]) return false;
   return isBogusAtLargeDistrict(match[2], match[3]);

@@ -1,3 +1,4 @@
+import { styles } from "./helpers/styles";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -85,7 +86,7 @@ test("social links render with accessible names, a 44px class and no empty list"
   assert.match(markup, /rel="noopener noreferrer"/);
   assert.match(markup, /opens in new tab/);
   assert.equal(html(React.createElement(SocialLinks, { name: "Nobody", social: {} })), "");
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = styles;
   assert.match(css, /\.soc-l \{[^}]*min-height: 44px/);
   assert.match(css, /\.cm summary \{[^}]*min-height: 44px/);
 });

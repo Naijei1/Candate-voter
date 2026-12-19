@@ -12,7 +12,7 @@ import type { Preferences } from "../api/v1-types";
 import { kyPlace, validIssues } from "./preferences";
 import { type Follow, type FollowType, followSortKey, userPartition } from "./follows";
 
-export const DEFAULT_USERS_TABLE = "candate-voter-users";
+const DEFAULT_USERS_TABLE = "candate-voter-users";
 
 export function usersTableName(env: Record<string, string | undefined> = process.env): string {
   return env.CANDATE_USERS_TABLE?.trim() || DEFAULT_USERS_TABLE;
@@ -113,7 +113,7 @@ export type NewsFeed = {
   categories: string[];
 };
 
-export function emptyNewsFeed(): NewsFeed {
+function emptyNewsFeed(): NewsFeed {
   return { states: [], categories: [] };
 }
 

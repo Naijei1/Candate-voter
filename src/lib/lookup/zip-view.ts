@@ -1,8 +1,4 @@
-import {
-  houseContestJurisdiction,
-  houseContestTitle,
-  isBogusAtLargeContest,
-} from "@/lib/data/at-large";
+import { houseContestTitle, isBogusAtLargeContest } from "@/lib/data/at-large";
 import { isPostalState, stateName } from "@/lib/data/states";
 import { API_VERSION, versioned, type ZipLookupResponse } from "@/lib/api/v1-types";
 import type { FederalOffice, Race } from "@/lib/types";
@@ -70,13 +66,9 @@ export function zipLookupErrorCopy(result: Extract<ZipLookupResult, { ok: false 
   return "ZIP lookup isn't available right now.";
 }
 
-export function withZipNextStep(message: string): string {
+function withZipNextStep(message: string): string {
   const text = message.trim().replace(/[.]+$/, "");
   return `${text}. Check the ZIP or pick a state below.`;
-}
-
-export function zipFailureClearsSelection(reason: ZipLookupFailureReason): boolean {
-  return reason === "bad_request" || reason === "not_found";
 }
 
 export function parseZipLookup(value: unknown): ZipLookupPayload | null {
@@ -187,14 +179,6 @@ export function zipSlotTitle(slot: ZipRaceSlot, state: string | null): string {
   }
   if (slot.district && state) return houseContestTitle(state, slot.district);
   return "U.S. House";
-}
-
-export function zipSlotJurisdiction(slot: ZipRaceSlot, state: string | null): string | null {
-  if (slot.race?.jurisdiction) return slot.race.jurisdiction;
-  if (!state) return null;
-  if (slot.office === "senate") return stateName(state);
-  if (slot.district) return houseContestJurisdiction(state, slot.district);
-  return null;
 }
 
 function slotOffice(raceId: string, known: Race | null): "senate" | "house" | null {

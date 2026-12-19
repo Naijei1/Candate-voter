@@ -3,7 +3,7 @@ import { dayLabel } from "@/lib/format";
 import { formatMoney, shortMoney } from "@/lib/finance/model";
 import { ExtLink } from "./ExtLink";
 
-export const PLAIN_SOURCE: Record<FundingPart, string> = {
+const PLAIN_SOURCE: Record<FundingPart, string> = {
   individuals: "Individual people",
   committees: "Political action committees (PACs) and other groups",
   self: "The candidate’s own money",
@@ -24,7 +24,7 @@ export function lowerFirst(text: string): string {
   return text.charAt(0).toLowerCase() + text.slice(1);
 }
 
-export function fundingLabel(name: string, row: FundingBreakdown): string {
+function fundingLabel(name: string, row: FundingBreakdown): string {
   const parts = largestFirst(row).map((part) => `${lowerFirst(part.label)} ${shortMoney(part.amount)}`);
   return `${name} raised ${shortMoney(row.receipts ?? 0)}: ${parts.join(", ")}.`;
 }

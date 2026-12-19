@@ -26,11 +26,11 @@ function closedAt(now: Date, state: FullStateConfig, timeZone: string): boolean 
   return clock >= state.pollsClose;
 }
 
-export function firstPollsClosed(now: Date, state: FullStateConfig): boolean {
+function firstPollsClosed(now: Date, state: FullStateConfig): boolean {
   return closedAt(now, state, state.timeZones[0]);
 }
 
-export function allPollsClosed(now: Date, state: FullStateConfig): boolean {
+function allPollsClosed(now: Date, state: FullStateConfig): boolean {
   return closedAt(now, state, state.timeZones[state.timeZones.length - 1]);
 }
 

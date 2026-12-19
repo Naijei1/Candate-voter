@@ -1,7 +1,7 @@
 import kyDistricts from "../../../public/geo/cd120/KY.json";
 import kyCountyShapes from "../../../public/geo/counties/KY.json";
 import kyCounties from "../../../data/ky-counties.json";
-import { stateConfig, type FullGuideCode, type StateCode } from "@/lib/states";
+import { stateConfig, type FullGuideCode } from "@/lib/states";
 
 export type CountyMapState = FullGuideCode;
 import { projectCollection, type CdFeatureCollection } from "./cd119";
@@ -37,10 +37,6 @@ const SOURCES: Record<CountyMapState, { shapes: CountyFile; rows: CountyRow[]; d
 };
 
 const cache = new Map<CountyMapState, StateMap>();
-
-export function hasCountyMap(code: StateCode): code is CountyMapState {
-  return Object.prototype.hasOwnProperty.call(SOURCES, code);
-}
 
 export function stateMap(code: CountyMapState = stateConfig().code): StateMap {
   const hit = cache.get(code);

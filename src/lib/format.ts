@@ -1,6 +1,5 @@
 import { PARTY_LABELS } from "./data/party-codes";
 import { stateConfig } from "./states";
-import type { FederalOffice } from "./types";
 
 const INSTANT_FORMAT = new Intl.DateTimeFormat("en-US", {
   timeZone: stateConfig().displayTimeZone,
@@ -20,14 +19,6 @@ export function formatInstant(value: string | null | undefined): string | null {
   return INSTANT_FORMAT.format(date);
 }
 
-export function instantDateTime(value: string | null | undefined): string | null {
-  const text = value?.trim() ?? "";
-  if (!text) return null;
-  const date = new Date(text);
-  if (Number.isNaN(date.getTime())) return null;
-  return date.toISOString();
-}
-
 export function httpsUrl(value: string | null | undefined): string | null {
   const text = value?.trim() ?? "";
   if (!text) return null;
@@ -38,12 +29,6 @@ export function httpsUrl(value: string | null | undefined): string | null {
   } catch {
     return null;
   }
-}
-
-export function officeLabel(office: FederalOffice): string {
-  if (office === "president") return "President";
-  if (office === "senate") return "Senate";
-  return "House";
 }
 
 export function partyCode(party: string | null | undefined): string | null {
@@ -83,7 +68,7 @@ export function partyCue(labels: readonly string[]): string {
   return collapseRepeatedParty(cleaned.join(" · "));
 }
 
-export function partyTone(
+function partyTone(
   party: string | null | undefined,
 ): "democratic" | "republican" | "other" {
   const code = partyCode(party);

@@ -2,7 +2,7 @@ import { STATE_CODES, isStateCode, type StateCode } from "../states";
 
 export const LEGISLATORS_CURRENT_URL = "https://unitedstates.github.io/congress-legislators/legislators-current.json";
 export const LEGISLATORS_SOCIAL_URL = "https://unitedstates.github.io/congress-legislators/legislators-social-media.json";
-export const LEGISLATORS_SOURCE_NAME = "unitedstates/congress-legislators";
+const LEGISLATORS_SOURCE_NAME = "unitedstates/congress-legislators";
 export const LEGISLATORS_PROJECT_URL = "https://github.com/unitedstates/congress-legislators";
 
 export type CongressOffice = "senate" | "house";
@@ -162,7 +162,7 @@ export function buildCongressDataset(input: {
 
 const STATE_ORDER = new Map<string, number>(STATE_CODES.map((code, index) => [code, index]));
 
-export function compareMembers(a: CongressMember, b: CongressMember): number {
+function compareMembers(a: CongressMember, b: CongressMember): number {
   return (
     (STATE_ORDER.get(a.state) ?? 99) - (STATE_ORDER.get(b.state) ?? 99) ||
     Number(a.office === "house") - Number(b.office === "house") ||

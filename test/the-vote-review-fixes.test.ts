@@ -1,3 +1,4 @@
+import { styles } from "./helpers/styles";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -143,7 +144,7 @@ test("home page sends only race titles and ballot facts; candidate records load 
 });
 
 test("candidate photos fill the same box on every screen", () => {
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = styles;
   assert.match(css, /\.face img \{ width: 100%; height: 100%; object-fit: cover;/);
   assert.match(css, /\.face img \{ position: absolute; inset: 0; \}/);
   assert.match(css, /\.ccard \.ph img \{ width: 100%; height: 100%; object-fit: cover;/);

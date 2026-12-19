@@ -1,3 +1,4 @@
+import { styles } from "./helpers/styles";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -84,7 +85,7 @@ test("money splits receipts into four labeled parts, in a fixed order, without c
   assert.equal(empty.status, "no-data");
   assert.deepEqual(fundingSegments(empty), []);
   for (const snapshot of fundingRows()) assert.match(snapshot.sourceUrl, /^https:\/\/www\.fec\.gov\/data\/committee\/C\d+\//);
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = styles;
   for (const part of FUNDING_PARTS) assert.match(css, new RegExp(`\\.${part.className} \\{ background:`));
   const finance = readFileSync("src/components/tv/MoneyList.tsx", "utf8");
   assert.match(finance, />Outside groups</);
@@ -189,6 +190,6 @@ test("raw form actions and requests keep the configured base path", () => {
     const source = readFileSync(file, "utf8");
     assert.doesNotMatch(source, /action="\/|fetch\("\//, file);
   }
-  const css = readFileSync("src/app/globals.css", "utf8");
+  const css = styles;
   assert.match(css, /\.pt:has\(~ \.pmore\[open\]\)/);
 });

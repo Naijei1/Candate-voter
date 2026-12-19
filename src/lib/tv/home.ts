@@ -24,7 +24,7 @@ export type HomePerson = {
   href: string;
 };
 
-export function homePerson(person: PersonView): HomePerson {
+function homePerson(person: PersonView): HomePerson {
   return {
     id: person.id,
     name: person.name,
@@ -37,7 +37,7 @@ export function homePerson(person: PersonView): HomePerson {
   };
 }
 
-export function partyFill(key: PartyKey): "rep" | "dem" | "oth" {
+function partyFill(key: PartyKey): "rep" | "dem" | "oth" {
   return key === "rep" || key === "dem" ? key : "oth";
 }
 

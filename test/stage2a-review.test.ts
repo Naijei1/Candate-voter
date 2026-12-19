@@ -1,3 +1,4 @@
+import { styles } from "./helpers/styles";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -7,7 +8,7 @@ import { UsGeoMap } from "../src/components/tv/UsGeoMap";
 import { stateRows } from "../src/components/tv/StateExplorer";
 import { FederalMap } from "../src/components/tv/client/home/FederalMap";
 
-const css = readFileSync("src/app/globals.css", "utf8");
+const css = styles;
 
 test("the danger button variant sets its own background and has a hover state", () => {
   const block = /\.btn\.danger \{([^}]*)\}/.exec(css);

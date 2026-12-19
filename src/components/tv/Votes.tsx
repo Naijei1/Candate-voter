@@ -2,7 +2,7 @@ import { dayLabel } from "@/lib/format";
 import type { ProfileVote } from "@/lib/site/profiles";
 import { ExtLink } from "./ExtLink";
 
-export function voteWord(vote: string): string {
+function voteWord(vote: string): string {
   if (/^(yea|aye|yes)$/i.test(vote)) return "Yes";
   if (/^(nay|no)$/i.test(vote)) return "No";
   if (/not voting/i.test(vote)) return "Did not vote";

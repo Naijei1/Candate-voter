@@ -89,7 +89,7 @@ export function userPrompt(request: ChatRequest): string {
   return lines.join("\n");
 }
 
-export function askScopeNote(request: ChatRequest): string | null {
+function askScopeNote(request: ChatRequest): string | null {
   const asked = askedChamber(request.message);
   const page = chamberFromRaceId(request.raceId);
   const broadStateList = request.message.includes("Stored Senate and House race ids");

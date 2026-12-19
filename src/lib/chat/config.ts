@@ -1,6 +1,6 @@
 export const DEFAULT_NOVA_MICRO_MODEL_ID = "us.amazon.nova-micro-v1:0";
 
-export const DEFAULT_NOVA_LITE_MODEL_ID = "us.amazon.nova-lite-v1:0";
+const DEFAULT_NOVA_LITE_MODEL_ID = "us.amazon.nova-lite-v1:0";
 
 export const DEFAULT_HAIKU_MODEL_ID = "us.anthropic.claude-haiku-4-5-20251001-v1:0";
 
@@ -10,7 +10,7 @@ export const CHAT_MAX_TOKENS = 2048;
 
 export const CHAT_PROMPT_VERSION = "2026-12-18.1";
 
-export const DEFAULT_CHAT_BUDGET_MS = 20_000;
+const DEFAULT_CHAT_BUDGET_MS = 20_000;
 
 export const ASK_CLIENT_ABORT_MS = 25_000;
 

@@ -13,7 +13,7 @@ import { isRaceSlug, labelForRaceId, presentAskMarkdown } from "./polish";
 import { askSampleQuestions } from "./state-copy";
 import type { ChatMode, ChatRequest, ChatSource } from "./types";
 
-export const MAX_CHAT_MESSAGE = 2000;
+const MAX_CHAT_MESSAGE = 2000;
 
 const THREAD_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,80}$/;
 const ISO_INSTANT =
@@ -124,7 +124,7 @@ export function presentedAskContext<T extends ChatContextInput>(
   });
 }
 
-export function withoutMismatchedRace<T extends ChatContextInput>(context: T): T {
+function withoutMismatchedRace<T extends ChatContextInput>(context: T): T {
   const raceYear = raceYearOf(context.raceId);
   if (context.cycle == null || raceYear == null || raceYear === context.cycle) return context;
   const next = { ...context };
@@ -141,14 +141,6 @@ function raceYearOf(raceId: string | undefined): number | null {
   if (!match?.[1]) return null;
   const year = Number(match[1]);
   return Number.isInteger(year) ? year : null;
-}
-
-export function isAskPanelPath(pathname: string): boolean {
-  return (
-    pathname === "/" ||
-    /^\/races\/[^/]+$/.test(pathname) ||
-    /^\/candidates\/[^/]+$/.test(pathname)
-  );
 }
 
 export function contextLabel(context: ChatContextInput): string | null {
@@ -601,12 +593,12 @@ function pageGeo(state: string | null, zip: string | null): { state?: string; zi
   };
 }
 
-export function readPostal(value: string | null | undefined): string | undefined {
+function readPostal(value: string | null | undefined): string | undefined {
   const postal = value?.trim().toUpperCase() ?? "";
   return isPostalState(postal) ? postal : undefined;
 }
 
-export function readZip(value: string | null | undefined): string | undefined {
+function readZip(value: string | null | undefined): string | undefined {
   if (!value) return undefined;
   return normalizeZip(value) ?? undefined;
 }

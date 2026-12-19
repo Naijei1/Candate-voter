@@ -28,12 +28,6 @@ const publicationDay = new Intl.DateTimeFormat("en-CA", {
 });
 const cache = new Map<string, { at: number; items: NewsItem[] }>();
 
-export async function newsForNames(names: readonly string[]): Promise<NewsItem[]> {
-  const ids = new Set(names.flatMap((name) => mentionedCandidates(name).map((person) => person.id)));
-  if (ids.size === 0) return [];
-  return visibleNews(await loadFeed(LANTERN)).filter((item) => item.personIds.some((id) => ids.has(id))).slice(0, 3);
-}
-
 export async function latestNews(limit = 8, personId?: string): Promise<NewsItem[]> {
   const items = visibleNews(await loadFeed(LANTERN));
   return items.filter((item) => !personId || item.personIds.includes(personId)).slice(0, limit);

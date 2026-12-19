@@ -91,32 +91,7 @@ export function presentCandidate(
   };
 }
 
-export function displayedPartyLabels(candidate: PublicCandidate): string[] {
-  const labels = [candidate.partyLabel, ...candidate.alternateFilings.map((row) => row.partyLabel)];
-  const seen = new Set<string>();
-  const unique: string[] = [];
-  for (const label of labels) {
-    if (seen.has(label)) continue;
-    seen.add(label);
-    unique.push(label);
-  }
-  return unique;
-}
-
-export function displayedPartyCodes(candidate: PublicCandidate): Array<string | null> {
-  const codes = [candidate.partyCode, ...candidate.alternateFilings.map((row) => row.partyCode)];
-  const seen = new Set<string>();
-  const unique: Array<string | null> = [];
-  for (const code of codes) {
-    const key = code ?? "";
-    if (seen.has(key)) continue;
-    seen.add(key);
-    unique.push(code);
-  }
-  return unique;
-}
-
-export function presentRace(race: Race): Race {
+function presentRace(race: Race): Race {
   if (race.office !== "house" || !race.state || !race.district) {
     const raceId = canonicalRaceId(race.raceId);
     return raceId === race.raceId ? race : { ...race, raceId };

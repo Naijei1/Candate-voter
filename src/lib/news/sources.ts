@@ -91,7 +91,7 @@ export function leanRatings(lean: string): LeanRating[] {
   });
 }
 
-export function sideOf(lean: string): Side {
+function sideOf(lean: string): Side {
   return /^conservative/i.test(lean.trim()) ? "conservative" : "liberal";
 }
 

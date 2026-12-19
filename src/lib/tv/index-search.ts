@@ -7,7 +7,7 @@ export type IndexEntry = {
   img?: string | null;
 };
 
-export function scoreEntry(entry: IndexEntry, query: string): number {
+function scoreEntry(entry: IndexEntry, query: string): number {
   const q = query.trim().toLowerCase();
   if (!q) return 0;
   const title = entry.t.toLowerCase();

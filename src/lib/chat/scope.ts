@@ -87,7 +87,7 @@ export function askScopeForCandidate(input: {
   };
 }
 
-export function anchorRaceId(local: readonly Race[]): string | undefined {
+function anchorRaceId(local: readonly Race[]): string | undefined {
   if (local.length === 0) return undefined;
   if (local.length === 1) return local[0]?.raceId;
   const senate = local.find((race) => race.office === "senate");

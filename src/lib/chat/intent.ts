@@ -6,7 +6,7 @@ import type { ChatRequest } from "./types";
 
 const RACE_ID = /\b(?:19|20)\d{2}-(?:president|senate-[A-Z]{2}|house-[A-Z]{2}-\d{2})\b/;
 
-export const BALLOT_ROSTER = /\b(?:who can (?:i|we) vote for|who(?:'s|’s| is)\s+on (?:my|our|the) ballot|what (?:am i|are we) voting for)\b/i;
+const BALLOT_ROSTER = /\b(?:who can (?:i|we) vote for|who(?:'s|’s| is)\s+on (?:my|our|the) ballot|what (?:am i|are we) voting for)\b/i;
 
 const VAGUE_RUNNING: readonly RegExp[] = [
   /\bwho(?:'s|’s|s| is| are)\s+running\b/i,
@@ -18,22 +18,6 @@ const VAGUE_RUNNING: readonly RegExp[] = [
   /\bwho(?:'s| has| have)?\s*filed\b/i,
   /\bwho is running\b/i,
 ];
-
-const UPCOMING: readonly RegExp[] = [
-  /\bwhat elections are coming up\b/i,
-  /\bwhich elections are coming up\b/i,
-  /\belections?\s+(?:are\s+)?coming up\b/i,
-  /\bupcoming elections?\b/i,
-  /\bwhat(?:'s| is| are) coming up\b/i,
-  /\bwhat races are (?:coming up|next|on the ballot)\b/i,
-  /\bwhat(?:'s| is) on the ballot\b/i,
-  /\bwhat elections\b/i,
-  /\bwhich elections\b/i,
-];
-
-export function isUpcomingElectionsQuestion(message: string): boolean {
-  return UPCOMING.some((pattern) => pattern.test(message));
-}
 
 const namedStates = stateOptions().filter(s => isStateCode(s.postal))
   .sort((a, b) => b.name.length - a.name.length)
@@ -48,10 +32,6 @@ export function cycleMentionedIn(message: string): number | null {
   const match = /\b(?:19|20)\d{2}\b/.exec(message);
   if (!match) return null;
   return parseCycle(match[0]);
-}
-
-export function hasPlaceContext(request: ChatRequest): boolean {
-  return Boolean(request.state || request.zip || request.raceId || request.candidateId);
 }
 
 export function stateFromRaceId(raceId: string | null | undefined): string | null {
@@ -114,62 +94,11 @@ export function isSingleContestScope(request: Pick<ChatRequest, "message" | "rac
   return askedChamber(request.message) === office;
 }
 
-const COUNT_OR_LIST: readonly RegExp[] = [
-  /\bhow many\b/i,
-  /\bnumber of\b[^.\n]{0,48}\b(?:candidates|filings|people)\b/i,
-  /\bwho(?:'s|’s|s| is| are)\s+running\b/i,
-  /\bwho(?:'s|’s| has| have| is| are)?\s*filed\b/i,
-  BALLOT_ROSTER,
-  /\bwho are the candidates\b/i,
-  /\bwhich candidates\b/i,
-  /\bcandidates?\s+(?:are\s+)?(?:running|filed|on the ballot)\b/i,
-  /\b(?:list|name|show)\b(?:\s+\w+){0,5}\s+candidates\b/i,
-  /\b(?:have|has)\s+filed\b/i,
-  /\bwho(?:'s|’s| is| are)\s+in (?:the|this) race\b/i,
-  /\bcandidates?\s+(?:in|for|on)\s+(?:this|the)\s+(?:race|contest)\b/i,
-];
-
-export function isCountOrListQuestion(message: string): boolean {
-  const text = visitorQuestion(message).trim();
-  if (RACE_ID.test(text)) return false;
-  if (COUNT_OR_LIST.some((pattern) => pattern.test(text))) return true;
-  return /\bcompare\b/i.test(text) && /\b(?:candidates|filings|running|filed)\b/i.test(text);
-}
-
-export function isScopedRosterQuestion(request: ChatRequest): boolean {
-  if (!isSingleContestScope(request)) return false;
-  if (isCountOrListQuestion(request.message)) return true;
-  return isVagueRunningQuestion(request.message);
-}
-
-export function isExplicitListQuestion(message: string): boolean {
-  const text = visitorQuestion(message);
-  const count = /\bhow many\b/i.test(text) || /\bnumber of\b/i.test(text);
-  const namesPeople =
-    /\bwho\b/i.test(text) ||
-    /\b(?:list|name|show)\b/i.test(text) ||
-    BALLOT_ROSTER.test(text) ||
-    /\bwhich candidates\b/i.test(text) ||
-    /\bcompare\b/i.test(text);
-  if (count) return namesPeople;
-  return namesPeople || /\brunning\b/i.test(text);
-}
-
-export function asksForAnotherState(markdown: string): boolean {
-  return /\b(?:which|what)\s+state\b/i.test(markdown) || /\bname a state\b/i.test(markdown);
-}
-
 export function isVagueRunningQuestion(message: string): boolean {
   const text = visitorQuestion(message).trim();
   if (RACE_ID.test(text)) return false;
   if (/\bpresidents?\b/i.test(text)) return false;
   return VAGUE_RUNNING.some((pattern) => pattern.test(text));
-}
-
-export function needsRaceClarification(request: ChatRequest): boolean {
-  if (hasPlaceContext(request)) return false;
-  if (mentionsState(request.message)) return false;
-  return isVagueRunningQuestion(request.message);
 }
 
 const ALIGNMENT: readonly RegExp[] = [
@@ -189,7 +118,3 @@ export function isAlignmentRequest(message: string): boolean {
 }
 
 export const CLARIFY_RACE_MARKDOWN = clarifyRaceMarkdown();
-
-function mentionsState(message: string): boolean {
-  return stateMentionedIn(message) != null;
-}

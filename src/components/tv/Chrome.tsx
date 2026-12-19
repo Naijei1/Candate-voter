@@ -14,9 +14,9 @@ import { YoursLink } from "./client/Yours";
 import { Icon } from "./Icon";
 import { WhereToVote } from "./Status";
 
-export const DATA_CHECKED = "2026-11-22";
+const DATA_CHECKED = "2026-11-22";
 
-export function Brand() {
+function Brand() {
   return (
     <Link className="brand" href="/" aria-label="THE VOTE, home">
       <span className="brand-mark" aria-hidden="true">

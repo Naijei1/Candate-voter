@@ -29,7 +29,6 @@ type GovernorsFile = {
 const file = data as unknown as GovernorsFile;
 
 export const GOVERNORS_AS_OF = file.asOf;
-export const GOVERNORS_RETRIEVED_AT = file.retrievedAt;
 export const GOVERNORS_SOURCE = { name: file.source, url: file.sourceUrl };
 export const GOVERNORS_NOTE = file.note;
 

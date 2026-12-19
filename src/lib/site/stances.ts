@@ -30,10 +30,6 @@ export function stancesFor(candidateId: string): Stance[] {
   return byCandidate[candidateId] ?? [];
 }
 
-export function stanceCoverage(): { id: string; name: string; count: number }[] {
-  return Object.entries(byCandidate).map(([id, rows]) => ({ id, name: id, count: rows.length }));
-}
-
 export function matchScore(candidateId: string, selected: readonly string[]): { enough: boolean; percent: number | null; rows: Array<Stance | { issueId: string; missing: true }> } {
   const rows = stancesFor(candidateId);
   if (rows.length === 0) return { enough: false, percent: null, rows: [] };
@@ -42,19 +38,6 @@ export function matchScore(candidateId: string, selected: readonly string[]): { 
   const hits = detail.filter((row) => !("missing" in row)).length;
   return { enough: true, percent: Math.round((hits / picked.length) * 100), rows: detail };
 }
-
-export function photoAttribution(photo: PhotoRow | null): string | null {
-  if (!photo || photo.license === "Public domain") return null;
-  return photo.license.startsWith("CC")
-    ? [photo.author, photo.license, photo.crop].filter(Boolean).join(" · ")
-    : photo.author;
-}
-
-export function creativeCommonsPortraits() {
-  return Object.entries(portraits).filter(([, photo]) => photo.license.startsWith("CC"));
-}
-
-export const PHOTOS_CHECKED: string = photos.checkedOn;
 
 export function allPortraits(): Array<[string, PhotoRow]> {
   return Object.entries(portraits);

@@ -11,7 +11,7 @@ function isoToday(now: Date): string {
   return now.toISOString().slice(0, 10);
 }
 
-export function nextKeyDate(now = new Date()) {
+function nextKeyDate(now = new Date()) {
   const today = isoToday(now);
   const rows = [...KY_ELECTION_CALENDAR].sort((a, b) => a.date.localeCompare(b.date));
   return rows.find((row) => row.date >= today) ?? rows.at(-1) ?? null;

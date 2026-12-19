@@ -95,8 +95,6 @@ export function breakdownFromTotals(input: {
 
 const ROWS = snapshot.rows as FundingBreakdown[];
 
-export const FUNDING_RETRIEVED_AT = snapshot.retrievedAt;
-
 export function fundingFor(candidateId: string | null | undefined): FundingBreakdown | null {
   if (!candidateId) return null;
   return ROWS.find((row) => row.candidateId === candidateId) ?? null;
