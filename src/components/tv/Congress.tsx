@@ -1,15 +1,11 @@
 import { Section } from "@/components/page/Section";
 import { SourceFooter } from "@/components/page/SourceFooter";
 import { ExtLink } from "@/components/tv/ExtLink";
-import { assignmentsFor, COMMITTEE_SOURCE, type MemberAssignment } from "@/lib/congress/committees";
-import { INCOMING, INCOMING_HEADING, MEMBERS_ELECT_HEADING, incomingCounts, incomingPhase, incomingSeatLabel, incomingSource, incomingStatusLabel, type IncomingDelegation, type IncomingSeat } from "@/lib/congress/incoming";
-import { type CongressMember } from "@/lib/congress/legislators";
-import { socialLabel, socialLinks } from "@/lib/congress/social";
-import { CONGRESS_SOURCE } from "@/lib/congress/officeholders";
+import { assignmentsFor, COMMITTEE_SOURCE, type MemberAssignment, INCOMING, INCOMING_HEADING, MEMBERS_ELECT_HEADING, incomingCounts, incomingPhase, incomingSeatLabel, incomingSource, incomingStatusLabel, type IncomingDelegation, type IncomingSeat, type CongressMember, socialLabel, socialLinks, CONGRESS_SOURCE } from "@/lib/congress/index";
 import { StatePick } from "@/components/tv/StateExplorer";
 import { dayLabel } from "@/lib/format";
 import { type NewsSource, StateNewsDirectory, usageLine } from "@/lib/news/sources";
-import { type FeedItem } from "@/lib/tv/news";
+import { type FeedItem } from "@/lib/tv/view";
 import { NewsImg } from "@/components/tv/client/NewsFeed";
 
 function partyClass(party: string | null): string {

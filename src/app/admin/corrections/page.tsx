@@ -1,4 +1,4 @@
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata } from "@/lib/core/index";
 import { adminAccess, AdminPage } from "@/components/admin/AdminPage";
 import { ReviewList } from "@/components/admin/ReviewList";
 import { createDynamoRepository } from "@/lib/data/repository";

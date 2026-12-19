@@ -1,5 +1,5 @@
-import { stateOptions } from "@/lib/data/states";
-import { US_POSTALS } from "@/lib/geo/us-states";
+import { stateOptions } from "@/lib/data/model";
+import { US_POSTALS } from "@/lib/geo/index";
 import { fullGuideStates, isStateCode, enabledStates, type StateCode } from "@/lib/states";
 import { StateFinder, type StateRow } from "@/components/tv/client/Maps";
 import { UsGeoMapControls } from "@/components/tv/client/UsGeoMapControls";

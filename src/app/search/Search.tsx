@@ -5,11 +5,9 @@ import { ExtLink } from "@/components/tv/ExtLink";
 import { Icon } from "@/components/ui/Icon";
 import { withBasePath } from "@/lib/base-path";
 import { dayLabel } from "@/lib/format";
-import { searchIndex, type IndexEntry } from "@/lib/tv/index-search";
+import { searchIndex, type IndexEntry } from "@/lib/tv/nav";
 import { stateConfig } from "@/lib/states";
-import { newsFeed } from "@/lib/tv/news";
-import { allRaces } from "@/lib/tv/people";
-import { siteIndex } from "@/lib/tv/site-index";
+import { newsFeed, allRaces, siteIndex } from "@/lib/tv/view";
 
 type PageProps = { searchParams: Promise<{ q?: string | string[] }> };
 

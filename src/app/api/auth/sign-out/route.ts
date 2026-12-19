@@ -1,4 +1,4 @@
-import { endSession } from "@/lib/auth/session";
+import { endSession } from "@/lib/auth/index";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

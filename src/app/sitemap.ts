@@ -1,9 +1,9 @@
 import type { MetadataRoute } from "next";
-import { PRODUCTION_ORIGIN } from "@/lib/api/public-origin";
+import { PRODUCTION_ORIGIN } from "@/lib/api/http";
 import { normalizeBasePath } from "@/lib/base-path";
-import { kyBallotSeed } from "@/lib/site/ky-ballot";
-import { stateMap } from "@/lib/geo/state-maps";
-import { countySlug } from "@/lib/local/offices";
+import { kyBallotSeed } from "@/lib/site/ky";
+import { stateMap } from "@/lib/geo/index";
+import { countySlug } from "@/lib/local/slug";
 import { enabledStates, statePath } from "@/lib/states";
 
 export default function sitemap(): MetadataRoute.Sitemap {

@@ -2,14 +2,14 @@ import { TextLink, NavigationLink as Link } from "@/components/ui/TextLink";
 import { PageShell } from "@/components/page/PageShell";
 import { Section, sectionClasses } from "@/components/page/Section";
 import { SourceFooter } from "@/components/page/SourceFooter";
-import { pageMeta } from "@/lib/core/meta";
+import { pageMeta } from "@/lib/core/index";
 import { Chip } from "@/components/ui";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CountyBoardPanel, GovernmentFilters, GovernmentList, GovernmentPager, GovernmentSourceLine, } from "@/components/tv/LocalGovernments";
 import { ExtLink } from "@/components/tv/ExtLink";
-import { DIRECTORY_SOURCES, GOVERNMENT_TYPES, cleanQuery, countByType, countyBoard, countyGovernment, countyNames, governmentSummary, governmentType, type GovernmentType, governmentsHref, loadGovernments, searchGovernments, typeLabel, } from "@/lib/local/governments";
-import { US_POSTALS } from "@/lib/geo/us-states";
+import { DIRECTORY_SOURCES, GOVERNMENT_TYPES, cleanQuery, countByType, countyBoard, countyGovernment, countyNames, governmentSummary, governmentType, type GovernmentType, governmentsHref, loadGovernments, searchGovernments, typeLabel } from "@/lib/local/index";
+import { US_POSTALS } from "@/lib/geo/index";
 import { isStateCode, stateConfig } from "@/lib/states";
 
 export const runtime = "nodejs";

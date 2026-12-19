@@ -1,13 +1,10 @@
 "use client";
 import { Button, Input, Chip, TextLink } from "@/components/ui";
 
-import { resolveEntities } from "@/lib/chat/scope";
+import { resolveEntities, errorCopy, type ChatSource, askHistoryKey } from "@/lib/chat/browser";
 import React, { useEffect, useRef, useState } from "react";
-import { errorCopy } from "@/lib/chat/browser";
-import type { ChatSource } from "@/lib/chat/types";
 import { ExtLink } from "../tv/ExtLink";
 import { MarkdownAnswer } from "./MarkdownAnswer";
-import { askHistoryKey } from "@/lib/chat/scope";
 import { useChat } from "./useChat";
 
 function Sources({ sources }: { sources: ChatSource[]; }) {

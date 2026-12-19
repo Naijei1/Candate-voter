@@ -1,6 +1,5 @@
 import { basePathFromEnv } from "@/lib/base-path";
-import { openApiDocument } from "@/lib/api/openapi-document";
-import { originFromRequest } from "@/lib/api/public-origin";
+import { openApiDocument, originFromRequest } from "@/lib/api/http";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

@@ -1,11 +1,11 @@
 import { Section } from "@/components/page/Section";
 import { PageShell } from "@/components/page/PageShell";
-import { pageMeta } from "@/lib/core/meta";
+import { pageMeta } from "@/lib/core/index";
 import { WatchCardView } from "@/components/tv/home/HomeHero";
 import { StatePick } from "@/components/tv/StateExplorer";
 import { ElectionNote } from "@/components/tv/RaceCard";
 import { stateConfig } from "@/lib/states";
-import { racesToWatch } from "@/lib/tv/home";
+import { racesToWatch } from "@/lib/tv/view";
 
 export const metadata = pageMeta({ title: "Races to Watch", path: "/races" });
 

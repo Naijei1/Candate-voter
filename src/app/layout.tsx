@@ -1,5 +1,5 @@
 import { DocumentLink } from "@/components/ui/TextLink";
-import { pageMeta } from "@/lib/core/meta";
+import { pageMeta } from "@/lib/core/index";
 import type { Metadata, Viewport } from "next";
 import { Public_Sans, Source_Serif_4 } from "next/font/google";
 import { Suspense } from "react";
@@ -11,7 +11,7 @@ import { SiteFooter, SiteHeader } from "@/components/layout/Chrome";
 import { OfflineNotice } from "@/components/tv/client/Follow";
 import { brand } from "@/content/brand";
 import { withBasePath } from "@/lib/base-path";
-import { PRODUCTION_ORIGIN } from "@/lib/api/public-origin";
+import { PRODUCTION_ORIGIN } from "@/lib/api/http";
 import "./globals.css";
 
 const serif = Source_Serif_4({ subsets: ["latin"], weight: ["600", "700"], variable: "--tv-serif", display: "swap", });

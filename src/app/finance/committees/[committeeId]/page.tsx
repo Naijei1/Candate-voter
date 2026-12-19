@@ -1,15 +1,14 @@
 import { TextLink } from "@/components/ui/TextLink";
 import { PageShell } from "@/components/page/PageShell";
 import { SourceFooter } from "@/components/page/SourceFooter";
-import { pageMeta } from "@/lib/core/meta";
+import { pageMeta } from "@/lib/core/index";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ReportButton } from "@/components/tv/client/Report";
 import { SectionHead } from "@/components/ui/Guide";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { MoneyView, dollars } from "@/components/tv/MoneyView";
-import { allPeople, personView } from "@/lib/tv/people";
-import { campaignCommittee, committeeOwner, pacFor, pacs } from "@/lib/tv/money";
+import { allPeople, personView, campaignCommittee, committeeOwner, pacFor, pacs } from "@/lib/tv/view";
 import { stateConfig } from "@/lib/states";
 
 export const revalidate = 3600;

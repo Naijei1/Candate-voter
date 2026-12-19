@@ -1,6 +1,6 @@
 import { PageShell } from "@/components/page/PageShell";
 import { TextLink } from "@/components/ui/TextLink";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata } from "@/lib/core/index";
 import { adminAccess } from "@/components/admin/AdminPage";
 
 export const metadata = buildMetadata("Admin", "/admin");

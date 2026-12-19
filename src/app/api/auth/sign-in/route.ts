@@ -1,3 +1,3 @@
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-export { POST } from "@/lib/api/auth-sign-in-handlers";
+export { postAuthSignIn as POST } from "@/lib/api/handlers";

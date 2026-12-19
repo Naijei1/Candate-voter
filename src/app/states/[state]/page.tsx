@@ -1,8 +1,8 @@
-import { pageMeta } from "@/lib/core/meta";
+import { pageMeta } from "@/lib/core/index";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
-import { stateName } from "@/lib/data/states";
-import { US_POSTALS } from "@/lib/geo/us-states";
+import { stateName } from "@/lib/data/model";
+import { US_POSTALS } from "@/lib/geo/index";
 import { enabledStates, fullGuideStates, hasFullGuide, isStateCode, stateConfig, type StateConfig } from "@/lib/states";
 import { CoveredState, FederalState } from "./StateGuide";
 

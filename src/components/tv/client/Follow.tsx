@@ -2,8 +2,7 @@
 import { Button } from "@/components/ui";
 import { useEffect, useState, type ReactNode } from "react";
 import { useSession } from "@/components/site/SessionProvider";
-import { followTarget, matches } from "@/lib/users/follow-keys";
-import { type FollowType } from "@/lib/users/follows";
+import { followTarget, matches, type FollowType } from "@/lib/users/follow-keys";
 import { Icon } from "@/components/ui/Icon";
 import { SAVED_EVENT, savedKeys, toast, setSaved, PLACE_EVENT, placeHref, readPlace, type Place } from "@/components/tv/client/device";
 import { NavigationLink as Link } from "@/components/ui/TextLink";

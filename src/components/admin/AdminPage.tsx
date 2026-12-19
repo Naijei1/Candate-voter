@@ -1,7 +1,6 @@
 import { PageShell } from "@/components/page/PageShell";
 import { Button, TextLink } from "@/components/ui";
-import { currentUser } from "@/lib/auth/session";
-import { isAdmin } from "@/lib/auth/guards";
+import { currentUser, isAdmin } from "@/lib/auth/index";
 
 export async function adminAccess(title: string) {
   const user = await currentUser();

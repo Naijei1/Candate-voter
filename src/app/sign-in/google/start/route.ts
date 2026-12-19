@@ -1,8 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
-import { originFromRequest } from "@/lib/api/public-origin";
-import { googleAuthorizeUrl, googleSignInConfigured } from "@/lib/auth/cognito";
-import { followReturnPath } from "@/lib/auth/guards";
+import { originFromRequest } from "@/lib/api/http";
+import { googleAuthorizeUrl, googleSignInConfigured, followReturnPath } from "@/lib/auth/index";
 import { withBasePath } from "@/lib/base-path";
 
 export const dynamic = "force-dynamic";

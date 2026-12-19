@@ -1,1 +1,0 @@
-export function inTerm(member: {termStart: string; termEnd: string}, instant: number): boolean { return instant >= Date.parse(`${member.termStart}T17:00:00Z`) && instant < Date.parse(`${member.termEnd}T17:00:00Z`); }

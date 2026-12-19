@@ -1,4 +1,4 @@
-import { pageMeta } from "@/lib/core/meta";
+import { pageMeta } from "@/lib/core/index";
 import { Button } from "@/components/ui";
 import { PageShell, wrapperClasses } from "@/components/page/PageShell";
 import { HomeCompare } from "@/components/tv/home/HomeHero";

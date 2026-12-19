@@ -1,9 +1,8 @@
 import { PageShell } from "@/components/page/PageShell";
 import type { Metadata } from "next";
 import { withBasePath } from "@/lib/base-path";
-import { followReturnPath } from "@/lib/auth/guards";
+import { followReturnPath, cognitoSettings, googleSignInConfigured } from "@/lib/auth/index";
 import { SignInForm } from "@/components/site/SignInForm";
-import { cognitoSettings, googleSignInConfigured } from "@/lib/auth/cognito";
 
 export const metadata: Metadata = { alternates: { canonical: "/sign-in" }, title: "Sign in" };
 export const dynamic = "force-dynamic";

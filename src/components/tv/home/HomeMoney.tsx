@@ -1,11 +1,10 @@
 import { TextLink, NavigationLink as Link } from "@/components/ui/TextLink";
 import { StatGrid } from "@/components/page/StatGrid";
-import { shortMoney } from "@/lib/finance/model";
+import { shortMoney } from "@/lib/core/index";
 import { dayLabel } from "@/lib/format";
 import { stateConfig } from "@/lib/states";
-import { donorMix, moneyTicker, moneyTotals, raisedVsSpent, topOutside, type TickerItem } from "@/lib/tv/home";
+import { donorMix, moneyTicker, moneyTotals, raisedVsSpent, topOutside, type TickerItem, allRaces } from "@/lib/tv/view";
 import { section } from "@/lib/tv/nav";
-import { allRaces } from "@/lib/tv/people";
 import { MotionGroup } from "@/components/tv/client/home/ElectionMap";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { SectionLead } from "@/components/tv/home/HomeHero";

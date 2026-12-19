@@ -1,9 +1,9 @@
-import { pageMeta } from "@/lib/core/meta";
+import { pageMeta } from "@/lib/core/index";
 import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { stateMap } from "@/lib/geo/state-maps";
-import { countySlug } from "@/lib/local/offices";
+import { stateMap } from "@/lib/geo/index";
+import { countySlug } from "@/lib/local/slug";
 import { stateConfig } from "@/lib/states";
 import { CountyGuide } from "./CountyGuide";
 

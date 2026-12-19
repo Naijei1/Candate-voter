@@ -8,10 +8,10 @@ import { ExtLink } from "@/components/tv/ExtLink";
 import { Icon } from "@/components/ui/Icon";
 import { CountyGovernmentsSection } from "@/components/tv/LocalGovernments";
 import { RaceRow } from "@/components/tv/RaceCard";
-import { stateMap } from "@/lib/geo/state-maps";
-import { LOCAL_CATEGORIES, countyOffices, localOffices } from "@/lib/local/offices";
+import { stateMap } from "@/lib/geo/index";
+import { LOCAL_CATEGORIES, countyOffices, localOffices } from "@/lib/local/index";
 import { stateConfig, statePath } from "@/lib/states";
-import { allRaces } from "@/lib/tv/people";
+import { allRaces } from "@/lib/tv/view";
 
 export function CountyGuide({ county }: { county: ReturnType<typeof stateMap>["counties"][number] }) {
   const state = stateConfig();

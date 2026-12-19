@@ -7,17 +7,13 @@ import { Crumbs, Face, PartyTag, WonTag } from "@/components/ui/Guide";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { FundingBar, fundingCoverage, FundingKey } from "@/components/tv/MoneyView";
 import { Icon } from "@/components/ui/Icon";
-import { formatMoney, shortMoney } from "@/lib/finance/model";
+import { money as formatMoney, shortMoney } from "@/lib/core/index";
 import { dayLabel } from "@/lib/format";
-import { profileFor } from "@/lib/site/profiles";
-import { stanceIssues, type Stance } from "@/lib/site/stances";
+import { profileFor, stanceIssues, type Stance } from "@/lib/site/ky";
 import { stateConfig } from "@/lib/states";
-import { MY_RACES_CRUMB } from "@/lib/tv/nav";
-import { newsForRace } from "@/lib/tv/news";
-import { lastName } from "@/lib/tv/party";
-import { backgroundParts, isHouseVote, voteChoice, stanceFor, type PersonView, type RaceView } from "@/lib/tv/people";
-import { outsideFor, recordNote } from "@/lib/tv/race-extra";
-import { isWinner } from "@/lib/tv/results-gate";
+import { MY_RACES_CRUMB, lastName } from "@/lib/tv/nav";
+import { isWinner } from "@/lib/site/ky";
+import { newsForRace, backgroundParts, isHouseVote, voteChoice, stanceFor, type PersonView, type RaceView, outsideFor, recordNote } from "@/lib/tv/view";
 
 function compareHref(race: RaceView, a: string, b: string): string { return `/races/${race.raceId}/compare?a=${a}&b=${b}`; }
 

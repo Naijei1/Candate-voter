@@ -1,4 +1,4 @@
-import { liveResource } from "@/lib/api/define-route";
+import { liveResource } from "@/lib/api/http";
 import { getCandidate } from "@/lib/api/handlers";
 
 export const dynamic = "force-dynamic";

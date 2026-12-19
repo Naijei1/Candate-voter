@@ -1,4 +1,4 @@
-import { liveRoute } from "@/lib/api/define-route";
+import { liveRoute } from "@/lib/api/http";
 import { getZipLookup } from "@/lib/api/handlers";
 
 export const dynamic = "force-dynamic";

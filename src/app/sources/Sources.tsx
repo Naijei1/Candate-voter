@@ -11,14 +11,10 @@ import { SourceFilter } from "@/components/tv/client/NewsFeed";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { Icon } from "@/components/ui/Icon";
 import { dayLabel } from "@/lib/format";
-import { DIRECTORY_SOURCES } from "@/lib/local/governments";
-import { KY_BALLOT_CHECKED, KY_BALLOT_SOURCES, kyPerson } from "@/lib/site/ky-ballot";
-import { KY_CONGRESSIONAL_ROSTER_SOURCE } from "@/lib/site/ky-officeholders";
-import { kyStatewide } from "@/lib/site/ky-statewide";
-import { profileVoteSelection } from "@/lib/site/profiles";
-import { allPortraits } from "@/lib/site/stances";
+import { DIRECTORY_SOURCES } from "@/lib/local/index";
+import { KY_BALLOT_CHECKED, KY_BALLOT_SOURCES, kyPerson, KY_CONGRESSIONAL_ROSTER_SOURCE, kyStatewide, profileVoteSelection, allPortraits } from "@/lib/site/ky";
 import { stateConfig } from "@/lib/states";
-import { newsFeed } from "@/lib/tv/news";
+import { newsFeed } from "@/lib/tv/view";
 
 type Status = "working" | "demonstration" | "awaiting" | "planned";
 const STATUS_LABEL: Record<Status, string> = { working: "Working", demonstration: "Demonstration", awaiting: "Awaiting content", planned: "Planned" };

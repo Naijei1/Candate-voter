@@ -1,8 +1,7 @@
 import { TextLink, NavigationLink as Link } from "@/components/ui/TextLink";
 import { Fragment, type ReactNode } from "react";
-import type { PartyInfo } from "@/lib/tv/party";
-import { initials } from "@/lib/tv/party";
-import type { PersonView } from "@/lib/tv/people";
+import { type PartyInfo, initials } from "@/lib/tv/nav";
+import { type PersonView } from "@/lib/tv/view";
 import { YoursLink } from "@/components/tv/client/Follow";
 import { Icon } from "@/components/ui/Icon";
 

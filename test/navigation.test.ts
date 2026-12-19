@@ -12,26 +12,22 @@ import { HomeHero } from "../src/components/tv/home/HomeHero";
 import { HomeMoney } from "../src/components/tv/home/HomeMoney";
 import { MatchView, zipInputCode, zipMatch } from "../src/components/tv/client/home/Locate";
 import { getZipLookup } from "../src/lib/api/handlers";
-import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
-import { MORE, PRIMARY, sectionOf, HOME_NAV, MOBILE_TAB_IDS, SECTIONS } from "../src/lib/tv/nav";
+import { MemoryVoterRepository } from "../src/lib/data/repository";
+import { MORE, PRIMARY, sectionOf, HOME_NAV, MOBILE_TAB_IDS, SECTIONS, partyInfo } from "../src/lib/tv/nav";
 import { restoresStoredPlace } from "../src/lib/place/selection";
-import { shouldPlayFilm } from "../src/lib/site/film";
+import { shouldPlayFilm } from "../src/lib/site/states";
 import { Button } from "../src/components/ui/Button";
 import { UsGeoMap, type GeoState } from "../src/components/tv/UsGeoMap";
 import { stateRows } from "../src/components/tv/StateExplorer";
 import { FederalMap } from "../src/components/tv/client/home/FederalMap";
-import { US_POSTALS, US_STATE_SHAPES } from "../src/lib/geo/us-states";
+import { US_POSTALS, US_STATE_SHAPES, DC_CALLOUT } from "../src/lib/geo/index";
 import { makeRace } from "./fixtures/factories";
-import { DC_CALLOUT } from "../src/lib/geo/dc-label";
-import { filingCoverageLabel, presidentialRace, senateCandidateCount, spotlightRaces, stateRaces, statesWithRaces } from "../src/lib/landing";
+import { filingCoverageLabel, presidentialRace, senateCandidateCount, spotlightRaces, stateRaces, statesWithRaces } from "../src/lib/tv/view";
 import { type Race } from "../src/lib/types";
-import { shortMoney } from "../src/lib/finance/model";
+import { shortMoney } from "../src/lib/core/index";
 import { longDayLabel } from "../src/lib/format";
 import { stateConfig } from "../src/lib/states";
-import { answerQuestion } from "../src/lib/tv/ask";
-import { electionStatus } from "../src/lib/tv/election";
-import { partyInfo } from "../src/lib/tv/party";
-import { siteIndex } from "../src/lib/tv/site-index";
+import { answerQuestion, electionStatus, siteIndex } from "../src/lib/tv/view";
 
 test("phone navigation goes directly to Home and four existing section pages", () => {
   deepEqual(MOBILE_TABS.map(({ href }) => href), ["/", "/states", "/ask", "/news", "/finance"]);
@@ -116,7 +112,7 @@ describe("Election map", () => {
     await assert.rejects(page({ params: Promise.resolve({ state: "ZZ" }) }), { digest: "NEXT_HTTP_ERROR_FALLBACK;404" });
   });
   test("the district action rejects unknown states and returns ordered Census shapes without database access during builds", async (t) => {
-    const { districtMapFor } = await import("../src/lib/tv/district-map"); const previous = process.env.NEXT_PHASE; t.after(() => { if (previous === undefined) delete process.env.NEXT_PHASE; else process.env.NEXT_PHASE = previous; }); process.env.NEXT_PHASE = "phase-production-build"; equal(await districtMapFor("DC"), null);
+    const { districtMapFor } = await import("../src/lib/lookup/actions"); const previous = process.env.NEXT_PHASE; t.after(() => { if (previous === undefined) delete process.env.NEXT_PHASE; else process.env.NEXT_PHASE = previous; }); process.env.NEXT_PHASE = "phase-production-build"; equal(await districtMapFor("DC"), null);
     for (const row of stateRows()) {
       const map = await districtMapFor(row.code); assert.ok(map); assert.ok(map.districts.length); if (map.districts.length <= 8) assert.ok(map.districts.every((item) => item.labeled)); if (row.code === "TX") { assert.ok(map.districts.some((item) => item.labeled)); assert.ok(map.districts.some((item) => !item.labeled)); }
       for (const [index, item] of map.districts.entries()) { equal(item.district, map.districts.length === 1 ? "00" : String(index + 1).padStart(2, "0")); match(item.d, /^M/); deepEqual(item.candidates, []); }

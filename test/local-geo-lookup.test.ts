@@ -4,29 +4,23 @@ import test, { describe } from "node:test";
 import counties from "../data/ky-counties.json";
 import map from "../public/geo/counties/KY.json";
 import { readFileSync, readdirSync } from "node:fs";
-import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
+import { MemoryVoterRepository } from "../src/lib/data/repository";
 import { executeChatTool, CHAT_TOOL_SPECS } from "../src/lib/chat/tools";
-import { DIRECTORY_SOURCES, GOVERNMENT_TYPES, PAGE_SIZE, cleanQuery, countByType, countyBoard, countyGovernment, directoryStateCodes, displayName, governmentSummary, governmentsHref, loadGovernments, searchGovernments, websiteHref } from "../src/lib/local/governments";
+import { DIRECTORY_SOURCES, GOVERNMENT_TYPES, PAGE_SIZE, cleanQuery, countByType, countyBoard, countyGovernment, directoryStateCodes, displayName, governmentSummary, governmentsHref, loadGovernments, searchGovernments, websiteHref, LOCAL_CATEGORIES, countyOffices, localOfficeStates, localOffices } from "../src/lib/local/index";
 import { STATE_CODES, DEFAULT_STATE, enabledStates, federalRaceIds, houseDistrictCodes, isStateCode, mentionedHouseDistrict, stateConfig, statePath, fullGuideStates, hasFullGuide, stateForFederalRaceId, stateFromParam, mapHintsFor } from "../src/lib/states";
-import { LOCAL_CATEGORIES, countyOffices, countySlug, localOfficeStates, localOffices } from "../src/lib/local/offices";
-import { stateMap } from "../src/lib/geo/state-maps";
+import { countySlug } from "../src/lib/local/slug";
+import { stateMap, labelPoint, signedDistance, type Point, CD119_CONGRESS, CD119_SOURCE, CD119_VINTAGE, districtCodeForMap, districtHasCandidates, isCdFeatureCollection, projectCollection, raceForDistrict } from "../src/lib/geo/index";
 import { makeRace as race } from "./fixtures/factories";
-import { type ApiDeps } from "../src/lib/api/deps";
+import { type ApiDeps, llmsText, openApiDocument, parseZipLookupQuery } from "../src/lib/api/http";
 import { getZipLookup } from "../src/lib/api/handlers";
-import { llmsText } from "../src/lib/api/llms";
-import { openApiDocument } from "../src/lib/api/openapi-document";
-import { parseZipLookupQuery } from "../src/lib/api/zip-query";
 import { ZipLookupError, censusZipDistricts, clearZipDistrictCache, resolveDistricts } from "../src/lib/geo/zip-districts";
 import { type Race } from "../src/lib/types";
-import { KY_FEDERAL_RACES, KY_RESULTS_SOURCE } from "../src/lib/site/certified-results";
-import { KY_RESULTS_LINKS, kentuckyResultsPhase } from "../src/lib/site/ky-results";
-import { followReturnPath } from "../src/lib/auth/guards";
+import { KY_FEDERAL_RACES, KY_RESULTS_SOURCE, KY_RESULTS_LINKS, kentuckyResultsPhase } from "../src/lib/site/ky";
+import { followReturnPath } from "../src/lib/auth/index";
 import { CHAT_SYSTEM_PROMPT, VOTING_ADVICE_MARKDOWN } from "../src/lib/chat/pipeline";
-import { askSampleQuestions, askIntro, clarifyRaceMarkdown, federalAskQuestions } from "../src/lib/chat/scope";
+import { askSampleQuestions, askIntro, clarifyRaceMarkdown, federalAskQuestions } from "../src/lib/chat/browser";
 import { stateRows } from "../src/components/tv/StateExplorer";
-import { labelPoint, signedDistance, type Point } from "../src/lib/geo/label-point";
-import { HOUSE_SEATS, HOUSE_SEATS_TOTAL } from "../src/lib/data/at-large";
-import { CD119_CONGRESS, CD119_SOURCE, CD119_VINTAGE, districtCodeForMap, districtHasCandidates, isCdFeatureCollection, projectCollection, raceForDistrict } from "../src/lib/geo/cd119";
+import { HOUSE_SEATS, HOUSE_SEATS_TOTAL } from "../src/lib/data/model";
 import { checkFields } from "./harness";
 
 describe("Local governments", () => {
@@ -191,7 +185,7 @@ describe("ZIP lookup", () => {
     const text = llmsText({ origin: "https://voter.example", basePath: "" }); match(text, /\/api\/v1\/lookup\/zip\?zip=40502&year=2026/);
   });
   test("ZIP matches resolve Kentucky guide races and nationwide federal races", async () => {
-    const { zipMatch } = await import("../src/components/tv/client/home/Locate"); const { zipRaceIndex } = await import("../src/lib/tv/home"); const races = zipRaceIndex(); const repo = new MemoryVoterRepository();
+    const { zipMatch } = await import("../src/components/tv/client/home/Locate"); const { zipRaceIndex } = await import("../src/lib/tv/view"); const races = zipRaceIndex(); const repo = new MemoryVoterRepository();
     await repo.upsertRace( race({ raceId: "2026-senate-OH", office: "senate", cycle: 2026, state: "OH", title: "U.S. Senate, Ohio", jurisdiction: "Ohio" }) );
     await repo.upsertRace( race({ raceId: "2026-house-OH-03", office: "house", cycle: 2026, state: "OH", district: "03", title: "U.S. House, Ohio District 3", jurisdiction: "Ohio District 3" }) );
     for (const [zip, state, district] of [["40502", "KY", "06"], ["43215", "OH", "03"]]) {

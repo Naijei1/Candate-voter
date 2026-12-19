@@ -1,4 +1,4 @@
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata } from "@/lib/core/index";
 import { adminAccess, AdminPage } from "@/components/admin/AdminPage";
 import { CheckForm } from "@/components/admin/CheckForm";
 

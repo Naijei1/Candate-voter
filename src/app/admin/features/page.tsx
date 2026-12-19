@@ -1,6 +1,6 @@
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata } from "@/lib/core/index";
 import { adminAccess, AdminPage } from "@/components/admin/AdminPage";
-import { FEATURES } from "@/lib/content/features";
+import { FEATURES } from "@/lib/content/index";
 
 export const metadata = buildMetadata("Feature status", "/admin/features");
 export const dynamic = "force-dynamic";

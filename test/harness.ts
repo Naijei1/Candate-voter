@@ -1,6 +1,6 @@
 import test from "node:test";
-import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
-import type { Candidate, Race } from "../src/lib/types";
+import { MemoryVoterRepository } from "../src/lib/data/repository";
+import { type Candidate, type Race } from "../src/lib/types";
 import assert from "node:assert/strict";
 
 export { makeRace, makeCandidate, makeFiling } from "./fixtures/factories";

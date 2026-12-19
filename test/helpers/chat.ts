@@ -1,7 +1,7 @@
-import type { ChatDeps } from "../../src/lib/chat/pipeline";
-import { createRateLimiter } from "../../src/lib/chat/rate-limit";
-import type { ConverseFn, ConverseResponse } from "../../src/lib/chat/types";
-import type { MemoryVoterRepository } from "../../src/lib/data/memory-repository";
+import { type ChatDeps } from "../../src/lib/chat/pipeline";
+import { createRateLimiter } from "../../src/lib/limits/dynamo-limit";
+import { type ConverseFn, type ConverseResponse } from "../../src/lib/chat/browser";
+import { type MemoryVoterRepository } from "../../src/lib/data/repository";
 
 export function scripted(steps: ConverseResponse[]) {
   const seen: Array<{ system: string; messages: string }> = [];

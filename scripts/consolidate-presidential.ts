@@ -1,6 +1,6 @@
-import { consolidateSamePersonDuplicates } from "../src/lib/data/consolidate";
+import { consolidateSamePersonDuplicates } from "../src/lib/data/model";
 import { createDynamoRepository } from "../src/lib/data/repository";
-import type { FederalOffice } from "../src/lib/types";
+import { type FederalOffice } from "../src/lib/types";
 
 const args = process.argv.slice(2);
 const apply = args.includes("--apply");

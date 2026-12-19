@@ -1,11 +1,11 @@
 import { PageShell } from "@/components/page/PageShell";
 import { SourceFooter } from "@/components/page/SourceFooter";
-import { pageMeta } from "@/lib/core/meta";
+import { pageMeta } from "@/lib/core/index";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { RaceSection } from "@/components/tv/RaceCard";
-import { KY_BALLOT_SOURCES } from "@/lib/site/ky-ballot";
+import { KY_BALLOT_SOURCES } from "@/lib/site/ky";
 import { stateConfig } from "@/lib/states";
-import { allRaces } from "@/lib/tv/people";
+import { allRaces } from "@/lib/tv/view";
 
 export const metadata = pageMeta({ title: "Candidates", path: "/candidates" });
 export const revalidate = 3600;

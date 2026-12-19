@@ -4,7 +4,7 @@ import { Button, Select } from "@/components/ui";
 import React from "react";
 
 import { useEffect, useRef, useState } from "react";
-import { districtMapFor } from "@/lib/tv/district-map";
+import { districtMapFor } from "@/lib/lookup/actions";
 import type { GeoState } from "@/components/tv/UsGeoMap";
 
 function label(code: string) { return code === "00" ? "At-large" : `District ${Number(code)}`; }

@@ -1,28 +1,18 @@
 import assert, { equal, deepEqual, match } from "node:assert/strict";
 import test, { describe } from "node:test";
-import { candidatesSoFarLine, emptyHouseNext, emptyRaceSentence, jurisdictionRepeatsTitle, officeOneLiner, runningForLine, senateBoardLine, generalElectionLabel } from "../src/lib/copy";
+import { candidatesSoFarLine, emptyHouseNext, emptyRaceSentence, jurisdictionRepeatsTitle, officeOneLiner, runningForLine, senateBoardLine, generalElectionLabel } from "../src/lib/tv/view";
 import { partyCue } from "../src/lib/format";
-import { displayText, citationLabel, parseMarkdown, buildChatRequestBody, parseChatSuccess, parseRetryAfterSeconds, type ChatContextInput } from "../src/lib/chat/browser";
-import { stateRaces, stateScoreboard } from "../src/lib/landing";
-import { buildZipLookupRequest, requestZipLookup } from "../src/lib/lookup/zip-request";
+import { displayText, citationLabel, parseMarkdown, buildChatRequestBody, parseChatSuccess, parseRetryAfterSeconds, type ChatContextInput, applyPagePrefix, askHistoryKey, askHistoryScope, shouldDropHistoryForSend, limitAnswerToRaceScope, narrowAskContext, askIntro, isFactualPartyAffiliationQuestion, type ConverseFn, type ConverseResponse } from "../src/lib/chat/browser";
+import { stateRaces, stateScoreboard } from "../src/lib/tv/view";
+import { buildZipLookupRequest, requestZipLookup } from "../src/lib/api/handlers";
 import { parseZipLookup, settleZipLookup, zipLookupErrorCopy, zipRaceSlots, zipSlotTitle } from "../src/lib/lookup/zip-view";
 import { type Race, type Filing, type Candidate } from "../src/lib/types";
 import { checkFields, cases, makeRace, memoryRepo } from "./harness";
 import { executeChatTool } from "../src/lib/chat/tools";
-import { HOUSE_SEATS, HOUSE_SEATS_TOTAL } from "../src/lib/data/at-large";
-import { houseCoverageForRaces } from "../src/lib/data/coverage";
-import { appendExpectedRaces, expectedRaceById } from "../src/lib/data/expected-races";
-import { regularSenateClass, senateSeatUp, statesInSenateClass } from "../src/lib/data/cycles";
-import { visibleRaces, presentCandidate } from "../src/lib/data/view";
-import { collapseIdenticalFilings } from "../src/lib/data/filings";
-import { linkPersonFilings, type PersonRow } from "../src/lib/data/person-filings";
-import { fromCandidateItem, toCandidateItem } from "../src/lib/data/mappers";
-import { applyPagePrefix, askHistoryKey, askHistoryScope, shouldDropHistoryForSend, limitAnswerToRaceScope, narrowAskContext, askIntro, isFactualPartyAffiliationQuestion } from "../src/lib/chat/scope";
-import { postChat, type ChatDeps } from "../src/lib/chat/pipeline";
-import { createRateLimiter } from "../src/lib/chat/rate-limit";
-import { noPartisanGuardrailVersion } from "../src/lib/chat/model";
-import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
-import { type ConverseFn, type ConverseResponse } from "../src/lib/chat/types";
+import { HOUSE_SEATS, HOUSE_SEATS_TOTAL, houseCoverageForRaces, appendExpectedRaces, expectedRaceById, regularSenateClass, senateSeatUp, statesInSenateClass, visibleRaces, presentCandidate, collapseIdenticalFilings, linkPersonFilings, type PersonRow } from "../src/lib/data/model";
+import { fromCandidateItem, toCandidateItem, MemoryVoterRepository } from "../src/lib/data/repository";
+import { postChat, type ChatDeps, noPartisanGuardrailVersion } from "../src/lib/chat/pipeline";
+import { createRateLimiter } from "../src/lib/limits/dynamo-limit";
 
 describe("ZIP navigation", () => {
   const kyBody = { zip: "40502", year: 2026, state: "KY", districts: [{ district: "06", raceId: "2026-house-KY-06" }], senateRaceId: "2026-senate-KY", raceIds: ["2026-senate-KY", "2026-house-KY-06"], races: [] };

@@ -1,11 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { resolveEntities, applyPagePrefix, askHistoryScope, narrowAskContext,
-  scopeFromHistoryKey, shouldDropHistoryForSend, type AskHistoryScope } from "@/lib/chat/scope";
-import { ChatCancelled, postChatMessage, buildChatRequestBody,
-  type ChatCallResult, type ChatContextInput, type ChatErrorKind } from "@/lib/chat/browser";
-import type { ChatMode, ChatSource } from "@/lib/chat/types";
+import { resolveEntities, applyPagePrefix, askHistoryScope, narrowAskContext, scopeFromHistoryKey, shouldDropHistoryForSend, type AskHistoryScope, ChatCancelled, postChatMessage, buildChatRequestBody, type ChatCallResult, type ChatContextInput, type ChatErrorKind, type ChatMode, type ChatSource } from "@/lib/chat/browser";
 
 const SESSION_KEY = "candate.chat.session";
 

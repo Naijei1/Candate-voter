@@ -12,21 +12,19 @@ import { Crumbs, NextNote } from "@/components/ui/Guide";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { Icon } from "@/components/ui/Icon";
 import { RaceCards, RaceRow, candidateCount, ElectionStatus, DelegationList, FederalRaces } from "@/components/tv/RaceCard";
-import { KY_BALLOT_SOURCES } from "@/lib/site/ky-ballot";
+import { KY_BALLOT_SOURCES } from "@/lib/site/ky";
 import { dayLabel, longDayLabel } from "@/lib/format";
-import { stateMap } from "@/lib/geo/state-maps";
-import { outlineMap } from "@/lib/geo/uncovered";
-import { LOCAL_CATEGORIES, countySlug, localOffices } from "@/lib/local/offices";
+import { stateMap, outlineMap } from "@/lib/geo/index";
+import { LOCAL_CATEGORIES, localOffices } from "@/lib/local/index";
+import { countySlug } from "@/lib/local/slug";
 import { IncomingList, NewsSources } from "@/components/tv/Congress";
 import { LocalGovernmentsSection } from "@/components/tv/LocalGovernments";
-import { incomingFor } from "@/lib/congress/incoming";
-import { delegationFor } from "@/lib/congress/officeholders";
+import { incomingFor, delegationFor } from "@/lib/congress/index";
 import { governorOf, GOVERNORS_AS_OF, hasGovernorRecord } from "@/lib/governors/us-governors";
 import { newsDirectory } from "@/lib/news/sources";
 import { ELECTION_OFFICE_SOURCE, type FederalStateConfig, type FullStateConfig } from "@/lib/states";
-import { federalRecordsFor } from "@/lib/tv/federal";
+import { federalRecordsFor, allRaces, type RaceView } from "@/lib/tv/view";
 import { MY_RACES_CRUMB } from "@/lib/tv/nav";
-import { allRaces, type RaceView } from "@/lib/tv/people";
 
 type CalendarRow = { label: string; date: string; sourceUrl: string; sourceName: string };
 

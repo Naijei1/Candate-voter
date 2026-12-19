@@ -1,16 +1,14 @@
 import assert, { equal, deepEqual, match } from "node:assert/strict";
 import test, { describe } from "node:test";
 import manifest from "../src/app/manifest";
-import { createRateLimiter, trustedClientAddress } from "../src/lib/chat/rate-limit";
+import { createRateLimiter, trustedClientAddress } from "../src/lib/limits/dynamo-limit";
 import { CHAT_SYSTEM_PROMPT } from "../src/lib/chat/pipeline";
-import { compareBasis, compareOption, COMPARE_RACE_IDS, REFUSALS, type CompareBasis } from "../src/lib/compare/evidence";
-import { AI_CACHE_MS, createCompareService, FALLBACK_CACHE_MS } from "../src/lib/compare/service";
-import { recordsOnlySummary, type CompareSummary, summarizeRace, validateClaims, parseModelJson } from "../src/lib/compare/summarize";
+import { compareBasis, compareOption, COMPARE_RACE_IDS, REFUSALS, type CompareBasis, AI_CACHE_MS, createCompareService, FALLBACK_CACHE_MS, recordsOnlySummary, type CompareSummary, summarizeRace, validateClaims, parseModelJson } from "../src/lib/compare/index";
 import { join } from "node:path";
 import { existsSync } from "node:fs";
 import { brand } from "../src/content/brand";
-import { type ConverseFn } from "../src/lib/chat/types";
-import { KY_CONSTITUTIONAL_OFFICERS, KY_SENATORS } from "../src/lib/site/ky-statewide";
+import { type ConverseFn } from "../src/lib/chat/browser";
+import { KY_CONSTITUTIONAL_OFFICERS, KY_SENATORS } from "../src/lib/site/ky";
 import { checkFields } from "./harness";
 
 describe("Answer cache", () => {
@@ -95,7 +93,7 @@ describe("Evidence and presentation", () => {
     equal(summary.mode, "ai"); deepEqual(summary.differ, differ); deepEqual(summary.agree, agree); assert.ok([...differ, ...agree].every((claim) => claim.cites.every((id) => summary.evidence.some((row) => row.id === id && row.sourceUrl))));
   });
   test("comparison requests for the same race share one model call while it runs", async () => {
-    const { singleFlight } = await import("../src/lib/compare/single-flight"); const pending = new Map<string, Promise<number>>(); let calls = 0; let release: (value: number) => void = () => {}; const work = () => { calls += 1; return new Promise<number>((resolve) => { release = resolve; }); };
+    const { singleFlight } = await import("../src/lib/compare/index"); const pending = new Map<string, Promise<number>>(); let calls = 0; let release: (value: number) => void = () => {}; const work = () => { calls += 1; return new Promise<number>((resolve) => { release = resolve; }); };
     const first = singleFlight(pending, "race", work); const second = singleFlight(pending, "race", work); equal(first, second); equal(calls, 1); release(7); deepEqual(await Promise.all([first, second]), [7, 7]); equal(pending.size, 0); await singleFlight(pending, "race", async () => { calls += 1; return 8; }); equal(calls, 2);
   });
 });

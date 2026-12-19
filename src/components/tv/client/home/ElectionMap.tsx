@@ -3,13 +3,13 @@ import { TextLink, DocumentLink, NavigationLink as Link } from "@/components/ui/
 import { Button, Chip, Select, Tabs as UiTabs } from "@/components/ui";
 import { countySlug } from "@/lib/local/slug";
 import { useId, useState, type ReactNode, useEffect, useRef } from "react";
-import { type ElectionMapData, HomePerson, MapDistrict, MapOfficer } from "@/lib/tv/home";
+import { type ElectionMapData, HomePerson, MapDistrict, MapOfficer } from "@/lib/tv/view";
 import { type GeoState } from "@/components/tv/UsGeoMap";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { Icon } from "@/components/ui/Icon";
 import { FederalMap } from "@/components/tv/client/home/FederalMap";
 import { UsGeoMapControls } from "@/components/tv/client/UsGeoMapControls";
-import { shouldPlayFilm } from "@/lib/site/film";
+import { shouldPlayFilm } from "@/lib/site/states";
 import { withBasePath } from "@/lib/base-path";
 
 type Level = "federal" | "officers" | "local";

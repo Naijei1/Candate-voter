@@ -1,5 +1,5 @@
-import { trustedClientAddress } from "@/lib/chat/rate-limit";
-import { liveCompare } from "@/lib/compare/live";
+import { trustedClientAddress } from "@/lib/limits/dynamo-limit";
+import { liveCompare } from "@/lib/chat/pipeline";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

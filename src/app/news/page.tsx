@@ -2,14 +2,13 @@ import { TextLink } from "@/components/ui/TextLink";
 import { PageShell } from "@/components/page/PageShell";
 import { EmptyState } from "@/components/page/EmptyState";
 import { SourceFooter } from "@/components/page/SourceFooter";
-import { pageMeta } from "@/lib/core/meta";
+import { pageMeta } from "@/lib/core/index";
 import { NewsFeed, type FeedCard } from "@/components/tv/client/NewsFeed";
 import { NewsSources } from "@/components/tv/Congress";
 import { StatePick } from "@/components/tv/StateExplorer";
 import { newsDirectory } from "@/lib/news/sources";
 import { stateConfig } from "@/lib/states";
-import { NEWS_TOPICS, feedLean, feedLevel, isDistrictPage, newsFeed } from "@/lib/tv/news";
-import { allRaces } from "@/lib/tv/people";
+import { NEWS_TOPICS, feedLean, feedLevel, isDistrictPage, newsFeed, allRaces } from "@/lib/tv/view";
 
 export const metadata = pageMeta({ title: "News", path: "/news" });
 export const revalidate = 3600;

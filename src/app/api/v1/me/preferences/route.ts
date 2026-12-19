@@ -1,2 +1,2 @@
 export const dynamic = "force-dynamic";
-export { GET, PUT } from "@/lib/api/v1-me-preferences-handlers";
+export { getV1MePreferences as GET, putV1MePreferences as PUT } from "@/lib/api/handlers";

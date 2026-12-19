@@ -1,6 +1,5 @@
-import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
-import { createDynamoRepository, type VoterRepository } from "../src/lib/data/repository";
-import { kyBallotSeed } from "../src/lib/site/ky-ballot";
+import { MemoryVoterRepository, createDynamoRepository, type VoterRepository } from "../src/lib/data/repository";
+import { kyBallotSeed } from "../src/lib/site/ky";
 
 async function main(): Promise<void> {
   const dryRun = process.argv.includes("--dry-run");

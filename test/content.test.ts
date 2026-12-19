@@ -1,11 +1,10 @@
 import assert, { equal, deepEqual, match } from "node:assert/strict";
 import test, { describe } from "node:test";
 import { leanRatings, newsDirectory, newsDirectoryStates, rightsKind, usageLine } from "../src/lib/news/sources";
-import { feedLean, isDistrictPage } from "../src/lib/tv/news";
-import { decodeHtmlEntities } from "../src/lib/site/html-entities";
-import { parseNewsFeed } from "../src/lib/site/ky-news";
-import { calendarDay, dayLabel, fecCandidateLabel, formatInstant, httpsUrl, collapseRepeatedParty, partyCue, partyLabel, partyToneClass, ageLabel } from "../src/lib/format";
-import { profileFor, profileRecordDate } from "../src/lib/site/profiles";
+import { feedLean, isDistrictPage } from "../src/lib/tv/view";
+import { decodeHtmlEntities, parseNewsFeed, profileFor, profileRecordDate } from "../src/lib/site/ky";
+import { calendarDay, dayLabel, fecCandidateLabel, formatInstant, collapseRepeatedParty, partyCue, partyLabel, partyToneClass, ageLabel } from "../src/lib/format";
+import { httpsUrl } from "../src/lib/core/index";
 import { checkFields } from "./harness";
 
 test("every state has six outlets, three liberal and three conservative", () => {

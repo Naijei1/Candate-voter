@@ -1,9 +1,9 @@
-import { pageMeta } from "@/lib/core/meta";
+import { pageMeta } from "@/lib/core/index";
 import { Button } from "@/components/ui";
 import { AskChat } from "@/components/chat/AskChat";
 import { Crumbs } from "@/components/ui/Guide";
 import { SAMPLE_QUESTIONS } from "@/components/tv/home/HomeHero";
-import { federalAskQuestions } from "@/lib/chat/scope";
+import { federalAskQuestions } from "@/lib/chat/browser";
 import { DEFAULT_STATE, hasFullGuide, stateConfig, stateFromParam } from "@/lib/states";
 
 export const metadata = pageMeta({ title: "AI Tool", path: "/ask" });

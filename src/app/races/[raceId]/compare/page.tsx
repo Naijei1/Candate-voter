@@ -1,9 +1,8 @@
-import { pageMeta } from "@/lib/core/meta";
-import { loadRace } from "@/lib/tv/loaders";
+import { pageMeta } from "@/lib/core/index";
+import { loadRace, defaultPair, mainRival, type PersonView, type RaceView } from "@/lib/tv/view";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { lastName } from "@/lib/tv/party";
-import { defaultPair, mainRival, type PersonView, type RaceView } from "@/lib/tv/people";
+import { lastName } from "@/lib/tv/nav";
 import { Comparison } from "./Comparison";
 
 export const runtime = "nodejs";

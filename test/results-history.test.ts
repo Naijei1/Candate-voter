@@ -8,31 +8,22 @@ import { memoryRepo, type MemoryVoterRepository, toolContext } from "./harness";
 import { renderToStaticMarkup } from "react-dom/server";
 import { postChat, type ChatDeps, CHAT_SYSTEM_PROMPT } from "../src/lib/chat/pipeline";
 import { CHAT_TOOL_SPECS, executeChatTool } from "../src/lib/chat/tools";
-import { type ConverseFn, type ConverseResponse } from "../src/lib/chat/types";
-import { createRateLimiter } from "../src/lib/chat/rate-limit";
+import { type ConverseFn, type ConverseResponse } from "../src/lib/chat/browser";
+import { createRateLimiter } from "../src/lib/limits/dynamo-limit";
 import { congresses, congressesInYear, congressStatus, nameMatches, ordinal, presidents, presidentsInYear, seatsLine, vicePresidents, vicePresidentsOf, HISTORY_RETRIEVED_AT } from "../src/lib/history/us-history";
 import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { generalCertificateFixture } from "./fixtures/ky-2026-general-certificate";
 import { importResults, readSbeReports, replaceCertifiedResults } from "../scripts/import-certified-results";
-import { candidateElectionStatus, generalResult, KY_FEDERAL_RACES, primaryResults } from "../src/lib/site/certified-results";
-import { kyBallot, KY_BALLOT_SOURCES, kyBallotSeed, kyPerson } from "../src/lib/site/ky-ballot";
-import { currentKentuckyOfficeholders } from "../src/lib/site/ky-officeholders";
+import { candidateElectionStatus, generalResult, KY_FEDERAL_RACES, primaryResults, kyBallot, KY_BALLOT_SOURCES, kyBallotSeed, kyPerson, currentKentuckyOfficeholders, kentuckyEasternPollsClosed, kentuckyPollsClosed, kentuckyResultsPhase, careerTimeline, linkLabel, profileFor, matchScore, portraitFor, stanceIssues, stancesFor, kyStatewide } from "../src/lib/site/ky";
 import { ExtLink } from "../src/components/tv/ExtLink";
-import { breakdownFromTotals, FUNDING_PARTS, fundingRows, fundingSegments } from "../src/lib/finance/breakdown";
-import { countyNamed, stateMap } from "../src/lib/geo/state-maps";
+import { breakdownFromTotals, FUNDING_PARTS, fundingRows, fundingSegments } from "../src/lib/finance/ingest";
+import { countyNamed, stateMap } from "../src/lib/geo/index";
 import { stateConfig } from "../src/lib/states";
-import { answerQuestion } from "../src/lib/tv/ask";
-import { allPeople, allRaces } from "../src/lib/tv/people";
-import { hidesHeadline, isWinner, RESULTS_VISIBLE, visibleNews, winnerName } from "../src/lib/tv/results-gate";
-import { shortLine } from "../src/lib/tv/short-line";
-import { siteIndex } from "../src/lib/tv/site-index";
+import { hidesHeadline, isWinner, RESULTS_VISIBLE, visibleNews, winnerName } from "../src/lib/site/ky";
+import { answerQuestion, allPeople, allRaces, shortLine, siteIndex } from "../src/lib/tv/view";
 import { existsSync } from "node:fs";
-import { kentuckyEasternPollsClosed, kentuckyPollsClosed, kentuckyResultsPhase } from "../src/lib/site/ky-results";
-import { careerTimeline, linkLabel, profileFor } from "../src/lib/site/profiles";
-import { matchScore, portraitFor, stanceIssues, stancesFor } from "../src/lib/site/stances";
-import { kyStatewide } from "../src/lib/site/ky-statewide";
 
 describe("US history", () => {
   const now = new Date("2026-12-09T12:00:00Z"); const ctx = toolContext(now); function dayBefore(day: string): string { const date = new Date(`${day}T00:00:00Z`); date.setUTCDate(date.getUTCDate() - 1); return date.toISOString().slice(0, 10); }

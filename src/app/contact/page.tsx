@@ -1,10 +1,9 @@
 import { ExtLink } from "@/components/tv/ExtLink";
 import { PageShell } from "@/components/page/PageShell";
-import { pageMeta } from "@/lib/core/meta";
+import { pageMeta, httpsUrl } from "@/lib/core/index";
 import { CorrectionForm } from "@/components/ui/CorrectionForm";
-import { httpsUrl } from "@/lib/format";
 import { CopyText } from "@/components/ui/CopyText";
-import { loadSiteCopy } from "@/lib/content/store";
+import { loadSiteCopy } from "@/lib/content/index";
 
 export const metadata = pageMeta({ title: "Contact", path: "/contact" });
 export const dynamic = "force-dynamic";

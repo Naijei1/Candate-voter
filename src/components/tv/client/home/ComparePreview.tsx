@@ -6,8 +6,8 @@ import { Sheet } from "@/components/ui";
 
 import { useId, useState } from "react";
 
-import type { CompareRace, CompareSide, HomePerson } from "@/lib/tv/home";
-import { initials } from "@/lib/tv/party";
+import { type CompareRace, type CompareSide, type HomePerson } from "@/lib/tv/view";
+import { initials } from "@/lib/tv/nav";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { Icon } from "@/components/ui/Icon";
 

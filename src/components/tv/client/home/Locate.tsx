@@ -3,11 +3,10 @@ import { TextLink, NavigationLink as Link } from "@/components/ui/TextLink";
 import { Button, Input } from "@/components/ui";
 
 import { Fragment, useRef, useState } from "react";
-import { HOUSE_SEATS } from "@/lib/data/at-large";
-import { stateName } from "@/lib/data/states";
-import { findRacesByZip } from "@/lib/lookup/find-races";
+import { HOUSE_SEATS, stateName } from "@/lib/data/model";
+import { findRacesByZip } from "@/lib/lookup/actions";
 import { type ZipLookupPayload, normalizeZip, settleZipLookup, zipLookupErrorCopy } from "@/lib/lookup/zip-view";
-import type { ZipRace } from "@/lib/tv/home";
+import { type ZipRace } from "@/lib/tv/view";
 import { Icon } from "@/components/ui/Icon";
 
 export type MatchRace = { raceId: string; title: string; };

@@ -1,5 +1,4 @@
 export const GOVERNOR_SOURCE_HOSTS: readonly string[] = [ "azgovernor.gov", "delaware.gov", "evers.wi.gov", "gov-pritzker-newsroom.prezly.com", "gov.alaska.gov", "gov.georgia.gov", "gov.idaho.gov", "gov.louisiana.gov", "gov.nv.gov",
   "gov.texas.gov", "governor.alabama.gov", "governor.arkansas.gov", "governor.hawaii.gov", "governor.iowa.gov", "governor.ky.gov", "governor.maryland.gov", "governor.mo.gov", "governor.mt.gov", "governor.nc.gov", "governor.nebraska.gov",
   "governor.ohio.gov", "governor.ri.gov", "governor.sc.gov", "governor.utah.gov", "governor.vermont.gov", "governor.wa.gov", "governor.wv.gov", "governor.wyo.gov", "governorreeves.ms.gov", "nj.gov", "oklahoma.gov", "portal.ct.gov", "www.ca.gov",
-  "www.colorado.gov", "www.flgov.com", "www.governor.nd.gov", "www.governor.ny.gov", "www.governor.state.nm.us", "www.governor.virginia.gov", "www.in.gov", "www.kansas.gov", "www.maine.gov", "www.mass.gov", "www.michigan.gov", "www.mn.gov",
-  "www.nga.org", "www.oregon.gov", "www.pa.gov", "www.tn.gov", ];
+  "www.colorado.gov", "www.flgov.com", "www.governor.nd.gov", "www.governor.ny.gov", "www.governor.state.nm.us", "www.governor.virginia.gov", "www.in.gov", "www.kansas.gov", "www.maine.gov", "www.mass.gov", "www.michigan.gov", "www.mn.gov", "www.nga.org", "www.oregon.gov", "www.pa.gov", "www.tn.gov", ];

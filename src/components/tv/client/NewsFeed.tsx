@@ -4,7 +4,7 @@ import { FilterBar, FilterSelect } from "@/components/page/FilterBar";
 import { EmptyState } from "@/components/page/EmptyState";
 import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import { dayLabel } from "@/lib/format";
-import { type FeedItem, FeedLean, FeedLevel } from "@/lib/tv/news";
+import { type FeedItem, FeedLean, FeedLevel } from "@/lib/tv/view";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { Icon } from "@/components/ui/Icon";
 import { usePlace } from "@/components/tv/client/Follow";

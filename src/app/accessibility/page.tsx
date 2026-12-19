@@ -1,5 +1,5 @@
 import { PageShell } from "@/components/page/PageShell";
-import { pageMeta } from "@/lib/core/meta";
+import { pageMeta } from "@/lib/core/index";
 
 export const metadata = pageMeta({ title: "Accessibility", path: "/accessibility" });
 

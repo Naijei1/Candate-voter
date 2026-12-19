@@ -1,8 +1,7 @@
-import { pageMeta } from "@/lib/core/meta";
-import { loadPerson } from "@/lib/tv/loaders";
+import { pageMeta } from "@/lib/core/index";
+import { loadPerson, allPeople } from "@/lib/tv/view";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { allPeople } from "@/lib/tv/people";
 import { CandidateProfile } from "./CandidateProfile";
 
 export const revalidate = 3600;

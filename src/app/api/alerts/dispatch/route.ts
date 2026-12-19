@@ -1,2 +1,2 @@
 export const runtime = "nodejs";
-export { POST } from "@/lib/api/alerts-dispatch-handlers";
+export { postAlertsDispatch as POST } from "@/lib/api/handlers";

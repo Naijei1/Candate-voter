@@ -2,13 +2,14 @@ import { Section } from "@/components/page/Section";
 import { TextLink } from "@/components/ui/TextLink";
 import { PageShell } from "@/components/page/PageShell";
 import { SourceFooter } from "@/components/page/SourceFooter";
-import { pageMeta } from "@/lib/core/meta";
+import { pageMeta } from "@/lib/core/index";
 import { NextNote } from "@/components/ui/Guide";
 import { CountyJump, LocalOffices } from "@/components/tv/client/Maps";
 import { LocalGovernmentsSection } from "@/components/tv/LocalGovernments";
 import { StatePick } from "@/components/tv/StateExplorer";
-import { stateMap } from "@/lib/geo/state-maps";
-import { LOCAL_CATEGORIES, countySlug, localOffices } from "@/lib/local/offices";
+import { stateMap } from "@/lib/geo/index";
+import { LOCAL_CATEGORIES, localOffices } from "@/lib/local/index";
+import { countySlug } from "@/lib/local/slug";
 import { stateConfig, statePath } from "@/lib/states";
 
 export const metadata = pageMeta({ title: "Local races", path: "/local" });

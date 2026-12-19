@@ -1,6 +1,5 @@
 import { basePathFromEnv } from "@/lib/base-path";
-import { llmsText } from "@/lib/api/llms";
-import { originFromRequest } from "@/lib/api/public-origin";
+import { llmsText, originFromRequest } from "@/lib/api/http";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

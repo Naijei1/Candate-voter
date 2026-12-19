@@ -1,6 +1,6 @@
 import { TextLink } from "@/components/ui/TextLink";
 import { PageShell } from "@/components/page/PageShell";
-import { pageMeta } from "@/lib/core/meta";
+import { pageMeta } from "@/lib/core/index";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { stateConfig } from "@/lib/states";
 

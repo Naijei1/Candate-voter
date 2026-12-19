@@ -1,5 +1,4 @@
-import { isAdmin } from "@/lib/auth/guards";
-import { currentUser } from "@/lib/auth/session";
+import { isAdmin, currentUser } from "@/lib/auth/index";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

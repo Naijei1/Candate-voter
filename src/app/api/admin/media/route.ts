@@ -1,3 +1,3 @@
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-export { POST, PUT } from "@/lib/api/admin-media-handlers";
+export { postAdminMedia as POST, putAdminMedia as PUT } from "@/lib/api/handlers";

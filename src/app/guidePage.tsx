@@ -1,9 +1,9 @@
 import { TextLink, NavigationLink as Link } from "@/components/ui/TextLink";
 import { Section } from "@/components/page/Section";
-import { pageMeta } from "@/lib/core/meta";
+import { pageMeta } from "@/lib/core/index";
 import { NextNote } from "@/components/ui/Guide";
 import { stateConfig } from "@/lib/states";
-import { allRaces, defaultPair, type RaceView } from "@/lib/tv/people";
+import { allRaces, defaultPair, type RaceView } from "@/lib/tv/view";
 import { PageShell } from "@/components/page/PageShell";
 import { buttonClass, Button } from "@/components/ui";
 import { ExtLink } from "@/components/tv/ExtLink";
@@ -14,8 +14,8 @@ import { CountyGuide } from "@/components/tv/client/Guide";
 import { FollowButton } from "@/components/tv/client/Follow";
 import { Icon } from "@/components/ui/Icon";
 import { RaceSection, ElectionNote, WhereToVote } from "@/components/tv/RaceCard";
-import { stateMap } from "@/lib/geo/state-maps";
-import { lastName } from "@/lib/tv/party";
+import { stateMap } from "@/lib/geo/index";
+import { lastName } from "@/lib/tv/nav";
 
 function PollsPage() {
   const state = stateConfig();

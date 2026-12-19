@@ -2,7 +2,8 @@ import { TextLink, NavigationLink as Link } from "@/components/ui/TextLink";
 import { Section } from "@/components/page/Section";
 import { SourceFooter } from "@/components/page/SourceFooter";
 import { Button } from "@/components/ui";
-import { loadPerson } from "@/lib/tv/loaders";
+import { isWinner } from "@/lib/site/ky";
+import { loadPerson, newsForPerson, mainRival, personRecord, splitSentence } from "@/lib/tv/view";
 import { FollowButton } from "@/components/tv/client/Follow";
 import { More, ReportButton } from "@/components/tv/client/Report";
 import { Crumbs, Face, PartyTag, WonTag } from "@/components/ui/Guide";
@@ -11,14 +12,9 @@ import { FundingBlock } from "@/components/tv/MoneyView";
 import { Icon } from "@/components/ui/Icon";
 import { VoteRecord } from "@/components/tv/RaceCard";
 import { dayLabel } from "@/lib/format";
-import { KY_BALLOT_SOURCES } from "@/lib/site/ky-ballot";
+import { KY_BALLOT_SOURCES } from "@/lib/site/ky";
 import { stateConfig } from "@/lib/states";
-import { MY_RACES_CRUMB } from "@/lib/tv/nav";
-import { newsForPerson } from "@/lib/tv/news";
-import { initials, lastName } from "@/lib/tv/party";
-import { mainRival, personRecord } from "@/lib/tv/people";
-import { isWinner } from "@/lib/tv/results-gate";
-import { splitSentence } from "@/lib/tv/short-line";
+import { MY_RACES_CRUMB, initials, lastName } from "@/lib/tv/nav";
 
 type Fact = ReturnType<typeof personRecord>["facts"][number];
 

@@ -1,30 +1,17 @@
 import assert, { equal, deepEqual, match } from "node:assert/strict";
 import test, { describe } from "node:test";
 import { checkFields, cases, makeRace, makeCandidate, memoryRepo, withRepo } from "./harness";
-import { HOUSE_SEATS, HOUSE_SEATS_TOTAL, canonicalRaceId } from "../src/lib/data/at-large";
-import { consolidatePresidentialDuplicates } from "../src/lib/data/consolidate";
-import { houseCoverageForRaces } from "../src/lib/data/coverage";
-import { fromRaceItem, buildSetExpression, toWatermarkItem, toCandidateItem, toRaceItem } from "../src/lib/data/mappers";
-import { planPresidentialDuplicates } from "../src/lib/data/dedupe";
-import { normalizePersonName } from "../src/lib/data/names";
-import { loadPublicCandidates, loadVisibleCandidates, loadVisibleRace, visibleRaces } from "../src/lib/data/view";
+import { HOUSE_SEATS, HOUSE_SEATS_TOTAL, canonicalRaceId, consolidatePresidentialDuplicates, houseCoverageForRaces, planPresidentialDuplicates, normalizePersonName, loadPublicCandidates, loadVisibleCandidates, loadVisibleRace, visibleRaces, racesByOffice, sortCandidates } from "../src/lib/data/model";
+import { fromRaceItem, buildSetExpression, toWatermarkItem, toCandidateItem, toRaceItem, createDynamoRepository, DEFAULT_TABLE_NAME, tableNameFromEnv, MemoryVoterRepository, listRacesForCycles, sortFilings } from "../src/lib/data/repository";
 import { answerAlignment } from "../src/lib/chat/pipeline";
 import { executeChatTool } from "../src/lib/chat/tools";
 import { type Candidate, type Filing, type Race, type IngestWatermark } from "../src/lib/types";
 import { memoizeRead } from "../src/lib/cache/memo";
 import { GetCommand, UpdateCommand, type DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
-import { createDynamoRepository, DEFAULT_TABLE_NAME, tableNameFromEnv } from "../src/lib/data/repository";
-import { runIngest } from "../src/lib/ingest/run";
-import { type FetchedForm2Page } from "../src/lib/finance/client";
-import { trustedClientAddress } from "../src/lib/chat/rate-limit";
-import { createAiLimits } from "../src/lib/limits/dynamo-limit";
-import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
-import { listRacesForCycles, racesByOffice, sortCandidates, sortFilings } from "../src/lib/data/read";
-import { retry } from "../src/lib/core/async";
-import { numberFromEnv } from "../src/lib/core/env";
-import { fetchJson, HttpError } from "../src/lib/core/http";
-import { pageMeta } from "../src/lib/core/meta";
-import { httpsUrl, upgradeHttpUrl } from "../src/lib/core/text";
+import { runIngest } from "../src/lib/ingest/index";
+import { type FetchedForm2Page } from "../src/lib/finance/fec";
+import { trustedClientAddress, createAiLimits } from "../src/lib/limits/dynamo-limit";
+import { retry, numberFromEnv, fetchJson, HttpError, pageMeta, httpsUrl, upgradeHttpUrl } from "../src/lib/core/index";
 
 describe("Records", () => {
   const updatedAt = "2026-10-26T05:00:00.000Z"; function race(partial: Pick<Race, "raceId" | "office" | "cycle" | "title"> & Partial<Race>): Race { return makeRace({ sourceUrl: "https://www.fec.gov/data/candidates/?district=01", updatedAt, ...partial }); }

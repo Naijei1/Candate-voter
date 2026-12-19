@@ -1,10 +1,8 @@
-import { pageMeta } from "@/lib/core/meta";
-import { loadRace } from "@/lib/tv/loaders";
+import { pageMeta } from "@/lib/core/index";
+import { loadRace, federalRaceTitle, allRaces } from "@/lib/tv/view";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasFullGuide, stateConfig, stateForFederalRaceId, type FederalStateConfig } from "@/lib/states";
-import { federalRaceTitle } from "@/lib/tv/federal";
-import { allRaces } from "@/lib/tv/people";
 import { RaceGuide, FederalRacePage, raceShape } from "./RaceGuide";
 
 export const revalidate = 3600;

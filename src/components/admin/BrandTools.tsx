@@ -2,8 +2,7 @@
 import { Button, Input, Textarea } from "@/components/ui";
 
 import { useState } from "react";
-import { COPY_FIELDS, COPY_LABELS, type SiteCopy } from "@/lib/content/copy";
-import { clampCrop, type MediaSlot } from "@/lib/content/media-rules";
+import { COPY_FIELDS, COPY_LABELS, type SiteCopy, clampCrop, type MediaSlot } from "@/lib/content/copy";
 
 export function BrandTools({ initial }: { initial: SiteCopy; }) {
   const [copy, setCopy] = useState(initial);

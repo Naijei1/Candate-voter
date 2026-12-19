@@ -1,5 +1,4 @@
-import { KY_FEDERAL_RACES } from "../../src/lib/site/certified-results";
-import { kyBallot } from "../../src/lib/site/ky-ballot";
+import { KY_FEDERAL_RACES, kyBallot } from "../../src/lib/site/ky";
 import certifications from "./ky-sbe-certifications.json";
 
 const [banner2024, houseTitle, districtTitle] = certifications.general.text.split("\n");

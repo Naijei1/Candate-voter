@@ -1,5 +1,5 @@
 import { makeRace, makeCandidate, makeFiling } from "../fixtures/factories";
-import { MemoryVoterRepository } from "../../src/lib/data/memory-repository";
+import { MemoryVoterRepository } from "../../src/lib/data/repository";
 
 export async function seededRepository() {
   const repo = new MemoryVoterRepository();

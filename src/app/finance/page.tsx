@@ -2,15 +2,14 @@ import { TextLink } from "@/components/ui/TextLink";
 import { Section } from "@/components/page/Section";
 import { PageShell } from "@/components/page/PageShell";
 import { SourceFooter } from "@/components/page/SourceFooter";
-import { pageMeta } from "@/lib/core/meta";
+import { pageMeta } from "@/lib/core/index";
 import { MoneyFilter } from "@/components/tv/client/Guide";
 import { ReportButton } from "@/components/tv/client/Report";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { MoneyList } from "@/components/tv/MoneyView";
-import { KY_BALLOT_SOURCES } from "@/lib/site/ky-ballot";
+import { KY_BALLOT_SOURCES } from "@/lib/site/ky";
 import { stateConfig } from "@/lib/states";
-import { allRaces } from "@/lib/tv/people";
-import { pacs } from "@/lib/tv/money";
+import { allRaces, pacs } from "@/lib/tv/view";
 
 export const metadata = pageMeta({ title: "Finances", path: "/finance", description: "Who gives to Kentucky’s U.S. Senate and House campaigns, from Federal Election Commission reports.", });
 export const revalidate = 3600;

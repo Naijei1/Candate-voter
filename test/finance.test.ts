@@ -1,14 +1,10 @@
 import assert, { equal, deepEqual, match } from "node:assert/strict";
 import test, { describe } from "node:test";
 import { checkFields, cases, makeCandidate, makeRace, withRepo, memoryRepo } from "./harness";
-import { FecApiError, FecClient } from "../src/lib/finance/client";
-import { mapCandidateCycleTotal, mapCommitteeReport, mapScheduleEByCandidate } from "../src/lib/finance/map";
-import { fecImagePdf } from "../src/lib/finance/model";
-import { candidateStatesFromEnv } from "../src/lib/data/states";
-import { runTotalsIngest } from "../src/lib/finance/ingest";
+import { FecApiError, FecClient, fecImagePdf, buildRaceId, mapForm2Filing, type FecForm2Filing } from "../src/lib/finance/fec";
+import { mapCandidateCycleTotal, mapCommitteeReport, mapScheduleEByCandidate, runTotalsIngest } from "../src/lib/finance/ingest";
+import { candidateStatesFromEnv } from "../src/lib/data/model";
 import { type Race, type Candidate } from "../src/lib/types";
-import { buildRaceId, mapForm2Filing } from "../src/lib/finance/map-form2";
-import { type FecForm2Filing } from "../src/lib/finance/types";
 
 const context = { raceId: "2026-senate-KY", name: "Booker, Charles", committeeId: "C00929208", committeeName: "BOOKER FOR THE COMMONWEALTH", updatedAt: "2026-11-02T00:00:00.000Z" };
 test("cycle totals keep cash, debts, and the filing image separate from outside spending", () => {

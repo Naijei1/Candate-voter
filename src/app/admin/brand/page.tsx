@@ -1,7 +1,7 @@
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata } from "@/lib/core/index";
 import { adminAccess, AdminPage } from "@/components/admin/AdminPage";
 import { BrandTools } from "@/components/admin/BrandTools";
-import { loadSiteCopy } from "@/lib/content/store";
+import { loadSiteCopy } from "@/lib/content/index";
 
 export const metadata = buildMetadata("Branding", "/admin/brand");
 export const dynamic = "force-dynamic";

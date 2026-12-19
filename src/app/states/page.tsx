@@ -1,6 +1,6 @@
 import { PageShell } from "@/components/page/PageShell";
 import { SourceFooter } from "@/components/page/SourceFooter";
-import { pageMeta } from "@/lib/core/meta";
+import { pageMeta } from "@/lib/core/index";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { StateExplorer } from "@/components/tv/StateExplorer";
 import { fullGuideStates } from "@/lib/states";

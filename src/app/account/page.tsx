@@ -1,15 +1,14 @@
 import { PageShell } from "@/components/page/PageShell";
 import { Button } from "@/components/ui";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata } from "@/lib/core/index";
 import { AccountPanel } from "@/components/site/AccountPanel";
-import { alertsTopic } from "@/lib/alerts/sns";
-import { getEmailSubscription } from "@/lib/alerts/subscriptions";
-import { readCandidate, readRace } from "@/lib/data/read";
-import { kyPerson } from "@/lib/site/ky-ballot";
-import { Follow } from "@/lib/users/follows";
-import { currentUser } from "@/lib/auth/session";
+import { alertsTopic, getEmailSubscription } from "@/lib/alerts/index";
+import { readCandidate, readRace } from "@/lib/data/repository";
+import { kyPerson } from "@/lib/site/ky";
+import { Follow } from "@/lib/users/follow-keys";
+import { currentUser } from "@/lib/auth/index";
 import { enabledStates } from "@/lib/states";
-import { listFollows } from "@/lib/users/store";
+import { listFollows } from "@/lib/users/index";
 
 const states = Object.fromEntries(enabledStates().map(({ code, name }) => [code, name]));
 

@@ -6,7 +6,7 @@ import { useState, type ReactNode, useId } from "react";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { Icon } from "@/components/ui/Icon";
 import { useRouter } from "next/navigation";
-import { type LocalCategory, LocalOffice } from "@/lib/local/offices";
+import { type LocalCategory, LocalOffice } from "@/lib/local/index";
 
 const ZOOMS = [1, 1.5, 2, 3];
 

@@ -4,23 +4,17 @@ import React from "react";
 import { toolContext } from "./harness";
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
-import { buildCommitteeDataset, committeeProblems, congressNumber, normalizeRole, resolveCongress, serializeCommitteeDataset, type CommitteeDataset } from "../src/lib/congress/committee-build";
-import { assignmentLabel, assignmentsFor, COMMITTEE_SOURCE } from "../src/lib/congress/committees";
-import { INCOMING, INCOMING_HEADING, MEMBERS_ELECT_HEADING, incomingCounts, incomingFor, incomingHandoverMessage, incomingPhase, incomingSeats, incomingSource, type IncomingSeat } from "../src/lib/congress/incoming";
-import { buildCongressDataset, type CongressDataset, type CongressMember, datasetProblems, LEGISLATORS_PROJECT_URL } from "../src/lib/congress/legislators";
-import { allMembers, memberByBioguide, CONGRESS_SOURCE, delegationFor, memberForRace, seatLabel } from "../src/lib/congress/officeholders";
-import { socialLabel, socialLinks } from "../src/lib/congress/social";
+import { buildCommitteeDataset, committeeProblems, congressNumber, normalizeRole, resolveCongress, serializeCommitteeDataset, type CommitteeDataset, assignmentLabel, assignmentsFor, COMMITTEE_SOURCE, INCOMING, INCOMING_HEADING, MEMBERS_ELECT_HEADING, incomingCounts, incomingFor, incomingHandoverMessage, incomingPhase, incomingSeats, incomingSource, type IncomingSeat, buildCongressDataset, type CongressDataset, type CongressMember, datasetProblems, LEGISLATORS_PROJECT_URL, allMembers, memberByBioguide, CONGRESS_SOURCE, delegationFor, memberForRace, seatLabel, socialLabel, socialLinks } from "../src/lib/congress/index";
 import { CommitteeRoles, IncomingElsewhere, IncomingList, SocialLinks } from "../src/components/tv/Congress";
 import { filterCycle, postChat, type ChatDeps, CHAT_SYSTEM_PROMPT, NO_PARTY_RECORD_MARKDOWN, partyTerms } from "../src/lib/chat/pipeline";
 import { executeChatTool, CHAT_TOOL_SPECS } from "../src/lib/chat/tools";
-import { generalResult, certifiedWinner } from "../src/lib/site/certified-results";
+import { generalResult, certifiedWinner } from "../src/lib/site/ky";
 import { houseDistrictCodes, stateConfig, STATE_CODES } from "../src/lib/states";
-import { createRateLimiter } from "../src/lib/chat/rate-limit";
-import { type ConverseFn, type ConverseResponse } from "../src/lib/chat/types";
-import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
+import { createRateLimiter } from "../src/lib/limits/dynamo-limit";
+import { type ConverseFn, type ConverseResponse, citationLink } from "../src/lib/chat/browser";
+import { MemoryVoterRepository } from "../src/lib/data/repository";
 import { governorOf, governors, GOVERNORS_AS_OF } from "../src/lib/governors/us-governors";
 import { GOVERNOR_SOURCE_HOSTS } from "../src/lib/governors/source-hosts";
-import { citationLink } from "../src/lib/chat/browser";
 
 describe("Incoming Congress", () => {
   (globalThis as { React?: typeof React }).React = React; const before = new Date("2026-12-09T12:00:00Z"); const after = new Date("2027-01-05T12:00:00Z"); const html = (node: React.ReactElement) => renderToStaticMarkup(node);

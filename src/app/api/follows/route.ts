@@ -1,3 +1,3 @@
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-export { GET, POST, DELETE } from "@/lib/api/follows-handlers";
+export { getFollows as GET, postFollows as POST, deleteFollows as DELETE } from "@/lib/api/handlers";

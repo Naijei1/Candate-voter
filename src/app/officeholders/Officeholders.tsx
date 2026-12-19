@@ -8,16 +8,13 @@ import { PartyTag, WonTag } from "@/components/ui/Guide";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { Icon } from "@/components/ui/Icon";
 import { StatePick } from "@/components/tv/StateExplorer";
-import { incomingFor } from "@/lib/congress/incoming";
-import { memberByBioguide } from "@/lib/congress/officeholders";
+import { incomingFor, memberByBioguide } from "@/lib/congress/index";
 import { dayLabel } from "@/lib/format";
-import { currentKentuckyOfficeholders, KY_CONGRESSIONAL_ROSTER_SOURCE } from "@/lib/site/ky-officeholders";
-import { kyStatewide, type StatewideOfficial } from "@/lib/site/ky-statewide";
-import { portraitFor } from "@/lib/site/stances";
+import { currentKentuckyOfficeholders, KY_CONGRESSIONAL_ROSTER_SOURCE, kyStatewide, type StatewideOfficial, portraitFor } from "@/lib/site/ky";
 import { stateConfig, statePath } from "@/lib/states";
-import { initials, partyInfo } from "@/lib/tv/party";
-import { allRaces } from "@/lib/tv/people";
-import { RESULTS_SOURCE, RESULTS_VISIBLE, winnerName } from "@/lib/tv/results-gate";
+import { initials, partyInfo } from "@/lib/tv/nav";
+import { RESULTS_SOURCE, RESULTS_VISIBLE, winnerName } from "@/lib/site/ky";
+import { allRaces } from "@/lib/tv/view";
 
 type Row = { key: string; bioguide: string; name: string; url: string; party: string; line: string; photo: string | null; race?: { href: string; title: string } | null };
 

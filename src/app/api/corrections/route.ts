@@ -1,5 +1,5 @@
 import { createDynamoRepository } from "@/lib/data/repository";
-import { postCorrection } from "@/lib/corrections";
+import { postCorrection } from "@/lib/api/handlers";
 import { createCorrectionLimits } from "@/lib/limits/dynamo-limit";
 
 export const dynamic = "force-dynamic";

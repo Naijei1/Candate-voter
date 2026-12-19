@@ -1,10 +1,8 @@
 import { runCli } from "./_lib/cli";
-import { candidateStatesFromEnv } from "../src/lib/data/states";
-import { createDynamoRepository } from "../src/lib/data/repository";
-import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
-import { FecClient, fecApiKeyFromEnv, fecHourlyLimitFromEnv } from "../src/lib/finance/client";
-import { runIngest } from "../src/lib/ingest/run";
-import type { VoterRepository } from "../src/lib/data/repository";
+import { candidateStatesFromEnv } from "../src/lib/data/model";
+import { createDynamoRepository, MemoryVoterRepository, type VoterRepository } from "../src/lib/data/repository";
+import { FecClient, fecApiKeyFromEnv, fecHourlyLimitFromEnv } from "../src/lib/finance/fec";
+import { runIngest } from "../src/lib/ingest/index";
 
 type Cli = { dryRun: boolean; resetWatermark: boolean; maxPages?: number; from?: string; };
 

@@ -1,7 +1,6 @@
 import { DocumentLink } from "@/components/ui/TextLink";
 import React from "react";
-import { CALLOUT_POSTALS } from "@/lib/geo/state-labels";
-import { US_MAP_VIEW, US_STATE_SHAPES, type UsStateShape } from "@/lib/geo/us-states";
+import { CALLOUT_POSTALS, US_MAP_VIEW, US_STATE_SHAPES, type UsStateShape } from "@/lib/geo/index";
 
 export type GeoState = { code: string; name: string; href: string; houseDistricts?: number; covered: boolean };
 

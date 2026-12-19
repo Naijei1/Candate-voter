@@ -14,21 +14,14 @@ import { Icon } from "@/components/ui/Icon";
 import { NewsList } from "@/components/tv/Congress";
 import { MoneyList } from "@/components/tv/MoneyView";
 import { RaceCards, ElectionNote, VoteRecord, FederalRaceRow } from "@/components/tv/RaceCard";
-import { shortMoney } from "@/lib/finance/model";
+import { shortMoney } from "@/lib/core/index";
 import { dayLabel } from "@/lib/format";
-import { KY_BALLOT_SOURCES } from "@/lib/site/ky-ballot";
-import { profileFor, type SocialAccount } from "@/lib/site/profiles";
-import { stanceIssues } from "@/lib/site/stances";
-import { CONGRESS_SOURCE, memberForRace } from "@/lib/congress/officeholders";
+import { KY_BALLOT_SOURCES, profileFor, type SocialAccount, stanceIssues } from "@/lib/site/ky";
+import { CONGRESS_SOURCE, memberForRace } from "@/lib/congress/index";
 import { stateConfig, statePath, type FederalStateConfig } from "@/lib/states";
-import { federalRaceFor, federalRaceTitle } from "@/lib/tv/federal";
-import { raceQuestions } from "@/lib/tv/ask";
-import { newsForRace } from "@/lib/tv/news";
-import { initials, lastName } from "@/lib/tv/party";
-import { splitSentence } from "@/lib/tv/short-line";
-import { defaultPair, isHouseVote, stanceFor, voteChoice, type PersonView, type RaceView } from "@/lib/tv/people";
-import { raceTimeline, recordNote } from "@/lib/tv/race-extra";
-import { isWinner, winnerName } from "@/lib/tv/results-gate";
+import { isWinner, winnerName } from "@/lib/site/ky";
+import { federalRaceFor, federalRaceTitle, raceQuestions, newsForRace, splitSentence, defaultPair, isHouseVote, stanceFor, voteChoice, type PersonView, type RaceView, raceTimeline, recordNote } from "@/lib/tv/view";
+import { initials, lastName } from "@/lib/tv/nav";
 
 const OLD_TABS = { overview: "record", issues: "record", finance: "money", statements: "news", polls: "record" };
 

@@ -1,10 +1,8 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
-import { originFromRequest } from "@/lib/api/public-origin";
-import { cognitoSettings } from "@/lib/auth/cognito";
-import { followReturnPath } from "@/lib/auth/guards";
+import { originFromRequest } from "@/lib/api/http";
+import { cognitoSettings, followReturnPath, setSessionCookies } from "@/lib/auth/index";
 import { withBasePath } from "@/lib/base-path";
-import { setSessionCookies } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

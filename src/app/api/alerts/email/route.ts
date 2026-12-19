@@ -1,1 +1,1 @@
-export { PUT } from "@/lib/api/alerts-email-handlers";
+export { putAlertsEmail as PUT } from "@/lib/api/handlers";

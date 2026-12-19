@@ -7,8 +7,7 @@ import { SignOutForm } from "./AccountMenu";
 import { useState } from "react";
 import { useSession } from "./SessionProvider";
 import { savedNames } from "../tv/client/device";
-import { deviceKey, matches, type Target } from "@/lib/users/follow-keys";
-import type { Follow } from "@/lib/users/follows";
+import { deviceKey, matches, type Target, type Follow } from "@/lib/users/follow-keys";
 
 export function AccountPanel({ email, states, follows, loadError, emailEnabled, }: { email: string; states: Record<string, string>; follows: Array<Follow & { label: string; }>; emailEnabled: boolean | null; loadError: boolean; }) {
   const session = useSession();
