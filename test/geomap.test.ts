@@ -183,3 +183,33 @@ test("public API docs routes stay available", async () => {
   match(doc, /^openapi: 3\.0\.3/);
   doesNotMatch(doc, /__SERVER_URL__/);
 });
+
+test("selection reuses memoized geometry and updates the selected path and labels", context => {
+  const reset = hooks(context);
+  const slots: { deps: unknown[]; value: unknown }[] = [];
+  let index = 0;
+  context.mock.method(React, "useMemo", (factory: () => unknown, deps: unknown[]) => {
+    const slot = index++;
+    const previous = slots[slot];
+    if (!previous || deps.some((dep, i) => dep !== previous.deps[i])) {
+      slots[slot] = { deps, value: factory() };
+    }
+    return slots[slot].value;
+  });
+  function draw(selected: string) {
+    reset();
+    index = 0;
+    const [base, , overlay, , labels] = GeoMap({ ...props, selected }).props.children;
+    return { base, labels, path: overlay.props.children.props.d };
+  }
+  const first = draw("01");
+  equal(first.base.type.$$typeof, Symbol.for("react.memo"));
+  equal(draw("01").labels, first.labels);
+  const second = draw("06");
+  equal(second.base.props.byId, first.base.props.byId);
+  equal(second.base.props.ordered, first.base.props.ordered);
+  equal(first.path, regions[0].d);
+  equal(second.path, regions[1].d);
+  equal(second.base.props.tab.id, "KY-06");
+  equal(second.labels.props.children[1].props.fill, "#FFFFFF");
+});
