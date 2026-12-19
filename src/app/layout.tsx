@@ -68,8 +68,8 @@ const iconStyles = [
 ].join(" ");
 
 const pageStyles = [
-  "[&_main_:where(p,dd,td,figcaption,li)_a:not([class])]:inline-block [&_main_:where(p,dd,td,figcaption,li)_a:not([class])]:min-w-[44px]",
-  "[&_main_:where(p,dd,td,figcaption,li)_a:not([class])]:py-[13px] [&_main_:where(p,dd,td,figcaption,li)_a:not([class])]:-my-[13px]",
+  "[&_:where(main_:where(p,dd,td,figcaption,li)_a:not([class]))]:inline-block [&_:where(main_:where(p,dd,td,figcaption,li)_a:not([class]))]:min-w-[44px]",
+  "[&_:where(main_:where(p,dd,td,figcaption,li)_a:not([class]))]:py-[13px] [&_:where(main_:where(p,dd,td,figcaption,li)_a:not([class]))]:-my-[13px]",
   "[&_.sec-t.sm]:[font-size:var(--fs-2)] [&_.viewall]:inline-flex [&_.viewall]:items-center [&_.viewall]:gap-[6px]",
   "[&_.viewall]:font-semibold [&_.viewall]:whitespace-nowrap [&_.viewall]:min-h-[44px] [&_.viewall]:no-underline",
   "[&_.viewall]:text-(--map-on) [&_.viewall:hover]:underline [&_.empty]:p-[32px] [&_.empty]:[border-radius:var(--r)]",

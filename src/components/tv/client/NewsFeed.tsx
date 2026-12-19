@@ -205,7 +205,7 @@ export function NewsFeed({ items, topics, races }: { items: FeedCard[]; topics: 
       </p>
 
       {shown.length ? (
-        <ul className="nf-g [@media(max-width:1240px)]:grid-cols-[repeat(3,_minmax(0,_1fr))] [@media(max-width:900px)]:grid-cols-[repeat(2,_minmax(0,_1fr))] [@media(max-width:600px)]:grid-cols-[minmax(0,_1fr)] grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-[20px] items-stretch [border:0] [@media(max-width:1000px)]:grid-cols-[repeat(2,_minmax(0,_1fr))] [@media(max-width:640px)]:grid-cols-[minmax(0,_1fr)] [@media(max-width:640px)]:gap-[16px] grid grid-cols-[repeat(4,_minmax(0,_1fr))] gap-[18px]" role="list">
+        <ul className="nf-g [@media(max-width:1240px)]:grid-cols-[repeat(3,_minmax(0,_1fr))] [@media(max-width:900px)]:grid-cols-[repeat(2,_minmax(0,_1fr))] [@media(max-width:600px)]:grid-cols-[minmax(0,_1fr)]! grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-[20px] items-stretch [border:0] [@media(max-width:1000px)]:grid-cols-[repeat(2,_minmax(0,_1fr))]! [@media(max-width:640px)]:grid-cols-[minmax(0,_1fr)]! [@media(max-width:640px)]:gap-[16px]" role="list">
           {shown.map((item) => (
             <Card key={item.url} item={item} />
           ))}
