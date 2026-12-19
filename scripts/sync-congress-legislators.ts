@@ -17,11 +17,8 @@ async function fetchCongress(url: string): Promise<unknown> {
 }
 
 async function readExisting<T>(file: string): Promise<T | null> {
-  try {
-    return JSON.parse(await readFile(file, "utf8")) as T;
-  } catch {
-    return null;
-  }
+  try { return JSON.parse(await readFile(file, "utf8")) as T; }
+  catch { return null; }
 }
 
 async function main(): Promise<void> {
@@ -29,12 +26,8 @@ async function main(): Promise<void> {
   const now = new Date();
   const retrievedAt = now.toISOString();
   const [current, social, committees, membership] = await Promise.all([
-    fetchCongress(LEGISLATORS_CURRENT_URL),
-    fetchCongress(LEGISLATORS_SOCIAL_URL),
-    fetchCongress(COMMITTEES_URL),
-    fetchCongress(COMMITTEE_MEMBERSHIP_URL),
-  ]);
-
+    LEGISLATORS_CURRENT_URL, LEGISLATORS_SOCIAL_URL, COMMITTEES_URL, COMMITTEE_MEMBERSHIP_URL
+  ].map(fetchCongress));
   const members = buildCongressDataset({ current, social, retrievedAt });
   const memberProblems = datasetProblems(members);
   if (memberProblems.length > 0) throw new Error(`Refusing to write the member dataset: ${memberProblems.join("; ")}`);
@@ -56,15 +49,8 @@ async function main(): Promise<void> {
   const handover = incomingHandoverMessage(members.members, now);
   if (handover) console.log(handover);
 
-  if (membersSame && groupsSame) {
-    console.log(`Up to date: ${summary}`);
-    return;
-  }
-  if (check) {
-    console.error(`Out of date: ${summary}. Run npm run sync:congress.`);
-    process.exitCode = 1;
-    return;
-  }
+  if (membersSame && groupsSame) return console.log(`Up to date: ${summary}`);
+  if (check) throw new Error(`Out of date: ${summary}. Run npm run sync:congress.`);
   if (!membersSame) await writeFile(MEMBERS_OUT, `${JSON.stringify(members, null, 2)}\n`);
   if (!groupsSame) await writeFile(COMMITTEES_OUT, serializeCommitteeDataset(groups));
   console.log(`Wrote ${[!membersSame ? path.relative(process.cwd(), MEMBERS_OUT) : null, !groupsSame ? path.relative(process.cwd(), COMMITTEES_OUT) : null].filter(Boolean).join(" and ")}: ${summary}`);

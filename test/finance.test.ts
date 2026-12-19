@@ -1,10 +1,10 @@
-import assert, { equal, deepEqual, match } from "node:assert/strict";
+import assert, { deepEqual, equal, match } from "node:assert/strict";
 import test, { describe } from "node:test";
-import { checkFields, cases, makeCandidate, makeRace, withRepo, memoryRepo } from "./harness";
-import { FecApiError, FecClient, fecImagePdf, buildRaceId, mapForm2Filing, type FecForm2Filing } from "../src/lib/finance/fec";
-import { mapCandidateCycleTotal, mapCommitteeReport, mapScheduleEByCandidate, runTotalsIngest } from "../src/lib/finance/ingest";
 import { candidateStatesFromEnv } from "../src/lib/data/model";
-import { type Race, type Candidate } from "../src/lib/types";
+import { buildRaceId, FecApiError, FecClient, fecImagePdf, mapForm2Filing, type FecForm2Filing } from "../src/lib/finance/fec";
+import { mapCandidateCycleTotal, mapCommitteeReport, mapScheduleEByCandidate, runTotalsIngest } from "../src/lib/finance/ingest";
+import { type Candidate, type Race } from "../src/lib/types";
+import { cases, checkFields, makeCandidate, makeRace, memoryRepo, withRepo } from "./harness";
 
 const context = { raceId: "2026-senate-KY", name: "Booker, Charles", committeeId: "C00929208", committeeName: "BOOKER FOR THE COMMONWEALTH", updatedAt: "2026-11-02T00:00:00.000Z" };
 test("cycle totals keep cash, debts, and the filing image separate from outside spending", () => {
@@ -110,22 +110,22 @@ describe("Form 2 mapping", () => {
     equal(mapped.ok, true); if (!mapped.ok) return; equal(mapped.race.raceId, "2026-house-CA-07"); equal(mapped.race.district, "07"); equal(mapped.race.title, "U.S. House, California District 7"); equal(mapped.candidate.displayName, "Jane Doe"); equal(mapped.candidate.nameAsFiled, "Doe, Jane");
     equal(mapped.candidate.partyAffiliation, "DEM"); equal(mapped.loadTimestamp, "2026-01-02 03:04:05"); equal(mapped.filing.sourceUrl, "https://docquery.fec.gov/cgi-bin/fecimg/?202601020000000001"); match(mapped.race.sourceUrl ?? "", /office=H/); match(mapped.race.sourceUrl ?? "", /district=07/);
   });
-  test("maps Senate and at-large House contests", () => {
-    const senate = mapForm2Filing( { candidate_id: "S6AK00111", candidate_last_name: "Ng", candidate_first_name: "Ada", candidate_office: "S", election_state: "AK", election_year: "2026", file_number: 10, load_timestamp: "2026-03-01 00:00:00", candidate_district: "00" }, { retrievedAt } ); equal(senate.ok, true);
-    if (!senate.ok) return; equal(senate.race.raceId, "2026-senate-AK"); equal(senate.race.district, null); equal(senate.race.title, "U.S. Senate, Alaska");
-    const atLarge = mapForm2Filing( { candidate_id: "H6AK00001", candidate_last_name: "Ng", candidate_first_name: "Ada", candidate_office: "H", election_state: "AK", election_year: "2026", file_number: 11, load_timestamp: "2026-03-01 00:00:00", candidate_district: "0" }, { retrievedAt } ); equal(atLarge.ok, true);
-    if (!atLarge.ok) return; equal(atLarge.race.raceId, "2026-house-AK-00"); equal(atLarge.race.title, "U.S. House, Alaska at-large");
+  cases("Form 2 district", [
+    ["S6AK00111", "AK", "00", "2026-senate-AK", "U.S. Senate, Alaska"],
+    ["H6AK00001", "AK", "0", "2026-house-AK-00", "U.S. House, Alaska at-large"],
+    ["H6TX00001", "TX", "00", null, null], ["H6TX07001", "TX", "7", "2026-house-TX-07", null]
+  ], ([candidate_id, election_state, candidate_district, raceId, title]) => {
+    const row = mapForm2Filing({ candidate_id, election_state, candidate_district, candidate_office: candidate_id[0],
+      candidate_last_name: "Ng", candidate_first_name: "Ada", election_year: "2026", file_number: 10, load_timestamp: "2026-03-01 00:00:00" }, { retrievedAt });
+    if (!raceId) return deepEqual(row, { ok: false, reason: "invalid-district" });
+    assert.ok(row.ok);
+    equal(row.race.raceId, raceId);
+    if (title) equal(row.race.title, title);
   });
   test("Wyoming House district 1 is the at-large race", () => {
     const mapped = mapForm2Filing( { candidate_id: "H6WY01181", candidate_first_name: "RICHARD", candidate_last_name: "DODSON", candidate_middle_name: "L", candidate_office: "H", candidate_party: "W", candidate_district: "1", election_state: "WY", election_year: 2026, file_number: 42, load_timestamp: "2026-03-01 00:00:00" }, { retrievedAt }, );
     equal(mapped.ok, true); if (!mapped.ok) return; equal(mapped.race.raceId, "2026-house-WY-00"); equal(mapped.race.district, "00"); equal(mapped.race.title, "U.S. House, Wyoming at-large"); equal(mapped.race.jurisdiction, "Wyoming at-large"); equal(mapped.candidate.displayName, "Richard L Dodson");
     equal(mapped.candidate.partyAffiliation, "W"); match(mapped.race.sourceUrl ?? "", /district=00/);
-  });
-  test("Texas district 00 is not an at-large House race", () => {
-    const bogus = mapForm2Filing( { candidate_id: "H6TX00001", candidate_last_name: "Ng", candidate_first_name: "Ada", candidate_office: "H", election_state: "TX", election_year: "2026", file_number: 12, load_timestamp: "2026-03-01 00:00:00", candidate_district: "00" }, { retrievedAt } );
-    deepEqual(bogus, { ok: false, reason: "invalid-district" });
-    const real = mapForm2Filing( { candidate_id: "H6TX07001", candidate_last_name: "Ng", candidate_first_name: "Ada", candidate_office: "H", election_state: "TX", election_year: "2026", file_number: 13, load_timestamp: "2026-03-01 00:00:00", candidate_district: "7" }, { retrievedAt } ); equal(real.ok, true); if (!real.ok) return;
-    equal(real.race.raceId, "2026-house-TX-07");
   });
   test("drops a filing whose only name is n/a and strips the token from a real name", () => {
     const placeholder = mapForm2Filing( { candidate_id: "P80000001", candidate_first_name: "N/A", candidate_last_name: "n/a", candidate_name: "N/A", candidate_office: "P", election_year: 2028, file_number: 7, load_timestamp: "2026-03-01 00:00:00" }, { retrievedAt } ); deepEqual(placeholder, { ok: false, reason: "placeholder-name" });

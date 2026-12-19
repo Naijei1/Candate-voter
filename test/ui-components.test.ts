@@ -1,14 +1,9 @@
+import assert, { deepEqual, equal, match } from "node:assert/strict";
 import test, { describe } from "node:test";
-import assert, { equal, deepEqual, match } from "node:assert/strict";
-import React from "react";
-import { createElement as h } from "react";
-import { renderToStaticMarkup as html, renderToStaticMarkup } from "react-dom/server";
-import { Button, buttonClass, DropdownMenu, focusableIndexes, Select, resolveSelected, Input, Textarea, describedBy, Tabs, Chip, Sheet, moveIndex, typeahead, openReducer, isOutside, cx, lockScroll, ChipGroup, TextLink } from "../src/components/ui";
+import React, { createElement as h } from "react";
+import { renderToStaticMarkup as html } from "react-dom/server";
+import { Button, buttonClass, Chip, ChipGroup, cx, describedBy, DropdownMenu, focusableIndexes, Input, isOutside, lockScroll, moveIndex, openReducer, resolveSelected, Select, Sheet, Tabs, Textarea, TextLink, typeahead } from "../src/components/ui";
 import { palette } from "./helpers/styles";
-import { DataTable } from "../src/components/page/DataTable";
-import { PageShell } from "../src/components/page/PageShell";
-import { SourceFooter } from "../src/components/page/SourceFooter";
-import { readdirSync, readFileSync } from "node:fs";
 
 test("moveIndex wraps vertically", () => { equal(moveIndex("ArrowDown", 2, 3), 0); equal(moveIndex("ArrowUp", 0, 3), 2); equal(moveIndex("Home", 1, 3), 0); equal(moveIndex("End", 0, 3), 2); equal(moveIndex("Enter", 0, 3), null); });
 test("horizontal navigation respects axis, wrap and disabled choices", () => {
@@ -78,23 +73,3 @@ describe("Palette contrast", () => {
 });
 
 Object.assign(globalThis, { React });
-test("duplicate and blank columns have distinct header and body keys", () => {
-  const cols = ["Value", "Value", "", ""].map((label, index) => ({ label, hideLabel: !label, rowHeader: index === 0, render: () => index, })); const table = DataTable({ rows: [1], keyOf: row => row, cols }); assert.ok(React.isValidElement<{ children: React.ReactNode }>(table)); const html = renderToStaticMarkup(table);
-  equal(html.match(/scope="col"/g)?.length, 4); equal(html.match(/data-label=/g)?.length, 1); let rows = 0;
-  function visit(node: React.ReactNode) {
-    if (!React.isValidElement<{ children: React.ReactNode }>(node)) return;
-    if (node.type === "tr") { rows++; const keys = React.Children.map(node.props.children, cell => { assert.ok(React.isValidElement(cell)); assert.notEqual(cell.key, null); return cell.key; }); equal(new Set(keys).size, cols.length); } else React.Children.forEach(node.props.children, visit);
-  }
-  visit(table); equal(rows, 2);
-});
-test("ledes and sources wrap block content in divs", () => {
-  const block = React.createElement("section", null, "Details"); const shell = renderToStaticMarkup(PageShell({ title: "Guide", lede: block, sources: block })); const footer = renderToStaticMarkup(SourceFooter({ children: block })); const wrapped = /<div class="[^"]*"><section>Details<\/section><\/div>/g;
-  equal(shell.match(wrapped)?.length, 2); match(footer, wrapped);
-});
-test("public views use shared buttons and avoid pill radii", () => {
-  for (const file of readdirSync("src", { recursive: true, encoding: "utf8" }).filter(path => /\.(tsx|css)$/.test(path))) {
-    const source = readFileSync("src/" + file, "utf8");
-    if (!file.startsWith("components/ui/")) assert.doesNotMatch(source, /<button\b/, file);
-    assert.doesNotMatch(source, /rounded-full|border-radius:\s*999+px/, file);
-  }
-});

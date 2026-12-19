@@ -10,9 +10,7 @@ export function palette() {
     rule.walkDecls((declaration) => {
       const alias = /^var\(--([\w-]+)\)$/.exec(declaration.value);
       const value = alias ? colors.get(alias[1]) : declaration.value;
-      if (value && /^#[a-f0-9]{6}$/i.test(value)) {
-        colors.set(declaration.prop.slice(2), value);
-      }
+      if (value && /^#[a-f0-9]{6}$/i.test(value)) colors.set(declaration.prop.slice(2), value);
     });
   });
   return colors;

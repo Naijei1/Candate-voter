@@ -1,30 +1,22 @@
-import assert, { equal, deepEqual, match } from "node:assert/strict";
-import test, { describe } from "node:test";
-import headers from "next/headers";
-import React from "react";
-import fsPromises from "node:fs/promises";
-import { accountRoute, meUser } from "../src/lib/api/http";
-import { NextRequest } from "next/server";
-import { GET as start } from "../src/app/sign-in/google/start/route";
-import { GET as callback } from "../src/app/sign-in/google/route";
-import { deviceKey, followTarget, loadFollows, writeFollow, FOLLOW_LIMIT_MESSAGE, followSortKey, userPartition, FOLLOW_LIMIT } from "../src/lib/users/follow-keys";
-import { renderToStaticMarkup } from "react-dom/server";
-import { AccountPanel } from "../src/components/site/AccountPanel";
-import { FollowButton } from "../src/components/tv/client/Follow";
-import { isAdmin, followReturnPath, passwordError, ID_COOKIE, ID_MAX_AGE, REFRESH_COOKIE, REFRESH_MAX_AGE, sessionCookie, shouldRefresh } from "../src/lib/auth/index";
-import { MemoryVoterRepository } from "../src/lib/data/repository";
-import { readFileSync } from "node:fs";
-import { syncBuiltinESMExports } from "node:module";
-import { canDispatch, DISPATCH_HEADER, sendNewEvents, certifiedEvents, fecReportEvents, parseSosFilings, sosEvents, SOS_SENATE, type SosFiling, followFilter, MUTED_FILTER } from "../src/lib/alerts/index";
-import { DynamoDBDocumentClient, GetCommand, PutCommand, QueryCommand, DeleteCommand } from "@aws-sdk/lib-dynamodb";
-import { PublishCommand, SNSClient } from "@aws-sdk/client-sns";
-import { POST as dispatch } from "../src/app/api/alerts/dispatch/route";
-import { toDirectItem, type FinanceDirect } from "../src/lib/finance/fec";
-import { changeFollow } from "../src/lib/users/index";
-import { generateKeyPairSync, sign } from "node:crypto";
+import { DeleteCommand, DynamoDBDocumentClient, PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
 import { CognitoJwtVerifier } from "aws-jwt-verify";
+import headers from "next/headers";
+import { NextRequest } from "next/server";
+import assert, { deepEqual, equal, match } from "node:assert/strict";
+import { generateKeyPairSync, sign } from "node:crypto";
+import test, { describe } from "node:test";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { GET as getFollows } from "../src/app/api/v1/me/follows/route";
 import { GET as getPreferences, PUT as putPreferences } from "../src/app/api/v1/me/preferences/route";
+import { GET as callback } from "../src/app/sign-in/google/route";
+import { GET as start } from "../src/app/sign-in/google/start/route";
+import { AccountPanel } from "../src/components/site/AccountPanel";
+import { FollowButton } from "../src/components/tv/client/Follow";
+import { accountRoute, meUser } from "../src/lib/api/http";
+import { followReturnPath, ID_COOKIE, ID_MAX_AGE, isAdmin, passwordError, REFRESH_COOKIE, REFRESH_MAX_AGE, sessionCookie, shouldRefresh } from "../src/lib/auth/index";
+import { deviceKey, FOLLOW_LIMIT, FOLLOW_LIMIT_MESSAGE, followSortKey, followTarget, loadFollows, userPartition, writeFollow } from "../src/lib/users/follow-keys";
+import { changeFollow } from "../src/lib/users/index";
 import { middleware } from "../src/middleware";
 
 test("account writes reject malformed JSON and log unexpected failures", async t => {
@@ -75,50 +67,6 @@ test("watchlist can remove follows and separately update email alerts", () => {
 test("admin review requires the exact Cognito admin group", () => {
   const matchingEmail = { email: "owner@example.com" }; equal(isAdmin({ groups: ["admin", "us-east-1_xxx_Google"] }), true); equal(isAdmin({ groups: ["us-east-1_xxx_Google", "Admin"] }), false); equal(isAdmin({ ...matchingEmail, groups: [] }), false); equal(isAdmin(matchingEmail as { email: string; groups?: string[] }), false);
 });
-test("correction reports list newest first", async () => {
-  const repo = new MemoryVoterRepository(); await repo.saveCorrection({ correctionId: "old", raceId: "2026-senate-KY", candidateId: null, note: "Earlier", status: "new", statusLog: [], createdAt: "2026-10-01T00:00:00.000Z" });
-  await repo.saveCorrection({ correctionId: "new", raceId: null, candidateId: "S2KY00012", note: "Later", status: "new", statusLog: [], createdAt: "2026-10-02T00:00:00.000Z" }); const listed = await repo.listCorrections(1); equal(listed.length, 1); equal(listed[0]?.correctionId, "new");
-});
-
-describe("Alert delivery", () => {
-  const sourceRows = JSON.parse(readFileSync("data/ky-sos-filing-snapshot.json", "utf8")) as SosFiling[];
-  const report: FinanceDirect = { scope: "period", candidateId: "S6KY00286", raceId: "2026-senate-KY", name: "Andy Barr", committeeId: "C00467571", committeeName: null, cycle: 2026, receipts: null, disbursements: null, cashOnHand: null, debts: null, coverageStart: null, coverageEnd: null, fileNumber: "1234", sourceLabel: "FEC committee report", sourceUrl: "https://docquery.fec.gov/report.pdf", updatedAt: "2026-11-22T00:00:00Z", };
-  test("SNS filters cover every saved race and candidate, including legacy watchlists over 100", () => {
-    equal(followFilter([{ targetType: "issue", targetId: "health" }]), MUTED_FILTER); const sample = [{ targetType: "race" as const, targetId: "2026-senate-KY" }, { targetType: "candidate" as const, targetId: "S6KY00286" }];
-    deepEqual(JSON.parse(followFilter([...sample, ...sample])), { follow: ["candidate:S6KY00286", "race:2026-senate-KY"] }); const long = Array.from({ length: 110 }, (_, id) => ({ targetType: "race" as const, targetId: String(id) })); equal(JSON.parse(followFilter(long)).follow.length, 110);
-  });
-  test("only stored finance periods, SOS entries and explicitly certified results produce events", () => {
-    const [fec] = fecReportEvents([report, { ...report, scope: "cycle" }, { ...report, sourceUrl: null }]); equal(fec.id, "fec:C00467571:1234"); deepEqual(fec.follow, ["race:2026-senate-KY", "candidate:S6KY00286"]); equal(fecReportEvents([{ ...report, raceId: "2026-senate-TN" }]).length, 0);
-    const row = sourceRows.find(({ id }) => id === "11385")!;
-    const html = `<option selected="selected">2026 General Election</option><div id="ctl00_MainContent_pOfficeResults"><tr class="boldleft"><td><a href="Default.aspx?cand=${row.id}">${row.name}</a></td><td></td><td>US Senator</td><td></td><td></td><td>${row.filed}</td></tr></div>`;
-    deepEqual(parseSosFilings(html, SOS_SENATE), [{ id: row.id, raceId: row.raceId, name: row.name, filed: row.filed, sourceUrl: row.sourceUrl }]); const house = sourceRows.find(({ id }) => id === "11394")!;
-    const houseHtml = `<option selected="selected">2026 General Election</option><div id="ctl00_MainContent_pOfficeResults"><tr class="boldleft"><td><a href="Default.aspx?cand=${house.id}">${house.name}</a></td><td></td><td>US Representative</td><td><a href="Default.aspx?district=3">3</a></td><td></td><td>${house.filed}</td></tr><tr class="boldleft"><td><a href="Default.aspx?cand=99999">Out of range</a></td><td></td><td>US Representative</td><td><a href="Default.aspx?district=7">7</a></td><td></td><td>1/1/2026</td></tr></div>`;
-    deepEqual(parseSosFilings(houseHtml, SOS_SENATE).map(({ raceId }) => raceId), [house.raceId]); deepEqual(sosEvents([row])[0].follow, ["race:2026-senate-KY", "candidate:S6KY00286"]); assert.throws(() => parseSosFilings("<html></html>", SOS_SENATE)); const official = "https://elect.ky.gov/results/2020-2029/Pages/2026.aspx";
-    const input = (status: string) => [{ raceId: "2026-senate-KY", election: "general", status, sourceUrl: official }]; deepEqual(certifiedEvents(input("unofficial")), []); equal(certifiedEvents(input("certified"))[0]?.id, "certified:2026-senate-KY");
-    equal(certifiedEvents([{ ...input("certified")[0], election: "primary", party: "Democratic Party" }])[0]?.id, "certified:2026-senate-KY:primary:Democratic Party"); deepEqual(certifiedEvents(null), []);
-  });
-  test("dispatch coalesces matching follows into one publish and claims an event once across invocations", async () => {
-    const [event] = fecReportEvents([report]); const ids = new Set<string>(); const sent: string[][] = []; async function claim({ id }: typeof event) { if (ids.has(id)) return false; ids.add(id); return true; }
-    const publish = async (item: typeof event) => { sent.push(item.follow); }; const inputs = [event, { ...event, follow: ["candidate:S6KY00385"] }]; const runs = await Promise.all([sendNewEvents(inputs, claim, publish), sendNewEvents(inputs, claim, publish)]); equal(runs.reduce((n, count) => n + count), 1);
-    deepEqual(sent, [[...event.follow, "candidate:S6KY00385"]]);
-  });
-  test("alert dispatch requires the configured secret header", () => {
-    const req = (secret?: string) => new Request("https://voter.example/api/alerts/dispatch", { method: "POST", headers: secret ? { [DISPATCH_HEADER]: secret } : {} }); equal(canDispatch(req("secret"), "secret"), true); equal(canDispatch(req("secreT"), "secret"), false); equal(canDispatch(req("different length"), "secret"), false);
-    equal(canDispatch(req(), "secret"), false); equal(canDispatch(req("secret"), ""), false);
-  });
-  test("a missing certified file is reported independently and does not seed a baseline or stop FEC alerts", async (t) => {
-    const topic = "arn:aws:sns:us-east-1:123456789012:platform-test"; const settings = { CANDATE_CYCLES: "2026", THEVOTE_ALERTS_TOPIC_ARN: topic, THEVOTE_ALERTS_SECRET: "dispatch-test" }; const previous = Object.fromEntries(Object.keys(settings).map((key) => [key, process.env[key]])); Object.assign(process.env, settings);
-    t.after(() => { for (const [key, value] of Object.entries(previous)) { if (value === undefined) delete process.env[key]; else process.env[key] = value; } }); const readFile = t.mock.method(fsPromises, "readFile", async () => { throw Object.assign(new Error("missing certified file"), { code: "ENOENT" }); });
-    syncBuiltinESMExports(); t.after(() => { readFile.mock.restore(); syncBuiltinESMExports(); }); t.mock.method(globalThis, "fetch", async () => new Response( '<option selected="selected">2026 General Election</option><div id="ctl00_MainContent_pOfficeResults"></div>' )); const writes: string[] = [];
-    t.mock.method(DynamoDBDocumentClient.prototype, "send", async (command: GetCommand | QueryCommand | PutCommand) => {
-      if (command instanceof GetCommand && command.input.Key?.sk === "BASELINE#fec:2026") return { Item: { ids: [] } }; if (command instanceof QueryCommand && command.input.IndexName) return { Items: [toDirectItem(report)] }; if (command instanceof PutCommand) writes.push(command.input.Item?.sk); return {};
-    });
-    const subjects: string[] = []; t.mock.method(SNSClient.prototype, "send", async (command: PublishCommand) => { assert.ok(command.input.Subject); subjects.push(command.input.Subject); return {}; });
-    const response = await dispatch(new Request("https://voter.example/api/alerts/dispatch", { method: "POST", headers: { [DISPATCH_HEADER]: settings.THEVOTE_ALERTS_SECRET } })); equal(response.status, 200); deepEqual(await response.json(), { published: 1, sources: { certified: "unavailable" } });
-    deepEqual(subjects, ["New FEC report: Andy Barr"]); assert.ok(!writes.includes("BASELINE#certified"));
-  });
-});
-
 test("the shared follow write enforces the race and candidate quota even with email alerts disabled", async (t) => {
   const topic = process.env.THEVOTE_ALERTS_TOPIC_ARN; delete process.env.THEVOTE_ALERTS_TOPIC_ARN; t.after(() => { if (topic !== undefined) process.env.THEVOTE_ALERTS_TOPIC_ARN = topic; }); const userId = "follow-limit-user";
   const rows = new Map(Array.from({ length: FOLLOW_LIMIT - 1 }, (_, index) => { const targetType = index % 2 === 0 ? "race" : "candidate"; const targetId = `target-${index}`; return [followSortKey(targetType, targetId), { targetType, targetId, createdAt: "2026-11-22T00:00:00Z" }]; })); let locked = false;

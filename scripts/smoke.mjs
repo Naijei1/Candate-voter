@@ -9,12 +9,7 @@ const pages = [
   "/", "/states/ky", "/finance", "/candidates", "/races/2026-senate-KY", "/races/2026-senate-KY/compare",
   "/ask", "/sources", "/privacy", "/terms", "/api/health", "/robots.txt", "/sitemap.xml",
 ];
-const redirects = {
-  "/states": "/states/ky",
-  "/polls": "/",
-  "/chat": "/ask",
-  "/agent": "/sources",
-};
+const redirects = { "/states": "/states/ky", "/polls": "/", "/chat": "/ask", "/agent": "/sources" };
 const checks = [
   ...pages.map((path) => ({ path, status: 200 })),
   ...Object.entries(redirects).map(([path, destination]) => ({ path, destination })),
@@ -28,13 +23,9 @@ const rows = await Promise.all(checks.map(async ({ path, status, destination }) 
     await response.body?.cancel();
     if (destination) {
       const location = response.headers.get("location");
-      if (![301, 302, 303, 307, 308].includes(response.status) || !location ||
-          new URL(location, origin).href !== new URL(destination, origin).href) {
-        failures.push(`expected redirect to ${destination}`);
-      }
-    } else if (response.status !== status) {
-      failures.push(`expected ${status}`);
-    }
+      const redirected = [301, 302, 303, 307, 308].includes(response.status);
+      if (!redirected || !location || new URL(location, origin).href !== origin + destination) failures.push(`expected redirect to ${destination}`);
+    } else if (response.status !== status) failures.push(`expected ${status}`);
     for (const header of destination ? [] : ["content-security-policy", "strict-transport-security", "x-frame-options"]) {
       if (!response.headers.get(header)) failures.push(`missing ${header}`);
     }

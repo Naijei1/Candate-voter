@@ -7,25 +7,13 @@ async function main(): Promise<void> {
   const { races, candidates } = kyBallotSeed();
   for (const race of races) await repo.upsertRace(race);
   const keptNewer: string[] = [];
-  for (const candidate of candidates) {
-    const result = await repo.upsertCandidate(candidate);
-    if (result === "kept-newer") keptNewer.push(candidate.candidateId);
-  }
+  for (const row of candidates) if (await repo.upsertCandidate(row) === "kept-newer") keptNewer.push(row.candidateId);
   const check = await repo.listCandidatesForRace("2026-senate-KY");
-  console.log(
-    JSON.stringify(
-      {
-        dryRun,
-        table: process.env.CANDATE_TABLE_NAME?.trim() || "candate-voter",
-        races: races.length,
-        candidates: candidates.length,
-        keptNewer,
-        senateReadBack: check.map((candidate) => candidate.displayName).sort(),
-      },
-      null,
-      2,
-    ),
-  );
+  console.log(JSON.stringify({
+    dryRun, table: process.env.CANDATE_TABLE_NAME?.trim() || "candate-voter",
+    races: races.length, candidates: candidates.length, keptNewer,
+    senateReadBack: check.map(candidate => candidate.displayName).sort()
+  }, null, 2));
 }
 
 main().catch((error: unknown) => {

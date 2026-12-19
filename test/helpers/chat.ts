@@ -4,8 +4,8 @@ import { type ConverseFn, type ConverseResponse } from "../../src/lib/chat/brows
 import { type MemoryVoterRepository } from "../../src/lib/data/repository";
 
 export function scripted(steps: ConverseResponse[]) {
-  const seen: Array<{ system: string; messages: string }> = [];
-  const converse: ConverseFn = async input => { const step = steps[seen.length]; seen.push({ system: input.system, messages: JSON.stringify(input.messages) }); if (!step) throw new Error("unexpected converse call"); return step; };
+  const seen: Array<{ modelId: string; skipPartisanTopic?: boolean; system: string; messages: string }> = [];
+  const converse: ConverseFn = async input => { const step = steps[seen.length]; seen.push({ modelId: input.modelId, skipPartisanTopic: input.skipPartisanTopic, system: input.system, messages: JSON.stringify(input.messages) }); if (!step) throw new Error("unexpected converse call"); return step; };
   return Object.defineProperty(Object.assign(converse, { seen }), "calls", { get: () => seen.length }) as ConverseFn & { seen: typeof seen; readonly calls: number };
 }
 

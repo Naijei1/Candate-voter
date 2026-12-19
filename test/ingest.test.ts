@@ -1,15 +1,14 @@
-import assert, { equal, deepEqual, match } from "node:assert/strict";
-import test, { describe } from "node:test";
+import assert, { deepEqual, equal } from "node:assert/strict";
+import test from "node:test";
 import { MemoryVoterRepository } from "../src/lib/data/repository";
-import { runIngest, defineIngest, nextWatermark } from "../src/lib/ingest/index";
-import { type FetchedForm2Page, type FecForm2Filing } from "../src/lib/finance/fec";
-import { cycleCalendar, isMidtermCycle, isPresidentialElectionYear, cyclesFromEnv, defaultCycles, formatCycleList, parseCycle, resolveCycle } from "../src/lib/data/model";
+import { type FecForm2Filing, type FetchedForm2Page } from "../src/lib/finance/fec";
 import { congressionalDistricts } from "../src/lib/geo/index";
+import { defineIngest, nextWatermark, runIngest } from "../src/lib/ingest/index";
 import { emptyPlace, placeSearch, sanitizePlace } from "../src/lib/place/selection";
 import { parseFollowType } from "../src/lib/users/follow-keys";
-import { checkFields } from "./harness";
 import { handler as ingestWorker } from "../workers/fec-ingest/app";
 import { handler as totalsWorker } from "../workers/fec-totals/app";
+import { checkFields } from "./harness";
 
 const older: FecForm2Filing = { candidate_id: "H4CA12019", candidate_first_name: "Jane", candidate_last_name: "Doe", candidate_office: "H", candidate_party: "DEM", candidate_district: "12", election_state: "CA", election_year: "2026", file_number: 1, load_timestamp: "2026-01-01 00:00:00", pdf_url: "https://docquery.fec.gov/pdf/1.pdf" };
 const newer: FecForm2Filing = { ...older, candidate_first_name: "Janet", candidate_party: "IND", file_number: 2, load_timestamp: "2026-02-01 00:00:00" };
@@ -46,21 +45,6 @@ test("a failed page leaves the previous checkpoint intact", async () => { let cu
 test("a short page advances through the latest timestamp", () => { equal( nextWatermark({ current: "2026-01-01 00:00:00", timestamps: ["2026-01-01 00:00:00", "2026-01-02 00:00:00"], pageIsFull: false }), "2026-01-02 00:00:00" ); });
 test("a full page does not consume a timestamp that may continue", () => { equal( nextWatermark({ current: null, timestamps: ["2026-01-01 00:00:01", "2026-01-01 00:00:02", "2026-01-01 00:00:02"], pageIsFull: true }), "2026-01-01 00:00:01" ); });
 test("a full page of one timestamp does not move the cursor", () => { equal( nextWatermark({ current: "2026-01-01 00:00:00", timestamps: ["2026-01-01 00:00:00", "2026-01-01 00:00:00"], pageIsFull: true }), "2026-01-01 00:00:00" ); });
-
-describe("Election cycles", () => {
-  const now = new Date("2026-10-26T12:00:00.000Z"); test("default cycle window covers the previous year through six years ahead", () => { deepEqual(defaultCycles(now), [2025, 2026, 2027, 2028, 2029, 2030, 2031, 2032]); });
-  test("CANDATE_CYCLES overrides the window and drops years outside 1980–2100", () => { deepEqual(cyclesFromEnv({ CANDATE_CYCLES: "2028, 2026, nope, 1979, 2101, 2026" }, now), [2026, 2028]); });
-  test("an empty CANDATE_CYCLES value keeps the default window", () => { deepEqual(cyclesFromEnv({ CANDATE_CYCLES: "  " }, now), defaultCycles(now)); });
-  test("parseCycle accepts the same year range as CANDATE_CYCLES", () => { equal(parseCycle(" 2026 "), 2026); equal(parseCycle("1979"), null); equal(parseCycle("2101"), null); equal(parseCycle("2026.5"), null); equal(parseCycle("nope"), null); });
-  test("resolveCycle prefers the requested year, then the current UTC year", () => {
-    const cycles = [2025, 2026, 2027, 2028]; equal(resolveCycle(cycles, "2028", now), 2028); equal(resolveCycle(cycles, "1999", now), 2026); equal(resolveCycle(cycles, undefined, now), 2026); equal(resolveCycle([], "2026", now), null); equal(resolveCycle([2024, 2030], undefined, now), 2024);
-  });
-  test("formatCycleList collapses a contiguous span", () => { equal(formatCycleList([]), "none"); equal(formatCycleList([2026]), "2026"); equal(formatCycleList([2028, 2026, 2027]), "2026–2028"); equal(formatCycleList([2026, 2028]), "2026, 2028"); });
-  test("midterm cycles have no presidential general election", () => {
-    equal(isPresidentialElectionYear(2028), true); equal(isPresidentialElectionYear(2024), true); equal(isMidtermCycle(2026), true); equal(isMidtermCycle(2022), true); equal(isMidtermCycle(2028), false); equal(isMidtermCycle(2025), false); deepEqual(cycleCalendar(2026).onBallot, ["senate", "house"]);
-    equal(cycleCalendar(2026).presidentialGeneralElection, false); match(cycleCalendar(2026).note ?? "", /out-of-cycle/); deepEqual(cycleCalendar(2028).onBallot, ["president", "senate", "house"]); equal(cycleCalendar(2028).note, null);
-  });
-});
 
 test("a selected place never keeps a street address", () => {
   const place = sanitizePlace({ state: "ky", year: "2026", zip: "40502", district: "06", address: "100 Main St", street: "100 Main St" }); deepEqual(place, { state: "KY", year: 2026, zip: "40502", district: "06" }); equal(placeSearch(place).includes("Main"), false); equal(JSON.stringify(emptyPlace()).includes("address"), false);

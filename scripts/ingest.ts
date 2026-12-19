@@ -1,97 +1,48 @@
+import { parseArgs } from "node:util";
 import { runCli } from "./_lib/cli";
 import { candidateStatesFromEnv } from "../src/lib/data/model";
 import { createDynamoRepository, MemoryVoterRepository, type VoterRepository } from "../src/lib/data/repository";
 import { FecClient, fecApiKeyFromEnv, fecHourlyLimitFromEnv } from "../src/lib/finance/fec";
 import { runIngest } from "../src/lib/ingest/index";
 
-type Cli = { dryRun: boolean; resetWatermark: boolean; maxPages?: number; from?: string; };
+function positiveInt(value?: string) {
+  const n = Number(value);
+  return Number.isInteger(n) && n > 0 ? n : undefined;
+}
 
-async function main(): Promise<void> {
-  const cli = parseArgs(process.argv.slice(2));
+runCli(async () => {
+  const flag = { type: "boolean", default: false } as const;
+  const { values: args } = parseArgs({ options: {
+    "dry-run": flag, "reset-watermark": flag, help: flag, "max-pages": { type: "string" }, from: { type: "string" }
+  } });
+  if (args.help) return console.log("Usage: npm run ingest -- [--dry-run] [--max-pages N] [--from TIMESTAMP] [--reset-watermark]");
+  const dryRun = args["dry-run"], maxPages = positiveInt(args["max-pages"]);
+  if ("max-pages" in args && !maxPages) throw new Error("--max-pages requires a positive integer");
+  if (args.from === "") throw new Error("--from requires a FEC load timestamp");
+  const repo: VoterRepository = dryRun ? new MemoryVoterRepository() : createDynamoRepository();
   const fec = new FecClient({
     apiKey: fecApiKeyFromEnv(),
     baseUrl: process.env.FEC_API_BASE_URL,
     minDelayMs: positiveInt(process.env.FEC_MIN_DELAY_MS) ?? 250,
     hourlyLimit: fecHourlyLimitFromEnv(),
   });
-  const repo: VoterRepository = cli.dryRun
-    ? new MemoryVoterRepository()
-    : createDynamoRepository();
-
   const summary = await runIngest({
-    repo,
-    fec,
-    states: candidateStatesFromEnv(),
-    dryRun: cli.dryRun,
-    resetWatermark: cli.resetWatermark,
-    maxPages: cli.maxPages,
-    perPage: positiveInt(process.env.INGEST_PER_PAGE),
-    minLoadTimestamp: cli.from,
+    repo, fec, dryRun, maxPages, states: candidateStatesFromEnv(), resetWatermark: args["reset-watermark"],
+    perPage: positiveInt(process.env.INGEST_PER_PAGE), minLoadTimestamp: args.from
   });
-
-  const proof = cli.dryRun ? await readBack(repo, summary.cyclesTouched) : undefined;
+  const proof = dryRun ? await readBack(repo, summary.cyclesTouched) : undefined;
   console.log(JSON.stringify({ summary, proof }, null, 2));
-}
+}, "Ingest failed");
 
-async function readBack(
-  repo: VoterRepository,
-  cycles: number[],
-): Promise<unknown> {
-  const watermarkRow = await repo.getWatermark();
+async function readBack(repo: VoterRepository, cycles: number[]) {
   const races = [];
-  for (const cycle of cycles) {
-    for (const race of await repo.listRacesByCycle(cycle)) {
-      const candidates = await repo.listCandidatesForRace(race.raceId);
-      races.push({
-        race,
-        candidates: await Promise.all(
-          candidates.slice(0, 3).map(async (candidate) => ({
-            candidate,
-            filings: await repo.listFilingsForCandidate(candidate.candidateId),
-          })),
-        ),
-      });
-    }
+  for (const cycle of cycles) for (const race of await repo.listRacesByCycle(cycle)) {
+    const rows = await repo.listCandidatesForRace(race.raceId);
+    const candidates = await Promise.all(rows.slice(0, 3).map(async candidate => ({
+      candidate, filings: await repo.listFilingsForCandidate(candidate.candidateId)
+    })));
+    races.push({ race, candidates });
+    if (races.length === 5) return { watermark: await repo.getWatermark(), races };
   }
-
-  return { watermark: watermarkRow, races: races.slice(0, 5) };
+  return { watermark: await repo.getWatermark(), races };
 }
-
-function parseArgs(argv: string[]): Cli {
-  const cli: Cli = { dryRun: false, resetWatermark: false };
-  for (let i = 0; i < argv.length; i += 1) {
-    const arg = argv[i];
-    if (arg === "--dry-run") cli.dryRun = true;
-    else if (arg === "--reset-watermark") cli.resetWatermark = true;
-    else if (arg === "--max-pages") {
-      cli.maxPages = requiredInt(argv[i + 1], "--max-pages");
-      i += 1;
-    } else if (arg === "--from") {
-      const value = argv[i + 1];
-      if (!value) throw new Error("--from requires a FEC load timestamp");
-      cli.from = value;
-      i += 1;
-    } else if (arg === "--help") {
-      console.log("Usage: npm run ingest -- [--dry-run] [--max-pages N] [--from TIMESTAMP] [--reset-watermark]");
-      process.exit(0);
-    } else {
-      throw new Error(`Unknown argument ${arg}`);
-    }
-  }
-  return cli;
-}
-
-function requiredInt(value: string | undefined, flag: string): number {
-  const parsed = positiveInt(value);
-  if (!parsed) throw new Error(`${flag} requires a positive integer`);
-  return parsed;
-}
-
-function positiveInt(value: string | undefined): number | undefined {
-  if (!value?.trim()) return undefined;
-  const parsed = Number(value);
-  if (!Number.isInteger(parsed) || parsed <= 0) return undefined;
-  return parsed;
-}
-
-runCli(main, "Ingest failed");
