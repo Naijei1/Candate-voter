@@ -82,12 +82,10 @@ dialog::backdrop { background: rgb(17 19 22 / 55%); }
 .em-svg a:focus-visible .em-d { stroke: var(--focus); stroke-width: 5; }
 .em-c.pick.on { fill: #fff; }
 .em-l { fill: #fff; font: 700 28px/1 var(--sans); text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: rgb(20 23 26 / 55%); stroke-width: 3px; pointer-events: none; }
-.ab-f input::placeholder { color: var(--text-subtle); }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes belt-l { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @keyframes belt-r { from { transform: translateX(-50%); } to { transform: translateX(0); } }
 .tk-tag::before { content: ""; background: var(--on-accent); box-shadow: none; }
-.zipf-f input::placeholder { font-weight: 400; }
 @media (max-width: 760px) {
   .geo-l:not(.live) { display: none; }
   .geo-l.live { font-size: 28px; }
@@ -99,20 +97,17 @@ dialog::backdrop { background: rgb(17 19 22 / 55%); }
   .hist-t td[data-label]::before { content: attr(data-label); display: block; font-size: 14px; font-weight: 700; color: var(--ink-2); margin-bottom: 4px; }
 }
 input::placeholder, textarea::placeholder { color: var(--text-muted); opacity: 1; }
-.zipf-f input::placeholder { opacity: 1; }
 .hdr::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 4px; pointer-events: none;
-  background: linear-gradient(180deg, var(--flag-red) 0 33.34%, var(--flag-white) 33.34% 66.67%, var(--flag-blue) 66.67% 100%);
+  background: linear-gradient(180deg, var(--accent) 0 33.34%, var(--flag-white) 33.34% 66.67%, var(--flag-blue) 66.67% 100%);
 }
 .hs::before {
   content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: min(var(--wrap), calc(100% - 32px)); height: 3px; pointer-events: none;
-  background: linear-gradient(90deg, var(--flag-red) 0 33.34%, var(--flag-white) 33.34% 66.67%, var(--flag-blue) 66.67% 100%); border-radius: 2px; display: none; }
+  background: linear-gradient(90deg, var(--accent) 0 33.34%, var(--flag-white) 33.34% 66.67%, var(--flag-blue) 66.67% 100%); border-radius: 2px; display: none; }
 .hs + .hs::before { display: block; }
-:root:not([data-theme="dark"]) .hs::before { background: linear-gradient(90deg, #B22234 0 33.34%, #C9CFDA 33.34% 66.67%, #1F3A7A 66.67% 100%); }
 .geo-s.live .geo-p { fill: var(--map-ky); stroke: #fff; }
 .geo-s.live:focus-visible .geo-p { fill: #6B9BFF; }
 @media (hover: hover) and (pointer: fine) { .geo-s.live:hover .geo-p { fill: #6B9BFF; } }
 .hs + .hs::before, .hs::before { display: none; }
 .lean::before, .lean::after { display: none; }
-.zipf-f input::placeholder { color: var(--text-muted); }
 .em-l.sm { font-size: 22px; }

@@ -2,7 +2,7 @@ import React, { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode, Ref } fro
 import { Icon, type IconName } from "./Icon";
 import Link from "next/link";
 import { cx } from "./cx";
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "icon";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "icon";
 export type ButtonSize = "sm" | "md" | "lg";
 type Common = ({
   variant: ButtonVariant;

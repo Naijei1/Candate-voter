@@ -14,10 +14,10 @@ export function SignInForm({ configured, googleError, googleUrl = null, returnTo
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const banner = googleError && <p role="alert" className="notice [padding:12px_16px] rounded-[12px] [background:var(--surface)] text-(--text) [&_p]:max-w-[none]">Google sign-in didn&apos;t finish. Please try again.</p>;
+  const banner = googleError && <p role="alert" className="notice [padding:12px_16px] rounded-card [background:var(--surface)] text-(--text)">Google sign-in didn&apos;t finish. Please try again.</p>;
 
   if (!configured) {
-    return <>{banner}<p className="notice [padding:12px_16px] rounded-[12px] [background:var(--surface)] text-(--text) [&_p]:max-w-[none]">Sign-in unavailable.</p></>;
+    return <>{banner}<p className="notice [padding:12px_16px] rounded-card [background:var(--surface)] text-(--text)">Sign-in unavailable.</p></>;
   }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -124,7 +124,7 @@ export function SignInForm({ configured, googleError, googleUrl = null, returnTo
         {title}
       </Button>
       {message ? (
-        <p role="status" className="notice [padding:12px_16px] rounded-[12px] [background:var(--surface)] text-(--text) [&_p]:max-w-[none]">
+        <p role="status" className="notice [padding:12px_16px] rounded-card [background:var(--surface)] text-(--text)">
           {message}
         </p>
       ) : null}

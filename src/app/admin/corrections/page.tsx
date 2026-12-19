@@ -1,5 +1,5 @@
+import { TextLink } from "@/components/ui/TextLink";
 import { buildMetadata } from "@/lib/seo";
-import Link from "next/link";
 import { AdminDenied } from "@/components/admin/AdminDenied";
 import { ReviewList } from "@/components/admin/ReviewList";
 import { adminActor } from "@/lib/auth/guards";
@@ -17,7 +17,7 @@ export default async function CorrectionsQueuePage() {
     const items = await createDynamoRepository().listCorrections(50);
     return (
       <article className={wrapperClasses}>
-        <p><Link href="/admin">Admin</Link></p>
+        <p><TextLink href="/admin">Admin</TextLink></p>
         <h1>Review queue</h1>
         <p>new, reviewing, fixed, or rejected. Reports are not published on the race page.</p>
         <ReviewList items={items} />
@@ -28,14 +28,10 @@ export default async function CorrectionsQueuePage() {
     return (
       <article className={wrapperClasses}>
         <h1>Review queue</h1>
-        <p className="notice [padding:12px_16px] rounded-[12px] [background:var(--surface)] text-(--text) [&_p]:max-w-[none] notice-error" role="alert">Could not load reports.</p>
+        <p className="notice [padding:12px_16px] rounded-card [background:var(--surface)] text-(--text) notice-error" role="alert">Could not load reports.</p>
       </article>
     );
   }
 }
 
-const wrapperClasses = [
-  "wrap [@media(max-width:760px)]:[padding-inline:16px] [margin:0_auto]",
-  "[max-width:calc(var(--content)_+_2_*_var(--gutter))] [padding-inline:var(--gutter)]",
-  "[&.page-top]:[padding-top:var(--page-top)] [&.page-top_>_h1:first-child]:mt-0 [&.page-top_>_.crumbs_+_h1]:mt-0",
-].join(" ");
+const wrapperClasses = "wrap [margin:0_auto] [max-width:calc(var(--content)_+_2_*_var(--gutter))] [padding-inline:var(--gutter)]";

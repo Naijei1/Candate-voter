@@ -42,7 +42,7 @@ export function PrimaryNav() {
   const current = sectionOf(pathname);
   const inView = useSectionInView(pathname === "/");
   return (
-    <nav className="nav flex min-w-0 flex-auto items-stretch self-stretch [@media(max-width:1023px)]:hidden [&_.nav-b]:text-[14px] [&_.nav-b]:text-(--text-muted)" aria-label="Primary">
+    <nav className="nav flex min-w-0 flex-auto items-stretch self-stretch" aria-label="Primary">
       {PRIMARY.map((item) => (
         <Link
           className="relative inline-flex min-h-(--hdr-h) items-center gap-1 px-[11px] whitespace-nowrap [font:600_14px/1.2_var(--sans)] text-(--text-muted) no-underline hover:bg-[rgb(var(--fg-rgb)_/_5%)] hover:text-(--text) aria-[current=page]:text-(--text) data-inview:text-(--text) focus-visible:outline-offset-[-3px]"
@@ -50,7 +50,7 @@ export function PrimaryNav() {
           {item.label}
         </Link>
       ))}
-      <DropdownMenu label="More" trigger={<>More <span aria-hidden="true">▾</span></>} triggerClassName="nav-b inline-flex items-center gap-[4px] min-h-[44px] [padding:0_12px] rounded-[12px] text-[16px] font-semibold text-(--ink) no-underline [background:none] [border:0] cursor-pointer whitespace-nowrap [&:hover]:[background:var(--band)] [@media(max-width:1180px)]:[padding:0_8px] [@media(max-width:1180px)]:text-[16px]" current={MORE.some(({id})=>id===(current??inView))} items={MORE.map(item=>({kind:"link",label:menuLabel(item),href:item.href,current:item.id===current}))}/>
+      <DropdownMenu label="More" trigger={<>More <span aria-hidden="true">▾</span></>} triggerClassName="nav-b whitespace-nowrap" current={MORE.some(({id})=>id===(current??inView))} items={MORE.map(item=>({kind:"link",label:menuLabel(item),href:item.href,current:item.id===current}))}/>
     </nav>
   );
 }

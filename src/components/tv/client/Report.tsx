@@ -83,7 +83,7 @@ export function ReportDialog() {
   return (
     <Sheet title="Report an error" open={open} onClose={() => setOpen(false)} initialFocus={whatRef}>
       <form className="ui-report" onSubmit={submit} noValidate>
-        <div className="field flex flex-col gap-[6px] [&_label]:text-[16px] [&_label]:font-semibold">
+        <div className="field flex flex-col gap-[6px]">
           <Textarea
             label="What is wrong?"
             ref={whatRef}
@@ -95,7 +95,7 @@ export function ReportDialog() {
             placeholder="For example: the filing date for this candidate is wrong…"
           />
         </div>
-        <div className="field flex flex-col gap-[6px] [&_label]:text-[16px] [&_label]:font-semibold">
+        <div className="field flex flex-col gap-[6px]">
           <Input
             label="Link to a source that shows the right information (optional)"
             id="rp-src"
@@ -106,7 +106,7 @@ export function ReportDialog() {
             placeholder="https://"
           />
         </div>
-        <div className="field flex flex-col gap-[6px] [&_label]:text-[16px] [&_label]:font-semibold">
+        <div className="field flex flex-col gap-[6px]">
           <Input label="Page" id="rp-page" readOnly value={page} />
         </div>
         <div className="hp" aria-hidden="true">

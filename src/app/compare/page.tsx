@@ -9,7 +9,7 @@ export const metadata = pageMeta({ title: "Compare", path: "/compare" });
 
 export default function ComparePage() {
   return (
-    <div className="page-root [@media(min-width:761px)]:pt-[32px] [@media(max-width:600px)]:[&_.sec-head]:flex-wrap [@media(max-width:600px)]:[&_.sec-head]:items-start [@media(max-width:760px)]:[&:has(.nf)_>_.lede]:mt-[8px] hub [&_.hs]:pt-[24px] [&_.ab]:[margin-inline:0]">
+    <div className="page-root hub">
       <PageShell
         nested
         title="Compare"

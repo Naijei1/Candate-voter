@@ -25,7 +25,7 @@ export default function MeasuresPage() {
       </p>
       <NextNote>Certified statewide measures, each with its own page.</NextNote>
       <Section headingId="h-mf" title="What each measure page will show">
-        <ul className="ruled-l [&_li]:max-w-[none] [&_li]:[border-bottom:1px_solid_var(--border)] [&_li]:[padding:10px_0] [&_li]:min-h-[44px] [&_li]:flex [&_li]:items-center [border-top:1px_solid_var(--border)] mt-[12px]" role="list">
+        <ul className="ruled-l [border-top:1px_solid_var(--border)] mt-[12px]" role="list">
           {FIELDS.map((field) => (
             <li key={field}>{field}</li>
           ))}

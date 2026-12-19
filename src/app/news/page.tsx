@@ -1,8 +1,8 @@
+import { TextLink } from "@/components/ui/TextLink";
 import { PageShell } from "@/components/page/PageShell";
 import { EmptyState } from "@/components/page/EmptyState";
 import { SourceFooter } from "@/components/page/SourceFooter";
 import { pageMeta } from "@/lib/core/meta";
-import Link from "next/link";
 import { NewsFeed, type FeedCard } from "@/components/tv/client/NewsFeed";
 import { NewsSources } from "@/components/tv/NewsSources";
 import { StatePick } from "@/components/tv/StatePick";
@@ -23,7 +23,7 @@ export default async function NewsPage() {
     <PageShell
       title="News"
       crumbs={[{ href: "/", label: "Home" }, { label: "News" }]}
-      actions={<p className="nf-live [&_.dot]:w-[8px] [&_.dot]:h-[8px] [&_.dot]:rounded-[50%] [&_.dot]:[background:var(--accent)] [&_.dot]:[box-shadow:0_0_0_2px_var(--bg)] inline-flex items-center gap-[8px] [font:600_16px/1_var(--sans)] text-(--text)">
+      actions={<p className="nf-live inline-flex items-center gap-[8px] [font:600_16px/1_var(--sans)] text-(--text)">
           <span className="dot" aria-hidden="true" />
           Checked every hour
         </p>}
@@ -37,7 +37,7 @@ export default async function NewsPage() {
       {directory ? <NewsSources directory={directory} /> : null}
       <StatePick to="news" label="News sources in another state" />
       <SourceFooter>
-        Headlines link to the original story. We never copy article text or give it to the AI Tool. <Link href="/sources">All sources</Link>
+        Headlines link to the original story. We never copy article text or give it to the AI Tool. <TextLink href="/sources">All sources</TextLink>
       </SourceFooter>
     </PageShell>
   );

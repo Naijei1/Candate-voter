@@ -103,7 +103,7 @@ export function applyAskBinding(
   };
 }
 
-export function useChat() {
+export function useChat(persist = true) {
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [draft, setDraftState] = useState("");
   const [threadId, setThreadId] = useState<string | undefined>(undefined);
@@ -128,7 +128,7 @@ export function useChat() {
   }, []);
 
   const syncBinding = useCallback((key: string) => {
-    const stored = readSession();
+    const stored = persist ? readSession() : null;
     const applied = applyAskBinding(
       {
         bindingKey: bindingRef.current,
@@ -156,10 +156,10 @@ export function useChat() {
     setDraftState(applied.state.draft);
     setTurns(applied.state.turns);
     setReady(true);
-  }, []);
+  }, [persist]);
 
   useEffect(() => {
-    if (!ready || !bindingRef.current) return;
+    if (!persist || !ready || !bindingRef.current) return;
     if (turns.length === 0 && threadId == null) {
       const stored = readSession();
       if (stored && stored.bindingKey !== bindingRef.current && stored.turns.length > 0) return;
@@ -172,7 +172,7 @@ export function useChat() {
       draft,
       turns: persistable(turns),
     });
-  }, [ready, threadId, draft, turns]);
+  }, [persist, ready, threadId, draft, turns]);
 
   const run = useCallback(
     async (message: string, context: ChatContextInput, assistantId: string, flight: number) => {

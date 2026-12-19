@@ -1,3 +1,4 @@
+import { TextLink } from "@/components/ui/TextLink";
 import { wrapperClasses } from "@/components/page/PageShell";
 import { Section, sectionClasses, sectionTitleClasses } from "@/components/page/Section";
 import { SourceFooter } from "@/components/page/SourceFooter";
@@ -36,7 +37,7 @@ type CalendarRow = { label: string; date: string; sourceUrl: string; sourceName:
 
 function Silhouette({ viewBox, paths }: { viewBox: string; paths: string[] }) {
   return (
-    <svg className="sil w-[120px] h-[56px] [fill:var(--navy-400)] flex-none [@media(max-width:760px)]:w-[56px] [@media(max-width:760px)]:h-[28px]" viewBox={viewBox} aria-hidden="true">
+    <svg className="sil w-[120px] h-[56px] [fill:var(--navy-400)] flex-none" viewBox={viewBox} aria-hidden="true">
       {paths.map((d, index) => (
         <path key={index} d={d} fillRule="evenodd" />
       ))}
@@ -46,9 +47,9 @@ function Silhouette({ viewBox, paths }: { viewBox: string; paths: string[] }) {
 
 function StateTitle({ code, name, title = name, silhouette }: { code: string; name: string; title?: string; silhouette: React.ReactNode }) {
   return (
-    <div className="stitle flex items-center justify-between gap-[16px] mt-[16px] [@media(max-width:760px)]:flex-wrap [@media(max-width:760px)]:justify-between [@media(max-width:760px)]:mt-[12px] [@media(max-width:760px)]:[&_.t-h1]:text-[28px] [@media(max-width:760px)]:[&_.ui-btn]:min-h-[44px] [@media(max-width:760px)]:[&_.ui-btn]:[padding:0_14px] [@media(max-width:760px)]:[&_.ui-btn]:text-[16px] [@media(max-width:760px)]:[&_.sname]:gap-[8px] [@media(max-width:760px)]:[&_.sname]:min-w-0 [@media(min-width:761px)]:[body:has(#v-statewide)_&]:mt-[8px] [@media(max-width:760px)]:items-start [@media(max-width:760px)]:[gap:8px_16px] [@media(max-width:760px)]:[&_.sname]:[flex:1_1_100%] [@media(max-width:760px)]:[&_.ui-btn.follow]:ml-0 [@media(max-width:760px)]:[&_.follow]:ml-0">
+    <div className="stitle flex items-center justify-between gap-[16px] mt-[16px]">
       <div className="sname flex items-center gap-[16px] min-w-0">
-        <h1 className="t-h1 [&.pt]:mt-[8px] [@media(max-width:760px)]:text-[36px] [@media(max-width:760px)]:[body:has(.chead)_&.pt]:text-[28px] [@media(max-width:760px)]:[body:has(.chead)_&.pt]:pt-[12px] [text-wrap:balance] text-(--text) [font:700_var(--fs-5)/1.15_var(--serif)] tracking-[-.02em]">{title}</h1>
+        <h1 className="t-h1 [text-wrap:balance] text-(--text) [font:700_var(--fs-5)/1.15_var(--serif)] tracking-[-.02em]">{title}</h1>
         {silhouette}
       </div>
       <FollowButton type="jurisdiction" id={`state-${code}`} name={name} />
@@ -58,7 +59,7 @@ function StateTitle({ code, name, title = name, silhouette }: { code: string; na
 
 function Stats({ items }: { items: Array<[string, string | number, "sm"?]> }) {
   return (
-    <dl className="stats grid grid-cols-[repeat(3,_minmax(0,_1fr))] rounded-none [margin:24px_0_0] [&_>_div]:flex [&_>_div]:[flex-direction:column-reverse] [&_>_div]:items-start [&_>_div]:text-left [&_dt]:mt-[4px] [&_dd]:m-0 [&_dd]:[font:700_36px/1.15_var(--serif)] [&.sm_dd]:text-[28px] [&.two]:grid-cols-[repeat(2,_minmax(0,_1fr))] [&.two]:max-w-[560px] [@media(max-width:760px)]:[padding:14px_0] [@media(max-width:760px)]:[&_dd]:text-[28px] [@media(max-width:760px)]:[&_dd.sm]:text-[22px] [@media(max-width:760px)]:[&_dt]:text-[14px] [@media(max-width:760px)]:[&_>_div]:[padding:8px_4px] [background:none] [border:0] [padding:12px_0] gap-0 mt-[16px] [&_>_div]:[background:none] [&_>_div]:[border:0] [&_>_div]:[padding:4px_12px] [&_>_div]:justify-end [&_>_div_+_div]:[border-left:1px_solid_var(--border)] [&_dd]:text-[48px] [&_dd]:font-bold [&_dd]:tracking-[-.02em] [&_dd]:tabular-nums [&_dd.sm]:text-[28px] [&_dt]:text-[14px] [&_dt]:text-(--text-muted) [&_dt]:leading-[1.25] [&_>_div]:[border-color:var(--navy-600)] [@media(max-width:760px)]:gap-[8px] [@media(max-width:760px)]:mt-[8px] [@media(max-width:760px)]:[&_>_div]:rounded-[12px] [&_>_div]:rounded-none [&_dt]:font-semibold [&_dd]:text-(--text) [border-top:1px_solid_var(--border)] [border-bottom:1px_solid_var(--border)] [&_>_div:first-child]:pl-0">
+    <dl className="stats grid grid-cols-[repeat(3,_minmax(0,_1fr))] rounded-none [margin:24px_0_0] [background:none] [border:0] [padding:12px_0] gap-0 mt-[16px] [border-top:1px_solid_var(--border)] [border-bottom:1px_solid_var(--border)]">
       {items.map(([term, value, size]) => (
         <div key={term}>
           <dt>{term}</dt>
@@ -76,7 +77,7 @@ function SetHead({ id, race }: { id: string; race: RaceView }) {
         <h2 id={id} className={sectionTitleClasses}>
           Candidates for {race.office === "senate" ? race.title : race.title.replace("U.S. ", "")}
         </h2>
-        {race.subtitle ? <p className="sec-sub text-(--text-muted) [@media(min-width:761px)]:text-[16px] text-(--ink-2) mt-[6px] max-w-[64ch]">{race.subtitle}</p> : null}
+        {race.subtitle ? <p className="sec-sub text-(--text-muted) text-(--ink-2) mt-[6px] max-w-[64ch]">{race.subtitle}</p> : null}
       </div>
       <Link className="viewall" href={`/races/${race.raceId}`}>
         Race page
@@ -98,24 +99,24 @@ export function CoveredState({ state }: { state: FullStateConfig }) {
   const split = map.counties.filter((county) => county.districts.length > 1).length;
   const compact = new Set<string>(state.mapHints.compactLabelDistricts);
   const filingSource = (
-    <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={state.filings.href} icon>
+    <ExtLink className="xl" href={state.filings.href} icon>
       {state.filings.name} filings
     </ExtLink>
   );
 
   const statewide = (
-    <div className="sw-g [&_.mapscroll]:max-h-[400px] [@media(max-width:1000px)]:grid-cols-[minmax(0,_1fr)] [@media(max-width:1000px)]:gap-0 [@media(max-width:760px)]:[&_.mapscroll]:max-h-[200px] [@media(max-width:760px)]:[&_.zoom]:left-[4px] [@media(max-width:760px)]:[&_.zoom]:top-[4px] [@media(max-width:760px)]:[&_.legend]:hidden [@media(max-width:760px)]:[&_.kymap]:mt-0! [@media(max-width:760px)]:[body:has(#v-statewide)_&]:flex [@media(max-width:760px)]:[body:has(#v-statewide)_&]:flex-col [@media(min-width:761px)]:[body:has(#v-statewide)_&]:mt-[20px] [@media(min-width:761px)]:[body:has(#v-statewide)_&]:[align-items:start] grid grid-cols-[minmax(0,_5fr)_minmax(0,_7fr)] gap-[40px] [align-items:start] mt-[8px]">
-      <div className="sw-l [@media(max-width:760px)]:[body:has(#v-statewide)_&]:[order:1] [@media(max-width:760px)]:[body:has(#v-statewide)_&]:mt-[8px] [@media(min-width:761px)]:[body:has(#v-statewide)_&_.mapbox]:mt-0">
+    <div className="sw-g grid grid-cols-[minmax(0,_5fr)_minmax(0,_7fr)] gap-[40px] [align-items:start] mt-[8px]">
+      <div className="sw-l">
         <ZoomBox>
-          <svg className="kymap w-full h-auto block [&_a:focus-visible]:[outline:none] [&_.lbl.sm]:text-[18px] [&_.lbl.on]:[fill:var(--bg)]" viewBox={map.viewBox} role="img" aria-label={`${state.name}. Every county votes in the U.S. Senate race.`}>
+          <svg className="kymap w-full h-auto block" viewBox={map.viewBox} role="img" aria-label={`${state.name}. Every county votes in the U.S. Senate race.`}>
             {map.counties.map((county) => (
               <path key={county.fips} className="cty in" d={county.d} />
             ))}
           </svg>
         </ZoomBox>
-        <div className="legend flex flex-wrap [gap:8px_24px] mt-[12px] text-[16px] text-(--ink-2) items-center [&_span]:inline-flex [&_span]:items-center [&_span]:gap-[8px] [&_.hint]:ml-auto [@media(max-width:760px)]:[&_.hint]:ml-0">
+        <div className="legend flex flex-wrap [gap:8px_24px] mt-[12px] text-[16px] text-(--ink-2) items-center">
           <span>
-            <i className="sw inline-block w-[16px] h-[16px] [background:var(--map-0)] [border:1px_solid_var(--map-2)] [&.in]:[background:var(--map-1)] [&.on]:[background:#fff] [&.on]:[border-color:#fff] [&.live]:[background:var(--map-on)] [&.live]:[border-color:var(--map-on)] rounded-[6px] [&.rep]:[background:var(--map-1)] [&.rep]:[border-color:var(--border-strong)] [&.dem]:[background:var(--map-hover)] [&.dem]:[border-color:var(--border-strong)] [&.none]:[background:var(--map-0)] [&.none]:[border-color:var(--border-strong)] [&.r]:[background:var(--ramp-2)] [&.r]:[border:0] [&.s]:[background:repeating-linear-gradient(135deg,_var(--ramp-2)_0_3px,_transparent_3px_6px)] [&.s]:[box-shadow:inset_0_0_0_1px_var(--ramp-2)] [&.s]:[border:0] in" />
+            <i className="sw inline-block w-[16px] h-[16px] [background:var(--map-0)] [border:1px_solid_var(--map-2)] rounded-[6px] in" />
             Votes in the U.S. Senate race: every county
           </span>
         </div>
@@ -127,7 +128,7 @@ export function CoveredState({ state }: { state: FullStateConfig }) {
           ]}
         />
       </div>
-      <div className="sw-r [&_.sec]:mt-[24px] [@media(max-width:760px)]:[&_.sec]:mt-[12px] [@media(max-width:760px)]:[&_.sec-sub]:hidden [@media(max-width:760px)]:[&_.sec-head]:mb-[6px] [@media(max-width:760px)]:[body:has(#v-statewide)_&]:[order:-1] [@media(max-width:760px)]:[&_.sec-t]:text-[22px] [@media(min-width:761px)]:[body:has(#v-statewide)_&_.sec]:mt-0">
+      <div className="sw-r">
         {senate ? (
           <div className={sectionClasses}>
             <SetHead id="h-sen" race={senate} />
@@ -148,7 +149,7 @@ export function CoveredState({ state }: { state: FullStateConfig }) {
         {KY_BALLOT_SOURCES.slice(1).map((source) => (
           <span key={source.url}>
             ;{" "}
-            <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={source.url} icon>
+            <ExtLink className="xl" href={source.url} icon>
               {source.name === "Clerk of the House" ? "Clerk of the House nominations" : source.name}
             </ExtLink>
           </span>
@@ -160,14 +161,14 @@ export function CoveredState({ state }: { state: FullStateConfig }) {
             <h2 id="h-hs" className={sectionTitleClasses}>
               U.S. House races
             </h2>
-            <p className="sec-sub text-(--text-muted) [@media(min-width:761px)]:text-[16px] text-(--ink-2) mt-[6px] max-w-[64ch]">Your district decides which one is on your ballot.</p>
+            <p className="sec-sub text-(--text-muted) text-(--ink-2) mt-[6px] max-w-[64ch]">Your district decides which one is on your ballot.</p>
           </div>
           <Link className="viewall" href={`/states/${state.slug}?view=congressional`}>
             View All
             <Icon name="right" size="sm" />
           </Link>
         </div>
-        <div className="rlist flex flex-col [border:0] rounded-none [background:none] overflow-hidden [&_>_*_+_*]:[border-top:1px_solid_var(--line)] [&_[hidden]]:hidden [&_.rrow.sr-row]:grid-cols-[48px_1fr_24px] [border-top:1px_solid_var(--border)] [border-bottom:1px_solid_var(--border)] [body:has(.crumbs,_.page-root)_&]:[border:0] [body:has(.crumbs,_.page-root)_&]:[border-top:1px_solid_var(--border)] [body:has(.crumbs,_.page-root)_&]:[border-bottom:1px_solid_var(--border)] [body:has(.crumbs,_.page-root)_&]:rounded-none [body:has(.crumbs,_.page-root)_&]:[background:none] [&_.rrow]:[padding-inline:0]">
+        <div className="rlist flex flex-col [border:0] rounded-none [background:none] overflow-hidden [border-top:1px_solid_var(--border)] [border-bottom:1px_solid_var(--border)]">
           {house.map((race) => (
             <RaceRow key={race.raceId} race={race} />
           ))}
@@ -212,7 +213,7 @@ export function CoveredState({ state }: { state: FullStateConfig }) {
             {map.districtSource ? (
               <>
                 ;{" "}
-                <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={map.districtSource} icon>
+                <ExtLink className="xl" href={map.districtSource} icon>
                   Census Bureau district files
                 </ExtLink>
               </>
@@ -245,13 +246,13 @@ export function CoveredState({ state }: { state: FullStateConfig }) {
 
   const local = localOffices(state.code);
   const localPanel = (
-    <div className="sec [@media(max-width:760px)]:mt-[48px] [margin-top:var(--sec-gap)] [&_.sec-head_+_.sec]:mt-[32px] [&_.sec_+_.sec]:mt-[56px] [@media(max-width:760px)]:[&_.sec-head_+_.sec]:mt-[24px] [@media(max-width:760px)]:[&_.sec_+_.sec]:mt-[40px] [@media(max-width:760px)]:[body:has(.phead)_&]:mt-[24px] lv">
+    <div className="sec [margin-top:var(--sec-gap)] lv">
       <div className="sec-head flex [align-items:flex-end] justify-between gap-[16px] mb-[24px]">
         <div>
           <h2 id="h-local" className={sectionTitleClasses}>
             Local races
           </h2>
-          <p className="sec-sub text-(--text-muted) [@media(min-width:761px)]:text-[16px] text-(--ink-2) mt-[6px] max-w-[64ch]">The offices {state.name} voters elect close to home. Pick a county for its local page and county clerk.</p>
+          <p className="sec-sub text-(--text-muted) text-(--ink-2) mt-[6px] max-w-[64ch]">The offices {state.name} voters elect close to home. Pick a county for its local page and county clerk.</p>
         </div>
         <Link className="viewall" href="/local">
           All local offices
@@ -304,7 +305,7 @@ export function CoveredState({ state }: { state: FullStateConfig }) {
               See official results
             </ExtLink>
           </div>
-          <ol className="dates [border-top:1px_solid_var(--line)] [&_li]:grid [&_li]:grid-cols-[160px_1fr_auto] [&_li]:gap-[16px] [&_li]:[padding:14px_0] [&_li]:[border-bottom:1px_solid_var(--line)] [&_li]:items-baseline [&_time]:font-bold [&_time]:tabular-nums [@media(max-width:760px)]:[&_li]:grid-cols-[110px_1fr] [@media(max-width:760px)]:[&_li_>_:last-child]:[grid-column:2] max-w-[none] [&_li]:max-w-[none] [@media(min-width:761px)]:[&_li]:grid-cols-[minmax(240px,_1fr)_minmax(0,_3fr)] [@media(min-width:761px)]:[&_time]:whitespace-nowrap">
+          <ol className="dates [border-top:1px_solid_var(--line)] max-w-[none]">
             {rows.map((row) => (
               <li key={row.label}>
                 <time dateTime={row.date}>{longDayLabel(row.date)}</time>
@@ -317,7 +318,7 @@ export function CoveredState({ state }: { state: FullStateConfig }) {
             {[...new Map(rows.map((row) => [row.sourceUrl, row])).values()].map((row, index) => (
               <span key={row.sourceUrl}>
                 {index ? "; " : ""}
-                <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={row.sourceUrl} icon>
+                <ExtLink className="xl" href={row.sourceUrl} icon>
                   {row.sourceName === "KY State Board of Elections" ? `${row.sourceName} calendar` : row.sourceName}
                 </ExtLink>
               </span>
@@ -329,7 +330,7 @@ export function CoveredState({ state }: { state: FullStateConfig }) {
             <Icon name="flag" size="sm" />
             Report an error
           </ReportButton>
-          <Link href="/sources#coverage">Coverage status</Link>
+          <TextLink href="/sources#coverage">Coverage status</TextLink>
         </p>
       </div>
     </>
@@ -354,9 +355,9 @@ export async function FederalState({ state }: { state: FederalStateConfig }) {
         <p className="mt-[16px] text-[18px] text-(--ink-2)">
           Members of Congress, FEC filings, local offices and news for {name}.
         </p>
-        <div className={outline.districts.length ? "st-top grid grid-cols-[minmax(0,_7fr)_minmax(0,_5fr)] [gap:24px_48px] [align-items:start] mt-[24px] [&.solo]:grid-cols-[minmax(0,_1fr)] [&_.mapbox.plain]:mt-0 [&_.ohmap]:max-w-[none] [&_.ohmap]:max-h-[520px] [@media(max-width:900px)]:grid-cols-[1fr]" : "st-top grid grid-cols-[minmax(0,_7fr)_minmax(0,_5fr)] [gap:24px_48px] [align-items:start] mt-[24px] [&.solo]:grid-cols-[minmax(0,_1fr)] [&_.mapbox.plain]:mt-0 [&_.ohmap]:max-w-[none] [&_.ohmap]:max-h-[520px] [@media(max-width:900px)]:grid-cols-[1fr] solo"}>
+        <div className={outline.districts.length ? "st-top grid grid-cols-[minmax(0,_7fr)_minmax(0,_5fr)] [gap:24px_48px] [align-items:start] mt-[24px]" : "st-top grid grid-cols-[minmax(0,_7fr)_minmax(0,_5fr)] [gap:24px_48px] [align-items:start] mt-[24px] solo"}>
           {outline.districts.length ? (
-          <div className="mapbox relative mt-[24px] [&.plain]:mt-[24px] [@media(max-width:760px)]:mt-[8px] [&.plain]:block plain">
+          <div className="mapbox relative mt-[24px] plain">
             <svg
               className="ohmap max-h-[480px] block w-full max-w-[760px] m-0"
               preserveAspectRatio="xMinYMin meet"
@@ -377,7 +378,7 @@ export async function FederalState({ state }: { state: FederalStateConfig }) {
             </svg>
           </div>
         ) : null}
-          <div className="st-side [&_.stats]:grid-cols-[1fr] [&_.stats]:m-0 [&_.stats]:[border:0] [&_.stats]:[border-top:1px_solid_var(--border)] [&_.stats]:rounded-none [&_.stats]:[background:none] [&_.stats_>_div]:[flex-direction:row-reverse] [&_.stats_>_div]:justify-end [&_.stats_>_div]:items-baseline [&_.stats_>_div]:gap-[12px] [&_.stats_>_div]:text-left [&_.stats_>_div]:[padding:12px_0] [&_.stats_>_div]:[border-bottom:1px_solid_var(--border)] [&_.stats_>_div_+_div]:[border-left:0] [&_.stats_dt]:m-0 [&_.stats_dt]:text-(--text-muted) [&_.stats_dd]:text-[28px] [&_.stats_dd]:min-w-[2.6em] [&_.stats_dd.sm]:text-[22px] [&_.src]:max-w-[none] [&_.stats]:[border-bottom:0] [&_.stats]:p-0">
+          <div className="st-side">
         <Stats items={[
           ["U.S. House districts", state.houseDistricts],
           ["U.S. Senators", delegation.senators.length],
@@ -386,7 +387,7 @@ export async function FederalState({ state }: { state: FederalStateConfig }) {
         {hasGovernorRecord(governor) ? (
           <SourceFooter id="governor">
             Governor: <b>{governor.name}</b> ({governor.party}), in office since {dayLabel(governor.inOfficeSince ?? governor.termStart ?? GOVERNORS_AS_OF)}. Source:{" "}
-            <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={governor.sources[0]?.url ?? "https://www.nga.org/governors/"} icon>
+            <ExtLink className="xl" href={governor.sources[0]?.url ?? "https://www.nga.org/governors/"} icon>
               National Governors Association
             </ExtLink>
             , checked {dayLabel(GOVERNORS_AS_OF)}.
@@ -394,7 +395,7 @@ export async function FederalState({ state }: { state: FederalStateConfig }) {
         ) : null}
         <SourceFooter>
           District lines:{" "}
-          <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href="https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html" icon>
+          <ExtLink className="xl" href="https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html" icon>
             U.S. Census Bureau
           </ExtLink>
         </SourceFooter>
@@ -410,13 +411,13 @@ export async function FederalState({ state }: { state: FederalStateConfig }) {
         <IncomingList delegation={incomingFor(code)} stateName={name} />
         <FederalRaces records={records} stateName={name} cycle={state.cycle} />
 
-        <section className="sec [@media(max-width:760px)]:mt-[48px] [margin-top:var(--sec-gap)] [&_.sec-head_+_.sec]:mt-[32px] [&_.sec_+_.sec]:mt-[56px] [@media(max-width:760px)]:[&_.sec-head_+_.sec]:mt-[24px] [@media(max-width:760px)]:[&_.sec_+_.sec]:mt-[40px] [@media(max-width:760px)]:[body:has(.phead)_&]:mt-[24px] lv" aria-labelledby="h-local" id="local">
+        <section className="sec [margin-top:var(--sec-gap)] lv" aria-labelledby="h-local" id="local">
           <div className="sec-head flex [align-items:flex-end] justify-between gap-[16px] mb-[24px]">
             <div>
               <h2 id="h-local" className={sectionTitleClasses}>
                 Local offices
               </h2>
-              <p className="sec-sub text-(--text-muted) [@media(min-width:761px)]:text-[16px] text-(--ink-2) mt-[6px] max-w-[64ch]">The offices {name} voters elect close to home.</p>
+              <p className="sec-sub text-(--text-muted) text-(--ink-2) mt-[6px] max-w-[64ch]">The offices {name} voters elect close to home.</p>
             </div>
             <Link className="viewall" href="#local">
               All local offices
@@ -456,13 +457,13 @@ export async function FederalState({ state }: { state: FederalStateConfig }) {
           title="Official election office"
         >
           <p>
-            <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={state.electionOffice.href} icon>
+            <ExtLink className="xl" href={state.electionOffice.href} icon>
               {state.electionOffice.label}
             </ExtLink>
           </p>
           <SourceFooter>
             Source:{" "}
-            <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={ELECTION_OFFICE_SOURCE.href} icon>
+            <ExtLink className="xl" href={ELECTION_OFFICE_SOURCE.href} icon>
               {ELECTION_OFFICE_SOURCE.name}
             </ExtLink>
           </SourceFooter>
@@ -472,21 +473,13 @@ export async function FederalState({ state }: { state: FederalStateConfig }) {
             <Icon name="flag" size="sm" />
             Report an error
           </ReportButton>
-          <Link href="/sources#coverage">Coverage status</Link>
+          <TextLink href="/sources#coverage">Coverage status</TextLink>
         </p>
       </div>
     </>
   );
 }
 
-const lvGClasses = [
-  "lv-g [&_li]:p-[16px] [&_li]:rounded-[12px] [&_li]:[background:var(--surface)]",
-  "[&_li]:[border:1px_solid_var(--border)] [&_h3]:[font:700_16px/1.3_var(--sans)] [&_h3]:text-(--text)",
-  "[&_p]:mt-[6px] [&_p]:text-[16px] [&_p]:text-(--text-muted) grid grid-cols-[repeat(auto-fit,_minmax(220px,_1fr))]",
-  "gap-[12px] mt-[20px]",
-].join(" ");
+const lvGClasses = "lv-g grid grid-cols-[repeat(auto-fit,_minmax(220px,_1fr))] gap-[12px] mt-[20px]";
 
-const pageFClasses = [
-  "page-f [&_a]:min-h-[44px] [&_a]:inline-flex [&_a]:items-center flex flex-wrap [gap:8px_24px] items-center",
-  "mt-[48px] pt-[24px] [border-top:1px_solid_var(--line)]",
-].join(" ");
+const pageFClasses = "page-f flex flex-wrap [gap:8px_24px] items-center mt-[48px] pt-[24px] [border-top:1px_solid_var(--line)]";

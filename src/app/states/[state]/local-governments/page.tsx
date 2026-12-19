@@ -1,3 +1,4 @@
+import { TextLink } from "@/components/ui/TextLink";
 import { PageShell } from "@/components/page/PageShell";
 import { Section, sectionClasses } from "@/components/page/Section";
 import { SourceFooter } from "@/components/page/SourceFooter";
@@ -96,7 +97,7 @@ export default async function LocalGovernmentsPage({ params, searchParams }: Pag
 
       <Section headingId="h-lg-search" title="Search and filter" titleClassName="sr">
         <GovernmentFilters code={code} counties={countyNames(state)} kinds={kinds} values={filters} idPrefix="lgp" />
-        <div className="chips flex flex-wrap gap-[8px] [&.col]:flex-col [&.col]:items-stretch [@media(max-width:600px)]:[&_.chip]:pt-[8px] [@media(max-width:600px)]:[&_.chip]:pb-[8px] [&.col_.chip]:rounded-[12px] [&.col_.chip]:[padding:10px_14px] [&.col_.chip]:min-h-[44px] [&[role='group']]:flex [&[role='group']]:flex-wrap [&[role='group']]:[gap:0_24px] [&[role='group']]:[border-bottom:1px_solid_var(--border)] [&[role='group']]:mb-[16px] [&_>_a.chip]:min-h-[44px] [&_>_a.chip]:p-0 [&_>_a.chip]:[border:0] [&_>_a.chip]:rounded-none [&_>_a.chip]:[background:none] [&_>_a.chip]:text-(--link) [&_>_a.chip]:font-normal [&_>_a.chip]:underline [&_>_a.chip]:[text-underline-offset:3px] [&_>_a.chip:hover]:text-(--text) [&_>_a.chip:hover]:[background:none] lg-chips [&_.chip[aria-current='true']]:[background:var(--accent)] [&_.chip[aria-current='true']]:text-(--on-accent) [&_.chip[aria-current='true']]:[border-color:var(--accent)] [&_.chip[aria-current='true']_.ct]:[color:inherit] [&_.chip[aria-current='true']_.ct]:font-bold flex flex-wrap [gap:0_24px] [border-bottom:1px_solid_var(--border)] mb-[16px] [&_.chip_.ct]:text-(--text-muted) [&_.chip_.ct]:font-normal mt-[20px]" role="group" aria-label="Filter by type">
+        <div className="flex flex-wrap gap-3" role="group" aria-label="Filter by type">
           <Chip  active={type === ""} data-active={type === "" ? "true" : undefined} href={governmentsHref(code, { q, county })}>
             All types <span className={countClasses}>{number.format(Object.values(byType).reduce((sum, count) => sum + count, 0))}</span>
           </Chip>
@@ -113,10 +114,10 @@ export default async function LocalGovernmentsPage({ params, searchParams }: Pag
       <section className={sectionClasses} aria-labelledby="h-lg-results">
         <div className="sec-head flex [align-items:flex-end] justify-between gap-[16px] mb-[24px]">
           <div>
-            <h2 id="h-lg-results" className="sec-t [body:has(.crumbs,_.page-root)_&:not(.sm)]:[border-left:0] [body:has(.crumbs,_.page-root)_&:not(.sm)]:pl-0 [body:has(.crumbs,_.page-root)_&]:[border-left-color:var(--red-600)] [body:has(.crumbs,_.page-root)_&]:[border-left:0] [body:has(.crumbs,_.page-root)_&]:pl-0 [font:700_var(--fs-3)/1.2_var(--serif)] tracking-[-.01em]">
+            <h2 id="h-lg-results" className="sec-t [font:700_var(--fs-3)/1.2_var(--serif)] tracking-[-.01em]">
               {result.total === 0 ? "No matches" : `${number.format(result.first)}–${number.format(result.last)} of ${number.format(result.total)}`}
             </h2>
-            {active.length ? <p className="sec-sub text-(--text-muted) [@media(min-width:761px)]:text-[16px] text-(--ink-2) mt-[6px] max-w-[64ch]">Showing {active.join(" · ")}</p> : null}
+            {active.length ? <p className="sec-sub text-(--text-muted) text-(--ink-2) mt-[6px] max-w-[64ch]">Showing {active.join(" · ")}</p> : null}
           </div>
           {active.length ? (
             <Link className="viewall" href={governmentsHref(code)}>Clear filters</Link>
@@ -127,12 +128,12 @@ export default async function LocalGovernmentsPage({ params, searchParams }: Pag
       </section>
 
       <GovernmentSourceLine />
-      <details className="srcd [&_>_summary]:cursor-pointer [&_>_summary]:inline-flex [&_>_summary]:items-center [&_>_summary]:min-h-[44px] [&_>_summary]:font-semibold [&_>_summary]:text-(--link) [&[open]_>_summary]:mb-[4px] max-w-[none] mt-[32px]">
+      <details className="srcd max-w-[none] mt-[32px]">
         <summary>About this directory</summary>
-        <ul className="lg-sources [&_a]:inline-flex [&_a]:items-center [&_a]:min-h-[44px] grid gap-[8px] [margin:8px_0] text-[16px] text-(--text-muted)" role="list">
+        <ul className="lg-sources grid gap-[8px] [margin:8px_0] text-[16px] text-(--text-muted)" role="list">
           {sources.map((source) => (
             <li key={source.id}>
-              <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={source.url} icon>{source.name}</ExtLink>{" "}
+              <ExtLink className="xl" href={source.url} icon>{source.name}</ExtLink>{" "}
               — {source.covers} License: {source.license}. As of {source.asOf}.
             </li>
           ))}
@@ -141,14 +142,9 @@ export default async function LocalGovernmentsPage({ params, searchParams }: Pag
           A blank means the source did not report it. “Dormant” is Census’s status for a unit with no recent activity. Governing-body labels are descriptive and may differ from local charters. “×2” means two offices with that title.
         </SourceFooter>
       </details>
-      <p className="page-f [&_a]:min-h-[44px] [&_a]:inline-flex [&_a]:items-center flex flex-wrap [gap:8px_24px] items-center mt-[48px] pt-[24px] [border-top:1px_solid_var(--line)]"><Link href={statePage}>Back to {config.name}</Link></p>
+      <p className="page-f flex flex-wrap [gap:8px_24px] items-center mt-[48px] pt-[24px] [border-top:1px_solid_var(--line)]"><TextLink href={statePage}>Back to {config.name}</TextLink></p>
     </PageShell>
   );
 }
 
-const countClasses = [
-  "ct [background:var(--band)] [border:1px_solid_var(--line)] rounded-[12px] [&[open]]:[flex-basis:100%]",
-  "[&_>_summary]:cursor-pointer [&_>_summary]:min-h-[44px] [&_>_summary]:inline-flex [&_>_summary]:items-center",
-  "[&_>_summary]:gap-[8px] [&_>_summary]:[padding:0_14px] [&_>_summary]:font-semibold [&_>_summary]:text-(--link)",
-  "[&_>_summary]:[list-style:none]",
-].join(" ");
+const countClasses = "ct [background:var(--band)] [border:1px_solid_var(--line)] rounded-card";

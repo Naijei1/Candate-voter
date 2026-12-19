@@ -1,6 +1,6 @@
+import { TextLink } from "@/components/ui/TextLink";
 import { PageShell } from "@/components/page/PageShell";
 import { pageMeta } from "@/lib/core/meta";
-import Link from "next/link";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { stateConfig } from "@/lib/states";
 
@@ -15,8 +15,8 @@ export default function TermsPage() {
     >
       <p>THE VOTE uses public sources linked on each page and does not endorse candidates.</p>
       <p>Check official results with the <ExtLink href={state.results.official.href}>{state.results.sourceName}</ExtLink>.</p>
-      <p>See the <Link href="/privacy">privacy policy</Link>.</p>
-      <p><Link href="/contact">Contact</Link> · <Link href="/contact#corrections">Corrections</Link></p>
+      <p>See the <TextLink href="/privacy">privacy policy</TextLink>.</p>
+      <p><TextLink href="/contact">Contact</TextLink> · <TextLink href="/contact#corrections">Corrections</TextLink></p>
     </PageShell>
   );
 }

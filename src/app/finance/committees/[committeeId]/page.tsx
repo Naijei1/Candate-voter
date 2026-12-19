@@ -1,8 +1,8 @@
+import { TextLink } from "@/components/ui/TextLink";
 import { PageShell } from "@/components/page/PageShell";
 import { SourceFooter } from "@/components/page/SourceFooter";
 import { pageMeta } from "@/lib/core/meta";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ReportButton } from "@/components/tv/client/Report";
 import { SectionHead } from "@/components/ui/Guide";
@@ -63,20 +63,20 @@ export default async function CommitteePage({ params }: PageProps) {
       crumbs={[{ href: "/", label: "Home" }, { href: "/finance", label: "Finances" }, { label: pac.name }]}
       title={pac.name}
     >
-      <p className="lede text-[18px] text-(--text-muted) mt-[12px] max-w-[62ch] [@media(max-width:760px)]:text-[18px] [@media(max-width:760px)]:[body:has(.chead)_&]:text-[16px] [@media(max-width:760px)]:[body:has(.chead)_&]:[margin-block:4px_8px] [@media(min-width:761px)]:text-[18px] [&.sm]:text-[16px] [&.sm]:mt-0 [&.sm]:mb-[16px]">
+      <p className="lede text-[18px] text-(--text-muted) mt-[12px] max-w-[62ch]">
         A political action committee (PAC). It gave <b className="num tabular-nums">{dollars(pac.total)}</b> to {stateConfig().name} campaigns.
       </p>
 
-      <section className="sec [@media(max-width:760px)]:mt-[48px] [margin-top:var(--sec-gap)] [&_.sec-head_+_.sec]:mt-[32px] [&_.sec_+_.sec]:mt-[56px] [@media(max-width:760px)]:[&_.sec-head_+_.sec]:mt-[24px] [@media(max-width:760px)]:[&_.sec_+_.sec]:mt-[40px] [@media(max-width:760px)]:[body:has(.phead)_&]:mt-[24px]" aria-labelledby="h-g">
+      <section className="sec [margin-top:var(--sec-gap)]" aria-labelledby="h-g">
         <SectionHead id="h-g" title="Who it gave to" />
-        <ul className="glist [list-style:none] p-0 [margin:12px_0_0] [border-top:1px_solid_var(--line)] [&_li]:flex [&_li]:justify-between [&_li]:items-start [&_li]:gap-[16px] [&_li]:[padding:12px_0] [&_li]:[border-bottom:1px_solid_var(--line)] [&_.gn]:flex [&_.gn]:flex-col [&_.gn]:gap-[2px] [&_.gn]:min-w-0 [&_.gn]:[overflow-wrap:anywhere] [&_.gn_a]:min-h-[44px] [&_.gn_a]:inline-flex [&_.gn_a]:items-center [&_.gn_.muted]:text-[16px] [&_>_li_>_b]:flex-none [&_>_li_>_b]:whitespace-nowrap [&_>_li_>_b]:pt-[10px] [&_li]:max-w-[none]">
+        <ul className="glist [list-style:none] p-0 [margin:12px_0_0] [border-top:1px_solid_var(--line)]">
           {pac.gifts.map((gift, index) => {
             const person = allPeople().find((row) => row.id === gift.candidateId || row.funding?.candidateId === gift.candidateId);
             const race = person ? personView(person.id)?.race : null;
             return (
               <li key={`${gift.candidateId}-${index}`}>
                 <span className="gn">
-                  {person ? <Link href={`/candidates/${person.id}`}>{person.name}</Link> : gift.candidateId}
+                  {person ? <TextLink href={`/candidates/${person.id}`}>{person.name}</TextLink> : gift.candidateId}
                   <span className="muted text-(--ink-2)">
                     {race ? `${race.title}. ` : null}
                     {periodWords(gift.start, gift.end)}
@@ -88,15 +88,15 @@ export default async function CommitteePage({ params }: PageProps) {
           })}
         </ul>
         <SourceFooter summary="Sources">
-          <ul className="srcl-list [&_a]:min-h-[44px] [&_a]:inline-flex [&_a]:items-center [&_a]:gap-[6px] [list-style:none] p-[0] [margin:4px_0_0] grid gap-[0]">
+          <ul className="srcl-list [list-style:none] p-[0] [margin:4px_0_0] grid gap-[0]">
             <li>
-              <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={`https://www.fec.gov/data/committee/${pac.committeeId}/`} icon>
+              <ExtLink className="xl" href={`https://www.fec.gov/data/committee/${pac.committeeId}/`} icon>
                 FEC committee page
               </ExtLink>
             </li>
             {pac.gifts.map((gift, index) => (
               <li key={`${gift.sourceUrl}-${index}`}>
-                <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={gift.sourceUrl} icon>
+                <ExtLink className="xl" href={gift.sourceUrl} icon>
                   FEC filing, {periodWords(gift.start, gift.end)}
                 </ExtLink>
               </li>
@@ -104,7 +104,7 @@ export default async function CommitteePage({ params }: PageProps) {
           </ul>
         </SourceFooter>
       </section>
-      <p className="page-f [&_a]:min-h-[44px] [&_a]:inline-flex [&_a]:items-center flex flex-wrap [gap:8px_24px] items-center mt-[48px] pt-[24px] [border-top:1px_solid_var(--line)]">
+      <p className="page-f flex flex-wrap [gap:8px_24px] items-center mt-[48px] pt-[24px] [border-top:1px_solid_var(--line)]">
         <ReportButton />
       </p>
     </PageShell>

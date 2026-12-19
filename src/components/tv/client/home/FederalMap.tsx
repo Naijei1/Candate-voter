@@ -25,9 +25,9 @@ export function FederalMap({ state, back }: { state: GeoState; back: () => void;
   }, [state.code, attempt]);
   const picked = map?.districts.find((row) => row.district === active) ?? map?.districts[0];
   return (
-    <div className="em grid grid-cols-[minmax(280px,_380px)_minmax(0,_1fr)] gap-[40px] [align-items:start] [@media(max-width:1100px)]:grid-cols-[1fr] zoomed">
-      <div className="em-side [@media(max-width:1100px)]:[order:2]">
-        <div className="em-list mt-[20px] p-[22px] rounded-[12px] [background:linear-gradient(180deg,_var(--surface-2),_var(--surface))] [border:1px_solid_var(--border)] [box-shadow:var(--shadow)] [&_.field]:mb-[14px]">
+    <div className="em grid grid-cols-[minmax(280px,_380px)_minmax(0,_1fr)] gap-[40px] [align-items:start] zoomed">
+      <div className="em-side">
+        <div className="em-list mt-[20px] p-[22px] rounded-card [background:linear-gradient(180deg,_var(--surface-2),_var(--surface))] [border:1px_solid_var(--border)] [box-shadow:var(--shadow)]">
           <h3 className="[font:700_28px/1.15_var(--serif)] text-(--text) [margin:8px_0_6px]" ref={heading} tabIndex={-1}>{state.name}</h3>
           {picked && map ? (
             <Select
@@ -42,7 +42,7 @@ export function FederalMap({ state, back }: { state: GeoState; back: () => void;
               <>
                 {picked.raceId ? <Button variant="secondary" size="sm" href={`/races/${picked.raceId}`}>{label(picked.district)} race</Button> : null}
                 {picked.candidates.length ? (
-                  <ul className="em-ps [&.two]:grid-cols-[1fr] grid gap-[6px]" role="list">
+                  <ul className="em-ps grid gap-[6px]" role="list">
                     {picked.candidates.map((person) => <li key={person.id}>{person.name} · {person.party}</li>)}
                   </ul>
                 ) : <p className="text-(--text-muted) text-[16px] mb-[14px]">Candidates for {label(picked.district)} are not in our records yet.</p>}
@@ -62,7 +62,7 @@ export function FederalMap({ state, back }: { state: GeoState; back: () => void;
       <div className="min-w-0">
         {map === undefined ? <div className="em-zoom motion-reduce:[animation:none] [animation:em-in_.3s_ease-out] w-full [aspect-ratio:4_/_3]" aria-hidden="true" /> : null}
         {map && <div className="em-zoom motion-reduce:[animation:none] [animation:em-in_.3s_ease-out]">
-          <svg className="em-svg [&_a]:[outline:none] w-full h-[auto] block [overflow:visible]" viewBox={map.viewBox} role="group" aria-label={`${state.name} congressional districts`}>
+          <svg className="em-svg w-full h-[auto] block [overflow:visible]" viewBox={map.viewBox} role="group" aria-label={`${state.name} congressional districts`}>
             {map.districts.map((row) => (
               <a key={row.district} href={row.raceId ? `/races/${row.raceId}` : state.href}
                 aria-label={label(row.district)} aria-current={picked === row ? "true" : undefined}

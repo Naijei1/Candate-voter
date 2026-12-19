@@ -205,7 +205,7 @@ export function UsGeoMapControls({
   return (
     <div
       ref={box}
-      className={`geo-box relative [&.moving]:overflow-hidden ${zooming ? "zooming" : ""}${clipped ? " moving" : ""}${className ? ` ${className}` : ""}`}
+      className={`geo-box relative ${zooming ? "zooming" : ""}${clipped ? " moving" : ""}${className ? ` ${className}` : ""}`}
       onPointerOver={onPointerOver}
       onPointerUp={(event) => {
         if (event.pointerType === "touch") onPointerLeave();

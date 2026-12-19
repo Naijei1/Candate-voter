@@ -1,3 +1,4 @@
+import { TextLink } from "@/components/ui/TextLink";
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 import type { PartyInfo } from "@/lib/tv/party";
@@ -46,7 +47,7 @@ export function Crumbs({ items }: { items: Crumb[] }) {
           ) : item.yours ? (
             <YoursLink>{item.label}</YoursLink>
           ) : (
-            <Link href={item.href}>{item.label}</Link>
+            <TextLink href={item.href}>{item.label}</TextLink>
           )}
         </Fragment>
       ))}

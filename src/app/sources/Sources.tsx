@@ -1,3 +1,4 @@
+import { TextLink } from "@/components/ui/TextLink";
 import { Section } from "@/components/page/Section";
 import { DataTable } from "@/components/page/DataTable";
 import { PageShell } from "@/components/page/PageShell";
@@ -116,13 +117,13 @@ export default async function SourcesPage() {
       crumbs={[{ href: "/", label: "Home" }, { label: "Sources and methodology" }]}
       title="Sources and methodology"
     >
-      <p className="lede text-[18px] text-(--text-muted) mt-[12px] max-w-[62ch] [@media(max-width:760px)]:text-[18px] [@media(max-width:760px)]:[body:has(.chead)_&]:text-[16px] [@media(max-width:760px)]:[body:has(.chead)_&]:[margin-block:4px_8px] [@media(min-width:761px)]:text-[18px] [&.sm]:text-[16px] [&.sm]:mt-0 [&.sm]:mb-[16px]">Where every fact and photo on THE VOTE comes from, and what is live.</p>
-      <nav className="jump flex [gap:4px_8px] flex-wrap mt-[40px] [padding:8px_0] [border-top:1px_solid_var(--line)] [border-bottom:1px_solid_var(--line)] [&_a]:min-h-[44px] [&_a]:inline-flex [&_a]:items-center [&_a]:[padding:0_12px] [&_a]:font-semibold [&_a]:text-[16px] [&_a]:text-(--ink) [&_a]:no-underline [&_a]:rounded-[12px] [&_a:hover]:[background:var(--band)] [@media(max-width:760px)]:[flex-wrap:nowrap] [@media(max-width:760px)]:overflow-x-auto [@media(max-width:760px)]:[scrollbar-width:none] [@media(max-width:760px)]:[margin-inline:-16px] [@media(max-width:760px)]:[padding-inline:16px] [@media(max-width:760px)]:[&_a]:flex-none [@media(max-width:760px)]:[body:has(.chead)_&]:[padding-block:0] [@media(max-width:760px)]:[body:has(.chead)_&_a]:[padding:8px_10px] [@media(max-width:760px)]:[body:has(.chead)_&_a]:min-h-[44px] [@media(max-width:760px)]:[scroll-snap-type:x_proximity] [@media(max-width:760px)]:[scroll-padding-inline:16px] [@media(max-width:760px)]:[-webkit-mask-image:linear-gradient(90deg,_#000_calc(100%_-_40px),_transparent)] [@media(max-width:760px)]:[mask-image:linear-gradient(90deg,_#000_calc(100%_-_40px),_transparent)] [@media(max-width:760px)]:[&_>_*]:[scroll-snap-align:start] [@media(max-width:760px)]:pr-[40px] rounded-[12px] [@media(max-width:760px)]:[body:has(.phead)_&]:[margin-inline:0] [&_.jump-l]:[flex:0_0_100%] [&_.jump-l]:text-[14px] [&_.jump-l]:font-bold [&_.jump-l]:text-(--ink-2) [&_.jump-l]:[padding:4px_12px_0] [&_.jump-l]:tracking-[.02em] [@media(max-width:700px)]:flex-wrap [@media(max-width:700px)]:[overflow-x:visible] [@media(max-width:700px)]:pr-[16px] [@media(max-width:700px)]:[-webkit-mask-image:none] [@media(max-width:700px)]:[mask-image:none] [@media(max-width:700px)]:[&_a]:[flex:0_1_auto] [:root_&.pjump]:sticky [:root_&.pjump]:[top:var(--hh)] [:root_&.pjump]:z-[6] [:root_&.pjump]:mt-[24px] [:root_&.pjump]:[padding:0_8px] [:root_&.pjump]:[gap:0_4px] [:root_&.pjump]:[flex-wrap:nowrap] [:root_&.pjump]:items-center [:root_&.pjump]:overflow-x-auto [:root_&.pjump]:[scrollbar-width:none] [:root_&.pjump]:[background:var(--surface)] [:root_&.pjump]:[border:0] [:root_&.pjump]:[border-bottom:1px_solid_var(--line)] [:root_&.pjump]:rounded-none [:root_&.pjump]:[box-shadow:0_6px_12px_-10px_rgb(40_46_53_/_30%)] [:root_&.pjump_.jump-l]:flex-none [:root_&.pjump_.jump-l]:[padding:0_8px_0_4px] [:root_&.pjump_a]:flex-none [:root_&.pjump_a]:min-h-[44px] [@media(max-width:760px)]:[:root_&.pjump]:[margin-inline:-16px] [@media(max-width:760px)]:[:root_&.pjump]:[padding-inline:8px_40px] [@media(max-width:760px)]:[:root_&.pjump]:[-webkit-mask-image:linear-gradient(90deg,_#000_calc(100%_-_40px),_transparent)] [@media(max-width:760px)]:[:root_&.pjump]:[mask-image:linear-gradient(90deg,_#000_calc(100%_-_40px),_transparent)] [@media(max-width:760px)]:[:root_&.pjump_.jump-l]:absolute [@media(max-width:760px)]:[:root_&.pjump_.jump-l]:w-[1px] [@media(max-width:760px)]:[:root_&.pjump_.jump-l]:h-[1px] [@media(max-width:760px)]:[:root_&.pjump_.jump-l]:overflow-hidden [@media(max-width:760px)]:[:root_&.pjump_.jump-l]:[clip:rect(0_0_0_0)]" aria-label="On this page">
-        <a href="#coverage">Coverage status</a>
-        <a href="#method">How we check</a>
-        <a href="#list">Sources</a>
-        <a href="#credits">Photo credits</a>
-        <a href="#independence">Independence</a>
+      <p className="lede text-[18px] text-(--text-muted) mt-[12px] max-w-[62ch]">Where every fact and photo on THE VOTE comes from, and what is live.</p>
+      <nav className="jump flex gap-3 flex-wrap mt-[40px] [padding:8px_0] [border-top:1px_solid_var(--line)] [border-bottom:1px_solid_var(--line)] rounded-card" aria-label="On this page">
+        <TextLink href="#coverage">Coverage status</TextLink>
+        <TextLink href="#method">How we check</TextLink>
+        <TextLink href="#list">Sources</TextLink>
+        <TextLink href="#credits">Photo credits</TextLink>
+        <TextLink href="#independence">Independence</TextLink>
       </nav>
       <Section
         grouped
@@ -140,7 +141,7 @@ export default async function SourcesPage() {
               {
                 label: "Status",
                 render: ([, status]) => (
-                  <span className={`cov inline-block text-[14px] font-bold [padding:3px_10px] rounded-[999px] whitespace-nowrap [border:1px_solid_var(--line-2)] [&.working]:[background:var(--map-on)] [&.working]:text-(--bg) [&.working]:[border-color:var(--map-on)] [&.demonstration]:[background:color-mix(in_srgb,_var(--warn)_12%,_transparent)] [&.demonstration]:[border-color:color-mix(in_srgb,_var(--warn)_45%,_transparent)] [&.planned]:[border-style:dashed] [&.planned]:text-(--ink-2) ${status}`}>{STATUS_LABEL[status]}</span>
+                  <span className={`cov inline-block text-[14px] font-bold [padding:3px_10px] rounded-ui whitespace-nowrap [border:1px_solid_var(--line-2)] ${status}`}>{STATUS_LABEL[status]}</span>
                 ),
               },
               { label: "Source", render: ([,, source]) => source },
@@ -155,7 +156,7 @@ export default async function SourcesPage() {
         headingId="h-m"
         title="How we check"
       >
-        <ul className="checks flex flex-col gap-[10px] mb-[24px] [&_li]:flex [&_li]:gap-[10px] [&_li]:items-start [&_.ic]:text-(--ok) [&_.ic]:mt-[4px]">
+        <ul className="checks flex flex-col gap-[10px] mb-[24px]">
           {[
             "Every fact links to its official record or to the candidate’s own words.",
             "A candidate’s claims are labelled as theirs and kept apart from verified facts.",
@@ -177,16 +178,16 @@ export default async function SourcesPage() {
           headingId="h-l"
           title="Sources"
         >
-          <div className="field flex flex-col gap-[6px] [&_label]:text-[16px] [&_label]:font-semibold sf max-w-[480px]">
+          <div className="field flex flex-col gap-[6px] sf max-w-[480px]">
             <Input hideLabel label="Filter sources"  id="sfilter" type="search" placeholder="Filter sources and credits…" />
           </div>
           <div className="sgrid grid grid-cols-[repeat(auto-fill,_minmax(min(320px,_100%),_1fr))] gap-[32px] mt-[24px]">
             {groups
               .filter((group) => group.links.length)
               .map((group, index) => (
-                <section className="sgroup [&_h3]:[font:700_18px/1.2_var(--serif)] [&_h3]:mb-[8px]" data-sgroup key={group.title} aria-labelledby={`sg-${index}`}>
+                <section className="sgroup" data-sgroup key={group.title} aria-labelledby={`sg-${index}`}>
                   <h3 id={`sg-${index}`}>{group.title}</h3>
-                  <ul className="srclist [&_li]:[padding:10px_0] [&_li]:[border-bottom:1px_solid_var(--line)] [@media(pointer:coarse)]:[&_a]:min-h-[44px] [@media(pointer:coarse)]:[&_a]:inline-flex [@media(pointer:coarse)]:[&_a]:items-center">
+                  <ul className="srclist">
                     {group.links.map((link) => (
                       <li key={link.url} data-s={link.label.toLowerCase()}>
                         <ExtLink href={link.url} icon>
@@ -235,7 +236,7 @@ export default async function SourcesPage() {
           <p>THE VOTE’s statement on ownership, funding and affiliations will appear here.</p>
         </div>
       </Section>
-      <p className="page-f [&_a]:min-h-[44px] [&_a]:inline-flex [&_a]:items-center flex flex-wrap [gap:8px_24px] items-center mt-[48px] pt-[24px] [border-top:1px_solid_var(--line)]">
+      <p className="page-f flex flex-wrap [gap:8px_24px] items-center mt-[48px] pt-[24px] [border-top:1px_solid_var(--line)]">
         <ReportButton>
           <Icon name="flag" size="sm" />
           Report an error
@@ -245,25 +246,11 @@ export default async function SourcesPage() {
   );
 }
 
-const tableScrollClasses = [
-  "tscroll overflow-x-auto",
-  "[@media(max-width:760px)]:[&:not(.at-end)]:[-webkit-mask-image:linear-gradient(90deg,_#000_calc(100%_-_48px),_transparent)]",
-  "[@media(max-width:760px)]:[&:not(.at-end)]:[mask-image:linear-gradient(90deg,_#000_calc(100%_-_48px),_transparent)]",
-].join(" ");
+const tableScrollClasses = "tscroll overflow-x-auto";
 
-const tableClasses = [
-  "tbl w-full [border-collapse:collapse] text-[16px] [&_th]:text-left [&_th]:[padding:12px_12px_12px_0]",
-  "[&_th]:[border-bottom:1px_solid_var(--line)] [&_th]:[vertical-align:top] [&_td]:text-left",
-  "[&_td]:[padding:12px_12px_12px_0] [&_td]:[border-bottom:1px_solid_var(--line)] [&_td]:[vertical-align:top]",
-  "[&_thead_th]:text-[16px] [&_thead_th]:text-(--ink-2) [&_thead_th]:font-bold",
-  "[&_thead_th]:[border-bottom:2px_solid_var(--line-2)] [&_tbody_th]:font-semibold [&_.r]:text-right [&_.r]:pr-0",
-  "[&_.r]:pl-[16px] [&_.r_+_:is(th,_td)]:pl-[24px] [&_thead_th.r]:whitespace-nowrap [&_td.r]:tabular-nums",
-  "[&_td.r]:whitespace-nowrap [&_.ptag]:mr-[6px] [@media(max-width:760px)]:text-[16px] [&_.ui-btn--sm]:min-h-[44px]",
-  "[&_.ui-btn--sm]:whitespace-nowrap [@media(max-width:600px)]:[&_.ui-btn--sm]:[padding:0_10px]",
-  "[@media(max-width:600px)]:[&_.ui-btn--sm]:text-[16px]",
-].join(" ");
+const tableClasses = "tbl w-full [border-collapse:collapse] text-[16px]";
 
 const desktopColumn = {
-  className: "hide-m [@media(max-width:760px)]:hidden",
-  headerClassName: "hide-m [@media(max-width:760px)]:hidden",
+  className: "hide-m",
+  headerClassName: "hide-m",
 };

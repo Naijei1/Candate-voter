@@ -17,8 +17,8 @@ function shortTitle(title: string): string {
 
 function VoteTable({ votes }: { votes: readonly ProfileVote[] }) {
   return (
-    <div className="tscroll overflow-x-auto [@media(max-width:760px)]:[&:not(.at-end)]:[-webkit-mask-image:linear-gradient(90deg,_#000_calc(100%_-_48px),_transparent)] [@media(max-width:760px)]:[&:not(.at-end)]:[mask-image:linear-gradient(90deg,_#000_calc(100%_-_48px),_transparent)]" role="region" aria-label="House votes" tabIndex={0}>
-      <table className="tbl w-full [border-collapse:collapse] text-[16px] [&_th]:text-left [&_th]:[padding:12px_12px_12px_0] [&_th]:[border-bottom:1px_solid_var(--line)] [&_th]:[vertical-align:top] [&_td]:text-left [&_td]:[padding:12px_12px_12px_0] [&_td]:[border-bottom:1px_solid_var(--line)] [&_td]:[vertical-align:top] [&_thead_th]:text-[16px] [&_thead_th]:text-(--ink-2) [&_thead_th]:font-bold [&_thead_th]:[border-bottom:2px_solid_var(--line-2)] [&_tbody_th]:font-semibold [&_.r]:text-right [&_.r]:pr-0 [&_.r]:pl-[16px] [&_.r_+_:is(th,_td)]:pl-[24px] [&_thead_th.r]:whitespace-nowrap [&_td.r]:tabular-nums [&_td.r]:whitespace-nowrap [&_.ptag]:mr-[6px] [@media(max-width:760px)]:text-[16px] [&_.ui-btn--sm]:min-h-[44px] [&_.ui-btn--sm]:whitespace-nowrap [@media(max-width:600px)]:[&_.ui-btn--sm]:[padding:0_10px] [@media(max-width:600px)]:[&_.ui-btn--sm]:text-[16px]">
+    <div className="tscroll overflow-x-auto" role="region" aria-label="House votes" tabIndex={0}>
+      <table className="tbl w-full [border-collapse:collapse] text-[16px]">
         <thead><tr><th scope="col">Date</th><th scope="col">Bill</th><th scope="col">Vote</th></tr></thead>
         <tbody>
           {votes.map((vote) => (
@@ -45,7 +45,7 @@ export function VoteRecord({ votes, first = 4, more = true }: { votes: readonly 
     <>
       <VoteTable votes={head} />
       {more && rest.length > 0 ? (
-        <details className="more-v [&_summary]:cursor-pointer [&_summary]:font-semibold [&_summary]:text-(--link) [&_summary]:min-h-[44px] [&_summary]:flex [&_summary]:items-center"><summary>Show all {sorted.length} votes</summary><VoteTable votes={rest} /></details>
+        <details className="more-v"><summary>Show all {sorted.length} votes</summary><VoteTable votes={rest} /></details>
       ) : null}
     </>
   );

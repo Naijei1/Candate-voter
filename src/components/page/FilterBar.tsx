@@ -9,7 +9,7 @@ export function FilterBar({ children, className = "flex flex-wrap items-end gap-
 
 export function FilterField({ children, className = "" }: Props) {
   return (
-    <div className={`field flex flex-col gap-[6px] [&_label]:text-[16px] [&_label]:font-semibold ${className}`}>
+    <div className={`field flex flex-col gap-[6px] ${className}`}>
       {children}
     </div>
   );

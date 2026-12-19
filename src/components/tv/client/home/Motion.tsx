@@ -24,8 +24,8 @@ export function MotionGroup({ label, className, children }: { label: string; cla
   }, []);
 
   return (
-    <div ref={ref} className={`motion relative [&[data-paused]_.belt-track]:[animation-play-state:paused] [&:hover_.belt-track]:[animation-play-state:paused] [&:focus-within_.belt-track]:[animation-play-state:paused] ${className}`} data-paused={paused || away ? "" : undefined}>
-      <Button className="motion-b inline-flex items-center gap-[6px] [padding:0_12px] rounded-[999px] [border:1px_solid_var(--border-strong)] [background:var(--surface)] text-(--text) [font:600_14px/1_var(--sans)] cursor-pointer [&:hover]:[border-color:#fff] motion-reduce:hidden min-h-[44px]" type="button" onClick={() => setPaused(!paused)}>
+    <div ref={ref} className={`motion relative ${className}`} data-paused={paused || away ? "" : undefined}>
+      <Button className="motion-b" type="button" onClick={() => setPaused(!paused)}>
         <Icon name={paused ? "play" : "pause"} size="xs" />
         {paused ? `Play ${label}` : `Pause ${label}`}
       </Button>

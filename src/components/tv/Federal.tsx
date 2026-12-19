@@ -16,12 +16,12 @@ function partyClass(party: string): string {
 
 function Member({ member }: { member: CongressMember }) {
   return (
-    <li className={`dg-m grid flex-col gap-[4px] [padding:16px_0] [border:0] [border-left:4px_solid_var(--line-2)] rounded-none [background:none] [&.dem]:[border-left:6px_solid_var(--party-d)] [&.rep]:[border-left:6px_solid_var(--party-r)] [&_span]:text-(--text-muted) [&_span]:text-[16px] [&_.sm]:text-[14px] [&_.sm]:text-(--text-subtle) [&_.xl]:mt-[4px] [&_.xl]:min-h-[44px] [&_.xl]:inline-flex [&_.xl]:items-center [&_b]:[overflow-wrap:anywhere] [&_.cm-r]:text-(--text) [&_.cm-lead_b]:text-(--text) grid-cols-[minmax(0,_4fr)_minmax(0,_3fr)_minmax(0,_5fr)] [column-gap:32px] [row-gap:2px] [border-bottom:1px_solid_var(--border)] [box-shadow:none] max-w-[none] [&.dem]:grid [&.dem]:grid-cols-[minmax(0,_4fr)_minmax(0,_3fr)_minmax(0,_5fr)] [&.dem]:[column-gap:32px] [&.dem]:[row-gap:2px] [&.dem]:[padding:16px_0] [&.dem]:[border:0] [&.dem]:[border-bottom:1px_solid_var(--border)] [&.dem]:rounded-none [&.dem]:[background:none] [&.dem]:[box-shadow:none] [&.dem]:max-w-[none] [&.rep]:grid [&.rep]:grid-cols-[minmax(0,_4fr)_minmax(0,_3fr)_minmax(0,_5fr)] [&.rep]:[column-gap:32px] [&.rep]:[row-gap:2px] [&.rep]:[padding:16px_0] [&.rep]:[border:0] [&.rep]:[border-bottom:1px_solid_var(--border)] [&.rep]:rounded-none [&.rep]:[background:none] [&.rep]:[box-shadow:none] [&.rep]:max-w-[none] [&_>_b]:[grid-column:1] [&_>_b]:text-[18px] [&_>_span:first-of-type]:[grid-column:1] [&_>_.inc-s]:[grid-column:2] [&_>_.sm]:[grid-column:2] [&_>_.xl]:[grid-column:3] [&_>_.xl]:[grid-row:1] [&_>_.xl]:mt-0 [&_>_.soc]:[grid-column:3] [&_>_.soc]:[grid-row:2_/_span_2] [&_>_.soc]:mt-0 [&_>_.cm]:[grid-column:1_/_-1] [@media(max-width:760px)]:grid-cols-[1fr] [@media(max-width:760px)]:[&.dem]:grid-cols-[1fr] [@media(max-width:760px)]:[&.rep]:grid-cols-[1fr] [@media(max-width:760px)]:[&_>_*]:[grid-column:1]! [@media(max-width:760px)]:[&_>_*]:[grid-row:auto]!${partyClass(member.party)}`}>
+    <li className={`dg-m grid flex-col gap-[4px] [padding:16px_0] [border:0] [border-left:4px_solid_var(--line-2)] rounded-none [background:none] grid-cols-[minmax(0,_4fr)_minmax(0,_3fr)_minmax(0,_5fr)] [column-gap:32px] [row-gap:2px] [border-bottom:1px_solid_var(--border)] [box-shadow:none] max-w-[none]${partyClass(member.party)}`}>
       <b>{member.name}</b>
       <span>{seatLabel(member)} · {member.party}</span>
       <span className="sm">Term ends {dayLabel(member.termEnd)}</span>
       {member.url ? (
-        <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={member.url} icon>Official website</ExtLink>
+        <ExtLink className="xl" href={member.url} icon>Official website</ExtLink>
       ) : null}
       <SocialLinks name={member.name} social={member.social} />
       <CommitteeRoles bioguide={member.bioguide} name={member.name} />
@@ -46,7 +46,7 @@ export function DelegationList({ delegation, stateName, headingId = "h-dg" }: { 
           <Member key={member.bioguide} member={member} />
         ))}
         {delegation.vacantDistricts.map((code) => (
-          <li key={code} className="dg-m grid flex-col gap-[4px] [padding:16px_0] [border:0] [border-left:4px_solid_var(--line-2)] rounded-none [background:none] [&.dem]:[border-left:6px_solid_var(--party-d)] [&.rep]:[border-left:6px_solid_var(--party-r)] [&_span]:text-(--text-muted) [&_span]:text-[16px] [&_.sm]:text-[14px] [&_.sm]:text-(--text-subtle) [&_.xl]:mt-[4px] [&_.xl]:min-h-[44px] [&_.xl]:inline-flex [&_.xl]:items-center [&_b]:[overflow-wrap:anywhere] [&_.cm-r]:text-(--text) [&_.cm-lead_b]:text-(--text) grid-cols-[minmax(0,_4fr)_minmax(0,_3fr)_minmax(0,_5fr)] [column-gap:32px] [row-gap:2px] [border-bottom:1px_solid_var(--border)] [box-shadow:none] max-w-[none] [&.dem]:grid [&.dem]:grid-cols-[minmax(0,_4fr)_minmax(0,_3fr)_minmax(0,_5fr)] [&.dem]:[column-gap:32px] [&.dem]:[row-gap:2px] [&.dem]:[padding:16px_0] [&.dem]:[border:0] [&.dem]:[border-bottom:1px_solid_var(--border)] [&.dem]:rounded-none [&.dem]:[background:none] [&.dem]:[box-shadow:none] [&.dem]:max-w-[none] [&.rep]:grid [&.rep]:grid-cols-[minmax(0,_4fr)_minmax(0,_3fr)_minmax(0,_5fr)] [&.rep]:[column-gap:32px] [&.rep]:[row-gap:2px] [&.rep]:[padding:16px_0] [&.rep]:[border:0] [&.rep]:[border-bottom:1px_solid_var(--border)] [&.rep]:rounded-none [&.rep]:[background:none] [&.rep]:[box-shadow:none] [&.rep]:max-w-[none] [&_>_b]:[grid-column:1] [&_>_b]:text-[18px] [&_>_span:first-of-type]:[grid-column:1] [&_>_.inc-s]:[grid-column:2] [&_>_.sm]:[grid-column:2] [&_>_.xl]:[grid-column:3] [&_>_.xl]:[grid-row:1] [&_>_.xl]:mt-0 [&_>_.soc]:[grid-column:3] [&_>_.soc]:[grid-row:2_/_span_2] [&_>_.soc]:mt-0 [&_>_.cm]:[grid-column:1_/_-1] [@media(max-width:760px)]:grid-cols-[1fr] [@media(max-width:760px)]:[&.dem]:grid-cols-[1fr] [@media(max-width:760px)]:[&.rep]:grid-cols-[1fr] [@media(max-width:760px)]:[&_>_*]:[grid-column:1]! [@media(max-width:760px)]:[&_>_*]:[grid-row:auto]!">
+          <li key={code} className="dg-m grid flex-col gap-[4px] [padding:16px_0] [border:0] [border-left:4px_solid_var(--line-2)] rounded-none [background:none] grid-cols-[minmax(0,_4fr)_minmax(0,_3fr)_minmax(0,_5fr)] [column-gap:32px] [row-gap:2px] [border-bottom:1px_solid_var(--border)] [box-shadow:none] max-w-[none]">
             <b>{code === "00" ? "At-large seat" : `District ${Number(code)}`}</b>
             <span>No current member in our records.</span>
           </li>
@@ -54,7 +54,7 @@ export function DelegationList({ delegation, stateName, headingId = "h-dg" }: { 
       </ul>
       <SourceFooter>
         Source:{" "}
-        <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={CONGRESS_SOURCE.href} icon>{CONGRESS_SOURCE.name}</ExtLink>{" "}
+        <ExtLink className="xl" href={CONGRESS_SOURCE.href} icon>{CONGRESS_SOURCE.name}</ExtLink>{" "}
         (public domain), checked {dayLabel(CONGRESS_SOURCE.retrievedAt.slice(0, 10))}.
       </SourceFooter>
       <SocialSourceLine />
@@ -76,7 +76,7 @@ export function FederalRaceRow({ race }: { race: FederalRace }) {
           {race.candidates.map((person) => (
             <li key={person.id}>
               {person.fecUrl ? (
-                <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={person.fecUrl}>{person.name}</ExtLink>
+                <ExtLink className="xl" href={person.fecUrl}>{person.name}</ExtLink>
               ) : (
                 person.name
               )}{" "}
@@ -108,7 +108,7 @@ export function FederalRaces({ records, stateName, cycle }: { records: FederalRe
           </ul>
           <SourceFooter>
             Source:{" "}
-            <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href="https://www.fec.gov/data/" icon>Federal Election Commission (FEC)</ExtLink>{" "}
+            <ExtLink className="xl" href="https://www.fec.gov/data/" icon>Federal Election Commission (FEC)</ExtLink>{" "}
             Form 2 filings{records.refreshedAt ? `, refreshed ${dayLabel(records.refreshedAt.slice(0, 10))}` : ""}.
           </SourceFooter>
         </>

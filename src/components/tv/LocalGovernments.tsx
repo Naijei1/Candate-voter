@@ -33,7 +33,7 @@ export function GovernmentSourceLine() {
   return (
     <SourceFooter>
       Source:{" "}
-      <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={DIRECTORY_CENSUS_URL} icon>
+      <ExtLink className="xl" href={DIRECTORY_CENSUS_URL} icon>
         U.S. Census Bureau, Government Units Listing
       </ExtLink>
       , as of {dayLabel(DIRECTORY_AS_OF)} (public domain). Websites are as governments reported them to the Census and may have changed.
@@ -56,7 +56,7 @@ export function GovernmentFilters({
 }) {
   const action = withBasePath(`/states/${code.toLowerCase()}/local-governments`);
   return (
-    <form className="cj flex flex-wrap items-end gap-[12px] [&_.field]:[min-width:min(280px,_100%)] [&_.field]:[flex:0_1_320px] [&_.field_label]:text-[16px] [&_.field_label]:text-(--text-muted) [@media(max-width:760px)]:[&_.ui-btn]:w-full lg-form [&_.field]:[flex:1_1_200px] [&_.field]:[min-width:min(200px,_100%)] [&_.lg-q]:[flex:2_1_260px] [@media(max-width:700px)]:[&_.ui-btn]:w-full mt-[8px]" action={action} method="get" role="search" aria-label="Search local governments">
+    <form className="cj flex flex-wrap items-end gap-[12px] lg-form mt-[8px]" action={action} method="get" role="search" aria-label="Search local governments">
       <FilterField className="lg-q">
         <Input
           label="Name"
@@ -104,13 +104,13 @@ export function GovernmentFilters({
 
 function CouncilLine({ council }: { council: NonNullable<Government["council"]>; }) {
   return (
-    <p className="lg-council text-[16px] text-(--text) [overflow-wrap:anywhere] [&_a]:inline-flex [&_a]:items-center [&_a]:min-h-[44px] [&_a]:[padding-inline:4px]">
+    <p className="lg-council text-[16px] text-(--text) [overflow-wrap:anywhere]">
       <span className="text-(--text-muted)">Council offices:</span>{" "}
       {council.groups.map((group) => (group.seats > 1 ? `${group.title} ×${group.seats}` : group.title)).join(" · ")}
       {council.sources[0] ? (
         <>
           {" "}
-          <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={council.sources[0]} label={`council source, ${council.sources.length} ${council.sources.length === 1 ? "page" : "pages"}`}>
+          <ExtLink className="xl" href={council.sources[0]} label={`council source, ${council.sources.length} ${council.sources.length === 1 ? "page" : "pages"}`}>
             Source
           </ExtLink>
         </>
@@ -122,12 +122,12 @@ function CouncilLine({ council }: { council: NonNullable<Government["council"]>;
 function GovernmentCard({ item }: { item: Government; }) {
   const typeLabel = GOVERNMENT_TYPES.find((type) => type.id === item.type)?.label ?? "";
   return (
-    <li className="lg-c grid flex-col [gap:8px_32px] [padding:16px_0] rounded-none [background:none] [border:0] [box-shadow:none] min-w-0 grid-cols-[minmax(0,_4fr)_minmax(0,_6fr)_auto] [border-bottom:1px_solid_var(--border)] [&_.lg-h]:grid [&_.lg-h]:gap-[2px] [&_.lg-d]:grid [&_.lg-d]:gap-[4px] [&_.lg-d:empty]:hidden [&_.lg-web]:m-0 [&_.lg-web]:p-0 [&_.lg-web_a]:min-h-[44px] [&_.lg-web_a]:inline-flex [&_.lg-web_a]:items-center [@media(max-width:760px)]:grid-cols-[1fr]">
-      <div className="lg-h [&_h3]:[font:700_16px/1.3_var(--sans)] [&_h3]:text-(--text) [&_h3]:[overflow-wrap:anywhere] flex items-start justify-between gap-[10px]">
+    <li className="lg-c grid flex-col [gap:8px_32px] [padding:16px_0] rounded-none [background:none] [border:0] [box-shadow:none] min-w-0 grid-cols-[minmax(0,_4fr)_minmax(0,_6fr)_auto] [border-bottom:1px_solid_var(--border)]">
+      <div className="lg-h flex items-start justify-between gap-[10px]">
         <h3>{item.name}</h3>
         <p className="text-[16px] text-(--text-muted)">
           {[typeLabel, item.kind, item.county].filter(Boolean).join(" · ")}
-          {item.dormant ? <span className="ml-[6px] [padding:2px_8px] rounded-[999px] [background:rgb(60_90_166_/_22%)] text-(--accent-t) font-bold text-[14px]"> · Dormant</span> : null}
+          {item.dormant ? <span className="ml-[6px] [padding:2px_8px] rounded-ui [background:rgb(60_90_166_/_22%)] text-(--accent-t) font-bold text-[14px]"> · Dormant</span> : null}
         </p>
       </div>
       <div className="lg-d">
@@ -140,8 +140,8 @@ function GovernmentCard({ item }: { item: Government; }) {
         {item.council ? <CouncilLine council={item.council} /> : null}
       </div>
       {item.website ? (
-        <p className="lg-web [&_a]:inline-flex [&_a]:items-center [&_a]:gap-[6px] [&_a]:min-h-[44px] [&_a]:[margin-block:0] mt-auto pt-[6px]">
-          <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={item.website} icon>
+        <p className="lg-web mt-auto pt-[6px]">
+          <ExtLink className="xl" href={item.website} icon>
             {websiteLabel(item.website)}
           </ExtLink>
         </p>
@@ -152,7 +152,7 @@ function GovernmentCard({ item }: { item: Government; }) {
 
 export function GovernmentList({ page }: { page: GovernmentPage; }) {
   return (
-    <ul className="lg-g [@media(max-width:1100px)]:grid-cols-[repeat(2,_minmax(0,_1fr))] [@media(max-width:700px)]:grid-cols-[minmax(0,_1fr)] grid-cols-[repeat(3,_minmax(0,_1fr))] gap-[16px] block [border-top:1px_solid_var(--border)]" role="list">
+    <ul className="lg-g grid-cols-[repeat(3,_minmax(0,_1fr))] gap-[16px] block [border-top:1px_solid_var(--border)]" role="list">
       {page.items.map((item) => (
         <GovernmentCard key={item.id} item={item} />
       ))}
@@ -163,7 +163,7 @@ export function GovernmentList({ page }: { page: GovernmentPage; }) {
 export function GovernmentPager({ code, page, query }: { code: string; page: GovernmentPage; query: { q?: string; county?: string; type?: string; kind?: string; }; }) {
   if (page.pages <= 1) return null;
   return (
-    <nav className="lg-pager [&_p]:text-(--text-muted) [&_p]:text-[16px] [&_p]:text-center flex items-center justify-between gap-[12px] mt-[24px]" aria-label="Pages of local governments">
+    <nav className="lg-pager flex items-center justify-between gap-[12px] mt-[24px]" aria-label="Pages of local governments">
       {page.page > 1 ? (
         <Button variant="secondary" size="sm" href={governmentsHref(code, { ...query, page: page.page - 1 })} rel="prev">
           <Icon name="left" size="sm" />
@@ -195,7 +195,7 @@ export function GovernmentPager({ code, page, query }: { code: string; page: Gov
 
 export function CountyBoardPanel({ board, county, body }: { board: CountyBoard | null; county: string; body: Government | null; }) {
   return (
-    <section className="lg-board mt-[24px] [padding:4px_0_4px_16px] rounded-none [background:none] [border:0] [&_h3]:[font:700_18px/1.3_var(--sans)] [&_h3]:text-(--text) [&_h3]:mb-[8px] [&_p]:text-[16px] [&_p]:text-(--text) [border-left:3px_solid_var(--border-strong)]" aria-label={`${county} county board`}>
+    <section className="lg-board mt-[24px] [padding:4px_0_4px_16px] rounded-none [background:none] [border:0] [border-left:3px_solid_var(--border-strong)]" aria-label={`${county} county board`}>
       <h3>{county} board</h3>
       {body?.body ? (
         <p>
@@ -214,7 +214,7 @@ export function CountyBoardPanel({ board, county, body }: { board: CountyBoard |
           </ul>
           <SourceFooter>
             Board offices:{" "}
-            <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href="https://whogoverns.org/data" icon>
+            <ExtLink className="xl" href="https://whogoverns.org/data" icon>
               WhoGoverns
             </ExtLink>{" "}
             (CC0). Coverage varies by county.
@@ -247,7 +247,7 @@ export async function LocalGovernmentsSection({ code, stateName, headingId = "h-
           <Heading id={headingId} className={sectionTitleClasses}>
             Local governments
           </Heading>
-          <p className="sec-sub text-(--text-muted) [@media(min-width:761px)]:text-[16px] text-(--ink-2) mt-[6px] max-w-[64ch]">
+          <p className="sec-sub text-(--text-muted) text-(--ink-2) mt-[6px] max-w-[64ch]">
             {number.format(summary.total)} governments and school systems in {stateName}, from the Census Bureau.
           </p>
         </div>
@@ -297,7 +297,7 @@ export async function CountyGovernmentsSection({ code, countyName, stateName }: 
           <h2 id="h-lg-county" className={sectionTitleClasses}>
             Local governments in {county}
           </h2>
-          <p className="sec-sub text-(--text-muted) [@media(min-width:761px)]:text-[16px] text-(--ink-2) mt-[6px] max-w-[64ch]">
+          <p className="sec-sub text-(--text-muted) text-(--ink-2) mt-[6px] max-w-[64ch]">
             {number.format(total)} governments and school systems in this county of {stateName}.
           </p>
         </div>
@@ -322,23 +322,6 @@ export async function CountyGovernmentsSection({ code, countyName, stateName }: 
   );
 }
 
-const sectionClasses = [
-  "sec [@media(max-width:760px)]:mt-[48px] [margin-top:var(--sec-gap)] [&_.sec-head_+_.sec]:mt-[32px]",
-  "[&_.sec_+_.sec]:mt-[56px] [@media(max-width:760px)]:[&_.sec-head_+_.sec]:mt-[24px]",
-  "[@media(max-width:760px)]:[&_.sec_+_.sec]:mt-[40px] [@media(max-width:760px)]:[body:has(.phead)_&]:mt-[24px] lg",
-  "[&_.sec-head]:flex-wrap [&_.sec-head]:items-start [&_.viewall]:[white-space:normal]",
-].join(" ");
+const sectionClasses = "sec [margin-top:var(--sec-gap)] lg";
 
-const lgTypesClasses = [
-  "lg-types [&_a]:flex [&_a]:flex-col [&_a]:justify-end [&_a]:gap-[4px] [&_a]:min-h-[72px] [&_a]:h-full",
-  "[&_a]:[padding:12px_16px] [&_a]:rounded-none [&_a]:[background:none] [&_a]:[border:0] [&_a]:no-underline",
-  "[&_a]:text-(--text) [&_strong]:[font:700_28px/1.1_var(--serif)] [&_strong]:tabular-nums [&_span]:text-[16px]",
-  "[&_span]:text-(--text-muted) [&_span]:[overflow-wrap:anywhere]",
-  "[@media(max-width:1100px)]:grid-cols-[repeat(3,_minmax(0,_1fr))]",
-  "[@media(max-width:700px)]:grid-cols-[repeat(2,_minmax(0,_1fr))] [@media(max-width:700px)]:[&_strong]:text-[22px]",
-  "[&_li]:rounded-none [&_li_+_li_a]:[border-left:1px_solid_var(--border)] [&_li:first-child_a]:pl-0",
-  "[&_a:hover]:[background:none] [&_a:hover]:[border-color:var(--border)] [&_a:hover_span]:underline",
-  "[@media(max-width:700px)]:[&_li_+_li_a]:[border-left:0] [@media(max-width:700px)]:[&_li_a]:pl-0 grid",
-  "grid-cols-[repeat(5,_minmax(0,_1fr))] [margin:4px_0_20px] gap-[0] [border-top:1px_solid_var(--border)]",
-  "[border-bottom:1px_solid_var(--border)]",
-].join(" ");
+const lgTypesClasses = "lg-types grid grid-cols-[repeat(5,_minmax(0,_1fr))] [margin:4px_0_20px] gap-[0] [border-top:1px_solid_var(--border)] [border-bottom:1px_solid_var(--border)]";

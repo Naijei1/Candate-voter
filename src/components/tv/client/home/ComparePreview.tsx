@@ -1,8 +1,8 @@
 "use client";
+import { TextLink } from "@/components/ui/TextLink";
 import { FilterBar, FilterSelect } from "@/components/page/FilterBar";
 import { Sheet } from "@/components/ui";
 
-import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { withBasePath } from "@/lib/base-path";
 import type { CompareRace, CompareSide, HomePerson } from "@/lib/tv/home";
@@ -15,24 +15,24 @@ type Summary = { mode: "ai" | "records"; differ: Claim[]; agree: Claim[]; };
 
 function Face({ person }: { person: HomePerson; }) {
   return (
-    <div className="cp-who [@media(max-width:1100px)]:static text-center [position:sticky] [top:calc(var(--hdr-h)_+_24px)]">
-      <span className={`cp-ph [&_img]:w-full [&_img]:h-full [&_img]:object-cover [&_.ini]:[font:700_36px/1.15_var(--serif)] [@media(max-width:760px)]:w-[96px] [@media(max-width:760px)]:h-[96px] grid [place-items:center] w-[140px] h-[140px] [margin:0_auto_14px] rounded-[50%] overflow-hidden [background:var(--surface-raised)] [box-shadow:0_0_0_4px_var(--border-strong)] ${person.party}`}>{person.photo ? <img src={person.photo} alt="" loading="lazy" width={112} height={112} /> : <span className="ini">{initials(person.name)}</span>}</span>
-      <p className="cp-n [&_a]:text-(--text) [&_a]:no-underline [&_a:hover]:underline [@media(max-width:760px)]:text-[18px] [font:700_22px/1.2_var(--serif)]">
-        <Link href={person.href}>{person.name}</Link>
+    <div className="cp-who text-center [position:sticky] [top:calc(var(--hdr-h)_+_24px)]">
+      <span className={`cp-ph grid [place-items:center] w-[140px] h-[140px] [margin:0_auto_14px] rounded-[50%] overflow-hidden [background:var(--surface-raised)] [box-shadow:0_0_0_4px_var(--border-strong)] ${person.party}`}>{person.photo ? <img src={person.photo} alt="" loading="lazy" width={112} height={112} /> : <span className="ini">{initials(person.name)}</span>}</span>
+      <p className="cp-n [font:700_22px/1.2_var(--serif)]">
+        <TextLink href={person.href}>{person.name}</TextLink>
       </p>
-      <p className={`pt [p&]:text-[16px] [p&]:leading-[1.45] [&:has(~_.pmore[open])]:hidden font-semibold [&.rep]:text-(--text) [&.dem]:text-(--text) [&.ind]:text-(--text) [&.oth]:text-(--text) [&.wi]:text-(--text) [&.lib]:text-(--text) [&.kp]:text-(--text) ${person.party}`}>
+      <p className={`pt font-semibold ${person.party}`}>
         {person.partyTag}
-        {person.won ? <span className="won-h text-(--text) [@media(min-width:761px)]:text-[16px] inline-flex items-center ml-[8px] [padding:2px_8px] rounded-[6px] [font:700_14px/1.2_var(--sans)] tracking-[.04em] [vertical-align:1px] [background:transparent] [border:1px_solid_var(--text-muted)] [font:700_18px/1.2_var(--serif)] text-(--navy-800)">Won</span> : null}
+        {person.won ? <span className="won-h text-(--text) inline-flex items-center ml-[8px] [padding:2px_8px] rounded-[6px] [font:700_14px/1.2_var(--sans)] tracking-[.04em] [vertical-align:1px] [background:transparent] [border:1px_solid_var(--text-muted)] [font:700_18px/1.2_var(--serif)] text-(--navy-800)">Won</span> : null}
       </p>
     </div>
   );
 }
 
 function Said({ who, side }: { who: string; side: CompareSide; }) {
-  if (!side) return <p className="cp-s [&.none]:text-(--text-subtle) [&.none]:italic text-[16px] leading-[1.5] text-(--text) none text-(--ink-2) italic">No statement from {who} in our records.</p>;
+  if (!side) return <p className="cp-s text-[16px] leading-[1.5] text-(--text) none text-(--ink-2) italic">No statement from {who} in our records.</p>;
   return (
-    <p className="cp-s [&.none]:text-(--text-subtle) [&.none]:italic text-[16px] leading-[1.5] text-(--text)">
-      <span className="cp-sw [@media(max-width:760px)]:[display:inline] hidden font-bold text-(--text)">{who}: </span>
+    <p className="cp-s text-[16px] leading-[1.5] text-(--text)">
+      <span className="cp-sw hidden font-bold text-(--text)">{who}: </span>
       {side.text}.{" "}
       <ExtLink className="cp-src text-[14px] text-(--link)" href={side.source.url}>
         Source
@@ -76,7 +76,7 @@ export function ComparePreview({ issues, races, initial }: { issues: Array<{ id:
 
   return (
     <div className="cp">
-      <FilterBar className="cp-pick [&_.field]:min-w-[220px] [&_label]:text-[14px] [&_label]:text-(--text-muted) [@media(max-width:760px)]:flex-col [@media(max-width:760px)]:items-stretch [@media(max-width:760px)]:[&_.field]:min-w-0 justify-start flex flex-wrap [align-items:flex-end] justify-center [gap:12px_16px] mb-[32px]">
+      <FilterBar className="cp-pick justify-start flex flex-wrap [align-items:flex-end] justify-center [gap:12px_16px] mb-[32px]">
         <FilterSelect
           label="Race"
           id={`${base}-race`}
@@ -96,7 +96,7 @@ export function ComparePreview({ issues, races, initial }: { issues: Array<{ id:
           onChange={setA}
           options={race.people.map((person) => ({ value: person.id, label: person.name, disabled: person.id === b.id }))}
         />
-        <span className="cp-vs [@media(max-width:760px)]:[align-self:center] [@media(max-width:760px)]:p-0 [font:700_18px/1_var(--sans)] pb-[14px] text-(--text)" aria-hidden="true">
+        <span className="cp-vs [font:700_18px/1_var(--sans)] pb-[14px] text-(--text)" aria-hidden="true">
           VS
         </span>
         <FilterSelect
@@ -108,9 +108,9 @@ export function ComparePreview({ issues, races, initial }: { issues: Array<{ id:
         />
       </FilterBar>
 
-      <div className="cp-g [@media(max-width:1100px)]:grid-cols-[1fr_1fr] [@media(max-width:760px)]:gap-[16px] grid grid-cols-[200px_minmax(0,_1fr)_200px] gap-[28px] [align-items:start]" aria-live="polite">
+      <div className="cp-g grid grid-cols-[200px_minmax(0,_1fr)_200px] gap-[28px] [align-items:start]" aria-live="polite">
         <Face person={a} />
-        <div className="cp-box rounded-[12px] [background:var(--surface)] [border:1px_solid_var(--border)] [padding:8px_24px] [@media(max-width:1100px)]:[grid-column:1_/_-1] [@media(max-width:1100px)]:[order:3] [@media(max-width:760px)]:[padding:4px_16px] [box-shadow:none]">
+        <div className="cp-box rounded-card [background:var(--surface)] [border:1px_solid_var(--border)] [padding:8px_24px] [box-shadow:none]">
           <h3 className="sr">
             {a.name} and {b.name}, issue by issue
           </h3>
@@ -118,15 +118,15 @@ export function ComparePreview({ issues, races, initial }: { issues: Array<{ id:
             {rows.map((row) => {
               const chip = status(row.a, row.b, a.last, b.last);
               return (
-                <li key={row.issue.id} className="cp-row [&:first-child]:[border-top:0] [@media(max-width:760px)]:grid-cols-[1fr] [@media(max-width:760px)]:gap-[10px] w-full max-w-[none] grid grid-cols-[minmax(0,_1fr)_180px_minmax(0,_1fr)] gap-[20px] [padding:18px_0] [border-top:1px_solid_var(--border)] [align-items:start]">
-                  <div className="cp-i [&_h4]:[font:700_16px/1.3_var(--sans)] [@media(max-width:760px)]:[order:0] [@media(max-width:760px)]:[flex-direction:row] [@media(max-width:760px)]:justify-between [@media(max-width:760px)]:text-left [order:2] text-center flex flex-col items-center gap-[8px]">
+                <li key={row.issue.id} className="cp-row w-full max-w-[none] grid grid-cols-[minmax(0,_1fr)_180px_minmax(0,_1fr)] gap-[20px] [padding:18px_0] [border-top:1px_solid_var(--border)] [align-items:start]">
+                  <div className="cp-i [order:2] text-center flex flex-col items-center gap-[8px]">
                     <h4>{row.issue.label}</h4>
-                    <span className={`cp-chip [&.both]:[background:transparent] [&.both]:text-(--text) [&.one]:[background:transparent] [&.one]:text-(--text) [&.one]:[border:1px_solid_var(--border-strong)] [&.none]:[background:transparent] [&.none]:text-(--text-subtle) [&.none]:[border:1px_dashed_var(--border-strong)] [&.agree]:[background:#17734B] [&.agree]:[color:#fff] [&.differ]:[background:var(--accent)] [&.differ]:text-(--on-accent) [&.both]:[border:1px_solid_var(--text-muted)] inline-flex items-center min-h-[22px] [padding:0_8px] rounded-[4px] [font:700_14px/1_var(--sans)] tracking-[0] ${chip.cls}`}>{chip.text}</span>
+                    <span className={`cp-chip inline-flex items-center min-h-[22px] [padding:0_8px] rounded-[4px] [font:700_14px/1_var(--sans)] tracking-[0] ${chip.cls}`}>{chip.text}</span>
                   </div>
-                  <div className="cp-a [@media(max-width:760px)]:[order:1] [order:1]">
+                  <div className="cp-a [order:1]">
                     <Said who={a.last} side={row.a} />
                   </div>
-                  <div className="cp-b [@media(max-width:760px)]:[order:2] [order:3]">
+                  <div className="cp-b [order:3]">
                     <Said who={b.last} side={row.b} />
                   </div>
                 </li>
@@ -141,16 +141,16 @@ export function ComparePreview({ issues, races, initial }: { issues: Array<{ id:
       </div>
 
       {summary && (summary.differ.length > 0 || summary.agree.length > 0) ? (
-        <div className="cp-ai mt-[24px] [padding:20px_24px] rounded-[12px] [border:1px_solid_var(--border-strong)] [background:color-mix(in_srgb,_var(--surface-raised)_60%,_transparent)]">
+        <div className="cp-ai mt-[24px] [padding:20px_24px] rounded-card [border:1px_solid_var(--border-strong)] [background:color-mix(in_srgb,_var(--surface-raised)_60%,_transparent)]">
           <p className="flex items-center gap-[8px] text-(--text-muted) text-[16px]">
             <Icon name="ask" size="sm" />
             From the AI comparison of this race’s records, checked against each cited source
           </p>
-          <div className="cp-ai-g [&_ul]:grid [&_ul]:gap-[8px] [&_ul]:mt-[8px] [&_li]:text-[16px] [@media(max-width:760px)]:grid-cols-[1fr] grid [grid-template-columns:1fr_1fr] gap-[20px] mt-[12px]">
+          <div className="cp-ai-g grid [grid-template-columns:1fr_1fr] gap-[20px] mt-[12px]">
             {summary.differ.length > 0 ? (
               <div>
                 <h4>
-                  <span className="cp-chip [&.both]:[background:transparent] [&.both]:text-(--text) [&.one]:[background:transparent] [&.one]:text-(--text) [&.one]:[border:1px_solid_var(--border-strong)] [&.none]:[background:transparent] [&.none]:text-(--text-subtle) [&.none]:[border:1px_dashed_var(--border-strong)] [&.agree]:[background:#17734B] [&.agree]:[color:#fff] [&.differ]:[background:var(--accent)] [&.differ]:text-(--on-accent) [&.both]:[border:1px_solid_var(--text-muted)] inline-flex items-center min-h-[22px] [padding:0_8px] rounded-[4px] [font:700_14px/1_var(--sans)] tracking-[0] differ">Differ</span>
+                  <span className="cp-chip inline-flex items-center min-h-[22px] [padding:0_8px] rounded-[4px] [font:700_14px/1_var(--sans)] tracking-[0] differ">Differ</span>
                 </h4>
                 <ul role="list">
                   {summary.differ.slice(0, 3).map((claim) => (
@@ -162,7 +162,7 @@ export function ComparePreview({ issues, races, initial }: { issues: Array<{ id:
             {summary.agree.length > 0 ? (
               <div>
                 <h4>
-                  <span className="cp-chip [&.both]:[background:transparent] [&.both]:text-(--text) [&.one]:[background:transparent] [&.one]:text-(--text) [&.one]:[border:1px_solid_var(--border-strong)] [&.none]:[background:transparent] [&.none]:text-(--text-subtle) [&.none]:[border:1px_dashed_var(--border-strong)] [&.agree]:[background:#17734B] [&.agree]:[color:#fff] [&.differ]:[background:var(--accent)] [&.differ]:text-(--on-accent) [&.both]:[border:1px_solid_var(--text-muted)] inline-flex items-center min-h-[22px] [padding:0_8px] rounded-[4px] [font:700_14px/1_var(--sans)] tracking-[0] agree">Agree</span>
+                  <span className="cp-chip inline-flex items-center min-h-[22px] [padding:0_8px] rounded-[4px] [font:700_14px/1_var(--sans)] tracking-[0] agree">Agree</span>
                 </h4>
                 <ul role="list">
                   {summary.agree.slice(0, 3).map((claim) => (
@@ -175,7 +175,7 @@ export function ComparePreview({ issues, races, initial }: { issues: Array<{ id:
         </div>
       ) : null}
 
-      <div className="cp-act [@media(max-width:760px)]:[&_.ui-btn]:w-full justify-start flex flex-wrap justify-center gap-[12px] mt-[32px]">
+      <div className="cp-act justify-start flex flex-wrap justify-center gap-[12px] mt-[32px]">
         <FilterBar.Button variant="ghost" href={`/races/${race.raceId}/compare?a=${a.id}&b=${b.id}`}>
           Full comparison
           <Icon name="arrow" size="sm" />
@@ -189,7 +189,7 @@ export function ComparePreview({ issues, races, initial }: { issues: Array<{ id:
       <Sheet title="Contact a candidate" open={contact} onClose={() => setContact(false)}>
         <div>
           <p>Reach them through their own websites:</p>
-          <ul className="cp-sites [&_a]:min-h-[44px] [&_a]:inline-flex [&_a]:items-center [&_a]:gap-[6px] grid gap-[8px] mt-[10px]" role="list">
+          <ul className="cp-sites grid gap-[8px] mt-[10px]" role="list">
             {[a, b].map((person) => (
               <li key={person.id}>
                 {person.site ? (

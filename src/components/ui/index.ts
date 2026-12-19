@@ -17,3 +17,4 @@ export { cx } from "./cx";
 export type { ChipProps } from "./Chip";
 export type { SheetProps } from "./Sheet";
 export type { Axis, NavKey, OpenState, OpenAction } from "./keys";
+export { TextLink } from "./TextLink";

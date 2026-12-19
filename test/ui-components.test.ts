@@ -5,7 +5,7 @@ import { renderToStaticMarkup as html } from "react-dom/server";
 import { Button, buttonClass, DropdownMenu, focusableIndexes, Select, resolveSelected, Input, Textarea, describedBy, Tabs, Chip, Sheet, moveIndex, typeahead, openReducer, isOutside, cx } from "../src/components/ui";
 test("moveIndex wraps vertically", () => { assert.equal(moveIndex("ArrowDown", 2, 3), 0); assert.equal(moveIndex("ArrowUp", 0, 3), 2); assert.equal(moveIndex("Home", 1, 3), 0); assert.equal(moveIndex("End", 0, 3), 2); assert.equal(moveIndex("Enter", 0, 3), null); });
 
-import { lockScroll, ChipGroup } from "../src/components/ui";
+import { lockScroll, ChipGroup, TextLink } from "../src/components/ui";
 test("horizontal navigation respects axis, wrap and disabled choices", () => {
   assert.equal(moveIndex("ArrowLeft", 0, 3, "horizontal"), 2);
   assert.equal(moveIndex("ArrowRight", 2, 3, "horizontal"), 0);
@@ -120,4 +120,13 @@ test("chip remove label supports rich children", () => {
   assert.match(rich, /aria-label="Remove"/);
   const custom = html(h(Chip, { onRemove() { }, removeLabel: "Remove Kentucky", children: h("span", null, "KY") }));
   assert.match(custom, /aria-label="Remove Kentucky"/);
+});
+
+test("TextLink distinguishes inline navigation from external links", () => {
+  const local = html(h(TextLink, { href: "/states" }, "States"));
+  assert.match(local, /underline underline-offset-4 decoration-1/);
+  assert.doesNotMatch(local, /target=/);
+  const external = html(h(TextLink, { external: true, href: "https://www.fec.gov/" }, "FEC"));
+  assert.match(external, /target="_blank"/);
+  assert.match(external, /rel="noopener noreferrer"/);
 });

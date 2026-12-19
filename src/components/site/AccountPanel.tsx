@@ -1,9 +1,9 @@
 "use client";
+import { TextLink } from "@/components/ui/TextLink";
 import { Button } from "@/components/ui";
 
 import { withBasePath } from "@/lib/base-path";
 import { SignOutForm } from "./AccountMenu";
-import Link from "next/link";
 import { useState } from "react";
 import { useSession } from "./SessionProvider";
 import { savedNames } from "../tv/client/device";
@@ -70,17 +70,17 @@ export function AccountPanel({
       ) : null}
       {saved.length === 0 ? (
         <p>
-          <Link href="/">Find races to follow</Link>
+          <TextLink href="/">Find races to follow</TextLink>
         </p>
       ) : (
-        <ul className="plain-list [&.admin-l]:mt-[24px] [&.admin-l]:[border-top:1px_solid_var(--border)] [&.admin-l]:max-w-[none] [&.admin-l_li]:max-w-[none] [&.admin-l_li]:[border-bottom:1px_solid_var(--border)] [&.admin-l_a]:flex [&.admin-l_a]:items-center [&.admin-l_a]:min-h-[56px] [&.admin-l_a]:font-semibold">
+        <ul className="plain-list">
           {saved.map((follow) => {
             const href = followHref(follow, states);
             return (
               <li key={`${follow.targetType}:${follow.targetId}`}>
                 {href ? <Button variant="ghost" href={href}>{follow.label}</Button> : follow.label}{" "}
                 <Button
-                  variant="danger"
+                  variant="secondary"
                   type="button"
                   disabled={!account || session.pending}
                   aria-label={`Remove ${follow.label}`}
@@ -93,7 +93,7 @@ export function AccountPanel({
           })}
         </ul>
       )}
-      {message ? <p role="status" className="notice [padding:12px_16px] rounded-[12px] [background:var(--surface)] text-(--text) [&_p]:max-w-[none]">{message}</p> : null}
+      {message ? <p role="status" className="notice [padding:12px_16px] rounded-card [background:var(--surface)] text-(--text)">{message}</p> : null}
     </div>
   );
 }

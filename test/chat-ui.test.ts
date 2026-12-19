@@ -1,5 +1,5 @@
 import { cases } from "./harness";
-import { applyAskQuestion } from "../src/components/chat/AskChat";
+import { AskChat, applyAskQuestion } from "../src/components/chat/AskChat";
 import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
@@ -266,4 +266,20 @@ test("AskChat preserves the restored draft without q and submits q only on an em
   open("Follow up", 2);
   assert.deepEqual(sent, ["What is a primary?"]);
   assert.equal(draft, "Follow up");
+});
+
+test("the shared composer offers a five-digit ZIP only on the standalone page", () => {
+  const prompts = ["Who filed?"];
+  const compose = (props: Partial<React.ComponentProps<typeof AskChat>>) =>
+    renderToStaticMarkup(React.createElement(AskChat, { prompts, ...props }));
+  const page = compose({});
+  assert.match(page, /placeholder="ZIP \(opt\.\)"/);
+  assert.match(page, /inputMode="numeric"/i);
+  assert.match(page, /maxLength="5"/i);
+  assert.match(page, /ui-chip[^>]*>Who filed\?/);
+  for (const markup of [compose({ compact: true }), compose({ raceId: "2026-senate-KY" })]) {
+    assert.doesNotMatch(markup, /postal-code/);
+    assert.match(markup, /Ask about a race/);
+    assert.match(markup, /type="submit"/);
+  }
 });

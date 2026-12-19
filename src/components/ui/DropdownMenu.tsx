@@ -33,6 +33,7 @@ export type DropdownMenuProps = {
   label: string;
   trigger: ReactNode;
   triggerVariant?: ButtonVariant;
+  size?: "sm" | "md";
   triggerClassName?: string;
   triggerLabel?: string;
   items?: MenuItem[];
@@ -49,6 +50,7 @@ export function focusableIndexes(items: MenuItem[]) {
 export function DropdownMenu({
   label,
   trigger,
+  size,
   triggerLabel,
   triggerVariant = "ghost",
   triggerClassName,
@@ -112,6 +114,7 @@ export function DropdownMenu({
     <Button
       ref={button}
       variant={triggerVariant}
+      size={size}
       aria-label={triggerLabel ?? label}
       className={triggerClassName}
       aria-current={current ? "page" : undefined}
