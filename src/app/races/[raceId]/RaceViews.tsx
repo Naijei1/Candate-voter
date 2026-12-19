@@ -1,7 +1,9 @@
 import { Disclosure } from "@/components/blocks";
 import { Portrait, Button, Icon, TextLink, NavigationLink as Link, Crumbs, Empty, Face, NextNote } from "@/components/ui"; import { PageHeader, SourceFooter, PageShell, Section } from "@/components/layout";
 import { notFound } from "next/navigation"; import { FollowButton } from "@/components/tv/client/Follow"; import { AskChat } from "@/components/chat";
-import { RaceReport, ReportButton, Tabs } from "@/components/tv/widgets";
+import { RaceReport } from "@/components/tv/client/RaceReport";
+import { ReportButton } from "@/components/tv/client/Report";
+import { Tabs } from "@/components/tv/client/Tabs";
 import { ExtLink } from "@/components/tv/ExtLink"; import { NewsList, RaceCards, ElectionNote, VoteRecord, FederalRaceRow } from "@/components/tv/RaceCard"; import { MoneyList } from "@/components/tv/money";
 import { shortMoney, initials, lastName, dayLabel, stateConfig, statePath, type FederalStateConfig } from "@/lib/model";
 import { KY_BALLOT_SOURCES, profileFor, type SocialAccount, pairedStances, isWinner, winnerName, federalRaceFor, federalRaceTitle, raceQuestions, newsForRace, splitSentence, defaultPair, isHouseVote, type Stance, voteChoice, type PersonView, type RaceView, raceTimeline, recordNote } from "@/lib/view"; import { CONGRESS_SOURCE, memberForRace } from "@/lib/officials";
@@ -9,7 +11,7 @@ import { KY_BALLOT_SOURCES, profileFor, type SocialAccount, pairedStances, isWin
 const OLD_TABS = { overview: "record", issues: "record", finance: "money", statements: "news", polls: "record" };
 function Stat({ term, value }: { term: string; value: number | null | undefined }) { return (<div className="row-span-2 grid grid-rows-subgrid"><dt>{term}</dt><dd className="num tabular-nums">{value == null ? "No FEC report" : shortMoney(value)}</dd></div>); }
 function Side({ person, race }: { person: PersonView; race: RaceView }) { const src = person.photo?.src ?? person.photo?.small ?? null; const endorsements = profileFor(person.id).endorsements.length; const funding = person.funding?.status === "ok" ? person.funding : null;
-  return (<div className={`flex flex-col items-center text-center gap-2 min-w-0 ${person.party.key}`}> <Link className="flex flex-col items-center gap-3 no-underline rounded-card" href={`/candidates/${person.id}`}>
+  return (<div className={`flex flex-col items-center text-center gap-2 min-w-0 ${person.party.key}`}> <Link data-block className="flex flex-col items-center gap-3 no-underline rounded-card" href={`/candidates/${person.id}`}>
         <span className={`h2h-ph grid place-items-center w-37 h-37 rounded-ui overflow-hidden ${person.party.key}`}>{src ? <Portrait src={src} alt="" loading="eager" width={168} /> : <span className="ini">{initials(person.name)}</span>}</span>
         <span className="text-xl font-semibold">{person.name}</span> </Link> <p className="flex flex-wrap items-center justify-center gap-2 min-h-8"><span className={`pt font-semibold ${person.party.key}`}>{person.party.tag}</span> {isWinner(race.raceId, person.name) ? <span className="won">Won</span> : null}</p>
       <dl className="grid grid-cols-3 gap-2 tabular-nums w-full mt-1 text-sm"> <Stat term="Raised" value={funding?.receipts} /> <Stat term="Spent" value={funding?.disbursements} /> <Stat term="Cash on hand" value={funding?.cash} />

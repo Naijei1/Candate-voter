@@ -1,6 +1,6 @@
 import copy from "../../../data/copy.json";
 import { Input, Icon, TextLink } from "@/components/ui"; import { Section, DataTable, PageShell } from "@/components/layout";
-import { ReportButton } from "@/components/tv/widgets"; import { SourceFilter } from "@/components/tv/client/NewsFeed"; import { ExtLink } from "@/components/tv/ExtLink";
+import { ReportButton } from "@/components/tv/client/Report"; import { SourceFilter } from "@/components/tv/client/NewsFeed"; import { ExtLink } from "@/components/tv/ExtLink";
 type Status = "working" | "demonstration" | "awaiting" | "planned";
 const STATUS_LABEL: Record<Status, string> = { working: "Working", demonstration: "Demonstration", awaiting: "Awaiting content", planned: "Planned" };
 import { sourceDirectory } from "@/lib/view";

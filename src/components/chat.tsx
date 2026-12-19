@@ -1,6 +1,6 @@
 "use client";
 import { ExtLink } from "@/components/tv/ExtLink"; import { Button, Chip, Input, NavigationLink as Link, TextLink } from "@/components/ui";
-import { type History, saveSession, applyAskBinding, empty, readSession, useSend } from "@/lib/hooks";
+import { type History, saveSession, applyAskBinding, empty, readSession, useSend } from "@/lib/chat-hooks";
 import { type ChatContextInput, type ChatSource, type InlineNode, askHistoryKey, citationLink, displayText, errorCopy, parseMarkdown, resolveEntities, basePathFromEnv } from "@/lib/client";
 import React, { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 export function useChat(persist = true) {

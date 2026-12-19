@@ -1,5 +1,5 @@
 "use client";
-import { RaceReport } from "@/components/tv/widgets"; import { Button, FilterSelect, Portrait, TextLink, Sheet, Icon } from "@/components/ui";
+import { RaceReport } from "@/components/tv/client/RaceReport"; import { Button, FilterSelect, Portrait, TextLink, Sheet, Icon } from "@/components/ui";
 import { useId, useState } from "react"; import type { CompareRace, CompareSide, HomePerson } from "@/lib/view"; import { initials } from "@/lib/client";
 import { ExtLink } from "@/components/tv/ExtLink";
 function Face({ person }: { person: HomePerson; }) { return (<div className="text-center">

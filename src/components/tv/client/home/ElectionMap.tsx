@@ -1,5 +1,6 @@
 "use client";
-import { countyRegion } from "@/components/GeoExplorer"; import { GeoMap } from "@/components/GeoMap"; import { FederalMap, type StateRow as GeoState } from "@/components/tv/maps";
+import { countyRegion } from "@/components/GeoExplorer"; import { GeoMap } from "@/components/GeoMap"; import { FederalMap } from "@/components/tv/client/FederalMap";
+import { type StateRow as GeoState } from "@/components/tv/client/StatesMap";
 import { ExtLink } from "@/components/tv/ExtLink"; import { Portrait, Button, Chip, Icon, NavigationLink as Link, Select, TextLink, Tabs as UiTabs } from "@/components/ui";
 import { type GeoRegion } from "@/lib/region"; import { mapLevels, countySlug, withBasePath, heroPoster, heroPosterSet } from "@/lib/client"; import type { HomePerson, MapOfficer, ElectionMapData } from "@/lib/view";
 import { useRef, useState, type ReactNode } from "react";

@@ -1,12 +1,11 @@
-import { Disclosure, SectionHead, SectionLead } from "@/components/blocks";
+import { Disclosure, SectionHead } from "@/components/blocks";
 import { TextLink, Button, PartyTag } from "@/components/ui";
-import { sectionClasses, PageShell, SourceFooter, StatGrid } from "@/components/layout";
+import { sectionClasses, PageShell, SourceFooter } from "@/components/layout";
 import { type FundingBreakdown, largestFirst, lowerFirst, fundingLabel } from "@/lib/finance";
-import { money as formatMoney, shortMoney, lastName, dayLabel, section, stateConfig } from "@/lib/model";
-import { type PersonView, type RaceView, campaignCommittee, latestGifts, pacPath, periodLong, reportsFor, type GiftRow, outsideFor, outsideSpending, moneyTicker, moneyTotals, type TickerItem } from "@/lib/view";
-import { ReportButton } from "@/components/tv/widgets";
+import { money as formatMoney, shortMoney, lastName, dayLabel } from "@/lib/model";
+import { type PersonView, type RaceView, campaignCommittee, latestGifts, pacPath, periodLong, reportsFor, type GiftRow, outsideFor, outsideSpending } from "@/lib/view";
+import { ReportButton } from "@/components/tv/client/Report";
 import { ExtLink } from "@/components/tv/ExtLink";
-import { MotionGroup } from "@/components/tv/client/home/ElectionMap";
 
 export function dollars(value: number): string { return formatMoney(Math.round(value)).replace(/\.00$/, ""); }
 function GiftName({ row }: { row: GiftRow }) { const path = pacPath(row.committeeId); const text = <span title={row.short === row.name ? undefined : row.name}>{row.short}</span>;
@@ -57,23 +56,6 @@ export function FundingBlock({ name, row }: { name: string; row: FundingBreakdow
   return (<div className="mt-2"> <p className="my-4">Raised <b className="num tabular-nums">{shortMoney(row.receipts)}</b></p>
       {row.receipts > 0 ? (<><FundingKey row={row} /><FundingBar name={name} row={row} /></>) : null}
       <SourceFooter summary="Sources"><p className="fnote"><ExtLink href={row.sourceUrl} icon>{fundingCoverage(row)}</ExtLink></p></SourceFooter></div>); }
-const PARTY_LETTER: Record<string, string> = { rep: "R", dem: "D", ind: "I", lib: "L", kp: "KP", wi: "W", oth: "O" };
-function moneyParts(text: string) { const [amount, unit] = text.split(" "); return unit ? (<>{amount} <span>{unit}</span></>) : ( amount ); }
-function Tick({ item }: { item: TickerItem }) { return (<li className="inline-flex items-baseline gap-2 whitespace-nowrap"> <b>{item.name}</b> <span className={`font-semibold p-3 ${item.party}`}>
-        <span aria-hidden="true">{PARTY_LETTER[item.party]}</span> <span className="sr">{item.party === "rep" ? "Republican" : item.party === "dem" ? "Democrat" : ""}</span> </span>
-      <span className="muted">{item.race}</span> <span className="font-semibold">{item.text}</span></li>); }
-export function HomeMoney() { const state = stateConfig(); const totals = moneyTotals(); const ticker = moneyTicker(); const through = totals.through ? dayLabel(totals.through) : null; const stats = [
-    { label: "Raised", value: totals.raised, note: `${totals.campaigns} campaigns` },
-    { label: "Spent", value: totals.spent, note: `${Math.round((totals.spent / Math.max(1, totals.raised)) * 100)}% of what they raised` },
-    { label: "Cash on hand", value: totals.cash, note: through ? `as of ${through}` : "latest reports" }, { label: "Outside money", value: totals.outside, note: `for or against ${totals.outsideCandidates} candidates`, },
-  ]; return (<section className="py-14 bg-band" id="money" aria-labelledby="h-money"> <div className="wrap"> <MotionGroup className="tk flex flex-wrap items-center gap-4 mb-8 card">
-        <p className="inline-flex items-center gap-2 flex-none p-3 font-semibold">FEC money</p>
-        <div className="belt overflow-hidden min-w-0 flex-1" style={{ ["--n" as string]: ticker.length }} tabIndex={0} role="region" aria-label="Campaign money by candidate"> <div className="belt-track flex w-max">
-            {[false, true].map((copy) => (<ul key={String(copy)} className="belt-set flex gap-8 pr-8" role="list" aria-hidden={copy || undefined} inert={copy || undefined}>{ticker.map((item) => (<Tick key={item.key} item={item} />))}</ul>))}</div></div>
-      </MotionGroup>
-        <SectionLead id="h-money" title="Where the money comes from" more={{ href: section("money").href, label: "See every campaign" }}>Who pays for each {state.name} campaign, what outside groups spend, and what is left in the bank.</SectionLead>
-        <StatGrid stats={stats.map(stat => ({ label: stat.label, value: moneyParts(shortMoney(stat.value)), hint: stat.note, }))} /> </div></section>); }
-
 function OutsideMoney({ name, amounts, format = dollars }: {
   name: string; amounts: { support: number; oppose: number }; format?: (value: number) => string;
 }) {

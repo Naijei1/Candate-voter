@@ -88,7 +88,7 @@ body .face{display:inline-grid;place-items:center;width:40px;height:40px;border-
 .wrap.page-root{max-width:72rem}.page-root>h1{margin-bottom:1.5rem}.meta,.eyebrow,.crumbs{color:var(--ink-2)} .grid>*,.flex>*{min-width:0}main{overflow-wrap:anywhere}.card:not(.flex)>h3+*,.empty>*+*{margin-top:10px}
 .s-i{background:var(--map-h)}.s-c{background:var(--map-1)}.s-s{background:var(--link)}.s-o{background:var(--ink-2)} .belt-track{animation:belt-l calc(var(--n) * 6s) linear infinite}.belt-set li{white-space:nowrap}
 @media(max-width:640px){.tk .belt{flex-basis:100%}.news-filters>.ui-field{flex:1 1 100%}}  .compare-fields>.field{flex:1 1 210px}.compare-fields{align-items:end}.zip-fields>.ui-field{flex:1 1 155px}
-@media(min-width:1100px){.race-layout{grid-template-columns:minmax(0,2fr) minmax(320px,1fr)}}  main a:not(.ui-btn,.text-link,[data-block],.card,.flex,.grid,.no-underline):hover{text-decoration:underline;text-underline-offset:4px}
+@media(min-width:1100px){.race-layout{grid-template-columns:minmax(0,2fr) minmax(320px,1fr)}}  main a:not(.ui-btn,.text-link,[data-block],.card,.no-underline):hover{text-decoration:underline;text-underline-offset:4px}
 [data-block]{text-decoration:none;color:inherit}
 [data-block]:focus-visible{outline-offset:2px}
 @media(max-width:640px){.news-filters>.ui-field:first-child{flex-basis:100%}.wrap .ui-field{max-width:100%}.wrap .ui-select{min-width:0}}
@@ -147,11 +147,12 @@ a,button,input,select,textarea,[role=button],summary,.ui-tab,.ui-chip{touch-acti
  :is(.ui-tabs,.jump,.quick,.ui-chips.flex-nowrap):not(:focus-within){mask-image:linear-gradient(90deg,transparent,#000 8px,#000 calc(100% - 8px),transparent)}
  .hero{min-height:calc(100svh - var(--hdr-h) - 64px);padding-block:24px}
  .hero .lede,.hero .clock,.hero .mt-7{margin-top:16px}
- .clock-phase{font-size:11px}
+ .clock-phase{min-height:70px;font-size:11px}
  button,input:not([type=checkbox],[type=radio]),select{min-height:44px}
 }
 @media(max-width:400px){
  .clock-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:280px}
+ .clock-phase{min-height:84px}
  .clock-cell{padding-block:6px}
  .actions .ui-btn--icon{width:44px}
 }

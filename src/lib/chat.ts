@@ -194,6 +194,7 @@ function asDocument(value: unknown): DocumentType { if (!value || typeof value !
 function textOf(message: ChatMessage): string { return stripThinking(message.content.flatMap(block => "text" in block ? [block.text] : []).join("\n")); }
 function toolUses(message: ChatMessage): Array<{ toolUseId: string; name: string; input: unknown; }> { return message.content.flatMap(block => "toolUse" in block ? [block.toolUse] : []); } const home = stateConfig(); const GOVERNMENT_ONLY_MARKDOWN = copy.chat.scope;
 export const CHAT_SYSTEM_PROMPT = promptLines.join("\n")
+  .replace("{scope}", GOVERNMENT_ONLY_MARKDOWN)
   .replace("{state}", home.name)
   .replace("{districts}", houseDistrictPhrase(home));
 const VOTING_ADVICE: readonly RegExp[] = patterns.votingAdvice.map(compilePattern); export const VOTING_ADVICE_MARKDOWN = votingAdviceMarkdown();

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 const MOBILE_TABS = [{ ...HOME_NAV, id: "home" }, ...MOBILE_TAB_IDS.map(id => SECTIONS.find(item => item.id === id)!)];
 import { useKeyboardFlag, usePageviews, useVisits } from "@/lib/hooks";
 export function MobileNavigation() { const path = usePathname(); useKeyboardFlag();
-  return (<nav className="tabbar hidden" aria-label="Sections">{MOBILE_TABS.map((tab) => (<Link key={tab.id} href={tab.href} aria-current={path === tab.href ? "page" : path && sectionOf(path) === tab.id ? "location" : undefined}><Icon name={tab.icon} /><span>{tab.short}</span></Link>))}</nav>); }
+  return (<nav className="tabbar hidden" aria-label="Sections">{MOBILE_TABS.map((tab) => (<Link data-block key={tab.id} href={tab.href} aria-current={path === tab.href ? "page" : path && sectionOf(path) === tab.id ? "location" : undefined}><Icon name={tab.icon} /><span>{tab.short}</span></Link>))}</nav>); }
 
 
 export function ServiceWorker() { return useVisits(); }
@@ -22,7 +22,7 @@ function useSectionInView(active: boolean): SectionId | null { const [inView, se
     return () => { observer.disconnect(); window.removeEventListener("scroll", atTop); }; }, [active]); return inView; }
 export function PrimaryNav() { const pathname = usePathname() ?? "/"; const current = sectionOf(pathname); const inView = useSectionInView(pathname === "/");
   return (<nav className="nav flex min-w-0 flex-auto items-stretch self-stretch" aria-label="Primary">
-      {PRIMARY.map((item) => (<Link className="nav-link" key={item.id} href={item.href} aria-current={current === item.id ? "page" : undefined} data-inview={inView === item.id ? "" : undefined}>
+      {PRIMARY.map((item) => (<Link data-block className="nav-link" key={item.id} href={item.href} aria-current={current === item.id ? "page" : undefined} data-inview={inView === item.id ? "" : undefined}>
           {item.label}</Link>))}
       <DropdownMenu label="More" trigger={<>More <span aria-hidden="true">▾</span></>} triggerClassName="nav-b whitespace-nowrap" current={MORE.some(({id})=>id===(current??inView))} items={MORE.map(item=>({kind:"link",label:menuLabel(item),href:item.href,current:item.id===current}))}/></nav>); }
 export function SearchButton() {

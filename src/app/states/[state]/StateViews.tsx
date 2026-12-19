@@ -1,12 +1,11 @@
 import { SectionHead, ViewAll } from "@/components/blocks";
 import { Icon, TextLink, Crumbs, NextNote } from "@/components/ui"; import { PageHeader, StatGrid, wrapperClasses, Section, sectionClasses, SourceFooter } from "@/components/layout";
 import { KY_ELECTION_CALENDAR as calendar, KY_BALLOT_SOURCES, federalRecordsFor, allRaces, type RaceView } from "@/lib/view"; import { FollowButton } from "@/components/tv/client/Follow";
-import { CountyPicker, DistrictPicker, SenateMap, CountyJump } from "@/components/tv/maps"; import { ReportButton, Tabs } from "@/components/tv/widgets";
+import { CountyPicker, DistrictPicker, SenateMap, CountyJump } from "@/components/tv/client/StatePickers"; import { ReportButton } from "@/components/tv/client/Report";
+import { Tabs } from "@/components/tv/client/Tabs";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { RaceCards, RaceRow, candidateCount, ElectionStatus, DelegationList, FederalRaces, IncomingList, NewsSources, LocalGovernmentsSection } from "@/components/tv/RaceCard";
 import { dayLabel, longDayLabel, ELECTION_OFFICE_SOURCE, type FederalStateConfig, type FullStateConfig, countySlug, newsDirectory, MY_RACES_CRUMB } from "@/lib/model"; import { countyRegions, stateMap, outlineMap } from "@/lib/geo"; import { LOCAL_CATEGORIES, localOffices, incomingFor, delegationFor, governorOf, GOVERNORS_AS_OF, hasGovernorRecord } from "@/lib/officials";
-
-
 
 type CalendarRow = { label: string; date: string; sourceUrl: string; sourceName: string; };
 function StateTitle({ code, name, title = name }: { code: string; name: string; title?: string; }) { return (<div className="flex flex-wrap items-center justify-between gap-4 mt-4"><div className="flex items-center gap-4 min-w-0"><PageHeader title={title} /></div><FollowButton type="jurisdiction" id={`state-${code}`} name={name} /></div>); }

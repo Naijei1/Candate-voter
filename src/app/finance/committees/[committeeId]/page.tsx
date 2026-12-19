@@ -1,5 +1,5 @@
 import { PageShell, SourceFooter } from "@/components/layout"; import { TextLink } from "@/components/ui"; import { pageMeta, stateConfig } from "@/lib/model"; import type { Metadata } from "next";
-import { notFound } from "next/navigation"; import { ReportButton } from "@/components/tv/widgets"; import { SectionHead } from "@/components/blocks"; import { ExtLink } from "@/components/tv/ExtLink";
+import { notFound } from "next/navigation"; import { ReportButton } from "@/components/tv/client/Report"; import { SectionHead } from "@/components/blocks"; import { ExtLink } from "@/components/tv/ExtLink";
 import { MoneyView, dollars } from "@/components/tv/money"; import { allPeople, personView, campaignCommittee, committeeOwner, pacFor, pacs } from "@/lib/view";
 
 export const revalidate = 3600;

@@ -1,7 +1,8 @@
 import { Disclosure } from "@/components/blocks";
 import { Button, Icon, TextLink, NavigationLink as Link, Crumbs, Face, PartyTag, WonTag } from "@/components/ui"; import { PageHeader, Section, SourceFooter } from "@/components/layout";
 import { isWinner, loadPerson, newsForPerson, mainRival, personRecord, splitSentence, KY_BALLOT_SOURCES } from "@/lib/view";  import { FollowButton } from "@/components/tv/client/Follow";
-import { More, ReportButton } from "@/components/tv/widgets";  import { ExtLink } from "@/components/tv/ExtLink";
+import { More } from "@/components/tv/client/More";
+import { ReportButton } from "@/components/tv/client/Report";  import { ExtLink } from "@/components/tv/ExtLink";
 import { FundingBlock } from "@/components/tv/money"; import { VoteRecord } from "@/components/tv/RaceCard"; import { dayLabel, stateConfig, MY_RACES_CRUMB, initials, lastName } from "@/lib/model";
 
 type Fact = ReturnType<typeof personRecord>["facts"][number];
@@ -41,6 +42,6 @@ export async function CandidateProfile({ person }: { person: NonNullable<ReturnT
         {record.profile.endorsements.length > 0 ? (<Disclosure id="endorsements" card label={<>Endorsements ({record.profile.endorsements.length})</>}>
             <div className="p-3"><ul className={nliteClasses}>{record.profile.endorsements.map((row) => (<li key={`${row.text}-${row.sourceUrl}`}>{row.text}<span className="flex flex-wrap gap-3 muted"><ExtLink href={row.sourceUrl}>{row.sourceName}</ExtLink></span></li>))}</ul></div> </Disclosure>) : null}
         {others.length > 0 ? (<Disclosure id="also" card label={<>Also running ({others.length})</>}>
-            <div className="p-3"><ul className="grid md:grid-cols-2 gap-3">{others.map((row) => (<li key={row.id}><Link href={`/candidates/${row.id}`}><Face person={row} /><span><b>{row.name}</b></span></Link></li>))}</ul></div> </Disclosure>) : null}</div></div>); }
+            <div className="p-3"><ul className="grid md:grid-cols-2 gap-3">{others.map((row) => (<li key={row.id}><Link data-block href={`/candidates/${row.id}`}><Face person={row} /><span><b>{row.name}</b></span></Link></li>))}</ul></div> </Disclosure>) : null}</div></div>); }
  const chipsClasses = "flex flex-wrap gap-3";
  const nliteClasses = "nlite m-0 p-0";

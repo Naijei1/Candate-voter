@@ -1,5 +1,5 @@
 import { AccountMenu } from "@/components/auth"; import { Toast, YoursLink } from "@/components/tv/client/Follow";
-import { MobileNavigation, NavigationDrawer, PrimaryNav, SearchButton } from "./browser"; import { ReportButton, ReportDialog } from "@/components/tv/widgets";
+import { MobileNavigation, NavigationDrawer, PrimaryNav, SearchButton } from "./browser"; import { ReportButton, ReportDialog } from "@/components/tv/client/Report";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { Button, Crumb, Crumbs, DropdownMenu, Icon, NavigationLink as Link, TextLink } from "@/components/ui";
 import { dayLabel, stateConfig, statePath, HOME_NAV, MORE, MY_RACES, PRIMARY, SECTIONS, WHERE_TO_VOTE, menuLabel } from "@/lib/model";
@@ -7,7 +7,7 @@ import { Key, ReactNode } from "react"; export { MobileNavigation }; export { Go
 export function WhereToVote({ className = "ui-btn ui-btn--secondary ui-btn--md" }: { className?: string }) { const info = stateConfig().voterInfo; return (<ExtLink className={className} href={info.href} label={info.label} icon><Icon name="pin" size="sm" />{WHERE_TO_VOTE}</ExtLink>); }
 const DATA_CHECKED = "2026-11-22";
 
-function Brand() { return (<Link className="brand" href="/" aria-label="THE VOTE, home">
+function Brand() { return (<Link data-block className="brand" href="/" aria-label="THE VOTE, home">
       <span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m12 4.2 2.3 4.8 5.2.7-3.8 3.7.9 5.2L12 16.1l-4.6 2.5.9-5.2-3.8-3.7 5.2-.7z" /></svg></span>
       <span className="flex flex-col items-center leading-none">
         <span className="brand-stars" aria-hidden="true">★ ★ ★</span><span className="brand-name" translate="no">THE VOTE</span></span></Link>); }
@@ -21,9 +21,9 @@ export function SiteHeader() {
   const state = stateConfig();
   return (<><header className="mast"><div className="wrap bar"><Brand /><PrimaryNav /><div className="actions"><SearchButton /><AlertsButton /><AccountMenu /><NavigationDrawer>
         <nav className="drawer" aria-label="All sections">
-          {[HOME_NAV, ...PRIMARY].map((item) => (<Link key={item.href} className="flex gap-2 items-center" href={item.href}><Icon name={item.icon} size="sm" />{item.label}</Link>))}
+          {[HOME_NAV, ...PRIMARY].map((item) => (<Link data-block key={item.href} className="flex gap-2 items-center" href={item.href}><Icon name={item.icon} size="sm" />{item.label}</Link>))}
           <h3>Your races</h3><YoursLink>{MY_RACES.label}</YoursLink><WhereToVote className="inline-flex items-center gap-1.5 font-semibold" /><AccountMenu drawer /><h3>More</h3>
-          {MORE.map((item) => <Link key={item.id} href={item.href}>{menuLabel(item)}</Link>)}
+          {MORE.map((item) => <Link data-block key={item.id} href={item.href}>{menuLabel(item)}</Link>)}
           <TextLink href={statePath(state)}>All {state.name} races</TextLink><TextLink href="/officeholders">Who holds office now</TextLink>
 
           <TextLink href="/sources">Where our facts come from</TextLink></nav></NavigationDrawer></div></div></header>
@@ -33,7 +33,7 @@ export function SiteHeader() {
 export function SiteFooter() {
   const state = stateConfig();
   return (<><footer className="foot"><div className="wrap"><div className="intro"><Brand /><p>U.S. Senate and House races in all 50 states. Full ballot guide for {state.name}.</p></div>
-          <nav className="directory" aria-label="Footer sections">{SECTIONS.map((item) => (<Link key={item.id} href={item.href}>{menuLabel(item)}</Link>))}</nav><ul className="directory">
+          <nav className="directory" aria-label="Footer sections">{SECTIONS.map((item) => (<Link data-block key={item.id} href={item.href}>{menuLabel(item)}</Link>))}</nav><ul className="directory">
             <li><WhereToVote /></li>{["Sources", "Report an error", "Accessibility", "Privacy", "Terms", "Contact"].map(label => (
               <li key={label}>{label === "Report an error" ? <ReportButton>{label}</ReportButton> : <TextLink href={`/${label.toLowerCase()}`}>{label}</TextLink>}</li>))}</ul>
           <p className="credit">THE VOTE, {state.cycle} elections. Data last checked {dayLabel(DATA_CHECKED)}.</p></div></footer><ReportDialog /><Toast /></>); }

@@ -6,7 +6,7 @@ import { heroPoster, heroPosterSet } from "@/lib/client";
 import { Button, TextLink, NavigationLink as Link } from "@/components/ui"; import { RESULTS_VISIBLE, heroTelemetry, filingUpdates, zipRaceIndex, racesToWatch, type WatchCard, compareRaces, electionMapData, feedLean, newsFeed } from "@/lib/view";
 import { stateConfig, dayLabel, section } from "@/lib/model";
 import { HeroFilm, ElectionMap } from "@/components/tv/client/home/ElectionMap"; import { ElectionStatus, stateRows } from "@/components/tv/RaceCard";
-import { ZipFinder } from "@/components/tv/maps";
+import { ZipFinder } from "@/components/tv/client/ZipFinder";
 import { AskChat } from "@/components/chat"; import { ComparePreview } from "@/components/tv/client/home/ComparePreview";
 import { ExtLink } from "@/components/tv/ExtLink";  import {stateRegions} from "@/lib/geo";
 export function HomeHero() {

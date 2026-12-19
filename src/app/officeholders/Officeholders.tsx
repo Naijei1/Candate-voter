@@ -1,4 +1,4 @@
-import { Section, PageShell, SourceFooter } from "@/components/layout"; import { Portrait, TextLink, NavigationLink as Link, PartyTag, WonTag, Icon } from "@/components/ui"; import { ReportButton } from "@/components/tv/widgets";
+import { Section, PageShell, SourceFooter } from "@/components/layout"; import { Portrait, TextLink, NavigationLink as Link, PartyTag, WonTag, Icon } from "@/components/ui"; import { ReportButton } from "@/components/tv/client/Report";
 import { CommitteeRoles, CommitteeSourceLine, IncomingElsewhere, IncomingList, SocialLinks, SocialSourceLine, StatePick } from "@/components/tv/RaceCard";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { incomingFor, memberByBioguide } from "@/lib/officials"; import { dayLabel, stateConfig, statePath, initials, partyInfo } from "@/lib/model";
@@ -18,7 +18,7 @@ export default function OfficeholdersPage() { const state = stateConfig(); const
         <p className="lede">Who holds office now. <TextLink href={statePath(state)}>Who is running</TextLink></p> <Section grouped headingId="o-s" title="U.S. Senate" ><ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{senateRows.map((row) => (<Person key={row.key} row={row} />))}</ul></Section>
         <Section grouped headingId="o-h" title="U.S. House" > <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{houseRows.map((row) => (<Person key={row.key} row={row} />))}</ul> <SourceFooter source><ExtLink href={KY_CONGRESSIONAL_ROSTER_SOURCE} icon>Congress legislators, current members</ExtLink></SourceFooter>
           <SocialSourceLine /> <CommitteeSourceLine /> </Section> {incoming.length ? (<Section grouped headingId="o-i" title={<>Elected in {state.cycle}</>} > <ul className="flex flex-col rounded-none overflow-hidden"> {incoming.map(({ race, name }) => (<li key={race.raceId}>
-                  <Link className="grid md:grid-cols-2 gap-4 items-center p-3 no-underline min-h-18" href={`/races/${race.raceId}`}> <span className="w-10 h-10 rounded-card grid place-items-center"><Icon name="ballot" size="sm" /></span>
+                  <Link data-block className="grid md:grid-cols-2 gap-4 items-center p-3 no-underline min-h-18" href={`/races/${race.raceId}`}> <span className="w-10 h-10 rounded-card grid place-items-center"><Icon name="ballot" size="sm" /></span>
                     <span><b>{name} <WonTag /></b><span>{race.title}</span></span> <Icon name="right" size="sm" /></Link></li>))} </ul> <SourceFooter source><ExtLink href={RESULTS_SOURCE.url} icon>{RESULTS_SOURCE.label}</ExtLink></SourceFooter> </Section>) : null}
         <IncomingList delegation={incomingFor(state.code)} stateName={state.name} headingId="o-inc" /> <IncomingElsewhere /> <Section grouped headingId="o-w" title="Statewide offices" >
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{officers.map((person) => (<Person key={person.id} row={statewideRow(person)} />))}</ul> <SourceFooter> Source:{" "}

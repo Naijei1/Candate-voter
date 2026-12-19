@@ -220,5 +220,5 @@ export function Button({ variant, size, fullWidth, className, loading, leadingIc
   return <a {...link} {...attrs} href={href} {...external && { target: "_blank", rel: "noopener noreferrer" }}>{content}{external && <Icon name="ext" />}</a>; }
 
 export function FilterSelect({ all, options, ...props }: SelectProps & { all?: string }) {
-  return <div className="field "><Select {...props} options={all ? [{ value: "", label: all }, ...options] : options} /></div>;
+  return <div className="field"><Select {...props} options={all ? [{ value: "", label: all }, ...options] : options} /></div>;
 }

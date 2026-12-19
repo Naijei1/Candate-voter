@@ -4,7 +4,7 @@ import { Button } from "@/components/ui";
 import { AskChat } from "@/components/chat";
 import { PageShell } from "@/components/layout";
 import { SAMPLE_QUESTIONS } from "@/components/tv/home/HomeView";
-import { AskEntry, AskStateName } from "@/components/tv/widgets";
+import { AskEntry, AskStateName } from "@/components/tv/client/AskEntry";
 
 export const dynamic = "force-static";
 export const metadata = pageMeta({ title: "AI Tool", path: "/ask" });
