@@ -108,7 +108,7 @@ export function LocalOffices({ offices, categories, last }: { offices: LocalOffi
         <thead><tr><th scope="col">Office</th><th scope="col">Type</th><th scope="col">Notes</th></tr></thead>
         <tbody>{shown.map((office) => (<tr key={office.id}><th scope="row">{office.name}</th><td data-label="Type">{label(office.category)}</td><td data-label="Notes">{office.note ?? ""}</td></tr>))}</tbody>
       </table>
-      {last && pick === "all" ? <div className="lo-last [&_a]:[margin-block:0] p-[0] [border-style:dashed] [border-color:var(--border-strong)] [background:transparent] [box-shadow:none] mt-4">{last}</div> : null}</div>);
+      {last && pick === "all" ? <div className="lo-last [&_a]:[margin-block:0] p-[0] [border-style:dashed] [border-color:var(--line)] [background:transparent] [box-shadow:none] mt-4">{last}</div> : null}</div>);
 }
 
 export type StateRow = { code: string; name: string; href: string; covered: boolean; };

@@ -33,7 +33,7 @@ function Side({ person, race }: { person: PersonView; race: RaceView }) {
   const funding = person.funding?.status === "ok" ? person.funding : null;
   return (<div className={`h2h-s flex flex-col items-center text-center gap-[8px] min-w-0 ${person.party.key}`}>
       <Link className="h2h-who flex flex-col items-center gap-3 text-(--text) no-underline rounded-card" href={`/candidates/${person.id}`}>
-        <span className={`h2h-ph grid [place-items:center] w-[148px] h-[148px] rounded-[50%] overflow-hidden [background:var(--surface-raised)] [box-shadow:0_0_0_5px_var(--border-strong)] ${person.party.key}`}>{src ? <img src={src} alt="" loading="eager" width={168} height={168} /> : <span className="ini">{initials(person.name)}</span>}</span>
+        <span className={`h2h-ph grid [place-items:center] w-[148px] h-[148px] rounded-[50%] overflow-hidden [background:var(--surface-raised)] [box-shadow:0_0_0_5px_var(--line)] ${person.party.key}`}>{src ? <img src={src} alt="" loading="eager" width={168} height={168} /> : <span className="ini">{initials(person.name)}</span>}</span>
         <span className="h2h-n [font:700_clamp(22px,_2.4vw,_28px)/1.15_var(--serif)]">{person.name}</span>
       </Link>
       <p className={`pt font-semibold ${person.party.key}`}>{person.party.tag}</p>
@@ -120,7 +120,7 @@ export async function FederalRacePage({ raceId, state }: { raceId: string; state
   const title = federalRaceTitle(raceShape(raceId), state.name);
   const holders = memberForRace(raceId);
   return (<PageShell title={title} crumbs={[{ href: "/", label: "Home" }, { href: statePath(state), label: state.name }, { label: title }]} lede={<>{holders.length ? `Held now by ${holders.map((member) => `${member.name} (${member.party})`).join(" and ")}.` : "No current officeholder for this seat in our records."}{" "}General election: {dayLabel(state.generalElection)}.</>}>
-      {found === "missing" ? (<p className="em-soon">The FEC filing records for this race did not load. Try again shortly.</p>) : (<ul className="flex flex-col gap-[0] [border-top:1px_solid_var(--border)]" role="list"><FederalRaceRow race={found} /></ul>)}
+      {found === "missing" ? (<p>The FEC filing records for this race did not load. Try again shortly.</p>) : (<ul className="flex flex-col gap-[0] [border-top:1px_solid_var(--border)]" role="list"><FederalRaceRow race={found} /></ul>)}
       <SourceFooter>
         Source:{" "}
         <ExtLink className="xl" href={found !== "missing" && found.sourceUrl ? found.sourceUrl : "https://www.fec.gov/data/"} icon>Federal Election Commission (FEC) Form 2 filings</ExtLink>

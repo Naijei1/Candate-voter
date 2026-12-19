@@ -84,7 +84,7 @@ export function RaceReport({ raceId, compareHref }: { raceId: string; compareHre
         </p>) : summary === null ? (<p className="rr-none text-(--text-muted) text-[16px]">No checked agree-or-differ points for this race yet. The issue rows above show what each candidate said.{compareHref ? (<>{" "}<TextLink href={compareHref}>Read the full statements</TextLink></>) : null}</p>) : (<>
           <div className="rr-g [&_ul]:grid [&_ul]:[gap:8px] [&_ul]:[margin-top:10px] [&_ul]:[font-size:16px] grid [grid-template-columns:1fr_1fr] gap-4">
             {(["agree", "differ"] as const).map(kind => (<div key={kind}>
-                <h3><span className={`cp-chip inline-flex items-center min-h-[22px] [padding:0_8px] rounded-[4px] [font:700_14px/1_var(--sans)] tracking-[0] ${kind}`}>{kind === "agree" ? "Agree on" : "Differ on"}</span></h3>
+                <h3><span className={`inline-flex items-center min-h-[22px] [padding:0_8px] rounded-[4px] [font:700_14px/1_var(--sans)] tracking-[0] ${kind}`}>{kind === "agree" ? "Agree on" : "Differ on"}</span></h3>
                 {summary[kind].length ? (<ul role="list">{summary[kind].slice(0, 3).map(claim => <li key={claim.text}>{claim.text}</li>)}</ul>) : (<p className="rr-none text-(--text-muted) text-[16px]">No checked point of {kind === "agree" ? "agreement" : "difference"}.</p>)}</div>))}
           </div>
           <p className="mt-3 text-[14px] text-(--text-subtle)">Written by the AI comparison and checked against each cited record.</p>

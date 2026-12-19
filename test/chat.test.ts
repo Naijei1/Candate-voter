@@ -1,3 +1,4 @@
+import { MarkdownAnswer } from "../src/components/chat/MarkdownAnswer";
 import assert, { equal, deepEqual, match } from "node:assert/strict";
 import test from "node:test";
 import React from "react";
@@ -194,4 +195,11 @@ test("an absent deadline has no timeout", () => { equal(timeUntil(undefined), nu
 test("filing tools stamp nested records without changing the original", async () => {
   const row = Object.freeze({ as_of: " unknown " }); const tool = defineTool("list_races", async () => ({ ok: true, records: 1, sources: [], snippets: [], content: { rows: [row] }, })); const result = await tool.run({}, { repo: new MemoryVoterRepository(), now: new Date(), env: {}, root: "", }); assert.ok(result.ok);
   deepEqual(result.content.rows, [{ as_of: "unknown" }]); equal(row.as_of, " unknown ");
+});
+test("citation badges follow the returned source order for links and raw markers", () => {
+  const sources = ["/states", "/ask"].map(url => ({ url, title: url, as_of: "" }));
+  const html = renderToStaticMarkup(React.createElement(MarkdownAnswer, { markdown: "[Ask](/ask) and [S1] and [S9]", sources }));
+  match(html, /href="\/ask"[^>]*>\[S2\]/);
+  match(html, /href="\/states"[^>]*>\[S1\]/);
+  match(html, /and \[S9\]<\/span>/);
 });

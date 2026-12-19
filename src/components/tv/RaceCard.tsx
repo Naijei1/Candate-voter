@@ -123,7 +123,7 @@ export function FederalRaces({ records, stateName, cycle }: { records: FederalRe
       {records.status === "ok" ? (<>
           <ul className="flex flex-col gap-[0] [border-top:1px_solid_var(--border)]" role="list">{records.races.map((race) => (<FederalRaceRow key={race.raceId} race={race} />))}</ul>
           <SourceFooter>Source:{" "}<ExtLink className="xl" href="https://www.fec.gov/data/" icon>Federal Election Commission (FEC)</ExtLink>{" "}Form 2 filings{records.refreshedAt ? `, refreshed ${dayLabel(records.refreshedAt.slice(0, 10))}` : ""}.</SourceFooter>
-        </>) : (<p className="em-soon">The FEC filing records for {stateName} did not load. Try again shortly.</p>)}</Section>);
+        </>) : (<p>The FEC filing records for {stateName} did not load. Try again shortly.</p>)}</Section>);
 }
 
 export function WhereToVote({ className = buttonClass({className:"wtv"}) }: { className?: string }) { const info = stateConfig().voterInfo; return (<ExtLink className={className} href={info.href} label={info.label} icon><Icon name="pin" size="sm" />{WHERE_TO_VOTE}</ExtLink>); }

@@ -58,7 +58,7 @@ export function GovernmentPager({ code, page, query }: { code: string; page: Gov
 }
 
 export function CountyBoardPanel({ board, county, body }: { board: CountyBoard | null; county: string; body: Government | null; }) {
-  return (<section className="lg-board [&_p]:[font-size:16px] [&_p]:[color:var(--text)] [&_h3]:[font:700_18px/1.3_var(--sans)] [&_h3]:[color:var(--text)] [&_h3]:[margin-bottom:8px] mt-[24px] [padding:4px_0_4px_16px] rounded-none [background:none] [border:0] [border-left:3px_solid_var(--border-strong)]" aria-label={`${county} county board`}>
+  return (<section className="lg-board [&_p]:[font-size:16px] [&_p]:[color:var(--text)] [&_h3]:[font:700_18px/1.3_var(--sans)] [&_h3]:[color:var(--text)] [&_h3]:[margin-bottom:8px] mt-[24px] [padding:4px_0_4px_16px] rounded-none [background:none] [border:0] [border-left:3px_solid_var(--line)]" aria-label={`${county} county board`}>
       <h3>{county} board</h3>
       {body?.body ? (<p><span className="text-(--text-muted)">Governing body:</span> {body.body}{body.basis ? <span className="text-(--text-muted) text-[14px]"> (basis: {body.basis})</span> : null}</p>) : null}
       {board ? (<>
@@ -66,13 +66,13 @@ export function CountyBoardPanel({ board, county, body }: { board: CountyBoard |
             {board.offices.map((office) => (<li key={`${office.title}-${office.method}`}>{office.title} {office.seats > 1 ? `×${office.seats}` : ""} <span className="text-(--text-muted) text-[14px]">({office.method})</span></li>))}
           </ul>
           <SourceFooter>Board offices:{" "}<ExtLink className="xl" href="https://whogoverns.org/data" icon>WhoGoverns</ExtLink>{" "}(CC0). Coverage varies by county.</SourceFooter>
-        </>) : (<p className="em-soon">No county board offices are reported for this county in our records.</p>)}</section>);
+        </>) : (<p>No county board offices are reported for this county in our records.</p>)}</section>);
 }
 
 export async function LocalGovernmentsSection({ code, stateName, headingId = "h-lg", headingLevel = 2 }: { code: string; stateName: string; headingId?: string; headingLevel?: 2 | 3; }) {
   const summary = governmentSummary(code);
   const loading = loadGovernments(code);
-  if (!summary || !loading) { return (<Section id="local-governments" headingId={headingId} title="Local governments" className={sectionClasses}><p className="em-soon">The local government directory for {stateName} is missing from our records.</p></Section>); }
+  if (!summary || !loading) { return (<Section id="local-governments" headingId={headingId} title="Local governments" className={sectionClasses}><p>The local government directory for {stateName} is missing from our records.</p></Section>); }
   const state: LoadedState = await loading;
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const boards = summary.countiesWithBoardOffices;

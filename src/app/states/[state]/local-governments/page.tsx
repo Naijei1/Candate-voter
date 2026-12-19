@@ -76,7 +76,7 @@ export default async function LocalGovernmentsPage({ params, searchParams }: Pag
           <div><h2 id="h-lg-results" className="sec-t">{result.total === 0 ? "No matches" : `${number.format(result.first)}–${number.format(result.last)} of ${number.format(result.total)}`}</h2>{active.length ? <p className="sec-sub">Showing {active.join(" · ")}</p> : null}</div>
           {active.length ? (<Link className="viewall" href={governmentsHref(code)}>Clear filters</Link>) : null}
         </div>
-        {result.total === 0 ? <p className="em-soon">No local governments match. Try a shorter name or another county.</p> : <GovernmentList page={result} />}
+        {result.total === 0 ? <p>No local governments match. Try a shorter name or another county.</p> : <GovernmentList page={result} />}
         <GovernmentPager code={code} page={result} query={filters} />
       </section>
 

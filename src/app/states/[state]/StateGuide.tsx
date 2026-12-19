@@ -164,7 +164,7 @@ export async function FederalState({ state }: { state: FederalStateConfig }) {
                 if (rows.length === 0) return null;
                 return (<li key={category.id}><h3>{category.label}</h3><p>{rows.map((office) => office.name).join(" · ")}</p></li>);
               })}
-            </ul>) : (<p className="em-soon">The local office list for {name} is missing from our records.</p>)}
+            </ul>) : (<p>The local office list for {name} is missing from our records.</p>)}
           <NextNote>The certified {name} ballot from the state election office, and county clerk ballots with everyone running.</NextNote>
         </section>
 

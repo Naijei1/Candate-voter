@@ -18,7 +18,7 @@ export default async function NewsPage() {
   const items: FeedCard[] = (await newsFeed()).map((item) => ({ ...item, lean: feedLean(item), level: feedLevel(item), districtPage: isDistrictPage(item.title) }));
   const races = allRaces().map((race) => ({ raceId: race.raceId, title: race.title, district: race.office === "house" ? Number(race.district) : null }));
   const directory = newsDirectory(state.code);
-  return (<PageShell title="News" crumbs={[{ href: "/", label: "Home" }, { label: "News" }]} actions={<p className="nf-live inline-flex items-center gap-[8px] [font:600_16px/1_var(--sans)] text-(--text)"><span className="dot" aria-hidden="true" />Checked every hour</p>} lede={<>Statements from the candidates’ offices and {state.name} reporting on the races. Each headline opens the original.</>}>
+  return (<PageShell title="News" crumbs={[{ href: "/", label: "Home" }, { label: "News" }]} actions={<p className="inline-flex items-center gap-[8px] [font:600_16px/1_var(--sans)] text-(--text)"><span className="dot" aria-hidden="true" />Checked every hour</p>} lede={<>Statements from the candidates’ offices and {state.name} reporting on the races. Each headline opens the original.</>}>
       {items.length ? (<NewsFeed items={items} topics={NEWS_TOPICS} races={races} />) : (<EmptyState title="No news in our records yet." />)}
       {directory ? <NewsSources directory={directory} /> : null}
       <StatePick to="news" label="News sources in another state" />

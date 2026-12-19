@@ -17,7 +17,7 @@ import "./globals.css";
 const serif = Source_Serif_4({ subsets: ["latin"], weight: ["600", "700"], variable: "--tv-serif", display: "swap", });
 const sans = Public_Sans({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--tv-sans", display: "swap", });
 
-export const viewport: Viewport = { colorScheme: "dark", themeColor: "#14171A", width: "device-width", initialScale: 1, viewportFit: "cover", };
+export const viewport: Viewport = { colorScheme: "dark", themeColor: "#090C12", width: "device-width", initialScale: 1, viewportFit: "cover", };
 
 export const metadata: Metadata = pageMeta({
   metadataBase: new URL(withBasePath("/"), PRODUCTION_ORIGIN),

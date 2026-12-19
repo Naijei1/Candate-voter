@@ -55,7 +55,7 @@ test("chip remove label supports rich children", () => {
   const rich = html(h(Chip, { onRemove() { }, children: h("span", null, "KY") })); assert.doesNotMatch(rich, /\[object Object\]/); match(rich, /aria-label="Remove"/); const custom = html(h(Chip, { onRemove() { }, removeLabel: "Remove Kentucky", children: h("span", null, "KY") })); match(custom, /aria-label="Remove Kentucky"/);
 });
 test("TextLink distinguishes inline navigation from external links", () => {
-  const local = html(h(TextLink, { href: "/states" }, "States")); match(local, /underline underline-offset-4 decoration-1/); assert.doesNotMatch(local, /target=/); const external = html(h(TextLink, { external: true, href: "https://www.fec.gov/" }, "FEC")); match(external, /target="_blank"/); match(external, /rel="noopener noreferrer"/);
+  const local = html(h(TextLink, { href: "/states" }, "States")); match(local, /text-link/); assert.doesNotMatch(local, /target=/); const external = html(h(TextLink, { external: true, href: "https://www.fec.gov/" }, "FEC")); match(external, /target="_blank"/); match(external, /rel="noopener noreferrer"/);
 });
 
 describe("Palette contrast", () => {
@@ -63,10 +63,10 @@ describe("Palette contrast", () => {
   const dark = palette(); function token(colors: Map<string, string>, name: string) { const value = colors.get(name); assert.ok(value, name); return value; }
   function ratio(one: string, two: string): number { const a = luminance(one) + 0.05; const b = luminance(two) + 0.05; return Math.max(a, b) / Math.min(a, b); }
   test("accent, text and status tokens are AA on their surfaces and party is never the interface colour", () => {
-    equal(token(dark, "accent").toLowerCase(), "#3c5aa6"); equal(token(dark, "link").toLowerCase(), "#a9c1f0"); equal(token(dark, "surface").toLowerCase(), "#1d232a"); equal(token(dark, "band").toLowerCase(), "#191e24"); equal(token(dark, "cream").toLowerCase(), "#f6f1e7");
-    assert.ok(ratio(token(dark, "cream"), token(dark, "bg")) >= 7, "cream on bg"); assert.ok(ratio(token(dark, "map-ky"), token(dark, "map-1")) >= 3, "Kentucky stands out on the map"); equal(token(dark, "err").toLowerCase(), "#ff8f85");
+    equal(token(dark, "accent").toLowerCase(), "#3c5aa6"); equal(token(dark, "link").toLowerCase(), "#a9c1f0"); equal(token(dark, "surface").toLowerCase(), "#111622"); equal(token(dark, "band").toLowerCase(), "#0d111a"); equal(token(dark, "ink").toLowerCase(), "#f8fafc");
+    assert.ok(ratio(token(dark, "ink"), token(dark, "bg")) >= 7, "ink on bg"); assert.ok(ratio(token(dark, "map-ky"), token(dark, "map-1")) >= 3, "Kentucky stands out on the map"); equal(token(dark, "err").toLowerCase(), "#f87171");
     const hsl = (hex: string) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b); return { s: mx === mn ? 0 : (mx - mn) / mx }; }; assert.ok(hsl(token(dark, "accent")).s - hsl(token(dark, "party-d")).s >= 0.2, "brand blue vs D stripe saturation");
-    equal(token(dark, "bg").toLowerCase(), "#14171a"); const surface = token(dark, "surface");
+    equal(token(dark, "bg").toLowerCase(), "#090c12"); const surface = token(dark, "surface");
     for (const key of ["text", "text-muted", "link", "ok", "warn", "err", "chip-text"]) { const against = key === "chip-text" ? token(dark, "chip-bg") : surface; assert.ok(ratio(token(dark, key), against) >= 4.5, `dark ${key} on ${against}: ${ratio(token(dark, key), against)}`); }
     assert.ok(ratio(token(dark, "accent"), token(dark, "on-accent")) >= 4.5, `dark on-accent`); assert.ok(ratio(token(dark, "border-strong"), surface) >= 3, `dark border-strong`); assert.ok(ratio(token(dark, "accent-t"), token(dark, "bg")) >= 4.5, `dark accent text on bg`);
     for (const key of ["party-r", "party-d", "party-i"]) assert.ok(ratio(token(dark, key), token(dark, "surface")) >= 3, key);

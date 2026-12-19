@@ -29,7 +29,7 @@ export function PrimaryNav() {
   const current = sectionOf(pathname);
   const inView = useSectionInView(pathname === "/");
   return (<nav className="nav flex min-w-0 flex-auto items-stretch self-stretch" aria-label="Primary">
-      {PRIMARY.map((item) => (<Link className="relative inline-flex min-h-(--hdr-h) items-center gap-1 px-[11px] whitespace-nowrap [font:600_14px/1.2_var(--sans)] text-(--text-muted) no-underline hover:bg-[rgb(var(--fg-rgb)_/_5%)] hover:text-(--text) aria-[current=page]:text-(--text) data-inview:text-(--text) focus-visible:outline-offset-[-3px]" key={item.id} href={item.href} aria-current={current === item.id ? "page" : undefined} data-inview={inView === item.id ? "" : undefined}>
+      {PRIMARY.map((item) => (<Link className="nav-link" key={item.id} href={item.href} aria-current={current === item.id ? "page" : undefined} data-inview={inView === item.id ? "" : undefined}>
           {item.label}</Link>))}
       <DropdownMenu label="More" trigger={<>More <span aria-hidden="true">▾</span></>} triggerClassName="nav-b whitespace-nowrap" current={MORE.some(({id})=>id===(current??inView))} items={MORE.map(item=>({kind:"link",label:menuLabel(item),href:item.href,current:item.id===current}))}/></nav>);
 }
@@ -80,17 +80,17 @@ export function CommandPalette({ index }: { index: IndexEntry[] }) {
 
   let group = "";
   return (<dialog className="cmdk fixed top-[10vh] left-[50%] [transform:translateX(-50%)] m-0 [width:min(640px,_calc(100vw_-_24px))] [background:var(--surface)] rounded-card [box-shadow:var(--shadow-pop)] overflow-hidden" ref={dialogRef} aria-label="Search" onClick={(event) => { if (event.target === dialogRef.current) dialogRef.current?.close(); }}>
-      <div className="ck-in flex items-center gap-3 [padding:8px_8px_8px_20px] [border-bottom:1px_solid_var(--line)]">
-        <Input leadingIcon="search" clearable hideLabel label="Search" ref={inputRef} type="search" placeholder="Name, district, state or a question…" aria-label="Search" aria-controls="ck-list" aria-activedescendant={rows[selected] ? `ck-${selected}` : undefined} autoComplete="off" value={query} onChange={(event) => { setQuery(event.target.value); setSelected(0); }} onKeyDown={onKeyDown}/>
+      <div className="search-fields flex items-center gap-3 [padding:8px_8px_8px_20px] [border-bottom:1px_solid_var(--line)]">
+        <Input leadingIcon="search" clearable hideLabel label="Search" ref={inputRef} type="search" placeholder="Name, district, state or a question…" aria-label="Search" aria-controls="search-results" aria-activedescendant={rows[selected] ? `search-result-${selected}` : undefined} autoComplete="off" value={query} onChange={(event) => { setQuery(event.target.value); setSelected(0); }} onKeyDown={onKeyDown}/>
         <Button variant="icon" type="button" aria-label="Close search" onClick={() => dialogRef.current?.close()}><Icon name="close" /></Button>
       </div>
-      <div className="ck-list max-h-[60vh] overflow-y-auto [overscroll-behavior:contain] p-[8px]" id="ck-list" role="listbox" aria-label="Results">
+      <div className="search-results max-h-[60vh] overflow-y-auto [overscroll-behavior:contain] p-[8px]" id="search-results" role="listbox" aria-label="Results">
         {rows.map((row, n) => {
           const heading = row.g !== group ? row.g : null;
           group = row.g;
           return (<div key={`${row.h}-${n}`} role="presentation">
               {heading ? (<div className="text-[14px] font-bold text-(--ink-2) [padding:12px_12px_4px]" role="presentation">{heading}</div>) : null}
-              <DocumentLink className="ck-i [&_.sub]:[font-size:16px] [&_.sub]:[color:var(--ink-2)] grid [grid-template-columns:40px_1fr] [grid-template-rows:auto_auto] gap-x-[12px] items-center [padding:8px_12px] rounded-ui no-underline text-(--ink) min-h-[52px]" role="option" id={`ck-${n}`} href={row.h} aria-selected={n === selected} onClick={(event) => { event.preventDefault(); go(row.h); }}>
+              <DocumentLink className="search-result [&_.sub]:[font-size:16px] [&_.sub]:[color:var(--ink-2)] grid [grid-template-columns:40px_1fr] [grid-template-rows:auto_auto] gap-x-[12px] items-center [padding:8px_12px] rounded-ui no-underline text-(--ink) min-h-[52px]" role="option" id={`search-result-${n}`} href={row.h} aria-selected={n === selected} onClick={(event) => { event.preventDefault(); go(row.h); }}>
                 {"img" in row && row.img !== undefined ? (<span className="face">{row.img ? <img src={row.img} alt="" width={32} height={32} /> : null}</span>) : (<span className="ai w-[40px] h-[40px] rounded-card grid [place-items:center] [background:var(--band)] text-(--text)"><Icon name={("i" in row && row.i) || "info"} size="sm" /></span>)}
                 <span>{row.t}</span>
                 <span className="sub">{row.s}</span></DocumentLink></div>);

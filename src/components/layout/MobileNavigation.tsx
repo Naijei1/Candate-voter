@@ -11,8 +11,7 @@ export const MOBILE_TABS = [ { id: "home", href: HOME_NAV.href, label: HOME_NAV.
 export function currentTab(path: string | null, tab: { id: string; href: string }) {
   if (path === tab.href) return "page";
   if (tab.id !== "home" && path && sectionOf(path) === tab.id) return "location";
-  return undefined;
-}
+  return undefined; }
 
 export function raisesKeyboard(target: EventTarget | null): boolean {
   if (!target || typeof (target as Element).matches !== "function") return false;
@@ -20,36 +19,17 @@ export function raisesKeyboard(target: EventTarget | null): boolean {
   if (element.matches("textarea, [contenteditable=''], [contenteditable='true']")) return true;
   if (!element.matches("input")) return false;
   const type = (element.getAttribute("type") ?? "text").toLowerCase();
-  return !["button", "checkbox", "color", "file", "hidden", "image", "radio", "range", "reset", "submit"].includes(type);
-}
+  return !["button", "checkbox", "color", "file", "hidden", "image", "radio", "range", "reset", "submit"].includes(type); }
 
 export function keyboardOpen(input: { focusedField: boolean; layoutHeight: number; visualHeight: number | null }): boolean {
-  if (input.focusedField) return true;
-  if (input.visualHeight == null) return false;
-  return input.layoutHeight - input.visualHeight > 150;
-}
+  return input.focusedField || (input.visualHeight != null && input.layoutHeight - input.visualHeight > 150); }
 
 function useKeyboardFlag() {
   useEffect(() => {
-    const root = document.documentElement;
-    const viewport = window.visualViewport ?? null;
+    const root = document.documentElement; const viewport = window.visualViewport ?? null;
     const update = () => { const open = keyboardOpen({ focusedField: raisesKeyboard(document.activeElement), layoutHeight: window.innerHeight, visualHeight: viewport ? viewport.height : null, }); if (open) root.dataset.keyboard = "open"; else delete root.dataset.keyboard; };
-    const later = () => window.setTimeout(update, 0);
-    document.addEventListener("focusin", update);
-    document.addEventListener("focusout", later);
-    viewport?.addEventListener("resize", update);
-    update();
-    return () => {
-      document.removeEventListener("focusin", update);
-      document.removeEventListener("focusout", later);
-      viewport?.removeEventListener("resize", update);
-      delete root.dataset.keyboard;
-    };
-  }, []);
-}
+    const later = () => window.setTimeout(update, 0); document.addEventListener("focusin", update); document.addEventListener("focusout", later); viewport?.addEventListener("resize", update); update();
+    return () => { document.removeEventListener("focusin", update); document.removeEventListener("focusout", later); viewport?.removeEventListener("resize", update); delete root.dataset.keyboard; }; }, []); }
 
-export function MobileNavigation() {
-  const path = usePathname();
-  useKeyboardFlag();
-  return (<nav className="tabbar hidden" aria-label="Sections">{MOBILE_TABS.map((tab) => (<Link key={tab.id} href={tab.href} aria-current={currentTab(path, tab)}><Icon name={tab.icon} /><span>{tab.label}</span></Link>))}</nav>);
-}
+export function MobileNavigation() { const path = usePathname(); useKeyboardFlag();
+  return (<nav className="tabbar hidden" aria-label="Sections">{MOBILE_TABS.map((tab) => (<Link key={tab.id} href={tab.href} aria-current={currentTab(path, tab)}><Icon name={tab.icon} /><span>{tab.label}</span></Link>))}</nav>); }

@@ -21,7 +21,7 @@ export function zipInputCode(value: string): string | null {
 }
 
 export function MatchView({ match, races, onClear }: { match: Match; races: Record<string, ZipRace>; onClear?: () => void; }) {
-  return (<div className="match mt-[4px] [width:min(560px,_100%)] text-left [background:var(--surface-raised)] [border:1px_solid_var(--border-strong)] rounded-card [padding:14px_16px]" role="status">
+  return (<div className="match mt-[4px] [width:min(560px,_100%)] text-left [background:var(--surface-raised)] [border:1px_solid_var(--line)] rounded-card [padding:14px_16px]" role="status">
       <p className="match-h [&_.ui-btn--ghost]:[margin-left:auto] flex items-center gap-[8px] flex-wrap text-(--text)"><Icon name="pin" size="sm" /><b>{match.label}</b>{onClear ? (<Button variant="ghost" size="sm" type="button" onClick={onClear}>Clear</Button>) : null}</p>
       {"outside" in match ? (<>
           {match.races.length ? (<ul className={matchLClasses} role="list">{match.races.map((race) => (<li key={race.raceId}><Link href={`/races/${race.raceId}`}><b>{race.title}</b><span>Federal race records</span><Icon name="right" size="sm" /></Link></li>))}</ul>) : null}
@@ -83,7 +83,7 @@ export function ZipFinder({ cycle, races, id = "zip" }: { cycle: number; races: 
   }
 
   return (<div className="zipf [&_.loc-note]:[margin-top:12px] [&_.loc-note]:[background:var(--surface)] [&_.match]:[margin-top:14px] mt-[28px]">
-      <form className="zipf-f [@media(max-width:760px)]:[&_.ui-btn]:[flex:1_1_100%] [@media(max-width:760px)]:flex-wrap [@media(max-width:760px)]:[padding:10px] [&_.ic]:[color:var(--text-muted)] flex max-w-[520px] items-center gap-3" onSubmit={(event) => { event.preventDefault(); if (!pending) void submit(); }} >
+      <form className="zip-fields [@media(max-width:760px)]:[&_.ui-btn]:[flex:1_1_100%] [@media(max-width:760px)]:flex-wrap [@media(max-width:760px)]:[padding:10px] [&_.ic]:[color:var(--text-muted)] flex max-w-[520px] items-center gap-3" onSubmit={(event) => { event.preventDefault(); if (!pending) void submit(); }} >
         <Input ref={inputRef} leadingIcon="pin"
           clearable
           hideLabel label="ZIP code" id={`${id}-in`} name="zip" value={value} inputMode="numeric" autoComplete="postal-code" enterKeyHint="go" maxLength={10} placeholder="ZIP code, e.g. 42025" aria-invalid={error ? true : undefined} aria-describedby={`${id}-out`} onChange={(event) => {

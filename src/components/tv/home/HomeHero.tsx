@@ -20,13 +20,13 @@ export function HomeHero() {
   const state = stateConfig();
   const over = electionStatus(state).over;
   return (<>
-      <section className="hh [@media(max-width:760px)]:[min-height:auto] [@media(max-width:760px)]:[padding-bottom:0px] relative [min-height:min(86vh,_780px)] grid [place-items:center] text-center overflow-hidden [isolation:isolate] [background:#14171A]" id="hero" aria-labelledby="h-hero">
+      <section className="hh [@media(max-width:760px)]:[min-height:auto] [@media(max-width:760px)]:[padding-bottom:0px] relative [min-height:min(86vh,_780px)] grid [place-items:center] text-center overflow-hidden [isolation:isolate] " id="hero" aria-labelledby="h-hero">
         <HeroFilm targetId="hero" />
         <div className="hh-c [@media(max-width:360px)]:[padding-top:28px] [@media(max-width:760px)]:[padding:48px_16px_96px] [padding:96px_24px_120px] max-w-[980px] [--focus:var(--on-accent)]">
           <p className="hh-stars [@media(max-width:359px)]:[padding-left:1em] [@media(max-width:760px)]:[letter-spacing:1em] [@media(max-width:760px)]:[margin-left:1em] [&_span]:[font-size:18px] tracking-[1.6em] text-[14px] max-w-[none] [margin:0_auto_8px] pl-[1.6em] text-(--link)" aria-hidden="true">★ <span>★</span> ★</p>
-          <h1 id="h-hero" className="hh-t [font:700_clamp(64px,_12vw,_168px)/.95_var(--serif)] tracking-[.06em] m-[0] text-(--cream) pl-[.06em] [text-shadow:0_4px_28px_rgb(0_0_0_/_55%)]" translate="no">THE VOTE</h1>
+          <h1 id="h-hero" className="display" translate="no">THE VOTE</h1>
           <span className="hh-rule block h-[4px] [margin:22px_auto_22px] rounded-[2px] w-[96px] [background:linear-gradient(90deg,_var(--accent)_0_50%,_var(--accent)_50%_100%)]" aria-hidden="true" />
-          <p className="hh-s text-(--cream) [text-shadow:0_1px_14px_rgb(0_0_0_/_60%)] max-w-[none] [margin-inline:auto] text-[clamp(18px,_2vw,_22px)] leading-[1.45] text-(--text)">
+          <p className="hh-s text-(--ink) [text-shadow:0_1px_14px_rgb(0_0_0_/_60%)] max-w-[none] [margin-inline:auto] text-[clamp(18px,_2vw,_22px)] leading-[1.45] text-(--text)">
             Explore U.S. Senate and House races and campaign finance in all 50 states.
             <b>Kentucky’s full ballot guide includes {RESULTS_VISIBLE && `${state.cycle} winners, `}officeholders and districts.</b>
           </p>
@@ -97,7 +97,7 @@ export function WatchCardView({ card }: { card: WatchCard }) {
   const [a, b] = card.pair;
   return (<li className="rw [border-bottom:1px_solid_var(--border)] max-w-[none]">
       <Link className="rw-a [@media(max-width:900px)]:grid-cols-1 [@media(max-width:900px)]:gap-3 [margin-block:0] grid grid-cols-[minmax(0,_3fr)_minmax(0,_5fr)_minmax(0,_5fr)] [gap:16px_32px] items-center [padding:20px_0] text-(--text) no-underline" href={`/races/${card.raceId}`}>
-        <span className="rw-t [&_b]:[font:700_20px/1.25_var(--serif)] [&_b]:[color:var(--cream)] grid gap-[4px]"><b>{card.title}</b><span className="text-[14px] text-(--text-muted)">{card.tag}</span></span>
+        <span className="rw-t [&_b]:[font:700_20px/1.25_var(--serif)] [&_b]:[color:var(--ink)] grid gap-[4px]"><b>{card.title}</b><span className="text-[14px] text-(--text-muted)">{card.tag}</span></span>
         <span className="rw-pair [@media(max-width:420px)]:grid-cols-1 [@media(max-width:420px)]:[gap:10px] grid grid-cols-[minmax(0,_1fr)_minmax(0,_1fr)] gap-4"><Name person={a} /><Name person={b} /></span>
         <span className="text-(--text-muted) text-[16px]">{card.reason}{card.candidates > 2 ? <span className="rw-more"> {card.candidates} candidates on the ballot.</span> : null}</span></Link></li>);
 }
