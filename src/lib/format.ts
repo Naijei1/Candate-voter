@@ -1,4 +1,4 @@
-import { PARTY_LABELS } from "./data/party-codes";
+import labels from "../content/party-labels.json";
 import { stateConfig } from "./states";
 
 const INSTANT_FORMAT = new Intl.DateTimeFormat("en-US", {
@@ -34,7 +34,7 @@ export function partyLabel(
   if (explicit) return explicit;
   const code = partyCode(party);
   if (!code) return "Affiliation not reported";
-  return PARTY_LABELS[code] ?? code;
+  return (labels as Record<string, string>)[code] ?? code;
 }
 
 const WRITE_IN_LABEL = /^write[-\s]?in$/i;

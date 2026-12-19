@@ -11,6 +11,12 @@ export const FORM2_SCOPE = "fec-efile-form2" as const;
 export const FORM2_SCOPE_NOTE =
   "Counts are FEC Form 2 electronic filings stored so far, not a full ballot or a certified candidate list.";
 
+export const filingScope = {
+  scope: FORM2_SCOPE,
+  filingsSoFarOnly: true,
+  scopeNote: FORM2_SCOPE_NOTE,
+} as const;
+
 export type HouseCoverageRow = {
   cycle: number;
   state: string | null;

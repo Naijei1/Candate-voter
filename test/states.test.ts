@@ -3,9 +3,8 @@ import test from "node:test";
 import { KY_FEDERAL_RACES, KY_RESULTS_SOURCE } from "../src/lib/site/certified-results";
 import { KY_RESULTS_LINKS, kentuckyResultsPhase } from "../src/lib/site/ky-results";
 import { followReturnPath } from "../src/lib/auth/guards";
-import { ASK_INTRO, CLARIFY_RACE_MARKDOWN } from "../src/lib/chat/routing";
 import { CHAT_SYSTEM_PROMPT, VOTING_ADVICE_MARKDOWN } from "../src/lib/chat/prompt";
-import { askSampleQuestions } from "../src/lib/chat/state-copy";
+import { askSampleQuestions, askIntro, clarifyRaceMarkdown } from "../src/lib/chat/state-copy";
 import { DEFAULT_STATE, enabledStates, federalRaceIds, houseDistrictCodes, isStateCode, mentionedHouseDistrict, stateConfig, statePath } from "../src/lib/states";
 
 test("all 50 states are enabled and Kentucky is the default", () => {
@@ -33,8 +32,8 @@ test("at-large states use district 00", () => { const atLarge = { ...stateConfig
 test("poll closing follows both Kentucky time zones", () => { assert.equal(kentuckyResultsPhase(new Date("2026-11-03T22:30:00Z")), "before"); assert.equal(kentuckyResultsPhase(new Date("2026-11-03T23:30:00Z")), "partial"); assert.equal(kentuckyResultsPhase(new Date("2026-11-04T00:30:00Z")), "closed"); });
 
 test("Ask copy defaults to Kentucky and the district check reads Kentucky", () => {
-  assert.equal(ASK_INTRO, "Ask about Kentucky’s races.");
-  assert.equal(CLARIFY_RACE_MARKDOWN, "This guide covers Kentucky. Which race should I look at?\n\nI can list who officially filed to run. For example, U.S. Senate or U.S. House District 3.");
+  assert.equal(askIntro(), "Ask about Kentucky’s races.");
+  assert.equal(clarifyRaceMarkdown(), "This guide covers Kentucky. Which race should I look at?\n\nI can list who officially filed to run. For example, U.S. Senate or U.S. House District 3.");
   assert.equal(VOTING_ADVICE_MARKDOWN, "I can't tell you who to vote for. I can show who filed for each race, who holds office now and what they've reported.");
   assert.match(CHAT_SYSTEM_PROMPT, /all 50 states/);
   assert.match(CHAT_SYSTEM_PROMPT, /Kentucky/);

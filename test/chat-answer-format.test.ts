@@ -1,3 +1,4 @@
+import { cases } from "./harness";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { finalizeAnswer, parseModelAnswer, proseFromModelText } from "../src/lib/chat/compose";
@@ -43,16 +44,8 @@ const PROSE = "California has 57 counties and 1,056 school districts, per the U.
 
 test("a JSON reply, even wrapped in prose, is used without a retry", async () => { const converse = model([tool(), text("Answer:\n```json\n" + json("**California** has 57 counties.") + "\n```")]); const body = await ask(converse); assert.equal(converse.seen.length, 2); assert.match(body.answer_markdown, /57 counties/); });
 
-test("a grounded prose reply needs no JSON reminder", async () => {
-  const converse = model([tool(), text(PROSE), text(json("California has **57 counties** and 1,056 school districts."))]);
-  const body = await ask(converse);
-  assert.equal(converse.seen.length, 2);
-  assert.match(body.answer_markdown, /57 counties/);
-  assert.doesNotMatch(body.answer_markdown, /Based on public FEC records:\n\n- /);
-});
-
-test("the prose answer is shown with the tool citations", async () => {
-  const converse = model([tool(), text(PROSE), text("Still prose: California has 57 counties.")]);
+cases("grounded prose includes citations without retry", [ json("California has **57 counties** and 1,056 school districts."), "Still prose: California has 57 counties." ], async unusedReply => {
+  const converse = model([tool(), text(PROSE), text(unusedReply)]);
   const body = await ask(converse);
   assert.equal(converse.seen.length, 2);
   assert.match(body.answer_markdown, /57 counties/);
@@ -66,7 +59,7 @@ test("prose that cites a link the tools did not return falls back to the record 
 
 test("a reply that is already JSON needs no retry, and no retry runs without tool records", async () => { const converse = model([text("Just chatting about nothing.")]); await ask(converse, "Who are California's senators?"); assert.equal(converse.seen.length, 1); });
 
-test("finalizeAnswer keeps the record list when prose is not accepted", () => { const result = finalizeAnswer({ modelText: PROSE, toolRecords: 2, toolSources: [{ title: "T", url: "https://voter.example/x", as_of: "2026-06-30" }], snippets: ["County of Alameda (County)"], groundedText: "", toolsCalled: 1 }); assert.match(result.answer_markdown, /Based on public FEC records/); });
+test("finalizeAnswer keeps the record list when prose is not accepted", () => { const result = finalizeAnswer({ modelText: PROSE, toolRecords: 2, toolSources: [{ title: "T", url: "https://voter.example/x", as_of: "2026-06-30" }], snippets: ["County of Alameda (County)"], toolsCalled: 1 }); assert.match(result.answer_markdown, /Based on public FEC records/); });
 
 test("a reply cut off at the token cap after the full prose answer is recovered, without a retry", async () => {
   const prose = "California has 57 counties and 1,056 school districts, per the U.S. Census Bureau.";

@@ -1,3 +1,4 @@
+import { cases } from "./harness";
 import { applyAskQuestion } from "../src/components/chat/AskChat";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -121,7 +122,7 @@ test("citations stay in-app for THE VOTE paths and open FEC in a new tab", () =>
 
 test("citation freshness uses Eastern time and handles unknown dates", () => { assert.match(formatAsOf("2026-11-04T17:30:00Z"), /Nov 4, 2026.*12:30 PM EST/); assert.equal(formatAsOf("unknown"), "As of unknown"); assert.equal(formatAsOf("Election Day"), "As of Election Day"); });
 
-test("POST /api/chat maps 200, refused, 400, 429, 503, and network", async () => {
+test("POST /api/chat handles answers, refusals, network errors and malformed replies", async () => {
   const done = await postChatMessage({
     body: { message: "Who filed?" },
     fetchImpl: async (input, init) => {
@@ -141,18 +142,6 @@ test("POST /api/chat maps 200, refused, 400, 429, 503, and network", async () =>
   const refused = await postChatMessage({ body: { message: "Who should I vote for?" }, fetchImpl: async () => jsonResponse({ answer_markdown: "I can't recommend a candidate.", sources: [], refused: true, mode: "factual" }) });
   assert.equal(refused.ok && refused.refused, true);
   assert.equal(refused.ok && refused.mode, "factual");
-
-  const bad = await postChatMessage({ body: { message: "x" }, fetchImpl: async () => jsonResponse({ error: "bad_request" }, 400) });
-  assert.deepEqual(bad, { ok: false, kind: "bad_request", retryAfterSeconds: null });
-
-  const limited = await postChatMessage({ body: { message: "x" }, nowMs: () => 1_000, fetchImpl: async () => jsonResponse({ error: "rate_limited" }, 429, { "Retry-After": "15" }) });
-  assert.deepEqual(limited, { ok: false, kind: "rate_limit", retryAfterSeconds: 15 });
-
-  const down = await postChatMessage({ body: { message: "x" }, fetchImpl: async () => jsonResponse({ error: "unavailable" }, 503) });
-  assert.equal(down.ok, false);
-  if (down.ok) return;
-  assert.equal(down.kind, "unavailable");
-  assert.equal(down.retryAfterSeconds, null);
 
   const offline = await postChatMessage({ body: { message: "x" }, fetchImpl: async () => { throw new TypeError("failed"); } });
   assert.deepEqual(offline, { ok: false, kind: "network", retryAfterSeconds: null });
@@ -181,21 +170,20 @@ test("caller abort cancels even when fetch ignores the signal", async () => {
   await assert.rejects(pending, (error: unknown) => error instanceof ChatCancelled);
 });
 
-test("503 code picks the visitor sentence and a missing code stays on status", async () => {
-  const timed = await postChatMessage({ body: { message: "x" }, fetchImpl: async () => jsonResponse({ error: "unavailable", message: "slow", code: "timeout" }, 503) });
-  assert.deepEqual(timed, { ok: false, kind: "timeout", retryAfterSeconds: null });
-
-  const model = await postChatMessage({ body: { message: "x" }, fetchImpl: async () => jsonResponse({ error: "unavailable", code: "model_unavailable" }, 503) });
-  assert.deepEqual(model, { ok: false, kind: "model_unavailable", retryAfterSeconds: null });
-
-  const incomplete = await postChatMessage({ body: { message: "x" }, fetchImpl: async () => jsonResponse({ error: "unavailable", code: "incomplete" }, 503) });
-  assert.deepEqual(incomplete, { ok: false, kind: "incomplete", retryAfterSeconds: null });
-
-  const plain = await postChatMessage({ body: { message: "x" }, fetchImpl: async () => jsonResponse({ error: "unavailable", message: "down" }, 503) });
-  assert.deepEqual(plain, { ok: false, kind: "unavailable", retryAfterSeconds: null });
+cases("chat response error", [
+  [400, { error: "bad_request" }, "bad_request"],
+  [429, { error: "rate_limited" }, "rate_limit"],
+  [503, { error: "unavailable" }, "unavailable"],
+  [503, { error: "unavailable", message: "slow", code: "timeout" }, "timeout"],
+  [503, { error: "unavailable", code: "model_unavailable" }, "model_unavailable"],
+  [503, { error: "unavailable", code: "incomplete" }, "incomplete"],
+  [503, { error: "unavailable", message: "down" }, "unavailable"],
+  [504, { error: "timeout" }, "unavailable"],
+], async ([status, body, kind]) => {
+  const headers = status === 429 ? { "Retry-After": "15" } : undefined;
+  const result = await postChatMessage({ body: { message: "x" }, nowMs: () => 1000, fetchImpl: async () => jsonResponse(body, status, headers) });
+  assert.deepEqual(result, { ok: false, kind, retryAfterSeconds: status === 429 ? 15 : null });
 });
-
-test("504 maps to the retryable unavailable error", async () => { const gateway = await postChatMessage({ body: { message: "x" }, fetchImpl: async () => jsonResponse({ error: "timeout" }, 504) }); assert.deepEqual(gateway, { ok: false, kind: "unavailable", retryAfterSeconds: null }); });
 
 test("a settled answer or timeout replaces the loading row", () => {
   const loading: ChatTurn[] = [{ id: "u", role: "user", text: "Who filed?" }, { id: "a", role: "assistant", status: "loading" }];

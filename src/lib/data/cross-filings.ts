@@ -26,3 +26,8 @@ export async function withCrossContestFilings(
   const byId = new Map(linked.map((row) => [row.candidateId, row]));
   return candidates.map((row) => byId.get(row.candidateId) ?? row);
 }
+
+export async function raceCandidates(repo: RaceReader, race: Race, scoped = false) {
+  const candidates = await loadPublicCandidates(repo, race.raceId);
+  return scoped ? candidates : withCrossContestFilings(repo, candidates, race);
+}

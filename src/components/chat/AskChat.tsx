@@ -7,7 +7,7 @@ import { errorCopy } from "@/lib/chat/ui";
 import type { ChatSource } from "@/lib/chat/types";
 import { ExtLink } from "../tv/ExtLink";
 import { MarkdownAnswer } from "./MarkdownAnswer";
-import { askHistoryKey } from "@/lib/chat/routing";
+import { askHistoryKey } from "@/lib/chat/scope";
 import { useChat } from "./useChat";
 
 function Sources({ sources }: { sources: ChatSource[]; }) {

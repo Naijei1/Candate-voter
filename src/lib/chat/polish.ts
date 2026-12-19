@@ -5,22 +5,15 @@ import { stateName, stateOptions } from "../data/states";
 import { collapseRepeatedParty } from "../format";
 import type { ChatAnswer, ChatSource } from "./types";
 
-export type AnswerScope = {
-  cycle?: number;
-  office?: "senate" | "house" | "president";
-  state?: string;
-};
+export type AnswerScope = { cycle?: number; office?: "senate" | "house" | "president"; state?: string; };
 
-const RACE_SLUG_SOURCE =
-  "(?:19|20)\\d{2}-(?:president|senate-[A-Z]{2}|house-[A-Z]{2}-\\d{2})";
+const RACE_SLUG_SOURCE = "(?:19|20)\\d{2}-(?:president|senate-[A-Z]{2}|house-[A-Z]{2}-\\d{2})";
 const RACE_SLUG = new RegExp(RACE_SLUG_SOURCE, "g");
 const RACE_SLUG_EXACT = new RegExp(`^${RACE_SLUG_SOURCE}$`);
 
-const FORM2_FILINGS_SENTENCE =
-  "Source: FEC Form 2 filings.";
+const FORM2_FILINGS_SENTENCE = "Source: FEC Form 2 filings.";
 
-const ASK_STATE_SENTENCE =
-  "Ask for a state to list Senate and House filings.";
+const ASK_STATE_SENTENCE = "Ask for a state to list Senate and House filings.";
 
 const ASK_PRESIDENTIAL_YEAR_SENTENCE =
   "Ask for a state to list Senate and House filings. In a presidential year, one national presidential contest is the presidential race when there are Form 2 filings.";
@@ -32,12 +25,7 @@ const STATIC_CLAUSES = [
   ASK_PRESIDENTIAL_YEAR_SENTENCE,
 ];
 
-export function humanRaceTitle(race: {
-  raceId: string;
-  title?: string | null;
-  office?: string | null;
-  cycle?: number | null;
-}): string {
+export function humanRaceTitle(race: { raceId: string; title?: string | null; office?: string | null; cycle?: number | null; }): string {
   const fromId = labelForRaceId(race.raceId);
   const title = race.title?.trim() ?? "";
   const presidential = race.office === "president" || /-president$/.test(race.raceId);
@@ -58,9 +46,7 @@ export function labelForRaceId(raceId: string): string | null {
   return null;
 }
 
-export function isRaceSlug(value: string): boolean {
-  return RACE_SLUG_EXACT.test(value.trim());
-}
+export function isRaceSlug(value: string): boolean { return RACE_SLUG_EXACT.test(value.trim()); }
 
 function replaceRaceSlugs(markdown: string): string {
   const withoutCode = markdown.replace(
@@ -75,23 +61,18 @@ function replaceRaceSlugs(markdown: string): string {
 }
 
 function collapseBoilerplate(markdown: string, priorText = ""): string {
-  const clauses = boilerplateClauses(`${priorText}\n${markdown}`);
-  const seen = new Set<string>();
-  for (const clause of clauses) {
-    if (containsClause(priorText, clause)) seen.add(normalizeClause(clause));
-  }
+  const clauses = boilerplateClauses(`${priorText}\n${markdown}`).map(text => ({ key: normalizeClause(text), pattern: clausePattern(text) }));
+  const seen = new Set(clauses.filter(({ pattern }) => priorText.search(pattern) !== -1).map(({ key }) => key));
   const seenParagraphs = new Set<string>();
   const kept: string[] = [];
   for (const paragraph of markdown.split(/\n{2,}/)) {
     let next = paragraph;
-    for (const clause of clauses) {
-      if (!containsClause(next, clause)) continue;
-      const key = normalizeClause(clause);
-      if (seen.has(key)) next = removeClause(next, clause);
-      else {
+    for (const { key, pattern } of clauses) {
+      next = next.replace(pattern, match => {
+        if (seen.has(key)) return "";
         seen.add(key);
-        next = keepFirstClause(next, clause);
-      }
+        return match;
+      });
     }
     next = cleanup(next);
     if (!next) continue;
@@ -103,11 +84,7 @@ function collapseBoilerplate(markdown: string, priorText = ""): string {
   return kept.join("\n\n").trim();
 }
 
-export function polishChatAnswer(
-  answer: ChatAnswer,
-  priorText = "",
-  scope?: AnswerScope,
-): ChatAnswer {
+export function polishChatAnswer(answer: ChatAnswer, priorText = "", scope?: AnswerScope): ChatAnswer {
   const human = replaceRaceSlugs(humanizeAskProse(answer.answer_markdown));
   return {
     ...answer,
@@ -117,9 +94,7 @@ export function polishChatAnswer(
 }
 
 function dropOffScope(markdown: string, scope: AnswerScope): string {
-  const kept = markdown
-    .split(/\n{2,}/)
-    .filter((paragraph) => paragraph.trim().length > 0 && !paragraphOffScope(paragraph, scope));
+  const kept = markdown .split(/\n{2,}/) .filter((paragraph) => paragraph.trim().length > 0 && !paragraphOffScope(paragraph, scope));
   const next = kept.join("\n\n").trim();
   if (next) return next;
   return scopeFallback(scope);
@@ -164,9 +139,7 @@ function citesOtherChamber(text: string, office: "senate" | "house"): boolean {
   }
   if (/senate-[A-Z]{2}\b/i.test(text)) return true;
   if (/\bu\.s\. senate\b/i.test(text) && !/\bhouse\b/i.test(text)) return true;
-  if (/\bsenate\b/i.test(text) && /\b(?:candidate|filing|filed)s?\b/i.test(text) && !/\bhouse\b/i.test(text)) {
-    return true;
-  }
+  if (/\bsenate\b/i.test(text) && /\b(?:candidate|filing|filed)s?\b/i.test(text) && !/\bhouse\b/i.test(text)) return true;
   if (/\bpresidential\b/i.test(text) && /\b(?:filing|filed|candidate|race)s?\b/i.test(text)) return true;
   return false;
 }
@@ -180,8 +153,7 @@ function citesHouseDistrict(text: string): boolean {
 }
 
 function citesOtherState(paragraph: string, postal: string): boolean {
-  const names = stateOptions()
-    .filter((option) => option.postal !== postal && option.name.length >= 4)
+  const names = stateOptions() .filter((option) => option.postal !== postal && option.name.length >= 4)
     .sort((a, b) => b.name.length - a.name.length);
   for (const option of names) {
     const pattern = new RegExp(`\\b(?:in|for|from)\\s+${escapeRegExp(option.name)}\\b`, "i");
@@ -202,8 +174,7 @@ const BARE_PARTY_ECHO = new RegExp(
 );
 const PARTY_LABEL_KEY = new RegExp(String.raw`\bpartyLabel\s*:\s*${PARTY_LABEL}`, "gi");
 
-const PROVENANCE_SENTENCE =
-  /\b(?:(?:These|Those|The|Our)\s+)?records\s+come\s+from\s+[^.\n]*?\bdatabase\b\.?/gi;
+const PROVENANCE_SENTENCE = /\b(?:(?:These|Those|The|Our)\s+)?records\s+come\s+from\s+[^.\n]*?\bdatabase\b\.?/gi;
 
 const STORAGE_PHRASE = new RegExp(
   [
@@ -216,15 +187,11 @@ const STORAGE_PHRASE = new RegExp(
 );
 
 function humanizeAskProse(markdown: string): string {
-  return cleanup(
-    collapseRepeatedParty(stripDatabaseWord(replaceInternalStorage(stripPartyFieldEcho(markdown)))),
-  );
+  return cleanup(collapseRepeatedParty(stripDatabaseWord(replaceInternalStorage(stripPartyFieldEcho(markdown)))));
 }
 
 function stripPartyFieldEcho(markdown: string): string {
-  return markdown
-    .replace(PAREN_PARTY_ECHO, replacePartyEcho)
-    .replace(BARE_PARTY_ECHO, replacePartyEcho)
+  return markdown .replace(PAREN_PARTY_ECHO, replacePartyEcho) .replace(BARE_PARTY_ECHO, replacePartyEcho)
     .replace(PARTY_LABEL_KEY, (_match, quoted?: string, curly?: string, single?: string, bare?: string) =>
       partyLabelText(quoted, curly, single, bare),
     )
@@ -239,9 +206,7 @@ function replacePartyEcho(
   curly?: string,
   single?: string,
   bare?: string,
-): string {
-  return readableParty(code, partyLabelText(quoted, curly, single, bare));
-}
+): string { return readableParty(code, partyLabelText(quoted, curly, single, bare)); }
 
 function partyLabelText(quoted?: string, curly?: string, single?: string, bare?: string): string {
   return (quoted ?? curly ?? single ?? bare ?? "").trim().replace(/\s+/g, " ");
@@ -255,9 +220,7 @@ function readableParty(code: string, label: string): string {
   return `${name} (${trimmed})`;
 }
 
-export function presentAskMarkdown(markdown: string): string {
-  return cleanup(replaceRaceSlugs(humanizeAskProse(markdown)));
-}
+export function presentAskMarkdown(markdown: string): string { return cleanup(replaceRaceSlugs(humanizeAskProse(markdown))); }
 
 function stripDatabaseWord(markdown: string): string {
   return markdown.replace(/\bdatabase\b/gi, (_match, offset: number, whole: string) => {
@@ -278,9 +241,7 @@ function replaceInternalStorage(markdown: string): string {
       return "Based on public FEC records";
     },
   );
-  return grounded.replace(STORAGE_PHRASE, (match: string, offset: number, whole: string) =>
-    storageReplacement(match, offset, whole),
-  );
+  return grounded.replace(STORAGE_PHRASE, (match: string, offset: number, whole: string) => storageReplacement(match, offset, whole));
 }
 
 function storageReplacement(match: string, offset: number, whole: string): string {
@@ -303,7 +264,6 @@ function isSentenceStart(whole: string, offset: number): boolean {
 
 export function polishSources(sources: readonly ChatSource[]): ChatSource[] {
   const byUrl = new Map<string, ChatSource>();
-  const order: string[] = [];
   for (const source of sources) {
     const url = source.url.trim();
     if (!url) continue;
@@ -311,17 +271,9 @@ export function polishSources(sources: readonly ChatSource[]): ChatSource[] {
     const title = humanSourceTitle(source.title, url).slice(0, 200);
     const next: ChatSource = { title, url, as_of: source.as_of };
     const current = byUrl.get(key);
-    if (!current) {
-      byUrl.set(key, next);
-      order.push(key);
-      continue;
-    }
-    if (titleScore(title) > titleScore(current.title)) byUrl.set(key, next);
+    if (!current || titleScore(title) > titleScore(current.title)) byUrl.set(key, next);
   }
-  return order.flatMap((key) => {
-    const source = byUrl.get(key);
-    return source ? [source] : [];
-  }).slice(0, 12);
+  return [...byUrl.values()].slice(0, 12);
 }
 
 export function canonicalUrl(url: string): string {
@@ -335,9 +287,7 @@ export function canonicalUrl(url: string): string {
     parsed.search = "";
     for (const [key, value] of params) parsed.searchParams.append(key, value);
     return parsed.toString();
-  } catch {
-    return url.trim();
-  }
+  } catch { return url.trim(); }
 }
 
 function humanSourceTitle(title: string, url: string): string {
@@ -382,48 +332,18 @@ function boilerplateClauses(text: string): string[] {
   return [...new Set(clauses.filter(Boolean))].sort((a, b) => b.length - a.length);
 }
 
-function containsClause(text: string, clause: string): boolean {
-  return clausePattern(clause).test(text);
-}
-
-function removeClause(text: string, clause: string): string {
-  return text.replace(clauseFlags(clause, "gi"), "");
-}
-
-function keepFirstClause(text: string, clause: string): string {
-  const match = clauseFlags(clause, "i").exec(text);
-  if (!match) return text;
-  const end = match.index + match[0].length;
-  return text.slice(0, end) + removeClause(text.slice(end), clause);
-}
-
-function clauseFlags(clause: string, flags: string): RegExp {
-  return new RegExp(clausePattern(clause).source, flags);
-}
-
 function clausePattern(clause: string): RegExp {
-  const parts = clause
-    .replace(/\.$/, "")
-    .split(/\s+/)
+  const parts = clause .replace(/\.$/, "") .split(/\s+/)
     .map((part) => `\\*{0,2}${escapeRegExp(part)}\\*{0,2}`);
-  return new RegExp(`${parts.join("\\s+")}\\.?`, "i");
+  return new RegExp(`${parts.join("\\s+")}\\.?`, "gi");
 }
 
 function normalizeClause(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/\*/g, "")
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  return value .toLowerCase() .replace(/\*/g, "") .replace(/[^\p{L}\p{N}]+/gu, " ") .replace(/\s+/g, " ") .trim();
 }
 
 function cleanup(text: string): string {
-  return text
-    .replace(/\*\*\s*\*\*/g, "")
-    .replace(/\(\s*\)/g, "")
-    .replace(/\s+([.,;:])/g, "$1")
-    .replace(/[ \t]{2,}/g, " ")
+  return text .replace(/\*\*\s*\*\*/g, "") .replace(/\(\s*\)/g, "") .replace(/\s+([.,;:])/g, "$1") .replace(/[ \t]{2,}/g, " ")
     .replace(/[ \t]+\n/g, "\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();

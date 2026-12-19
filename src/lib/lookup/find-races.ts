@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { originFromHost } from "@/lib/api/public-origin";
 import { zipLookupBody } from "@/lib/api/zip-lookup";
 import { createDynamoRepository } from "@/lib/data/repository";
-import { visibleRaces } from "@/lib/data/view";
+import { loadStoredRaces } from "@/lib/data/read";
 import { censusZipDistricts } from "@/lib/geo/zip-districts";
 import { requestZipLookup } from "@/lib/lookup/zip-request";
 import { normalizeZip, type ZipLookupResult } from "@/lib/lookup/zip-view";
@@ -13,13 +13,12 @@ import type { Race } from "@/lib/types";
 async function bestEffortCycleRaces(year: number): Promise<Race[]> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    const stored = await Promise.race([
-      createDynamoRepository().listRacesByCycle(year),
+    return await Promise.race([
+      loadStoredRaces(createDynamoRepository(), [year]),
       new Promise<never>((_, reject) => {
         timer = setTimeout(() => reject(new Error("ZIP race read timed out")), 1500);
       }),
     ]);
-    return visibleRaces(stored);
   } catch {
     return [];
   } finally {

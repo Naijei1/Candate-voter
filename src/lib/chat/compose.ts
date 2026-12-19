@@ -1,3 +1,5 @@
+import { sourceCards } from "./ui";
+import { dedupeSources } from "./tool-result";
 import { clean } from "@/lib/core/text";
 import { type ChatSource, type ChatAnswer, type ChatRequest } from "./types";
 import { GOVERNMENT_ONLY_MARKDOWN } from "./prompt";
@@ -5,7 +7,7 @@ import { stripThinking } from "./config";
 import { aliases } from "./roster";
 import { stateName } from "../data/states";
 import { STATE_CODES } from "../states";
-import { logReadError } from "../data/read";
+import { readIngestRefreshedAt } from "./freshness";
 import { humanRaceTitle } from "./polish";
 import { executeChatTool, type ToolContext } from "./tools";
 import { type PublicCandidate } from "../data/view";
@@ -47,13 +49,10 @@ export function completeLines(text: string) {
 
 const NO_MATCH = "I couldn’t find a matching record. Try a full name, state or district, or [browse state records](/states).";
 
-function noMatch(): ChatAnswer {
-  return { outcome: "no_match", answer_markdown: NO_MATCH, sources: [], refused: true };
-}
+function noMatch(): ChatAnswer { return { outcome: "no_match", answer_markdown: NO_MATCH, sources: [], refused: true }; }
 
 const MAX_ANSWER = 8000;
-const ENTITY_ID_SOURCE =
-  "\\b(?:(?:19|20)\\d{2}-(?:president|senate-[A-Z]{2}|house-[A-Z]{2}-\\d{2})|[HSP]\\d[A-Z]{2}\\d{5})\\b";
+const ENTITY_ID_SOURCE = "\\b(?:(?:19|20)\\d{2}-(?:president|senate-[A-Z]{2}|house-[A-Z]{2}-\\d{2})|[HSP]\\d[A-Z]{2}\\d{5})\\b";
 const URL_SOURCE = "https?:\\/\\/[^\\s)\\\">]+";
 
 type ModelAnswer = { answer_markdown: string; sources: ChatSource[]; refused: boolean; };
@@ -63,27 +62,26 @@ export function finalizeAnswer(input: {
   root?: string;
   toolRecords: number;
   toolSources: readonly ChatSource[];
-  recordUrls?: readonly string[];
+  recordUrls?: Iterable<string>;
   snippets?: readonly string[];
-  groundedText?: string;
+  grounded?: Set<string>;
   toolsCalled: number;
   summaryLead?: string;
   acceptProse?: boolean;
 }): ChatAnswer {
-  const allowed = dedupe(input.toolSources);
+  const allowed = dedupeSources(input.toolSources, url => url).slice(0, 12);
   const allowedUrls = new Set([...allowed.map((source) => source.url), ...(input.recordUrls ?? [])]);
-  const grounded = idsIn(input.groundedText ?? "");
+  const grounded = input.grounded ?? new Set<string>();
+  const ungrounded = (text: string) => /\]\(\//.test(text) || [...idsIn(text)].some(id => !grounded.has(id)) ||
+    (text.match(new RegExp(URL_SOURCE, "gi")) ?? []).some(url => !allowedUrls.has(url.replace(/[.,]$/, "")));
   const parsed = input.modelText ? parseModelAnswer(input.modelText) : null;
 
   if (input.toolRecords > 0) {
-    const proseAnswer = !parsed && input.acceptProse ? proseFromModelText(input.modelText) : null;
-    let prose =
-      parsed?.answer_markdown.trim() || proseAnswer || summaryFromSnippets(input.snippets ?? [], input.summaryLead);
-    if (proseAnswer && (hasUngroundedId(prose, grounded) || hasUngroundedUrl(prose, allowedUrls))) {
+    let prose = parsed?.answer_markdown.trim() ?? (input.acceptProse ? proseFromModelText(input.modelText) : null);
+    if (!prose || ungrounded(prose)) {
+      if (parsed) return noMatch();
       prose = summaryFromSnippets(input.snippets ?? [], input.summaryLead);
-    }
-    if (hasUngroundedId(prose, grounded) || hasUngroundedUrl(prose, allowedUrls)) {
-      return noMatch();
+      if (ungrounded(prose)) return noMatch();
     }
     if (!parsed && /\[S\d+\]/.test(prose)) {
       const resolved = resolveCitations(prose, input.toolSources, input.root);
@@ -100,9 +98,7 @@ export function finalizeAnswer(input: {
   if (text?.replace(/^[“"'‘]|[”"'’]$/g, "").replace(/\s+/g, " ").trim() === GOVERNMENT_ONLY_MARKDOWN) {
     return { outcome: "out_of_scope", answer_markdown: text, refused: true, sources: [] };
   }
-  if (input.toolsCalled || !text || hasUngroundedId(text, grounded) || hasUngroundedUrl(text, allowedUrls)) {
-    return noMatch();
-  }
+  if (input.toolsCalled || !text || ungrounded(text)) return noMatch();
   return { answer_markdown: cap(text), sources: [], refused: parsed?.refused ?? false, outcome: "answered" };
 }
 
@@ -111,31 +107,18 @@ export function parseModelAnswer(text: string): ModelAnswer | null {
   if (!parsed) return null;
   const markdown = parsed.answer_markdown;
   if (typeof markdown !== "string" || markdown.trim().length === 0) return null;
-  const sources = Array.isArray(parsed.sources)
-    ? parsed.sources.flatMap((item) => {
-        const source = cleanSource(item);
-        return source ? [source] : [];
-      })
-    : [];
+  const sources = sourceCards(parsed.sources).filter(row => /^https?:\/\//i.test(row.url))
+    .map(row => ({ title: row.title.slice(0, 200), url: row.url.slice(0, 500), as_of: row.as_of.slice(0, 80) }));
   return { answer_markdown: markdown, sources, refused: parsed.refused === true };
 }
 
-export function idsIn(text: string): Set<string> {
-  return new Set(text.match(new RegExp(ENTITY_ID_SOURCE, "g")) ?? []);
-}
+export function idsIn(text: string): Set<string> { return new Set(text.match(new RegExp(ENTITY_ID_SOURCE, "g")) ?? []); }
 
 export function proseFromModelText(text: string | null): string | null {
   if (!text) return null;
   let body = stripThinking(text);
-  for (let start = body.indexOf("{"); start !== -1; start = body.indexOf("{", start + 1)) {
-    const end = balancedEnd(body, start);
-    if (end === -1) continue;
-    const candidate = tryParse(body.slice(start, end + 1));
-    if (candidate && typeof candidate.answer_markdown === "string") {
-      body = body.slice(0, start) + body.slice(end + 1);
-      break;
-    }
-  }
+  const embedded = embeddedAnswer(body, false);
+  if (embedded) body = body.slice(0, embedded.start) + body.slice(embedded.end + 1);
   const cut = body.search(/\{\s*"answer_markdown"\s*:/);
   if (cut !== -1 && balancedEnd(body, cut) === -1) body = body.slice(0, cut);
   body = body
@@ -148,20 +131,20 @@ export function proseFromModelText(text: string | null): string | null {
 
 function parseJsonObject(text: string): Record<string, unknown> | null {
   const body = stripThinking(text).replace(/```(?:json)?/gi, "").trim();
-  const direct = tryParse(body);
-  if (direct) return direct;
-  let firstObject: Record<string, unknown> | null = null;
+  return tryParse(body) ?? embeddedAnswer(body, true)?.candidate ?? null;
+}
+
+function embeddedAnswer(body: string, requireText: boolean) {
   for (let start = body.indexOf("{"); start !== -1; start = body.indexOf("{", start + 1)) {
     const end = balancedEnd(body, start);
     if (end === -1) continue;
     const candidate = tryParse(body.slice(start, end + 1));
     if (!candidate) continue;
-    if (typeof candidate.answer_markdown === "string" && candidate.answer_markdown.trim().length > 0) {
-      return candidate;
+    if (typeof candidate.answer_markdown === "string" && (!requireText || candidate.answer_markdown.trim())) {
+      return { candidate, start, end };
     }
-    firstObject ??= candidate;
   }
-  return firstObject;
+  return null;
 }
 
 function balancedEnd(text: string, start: number): number {
@@ -189,44 +172,7 @@ function tryParse(text: string): Record<string, unknown> | null {
     const value: unknown = JSON.parse(text);
     if (!value || typeof value !== "object" || Array.isArray(value)) return null;
     return value as Record<string, unknown>;
-  } catch {
-    return null;
-  }
-}
-
-function cleanSource(value: unknown): ChatSource | null {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const record = value as Record<string, unknown>;
-  if (
-    typeof record.title !== "string" ||
-    typeof record.url !== "string" ||
-    typeof record.as_of !== "string"
-  ) {
-    return null;
-  }
-  const title = record.title.trim();
-  const url = record.url.trim();
-  const asOf = record.as_of.trim();
-  if (!title || !url || !asOf) return null;
-  if (!/^https?:\/\//i.test(url)) return null;
-  return { title: title.slice(0, 200), url: url.slice(0, 500), as_of: asOf.slice(0, 80) };
-}
-
-function hasUngroundedId(answer: string, grounded: Set<string>): boolean {
-  for (const id of idsIn(answer)) {
-    if (!grounded.has(id)) return true;
-  }
-  return false;
-}
-
-function hasUngroundedUrl(answer: string, allowed: Set<string>): boolean {
-  if (/\]\(\//.test(answer)) return true;
-  const matches = answer.match(new RegExp(URL_SOURCE, "gi")) ?? [];
-  for (const match of matches) {
-    const url = match.replace(/[.,]$/, "");
-    if (!allowed.has(url)) return true;
-  }
-  return false;
+  } catch { return null; }
 }
 
 function summaryFromSnippets(snippets: readonly string[], lead = "Based on public FEC records:"): string {
@@ -235,20 +181,7 @@ function summaryFromSnippets(snippets: readonly string[], lead = "Based on publi
   return `${lead}\n\n${lines.join("\n")}`;
 }
 
-function dedupe(sources: readonly ChatSource[]): ChatSource[] {
-  const seen = new Set<string>();
-  const unique: ChatSource[] = [];
-  for (const source of sources) {
-    if (seen.has(source.url)) continue;
-    seen.add(source.url);
-    unique.push(source);
-  }
-  return unique.slice(0, 12);
-}
-
-function cap(text: string): string {
-  return text.length > MAX_ANSWER ? completeLines(text.slice(0, MAX_ANSWER)) || NO_MATCH : text;
-}
+function cap(text: string): string { return text.length > MAX_ANSWER ? completeLines(text.slice(0, MAX_ANSWER)) || NO_MATCH : text; }
 
 export const NO_PARTY_RECORD_MARKDOWN =
   "I don't have that record. THE VOTE has party records for the current U.S. Senators and Representatives, the 50 governors, and past presidents and vice presidents. I won't guess a party.";
@@ -374,9 +307,7 @@ function rowMatches(row: Row, subject: Subject): boolean {
     for (const token of subject.nameTokens.slice(0, -1)) {
       if (!name.some((part) => part === token || part[0] === token[0])) return false;
     }
-  } else if (subject.offices.size === 0 && !subject.state) {
-    return false;
-  }
+  } else if (subject.offices.size === 0 && !subject.state) { return false; }
   if (subject.nameTokens.length === 0 && !subject.state) return false;
   return true;
 }
@@ -413,9 +344,7 @@ export function groundPartyClaims<T extends GroundedAnswer>(input: {
 }): T {
   const subject = parseSubject(input.subject);
   const matched = partyRows(input.contents).filter((row) => rowMatches(row, subject));
-  if (matched.length === 0) {
-    return { ...input.answer, answer_markdown: NO_PARTY_RECORD_MARKDOWN, sources: [], refused: true };
-  }
+  if (matched.length === 0) return { ...input.answer, answer_markdown: NO_PARTY_RECORD_MARKDOWN, sources: [], refused: true };
   const supported = partiesOf(matched);
   const claimed = partyTerms(input.answer.answer_markdown);
   const everyClaimSupported = claimed.size > 0 && [...claimed].every((term) => supported.has(term));
@@ -440,18 +369,14 @@ export const ALIGNMENT_DISABLED_MARKDOWN =
   "I can't compare viewpoints or tell you who to support. Based on public FEC records, THE VOTE lists FEC Form 2 filings. Ask about a race, candidate, or filing and I will cite that record.";
 
 export async function answerAlignment(input: { request: ChatRequest; ctx: ToolContext; }): Promise<ChatAnswer | { unavailable: true; message: string }> {
-  const refreshedAt = await refreshedAtFrom(input.ctx);
-  if (input.request.raceId) {
-    return withFreshness(
-      await fromTool(await executeChatTool("get_race", { raceId: input.request.raceId }, input.ctx), "race"),
-      refreshedAt,
-    );
-  }
-  if (input.request.candidateId) {
-    return withFreshness(
-      await fromTool(await executeChatTool("get_candidate", { candidateId: input.request.candidateId }, input.ctx), "candidate"),
-      refreshedAt,
-    );
+  const refreshedAt = await readIngestRefreshedAt(input.ctx.repo);
+  const { raceId, candidateId } = input.request;
+  if (raceId || candidateId) {
+    const result = raceId
+      ? await executeChatTool("get_race", { raceId }, input.ctx)
+      : await executeChatTool("get_candidate", { candidateId }, input.ctx);
+    const answer = await fromTool(result, raceId ? "race" : "candidate");
+    return "unavailable" in answer ? answer : { ...answer, refreshedAt };
   }
   if (input.request.state || input.request.zip) {
     const where = input.request.state
@@ -466,23 +391,6 @@ export async function answerAlignment(input: { request: ChatRequest; ctx: ToolCo
     };
   }
   return { answer_markdown: ALIGNMENT_NEEDS_RACE_MARKDOWN, sources: [], refused: false, mode: "alignment", refreshedAt };
-}
-
-async function refreshedAtFrom(ctx: ToolContext): Promise<string | null> {
-  try {
-    return (await ctx.repo.getWatermark())?.updatedAt ?? null;
-  } catch (error) {
-    logReadError("getWatermark", error);
-    return null;
-  }
-}
-
-function withFreshness(
-  answer: ChatAnswer | { unavailable: true; message: string },
-  refreshedAt: string | null,
-): ChatAnswer | { unavailable: true; message: string } {
-  if ("unavailable" in answer) return answer;
-  return { ...answer, refreshedAt };
 }
 
 function fromTool(

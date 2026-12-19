@@ -1,3 +1,4 @@
+import { correctionFields, correctionLimit, correctionHistory } from "./corrections";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { documentClient } from "../aws/clients";
 import { DynamoDBDocumentClient, GetCommand, QueryCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
@@ -12,6 +13,7 @@ import {
   TABLE_KEYS,
   TOTALS_INGEST_PK,
   candidatePk,
+  entityKeys,
   correctionGsiSk,
   cycleGsiPk,
   racePk,
@@ -159,7 +161,7 @@ class DynamoVoterRepository implements VoterRepository {
   }
 
   async getRace(raceId: string): Promise<Race | null> {
-    const item = await this.get({ pk: racePk(raceId), sk: ENTITY_META_SK });
+    const item = await this.get(entityKeys.race(raceId));
     const race = item ? fromRaceItem(item) : null;
     primeRosterRead(rosterCacheKey("race", raceId), race);
     return race;
@@ -167,23 +169,17 @@ class DynamoVoterRepository implements VoterRepository {
 
   async listRacesByCycle(cycle: number): Promise<Race[]> {
     const items = await this.queryIndex(cycleGsiPk(cycle));
-    return items.flatMap((item) => {
-      const race = fromRaceItem(item);
-      return race && raceMatchesCycle(race, cycle) ? [race] : [];
-    });
+    return decodeRows(items, fromRaceItem).filter(race => raceMatchesCycle(race, cycle));
   }
 
   async getCandidate(candidateId: string): Promise<Candidate | null> {
-    const item = await this.get({ pk: candidatePk(candidateId), sk: ENTITY_META_SK });
+    const item = await this.get(entityKeys.candidate(candidateId));
     return item ? fromCandidateItem(item) : null;
   }
 
   async listCandidatesForRace(raceId: string): Promise<Candidate[]> {
     const items = await this.queryIndex(racePk(raceId));
-    const candidates = items.flatMap((item) => {
-      const candidate = fromCandidateItem(item);
-      return candidate ? [candidate] : [];
-    });
+    const candidates = decodeRows(items, fromCandidateItem);
     primeRosterRead(rosterCacheKey("candidates", raceId), candidates);
     return candidates;
   }
@@ -194,10 +190,7 @@ class DynamoVoterRepository implements VoterRepository {
       ExpressionAttributeNames: { "#pk": TABLE_KEYS.partition, "#sk": TABLE_KEYS.sort },
       ExpressionAttributeValues: { ":pk": candidatePk(candidateId), ":prefix": FILING_SK_PREFIX },
     });
-    return items.flatMap((item) => {
-      const filing = fromFilingItem(item);
-      return filing ? [filing] : [];
-    });
+    return decodeRows(items, fromFilingItem);
   }
 
   async getWatermark(): Promise<IngestWatermark | null> {
@@ -221,11 +214,7 @@ class DynamoVoterRepository implements VoterRepository {
       ...(correction.raceId ? { raceId: correction.raceId } : {}),
       ...(correction.candidateId ? { candidateId: correction.candidateId } : {}),
       note: correction.note,
-      status: correction.status ?? "new",
-      statusLog:
-        correction.statusLog && correction.statusLog.length > 0
-          ? correction.statusLog
-          : [{ at: correction.createdAt, by: "public", status: "new" satisfies CorrectionStatus }],
+      ...correctionFields(correction),
       [GSI1.partition]: CORRECTIONS_GSI_PK,
       [GSI1.sort]: correctionGsiSk(correction.createdAt, correction.correctionId),
       updatedAt: correction.createdAt,
@@ -233,7 +222,7 @@ class DynamoVoterRepository implements VoterRepository {
   }
 
   async listCorrections(limit = 50): Promise<StoredCorrection[]> {
-    const cap = Math.min(Math.max(Math.floor(limit), 1), 100);
+    const cap = correctionLimit(limit);
     const signal = readAbort.getStore();
     throwIfAborted(signal);
     const result = await this.client.send(
@@ -267,7 +256,7 @@ class DynamoVoterRepository implements VoterRepository {
     );
     const current = item ? correctionFromItem(item) : null;
     if (!current) return null;
-    const statusLog = [...current.statusLog, { at, by: actor, status }].slice(-20);
+    const statusLog = correctionHistory(current, { at, by: actor, status });
     await this.update({
       pk: `${CORRECTION_PK_PREFIX}${correctionId}`,
       sk: ENTITY_META_SK,
@@ -288,15 +277,7 @@ class DynamoVoterRepository implements VoterRepository {
 
   async listFinance(cycle: number): Promise<{ direct: FinanceDirect[]; outside: FinanceOutside[] }> {
     const items = await this.queryIndex(`FINANCE#${cycle}`);
-    const direct: FinanceDirect[] = [];
-    const outside: FinanceOutside[] = [];
-    for (const item of items) {
-      const directRow = fromDirectItem(item);
-      if (directRow) direct.push(directRow);
-      const outsideRow = fromOutsideItem(item);
-      if (outsideRow) outside.push(outsideRow);
-    }
-    return { direct, outside };
+    return { direct: decodeRows(items, fromDirectItem), outside: decodeRows(items, fromOutsideItem) };
   }
 
   async getTotalsWatermark(): Promise<TotalsWatermark | null> {
@@ -332,7 +313,7 @@ class DynamoVoterRepository implements VoterRepository {
     await this.client.send(
       new UpdateCommand({
         TableName: this.tableName,
-        Key: { pk: candidatePk(candidateId), sk: ENTITY_META_SK },
+        Key: entityKeys.candidate(candidateId),
         UpdateExpression: "SET #supersededBy = :supersededBy",
         ExpressionAttributeNames: { "#supersededBy": "supersededBy", "#pk": "pk" },
         ExpressionAttributeValues: { ":supersededBy": supersededBy },
@@ -396,10 +377,7 @@ class DynamoVoterRepository implements VoterRepository {
       const result = await this.client.send(
         new QueryCommand({
           TableName: this.tableName,
-          IndexName: input.IndexName,
-          KeyConditionExpression: input.KeyConditionExpression,
-          ExpressionAttributeNames: input.ExpressionAttributeNames,
-          ExpressionAttributeValues: input.ExpressionAttributeValues,
+          ...input,
           ExclusiveStartKey: startKey,
         }),
         signal ? { abortSignal: signal } : {},
@@ -412,6 +390,10 @@ class DynamoVoterRepository implements VoterRepository {
     } while (startKey);
     return items;
   }
+}
+
+function decodeRows<T>(items: Record<string, unknown>[], decode: (item: Record<string, unknown>) => T | null): T[] {
+  return items.map(decode).filter((row): row is T => row !== null);
 }
 
 export function isLiveRepository(repo: object): boolean {

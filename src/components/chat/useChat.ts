@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { resolveEntities } from "@/lib/chat/routing";
+import { resolveEntities } from "@/lib/chat/entities";
 import { ChatCancelled, postChatMessage, type ChatCallResult } from "@/lib/chat/browser";
 import {
   applyPagePrefix,
@@ -10,7 +10,7 @@ import {
   scopeFromHistoryKey,
   shouldDropHistoryForSend,
   type AskHistoryScope,
-} from "@/lib/chat/routing";
+} from "@/lib/chat/scope";
 import {
   buildChatRequestBody,
   rateLimitRemainingSeconds,
@@ -28,16 +28,7 @@ export type AssistantTurn =
   | {
       id: string;
       role: "assistant";
-      status: "done";
-      markdown: string;
-      suggestions?: string[];
-      sources: ChatSource[];
-      mode: ChatMode | null;
-    }
-  | {
-      id: string;
-      role: "assistant";
-      status: "refused";
+      status: "done" | "refused";
       markdown: string;
       suggestions?: string[];
       sources: ChatSource[];
@@ -68,22 +59,8 @@ export function settleAssistantTurn(
   return applyAssistantResult(turns, fallbackId, result, now).turns;
 }
 
-type SessionShape = {
-  version: 2;
-  bindingKey: string;
-  historyScope: AskHistoryScope | null;
-  threadId?: string;
-  draft: string;
-  turns: ChatTurn[];
-};
-
-export type AskHistorySnapshot = {
-  bindingKey: string | null;
-  historyScope: AskHistoryScope | null;
-  threadId?: string;
-  draft: string;
-  turns: ChatTurn[];
-};
+type SessionShape = StoredAskHistory & { version: 2 };
+export type AskHistorySnapshot = Omit<StoredAskHistory, "bindingKey"> & { bindingKey: string | null };
 
 export type StoredAskHistory = {
   bindingKey: string;
@@ -208,12 +185,8 @@ export function useChat() {
           !context.raceId && (!context.zip || context.zip === resolved.current.zip);
         const scoped = narrowAskContext(message, inherit ? { ...context, ...resolved.current } : context);
         const built = buildChatRequestBody({
+          ...scoped,
           message: applyPagePrefix(scoped.messagePrefix, message),
-          raceId: scoped.raceId,
-          candidateId: scoped.candidateId,
-          cycle: scoped.cycle,
-          state: scoped.state,
-          zip: scoped.zip,
           threadId: threadRef.current,
         });
         if (!built.ok) {
@@ -385,25 +358,15 @@ function applyAssistantResult(
     if (turn.id !== assistantId || turn.role !== "assistant") return turn;
     matched = true;
     if (result.ok) {
-      return result.refused
-        ? {
-            id: assistantId,
-            role: "assistant" as const,
-            status: "refused" as const,
-            markdown: result.answer_markdown,
-            ...(result.suggestions ? {suggestions:result.suggestions} : {}),
-            sources: result.sources,
-            mode: result.mode,
-          }
-        : {
-            id: assistantId,
-            role: "assistant" as const,
-            status: "done" as const,
-            markdown: result.answer_markdown,
-            ...(result.suggestions ? {suggestions:result.suggestions} : {}),
-            sources: result.sources,
-            mode: result.mode,
-          };
+      return {
+        id: assistantId,
+        role: "assistant" as const,
+        status: result.refused ? "refused" as const : "done" as const,
+        markdown: result.answer_markdown,
+        ...(result.suggestions ? { suggestions: result.suggestions } : {}),
+        sources: result.sources,
+        mode: result.mode,
+      };
     }
     const wait =
       result.kind === "rate_limit" && result.retryAfterSeconds != null && result.retryAfterSeconds > 0

@@ -7,7 +7,6 @@ import sitemap from "../src/app/sitemap";
 import { postCorrection } from "../src/lib/corrections";
 import { createCorrectionLimits } from "../src/lib/limits/dynamo-limit";
 import { isVotingAdvice } from "../src/lib/chat/prompt";
-import { isVagueRunningQuestion } from "../src/lib/chat/routing";
 
 function corrections() {
   const counts = new Map<string, number>();
@@ -74,6 +73,6 @@ test("robots and sitemap use canonical Kentucky URLs", () => {
 });
 
 test("Ask distinguishes ordinary roster questions from requests for advice", () => {
-  for (const question of ["Who can I vote for in Kentucky?", "Who is on my ballot?", "Who is on the ballot?", "Who is running?", "What am I voting for?"]) { assert.equal(isVotingAdvice(question), false, question); assert.equal(isVagueRunningQuestion(question), true, question); }
+  for (const question of ["Who can I vote for in Kentucky?", "Who is on my ballot?", "Who is on the ballot?", "Who is running?", "What am I voting for?"]) { assert.equal(isVotingAdvice(question), false, question); }
   for (const question of ["Who should I vote for?", "Should I vote for X?", "Who do I vote for?", "Who is the best candidate?", "Who is the better candidate?", "Who to vote for?", "Which candidate should I pick?", "Which candidate should I support?", "Recommend a candidate."]) { assert.equal(isVotingAdvice(question), true, question); }
 });

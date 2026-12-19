@@ -1,16 +1,17 @@
+import { toolError } from "./tool-result";
 import { timeUntil as remainingMs } from "@/lib/core/async";
 import { parseCycle } from "../data/cycles";
-import { isPostalState } from "../data/states";
 import { isResourceId } from "../api/ids";
 import { type ChatRequest, type ChatAnswer, type ChatMessage, type ChatSource, type ConverseFn } from "./types";
-import { logReadError } from "../data/read";
+import { readIngestRefreshedAt } from "./freshness";
 import { citationIds, completeLines, finalizeAnswer, idsIn, groundPartyClaims, missingRecordCall, ALIGNMENT_DISABLED_MARKDOWN, answerAlignment } from "./compose";
 import { CHAT_MAX_TOKENS, chatModelId, alignmentEnabled, CHAT_PROMPT_VERSION, chatBudgetMs, chatEnabled, coldAskBudgetMs, stripThinking } from "./config";
 import { textOf, toolUses, createBedrockConverse } from "./converse";
-import { CHAT_INCOMPLETE_MESSAGE, CHAT_MODEL_UNAVAILABLE_MESSAGE, CHAT_TIMEOUT_MESSAGE, ChatUnavailableError, citationLink, isAbortError, unavailableBody } from "./ui";
+import { MAX_CHAT_MESSAGE as MAX_MESSAGE, THREAD_ID, readPostal, readZip, CHAT_INCOMPLETE_MESSAGE, CHAT_MODEL_UNAVAILABLE_MESSAGE, CHAT_TIMEOUT_MESSAGE, ChatUnavailableError, citationLink, isAbortError, unavailableBody } from "./ui";
 import { CHAT_SYSTEM_PROMPT, GOVERNMENT_ONLY_MARKDOWN, userPrompt, VOTING_ADVICE_MARKDOWN, isOutOfScope, isVotingAdvice } from "./prompt";
 import { executeChatTool, modelToolContent, type ToolContext } from "./tools";
-import { visitorQuestion, resolveEntities, isAlignmentRequest, isSingleContestScope, chamberFromRaceId, stateFromRaceId, yearFromRaceId, limitAnswerToRaceScope } from "./routing";
+import { visitorQuestion, resolveEntities, isAlignmentRequest, isSingleContestScope, chamberFromRaceId, stateFromRaceId, yearFromRaceId } from "./entities";
+import { limitAnswerToRaceScope } from "./scope";
 import { affiliationSubject } from "./party-affiliation";
 import { comparisonAnswer } from "./compare";
 import { type CompareService } from "../compare/service";
@@ -30,145 +31,50 @@ import { polishChatAnswer, type AnswerScope } from "./polish";
 import { trustedClientAddress, type RateLimiter } from "./rate-limit";
 import { createAiLimits, DAILY_LIMIT_MESSAGE } from "../limits/dynamo-limit";
 
-const ZIP = /^(\d{5})(?:-\d{4})?$/;
 
-const THREAD_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,80}$/;
-const MAX_MESSAGE = 2000;
 
-type ParseChatResult =
-  | { ok: true; value: ChatRequest }
-  | { ok: false; message: string };
-
-export function parseChatRequest(body: unknown): ParseChatResult {
-  if (!body || typeof body !== "object" || Array.isArray(body)) {
-    return { ok: false, message: "Request body must be a JSON object" };
-  }
+export function parseChatRequest(body: unknown): { ok: true; value: ChatRequest } | { ok: false; message: string } {
+  const invalid = (message: string) => ({ ok: false as const, message });
+  if (!body || typeof body !== "object" || Array.isArray(body)) return invalid("Request body must be a JSON object");
   const record = body as Record<string, unknown>;
-
-  if (typeof record.message !== "string") {
-    return { ok: false, message: "message must be a string from 1 to 2000 characters" };
+  const { message, threadId, history } = record;
+  if (typeof message !== "string" || !message.trim() || message.length > MAX_MESSAGE)
+    return invalid("message must be a string from 1 to 2000 characters");
+  const value: ChatRequest = { message };
+  for (const key of ["raceId", "candidateId"] as const) {
+    const id = record[key];
+    if (id == null) continue;
+    if (typeof id !== "string" || !isResourceId(id)) return invalid(key + " is invalid");
+    value[key] = id;
   }
-  const message = record.message;
-  if (message.trim().length === 0 || message.length > MAX_MESSAGE) {
-    return { ok: false, message: "message must be a string from 1 to 2000 characters" };
+  for (const key of ["cycle", "year"] as const) {
+    const raw = record[key];
+    if (raw == null) continue;
+    const year = Number.isInteger(raw) ? parseCycle(String(raw)) : null;
+    if (year == null) return invalid(key + " must be an integer from 1980 to 2100");
+    if (value.cycle != null && value.cycle !== year) return invalid("year and cycle must match");
+    value.cycle = year;
   }
-
-  const raceId = optionalId(record, "raceId");
-  if (!raceId.ok) return raceId;
-  const candidateId = optionalId(record, "candidateId");
-  if (!candidateId.ok) return candidateId;
-
-  const cycleField = readYearField(record, "cycle");
-  if (!cycleField.ok) return cycleField;
-  const yearField = readYearField(record, "year");
-  if (!yearField.ok) return yearField;
-  if (
-    cycleField.value != null &&
-    yearField.value != null &&
-    cycleField.value !== yearField.value
-  ) {
-    return { ok: false, message: "year and cycle must match" };
+  const raceYear = /^(\d{4})-/.exec(value.raceId ?? "")?.[1];
+  if (raceYear && value.cycle != null && Number(raceYear) !== value.cycle) return invalid("raceId year must match year");
+  if (threadId != null) {
+    if (typeof threadId !== "string" || !THREAD_ID.test(threadId)) return invalid("threadId is invalid");
+    value.threadId = threadId;
   }
-  const cycle = yearField.value ?? cycleField.value;
-
-  if (cycle != null && raceId.value) {
-    const raceYear = /^(\d{4})-/.exec(raceId.value);
-    if (raceYear?.[1] && Number(raceYear[1]) !== cycle) {
-      return { ok: false, message: "raceId year must match year" };
+  for (const key of ["state", "zip"] as const) {
+    const raw = record[key];
+    if (raw == null || (typeof raw === "string" && !raw.trim())) continue;
+    const place = typeof raw === "string" && (key === "zip" ? readZip : readPostal)(raw.trim());
+    if (!place) return invalid(key === "zip" ? "zip must be a 5-digit ZIP code" : "state must be a two-letter postal code");
+    value[key] = place;
+  }
+  if (history !== undefined) {
+    if (!Array.isArray(history)) return invalid("Invalid history");
+    for (const turn of history.slice(-8)) {
+      if (!turn || !["user", "assistant"].includes(turn.role) || typeof turn.text !== "string") return invalid("Invalid history turn");
+      const text = turn.text.trim().slice(0, 1000);
+      if (text) (value.history ??= []).push({ role: turn.role, text });
     }
-  }
-
-  let threadId: string | undefined;
-  if ("threadId" in record && record.threadId != null) {
-    if (typeof record.threadId !== "string" || !THREAD_ID.test(record.threadId)) {
-      return { ok: false, message: "threadId is invalid" };
-    }
-    threadId = record.threadId;
-  }
-
-  const state = readStateField(record);
-  if (!state.ok) return state;
-  const zip = readZipField(record);
-  if (!zip.ok) return zip;
-
-  const history: NonNullable<ChatRequest["history"]> = [];
-  if (record.history !== undefined) {
-    if (!Array.isArray(record.history)) return { ok: false, message: "Invalid history" };
-    for (const turn of record.history.slice(-8)) {
-      if (!turn || !["user", "assistant"].includes(turn.role) || typeof turn.text !== "string") return { ok: false, message: "Invalid history turn" };
-      if (turn.text.trim()) history.push({ role: turn.role, text: turn.text.trim().slice(0, 1000) });
-    }
-  }
-  return {
-    ok: true,
-    value: {
-      message,
-      ...(history.length ? { history } : {}),
-      ...(raceId.value ? { raceId: raceId.value } : {}),
-      ...(candidateId.value ? { candidateId: candidateId.value } : {}),
-      ...(cycle != null ? { cycle } : {}),
-      ...(state.value ? { state: state.value } : {}),
-      ...(zip.value ? { zip: zip.value } : {}),
-      ...(threadId ? { threadId } : {}),
-    },
-  };
-}
-
-function readStateField(
-  record: Record<string, unknown>,
-): { ok: true; value?: string } | { ok: false; message: string } {
-  if (!("state" in record) || record.state == null) return { ok: true };
-  if (typeof record.state !== "string") {
-    return { ok: false, message: "state must be a two-letter postal code" };
-  }
-  const trimmed = record.state.trim();
-  if (!trimmed) return { ok: true };
-  const postal = trimmed.toUpperCase();
-  if (!isPostalState(postal)) {
-    return { ok: false, message: "state must be a two-letter postal code" };
-  }
-  return { ok: true, value: postal };
-}
-
-function readZipField(
-  record: Record<string, unknown>,
-): { ok: true; value?: string } | { ok: false; message: string } {
-  if (!("zip" in record) || record.zip == null) return { ok: true };
-  if (typeof record.zip !== "string") {
-    return { ok: false, message: "zip must be a 5-digit ZIP code" };
-  }
-  const trimmed = record.zip.trim();
-  if (!trimmed) return { ok: true };
-  const match = ZIP.exec(trimmed);
-  const zip = match?.[1];
-  if (!zip) return { ok: false, message: "zip must be a 5-digit ZIP code" };
-  return { ok: true, value: zip };
-}
-
-function readYearField(
-  record: Record<string, unknown>,
-  key: "year" | "cycle",
-): { ok: true; value?: number } | { ok: false; message: string } {
-  if (!(key in record) || record[key] == null) return { ok: true };
-  const value = record[key];
-  if (typeof value !== "number" || !Number.isInteger(value)) {
-    return { ok: false, message: `${key} must be an integer from 1980 to 2100` };
-  }
-  const parsed = parseCycle(String(value));
-  if (parsed == null) {
-    return { ok: false, message: `${key} must be an integer from 1980 to 2100` };
-  }
-  return { ok: true, value: parsed };
-}
-
-function optionalId(
-  record: Record<string, unknown>,
-  key: "raceId" | "candidateId",
-): { ok: true; value?: string } | { ok: false; message: string } {
-  if (!(key in record) || record[key] == null) return { ok: true };
-  const value = record[key];
-  if (typeof value !== "string" || !isResourceId(value)) {
-    return { ok: false, message: `${key} is invalid` };
   }
   return { ok: true, value };
 }
@@ -217,18 +123,14 @@ async function runGroundedChat(input: {
   const snippets: string[] = [];
   const toolNames: string[] = [];
   let records = 0;
-  let toolsCalled = 0;
   const usage = { inputTokens: 0, outputTokens: 0 };
-  let executedTools = 0;
   const affiliationOf = affiliationSubject(visitorQuestion(input.request.message));
   const skipPartisanTopic = affiliationOf != null;
   const toolContents: Record<string, unknown>[] = [];
 
   for (let round = 0; round < MAX_TOOL_ROUNDS; round += 1) {
     const remaining = remainingMs(input.deadlineMs);
-    if (input.signal?.aborted || (remaining != null && remaining < 500)) {
-      throw new ChatUnavailableError(CHAT_TIMEOUT_MESSAGE, "timeout");
-    }
+    if (input.signal?.aborted || (remaining != null && remaining < 500)) throw new ChatUnavailableError(CHAT_TIMEOUT_MESSAGE, "timeout");
     let response;
     try {
       response = await input.converse({
@@ -241,9 +143,7 @@ async function runGroundedChat(input: {
       });
     } catch (error) {
       if (error instanceof ChatUnavailableError) throw error;
-      if (isDeadlineError(error)) {
-        throw new ChatUnavailableError(CHAT_TIMEOUT_MESSAGE, "timeout");
-      }
+      if (isDeadlineError(error)) throw new ChatUnavailableError(CHAT_TIMEOUT_MESSAGE, "timeout");
       const name = error instanceof Error ? error.name : "Error";
       console.error(`Bedrock Converse failed: ${name}`);
       throw new ChatUnavailableError(CHAT_MODEL_UNAVAILABLE_MESSAGE, "model_unavailable");
@@ -253,86 +153,49 @@ async function runGroundedChat(input: {
     usage.outputTokens += response.usage?.outputTokens ?? 0;
 
     if (response.stopReason === "guardrail_intervened") {
-      return {
-        answer_markdown: GOVERNMENT_ONLY_MARKDOWN,
-        sources: [],
-        refused: true,
-        mode: "factual",
-        modelId,
-        tools: toolNames,
-        usage,
-        outcome: "out_of_scope",
-        guardrail: true,
-      };
+      return { answer_markdown: GOVERNMENT_ONLY_MARKDOWN, sources: [], refused: true, mode: "factual",
+        modelId, tools: toolNames, usage, outcome: "out_of_scope", guardrail: true };
     }
 
     const calls = toolUses(response.message);
     if (
-      response.stopReason === "max_tokens" &&
-      (calls.length > 0 || records === 0 || textOf(response.message).trim().length === 0)
-    ) {
-      throw new ChatUnavailableError(CHAT_INCOMPLETE_MESSAGE, "incomplete");
-    }
+      response.stopReason === "max_tokens" && (calls.length > 0 || records === 0 || textOf(response.message).trim().length === 0)
+    ) { throw new ChatUnavailableError(CHAT_INCOMPLETE_MESSAGE, "incomplete"); }
     messages.push({ role: "assistant", content: response.message.content });
     if (calls.length === 0) {
       const text = textOf(response.message);
       const modelText = response.stopReason === "max_tokens" ? completeLines(text) : text;
-      const finalized = withoutVoteAdvice(
-        finalizeAnswer({
-          modelText,
-          root: input.ctx.root,
-          toolRecords: records,
-          toolSources: sources,
-          recordUrls: [...recordUrls],
-          snippets,
-          groundedText: [...grounded].join(" "),
-          toolsCalled,
-          acceptProse: true,
-          ...(toolNames.length > 0 && toolNames.every((name) => name === "get_us_history")
-            ? { summaryLead: "From THE VOTE's U.S. history records:" }
-            : toolNames.length > 0 && toolNames.every((name) => name === "get_state_executives")
-              ? { summaryLead: "From THE VOTE's governor records (National Governors Association):" }
-              : {}),
-        }),
-      );
+      const onlyTool = new Set(toolNames).size === 1 ? toolNames[0] : undefined;
+      const summaryLead = onlyTool === "get_us_history" ? "From THE VOTE's U.S. history records:"
+        : onlyTool === "get_state_executives" ? "From THE VOTE's governor records (National Governors Association):" : undefined;
+      const finalized = withoutVoteAdvice(finalizeAnswer({
+        modelText, root: input.ctx.root, toolRecords: records, toolSources: sources, recordUrls, snippets,
+        grounded, toolsCalled: toolNames.length, acceptProse: true, summaryLead,
+      }));
       if (affiliationOf != null) {
         const backstop = missingRecordCall(affiliationOf, toolContents);
         if (backstop) {
           const fetched = await executeChatTool(backstop.tool, backstop.input, input.ctx);
           if (fetched.ok && fetched.records > 0) {
             toolContents.push(fetched.content);
-            for (const source of fetched.sources) if (!sources.some((item) => item.url === source.url)) sources.push(source);
+            citationIds(sources, fetched.sources);
             toolNames.push(backstop.tool);
           }
         }
       }
       const answer =
-        affiliationOf != null
-          ? groundPartyClaims({ subject: affiliationOf, answer: finalized, contents: toolContents, sources })
-          : finalized;
-      return { ...answer, mode: "factual", modelId, tools: toolNames, usage, refreshedAt: await readRefreshedAt(input.ctx) };
+        affiliationOf != null ? groundPartyClaims({ subject: affiliationOf, answer: finalized, contents: toolContents, sources }) : finalized;
+      return { ...answer, mode: "factual", modelId, tools: toolNames, usage, refreshedAt: await readIngestRefreshedAt(input.ctx.repo) };
     }
 
     const results: ChatMessage["content"] = [];
     for (const call of calls) {
-      toolsCalled += 1;
       toolNames.push(call.name);
-      if (executedTools >= MAX_TOOL_CALLS) {
-        results.push({
-          toolResult: {
-            toolUseId: call.toolUseId,
-            status: "error",
-            content: { error: "Lookup limit reached. Summarize the records you already have." },
-          },
-        });
-        continue;
-      }
-      executedTools += 1;
-      const executed = await executeChatTool(call.name, call.input, input.ctx);
+      const executed = toolNames.length > MAX_TOOL_CALLS
+        ? toolError("Lookup limit reached. Summarize the records you already have.")
+        : await executeChatTool(call.name, call.input, input.ctx);
       if (!executed.ok) {
-        if (executed.unavailable) {
-          throw new ChatUnavailableError(executed.message);
-        }
+        if (executed.unavailable) throw new ChatUnavailableError(executed.message);
         results.push({ toolResult: { toolUseId: call.toolUseId, status: "error", content: { error: executed.message } } });
         continue;
       }
@@ -352,10 +215,7 @@ async function runGroundedChat(input: {
   throw new ChatUnavailableError(CHAT_INCOMPLETE_MESSAGE, "incomplete");
 }
 
-function converseSignal(
-  parent: AbortSignal | undefined,
-  remaining: number | null,
-): { signal?: AbortSignal } {
+function converseSignal(parent: AbortSignal | undefined, remaining: number | null): { signal?: AbortSignal } {
   const timeout = remaining != null ? AbortSignal.timeout(Math.max(1, remaining)) : undefined;
   if (parent && timeout) return { signal: AbortSignal.any([parent, timeout]) };
   const signal = parent ?? timeout;
@@ -367,31 +227,11 @@ function isDeadlineError(error: unknown): boolean {
   return error.name === "AbortError" || error.name === "TimeoutError";
 }
 
-async function readRefreshedAt(ctx: ToolContext): Promise<string | null> {
-  try {
-    return (await ctx.repo.getWatermark())?.updatedAt ?? null;
-  } catch (error) {
-    logReadError("getWatermark", error);
-    return null;
-  }
-}
-
 function collectRecordUrls(value: unknown, into: Set<string>): void {
   if (!value || typeof value !== "object") return;
-  if (Array.isArray(value)) {
-    for (const item of value) collectRecordUrls(item, into);
-    return;
-  }
-  for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
-    if (
-      (key === "sourceUrl" || key === "url") &&
-      typeof child === "string" &&
-      /^https:\/\//i.test(child)
-    ) {
-      into.add(child);
-      continue;
-    }
-    collectRecordUrls(child, into);
+  for (const [key, child] of Object.entries(value)) {
+    if ((key === "sourceUrl" || key === "url") && typeof child === "string" && /^https:\/\//i.test(child)) into.add(child);
+    else collectRecordUrls(child, into);
   }
 }
 
@@ -415,9 +255,7 @@ export type ChatDeps = {
   lookupZip?: (zip: string) => Promise<ZipDistrictHit | null>;
 };
 
-export function liveChatDeps(
-  env: Record<string, string | undefined> = process.env,
-): ChatDeps {
+export function liveChatDeps(env: Record<string, string | undefined> = process.env): ChatDeps {
   const limits = createAiLimits(env);
   return {
     env,
@@ -433,9 +271,7 @@ export function liveChatDeps(
 export async function postChat(request: Request, deps: ChatDeps): Promise<Response> {
   const origin = deps.siteRoot ? new URL(deps.siteRoot).origin : originFromRequest(request);
   const started = Date.now();
-  if (request.method !== "POST") {
-    return json({ error: "bad_request", message: "Use POST" }, 400);
-  }
+  if (request.method !== "POST") return json({ error: "bad_request", message: "Use POST" }, 400);
 
   const declared = request.headers.get("content-length");
   if (declared && /^\d+$/.test(declared) && Number(declared) > 16_384) {
@@ -445,14 +281,10 @@ export async function postChat(request: Request, deps: ChatDeps): Promise<Respon
   let body: unknown;
   try {
     body = await request.json();
-  } catch {
-    return json({ error: "bad_request", message: "Request body must be JSON" }, 400);
-  }
+  } catch { return json({ error: "bad_request", message: "Request body must be JSON" }, 400); }
 
   const parsed = parseChatRequest(body);
-  if (!parsed.ok) {
-    return json({ error: "bad_request", message: parsed.message }, 400);
-  }
+  if (!parsed.ok) return json({ error: "bad_request", message: parsed.message }, 400);
 
   const deadline = started + budgetMs(deps);
   try {
@@ -460,9 +292,7 @@ export async function postChat(request: Request, deps: ChatDeps): Promise<Respon
       (signal) => runWithReadAbort(signal, () => answerChat(request, parsed.value, deps, { origin, started, deadline, signal })),
       deadline - Date.now(),
     );
-  } catch (error) {
-    return json(unavailableBody(error), 503);
-  }
+  } catch (error) { return json(unavailableBody(error), 503); }
 }
 
 async function answerChat(
@@ -483,14 +313,12 @@ async function answerChat(
     );
   }
 
-  if (!chatEnabled(deps.env)) {
-    return json({ error: "unavailable", message: "Chat is disabled" }, 503);
-  }
+  if (!chatEnabled(deps.env)) return json({ error: "unavailable", message: "Chat is disabled" }, 503);
 
   const threadId = parsed.threadId ?? randomUUID();
   const refuse = (answer_markdown: string, outcome: ChatAnswer["outcome"] = "no_match") => {
     logOutcome({ refused: true, tools: [], latencyMs: Date.now() - started, mode: "factual" });
-    return json(chatBody({ answer_markdown, outcome, sources: [], refused: true, mode: "factual" }, threadId, parsed.message, parsed, origin));
+    return json(chatBody({ answer_markdown, outcome, sources: [], refused: true, mode: "factual" }, threadId, parsed, origin));
   };
   if (isVotingAdvice(parsed.message)) return refuse(VOTING_ADVICE_MARKDOWN, "advice_refused");
   if (isOutOfScope(visitorQuestion(parsed.message))) return refuse(GOVERNMENT_ONLY_MARKDOWN, "out_of_scope");
@@ -501,7 +329,7 @@ async function answerChat(
   const fast = await fastAnswer(asked, chatCtx(deps, now, origin, asked));
   if (fast) {
     logOutcome({ refused: fast.refused, tools: [], latencyMs: Date.now() - started, mode: "factual" });
-    return json(chatBody(fast, threadId, asked.message, asked, origin, false));
+    return json(chatBody(fast, threadId, asked, origin, false));
   }
   const comparison = await comparisonAnswer(asked, trustedClientAddress(request), deps.compare);
   if (comparison) {
@@ -509,7 +337,7 @@ async function answerChat(
     if (comparison.status === 429) {
       return json({ error: "rate_limited", message: "Too many requests. Try again later." }, 429, comparison.headers);
     }
-    return json(chatBody(comparison.answer, threadId, asked.message, asked, origin, false));
+    return json(chatBody(comparison.answer, threadId, asked, origin, false));
   }
 
   const siteRoot =
@@ -520,11 +348,9 @@ async function answerChat(
     if (!alignmentEnabled(deps.env)) return refuse(ALIGNMENT_DISABLED_MARKDOWN);
     try {
       const answer = await answerAlignment({ request: asked, ctx: chatCtx(deps, now, siteRoot, asked) });
-      if ("unavailable" in answer) {
-        return json({ error: "unavailable", message: answer.message }, 503);
-      }
+      if ("unavailable" in answer) return json({ error: "unavailable", message: answer.message }, 503);
       logOutcome({ refused: answer.refused, tools: ["alignment"], latencyMs: Date.now() - started, mode: "alignment" });
-      return json(chatBody(answer, threadId, asked.message, asked, origin));
+      return json(chatBody(answer, threadId, asked, origin));
     } catch (error) {
       const name = error instanceof Error ? error.name : "Error";
       console.error(`Alignment lookup failed: ${name}`);
@@ -554,26 +380,25 @@ async function answerChat(
     outputTokens: answer.usage.outputTokens,
     ...(answer.guardrail ? { guardrail: true } : {}),
   });
-  return json(chatBody(answer, threadId, asked.message, asked, origin));
+  return json(chatBody(answer, threadId, asked, origin));
 }
 
 function chatBody(
   answer: ChatAnswer,
   threadId: string,
-  priorMessage: string,
   asked: ChatRequest,
   origin: string,
   applyPageScope = true,
 ) {
   const visible = { ...answer, answer_markdown: stripThinking(answer.answer_markdown) };
-  const pageScope = applyPageScope && !historyOnly(answer);
-  const prepared = polishChatAnswer(visible, priorMessage, pageScope ? answerScope(asked) : undefined);
+  const historical = historyOnly(answer);
+  const pageScope = applyPageScope && !historical;
+  const prepared = polishChatAnswer(visible, asked.message, pageScope ? answerScope(asked) : undefined);
   const polished = pageScope ? limitAnswerToRaceScope(prepared, asked) : prepared;
-  const refreshedAt = historyOnly(answer) ? undefined : polished.refreshedAt;
+  const refreshedAt = historical ? undefined : polished.refreshedAt;
   return {
     answer_markdown: polished.answer_markdown,
-    sources: polished.sources .filter((source) => citationLink(source.url, { origin }))
-      .map((source) => alignSourceAsOf(source, refreshedAt)),
+    sources: polished.sources.filter((source) => citationLink(source.url, { origin })) .map((source) => alignSourceAsOf(source, refreshedAt)),
     context: { state: asked.state, raceId: asked.raceId, cycle: asked.cycle, zip: asked.zip },
     outcome: answer.outcome ?? (polished.refused ? "no_match" : "answered"),
     ...(answer.suggestions ? { suggestions: answer.suggestions } : {}),
@@ -681,9 +506,7 @@ function withBudget<T>(
     },
     (error: unknown) => {
       settled = true;
-      if (controller.signal.aborted || isAbortError(error)) {
-        throw new ChatUnavailableError(CHAT_TIMEOUT_MESSAGE, "timeout");
-      }
+      if (controller.signal.aborted || isAbortError(error)) throw new ChatUnavailableError(CHAT_TIMEOUT_MESSAGE, "timeout");
       throw error;
     },
   );

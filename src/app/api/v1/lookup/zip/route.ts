@@ -1,9 +1,6 @@
-import { liveApiDeps } from "@/lib/api/deps";
+import { liveRoute } from "@/lib/api/define-route";
 import { getZipLookup } from "@/lib/api/handlers";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-
-export function GET(request: Request): Promise<Response> {
-  return getZipLookup(request, liveApiDeps());
-}
+export const GET = liveRoute(getZipLookup);

@@ -1,7 +1,13 @@
+import { entityKeys } from "./keys";
+import { correctionFields, correctionLimit, correctionHistory } from "./corrections";
 import type { FinanceDirect, FinanceOutside, TotalsWatermark } from "../finance/model";
 import type { Candidate, Filing, IngestWatermark, Race } from "../types";
 import { raceMatchesCycle } from "./cycles";
 import type { CandidateUpsertResult, CorrectionStatus, StoredCorrection, VoterRepository } from "./repository";
+
+function select<T>(rows: Map<string, T>, include: (row: T) => boolean, order: (a: T, b: T) => number) {
+  return [...rows.values()].filter(include).sort(order).map(row => clone(row));
+}
 
 export class MemoryVoterRepository implements VoterRepository {
   private readonly races = new Map<string, Race>();
@@ -15,17 +21,17 @@ export class MemoryVoterRepository implements VoterRepository {
   private totalsWatermark: TotalsWatermark | null = null;
 
   async upsertRace(race: Race): Promise<void> {
-    this.races.set(race.raceId, clone(race));
+    this.races.set(entityKeys.race(race.raceId).pk, clone(race));
   }
 
   async upsertCandidate(candidate: Candidate): Promise<CandidateUpsertResult> {
-    const existing = this.candidates.get(candidate.candidateId);
+    const existing = this.candidates.get(entityKeys.candidate(candidate.candidateId).pk);
     if (
       existing?.sourceLoadedAt && candidate.sourceLoadedAt && existing.sourceLoadedAt > candidate.sourceLoadedAt
     ) {
       return "kept-newer";
     }
-    this.candidates.set(candidate.candidateId, clone(candidate));
+    this.candidates.set(entityKeys.candidate(candidate.candidateId).pk, clone(candidate));
     return "applied";
   }
 
@@ -34,36 +40,32 @@ export class MemoryVoterRepository implements VoterRepository {
   }
 
   async getRace(raceId: string): Promise<Race | null> {
-    return clone(this.races.get(raceId) ?? null);
+    return clone(this.races.get(entityKeys.race(raceId).pk) ?? null);
   }
 
   async listRacesByCycle(cycle: number): Promise<Race[]> {
-    return [...this.races.values()].filter((race) => raceMatchesCycle(race, cycle))
-      .sort((a, b) => a.raceId.localeCompare(b.raceId))
-      .map((race) => clone(race));
+    return select(this.races, (race) => raceMatchesCycle(race, cycle),
+      (a, b) => a.raceId.localeCompare(b.raceId));
   }
 
   async getCandidate(candidateId: string): Promise<Candidate | null> {
     if (this.superseded.has(candidateId)) return null;
-    return clone(this.candidates.get(candidateId) ?? null);
+    return clone(this.candidates.get(entityKeys.candidate(candidateId).pk) ?? null);
   }
 
   async listCandidatesForRace(raceId: string): Promise<Candidate[]> {
-    return [...this.candidates.values()]
-      .filter((candidate) => candidate.raceId === raceId && !this.superseded.has(candidate.candidateId))
-      .sort((a, b) => a.displayName.localeCompare(b.displayName))
-      .map((candidate) => clone(candidate));
+    return select(this.candidates, (candidate) => candidate.raceId === raceId && !this.superseded.has(candidate.candidateId),
+      (a, b) => a.displayName.localeCompare(b.displayName));
   }
 
   async listFilingsForCandidate(candidateId: string): Promise<Filing[]> {
-    return [...this.filings.values()].filter((filing) => filing.candidateId === candidateId)
-      .sort((a, b) => {
+    return select(this.filings, (filing) => filing.candidateId === candidateId,
+      (a, b) => {
         const left = a.fecLoadTimestamp ?? "";
         const right = b.fecLoadTimestamp ?? "";
         if (left !== right) return left.localeCompare(right);
         return a.filingId.localeCompare(b.filingId);
-      })
-      .map((filing) => clone(filing));
+      });
   }
 
   async getWatermark(): Promise<IngestWatermark | null> {
@@ -75,16 +77,7 @@ export class MemoryVoterRepository implements VoterRepository {
   }
 
   async saveCorrection(correction: StoredCorrection): Promise<void> {
-    this.corrections.push(
-      clone({
-        ...correction,
-        status: correction.status ?? "new",
-        statusLog:
-          correction.statusLog && correction.statusLog.length > 0
-            ? correction.statusLog
-            : [{ at: correction.createdAt, by: "public", status: "new" }],
-      }),
-    );
+    this.corrections.push(clone({ ...correction, ...correctionFields(correction) }));
   }
 
   async updateCorrectionStatus(
@@ -96,7 +89,7 @@ export class MemoryVoterRepository implements VoterRepository {
     const current = this.corrections.find((item) => item.correctionId === correctionId);
     if (!current) return null;
     current.status = status;
-    current.statusLog = [...current.statusLog, { at, by: actor, status }].slice(-20);
+    current.statusLog = correctionHistory(current, { at, by: actor, status });
     return clone(current);
   }
 
@@ -138,7 +131,7 @@ export class MemoryVoterRepository implements VoterRepository {
   }
 
   async listCorrections(limit = 50): Promise<StoredCorrection[]> {
-    const cap = Math.min(Math.max(Math.floor(limit), 1), 100);
+    const cap = correctionLimit(limit);
     return [...this.corrections]
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.correctionId.localeCompare(a.correctionId))
       .slice(0, cap)
@@ -149,7 +142,7 @@ export class MemoryVoterRepository implements VoterRepository {
     candidateId: string,
     supersededBy: string,
   ): Promise<void> {
-    if (!this.candidates.has(candidateId)) return;
+    if (!this.candidates.has(entityKeys.candidate(candidateId).pk)) return;
     if (!supersededBy.trim()) return;
     this.superseded.add(candidateId);
   }

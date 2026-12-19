@@ -48,3 +48,10 @@ export type ConverseFn = (input: {
   noTools?: boolean;
   skipPartisanTopic?: boolean;
 }) => Promise<ConverseResponse>;
+
+export function alignedCycle(cycle: number | undefined, raceId: string | undefined): number | undefined {
+  const prefix = raceId ? /^(\d{4})-/.exec(raceId) : null;
+  const raceYear = prefix?.[1] ? Number(prefix[1]) : null;
+  if (raceYear != null && cycle != null && cycle !== raceYear) return raceYear;
+  return cycle ?? raceYear ?? undefined;
+}

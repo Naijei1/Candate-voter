@@ -1,9 +1,10 @@
+import { cases } from "./harness";
 import { fastAnswer } from "../src/lib/chat/fastpath";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { finalizeAnswer, citationIds, completeLines, resolveCitations } from "../src/lib/chat/compose";
 import { parseChatRequest, withoutVoteAdvice } from "../src/lib/chat/pipeline";
-import { resolveEntities } from "../src/lib/chat/routing";
+import { resolveEntities } from "../src/lib/chat/entities";
 import { indexedPerson } from "../src/lib/chat/roster";
 import { executeChatTool } from "../src/lib/chat/tools";
 import type { ChatSource } from "../src/lib/chat/types";
@@ -13,16 +14,22 @@ import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
 const now = new Date("2026-12-18T12:00:00Z");
 const ctx = { now, repo: new MemoryVoterRepository(), env: {}, root: "https://voter.example" };
 
-test("entities respect state boundaries, explicit fields, cycles, districts and recent context", () => {
-  for (const question of ["in or me", "for me", "IndianaJones", "bring it in", "Portland or Seattle"]) { assert.equal(resolveEntities(question).state, undefined); }
-  assert.equal(resolveEntities("in West Virginia").state, "WV");
-  assert.equal(resolveEntities("OH-03").raceId, "2026-house-OH-03");
-  assert.equal(resolveEntities("KY-6 in 2028").raceId, "2028-house-KY-06");
-  assert.equal(resolveEntities("Ohio's 3rd district").raceId, "2026-house-OH-03");
-  assert.equal(resolveEntities("ZIP 40507-2028").zip, "40507");
-  assert.equal(resolveEntities("ZIP 40507-2028").cycle, undefined);
-  assert.equal(resolveEntities("Who is the governor of ME?").office, "governor");
-  assert.equal(resolveEntities("President in 2028").office, "president");
+cases("state boundaries", ["in or me", "for me", "IndianaJones", "bring it in", "Portland or Seattle"], question => {
+  assert.equal(resolveEntities(question).state, undefined);
+});
+
+cases("explicit entity", [
+  ["in West Virginia", "state", "WV"],
+  ["OH-03", "raceId", "2026-house-OH-03"],
+  ["KY-6 in 2028", "raceId", "2028-house-KY-06"],
+  ["Ohio's 3rd district", "raceId", "2026-house-OH-03"],
+  ["ZIP 40507-2028", "zip", "40507"],
+  ["ZIP 40507-2028", "cycle", undefined],
+  ["Who is the governor of ME?", "office", "governor"],
+  ["President in 2028", "office", "president"],
+], ([question, field, expected]) => assert.equal(resolveEntities(question)[field], expected));
+
+test("recent context respects explicit fields", () => {
   const history = [{ role: "user" as const, text: "Kentucky Senate in 2026" }];
   assert.equal(resolveEntities("Compare them", { history }).raceId, "2026-senate-KY");
   assert.equal(resolveEntities("Texas Senate", { history }).raceId, "2026-senate-TX");
@@ -68,7 +75,7 @@ test("citation markers use tool sources, retain internal fragments, deduplicate 
   const local = { ...external, title: "Race", url: ctx.root + "/races/2026-senate-KY#andy-barr" };
   const sources: ChatSource[] = [];
   assert.deepEqual(citationIds(sources, [external, local, external]).map(s => s.id), ["[S1]", "[S2]", "[S1]"]);
-  const answer = finalizeAnswer({ modelText: "Ballot [S2] [S1] [S99]", root: ctx.root, toolSources: sources, toolRecords: 1, toolsCalled: 1, snippets: [], groundedText: "", acceptProse: true });
+  const answer = finalizeAnswer({ modelText: "Ballot [S2] [S1] [S99]", root: ctx.root, toolSources: sources, toolRecords: 1, toolsCalled: 1, snippets: [], acceptProse: true });
   assert.equal(answer.sources[0].url, "/races/2026-senate-KY#andy-barr");
   assert.equal(answer.sources.length, 2);
   assert.doesNotMatch(answer.answer_markdown, /S99/);

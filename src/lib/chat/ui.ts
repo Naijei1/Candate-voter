@@ -6,15 +6,13 @@ import { GOVERNOR_SOURCE_HOSTS } from "../governors/source-hosts";
 import { normalizeZip } from "../lookup/zip-view";
 import { isRaceSlug, labelForRaceId, presentAskMarkdown } from "./polish";
 import { askSampleQuestions } from "./state-copy";
-import { type ChatMode, type ChatRequest, type ChatSource } from "./types";
+import { alignedCycle, type ChatMode, type ChatRequest, type ChatSource } from "./types";
 
 type ChatFailureCode = "timeout" | "model_unavailable" | "incomplete";
 
-export const CHAT_TIMEOUT_MESSAGE =
-  "The answer took too long. Try a narrower question.";
+export const CHAT_TIMEOUT_MESSAGE = "The answer took too long. Try a narrower question.";
 
-export const CHAT_INCOMPLETE_MESSAGE =
-  "The answer was incomplete. Try one race at a time.";
+export const CHAT_INCOMPLETE_MESSAGE = "The answer was incomplete. Try one race at a time.";
 
 export const CHAT_MODEL_UNAVAILABLE_MESSAGE = "The model is unavailable.";
 
@@ -44,11 +42,10 @@ export function unavailableBody(error: unknown): { error: "unavailable"; message
 }
 
 
-const MAX_CHAT_MESSAGE = 2000;
+export const MAX_CHAT_MESSAGE = 2000;
 
-const THREAD_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,80}$/;
-const ISO_INSTANT =
-  /^\d{4}-\d{2}-\d{2}(?:[T\s]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/;
+export const THREAD_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,80}$/;
+const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}(?:[T\s]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/;
 
 const AS_OF_FORMAT = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/New_York",
@@ -131,17 +128,11 @@ export function presentedAskContext<T extends ChatContextInput>(
   page: ChatContextInput | null,
 ): T {
   if (!page) return withoutMismatchedRace(located);
-  const cycle = located.cycle ?? page.cycle;
-  return withoutMismatchedRace({
-    ...located,
-    cycle,
-    ...(page.raceId || located.raceId ? { raceId: page.raceId ?? located.raceId } : {}),
-    ...(page.candidateId || located.candidateId ? { candidateId: page.candidateId ?? located.candidateId } : {}),
-    ...(page.messagePrefix || located.messagePrefix ? { messagePrefix: page.messagePrefix ?? located.messagePrefix } : {}),
-    ...(page.label || located.label ? { label: page.label ?? located.label } : {}),
-    ...(page.state || located.state ? { state: page.state ?? located.state } : {}),
-    ...(page.zip || located.zip ? { zip: page.zip ?? located.zip } : {}),
-  });
+  const merged = { ...located, cycle: located.cycle ?? page.cycle };
+  for (const key of ["raceId", "candidateId", "messagePrefix", "label", "state", "zip"] as const) {
+    if (page[key] || located[key]) merged[key] = page[key] ?? located[key];
+  }
+  return withoutMismatchedRace(merged);
 }
 
 function withoutMismatchedRace<T extends ChatContextInput>(context: T): T {
@@ -155,13 +146,7 @@ function withoutMismatchedRace<T extends ChatContextInput>(context: T): T {
   return next;
 }
 
-function raceYearOf(raceId: string | undefined): number | null {
-  if (!raceId) return null;
-  const match = /^((?:19|20)\d{2})-/.exec(raceId);
-  if (!match?.[1]) return null;
-  const year = Number(match[1]);
-  return Number.isInteger(year) ? year : null;
-}
+function raceYearOf(raceId: string | undefined): number | null { return Number(/^((?:19|20)\d{2})-/.exec(raceId ?? "")?.[1]) || null; }
 
 export function contextLabel(context: ChatContextInput): string | null {
   const custom = friendlyChip(context.label);
@@ -223,20 +208,11 @@ export function suggestedPrompts(context: ChatContextInput): string[] {
   return [...askSampleQuestions()];
 }
 
-export function buildChatRequestBody(input: {
-  message: string;
-  raceId?: string;
-  candidateId?: string;
-  cycle?: number;
-  state?: string;
-  zip?: string;
-  threadId?: string;
-}): { ok: true; body: ChatRequest } | { ok: false; reason: "empty" | "too_long" } {
+export function buildChatRequestBody(input: Omit<ChatRequest, "history" | "districts" | "office" | "year">): { ok: true; body: ChatRequest } | { ok: false; reason: "empty" | "too_long" } {
   const message = input.message.trim();
   if (message.length === 0) return { ok: false, reason: "empty" };
   if (message.length > MAX_CHAT_MESSAGE) return { ok: false, reason: "too_long" };
-  const threadId =
-    input.threadId && THREAD_ID.test(input.threadId) ? input.threadId : undefined;
+  const threadId = input.threadId && THREAD_ID.test(input.threadId) ? input.threadId : undefined;
   const cycle = alignedCycle(input.cycle, input.raceId);
   const state = readPostal(input.state);
   const zip = readZip(input.zip);
@@ -252,13 +228,6 @@ export function buildChatRequestBody(input: {
       ...(threadId ? { threadId } : {}),
     },
   };
-}
-
-function alignedCycle(cycle: number | undefined, raceId: string | undefined): number | undefined {
-  const prefix = raceId ? /^(\d{4})-/.exec(raceId) : null;
-  const raceYear = prefix?.[1] ? Number(prefix[1]) : null;
-  if (raceYear != null && cycle != null && cycle !== raceYear) return raceYear;
-  return cycle ?? raceYear ?? undefined;
 }
 
 export function parseChatSuccess(data: unknown):
@@ -290,7 +259,7 @@ export function parseChatSuccess(data: unknown):
     answer_markdown: record.answer_markdown,
     ...(context ? { context } : {}),
     ...(Array.isArray(record.suggestions) ? {suggestions:record.suggestions.filter((s):s is string=>typeof s==="string").slice(0,4)} : {}),
-    sources: parseSources(record.sources),
+    sources: sourceCards(record.sources),
     refused: record.refused === true,
     mode: record.mode === "alignment" || record.mode === "factual" ? record.mode : null,
     ...(typeof record.threadId === "string" && THREAD_ID.test(record.threadId) ? { threadId: record.threadId } : {}),
@@ -321,9 +290,7 @@ export function chatFailureCode(data: unknown): ChatFailureCode | null {
 }
 
 export function errorCopy(kind: ChatErrorKind, remainingSeconds: number | null): string {
-  if (kind === "bad_request") {
-    return "Please shorten or rephrase your question (max 2,000 characters).";
-  }
+  if (kind === "bad_request") return "Please shorten or rephrase your question (max 2,000 characters).";
   if (kind === "rate_limit") {
     if (remainingSeconds != null && remainingSeconds > 0) {
       return `Too many questions right now — wait ${waitPhrase(remainingSeconds)} and retry.`;
@@ -369,22 +336,16 @@ const SOURCE_HOSTS = new Set([
   ...Object.values(electionOffices.offices as Record<string, string>).map((href) => new URL(href).hostname),
 ]);
 
-function congressHost(hostname: string): boolean {
-  return /^(?:[a-z0-9-]+\.)+(?:senate|house)\.gov$/.test(hostname);
-}
+function congressHost(hostname: string): boolean { return /^(?:[a-z0-9-]+\.)+(?:senate|house)\.gov$/.test(hostname); }
 
 export function citationLink(url: string, options: CitationOptions = {}): CitationView | null {
   const text = url.trim();
   if (!text || text.length > 2_000 || /[\u0000-\u001F\s\\]/.test(text)) return null;
-  if (text.startsWith("/") && !text.startsWith("//")) {
-    return { href: text, external: false };
-  }
+  if (text.startsWith("/") && !text.startsWith("//")) return { href: text, external: false };
   let parsed: URL;
   try {
     parsed = new URL(text);
-  } catch {
-    return null;
-  }
+  } catch { return null; }
   if (parsed.username || parsed.password) return null;
   if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
   if (parsed.origin === options.origin || APP_ORIGINS.has(parsed.origin)) {
@@ -401,76 +362,53 @@ export function citationLink(url: string, options: CitationOptions = {}): Citati
 }
 
 export function parseMarkdown(source: string, options: CitationOptions = {}): MarkdownBlock[] {
-  const lines = source.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
   const blocks: MarkdownBlock[] = [];
-  let paragraph: string[] = [];
-
-  const flushParagraph = () => {
-    if (paragraph.length === 0) return;
-    blocks.push({ type: "p", lines: paragraph.map((line) => parseInlines(line, options, false)) });
-    paragraph = [];
-  };
-
-  for (let index = 0; index < lines.length; ) {
-    const line = lines[index] ?? "";
+  let active: Exclude<MarkdownBlock, { type: "h" }> | undefined;
+  const inline = (line: string) => parseInlines(line, options, false);
+  for (const line of source.split(/\r\n?|\n/)) {
+    if (!line.trim()) {
+      active = undefined;
+      continue;
+    }
     const heading = /^(#{1,3})\s+(\S.*)$/.exec(line);
+    const item = /^([-*]|\d+\.)\s+(.+)$/.exec(line);
     if (heading) {
-      flushParagraph();
-      const marks = heading[1] ?? "#";
-      const level = marks.length === 1 ? 1 : marks.length === 2 ? 2 : 3;
-      blocks.push({ type: "h", level, inlines: parseInlines(heading[2] ?? "", options, false) });
-      index += 1;
-      continue;
+      const level = heading[1]?.length === 1 ? 1 : heading[1]?.length === 2 ? 2 : 3;
+      blocks.push({ type: "h", level, inlines: inline(heading[2] ?? "") });
+      active = undefined;
+    } else if (item) {
+      const type = item[1]?.endsWith(".") ? "ol" : "ul";
+      const nodes = inline(item[2] ?? "");
+      if (active && active.type !== "p" && active.type === type) active.items.push(nodes);
+      else {
+        const list = { type, items: [nodes] } satisfies MarkdownBlock;
+        active = list;
+        blocks.push(list);
+      }
+    } else {
+      if (active?.type !== "p") {
+        active = { type: "p", lines: [] };
+        blocks.push(active);
+      }
+      active.lines.push(inline(line));
     }
-    const unordered = /^[-*]\s+(.+)$/.exec(line);
-    const ordered = /^\d+\.\s+(.+)$/.exec(line);
-    if (!unordered && !ordered) {
-      if (line.trim() === "") flushParagraph();
-      else paragraph.push(line);
-      index += 1;
-      continue;
-    }
-    flushParagraph();
-    const orderedList = ordered != null;
-    const items: InlineNode[][] = [];
-    while (index < lines.length) {
-      const current = lines[index] ?? "";
-      const match = (orderedList ? /^\d+\.\s+(.+)$/ : /^[-*]\s+(.+)$/).exec(current);
-      if (!match) break;
-      items.push(parseInlines(match[1] ?? "", options, false));
-      index += 1;
-    }
-    blocks.push(orderedList ? { type: "ol", items } : { type: "ul", items });
   }
-  flushParagraph();
   return blocks;
 }
 
 export function plainText(nodes: InlineNode[]): string {
-  return nodes
-    .map((node) => {
-      if (node.type === "text") return node.text;
-      return plainText(node.children);
-    })
-    .join("");
+  return nodes.map(node => node.type === "text" ? node.text : plainText(node.children)).join("");
 }
 
-function parseSources(value: unknown): ChatSource[] {
+export function sourceCards(value: unknown): ChatSource[] {
   if (!Array.isArray(value)) return [];
-  const sources: ChatSource[] = [];
-  for (const item of value) {
-    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
-    const row = item as Record<string, unknown>;
-    if (typeof row.title !== "string" || typeof row.url !== "string" || typeof row.as_of !== "string") {
-      continue;
-    }
-    const title = row.title.trim();
-    const url = row.url.trim();
-    const asOf = row.as_of.trim();
-    if (!title || !url || !asOf) continue;
-    sources.push({ title, url, as_of: asOf });
-  }
-  return sources;
+  return value.flatMap(item => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return [];
+    const { title, url, as_of } = item as Partial<ChatSource>;
+    if (typeof title !== "string" || typeof url !== "string" || typeof as_of !== "string") return [];
+    const card = { title: title.trim(), url: url.trim(), as_of: as_of.trim() };
+    return card.title && card.url && card.as_of ? [card] : [];
+  });
 }
 
 function parseInlines(text: string, options: CitationOptions, inBold: boolean): InlineNode[] {
@@ -507,9 +445,7 @@ function parseInlines(text: string, options: CitationOptions, inBold: boolean): 
               type: "link",
               href: link.href,
               external: link.external,
-              children: safe
-                ? [{ type: "text", text: safe }]
-                : parseInlines(label, options, inBold),
+              children: safe ? [{ type: "text", text: safe }] : parseInlines(label, options, inBold),
             });
           } else {
             buffer += label;
@@ -560,9 +496,7 @@ function friendlyChip(label: string | undefined): string | null {
   const custom = label?.trim() ?? "";
   if (!custom) return null;
   const cleaned = presentAskMarkdown(custom);
-  if (cleaned && !looksLikeUrl(cleaned) && !isRaceSlug(cleaned) && !isRawVisitorKey(cleaned)) {
-    return cleaned;
-  }
+  if (cleaned && !looksLikeUrl(cleaned) && !isRaceSlug(cleaned) && !isRawVisitorKey(cleaned)) return cleaned;
   if (isRaceSlug(custom)) return labelForRaceId(custom);
   return null;
 }
@@ -591,12 +525,12 @@ function pageGeo(state: string | null, zip: string | null): { state?: string; zi
   return { ...(postal ? { state: postal } : {}), ...(code ? { zip: code } : {}) };
 }
 
-function readPostal(value: string | null | undefined): string | undefined {
+export function readPostal(value: string | null | undefined): string | undefined {
   const postal = value?.trim().toUpperCase() ?? "";
   return isPostalState(postal) ? postal : undefined;
 }
 
-function readZip(value: string | null | undefined): string | undefined {
+export function readZip(value: string | null | undefined): string | undefined {
   if (!value) return undefined;
   return normalizeZip(value) ?? undefined;
 }
@@ -612,9 +546,7 @@ function validId(value: string | null): string | undefined {
   let decoded = value;
   try {
     decoded = decodeURIComponent(value);
-  } catch {
-    return undefined;
-  }
+  } catch { return undefined; }
   return isResourceId(decoded) ? decoded : undefined;
 }
 

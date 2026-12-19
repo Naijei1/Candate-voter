@@ -2,7 +2,7 @@ import { CONGRESS_SOURCE } from "../congress/officeholders";
 import { expectedRaceById } from "../data/expected-races";
 import { kyBallot, KY_BALLOT_CHECKED, KY_BALLOT_SOURCES } from "../site/ky-ballot";
 import { isStateCode, stateConfig } from "../states";
-import { isAlignmentRequest, visitorQuestion } from "./routing";
+import { isAlignmentRequest, visitorQuestion } from "./entities";
 import { affiliationSubject } from "./party-affiliation";
 import { buildRoster, indexedPerson } from "./roster";
 import type { ToolContext } from "./tools";

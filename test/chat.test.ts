@@ -1,3 +1,4 @@
+import { cases } from "./harness";
 import { chatFixture, scripted } from "./helpers/chat";
 import { makeRace, makeCandidate, makeFiling as filing } from "./fixtures/factories";
 import assert from "node:assert/strict";
@@ -40,12 +41,8 @@ function toolUse(name: string, input: Record<string, unknown>): ConverseResponse
 
 function modelJson(value: unknown): ConverseResponse { return { stopReason: "end_turn", usage: { inputTokens: 10, outputTokens: 20 }, message: { role: "assistant", content: [{ text: JSON.stringify(value) }] } }; }
 
-test("chat request validation rejects a bad body", async () => {
-  const repo = new MemoryVoterRepository();
-  const converse = scripted([]);
-  const deps = chatDeps(repo, converse);
-  const cases: Array<{ body: unknown; raw?: string; message: string; headers?: Record<string, string> }> = [
-    { body: "nope", raw: "nope", message: "Request body must be JSON" },
+cases("chat rejects malformed input", [
+    { body: "nope", message: "Request body must be JSON" },
     { body: [], message: "Request body must be a JSON object" },
     { body: {}, message: "message must be a string from 1 to 2000 characters" },
     { body: { message: "  " }, message: "message must be a string from 1 to 2000 characters" },
@@ -57,17 +54,16 @@ test("chat request validation rejects a bad body", async () => {
     { body: { message: "hello", threadId: "has space" }, message: "threadId is invalid" },
     { body: { message: "hello", state: "Kentucky" }, message: "state must be a two-letter postal code" },
     { body: { message: "hello", zip: "4020" }, message: "zip must be a 5-digit ZIP code" },
-  ];
-
-  for (const item of cases) {
-    const response = await postChat(item.raw ? post(item.raw) : post(item.body, item.headers), deps);
-    assert.equal(response.status, 400, item.message);
-    const payload = (await response.json()) as { error: string; message: string };
-    assert.equal(payload.error, "bad_request");
-    assert.equal(payload.message, item.message);
-  }
+], async ({ body, message }) => {
+  const converse = scripted([]);
+  const response = await postChat(post(body), chatDeps(new MemoryVoterRepository(), converse));
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), { error: "bad_request", message });
   assert.equal(converse.calls, 0);
+});
 
+test("chat rejects oversized requests", async () => {
+  const deps = chatDeps(new MemoryVoterRepository(), scripted([]));
   const huge = await postChat(post({ message: "hello" }, { "content-length": "20000" }), deps);
   assert.equal(huge.status, 400);
 });
@@ -285,21 +281,19 @@ test("OpenAPI and llms.txt document the browser chat route", () => {
   for (const pattern of [ /refreshedAt/, /POST https:\/\/voter\.example\/api\/chat/, /does not use the API key/, /multiFilingNote/, /out-of-cycle/ ]) assert.match(text, pattern);
 });
 
-test("a vague who-is-running question goes to the Converse tool loop", async () => {
+cases("a vague who-is-running question goes to the Converse tool loop", ["Who's running", "Whos running"], async message => {
   const repo = new MemoryVoterRepository();
   await repo.upsertRace(race({ raceId: "2026-senate-KY", office: "senate", cycle: 2026, state: "KY", title: "U.S. Senate, Kentucky", jurisdiction: "Kentucky" }));
   await repo.upsertCandidate(candidate({ candidateId: "S0KY00123", raceId: "2026-senate-KY", displayName: "Ada Lovelace" }));
-  for (const message of ["Who's running", "Whos running"]) {
-    const converse = scripted([ toolUse("list_races", { state: "KY", cycle: 2026 }), toolUse("get_race", { raceId: "2026-senate-KY" }), modelJson({ answer_markdown: "**Ada Lovelace** filed for U.S. Senate, Kentucky.", sources: [], refused: false, mode: "factual" }) ]);
-    const response = await postChat(post({ message }), chatDeps(repo, converse));
-    assert.equal(response.status, 200, message);
-    const payload = (await response.json()) as ChatPayload;
-    assert.equal(converse.calls, 3, message);
-    assert.equal(payload.refused, false);
-    assert.match(payload.answer_markdown, /Ada Lovelace/);
-    assert.match(converse.seen[2]?.messages ?? "", /Ada Lovelace/);
-    assert.ok(payload.sources.some((source) => source.url === "https://voter.example/races/2026-senate-KY"));
-  }
+  const converse = scripted([ toolUse("list_races", { state: "KY", cycle: 2026 }), toolUse("get_race", { raceId: "2026-senate-KY" }), modelJson({ answer_markdown: "**Ada Lovelace** filed for U.S. Senate, Kentucky.", sources: [], refused: false, mode: "factual" }) ]);
+  const response = await postChat(post({ message }), chatDeps(repo, converse));
+  assert.equal(response.status, 200, message);
+  const payload = (await response.json()) as ChatPayload;
+  assert.equal(converse.calls, 3, message);
+  assert.equal(payload.refused, false);
+  assert.match(payload.answer_markdown, /Ada Lovelace/);
+  assert.match(converse.seen[2]?.messages ?? "", /Ada Lovelace/);
+  assert.ok(payload.sources.some((source) => source.url === "https://voter.example/races/2026-senate-KY"));
 });
 
 test("who is running with a state or ZIP uses the state or resolves local races", async () => {
@@ -612,18 +606,16 @@ test("a Senate race lookup stays on that contest and does not scan the state", a
   }
 });
 
-test("a Senate count or who-list returns the timeout code when the race read does not finish", async () => {
+cases("a Senate count or who-list returns the timeout code when the race read does not finish", ["How many Senate candidates have filed?", "Who filed for Senate?", "List the candidates"], async message => {
   class HangRace extends MemoryVoterRepository { override async getRace(): Promise<Race | null> { await new Promise((resolve) => setTimeout(resolve, 400)); return null; } override async listCandidatesForRace(): Promise<Candidate[]> { await new Promise((resolve) => setTimeout(resolve, 400)); return []; } }
-  for (const message of ["How many Senate candidates have filed?", "Who filed for Senate?", "List the candidates"]) {
-    const started = Date.now();
-    const response = await postChat( post({ message, raceId: "2026-senate-KY", cycle: 2026 }), chatDeps(new HangRace(), async () => { throw new Error("model should not be called"); }, { budgetMs: 50 }) );
-    assert.ok(Date.now() - started < 300, message);
-    assert.equal(response.status, 503, message);
-    const payload = (await response.json()) as { error: string; code: string; message: string };
-    assert.equal(payload.error, "unavailable");
-    assert.equal(payload.code, "timeout");
-    assert.equal(payload.message, "The answer took too long. Try a narrower question.");
-  }
+  const started = Date.now();
+  const response = await postChat( post({ message, raceId: "2026-senate-KY", cycle: 2026 }), chatDeps(new HangRace(), async () => { throw new Error("model should not be called"); }, { budgetMs: 50 }) );
+  assert.ok(Date.now() - started < 300, message);
+  assert.equal(response.status, 503, message);
+  const payload = (await response.json()) as { error: string; code: string; message: string };
+  assert.equal(payload.error, "unavailable");
+  assert.equal(payload.code, "timeout");
+  assert.equal(payload.message, "The answer took too long. Try a narrower question.");
 });
 
 test("Ask applies its deadline to both counter waits", { timeout: 1_000 }, async () => {

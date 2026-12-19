@@ -1,23 +1,21 @@
 import { signalRace } from "../data/candidate-signal";
 import {
-  FORM2_SCOPE,
-  FORM2_SCOPE_NOTE,
+  filingScope,
   houseCoverageForRaces,
 } from "../data/coverage";
-import { withCrossContestFilings } from "../data/cross-filings";
+import { raceCandidates, withCrossContestFilings } from "../data/cross-filings";
 import { raceMatchesCycle } from "../data/cycles";
-import { loadCandidateFilings, loadCleanCandidate, loadCycleRaces, logReadError } from "../data/read";
+import { loadCandidateFilings, loadPublicCandidate, loadStoredRaces, filterRaces, loadCycleRaces } from "../data/read";
 import {
   loadPublicCandidates,
   loadVisibleRace,
-  presentCandidate,
-  visibleRaces,
 } from "../data/view";
 import type { IngestWatermark, Race } from "../types";
 import type { ApiDeps, ApiRepository } from "./deps";
 import { isResourceId } from "./ids";
 import { censusZipDistricts, ZipLookupError } from "../geo/zip-districts";
-import { json, rejectUnauthorized } from "./http";
+import { defineRoute } from "./define-route";
+import { json } from "./http";
 import { parseRaceListQuery, type RaceListQuery } from "./race-query";
 import { zipLookupBody } from "./zip-lookup";
 import { versioned, type CandidateResponse, type FilingsResponse, type FreshnessResponse, type RaceListResponse, type RaceResponse } from "./v1-types";
@@ -35,12 +33,7 @@ function pageRaces(
   races: readonly Race[],
   query: RaceListQuery,
 ): { races: Race[]; nextCursor: string | null } {
-  const filtered = races.filter((race) => {
-    if (query.state && race.state !== query.state) return false;
-    if (query.office && race.office !== query.office) return false;
-    return true;
-  });
-  const sorted = [...filtered].sort((a, b) => a.raceId.localeCompare(b.raceId));
+  const sorted = filterRaces(races, query).sort((a, b) => a.raceId.localeCompare(b.raceId));
   const cursor = query.cursor;
   const start = cursor ? sorted.findIndex((race) => race.raceId > cursor) : 0;
   if (cursor && start === -1) {
@@ -55,193 +48,124 @@ function pageRaces(
   };
 }
 
-export async function getRaces(request: Request, deps: ApiDeps): Promise<Response> {
-  const denied = rejectUnauthorized(request, deps.env);
-  if (denied) return denied;
+function resource(operation: string, request: Request, id: string, deps: ApiDeps, run: () => Promise<unknown>) {
+  return defineRoute({
+    operation,
+    auth: "apiKey",
+    parse: () => ({ ok: true, query: id }),
+    run: async () => isResourceId(id) ? run() : notFound(),
+  })(request, deps);
+}
 
-  const parsed = parseRaceListQuery(
-    new URL(request.url),
-    deps.env,
-    deps.now ?? new Date(),
-  );
-  if (!parsed.ok) return json({ error: "bad_request", message: parsed.message }, 400);
-
-  try {
+export const getRaces = defineRoute({
+  auth: "apiKey",
+  operation: "listRacesByCycle",
+  parse: (url, deps) => parseRaceListQuery(url, deps.env, deps.now ?? new Date()),
+  async run({ deps, query }) {
     const repo = deps.repository();
-    const listed = (await Promise.all(parsed.query.cycles.map((cycle) => loadCycleRaces(repo, cycle)))).flat();
-    const page = pageRaces(listed, parsed.query);
+    const listed = (await Promise.all(query.cycles.map((cycle) => loadCycleRaces(repo, cycle)))).flat();
+    const page = pageRaces(listed, query);
     const refreshedAt = await refreshedAtFrom(repo);
-    return json(versioned<Omit<RaceListResponse, "version">>({
-      cycles: parsed.query.cycles,
+    return versioned<Omit<RaceListResponse, "version">>({
+      cycles: query.cycles,
       races: page.races,
       nextCursor: page.nextCursor,
       refreshedAt,
       coverage: {
-        scope: FORM2_SCOPE,
-        filingsSoFarOnly: true,
-        scopeNote: FORM2_SCOPE_NOTE,
+        ...filingScope,
         refreshedAt,
-        house: houseCoverageForRaces(
-          listed,
-          parsed.query.cycles,
-          parsed.query.state,
-        ),
+        house: houseCoverageForRaces(listed, query.cycles, query.state),
       },
-    }));
-  } catch (error) {
-    logReadError("listRacesByCycle", error);
-    return unavailable();
-  }
-}
+    });
+  },
+});
 
-export async function getRace(
-  request: Request,
-  raceId: string,
-  deps: ApiDeps,
-): Promise<Response> {
-  const denied = rejectUnauthorized(request, deps.env);
-  if (denied) return denied;
-  if (!isResourceId(raceId)) return notFound();
-
-  try {
+export function getRace(request: Request, raceId: string, deps: ApiDeps) {
+  return resource("getRace", request, raceId, deps, async () => {
     const repo = deps.repository();
     const race = await loadVisibleRace(repo, raceId);
     if (!race) return notFound();
-    const candidates = await withCrossContestFilings(
-      repo,
-      await loadPublicCandidates(repo, race.raceId),
-      race,
-    );
+    const candidates = await raceCandidates(repo, race);
     const signaled = signalRace(race);
-    const cycleRaces =
-      race.cycle == null
-        ? []
-        : visibleRaces(await repo.listRacesByCycle(race.cycle)).filter((item) =>
-            race.cycle == null ? false : raceMatchesCycle(item, race.cycle),
-          );
+    const { cycle } = race;
+    const cycleRaces = cycle == null ? [] : (await loadStoredRaces(repo, [cycle])).filter(row => raceMatchesCycle(row, cycle));
     const refreshedAt = await refreshedAtFrom(repo);
-    return json(versioned<Omit<RaceResponse, "version">>({
+    return versioned<Omit<RaceResponse, "version">>({
       race: signaled,
       candidates,
       refreshedAt,
       coverage: {
-        scope: FORM2_SCOPE,
-        filingsSoFarOnly: true,
-        scopeNote: FORM2_SCOPE_NOTE,
+        ...filingScope,
         refreshedAt,
-        house: houseCoverageForRaces(
-          cycleRaces,
-          race.cycle == null ? [] : [race.cycle],
-          race.state,
-        ),
+        house: houseCoverageForRaces(cycleRaces, race.cycle == null ? [] : [race.cycle], race.state),
       },
-    }));
-  } catch (error) {
-    logReadError("getRace", error);
-    return unavailable();
-  }
+    });
+  });
 }
 
-export async function getCandidate(
-  request: Request,
-  candidateId: string,
-  deps: ApiDeps,
-): Promise<Response> {
-  const denied = rejectUnauthorized(request, deps.env);
-  if (denied) return denied;
-  if (!isResourceId(candidateId)) return notFound();
-
-  try {
+export function getCandidate(request: Request, candidateId: string, deps: ApiDeps) {
+  return resource("getCandidate", request, candidateId, deps, async () => {
     const loaded = await loadCandidateWithRace(deps.repository(), candidateId);
     if (!loaded) return notFound();
-    return json(loaded);
-  } catch (error) {
-    logReadError("getCandidate", error);
-    return unavailable();
-  }
+    return loaded;
+  });
 }
 
-export async function getCandidateFilings(
-  request: Request,
-  candidateId: string,
-  deps: ApiDeps,
-): Promise<Response> {
-  const denied = rejectUnauthorized(request, deps.env);
-  if (denied) return denied;
-  if (!isResourceId(candidateId)) return notFound();
-
-  try {
+export function getCandidateFilings(request: Request, candidateId: string, deps: ApiDeps) {
+  return resource("listFilingsForCandidate", request, candidateId, deps, async () => {
     const repo = deps.repository();
-    const candidate = await loadCleanCandidate(repo, candidateId);
-    if (!candidate) return notFound();
-    const presented = presentCandidate(candidate);
+    const presented = await loadPublicCandidate(repo, candidateId);
     if (!presented) return notFound();
     const filings = await loadCandidateFilings(repo, candidateId);
-    return json(versioned<Omit<FilingsResponse, "version">>({ candidate: presented, filings }));
-  } catch (error) {
-    logReadError("listFilingsForCandidate", error);
-    return unavailable();
-  }
+    return versioned<Omit<FilingsResponse, "version">>({ candidate: presented, filings });
+  });
 }
 
-export async function getZipLookup(request: Request, deps: ApiDeps): Promise<Response> {
-  const denied = rejectUnauthorized(request, deps.env);
-  if (denied) return denied;
+export const getZipLookup = defineRoute({
+  auth: "apiKey",
+  operation: "lookupZip",
+  parse: parseZipLookupQuery,
+  invalid: zipBadRequest,
+  async run({ deps, query }) {
+    const lookup = deps.lookupZip ?? censusZipDistricts;
+    let hit;
+    try {
+      hit = await lookup(query.zip);
+    } catch (error) {
+      logZipLookup(error);
+      if (isZipTimeout(error)) return zipTimeout();
+      return unavailable();
+    }
+    if (!hit) {
+      return json(
+        {
+          error: "not_found",
+          message: "No congressional district is published for that ZIP",
+          code: "zip_not_found",
+        },
+        404,
+      );
+    }
 
-  const parsed = parseZipLookupQuery(new URL(request.url));
-  if (!parsed.ok) return zipBadRequest(parsed.message);
+    const races = await loadStoredRaces(deps.repository(), [query.year]);
+    return zipLookupBody({ ...query, hit, races });
+  },
+});
 
-  const lookup = deps.lookupZip ?? censusZipDistricts;
-  let hit;
-  try {
-    hit = await lookup(parsed.query.zip);
-  } catch (error) {
-    logZipLookup(error);
-    if (isZipTimeout(error)) return zipTimeout();
-    return unavailable();
-  }
-  if (!hit) {
-    return json(
-      {
-        error: "not_found",
-        message: "No congressional district is published for that ZIP",
-        code: "zip_not_found",
-      },
-      404,
-    );
-  }
-
-  try {
-    const stored = await deps.repository().listRacesByCycle(parsed.query.year);
-    return json(zipLookupBody({ ...parsed.query, hit, races: visibleRaces(stored) }));
-  } catch (error) {
-    logReadError("lookupZip", error);
-    return unavailable();
-  }
-}
-
-export async function getFreshness(
-  request: Request,
-  deps: ApiDeps,
-): Promise<Response> {
-  const denied = rejectUnauthorized(request, deps.env);
-  if (denied) return denied;
-
-  try {
+export const getFreshness = defineRoute({
+  auth: "apiKey",
+  operation: "getWatermark",
+  parse: () => ({ ok: true, query: null }),
+  async run({ deps }) {
     const watermark = await deps.repository().getWatermark();
-    return json(freshnessBody(watermark));
-  } catch (error) {
-    logReadError("getWatermark", error);
-    return unavailable();
-  }
-}
+    return freshnessBody(watermark);
+  },
+});
 
 async function loadCandidateWithRace(repo: ApiRepository, candidateId: string): Promise<CandidateResponse | null> {
-  const candidate = await loadCleanCandidate(repo, candidateId);
-  if (!candidate) return null;
-  const presented = presentCandidate(candidate);
+  const presented = await loadPublicCandidate(repo, candidateId);
   if (!presented) return null;
-  const race = await loadVisibleRace(repo, candidate.raceId);
+  const race = await loadVisibleRace(repo, presented.raceId);
   const listed = race ? await loadPublicCandidates(repo, race.raceId) : [];
   const group =
     listed.find(
@@ -265,9 +189,7 @@ async function loadCandidateWithRace(repo: ApiRepository, candidateId: string): 
 function freshnessBody(watermark: IngestWatermark | null): FreshnessResponse {
   return versioned({
     watermark,
-    scope: FORM2_SCOPE,
-    filingsSoFarOnly: true as const,
-    scopeNote: FORM2_SCOPE_NOTE,
+    ...filingScope,
     refreshedAt: watermark?.updatedAt ?? null,
   });
 }

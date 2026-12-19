@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { MarkdownAnswer } from "@/components/chat/MarkdownAnswer";
 import { ChatCancelled, postChatMessage, type ChatCallResult } from "@/lib/chat/browser";
-import { resolveEntities } from "@/lib/chat/routing";
+import { resolveEntities } from "@/lib/chat/entities";
 import { buildChatRequestBody } from "@/lib/chat/ui";
 import { ExtLink } from "../../ExtLink";
 import { Icon } from "@/components/ui/Icon";

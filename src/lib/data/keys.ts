@@ -46,3 +46,9 @@ export function raceGsiSk(input: {
 export function candidateGsiSk(candidateId: string): string {
   return `CAND#${candidateId}`;
 }
+
+export const entityKeys = {
+  race: (id: string) => ({ pk: racePk(id), sk: ENTITY_META_SK } as const),
+  candidate: (id: string) => ({ pk: candidatePk(id), sk: ENTITY_META_SK } as const),
+  filing: (candidateId: string, filingId: string) => ({ pk: candidatePk(candidateId), sk: filingSk(filingId) }),
+};

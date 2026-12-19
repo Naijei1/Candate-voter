@@ -2,7 +2,7 @@ import { candidatesWithEvidence, compareBasis, comparisonOnTopic, normalizeTopic
 import type { CompareService } from "../compare/service";
 import { recordsOnlySummary } from "../compare/summarize";
 import { mentionedCandidates, mentionedRaces } from "../site/ky-candidate-mentions";
-import { cycleMentionedIn, isStatePanelMessage, stateFromRaceId, stateMentionedIn, visitorQuestion, yearFromRaceId } from "./routing";
+import { cycleMentionedIn, isStatePanelMessage, stateFromRaceId, stateMentionedIn, visitorQuestion, yearFromRaceId } from "./entities";
 import { citationLink } from "./ui";
 import type { ChatAnswer, ChatRequest, ChatSource } from "./types";
 

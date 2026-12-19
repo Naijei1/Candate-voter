@@ -6,9 +6,8 @@ import {
   INGEST_SK,
   TABLE_KEYS,
   candidateGsiSk,
-  candidatePk,
+  entityKeys,
   cycleGsiPk,
-  filingSk,
   raceGsiSk,
   racePk,
 } from "./keys";
@@ -40,6 +39,10 @@ function asString(value: unknown): string | null {
   return typeof value === "string" && value.length > 0 ? value : null;
 }
 
+function strings<K extends string>(item: Record<string, unknown>, ...keys: K[]) {
+  return Object.fromEntries(keys.map(key => [key, asString(item[key])])) as Record<K, string | null>;
+}
+
 function asNumber(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
@@ -58,8 +61,7 @@ export function toRaceItem(race: Race): RaceItem {
   const { hasCandidates, ...stored } = race;
   void hasCandidates;
   return {
-    [TABLE_KEYS.partition]: racePk(race.raceId),
-    [TABLE_KEYS.sort]: ENTITY_META_SK,
+    ...entityKeys.race(race.raceId),
     [GSI1.partition]: cycleGsiPk(race.cycle),
     [GSI1.sort]: raceGsiSk(race),
     entityType: "race",
@@ -72,8 +74,7 @@ export function toRaceItem(race: Race): RaceItem {
 export function toCandidateItem(candidate: Candidate): CandidateItem {
   const { partyLabel, ...stored } = candidate;
   return {
-    [TABLE_KEYS.partition]: candidatePk(candidate.candidateId),
-    [TABLE_KEYS.sort]: ENTITY_META_SK,
+    ...entityKeys.candidate(candidate.candidateId),
     [GSI1.partition]: racePk(candidate.raceId),
     [GSI1.sort]: candidateGsiSk(candidate.candidateId),
     entityType: "candidate",
@@ -85,8 +86,7 @@ export function toCandidateItem(candidate: Candidate): CandidateItem {
 
 export function toFilingItem(filing: Filing): FilingItem {
   return {
-    [TABLE_KEYS.partition]: candidatePk(filing.candidateId),
-    [TABLE_KEYS.sort]: filingSk(filing.filingId),
+    ...entityKeys.filing(filing.candidateId, filing.filingId),
     entityType: "filing",
     schemaVersion: SCHEMA_VERSION,
     ...filing,
@@ -118,12 +118,10 @@ export function fromRaceItem(item: Record<string, unknown>): Race | null {
     raceId,
     office: item.office,
     cycle: asNumber(item.cycle),
-    state: asString(item.state),
-    district: asString(item.district),
+    ...strings(item, "state", "district"),
     title,
     jurisdiction,
-    sourceUrl: asString(item.sourceUrl),
-    updatedAt: asString(item.updatedAt),
+    ...strings(item, "sourceUrl", "updatedAt"),
     ...(item.empty === true ? { empty: true as const } : {}),
   };
 }
@@ -145,12 +143,7 @@ export function fromCandidateItem(
     displayName,
     nameAsFiled: asString(item.nameAsFiled),
     office: item.office,
-    partyAffiliation: asString(item.partyAffiliation),
-    partyLabel: asString(item.partyLabel),
-    fecCandidateId: asString(item.fecCandidateId),
-    sourceUrl: asString(item.sourceUrl),
-    sourceLoadedAt: asString(item.sourceLoadedAt),
-    updatedAt: asString(item.updatedAt),
+    ...strings(item, "partyAffiliation", "partyLabel", "fecCandidateId", "sourceUrl", "sourceLoadedAt", "updatedAt"),
   };
 }
 
@@ -165,13 +158,7 @@ export function fromFilingItem(item: Record<string, unknown>): Filing | null {
     candidateId,
     raceId,
     formType: "F2",
-    fecFilingId: asString(item.fecFilingId),
-    imageNumber: asString(item.imageNumber),
-    filedAt: asString(item.filedAt),
-    fecLoadTimestamp: asString(item.fecLoadTimestamp),
-    sourceUrl: asString(item.sourceUrl),
-    retrievedAt: asString(item.retrievedAt),
-    updatedAt: asString(item.updatedAt),
+    ...strings(item, "fecFilingId", "imageNumber", "filedAt", "fecLoadTimestamp", "sourceUrl", "retrievedAt", "updatedAt"),
   };
 }
 
@@ -181,8 +168,7 @@ export function fromWatermarkItem(
   if (item.entityType !== "ingestWatermark") return null;
   return {
     source: "fec-efile-form2",
-    lastLoadTimestamp: asString(item.lastLoadTimestamp),
-    lastRunAt: asString(item.lastRunAt),
+    ...strings(item, "lastLoadTimestamp", "lastRunAt"),
     lastStatus: asStatus(item.lastStatus),
     lastError: asString(item.lastError),
     pagesFetched: asNumber(item.pagesFetched) ?? 0,

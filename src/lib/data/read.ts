@@ -2,11 +2,11 @@ import { memoizeRead } from "../cache/memo";
 import { cache } from "react";
 import { signalRace } from "./candidate-signal";
 import { raceMatchesCycle } from "./cycles";
-import { appendExpectedRaces } from "./expected-races";
+import { appendExpectedRaces, type ExpectedRaceFilter } from "./expected-races";
 import { collapseIdenticalFilings } from "./filings";
 import { createDynamoRepository, type VoterRepository } from "./repository";
-import { cleanCandidate, loadVisibleRace, visibleRaces } from "./view";
-import type { Candidate, Filing, IngestWatermark, Race } from "../types";
+import { cleanCandidate, loadVisibleRace, presentCandidate, visibleRaces } from "./view";
+import type { Filing, IngestWatermark, Race } from "../types";
 
 export { racesByOffice } from "../races";
 
@@ -29,11 +29,27 @@ export async function listRacesForCycles(
   return groups.filter((group) => group.races.length > 0);
 }
 
+type RaceReader = Pick<VoterRepository, "listRacesByCycle">;
+
+export async function loadStoredRaces(repo: RaceReader, cycles: readonly number[]) {
+  const groups = await Promise.all(cycles.map(year => repo.listRacesByCycle(year)));
+  return visibleRaces(groups.flat());
+}
+
+export function filterRaces(races: readonly Race[], { state, office }: ExpectedRaceFilter) {
+  return races.filter(race => (!state || race.state === state) && (!office || race.office === office));
+}
+
+export async function loadPublicCandidate(repo: Pick<VoterRepository, "getCandidate">, id: string) {
+  const candidate = await repo.getCandidate(id);
+  return candidate ? presentCandidate(candidate) : null;
+}
+
 export async function loadCycleRaces(
   repo: Pick<VoterRepository, "listRacesByCycle">,
   cycle: number,
 ): Promise<Race[]> {
-  const stored = visibleRaces(await repo.listRacesByCycle(cycle)).filter((race) => raceMatchesCycle(race, cycle));
+  const stored = (await loadStoredRaces(repo, [cycle])).filter((race) => raceMatchesCycle(race, cycle));
   return appendExpectedRaces(stored, [cycle]).map(signalRace);
 }
 
@@ -58,12 +74,15 @@ export async function loadCandidateFilings(repo: Pick<VoterRepository, "listFili
   return collapseIdenticalFilings(await repo.listFilingsForCandidate(candidateId));
 }
 
-export function sortCandidates(candidates: readonly Candidate[]): Candidate[] {
-  return [...candidates].sort((a, b) => {
-    const byName = a.displayName.localeCompare(b.displayName, "en");
-    if (byName !== 0) return byName;
-    return a.candidateId.localeCompare(b.candidateId);
-  });
+export { sortCandidates } from "./view";
+
+export async function loadRaceIndex(
+  repo: Pick<VoterRepository, "listRacesByCycle">,
+  cycles: readonly number[],
+  filter: ExpectedRaceFilter,
+) {
+  const rows = await loadStoredRaces(repo, cycles);
+  return filterRaces(appendExpectedRaces(rows, cycles, filter), filter);
 }
 
 export function sortFilings(filings: readonly Filing[]): Filing[] {

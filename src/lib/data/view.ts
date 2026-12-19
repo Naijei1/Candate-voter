@@ -59,24 +59,9 @@ export function presentCandidate(
   if (!cleaned) return null;
   const code = partyCode(cleaned.partyAffiliation);
   const label = partyLabel(code, cleaned.partyLabel);
-  const alternateFilings = alternates.flatMap((row) => {
-    const next = cleanCandidate(row);
-    return next ? [toAlternate(next)] : [];
-  });
-  const cleanedAlternates = alternates.flatMap((row) => {
-    const next = cleanCandidate(row);
-    return next ? [next] : [];
-  });
-  const filings = personFilingsForRow({
-    candidateId: cleaned.candidateId,
-    displayName: cleaned.displayName,
-    fecCandidateId: cleaned.fecCandidateId,
-    partyCode: code,
-    partyLabel: label,
-    raceId: cleaned.raceId,
-    office: cleaned.office,
-    alternateFilings,
-  });
+  const cleanedAlternates = alternates.map(cleanCandidate).filter(row => row !== null);
+  const alternateFilings = cleanedAlternates.map(toAlternate);
+  const filings = personFilingsForRow({ ...cleaned, partyCode: code, partyLabel: label, alternateFilings });
   return {
     ...cleaned,
     partyAffiliation: code,
@@ -145,11 +130,8 @@ export async function loadVisibleCandidates(
 ): Promise<Candidate[]> {
   const ids = raceIdAliases(canonicalRaceId(raceId));
   const groups = await Promise.all(ids.map((id) => repo.listCandidatesForRace(id)));
-  const cleaned = groups.flat().flatMap((candidate) => {
-    const next = cleanCandidate(candidate);
-    return next ? [next] : [];
-  });
-  return sortByName(collapseSamePerson(cleaned));
+  const cleaned = groups.flat().map(cleanCandidate).filter(row => row !== null);
+  return sortCandidates(collapseSamePerson(cleaned));
 }
 
 export async function loadPublicCandidates(
@@ -157,10 +139,7 @@ export async function loadPublicCandidates(
   raceId: string,
 ): Promise<PublicCandidate[]> {
   const candidates = await loadVisibleCandidates(repo, raceId);
-  return candidates.flatMap((candidate) => {
-    const presented = presentCandidate(candidate);
-    return presented ? [presented] : [];
-  });
+  return candidates.map(row => presentCandidate(row)).filter(row => row !== null);
 }
 
 function listedContest(race: Race): boolean {
@@ -178,7 +157,7 @@ function preferRace(next: Race, current: Race): boolean {
   return (next.updatedAt ?? "") > (current.updatedAt ?? "");
 }
 
-function sortByName<T extends Candidate>(candidates: readonly T[]): T[] {
+export function sortCandidates<T extends Candidate>(candidates: readonly T[]): T[] {
   return [...candidates].sort((a, b) => {
     const byName = a.displayName.localeCompare(b.displayName, "en");
     if (byName !== 0) return byName;

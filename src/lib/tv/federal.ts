@@ -1,8 +1,7 @@
 import type { ApiRepository } from "@/lib/api/deps";
-import { appendExpectedRaces } from "@/lib/data/expected-races";
-import { logReadError } from "@/lib/data/read";
+import { loadRaceIndex, logReadError } from "@/lib/data/read";
 import { createDynamoRepository, runWithReadAbort } from "@/lib/data/repository";
-import { loadPublicCandidates, visibleRaces } from "@/lib/data/view";
+import { loadPublicCandidates } from "@/lib/data/view";
 import { isFederalRaceIdFor, type StateConfig } from "@/lib/states";
 import type { Race } from "@/lib/types";
 
@@ -46,9 +45,9 @@ export async function federalRecordsFor(
   try {
     return await runWithReadAbort(controller.signal, async () => {
       const repo = options.repository ?? createDynamoRepository();
-      const stored = visibleRaces(await repo.listRacesByCycle(cycle)).filter((race) => race.state === state.code);
-      const listed = appendExpectedRaces(stored, [cycle], { state: state.code }).filter(
-        (race) => race.state === state.code && (race.office === "senate" || race.office === "house") && isFederalRaceIdFor(state, race.raceId),
+      const index = await loadRaceIndex(repo, [cycle], { state: state.code });
+      const listed = index.filter(
+        (race) => (race.office === "senate" || race.office === "house") && isFederalRaceIdFor(state, race.raceId),
       );
       const races = await Promise.all(
         listed.map(async (race): Promise<FederalRace> => {
