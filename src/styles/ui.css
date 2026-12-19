@@ -1,4 +1,4 @@
-@layer components {
+
 .ui-btn{--h:var(--ui-h-md);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--h);min-width:40px;padding:0 16px;border-radius:var(--ui-r);border:1px solid transparent;font:600 15px/1 var(--sans);text-decoration:none;cursor:pointer;user-select:none;transition:transform var(--ui-t) var(--ui-ease),background-color var(--ui-t),border-color var(--ui-t),box-shadow var(--ui-t),color var(--ui-t)}
 .ui-btn--sm{--h:var(--ui-h-sm);padding:0 12px;font-size:14px}
 .ui-btn--lg{--h:var(--ui-h-lg);padding:0 22px;font-size:16px}
@@ -86,7 +86,7 @@
 .ui-sheet-h{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 12px 20px;border-bottom:1px solid var(--border)}
 .ui-sheet-b{flex:1;overflow:auto;padding:16px 20px;overscroll-behavior:contain}
 .ui-sheet-f{position:sticky;bottom:0;padding:12px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:var(--surface)}
-}
+
 @keyframes ui-spin{to{transform:rotate(360deg)}}
 @keyframes ui-pop{from{opacity:0;transform:translateY(-4px) scale(.98)}}
 @keyframes ui-in-r{from{transform:translateX(100%)}}
@@ -100,7 +100,7 @@
 }
 @media (forced-colors:active){.ui-btn,.ui-select,.ui-chip,.ui-input-wrap{border:1px solid ButtonText}}
 
-@layer components {
+
 .ui-btn,.ui-chip,.ui-tabs,.ui-field,.ui-select-wrap,.ui-input-wrap{max-width:100%}
 .ui-btn,.ui-chip{line-height:1.25;overflow-wrap:anywhere}
 .ui-btn--icon{width:40px;min-height:40px;flex:none}
@@ -150,13 +150,13 @@
  .ab-f>.ui-field,.zipf-f>.ui-field{flex-basis:100%}
  .ui-input-wrap .ui-btn--icon{min-width:40px;flex:none}
 }
-}
+
 @keyframes ui-fade{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.ui-sheet::backdrop{animation:none!important}}
-@layer components {
+
 .ui-list[data-side="top"]{top:auto;bottom:calc(100% + 6px)}
 .ui-list{overscroll-behavior:contain}
 .em-side,.cp-pick>.field,.nf-panel>.field{min-width:0;max-width:100%}
 .cp-pick>.field{flex:1 1 220px}
 @media(max-width:760px){.cp-pick>.field{flex:auto}}
-}
+
