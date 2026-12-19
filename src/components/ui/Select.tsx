@@ -161,6 +161,8 @@ export function Select({
             else toggle();
           } else if (!open && ["ArrowDown", "ArrowUp"].includes(key)) {
             toggle(key === "ArrowUp");
+          } else if (!open && (key === "Home" || key === "End")) {
+            toggle(key === "End");
           } else if (next !== null) {
             highlight(next);
           } else if (key.length === 1) {

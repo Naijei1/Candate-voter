@@ -135,7 +135,7 @@
 :is(.ab-f,.zipf-f,.ck-in,.nf-tool)> .ui-field:first-of-type{flex:1}
 :is(.ab-f,.zipf-f,.ck-in) .ui-input-wrap{background:none;border:0;padding:0}
 .zipf-f .ui-input-wrap:focus-within,.ab-f .ui-input-wrap:focus-within{outline:none}
-.ab-f:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+:is(.ab-f,.zipf-f):focus-within{outline:2px solid var(--focus);outline-offset:2px}
 .nf-tool{align-items:end}
 .nf-tool>.ui-field:not(:first-child){flex:0 1 200px}
 .hdr .nav-b[aria-current="page"]{box-shadow:inset 0 -3px 0 var(--accent)}

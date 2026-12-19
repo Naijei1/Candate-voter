@@ -96,7 +96,7 @@ export function Sheet({
     el.showModal();
     (initialFocus?.current ?? el.querySelector("button"))?.focus();
     return () => {
-      el.close();
+      if (el.open) el.close();
       restore();
       before?.focus();
     };
@@ -106,6 +106,9 @@ export function Sheet({
     ref={dialog}
     data-side={side}
     aria-labelledby={id}
+    onClose={() => {
+      if (open) onClose();
+    }}
     onCancel={e => {
       e.preventDefault();
       onClose();

@@ -270,3 +270,20 @@ test("shared controls keep colors in CSS and contain no comments", () => {
     assert.doesNotMatch(source, /\/\/|\/\*|style=\{\{[^}]*color:/i, path);
   }
 });
+
+test("opus review regressions: chip remove label and zip focus ring", () => {
+  const rich = html(h(Chip, {
+    onRemove() { },
+    children: h("span", null, "KY")
+  }));
+  assert.doesNotMatch(rich, /\[object Object\]/);
+  assert.match(rich, /aria-label="Remove"/);
+  const custom = html(h(Chip, {
+    onRemove() { },
+    removeLabel: "Remove Kentucky",
+    children: h("span", null, "KY")
+  }));
+  assert.match(custom, /aria-label="Remove Kentucky"/);
+  const uiCss = readFileSync(new URL("../src/styles/ui.css", import.meta.url), "utf8");
+  assert.match(uiCss, /:is\(\.ab-f,\.zipf-f\):focus-within\{outline:2px solid var\(--focus\)/);
+});

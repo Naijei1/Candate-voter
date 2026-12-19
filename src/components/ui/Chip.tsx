@@ -10,6 +10,7 @@ export type ChipProps = {
   href?: string;
   onClick?: () => void;
   onRemove?: () => void;
+  removeLabel?: string;
   size?: "sm" | "md";
   disabled?: boolean;
 };
@@ -20,6 +21,7 @@ export function Chip({
   icon,
   href,
   onRemove,
+  removeLabel,
   size = "sm",
   className,
   ...props
@@ -38,7 +40,7 @@ export function Chip({
     size="sm"
     disabled={props.disabled}
     leadingIcon="close"
-    aria-label={`Remove ${children}`}
+    aria-label={removeLabel ?? (typeof children === "string" ? "Remove " + children : "Remove")}
     onClick={onRemove}
   />}</>;
 }

@@ -111,6 +111,7 @@ export function ZipFinder({ cycle, races, id = "zip" }: { cycle: number; races: 
   const [error, setError] = useState<string | null>(null);
   const [match, setMatch] = useState<Match | null>(null);
   const flight = useRef(0);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   async function submit() {
     const zip = zipInputCode(value);
@@ -148,6 +149,7 @@ export function ZipFinder({ cycle, races, id = "zip" }: { cycle: number; races: 
         }}
       >
         <Input
+          ref={inputRef}
           leadingIcon="pin"
           clearable
           hideLabel
@@ -176,7 +178,7 @@ export function ZipFinder({ cycle, races, id = "zip" }: { cycle: number; races: 
         {error ? (
           <p className="loc-note">{error} <Link href="/states">Pick a state</Link></p>
         ) : null}
-        {match ? <MatchView match={match} races={races} onClear={() => setMatch(null)} /> : null}
+        {match ? <MatchView match={match} races={races} onClear={() => { setMatch(null); setValue(""); inputRef.current?.focus(); }} /> : null}
       </div>
     </div>
   );

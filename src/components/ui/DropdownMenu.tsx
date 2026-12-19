@@ -68,6 +68,7 @@ export function DropdownMenu({
   const last = useRef(false);
   const path = usePathname();
   const old = useRef(path);
+  const isPanel = !!panel;
   useEffect(() => {
     if (old.current !== path) setOpen(false);
     old.current = path;
@@ -84,20 +85,21 @@ export function DropdownMenu({
     const left = box.getBoundingClientRect().left;
     if (left < 12) box.style.translate = 12 - left + "px 0";
     if (rect.bottom > innerHeight && rect.top > innerHeight / 2) box.dataset.side = "top";
-    const nodes = box.querySelectorAll<HTMLElement>(panel ? "a[href],button:enabled,input:enabled,[tabindex='0']" : "[role=menuitem]:not(:disabled)");
+    const nodes = box.querySelectorAll<HTMLElement>(isPanel ? "a[href],button:enabled,input:enabled,[tabindex='0']" : "[role=menuitem]:not(:disabled)");
     (nodes[last.current ? nodes.length - 1 : 0] ?? box).focus();
     function outside(e: PointerEvent) {
       if (isOutside(e.target as Node, root.current)) setOpen(false);
     }
     document.addEventListener("pointerdown", outside);
     return () => document.removeEventListener("pointerdown", outside);
-  }, [open, panel]);
+  }, [open, isPanel]);
   const enabled = focusableIndexes(items);
   return <div
     className="ui-menu-wrap"
     ref={root}
     onKeyDown={e => {
       if (e.key === "Escape" && open) {
+        e.preventDefault();
         e.stopPropagation();
         close();
       }
