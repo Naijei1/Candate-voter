@@ -28,13 +28,7 @@ export type CommitteeDataset = {
   memberships: Record<string, Assignment[]>;
 };
 
-type RawCommittee = {
-  type?: unknown;
-  name?: unknown;
-  url?: unknown;
-  thomas_id?: unknown;
-  subcommittees?: unknown;
-};
+type RawCommittee = { type?: unknown; name?: unknown; url?: unknown; thomas_id?: unknown; subcommittees?: unknown; };
 type RawSubcommittee = { name?: unknown; thomas_id?: unknown };
 type RawMember = { bioguide?: unknown; title?: unknown };
 

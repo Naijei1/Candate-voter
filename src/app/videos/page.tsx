@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
 import film from "../../../data/ky-hero-film.json";
-import { NextNote } from "@/components/tv/bits";
+import { NextNote } from "@/components/ui/Guide";
 import { ExtLink } from "@/components/tv/ExtLink";
 
-export const metadata: Metadata = { alternates: { canonical: "/videos" }, title: "Podcast & Videos" };
+export const metadata = buildMetadata("Podcast & Videos", "/videos");
 
 export default function VideosPage() {
   return (
@@ -15,26 +15,14 @@ export default function VideosPage() {
       </p>
       <NextNote>THE VOTE podcast and video updates.</NextNote>
       <section className="sec" aria-labelledby="h-film">
-        <h2 id="h-film" className="sec-t">
-          Footage in our opening film
-        </h2>
+        <h2 id="h-film" className="sec-t">Footage in our opening film</h2>
         <p className="sec-sub">Public domain and Creative Commons clips, credited to their makers.</p>
         <table className="rtab vid-t">
-          <thead>
-            <tr>
-              <th scope="col">Clip</th>
-              <th scope="col">Made by</th>
-              <th scope="col">License</th>
-            </tr>
-          </thead>
+          <thead><tr><th scope="col">Clip</th><th scope="col">Made by</th><th scope="col">License</th></tr></thead>
           <tbody>
             {film.map((clip) => (
               <tr key={clip.sourceUrl}>
-                <th scope="row">
-                  <ExtLink href={clip.sourceUrl} icon>
-                    {clip.title}
-                  </ExtLink>
-                </th>
+                <th scope="row"><ExtLink href={clip.sourceUrl} icon>{clip.title}</ExtLink></th>
                 <td data-label="Made by">{clip.author}</td>
                 <td data-label="License">{clip.license}</td>
               </tr>

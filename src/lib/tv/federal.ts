@@ -6,13 +6,7 @@ import { loadPublicCandidates, visibleRaces } from "@/lib/data/view";
 import { isFederalRaceIdFor, type StateConfig } from "@/lib/states";
 import type { Race } from "@/lib/types";
 
-export type FederalCandidate = {
-  id: string;
-  name: string;
-  party: string;
-  writeIn: boolean;
-  fecUrl: string | null;
-};
+export type FederalCandidate = { id: string; name: string; party: string; writeIn: boolean; fecUrl: string | null; };
 
 export type FederalRace = {
   raceId: string;

@@ -7,7 +7,7 @@ import { ChatCancelled, postChatMessage, type ChatCallResult } from "@/lib/chat/
 import { resolveEntities } from "@/lib/chat/resolve";
 import { buildChatRequestBody } from "@/lib/chat/ui";
 import { ExtLink } from "../../ExtLink";
-import { Icon } from "../../Icon";
+import { Icon } from "@/components/ui/Icon";
 
 type State = { status: "idle" } | { status: "loading"; question: string } | { status: "done"; question: string; result: ChatCallResult };
 

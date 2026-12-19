@@ -40,8 +40,7 @@ type RaceLookup = {
 
 export function cleanCandidate(candidate: Candidate): Candidate | null {
   const displayName =
-    normalizePersonName(candidate.displayName) ??
-    normalizePersonName(candidate.nameAsFiled);
+    normalizePersonName(candidate.displayName) ?? normalizePersonName(candidate.nameAsFiled);
   if (!displayName) return null;
   return {
     ...candidate,
@@ -118,9 +117,7 @@ export function visibleRaces(races: readonly Race[]): Race[] {
       best.set(presented.raceId, { presented, original: race });
     }
   }
-  return [...best.values()]
-    .map((item) => item.presented)
-    .filter((race) => listedContest(race))
+  return [...best.values()].map((item) => item.presented).filter((race) => listedContest(race))
     .sort((a, b) => a.raceId.localeCompare(b.raceId));
 }
 
@@ -136,9 +133,7 @@ export async function loadVisibleRace(
   }
   if (rows.length === 0) return expectedRaceById(raceId);
   const preferred =
-    rows.find((row) => row.district === "00") ??
-    rows.find((row) => row.raceId === canonicalRaceId(row.raceId)) ??
-    rows[0];
+    rows.find((row) => row.district === "00") ?? rows.find((row) => row.raceId === canonicalRaceId(row.raceId)) ?? rows[0];
   if (!preferred) return null;
   const presented = presentRace(preferred);
   return listedContest(presented) ? presented : null;

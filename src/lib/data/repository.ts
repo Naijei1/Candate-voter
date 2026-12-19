@@ -1,12 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
-import {
-  DynamoDBDocumentClient,
-  GetCommand,
-  QueryCommand,
-  UpdateCommand,
-} from "@aws-sdk/lib-dynamodb";
-import { buildSetExpression } from "./expressions";
+import { documentClient } from "../aws/clients";
+import { DynamoDBDocumentClient, GetCommand, QueryCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import {
   CORRECTION_PK_PREFIX,
   CORRECTIONS_GSI_PK,
@@ -23,6 +17,7 @@ import {
   racePk,
 } from "./keys";
 import {
+  buildSetExpression,
   fromCandidateItem,
   fromFilingItem,
   fromRaceItem,
@@ -31,12 +26,12 @@ import {
   toFilingItem,
   toRaceItem,
   toWatermarkItem,
-} from "./items";
+} from "./mappers";
 import { toDirectItem, toOutsideItem } from "../finance/keys";
 import type { FinanceDirect, FinanceOutside, TotalsWatermark } from "../finance/model";
 import { fromDirectItem, fromOutsideItem, fromTotalsWatermark } from "../finance/read";
 import type { Candidate, Filing, IngestWatermark, Race } from "../types";
-import { raceMatchesCycle } from "./cycle-match";
+import { raceMatchesCycle } from "./cycles";
 import { dropRosterRead, primeRosterRead, rosterCacheKey } from "./roster-cache";
 
 export type CandidateUpsertResult = "applied" | "kept-newer";
@@ -70,11 +65,7 @@ export type VoterRepository = {
 
 export type CorrectionStatus = "new" | "reviewing" | "fixed" | "rejected";
 
-export type CorrectionEvent = {
-  at: string;
-  by: string;
-  status: CorrectionStatus;
-};
+export type CorrectionEvent = { at: string; by: string; status: CorrectionStatus; };
 
 export type StoredCorrection = {
   correctionId: string;
@@ -108,8 +99,7 @@ export function warmTableReads(): void {
   if (process.env.NEXT_PHASE === "phase-production-build") return;
   if (!process.env.AWS_LAMBDA_FUNCTION_NAME && !process.env.AWS_EXECUTION_ENV) return;
   try {
-    void createDynamoRepository()
-      .getWatermark()
+    void createDynamoRepository().getWatermark()
       .catch(() => {});
   } catch {
   }
@@ -135,12 +125,7 @@ export function createDynamoRepository(
 function getSharedClient(): DocumentClient {
   const tableName = tableNameFromEnv();
   if (cached && cached.tableName === tableName) return cached.client;
-  const region =
-    process.env.AWS_REGION ?? process.env.AWS_DEFAULT_REGION ?? "us-east-1";
-  const base = new DynamoDBClient({ region, maxAttempts: 5 });
-  const client = DynamoDBDocumentClient.from(base, {
-    marshallOptions: { removeUndefinedValues: true },
-  });
+  const client = documentClient(5);
   cached = { client, tableName };
   return client;
 }
@@ -174,22 +159,14 @@ class DynamoVoterRepository implements VoterRepository {
   }
 
   async getRace(raceId: string): Promise<Race | null> {
-    const item = await this.get({
-      pk: racePk(raceId),
-      sk: ENTITY_META_SK,
-    });
+    const item = await this.get({ pk: racePk(raceId), sk: ENTITY_META_SK });
     const race = item ? fromRaceItem(item) : null;
     primeRosterRead(rosterCacheKey("race", raceId), race);
     return race;
   }
 
   async listRacesByCycle(cycle: number): Promise<Race[]> {
-    const items = await this.queryAll({
-      IndexName: GSI1.name,
-      KeyConditionExpression: "#gsi1pk = :gsi1pk",
-      ExpressionAttributeNames: { "#gsi1pk": GSI1.partition },
-      ExpressionAttributeValues: { ":gsi1pk": cycleGsiPk(cycle) },
-    });
+    const items = await this.queryIndex(cycleGsiPk(cycle));
     return items.flatMap((item) => {
       const race = fromRaceItem(item);
       return race && raceMatchesCycle(race, cycle) ? [race] : [];
@@ -197,20 +174,12 @@ class DynamoVoterRepository implements VoterRepository {
   }
 
   async getCandidate(candidateId: string): Promise<Candidate | null> {
-    const item = await this.get({
-      pk: candidatePk(candidateId),
-      sk: ENTITY_META_SK,
-    });
+    const item = await this.get({ pk: candidatePk(candidateId), sk: ENTITY_META_SK });
     return item ? fromCandidateItem(item) : null;
   }
 
   async listCandidatesForRace(raceId: string): Promise<Candidate[]> {
-    const items = await this.queryAll({
-      IndexName: GSI1.name,
-      KeyConditionExpression: "#gsi1pk = :gsi1pk",
-      ExpressionAttributeNames: { "#gsi1pk": GSI1.partition },
-      ExpressionAttributeValues: { ":gsi1pk": racePk(raceId) },
-    });
+    const items = await this.queryIndex(racePk(raceId));
     const candidates = items.flatMap((item) => {
       const candidate = fromCandidateItem(item);
       return candidate ? [candidate] : [];
@@ -222,14 +191,8 @@ class DynamoVoterRepository implements VoterRepository {
   async listFilingsForCandidate(candidateId: string): Promise<Filing[]> {
     const items = await this.queryAll({
       KeyConditionExpression: "#pk = :pk AND begins_with(#sk, :prefix)",
-      ExpressionAttributeNames: {
-        "#pk": TABLE_KEYS.partition,
-        "#sk": TABLE_KEYS.sort,
-      },
-      ExpressionAttributeValues: {
-        ":pk": candidatePk(candidateId),
-        ":prefix": FILING_SK_PREFIX,
-      },
+      ExpressionAttributeNames: { "#pk": TABLE_KEYS.partition, "#sk": TABLE_KEYS.sort },
+      ExpressionAttributeValues: { ":pk": candidatePk(candidateId), ":prefix": FILING_SK_PREFIX },
     });
     return items.flatMap((item) => {
       const filing = fromFilingItem(item);
@@ -238,10 +201,7 @@ class DynamoVoterRepository implements VoterRepository {
   }
 
   async getWatermark(): Promise<IngestWatermark | null> {
-    const item = await this.get(
-      { pk: INGEST_PK, sk: INGEST_SK },
-      { consistent: true },
-    );
+    const item = await this.get({ pk: INGEST_PK, sk: INGEST_SK }, { consistent: true });
     const watermark = item ? fromWatermarkItem(item) : null;
     primeRosterRead(rosterCacheKey("watermark"), watermark);
     return watermark;
@@ -327,12 +287,7 @@ class DynamoVoterRepository implements VoterRepository {
   }
 
   async listFinance(cycle: number): Promise<{ direct: FinanceDirect[]; outside: FinanceOutside[] }> {
-    const items = await this.queryAll({
-      IndexName: GSI1.name,
-      KeyConditionExpression: "#gsi1pk = :gsi1pk",
-      ExpressionAttributeNames: { "#gsi1pk": GSI1.partition },
-      ExpressionAttributeValues: { ":gsi1pk": `FINANCE#${cycle}` },
-    });
+    const items = await this.queryIndex(`FINANCE#${cycle}`);
     const direct: FinanceDirect[] = [];
     const outside: FinanceOutside[] = [];
     for (const item of items) {
@@ -379,10 +334,7 @@ class DynamoVoterRepository implements VoterRepository {
         TableName: this.tableName,
         Key: { pk: candidatePk(candidateId), sk: ENTITY_META_SK },
         UpdateExpression: "SET #supersededBy = :supersededBy",
-        ExpressionAttributeNames: {
-          "#supersededBy": "supersededBy",
-          "#pk": "pk",
-        },
+        ExpressionAttributeNames: { "#supersededBy": "supersededBy", "#pk": "pk" },
         ExpressionAttributeValues: { ":supersededBy": supersededBy },
         ConditionExpression: "attribute_exists(#pk)",
       }),
@@ -393,25 +345,17 @@ class DynamoVoterRepository implements VoterRepository {
     item: Record<string, unknown>,
     conditionExpression?: string,
   ): Promise<void> {
-    const pk = item.pk;
-    const sk = item.sk;
+    const { pk, sk, ...attributes } = item;
     if (typeof pk !== "string" || typeof sk !== "string") {
       throw new Error("Item is missing pk or sk");
     }
-    const attributes = { ...item };
-    delete attributes.pk;
-    delete attributes.sk;
     const expression = buildSetExpression(attributes);
     await this.client.send(
       new UpdateCommand({
         TableName: this.tableName,
         Key: { pk, sk },
-        UpdateExpression: expression.UpdateExpression,
-        ExpressionAttributeNames: expression.ExpressionAttributeNames,
-        ExpressionAttributeValues: expression.ExpressionAttributeValues,
-        ...(conditionExpression
-          ? { ConditionExpression: conditionExpression }
-          : {}),
+        ...expression,
+        ...(conditionExpression ? { ConditionExpression: conditionExpression } : {}),
       }),
     );
   }
@@ -423,14 +367,19 @@ class DynamoVoterRepository implements VoterRepository {
     const signal = readAbort.getStore();
     throwIfAborted(signal);
     const result = await this.client.send(
-      new GetCommand({
-        TableName: this.tableName,
-        Key: key,
-        ConsistentRead: options.consistent ?? false,
-      }),
+      new GetCommand({ TableName: this.tableName, Key: key, ConsistentRead: options.consistent ?? false }),
       signal ? { abortSignal: signal } : {},
     );
     return asRecord(result.Item);
+  }
+
+  private queryIndex(partition: string) {
+    return this.queryAll({
+      IndexName: GSI1.name,
+      KeyConditionExpression: "#gsi1pk = :gsi1pk",
+      ExpressionAttributeNames: { "#gsi1pk": GSI1.partition },
+      ExpressionAttributeValues: { ":gsi1pk": partition },
+    });
   }
 
   private async queryAll(input: {
@@ -514,9 +463,6 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 
 function isConditionFailure(error: unknown): boolean {
   return (
-    typeof error === "object" &&
-    error !== null &&
-    "name" in error &&
-    error.name === "ConditionalCheckFailedException"
+    typeof error === "object" && error !== null && "name" in error && error.name === "ConditionalCheckFailedException"
   );
 }

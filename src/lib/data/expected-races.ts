@@ -8,17 +8,13 @@ import {
   houseDistrictCodes,
   isListedHouseDistrict,
 } from "./at-large";
-import { parseCycle } from "./cycles";
-import { senateSeatUp } from "./senate-classes";
+import { parseCycle, senateSeatUp } from "./cycles";
 import { stateName } from "./states";
 
 const HOUSE_ID = /^(\d{4})-house-([A-Z]{2})-(\d{2})$/;
 const SENATE_ID = /^(\d{4})-senate-([A-Z]{2})$/;
 
-export type ExpectedRaceFilter = {
-  state?: string | null;
-  office?: FederalOffice | null;
-};
+export type ExpectedRaceFilter = { state?: string | null; office?: FederalOffice | null; };
 
 export function appendExpectedRaces(
   races: readonly Race[],
@@ -49,12 +45,7 @@ export function appendExpectedRaces(
           }
         }
         if ((office == null || office === "senate") && senateSeatUp(state, cycle)) {
-          const raceId = buildRaceId({
-            office: "senate",
-            cycle,
-            state,
-            district: null,
-          });
+          const raceId = buildRaceId({ office: "senate", cycle, state, district: null });
           if (!byId.has(raceId)) byId.set(raceId, senateStub(cycle, state));
         }
       }

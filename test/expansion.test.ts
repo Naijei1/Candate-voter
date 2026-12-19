@@ -1,3 +1,4 @@
+import { pageSource } from "./helpers/source";
 import { styles } from "./helpers/styles";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -35,7 +36,7 @@ test("news feed choices and issue follows still work", () => {
   const feed = readFileSync("src/app/api/news/feed/route.ts", "utf8");
   assert.match(feed, /getNewsFeed/);
   assert.match(feed, /saveNewsFeed/);
-  const judicial = readFileSync("src/app/states/[state]/page.tsx", "utf8");
+  const judicial = pageSource("states/[state]");
   assert.doesNotMatch(judicial, /LocalTemplate|<nav className="filters"/);
   assert.equal(judicial.includes("Jane Doe"), false);
 });

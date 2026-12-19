@@ -1,7 +1,7 @@
 import { RESULTS_VISIBLE } from "@/lib/tv/results-gate";
 import { stateConfig } from "@/lib/states";
 import { HeroFilm } from "../client/home/HeroFilm";
-import { Icon } from "../Icon";
+import { Icon } from "@/components/ui/Icon";
 import { electionStatus } from "@/lib/tv/election";
 import { ElectionStatus } from "../Status";
 
@@ -13,12 +13,8 @@ export function HomeHero() {
       <section className="hh" id="hero" aria-labelledby="h-hero">
         <HeroFilm targetId="hero" />
         <div className="hh-c">
-          <p className="hh-stars" aria-hidden="true">
-            ★ <span>★</span> ★
-          </p>
-          <h1 id="h-hero" className="hh-t" translate="no">
-            THE VOTE
-          </h1>
+          <p className="hh-stars" aria-hidden="true">★ <span>★</span> ★</p>
+          <h1 id="h-hero" className="hh-t" translate="no">THE VOTE</h1>
           <span className="hh-rule" aria-hidden="true" />
           <p className="hh-s">
             Explore U.S. Senate and House races and campaign finance in all 50 states.
@@ -31,17 +27,11 @@ export function HomeHero() {
             </p>
           )}
           <div className="hh-a">
-            <a href="#start-here" className="btn red lg">
-              Find my races <Icon name="arrow" size="sm" />
-            </a>
+            <a href="#start-here" className="btn red lg">Find my races <Icon name="arrow" size="sm" /></a>
           </div>
         </div>
       </section>
-      <section className="hstat" aria-label="Election status">
-        <div className="wrap">
-          <ElectionStatus where />
-        </div>
-      </section>
+      <section className="hstat" aria-label="Election status"><div className="wrap"><ElectionStatus where /></div></section>
     </>
   );
 }

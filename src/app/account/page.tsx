@@ -1,18 +1,18 @@
-import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { AccountPanel } from "@/components/site/AccountPanel";
 import { alertsTopic } from "@/lib/alerts/sns";
 import { getEmailSubscription } from "@/lib/alerts/subscriptions";
 import { readCandidate, readRace } from "@/lib/data/read";
 import { kyPerson } from "@/lib/site/ky-ballot";
-import type { Follow } from "@/lib/users/follows";
+import { Follow } from "@/lib/users/follows";
 import { currentUser } from "@/lib/auth/session";
 import { enabledStates } from "@/lib/states";
 import { listFollows } from "@/lib/users/store";
 
 const states = Object.fromEntries(enabledStates().map(({ code, name }) => [code, name]));
 
-export const metadata: Metadata = { alternates: { canonical: "/account" }, title: "My watchlist" };
+export const metadata = buildMetadata("My watchlist", "/account");
 export const dynamic = "force-dynamic";
 
 export default async function AccountPage() {

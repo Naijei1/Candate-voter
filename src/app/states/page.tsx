@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
-import { Crumbs } from "@/components/tv/bits";
+import { buildMetadata } from "@/lib/seo";
+import { Crumbs } from "@/components/ui/Guide";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { StateExplorer } from "@/components/tv/StateExplorer";
 import { fullGuideStates } from "@/lib/states";
 
-export const metadata: Metadata = { alternates: { canonical: "/states" }, title: "Explore by state" };
+export const metadata = buildMetadata("Explore by state", "/states");
 
 export default function StatesPage() {
   const covered = fullGuideStates().map((state) => state.name);

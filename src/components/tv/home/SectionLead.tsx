@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Icon } from "../Icon";
+import { Icon } from "@/components/ui/Icon";
 
 export function SectionLead({
   id,

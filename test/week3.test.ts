@@ -65,9 +65,7 @@ test("the shared corrections cap resets at UTC midnight", async () => {
 });
 
 test("correction IP failures allow a request while global failures stop it", async () => {
-  const limits = createCorrectionLimits(process.env, {
-    async send() { throw new Error("Unavailable"); },
-  });
+  const limits = createCorrectionLimits(process.env, { async send() { throw new Error("Unavailable"); } });
   const now = Date.parse("2026-11-20T23:00:00Z");
   assert.deepEqual(await limits.perIp.take("203.0.113.1", now), { ok: true });
   assert.deepEqual(await limits.daily.take("", now), { ok: false, retryAfterSeconds: 3600 });

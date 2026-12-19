@@ -1,6 +1,6 @@
 import { HOUSE_SEATS } from "../data/at-large";
 import { signalRace } from "../data/candidate-signal";
-import { raceMatchesCycle } from "../data/cycle-match";
+import { raceMatchesCycle } from "../data/cycles";
 import { buildRaceId } from "../fec/map-form2";
 import type { Race } from "../types";
 import type { ZipDistrictHit } from "../geo/zip-districts";

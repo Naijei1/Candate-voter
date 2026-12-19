@@ -1,9 +1,10 @@
+import { makeRace, makeCandidate } from "./fixtures/factories";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { HOUSE_SEATS, HOUSE_SEATS_TOTAL, canonicalRaceId } from "../src/lib/data/at-large";
 import { consolidatePresidentialDuplicates } from "../src/lib/data/consolidate";
 import { houseCoverageForRaces } from "../src/lib/data/coverage";
-import { fromRaceItem } from "../src/lib/data/items";
+import { fromRaceItem } from "../src/lib/data/mappers";
 import { planPresidentialDuplicates } from "../src/lib/data/dedupe";
 import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
 import { normalizePersonName } from "../src/lib/data/names";
@@ -15,39 +16,33 @@ import type { Candidate, Filing, Race } from "../src/lib/types";
 const updatedAt = "2026-10-26T05:00:00.000Z";
 
 function race(partial: Pick<Race, "raceId" | "office" | "cycle" | "title"> & Partial<Race>): Race {
-  return {
-    state: null,
-    district: null,
-    jurisdiction: "United States",
-    sourceUrl: "https://www.fec.gov/data/candidates/?district=01",
-    updatedAt,
-    ...partial,
-  };
+  return makeRace({ sourceUrl: "https://www.fec.gov/data/candidates/?district=01", updatedAt, ...partial });
 }
 
 function candidate(
-  partial: Pick<Candidate, "candidateId" | "displayName" | "raceId" | "office"> &
-    Partial<Candidate>,
+  partial: Pick<Candidate, "candidateId" | "displayName" | "raceId" | "office"> & Partial<Candidate>,
 ): Candidate {
-  return {
+  return makeCandidate({
     nameAsFiled: partial.displayName,
     partyAffiliation: "REP",
-    fecCandidateId: partial.candidateId,
     sourceUrl: null,
     sourceLoadedAt: "2026-10-01 00:00:00",
     updatedAt,
     ...partial,
-  };
+  });
 }
 
 test("name normalization drops n/a and keeps initials", () => {
-  assert.equal(normalizePersonName("CYRUS SAJNA"), "Cyrus Sajna");
-  assert.equal(normalizePersonName("James n/a Athans"), "James Athans");
-  assert.equal(normalizePersonName("N/A"), null);
-  assert.equal(normalizePersonName("JJ JOHNSON"), "JJ Johnson");
-  assert.equal(normalizePersonName("Byron D.A. Ivey"), "Byron D.A. Ivey");
-  assert.equal(normalizePersonName("Deja Maria Golden"), "Deja Maria Golden");
-  assert.equal(normalizePersonName("O'BRIEN"), "O'Brien");
+  const cases = [
+    ["CYRUS SAJNA", "Cyrus Sajna"],
+    ["James n/a Athans", "James Athans"],
+    ["N/A", null],
+    ["JJ JOHNSON", "JJ Johnson"],
+    ["Byron D.A. Ivey", "Byron D.A. Ivey"],
+    ["Deja Maria Golden", "Deja Maria Golden"],
+    ["O'BRIEN", "O'Brien"],
+  ] as const;
+  for (const [input, expected] of cases) assert.equal(normalizePersonName(input), expected);
 });
 
 test("house seat totals and Wyoming aliases", () => {
@@ -120,10 +115,7 @@ test("a filing wins over an empty stub for the same at-large seat", () => {
   assert.equal(races.length, 1);
   assert.equal(races[0]?.raceId, "2026-house-WY-00");
   assert.equal(races[0]?.empty, undefined);
-  assert.equal(
-    houseCoverageForRaces(races, [2026], "WY")[0]?.districtsWithFilings,
-    1,
-  );
+  assert.equal(houseCoverageForRaces(races, [2026], "WY")[0]?.districtsWithFilings, 1);
 });
 
 test("visible races fold Wyoming district 1 into at-large and count it once", async () => {
@@ -156,16 +148,11 @@ test("visible races fold Wyoming district 1 into at-large and count it once", as
       title: "U.S. House, California District 7",
     }),
   ]);
-  assert.deepEqual(
-    races.map((item) => item.raceId),
-    ["2026-house-CA-07", "2026-house-WY-00"],
-  );
+  assert.deepEqual(races.map((item) => item.raceId), ["2026-house-CA-07", "2026-house-WY-00"]);
   assert.equal(races.find((item) => item.state === "WY")?.title, "U.S. House, Wyoming at-large");
 
   const coverage = houseCoverageForRaces(races, [2026], "WY");
-  assert.deepEqual(coverage, [
-    { cycle: 2026, state: "WY", districtsWithFilings: 1, districtsTotal: 1 },
-  ]);
+  assert.deepEqual(coverage, [{ cycle: 2026, state: "WY", districtsWithFilings: 1, districtsTotal: 1 }]);
 
   const repo = new MemoryVoterRepository();
   for (const item of [
@@ -181,43 +168,23 @@ test("visible races fold Wyoming district 1 into at-large and count it once", as
     await repo.upsertRace(item);
   }
   await repo.upsertCandidate(
-    candidate({
-      candidateId: "H6WY01181",
-      displayName: "Richard L Dodson",
-      raceId: "2026-house-WY-01",
-      office: "house",
-    }),
+    candidate({ candidateId: "H6WY01181", displayName: "Richard L Dodson", raceId: "2026-house-WY-01", office: "house" }),
   );
   const visible = await loadVisibleRace(repo, "2026-house-WY-01");
   assert.equal(visible?.raceId, "2026-house-WY-00");
   assert.equal(visible?.title, "U.S. House, Wyoming at-large");
   const filers = await loadVisibleCandidates(repo, "2026-house-WY-00");
-  assert.deepEqual(
-    filers.map((item) => item.displayName),
-    ["Richard L Dodson"],
-  );
+  assert.deepEqual(filers.map((item) => item.displayName), ["Richard L Dodson"]);
 });
 
 test("presidential duplicates collapse on read and consolidate copies filings", async () => {
   const repo = new MemoryVoterRepository();
-  await repo.upsertRace(
-    race({ raceId: "2028-president", office: "president", cycle: 2028, title: "President" }),
+  await repo.upsertRace(race({ raceId: "2028-president", office: "president", cycle: 2028, title: "President" }));
+  await repo.upsertCandidate(
+    candidate({ candidateId: "P80009640", displayName: "Cyrus Sajna", raceId: "2028-president", office: "president" }),
   );
   await repo.upsertCandidate(
-    candidate({
-      candidateId: "P80009640",
-      displayName: "Cyrus Sajna",
-      raceId: "2028-president",
-      office: "president",
-    }),
-  );
-  await repo.upsertCandidate(
-    candidate({
-      candidateId: "P00006890",
-      displayName: "CYRUS SAJNA",
-      raceId: "2028-president",
-      office: "president",
-    }),
+    candidate({ candidateId: "P00006890", displayName: "CYRUS SAJNA", raceId: "2028-president", office: "president" }),
   );
   const filing = (id: string, candidateId: string): Filing => ({
     filingId: id,
@@ -241,10 +208,7 @@ test("presidential duplicates collapse on read and consolidate copies filings", 
   assert.deepEqual(plans[0]?.drop, ["P80009640"]);
 
   const visible = await loadVisibleCandidates(repo, "2028-president");
-  assert.deepEqual(
-    visible.map((item) => item.candidateId),
-    ["P00006890"],
-  );
+  assert.deepEqual(visible.map((item) => item.candidateId), ["P00006890"]);
   assert.equal(visible[0]?.displayName, "Cyrus Sajna");
 
   const dry = await consolidatePresidentialDuplicates(repo, [2028], { apply: false });
@@ -256,10 +220,7 @@ test("presidential duplicates collapse on read and consolidate copies filings", 
   assert.equal(applied.copiedFilings, 1);
   assert.equal(await repo.getCandidate("P80009640"), null);
   const kept = await repo.listFilingsForCandidate("P00006890");
-  assert.deepEqual(
-    kept.map((item) => item.filingId).sort(),
-    ["1", "2"],
-  );
+  assert.deepEqual(kept.map((item) => item.filingId).sort(), ["1", "2"]);
 });
 
 test("chat coverage tool reports filings so far", async () => {
@@ -282,9 +243,7 @@ test("chat coverage tool reports filings so far", async () => {
   assert.equal(result.ok, true);
   if (!result.ok) return;
   assert.equal(result.content.filingsSoFarOnly, true);
-  assert.deepEqual(result.content.house, [
-    { cycle: 2026, state: "WY", districtsWithFilings: 1, districtsTotal: 1 },
-  ]);
+  assert.deepEqual(result.content.house, [{ cycle: 2026, state: "WY", districtsWithFilings: 1, districtsTotal: 1 }]);
 
   const blocked = await executeChatTool(
     "list_races",
@@ -333,20 +292,10 @@ test("same-name senate filings collapse to one row and name each party once", as
     }),
   );
   await repo.upsertCandidate(
-    candidate({
-      candidateId: "S6NY00111",
-      displayName: "Cher",
-      raceId: "2026-senate-NY",
-      office: "senate",
-    }),
+    candidate({ candidateId: "S6NY00111", displayName: "Cher", raceId: "2026-senate-NY", office: "senate" }),
   );
   await repo.upsertCandidate(
-    candidate({
-      candidateId: "S6NY00112",
-      displayName: "CHER",
-      raceId: "2026-senate-NY",
-      office: "senate",
-    }),
+    candidate({ candidateId: "S6NY00112", displayName: "CHER", raceId: "2026-senate-NY", office: "senate" }),
   );
 
   const visible = await loadPublicCandidates(repo, "2026-senate-NY");
@@ -366,12 +315,7 @@ test("same-name senate filings collapse to one row and name each party once", as
   assert.match(note, /S6NY00001/);
   assert.match(note, /S6NY00008/);
 
-  const ctx = {
-    repo,
-    env: {},
-    now: new Date("2026-10-26T12:00:00.000Z"),
-    root: "https://voter.example",
-  };
+  const ctx = { repo, env: {}, now: new Date("2026-10-26T12:00:00.000Z"), root: "https://voter.example" };
   const listed = await executeChatTool("get_race", { raceId: "2026-senate-NY" }, ctx);
   assert.equal(listed.ok, true);
   if (!listed.ok) return;
@@ -381,10 +325,7 @@ test("same-name senate filings collapse to one row and name each party once", as
   }>;
   assert.equal(candidates.filter((item) => item.displayName === "Gavin Solomon").length, 1);
   const row = candidates.find((item) => item.displayName === "Gavin Solomon");
-  assert.equal(
-    row?.alternateFilings?.some((filing) => filing.sourceUrl?.includes("S6NY00008")),
-    true,
-  );
+  assert.equal(row?.alternateFilings?.some((filing) => filing.sourceUrl?.includes("S6NY00008")), true);
 
   const alignment = await answerAlignment({
     request: { message: "Whose views align with mine?", raceId: "2026-senate-NY" },

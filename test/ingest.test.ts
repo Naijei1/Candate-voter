@@ -28,26 +28,15 @@ const newer: FecForm2Filing = {
 };
 
 function client(pages: FetchedForm2Page[]) {
-  return {
-    async *iterateForm2() {
-      for (const page of pages) yield page;
-    },
-  };
+  return { async *iterateForm2() { for (const page of pages) yield page; } };
 }
 
 test("upserts filings idempotently and does not regress a newer candidate", async () => {
   const repo = new MemoryVoterRepository();
   const now = new Date("2026-10-26T05:00:00.000Z");
-  const pages: FetchedForm2Page[] = [
-    { page: 1, pages: 1, perPage: 100, results: [older, newer] },
-  ];
+  const pages: FetchedForm2Page[] = [{ page: 1, pages: 1, perPage: 100, results: [older, newer] }];
 
-  const first = await runIngest({
-    repo,
-    fec: client(pages),
-    now: () => now,
-    dryRun: true,
-  });
+  const first = await runIngest({ repo, fec: client(pages), now: () => now, dryRun: true });
   assert.equal(first.filingsUpserted, 2);
   assert.equal(first.candidatesApplied, 2);
   assert.equal(first.racesTouched, 1);
@@ -58,10 +47,7 @@ test("upserts filings idempotently and does not regress a newer candidate", asyn
   assert.equal(candidate?.displayName, "Janet Doe");
   assert.equal(candidate?.partyAffiliation, "IND");
   const filings = await repo.listFilingsForCandidate("H4CA12019");
-  assert.deepEqual(
-    filings.map((filing) => filing.filingId),
-    ["1", "2"],
-  );
+  assert.deepEqual(filings.map((filing) => filing.filingId), ["1", "2"]);
   const races = await repo.listRacesByCycle(2026);
   assert.equal(races[0]?.raceId, "2026-house-CA-12");
   assert.equal(races[0]?.sourceUrl?.includes("fec.gov"), true);
@@ -118,16 +104,10 @@ test("presidential filings for the same person share one candidate id", async ()
     now: () => new Date("2026-10-26T05:00:00.000Z"),
   });
   const candidates = await repo.listCandidatesForRace("2028-president");
-  assert.deepEqual(
-    candidates.map((candidate) => candidate.candidateId),
-    ["P80009640"],
-  );
+  assert.deepEqual(candidates.map((candidate) => candidate.candidateId), ["P80009640"]);
   assert.equal(candidates[0]?.displayName, "Cyrus Sajna");
   const filings = await repo.listFilingsForCandidate("P80009640");
-  assert.deepEqual(
-    filings.map((filing) => filing.filingId).sort(),
-    ["11", "12"],
-  );
+  assert.deepEqual(filings.map((filing) => filing.filingId).sort(), ["11", "12"]);
   assert.equal(await repo.getCandidate("P00006890"), null);
 });
 
@@ -140,9 +120,7 @@ test("records a skip and still advances the cursor past it", async () => {
         page: 1,
         pages: 1,
         perPage: 100,
-        results: [
-          { file_number: 5, load_timestamp: "2026-04-01 00:00:00", candidate_office: "X" },
-        ],
+        results: [{ file_number: 5, load_timestamp: "2026-04-01 00:00:00", candidate_office: "X" }],
       },
     ]),
     now: () => new Date("2026-10-26T05:00:00.000Z"),

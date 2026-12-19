@@ -1,3 +1,4 @@
+import { pageSource } from "./helpers/source";
 import { styles } from "./helpers/styles";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -30,18 +31,12 @@ const house: PersonRow = {
 test("Solomon stays on both contests and each row lists both FEC ids", () => {
   const linked = linkPersonFilings([senate, house]);
   assert.equal(linked.length, 2);
-  assert.deepEqual(
-    linked.map((row) => row.candidateId),
-    ["S6TX00644", "S6TX00693"],
-  );
+  assert.deepEqual(linked.map((row) => row.candidateId), ["S6TX00644", "S6TX00693"]);
   for (const row of linked) {
     assert.equal(row.multiFiling, true);
     assert.equal(row.writeIn, true);
     assert.ok(row.filings);
-    assert.deepEqual(
-      [...row.filings.map((filing) => filing.fecId)].sort(),
-      ["S6TX00644", "S6TX00693"],
-    );
+    assert.deepEqual([...row.filings.map((filing) => filing.fecId)].sort(), ["S6TX00644", "S6TX00693"]);
     assert.equal(row.filings.find((filing) => filing.office === "senate")?.district, null);
   }
 });
@@ -67,7 +62,7 @@ test("federal general election labels and district hover styles stay in sync wit
 
 test("both district path variants expose filing status in their accessible names", () => {
   const map = readFileSync(new URL("../src/components/tv/client/Maps.tsx", import.meta.url), "utf8");
-  const page = readFileSync(new URL("../src/app/states/[state]/page.tsx", import.meta.url), "utf8");
+  const page = pageSource("states/[state]");
   assert.match(map, /aria-label=\{district\.label\}/);
   assert.match(map, /aria-current=\{active === district\.code \? "true" : undefined\}/);
   assert.match(map, /<g aria-hidden="true">/);

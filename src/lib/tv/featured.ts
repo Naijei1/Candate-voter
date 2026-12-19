@@ -18,8 +18,7 @@ function nextKeyDate(now = new Date()) {
 }
 
 export function latestFiling() {
-  const rows = feed.reports
-    .filter((report) => report.receiptDate && report.sourceUrl && kyPerson(report.candidateId))
+  const rows = feed.reports.filter((report) => report.receiptDate && report.sourceUrl && kyPerson(report.candidateId))
     .sort((a, b) => b.receiptDate.localeCompare(a.receiptDate) || b.fileNumber.localeCompare(a.fileNumber));
   const report = rows[0];
   if (!report) return null;

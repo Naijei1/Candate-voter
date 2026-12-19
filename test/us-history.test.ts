@@ -320,7 +320,7 @@ test("the history page lists every row, links its sources and keeps tables label
 });
 
 test("history is linked from the footer menu, search index and sitemap", () => {
-  const chrome = readFileSync("src/components/tv/Chrome.tsx", "utf8");
+  const chrome = readFileSync("src/components/layout/Chrome.tsx", "utf8");
   assert.match(chrome, /href="\/history"/);
   assert.match(readFileSync("src/lib/tv/site-index.ts", "utf8"), /h: "\/history"/);
   assert.match(readFileSync("src/app/sitemap.ts", "utf8"), /"\/history"/);

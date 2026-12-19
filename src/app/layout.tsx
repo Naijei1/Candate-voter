@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Public_Sans, Source_Serif_4 } from "next/font/google";
 import { Suspense } from "react";
-import { GoatCounter } from "@/components/site/GoatCounter";
-import { MobileNavigation } from "@/components/site/MobileNavigation";
+import { GoatCounter } from "@/components/layout/GoatCounter";
+import { MobileNavigation } from "@/components/layout/MobileNavigation";
 import { SessionProvider } from "@/components/site/SessionProvider";
-import { ServiceWorker } from "@/components/site/ServiceWorker";
-import { SiteFooter, SiteHeader } from "@/components/tv/Chrome";
+import { ServiceWorker } from "@/components/layout/ServiceWorker";
+import { SiteFooter, SiteHeader } from "@/components/layout/Chrome";
 import { OfflineNotice } from "@/components/tv/client/Offline";
 import { brand } from "@/content/brand";
 import { withBasePath } from "@/lib/base-path";
@@ -69,18 +69,11 @@ export default function RootLayout({
     <html lang="en" data-theme="dark" className={`${serif.variable} ${sans.variable}`}>
       <body>
         <ServiceWorker />
-        <Suspense fallback={null}>
-          <GoatCounter />
-        </Suspense>
-        <a className="skip" href="#main">
-          Skip to content
-        </a>
+        <Suspense fallback={null}><GoatCounter /></Suspense>
+        <a className="skip" href="#main">Skip to content</a>
         <SessionProvider>
           <SiteHeader />
-          <main id="main" tabIndex={-1}>
-            <OfflineNotice />
-            {children}
-          </main>
+          <main id="main" tabIndex={-1}><OfflineNotice />{children}</main>
           <SiteFooter />
           <MobileNavigation />
         </SessionProvider>

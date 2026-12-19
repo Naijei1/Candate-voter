@@ -22,17 +22,9 @@ export function LocalOffices({ offices, categories, last }: { offices: LocalOffi
           </button>
         ))}
       </div>
-      <p className="sr" aria-live="polite">
-        {shown.length} {shown.length === 1 ? "office" : "offices"} shown
-      </p>
+      <p className="sr" aria-live="polite">{shown.length} {shown.length === 1 ? "office" : "offices"} shown</p>
       <table className="rtab lo-t">
-        <thead>
-          <tr>
-            <th scope="col">Office</th>
-            <th scope="col">Type</th>
-            <th scope="col">Notes</th>
-          </tr>
-        </thead>
+        <thead><tr><th scope="col">Office</th><th scope="col">Type</th><th scope="col">Notes</th></tr></thead>
         <tbody>
           {shown.map((office) => (
             <tr key={office.id}>

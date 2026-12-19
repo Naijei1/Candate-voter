@@ -14,15 +14,11 @@ export function StatePick({ to, current, id = `state-pick-${to}`, label = "Anoth
             .slice()
             .sort((a, b) => a.name.localeCompare(b.name, "en"))
             .map((state) => (
-              <option key={state.code} value={state.code}>
-                {state.name}
-              </option>
+              <option key={state.code} value={state.code}>{state.name}</option>
             ))}
         </select>
       </div>
-      <button className="btn red" type="submit">
-        Open state
-      </button>
+      <button className="btn red" type="submit">Open state</button>
     </form>
   );
 }

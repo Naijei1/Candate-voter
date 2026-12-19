@@ -1,19 +1,6 @@
 import { stateName } from "./states";
 
-const SINGLE_SEAT_POSTALS = new Set([
-  "AK",
-  "AS",
-  "DC",
-  "DE",
-  "GU",
-  "MP",
-  "ND",
-  "PR",
-  "SD",
-  "VI",
-  "VT",
-  "WY",
-]);
+const SINGLE_SEAT_POSTALS = new Set(["AK", "AS", "DC", "DE", "GU", "MP", "ND", "PR", "SD", "VI", "VT", "WY"]);
 
 export const HOUSE_SEATS: Record<string, number> = {
   AL: 7,

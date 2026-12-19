@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import {
-  DEFAULT_TABLE_NAME,
-  createDynamoRepository,
-  tableNameFromEnv,
-} from "../src/lib/data/repository";
+import { DEFAULT_TABLE_NAME, createDynamoRepository, tableNameFromEnv } from "../src/lib/data/repository";
 
 test("table name defaults to candate-voter when unset or blank", () => {
   assert.equal(DEFAULT_TABLE_NAME, "candate-voter");
@@ -15,10 +11,7 @@ test("table name defaults to candate-voter when unset or blank", () => {
 });
 
 test("an explicit table name is trimmed and used as-is", () => {
-  assert.equal(
-    tableNameFromEnv({ CANDATE_TABLE_NAME: "  other-table  " }),
-    "other-table",
-  );
+  assert.equal(tableNameFromEnv({ CANDATE_TABLE_NAME: "  other-table  " }), "other-table");
 });
 
 test("repository creation does not require CANDATE_TABLE_NAME", () => {

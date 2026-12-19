@@ -17,11 +17,7 @@ test("a full page does not consume a timestamp that may continue", () => {
   assert.equal(
     nextWatermark({
       current: null,
-      timestamps: [
-        "2026-01-01 00:00:01",
-        "2026-01-01 00:00:02",
-        "2026-01-01 00:00:02",
-      ],
+      timestamps: ["2026-01-01 00:00:01", "2026-01-01 00:00:02", "2026-01-01 00:00:02"],
       pageIsFull: true,
     }),
     "2026-01-01 00:00:01",

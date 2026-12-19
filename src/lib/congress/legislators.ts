@@ -101,11 +101,7 @@ function socialHandles(row: RawSocial | undefined): CongressMember["social"] {
   return handles;
 }
 
-export function buildCongressDataset(input: {
-  current: unknown;
-  social?: unknown;
-  retrievedAt: string;
-}): CongressDataset {
+export function buildCongressDataset(input: { current: unknown; social?: unknown; retrievedAt: string; }): CongressDataset {
   const current = Array.isArray(input.current) ? (input.current as RawLegislator[]) : [];
   const socialRows = Array.isArray(input.social) ? (input.social as RawSocial[]) : [];
   const socialById = new Map<string, RawSocial>();

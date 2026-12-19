@@ -9,11 +9,7 @@ export type ProfileLink = {
   sourceDate: string;
 };
 
-export type ProfileSource = {
-  sourceName: string;
-  sourceUrl: string;
-  sourceDate: string;
-};
+export type ProfileSource = { sourceName: string; sourceUrl: string; sourceDate: string; };
 
 export type ProfileNote = ProfileSource & { text: string };
 export type CareerEntry = ProfileNote & {

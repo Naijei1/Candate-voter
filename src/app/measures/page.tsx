@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
-import { Crumbs, NextNote } from "@/components/tv/bits";
+import { buildMetadata } from "@/lib/seo";
+import { Crumbs, NextNote } from "@/components/ui/Guide";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { stateConfig } from "@/lib/states";
 
-export const metadata: Metadata = { alternates: { canonical: "/measures" }, title: "Ballot measures" };
+export const metadata = buildMetadata("Ballot measures", "/measures");
 
 const FIELDS = ["The official title and full text", "A plain-English summary", "What a yes vote and a no vote mean", "The official fiscal estimate", "Arguments for and against, from the official voter guide"];
 

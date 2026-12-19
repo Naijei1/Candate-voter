@@ -1,52 +1,26 @@
+import { makeRace, makeCandidate } from "./fixtures/factories";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
-import {
-  listRacesForCycles,
-  racesByOffice,
-  sortCandidates,
-  sortFilings,
-} from "../src/lib/data/read";
+import { listRacesForCycles, racesByOffice, sortCandidates, sortFilings } from "../src/lib/data/read";
 import type { Candidate, Filing, Race } from "../src/lib/types";
 
 const updatedAt = "2026-10-26T05:00:00.000Z";
 
 function race(partial: Pick<Race, "raceId" | "office" | "cycle" | "title"> & Partial<Race>): Race {
-  return {
-    state: null,
-    district: null,
-    jurisdiction: "United States",
-    sourceUrl: "https://www.fec.gov/data/candidates/",
-    updatedAt,
-    ...partial,
-  };
+  return makeRace({ sourceUrl: "https://www.fec.gov/data/candidates/", updatedAt, ...partial });
 }
 
 function candidate(partial: Pick<Candidate, "candidateId" | "displayName" | "partyAffiliation">): Candidate {
-  return {
-    raceId: "2026-senate-CA",
-    nameAsFiled: null,
-    office: "senate",
-    fecCandidateId: partial.candidateId,
-    sourceUrl: null,
-    sourceLoadedAt: null,
-    updatedAt,
-    ...partial,
-  };
+  return makeCandidate({ sourceUrl: null, sourceLoadedAt: null, updatedAt, ...partial });
 }
 
 test("listRacesForCycles fills even-year ballots and omits empty odd years", async () => {
   const repo = new MemoryVoterRepository();
   const bare = await listRacesForCycles(repo, [2026, 2027, 2028]);
-  assert.deepEqual(
-    bare.map((group) => group.cycle),
-    [2026, 2028],
-  );
-  assert.equal(
-    bare[0]?.races.some((item) => item.raceId === "2026-senate-NY"),
-    false,
-  );
+  assert.deepEqual(bare.map((group) => group.cycle), [2026, 2028]);
+  assert.equal(bare[0]?.races.some((item) => item.raceId === "2026-senate-NY"), false);
 
   await repo.upsertRace(
     race({
@@ -58,30 +32,14 @@ test("listRacesForCycles fills even-year ballots and omits empty odd years", asy
       jurisdiction: "California",
     }),
   );
-  await repo.upsertRace(
-    race({
-      raceId: "2028-president",
-      office: "president",
-      cycle: 2028,
-      title: "President",
-    }),
-  );
+  await repo.upsertRace(race({ raceId: "2028-president", office: "president", cycle: 2028, title: "President" }));
 
   const groups = await listRacesForCycles(repo, [2026, 2027, 2028]);
-  assert.deepEqual(
-    groups.map((group) => group.cycle),
-    [2026, 2028],
-  );
-  assert.deepEqual(
-    racesByOffice(groups[0]?.races ?? []).map((group) => group.office),
-    ["senate", "house"],
-  );
+  assert.deepEqual(groups.map((group) => group.cycle), [2026, 2028]);
+  assert.deepEqual(racesByOffice(groups[0]?.races ?? []).map((group) => group.office), ["senate", "house"]);
   const storedSenate = groups[0]?.races.find((item) => item.raceId === "2026-senate-CA");
   assert.equal(storedSenate?.empty, undefined);
-  assert.equal(
-    groups[1]?.races.some((item) => item.raceId === "2028-president" && item.empty !== true),
-    true,
-  );
+  assert.equal(groups[1]?.races.some((item) => item.raceId === "2028-president" && item.empty !== true), true);
 });
 
 test("candidates sort by display name and filings by load time, not by party", () => {
@@ -89,10 +47,7 @@ test("candidates sort by display name and filings by load time, not by party", (
     candidate({ candidateId: "S8CA00002", displayName: "Zoe Nguyen", partyAffiliation: "DEM" }),
     candidate({ candidateId: "S8CA00001", displayName: "Ada Klein", partyAffiliation: "REP" }),
   ]);
-  assert.deepEqual(
-    sorted.map((item) => item.displayName),
-    ["Ada Klein", "Zoe Nguyen"],
-  );
+  assert.deepEqual(sorted.map((item) => item.displayName), ["Ada Klein", "Zoe Nguyen"]);
 
   const filings: Filing[] = [
     {
@@ -122,10 +77,7 @@ test("candidates sort by display name and filings by load time, not by party", (
       updatedAt,
     },
   ];
-  assert.deepEqual(
-    sortFilings(filings).map((filing) => filing.filingId),
-    ["2", "1"],
-  );
+  assert.deepEqual(sortFilings(filings).map((filing) => filing.filingId), ["2", "1"]);
   assert.equal(filings[0]?.filedAt, null);
 });
 
@@ -134,7 +86,7 @@ test("production pages do not import placeholders", () => {
     "src/app/page.tsx",
     "src/app/races/[raceId]/page.tsx",
     "src/app/candidates/[candidateId]/page.tsx",
-    "src/components/tv/Chrome.tsx",
+    "src/components/layout/Chrome.tsx",
   ];
   for (const page of pages) {
     const source = readFileSync(page, "utf8");

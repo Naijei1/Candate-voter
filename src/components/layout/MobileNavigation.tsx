@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
-import { Icon, type IconName } from "@/components/tv/Icon";
+import { Icon, type IconName } from "@/components/ui/Icon";
 import { HOME_NAV, MOBILE_TAB_IDS, SECTIONS, sectionOf } from "@/lib/tv/nav";
 
 export const MOBILE_TABS = [

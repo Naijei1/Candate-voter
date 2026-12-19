@@ -4,15 +4,15 @@ import { dayLabel } from "@/lib/format";
 import { stateConfig, statePath } from "@/lib/states";
 import { HOME_NAV, MY_RACES, PRIMARY, MORE, menuLabel, SECTIONS } from "@/lib/tv/nav";
 import { siteIndex } from "@/lib/tv/site-index";
-import { CommandPalette, SearchButton } from "./client/CommandPalette";
-import { MenuSheet } from "./client/MenuSheet";
-import { PopMenu } from "./client/PopMenu";
-import { PrimaryNav } from "./client/PrimaryNav";
-import { ReportButton, ReportDialog } from "./client/Report";
-import { Toast } from "./client/Toast";
-import { YoursLink } from "./client/Yours";
-import { Icon } from "./Icon";
-import { WhereToVote } from "./Status";
+import { CommandPalette, SearchButton } from "@/components/tv/client/CommandPalette";
+import { MenuSheet } from "@/components/tv/client/MenuSheet";
+import { PopMenu } from "@/components/tv/client/PopMenu";
+import { PrimaryNav } from "@/components/tv/client/PrimaryNav";
+import { ReportButton, ReportDialog } from "@/components/tv/client/Report";
+import { Toast } from "@/components/tv/client/Toast";
+import { YoursLink } from "@/components/tv/client/Yours";
+import { Icon } from "@/components/ui/Icon";
+import { WhereToVote } from "@/components/tv/Status";
 
 const DATA_CHECKED = "2026-11-22";
 

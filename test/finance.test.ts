@@ -5,7 +5,7 @@ import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
 import { FecApiError } from "../src/lib/fec/client";
 import { mapCandidateCycleTotal, mapCommitteeReport, mapScheduleEByCandidate } from "../src/lib/finance/map";
 import { fecImagePdf } from "../src/lib/finance/model";
-import { candidateStatesFromEnv } from "../src/lib/data/candidate-states";
+import { candidateStatesFromEnv } from "../src/lib/data/states";
 import { runTotalsIngest } from "../src/lib/finance/ingest";
 import type { Race, Candidate } from "../src/lib/types";
 
@@ -224,12 +224,7 @@ test("totals ingest stops before the time budget and the next run resumes", asyn
   const saved = await repo.getTotalsWatermark();
   assert.equal(saved?.lastStatus, "partial");
   assert.equal(saved?.cursorCandidateId, "S6KY00001");
-  const second = await runTotalsIngest({
-    repo,
-    fec,
-    cycles: [2026],
-    shouldContinue: () => true,
-  });
+  const second = await runTotalsIngest({ repo, fec, cycles: [2026], shouldContinue: () => true });
   assert.equal(second.status, "success");
   assert.deepEqual(seen, ["S6KY00001", "S6KY00002"]);
   assert.equal((await repo.getTotalsWatermark())?.cursorCandidateId, null);

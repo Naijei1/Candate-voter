@@ -1,7 +1,7 @@
 import data from "../../../data/us-congressional-officeholders.json";
 import { houseDistrictCodes, stateConfig, type StateCode } from "../states";
 import type { CongressDataset, CongressMember } from "./legislators";
-import { regularSenateClass } from "../data/senate-classes";
+import { regularSenateClass } from "../data/cycles";
 
 const DATASET = data as CongressDataset;
 

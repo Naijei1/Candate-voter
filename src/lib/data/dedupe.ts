@@ -17,9 +17,7 @@ export function presidentialPersonKey(
   return samePersonKey(candidate);
 }
 
-export type CollapsedCandidate = Candidate & {
-  alternateFilings: Candidate[];
-};
+export type CollapsedCandidate = Candidate & { alternateFilings: Candidate[]; };
 
 export function collapseSamePerson(candidates: readonly Candidate[]): CollapsedCandidate[] {
   const groups = new Map<string, Candidate[]>();
@@ -37,20 +35,14 @@ export function collapseSamePerson(candidates: readonly Candidate[]): CollapsedC
   const kept = [...passthrough];
   for (const group of groups.values()) {
     const keeper = pickKeeper(group);
-    const alternateFilings = group
-      .filter((candidate) => candidate.candidateId !== keeper.candidateId)
+    const alternateFilings = group.filter((candidate) => candidate.candidateId !== keeper.candidateId)
       .sort((a, b) => a.candidateId.localeCompare(b.candidateId));
     kept.push({ ...keeper, alternateFilings });
   }
   return kept;
 }
 
-export type SamePersonDuplicatePlan = {
-  raceId: string;
-  personKey: string;
-  keep: string;
-  drop: string[];
-};
+export type SamePersonDuplicatePlan = { raceId: string; personKey: string; keep: string; drop: string[]; };
 
 export type PresidentialDuplicatePlan = SamePersonDuplicatePlan;
 
@@ -73,8 +65,7 @@ export function planSamePersonDuplicates(
       raceId: keeper.raceId,
       personKey,
       keep: keeper.candidateId,
-      drop: group
-        .filter((candidate) => candidate.candidateId !== keeper.candidateId)
+      drop: group.filter((candidate) => candidate.candidateId !== keeper.candidateId)
         .map((candidate) => candidate.candidateId)
         .sort((a, b) => a.localeCompare(b)),
     });
@@ -121,10 +112,7 @@ export function personMatchKey(displayName: string): string | null {
 function personTokens(displayName: string): string | null {
   const name = normalizePersonName(displayName);
   if (!name) return null;
-  const tokens = name
-    .toLowerCase()
-    .split(/\s+/)
-    .map((token) => token.replace(/[^a-z]/g, ""))
+  const tokens = name.toLowerCase().split(/\s+/).map((token) => token.replace(/[^a-z]/g, ""))
     .filter((token) => token.length >= 2);
   if (tokens.length < 2) return null;
   return tokens.join(" ");

@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
-import { Crumbs } from "@/components/tv/bits";
+import { buildMetadata } from "@/lib/seo";
+import { Crumbs } from "@/components/ui/Guide";
 
-export const metadata: Metadata = { alternates: { canonical: "/accessibility" }, title: "Accessibility" };
+export const metadata = buildMetadata("Accessibility", "/accessibility");
 
 export default function AccessibilityPage() {
   return (

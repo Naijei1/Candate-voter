@@ -13,10 +13,7 @@ export type BallotRole =
   | "out-of-cycle-presidential-filing"
   | "federal-contest";
 
-export type ContestAnnotation = {
-  ballotRole: BallotRole;
-  ballotNote: string | null;
-};
+export type ContestAnnotation = { ballotRole: BallotRole; ballotNote: string | null; };
 
 export type CycleCalendar = {
   cycle: number;

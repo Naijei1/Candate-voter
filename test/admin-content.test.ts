@@ -44,10 +44,7 @@ test("correction status moves through the review workflow", async () => {
     "2026-11-02T01:00:00.000Z",
   );
   assert.equal(updated?.status, "reviewing");
-  assert.deepEqual(
-    updated?.statusLog.map((event) => event.status),
-    ["new", "reviewing"],
-  );
+  assert.deepEqual(updated?.statusLog.map((event) => event.status), ["new", "reviewing"]);
   const fixed = await repo.updateCorrectionStatus(
     "11111111-1111-1111-1111-111111111111",
     "fixed",
@@ -66,11 +63,10 @@ test("feature registry uses only the four public labels", () => {
 
 test("media bucket and content keys are least privilege", () => {
   const template = readFileSync("infra/template.yaml", "utf8");
-  assert.match(template, /candate-voter-media-\$\{AWS::AccountId\}/);
-  assert.match(template, /\$\{MediaBucket\.Arn\}\/brand\/\*/);
-  assert.match(template, /CONTENT#\*/);
-  assert.match(template, /CHECK#\*/);
-  assert.match(template, /Description: >-/);
+  for (const pattern of [
+    /candate-voter-media-\$\{AWS::AccountId\}/, /\$\{MediaBucket\.Arn\}\/brand\/\*/, /CONTENT#\*/,
+    /CHECK#\*/, /Description: >-/,
+  ]) assert.match(template, pattern);
   assert.equal(template.includes("s3:*"), false);
   const script = readFileSync("scripts/write-amplify-server-env.mjs", "utf8");
   assert.match(script, /CANDATE_MEDIA_BUCKET/);

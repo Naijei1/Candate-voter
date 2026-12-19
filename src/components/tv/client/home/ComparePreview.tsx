@@ -6,7 +6,7 @@ import { withBasePath } from "@/lib/base-path";
 import type { CompareRace, CompareSide, HomePerson } from "@/lib/tv/home";
 import { initials } from "@/lib/tv/party";
 import { ExtLink } from "../../ExtLink";
-import { Icon } from "../../Icon";
+import { Icon } from "@/components/ui/Icon";
 
 type Claim = { text: string };
 type Summary = { mode: "ai" | "records"; differ: Claim[]; agree: Claim[] };

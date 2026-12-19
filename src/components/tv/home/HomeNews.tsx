@@ -41,10 +41,7 @@ export async function HomeNews() {
             <ul className="nl-list" role="list">
               {rest.map((item) => (
                 <li key={item.url}>
-                  <ExtLink href={item.url}>
-                    <span className="nl-t">{item.title}</span>
-                    <Meta item={item} />
-                  </ExtLink>
+                  <ExtLink href={item.url}><span className="nl-t">{item.title}</span><Meta item={item} /></ExtLink>
                 </li>
               ))}
             </ul>

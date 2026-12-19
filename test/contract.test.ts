@@ -1,12 +1,10 @@
+import { makeRace as race, makeCandidate, makeFiling } from "./fixtures/factories";
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { ApiDeps } from "../src/lib/api/deps";
 import { getCandidate, getCandidateFilings, getRace, getRaces } from "../src/lib/api/handlers";
 import { openApiDocument } from "../src/lib/api/openapi-document";
-import {
-  CHAT_INCOMPLETE_MESSAGE,
-  CHAT_TIMEOUT_MESSAGE,
-} from "../src/lib/chat/errors";
+import { CHAT_INCOMPLETE_MESSAGE, CHAT_TIMEOUT_MESSAGE } from "../src/lib/chat/errors";
 import { postChat, type ChatDeps } from "../src/lib/chat/handler";
 import { createRateLimiter } from "../src/lib/chat/rate-limit";
 import { executeChatTool } from "../src/lib/chat/tools";
@@ -25,52 +23,31 @@ const updatedAt = "2026-10-26T05:00:00.000Z";
 const now = new Date("2026-10-26T12:00:00.000Z");
 const ROOT = "https://voter.example";
 
-function race(partial: Pick<Race, "raceId" | "office" | "cycle" | "title"> & Partial<Race>): Race {
-  return {
-    state: null,
-    district: null,
-    jurisdiction: "United States",
-    sourceUrl: "https://www.fec.gov/data/elections/",
-    updatedAt,
-    ...partial,
-  };
-}
-
 function candidate(
   partial: Pick<Candidate, "candidateId" | "displayName" | "raceId" | "office"> & Partial<Candidate>,
 ): Candidate {
-  return {
+  return makeCandidate({
     nameAsFiled: partial.displayName,
-    partyAffiliation: "DEM",
-    fecCandidateId: partial.candidateId,
     sourceUrl: `https://www.fec.gov/data/candidate/${partial.candidateId}/`,
     sourceLoadedAt: "2026-10-01 00:00:00",
     updatedAt,
     ...partial,
-  };
+  });
 }
 
 function filing(partial: Pick<Filing, "filingId" | "fecLoadTimestamp"> & Partial<Filing>): Filing {
-  return {
+  return makeFiling({
     candidateId: "H6TX00001",
     raceId: "2026-senate-TX",
-    formType: "F2",
-    fecFilingId: partial.filingId,
-    imageNumber: null,
     filedAt: "2026-03-01",
     sourceUrl: "https://docquery.fec.gov/cgi-bin/forms/H6TX00001/1/",
-    retrievedAt: updatedAt,
     updatedAt,
     ...partial,
-  };
+  });
 }
 
 function deps(repo: MemoryVoterRepository): ApiDeps {
-  return {
-    env: { CANDATE_API_KEY: KEY },
-    now,
-    repository: () => repo,
-  };
+  return { env: { CANDATE_API_KEY: KEY }, now, repository: () => repo };
 }
 
 function authed(url: string): Request {
@@ -205,11 +182,7 @@ test("Solomon write-ins stay visible across Senate and House with filing metadat
   assert.equal(houseBody.candidates[0].multiFiling, true);
   assert.equal(houseBody.candidates[0].writeIn, true);
 
-  const direct = await getCandidate(
-    authed("https://voter.example/api/v1/candidates/S6TX00644"),
-    "S6TX00644",
-    deps(repo),
-  );
+  const direct = await getCandidate(authed("https://voter.example/api/v1/candidates/S6TX00644"), "S6TX00644", deps(repo));
   const directBody = await direct.json();
   assert.deepEqual(directBody.candidate.alternateFilings, []);
   assert.equal(directBody.candidate.filings.length, 2);
@@ -239,32 +212,18 @@ test("identical Form 2 rows collapse and distinct timestamps stay", async () => 
 
   const repo = new MemoryVoterRepository();
   await repo.upsertCandidate(
-    candidate({
-      candidateId: "H6TX00001",
-      displayName: "James Talarico",
-      raceId: "2026-senate-TX",
-      office: "senate",
-    }),
+    candidate({ candidateId: "H6TX00001", displayName: "James Talarico", raceId: "2026-senate-TX", office: "senate" }),
   );
-  await repo.upsertFiling(
-    filing({ filingId: "1", fecLoadTimestamp: "2026-01-01 00:00:00", imageNumber: "IMG1" }),
-  );
-  await repo.upsertFiling(
-    filing({ filingId: "2", fecLoadTimestamp: "2026-02-01 00:00:00", imageNumber: "IMG1" }),
-  );
-  await repo.upsertFiling(
-    filing({ filingId: "3", fecLoadTimestamp: "2026-03-01 00:00:00", imageNumber: "IMG2" }),
-  );
+  await repo.upsertFiling(filing({ filingId: "1", fecLoadTimestamp: "2026-01-01 00:00:00", imageNumber: "IMG1" }));
+  await repo.upsertFiling(filing({ filingId: "2", fecLoadTimestamp: "2026-02-01 00:00:00", imageNumber: "IMG1" }));
+  await repo.upsertFiling(filing({ filingId: "3", fecLoadTimestamp: "2026-03-01 00:00:00", imageNumber: "IMG2" }));
   const response = await getCandidateFilings(
     authed("https://voter.example/api/v1/candidates/H6TX00001/filings"),
     "H6TX00001",
     deps(repo),
   );
   const body = await response.json();
-  assert.deepEqual(
-    body.filings.map((item: Filing) => item.filingId),
-    ["3", "2"],
-  );
+  assert.deepEqual(body.filings.map((item: Filing) => item.filingId), ["3", "2"]);
 });
 
 test("year selects the race list and a mismatched race id is omitted", async () => {
@@ -301,44 +260,23 @@ test("year selects the race list and a mismatched race id is omitted", async () 
     }),
   );
 
-  const y2024 = await getRaces(
-    authed("https://voter.example/api/v1/races?year=2024&state=KY&office=senate"),
-    deps(repo),
-  );
+  const y2024 = await getRaces(authed("https://voter.example/api/v1/races?year=2024&state=KY&office=senate"), deps(repo));
   const body2024 = await y2024.json();
   assert.deepEqual(body2024.cycles, [2024]);
-  assert.deepEqual(
-    body2024.races.map((item: Race) => item.raceId),
-    ["2024-senate-KY"],
-  );
+  assert.deepEqual(body2024.races.map((item: Race) => item.raceId), ["2024-senate-KY"]);
 
-  const y2026 = await getRaces(
-    authed("https://voter.example/api/v1/races?year=2026&state=KY&office=senate"),
-    deps(repo),
-  );
+  const y2026 = await getRaces(authed("https://voter.example/api/v1/races?year=2026&state=KY&office=senate"), deps(repo));
   const body2026 = await y2026.json();
-  assert.deepEqual(
-    body2026.races.map((item: Race) => item.raceId),
-    ["2026-senate-KY"],
-  );
+  assert.deepEqual(body2026.races.map((item: Race) => item.raceId), ["2026-senate-KY"]);
   assert.equal(body2026.races[0].hasCandidates, true);
 
-  const mismatch = await getRaces(
-    authed("https://voter.example/api/v1/races?year=2026&cycle=2024"),
-    deps(repo),
-  );
+  const mismatch = await getRaces(authed("https://voter.example/api/v1/races?year=2026&cycle=2024"), deps(repo));
   assert.equal(mismatch.status, 400);
   assert.equal((await mismatch.json()).message, "year and cycle must match");
 
-  const idaho = await getRaces(
-    authed("https://voter.example/api/v1/races?year=2026&state=ID&office=house"),
-    deps(repo),
-  );
+  const idaho = await getRaces(authed("https://voter.example/api/v1/races?year=2026&state=ID&office=house"), deps(repo));
   const idahoBody = await idaho.json();
-  assert.equal(
-    idahoBody.races.some((item: Race) => item.raceId === "2024-house-ID-01"),
-    false,
-  );
+  assert.equal(idahoBody.races.some((item: Race) => item.raceId === "2024-house-ID-01"), false);
   assert.equal(idahoBody.races.every((item: Race) => item.raceId.startsWith("2026-")), true);
 
   const tool = await executeChatTool(
@@ -361,14 +299,8 @@ test("year selects the race list and a mismatched race id is omitted", async () 
   if (!explicit.ok) return;
   assert.deepEqual(explicit.content.cycles, [2024]);
   const explicitRaces = explicit.content.races as Array<{ raceId: string }>;
-  assert.equal(
-    explicitRaces.some((item) => item.raceId === "2024-senate-KY"),
-    true,
-  );
-  assert.equal(
-    explicitRaces.some((item) => item.raceId.startsWith("2026-")),
-    false,
-  );
+  assert.equal(explicitRaces.some((item) => item.raceId === "2024-senate-KY"), true);
+  assert.equal(explicitRaces.some((item) => item.raceId.startsWith("2026-")), false);
 });
 
 test("Ask year is an alias, plain-language questions use the model, and failures carry a code", async () => {
@@ -409,10 +341,7 @@ test("Ask year is an alias, plain-language questions use the model, and failures
 
   const hung = (async () => {
     await new Promise((resolve) => setTimeout(resolve, 80));
-    return {
-      stopReason: "end_turn",
-      message: { role: "assistant" as const, content: [{ text: "late" }] },
-    };
+    return { stopReason: "end_turn", message: { role: "assistant" as const, content: [{ text: "late" }] } };
   }) as ConverseFn;
   const timed = await postChat(
     post({ message: "Summarize the California Senate race." }),
@@ -428,10 +357,7 @@ test("Ask year is an alias, plain-language questions use the model, and failures
     post({ message: "Summarize the California Senate race." }),
     chatDeps(
       new MemoryVoterRepository(),
-      async () => ({
-        stopReason: "max_tokens",
-        message: { role: "assistant", content: [{ text: "partial" }] },
-      }),
+      async () => ({ stopReason: "max_tokens", message: { role: "assistant", content: [{ text: "partial" }] } }),
     ),
   );
   assert.equal(incomplete.status, 503);
@@ -441,8 +367,7 @@ test("Ask year is an alias, plain-language questions use the model, and failures
   assert.equal(incompleteBody.message, CHAT_INCOMPLETE_MESSAGE);
 
   const spec = openApiDocument("https://voter.example");
-  assert.match(spec, /timeout/);
-  assert.match(spec, /model_unavailable/);
-  assert.match(spec, /hasCandidates/);
-  assert.match(spec, /multiFiling/);
+  for (const pattern of [
+    /timeout/, /model_unavailable/, /hasCandidates/, /multiFiling/,
+  ]) assert.match(spec, pattern);
 });

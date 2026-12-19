@@ -1,6 +1,6 @@
-import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
-import { Crumbs, NextNote } from "@/components/tv/bits";
+import { Crumbs, NextNote } from "@/components/ui/Guide";
 import { CountyJump } from "@/components/tv/client/CountyJump";
 import { LocalOffices } from "@/components/tv/client/LocalOffices";
 import { LocalGovernmentsSection } from "@/components/tv/LocalGovernments";
@@ -9,7 +9,7 @@ import { stateMap } from "@/lib/geo/state-maps";
 import { LOCAL_CATEGORIES, countySlug, localOffices } from "@/lib/local/offices";
 import { stateConfig, statePath } from "@/lib/states";
 
-export const metadata: Metadata = { alternates: { canonical: "/local" }, title: "Local races" };
+export const metadata = buildMetadata("Local races", "/local");
 export const revalidate = 3600;
 
 export default async function LocalPage() {
@@ -32,9 +32,7 @@ export default async function LocalPage() {
       <section className="sec" aria-labelledby="h-types">
         <div className="sec-head">
           <div>
-            <h2 id="h-types" className="sec-t">
-              Offices {state.name} voters elect
-            </h2>
+            <h2 id="h-types" className="sec-t">Offices {state.name} voters elect</h2>
             <p className="sec-sub">County, city, court, school and special district seats.</p>
           </div>
         </div>
@@ -49,9 +47,7 @@ export default async function LocalPage() {
         <summary>All {counties.length} counties</summary>
         <ul className="lc-list" role="list">
           {counties.map((county) => (
-            <li key={county.slug}>
-              <Link href={`/local/${county.slug}`}>{county.name}</Link>
-            </li>
+            <li key={county.slug}><Link href={`/local/${county.slug}`}>{county.name}</Link></li>
           ))}
         </ul>
       </details>

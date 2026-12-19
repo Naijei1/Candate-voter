@@ -2,8 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { GetCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import type { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
-import { buildSetExpression } from "../src/lib/data/expressions";
-import { toWatermarkItem } from "../src/lib/data/items";
+import { buildSetExpression, toWatermarkItem } from "../src/lib/data/mappers";
 import { createDynamoRepository } from "../src/lib/data/repository";
 import { runIngest } from "../src/lib/ingest/run";
 import type { IngestWatermark } from "../src/lib/types";
@@ -38,10 +37,7 @@ test("watermark upsert expression always sets updatedAt", () => {
   const expression = buildSetExpression(attributesOf(item));
   assert.equal(expression.ExpressionAttributeValues[":updatedAt"], writtenAt);
   assert.match(expression.UpdateExpression, /#updatedAt = :updatedAt/);
-  assert.match(
-    expression.UpdateExpression,
-    /#createdAt = if_not_exists\(#createdAt, :updatedAt\)/,
-  );
+  assert.match(expression.UpdateExpression, /#createdAt = if_not_exists\(#createdAt, :updatedAt\)/);
   assert.equal(item.pk, "INGEST#F2");
   assert.equal(item.sk, "WATERMARK");
 });
@@ -65,10 +61,7 @@ test("saveWatermark and other ingest upserts send updatedAt", async () => {
     },
   } as unknown as DynamoDBDocumentClient;
 
-  const repo = createDynamoRepository({
-    tableName: "candate-voter",
-    client,
-  });
+  const repo = createDynamoRepository({ tableName: "candate-voter", client });
 
   await repo.saveWatermark(cursor());
 
@@ -93,15 +86,7 @@ test("saveWatermark and other ingest upserts send updatedAt", async () => {
     ],
   };
 
-  await runIngest({
-    repo,
-    fec: {
-      async *iterateForm2() {
-        yield page;
-      },
-    },
-    now: () => new Date(writtenAt),
-  });
+  await runIngest({ repo, fec: { async *iterateForm2() { yield page; } }, now: () => new Date(writtenAt) });
 
   assert.ok(updates.length >= 4);
   for (const update of updates) {
@@ -110,9 +95,7 @@ test("saveWatermark and other ingest upserts send updatedAt", async () => {
     assert.ok(updatedAt && String(updatedAt).length > 0);
   }
 
-  const watermarkWrites = updates.filter(
-    (update) => update.Key?.pk === "INGEST#F2" && update.Key?.sk === "WATERMARK",
-  );
+  const watermarkWrites = updates.filter((update) => update.Key?.pk === "INGEST#F2" && update.Key?.sk === "WATERMARK");
   assert.ok(watermarkWrites.length >= 2);
   for (const update of watermarkWrites) {
     assert.equal(update.ExpressionAttributeValues?.[":updatedAt"], writtenAt);

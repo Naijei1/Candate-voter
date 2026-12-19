@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { PartyTag } from "./bits";
-import { Icon } from "./Icon";
+import { PartyTag } from "@/components/ui/Guide";
+import { Icon } from "@/components/ui/Icon";
 import { initials } from "@/lib/tv/party";
 import type { PersonView, RaceView } from "@/lib/tv/people";
 import { isWinner } from "@/lib/tv/results-gate";
@@ -51,10 +51,7 @@ export function RaceRow({ race, yours }: { race: RaceView; yours?: boolean }) {
       <span className="num" aria-hidden="true">
         {race.office === "senate" ? "S" : race.district === "00" ? "AL" : Number(race.district)}
       </span>
-      <span className="rt">
-        <b>{race.title}</b>
-        <span>{count(race.people.length)}</span>
-      </span>
+      <span className="rt"><b>{race.title}</b><span>{count(race.people.length)}</span></span>
       <span className="faces" aria-hidden="true">
         {race.people.map((person) => (
           <span className={`face${person.photo ? "" : " noimg"}`} key={person.id}>

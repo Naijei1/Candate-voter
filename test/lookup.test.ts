@@ -1,3 +1,4 @@
+import { makeRace as race } from "./fixtures/factories";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
@@ -6,36 +7,16 @@ import { getZipLookup } from "../src/lib/api/handlers";
 import { llmsText } from "../src/lib/api/llms";
 import { openApiDocument } from "../src/lib/api/openapi-document";
 import { parseZipLookupQuery } from "../src/lib/api/zip-query";
-import {
-  ZipLookupError,
-  censusZipDistricts,
-  clearZipDistrictCache,
-  resolveDistricts,
-} from "../src/lib/geo/zip-districts";
+import { ZipLookupError, censusZipDistricts, clearZipDistrictCache, resolveDistricts } from "../src/lib/geo/zip-districts";
 import type { Race } from "../src/lib/types";
 
 const KEY = "test-key";
-
-function race(partial: Pick<Race, "raceId" | "office" | "cycle" | "title"> & Partial<Race>): Race {
-  return {
-    state: null,
-    district: null,
-    jurisdiction: "United States",
-    sourceUrl: "https://www.fec.gov/data/elections/",
-    updatedAt: "2026-10-26T05:00:00.000Z",
-    ...partial,
-  };
-}
 
 function deps(
   repo: MemoryVoterRepository,
   lookupZip: ApiDeps["lookupZip"],
 ): ApiDeps {
-  return {
-    env: { CANDATE_API_KEY: KEY },
-    repository: () => repo,
-    lookupZip,
-  };
+  return { env: { CANDATE_API_KEY: KEY }, repository: () => repo, lookupZip };
 }
 
 function authed(url: string): Request {
@@ -55,21 +36,12 @@ test("year is required and cycle is an alias", () => {
     parseZipLookupQuery(new URL("https://voter.example/api/v1/lookup/zip?zip=40502&year=2026&cycle=2028")).ok,
     false,
   );
-  assert.equal(
-    parseZipLookupQuery(new URL("https://voter.example/api/v1/lookup/zip?zip=4050&year=2026")).ok,
-    false,
-  );
+  assert.equal(parseZipLookupQuery(new URL("https://voter.example/api/v1/lookup/zip?zip=4050&year=2026")).ok, false);
 });
 
 test("district resolution keeps one state and maps at-large codes to 00", () => {
   assert.deepEqual(
-    resolveDistricts(
-      { postal: "KY", fips: "21" },
-      [
-        { fips: "21", district: "06" },
-        { fips: "47", district: "05" },
-      ],
-    ),
+    resolveDistricts({ postal: "KY", fips: "21" }, [{ fips: "21", district: "06" }, { fips: "47", district: "05" }]),
     { state: "KY", districts: ["06"] },
   );
   assert.equal(resolveDistricts("conflict", [{ fips: "21", district: "06" }]), null);
@@ -79,19 +51,10 @@ test("district resolution keeps one state and maps at-large codes to 00", () => 
     districts: ["00"],
   });
   assert.deepEqual(
-    resolveDistricts(null, [
-      { fips: "48", district: "33" },
-      { fips: "48", district: "30" },
-    ]),
+    resolveDistricts(null, [{ fips: "48", district: "33" }, { fips: "48", district: "30" }]),
     { state: "TX", districts: ["30", "33"] },
   );
-  assert.equal(
-    resolveDistricts(null, [
-      { fips: "48", district: "30" },
-      { fips: "21", district: "06" },
-    ]),
-    null,
-  );
+  assert.equal(resolveDistricts(null, [{ fips: "48", district: "30" }, { fips: "21", district: "06" }]), null);
 });
 
 test("census lookup reads a ZCTA, drops the neighboring state, and caches", async () => {
@@ -112,9 +75,7 @@ test("census lookup reads a ZCTA, drops the neighboring state, and caches", asyn
       });
     }
     if (url.includes("/80/query")) {
-      return Response.json({
-        features: [{ attributes: { STATE: "21", STUSAB: "KY" } }],
-      });
+      return Response.json({ features: [{ attributes: { STATE: "21", STUSAB: "KY" } }] });
     }
     if (url.includes("/54/query")) {
       return Response.json({
@@ -150,9 +111,7 @@ test("census lookup returns every district a ZIP overlaps", async () => {
       });
     }
     if (url.includes("/80/query")) {
-      return Response.json({
-        features: [{ attributes: { STATE: "48", STUSAB: "TX" } }],
-      });
+      return Response.json({ features: [{ attributes: { STATE: "48", STUSAB: "TX" } }] });
     }
     return Response.json({
       features: [
@@ -161,10 +120,7 @@ test("census lookup returns every district a ZIP overlaps", async () => {
       ],
     });
   };
-  assert.deepEqual(await censusZipDistricts("75201", fetchImpl), {
-    state: "TX",
-    districts: ["30", "33"],
-  });
+  assert.deepEqual(await censusZipDistricts("75201", fetchImpl), { state: "TX", districts: ["30", "33"] });
   clearZipDistrictCache();
 });
 
@@ -225,10 +181,7 @@ test("lookup route returns the frontend ZIP contract and stored races", async ()
   assert.deepEqual(body.districts, [{ district: "06", raceId: "2026-house-KY-06" }]);
   assert.equal(body.senateRaceId, "2026-senate-KY");
   assert.deepEqual(body.raceIds, ["2026-senate-KY", "2026-house-KY-06"]);
-  assert.deepEqual(
-    body.races.map((item: Race) => item.raceId),
-    ["2026-senate-KY", "2026-house-KY-06"],
-  );
+  assert.deepEqual(body.races.map((item: Race) => item.raceId), ["2026-senate-KY", "2026-house-KY-06"]);
   assert.equal(body.races[1].district, "06");
 });
 
@@ -256,10 +209,7 @@ test("a multi-district ZIP lists every race id and omits rows that are not store
   ]);
   assert.equal(body.senateRaceId, "2026-senate-TX");
   assert.deepEqual(body.raceIds, ["2026-senate-TX", "2026-house-TX-30", "2026-house-TX-33"]);
-  assert.deepEqual(
-    body.races.map((item: Race) => item.raceId),
-    ["2026-house-TX-30"],
-  );
+  assert.deepEqual(body.races.map((item: Race) => item.raceId), ["2026-house-TX-30"]);
 });
 
 test("delegate districts use at-large 00 and have no Senate id", async () => {
@@ -288,10 +238,7 @@ test("unknown and invalid ZIPs do not invent a district", async () => {
   );
   assert.equal(unauthenticated.status, 401);
 
-  const invalid = await getZipLookup(
-    authed("https://voter.example/api/v1/lookup/zip?zip=4050&year=2026"),
-    calls,
-  );
+  const invalid = await getZipLookup(authed("https://voter.example/api/v1/lookup/zip?zip=4050&year=2026"), calls);
   assert.equal(invalid.status, 400);
   assert.deepEqual(await invalid.json(), {
     error: "bad_request",
@@ -343,11 +290,10 @@ test("a stalled Census lookup rejects inside the budget", async () => {
 
 test("openapi and llms.txt document ZIP lookup and the scoreboard fields", () => {
   const spec = openApiDocument("https://voter.example");
-  assert.match(spec, /\/api\/v1\/lookup\/zip:/);
-  assert.match(spec, /zip: "40502"/);
-  assert.match(spec, /senateRaceId: "2026-senate-KY"/);
-  assert.match(spec, /Plain scoreboard fields/);
-  assert.match(spec, /no per-race `candidateCount`/);
+  for (const pattern of [
+    /\/api\/v1\/lookup\/zip:/, /zip: "40502"/, /senateRaceId: "2026-senate-KY"/, /Plain scoreboard fields/,
+    /no per-race `candidateCount`/,
+  ]) assert.match(spec, pattern);
   assert.equal(spec.includes("GOOGLE_CIVIC_API_KEY"), false);
   const text = llmsText({ origin: "https://voter.example", basePath: "" });
   assert.match(text, /\/api\/v1\/lookup\/zip\?zip=40502&year=2026/);

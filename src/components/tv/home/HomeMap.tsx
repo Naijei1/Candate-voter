@@ -12,9 +12,7 @@ export function HomeMap() {
   return (
     <section className="hs hs-map" id="start-here" aria-labelledby="h-map">
       <div className="wrap" id="map">
-        <SectionLead id="h-map" title="Start here">
-          Enter your ZIP code, or pick any state on the map.
-        </SectionLead>
+        <SectionLead id="h-map" title="Start here">Enter your ZIP code, or pick any state on the map.</SectionLead>
         <ZipFinder cycle={state.cycle} races={zipRaceIndex(state)} />
         <ElectionMap data={electionMapData(state)} states={states} usMap={<UsGeoMap states={states} zoomable idBase="home-map" label="United States map. Select any state to zoom in." />} />
       </div>

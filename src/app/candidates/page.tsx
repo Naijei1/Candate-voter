@@ -1,14 +1,14 @@
-import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
-import { Crumbs } from "@/components/tv/bits";
+import { Crumbs } from "@/components/ui/Guide";
 import { ExtLink } from "@/components/tv/ExtLink";
-import { Icon } from "@/components/tv/Icon";
+import { Icon } from "@/components/ui/Icon";
 import { RaceCards } from "@/components/tv/RaceCard";
 import { KY_BALLOT_SOURCES } from "@/lib/site/ky-ballot";
 import { stateConfig } from "@/lib/states";
 import { allRaces } from "@/lib/tv/people";
 
-export const metadata: Metadata = { alternates: { canonical: "/candidates" }, title: "Candidates" };
+export const metadata = buildMetadata("Candidates", "/candidates");
 export const revalidate = 3600;
 
 export default function CandidatesPage() {

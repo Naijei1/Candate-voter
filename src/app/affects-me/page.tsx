@@ -1,12 +1,10 @@
-import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import { HomeAffects } from "@/components/tv/home/HomeAffects";
 
-export const metadata: Metadata = { alternates: { canonical: "/affects-me" }, title: "Affects Me" };
+export const metadata = buildMetadata("Affects Me", "/affects-me");
 
 export default function AffectsMePage() {
   return (
-    <div className="page-root">
-      <HomeAffects headingLevel={1} />
-    </div>
+    <div className="page-root"><HomeAffects headingLevel={1} /></div>
   );
 }

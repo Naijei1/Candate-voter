@@ -323,9 +323,7 @@ export function personRecord(person: PersonView): PersonRecord {
   }
 
   const covered = new Set(stances.map((stance) => stance.issueId));
-  const missingIssues = stanceIssues()
-    .filter((issue) => !covered.has(issue.id))
-    .map((issue) => issue.label);
+  const missingIssues = stanceIssues().filter((issue) => !covered.has(issue.id)).map((issue) => issue.label);
   return { profile, facts, claims, missingIssues, stances };
 }
 
@@ -339,9 +337,7 @@ export function backgroundParts(person: PersonView): Array<{ says: boolean; text
   }
   const campaign = career.filter((entry) => !checked.includes(entry));
   if (campaign.length > 0) {
-    return [...campaign]
-      .sort((a, b) => a.startYear - b.startYear)
-      .slice(0, 2)
+    return [...campaign].sort((a, b) => a.startYear - b.startYear).slice(0, 2)
       .map((entry) => ({ says: true, text: entry.text, muted: `(${yearsLabel(entry)})` }));
   }
   if (profile.bio) return [{ says: false, text: profile.bio.text }];

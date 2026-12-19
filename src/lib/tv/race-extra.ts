@@ -24,8 +24,7 @@ export function raceTimeline(race: RaceView): TimelineItem[] {
   const state = stateConfig();
   for (const person of race.people) {
     const fecId = person.funding?.candidateId ?? person.id;
-    const latest = feed.reports
-      .filter((report) => report.candidateId === fecId && report.receiptDate && report.sourceUrl)
+    const latest = feed.reports.filter((report) => report.candidateId === fecId && report.receiptDate && report.sourceUrl)
       .sort((a, b) => (b.receiptDate ?? "").localeCompare(a.receiptDate ?? ""))[0];
     if (latest) {
       items.push({

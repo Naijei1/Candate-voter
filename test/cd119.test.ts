@@ -16,14 +16,7 @@ import {
 } from "../src/lib/geo/cd119";
 import type { Race } from "../src/lib/types";
 
-const index = JSON.parse(
-  readFileSync(new URL("../public/geo/cd119/index.json", import.meta.url), "utf8"),
-) as {
-  source: string;
-  vintage: number;
-  congress: number;
-  states: Record<string, string[]>;
-};
+const index = JSON.parse(readFileSync(new URL("../public/geo/cd119/index.json", import.meta.url), "utf8")) as { source: string; vintage: number; congress: number; states: Record<string, string[]>; };
 
 test("cd119 asset is the 2024 Census file for 50 states and 435 districts", () => {
   assert.equal(index.source, CD119_SOURCE);
@@ -105,18 +98,7 @@ test("a district feature projects to an even-odd path", () => {
       {
         type: "Feature" as const,
         properties: { district: "01", state: "KY" },
-        geometry: {
-          type: "Polygon" as const,
-          coordinates: [
-            [
-              [-89, 39],
-              [-82, 39],
-              [-82, 36],
-              [-89, 36],
-              [-89, 39],
-            ],
-          ],
-        },
+        geometry: { type: "Polygon" as const, coordinates: [[[-89, 39], [-82, 39], [-82, 36], [-89, 36], [-89, 39]]] },
       },
     ],
   };
@@ -131,10 +113,7 @@ test("a district feature projects to an even-odd path", () => {
   assert.equal(isCdFeatureCollection(ky), true);
   if (!isCdFeatureCollection(ky)) return;
   const paths = projectCollection(ky);
-  assert.deepEqual(
-    paths.map((item) => item.district),
-    ["01", "02", "03", "04", "05", "06"],
-  );
+  assert.deepEqual(paths.map((item) => item.district), ["01", "02", "03", "04", "05", "06"]);
   assert.ok(paths.every((item) => item.d.includes("M") && item.d.includes("Z")));
 });
 

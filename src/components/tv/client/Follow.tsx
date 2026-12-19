@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useSession } from "@/components/site/SessionProvider";
 import { followTarget, matches } from "@/lib/users/follow-keys";
 import type { FollowType } from "@/lib/users/follows";
-import { Icon } from "../Icon";
+import { Icon } from "@/components/ui/Icon";
 import { SAVED_EVENT, savedKeys, toast, setSaved } from "./device";
 
 export function FollowButton({ id, name, type, label = "Follow", className = "btn pill-o follow" }: { type?: FollowType; id: string; name: string; label?: string; className?: string }) {

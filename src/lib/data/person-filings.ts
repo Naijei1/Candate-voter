@@ -37,12 +37,7 @@ function contestPlace(
   return { cycle, state: null, district: null, office };
 }
 
-type AlternateLike = {
-  candidateId: string;
-  fecCandidateId: string | null;
-  partyCode: string | null;
-  partyLabel: string;
-};
+type AlternateLike = { candidateId: string; fecCandidateId: string | null; partyCode: string | null; partyLabel: string; };
 
 export type PersonRow = {
   candidateId: string;
@@ -68,10 +63,7 @@ export function personFilingsForRow(row: PersonRow): PersonFiling[] {
       partyLabel: row.partyLabel,
       raceId: row.raceId,
     },
-    ...(row.alternateFilings ?? []).map((alternate) => ({
-      ...alternate,
-      raceId: row.raceId,
-    })),
+    ...(row.alternateFilings ?? []).map((alternate) => ({ ...alternate, raceId: row.raceId })),
   ];
   return dedupeFilings(
     rows.map((item) => ({
@@ -105,14 +97,8 @@ export function linkPersonFilings<T extends PersonRow>(rows: readonly T[]): T[] 
   return prepared.map((item) => {
     const filings = dedupeFilings(item.key ? (groups.get(item.key) ?? item.filings) : item.filings);
     const writeIn =
-      filings.some((filing) => filing.writeIn) ||
-      isWriteInParty(item.row.partyCode, item.row.partyLabel);
-    return {
-      ...item.row,
-      filings,
-      writeIn,
-      multiFiling: filings.length > 1,
-    };
+      filings.some((filing) => filing.writeIn) || isWriteInParty(item.row.partyCode, item.row.partyLabel);
+    return { ...item.row, filings, writeIn, multiFiling: filings.length > 1 };
   });
 }
 
@@ -125,7 +111,5 @@ function dedupeFilings(filings: readonly PersonFiling[]): PersonFiling[] {
     seen.add(key);
     unique.push(filing);
   }
-  return unique.sort(
-    (a, b) => a.raceId.localeCompare(b.raceId) || (a.fecId ?? "").localeCompare(b.fecId ?? ""),
-  );
+  return unique.sort((a, b) => a.raceId.localeCompare(b.raceId) || (a.fecId ?? "").localeCompare(b.fecId ?? ""));
 }

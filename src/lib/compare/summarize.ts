@@ -38,8 +38,7 @@ const BANNED: readonly RegExp[] = [
 const banned = (text: string): boolean => BANNED.some((pattern) => pattern.test(text));
 
 function compareUserMessage(basis: CompareBasis): string {
-  const lines = basis.evidence
-    .filter((row) => row.personId)
+  const lines = basis.evidence.filter((row) => row.personId)
     .map((row) => `${row.id} | ${row.personName} | ${row.kind}${row.issue ? ` | ${row.issue}` : ""} | ${row.text}`);
   const topic = basis.topic ? `\nTopic: ${basis.topic}.` : "";
   return `Race: ${basis.title}, Kentucky, November 3, 2026.\nCandidates: ${basis.people.map((person) => person.name).join("; ")}.${topic}\nRecords:\n${lines.join("\n")}`;
@@ -111,9 +110,7 @@ export async function summarizeRace(
       console.warn("compare summary ended early:", basis.raceId, response.stopReason);
       return recordsOnlySummary(basis, null);
     }
-    const text = response.message.content
-      .map((block) => ("text" in block ? block.text : ""))
-      .join("");
+    const text = response.message.content.map((block) => ("text" in block ? block.text : "")).join("");
     const parsed = parseModelJson(text);
     if (!parsed) {
       console.warn("compare summary returned invalid JSON:", basis.raceId);

@@ -2,12 +2,7 @@ import type { CongressMember } from "./legislators";
 
 export type SocialPlatform = "x" | "facebook" | "youtube" | "instagram";
 
-export type SocialLink = {
-  platform: SocialPlatform;
-  network: string;
-  href: string;
-  handle: string;
-};
+export type SocialLink = { platform: SocialPlatform; network: string; href: string; handle: string; };
 
 const NETWORK: Record<SocialPlatform, string> = { x: "X", facebook: "Facebook", youtube: "YouTube", instagram: "Instagram" };
 

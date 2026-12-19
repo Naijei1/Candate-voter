@@ -1,3 +1,4 @@
+import { pageSource } from "./helpers/source";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -6,10 +7,7 @@ import { stateMap } from "../src/lib/geo/state-maps";
 
 test("the local office inventory covers all 50 states in five filter groups", () => {
   assert.equal(localOfficeStates().length, 50);
-  assert.deepEqual(
-    LOCAL_CATEGORIES.map((row) => row.label),
-    ["County", "City", "Judicial", "School", "Special Districts"],
-  );
+  assert.deepEqual(LOCAL_CATEGORIES.map((row) => row.label), ["County", "City", "Judicial", "School", "Special Districts"]);
   for (const code of localOfficeStates()) {
     const state = localOffices(code);
     assert.ok(state, code);
@@ -60,7 +58,7 @@ test("every Kentucky county has a local page and a clerk link, and no invented c
   assert.equal(countySlug("McCracken"), "mccracken");
   assert.ok(counties.every((county) => county.clerkUrl?.startsWith("https://") || county.clerkUrl?.startsWith("http://")));
   assert.ok(stateMap().clerkSource?.startsWith("https://elect.ky.gov/"));
-  const page = readFileSync("src/app/local/[county]/page.tsx", "utf8");
+  const page = pageSource("local/[county]");
   const cards = readFileSync("src/components/tv/client/LocalOffices.tsx", "utf8");
   assert.match(page, /Official county clerk ballots/);
   assert.match(page, /<NextNote>/);

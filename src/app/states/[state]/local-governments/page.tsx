@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Crumbs } from "@/components/tv/bits";
+import { Crumbs } from "@/components/ui/Guide";
 import {
   CountyBoardPanel,
   GovernmentFilters,
@@ -92,9 +92,7 @@ export default async function LocalGovernmentsPage({ params, searchParams }: Pag
       </p>
 
       <section className="sec" aria-labelledby="h-lg-search">
-        <h2 id="h-lg-search" className="sr">
-          Search and filter
-        </h2>
+        <h2 id="h-lg-search" className="sr">Search and filter</h2>
         <GovernmentFilters code={code} counties={countyNames(state)} kinds={kinds} values={filters} idPrefix="lgp" />
         <div className="chips lg-chips" role="group" aria-label="Filter by type">
           <Link className="chip" aria-current={type === "" ? "true" : undefined} data-active={type === "" ? "true" : undefined} href={governmentsHref(code, { q, county })}>
@@ -119,9 +117,7 @@ export default async function LocalGovernmentsPage({ params, searchParams }: Pag
             {active.length ? <p className="sec-sub">Showing {active.join(" · ")}</p> : null}
           </div>
           {active.length ? (
-            <Link className="viewall" href={governmentsHref(code)}>
-              Clear filters
-            </Link>
+            <Link className="viewall" href={governmentsHref(code)}>Clear filters</Link>
           ) : null}
         </div>
         {result.total === 0 ? <p className="em-soon">No local governments match. Try a shorter name or another county.</p> : <GovernmentList page={result} />}
@@ -134,9 +130,7 @@ export default async function LocalGovernmentsPage({ params, searchParams }: Pag
         <ul className="lg-sources" role="list">
           {sources.map((source) => (
             <li key={source.id}>
-              <ExtLink className="xl" href={source.url} icon>
-                {source.name}
-              </ExtLink>{" "}
+              <ExtLink className="xl" href={source.url} icon>{source.name}</ExtLink>{" "}
               — {source.covers} License: {source.license}. As of {source.asOf}.
             </li>
           ))}
@@ -145,9 +139,7 @@ export default async function LocalGovernmentsPage({ params, searchParams }: Pag
           A blank means the source did not report it. “Dormant” is Census’s status for a unit with no recent activity. Governing-body labels are descriptive and may differ from local charters. “×2” means two offices with that title.
         </p>
       </details>
-      <p className="page-f">
-        <Link href={statePage}>Back to {config.name}</Link>
-      </p>
+      <p className="page-f"><Link href={statePage}>Back to {config.name}</Link></p>
     </div>
   );
 }

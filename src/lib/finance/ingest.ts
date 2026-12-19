@@ -1,4 +1,4 @@
-import { includesCandidateState } from "../data/candidate-states";
+import { includesCandidateState } from "../data/states";
 import type { VoterRepository } from "../data/repository";
 import { FecApiError, type FecClient } from "../fec/client";
 import { mapCandidateCycleTotal, mapCommitteeReport, mapScheduleEByCandidate, principalCommittee } from "./map";
@@ -20,13 +20,7 @@ export type TotalsIngestSummary = {
   cursorCandidateId: string | null;
 };
 
-type WorkItem = {
-  cycle: number;
-  fecId: string;
-  raceId: string;
-  name: string;
-  state: string;
-};
+type WorkItem = { cycle: number; fecId: string; raceId: string; name: string; state: string; };
 
 type TotalsClient = Pick<FecClient, "getCandidateTotals" | "getCandidateCommittees" | "getScheduleEByCandidate" | "iterateCommitteeReports"> & {
   iterateCandidateTotals?: FecClient["iterateCandidateTotals"];
@@ -141,11 +135,7 @@ export async function runTotalsIngest(options: {
       }
       const outsideRows = await options.fec.getScheduleEByCandidate(item.fecId, item.cycle);
       for (const row of outsideRows) {
-        const outside = mapScheduleEByCandidate(row, {
-          raceId: item.raceId,
-          candidateName: item.name,
-          updatedAt,
-        });
+        const outside = mapScheduleEByCandidate(row, { raceId: item.raceId, candidateName: item.name, updatedAt });
         if (!outside) {
           skipped += 1;
           continue;

@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
-import { Crumbs } from "@/components/tv/bits";
+import { Crumbs } from "@/components/ui/Guide";
 import { HomeCompare } from "@/components/tv/home/HomeCompare";
-import { Icon } from "@/components/tv/Icon";
+import { Icon } from "@/components/ui/Icon";
 import { section } from "@/lib/tv/nav";
 
-export const metadata: Metadata = { alternates: { canonical: "/compare" }, title: "Compare" };
+export const metadata = buildMetadata("Compare", "/compare");
 
 export default function ComparePage() {
   return (

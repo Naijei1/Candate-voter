@@ -130,12 +130,7 @@ export function comparisonOnTopic(basis: CompareBasis, topic: string): CompareBa
   };
 }
 
-export type CompareOption = {
-  raceId: string;
-  title: string;
-  know: Claim[];
-  ballot: Evidence[];
-};
+export type CompareOption = { raceId: string; title: string; know: Claim[]; ballot: Evidence[]; };
 
 export function compareOption(basis: CompareBasis): CompareOption {
   return {
@@ -154,9 +149,7 @@ export { REFUSALS } from "./refusals";
 
 function pastBallotNote(note: string, now = new Date()): string {
   if (!kentuckyPollsClosed(now)) return note;
-  return note
-    .replace(/\bis not a candidate\b/g, "was not a candidate")
-    .replace(/\bis running\b/g, "was running");
+  return note.replace(/\bis not a candidate\b/g, "was not a candidate").replace(/\bis running\b/g, "was running");
 }
 
 export function candidatesWithEvidence(basis: CompareBasis): number {

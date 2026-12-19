@@ -1,10 +1,4 @@
-import {
-  candidateTotalsUrl,
-  fecImagePdf,
-  scheduleEUrl,
-  type FinanceDirect,
-  type FinanceOutside,
-} from "./model";
+import { candidateTotalsUrl, fecImagePdf, scheduleEUrl, type FinanceDirect, type FinanceOutside } from "./model";
 
 export type FinanceContext = {
   raceId: string | null;

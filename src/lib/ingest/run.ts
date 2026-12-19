@@ -1,4 +1,4 @@
-import { includesCandidateState } from "../data/candidate-states";
+import { includesCandidateState } from "../data/states";
 import { presidentialPersonKey } from "../data/dedupe";
 import { mapForm2Filing, normalizeLoadTimestamp } from "../fec/map-form2";
 import type { FecClient } from "../fec/client";

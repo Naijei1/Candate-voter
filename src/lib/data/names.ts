@@ -2,18 +2,7 @@ const PLACEHOLDER = /^(?:n\/a|n\.a\.)$/i;
 const INITIALS = /^(?:[A-Za-z]\.){1,4}$/;
 const ROMAN = /^(?:II|III|IV|VI|VII|VIII|IX|XI|XII)$/i;
 const SUFFIX: Record<string, string> = { JR: "Jr.", SR: "Sr." };
-const PARTICLES = new Set([
-  "van",
-  "von",
-  "de",
-  "da",
-  "di",
-  "del",
-  "della",
-  "la",
-  "le",
-  "du",
-]);
+const PARTICLES = new Set(["van", "von", "de", "da", "di", "del", "della", "la", "le", "du"]);
 
 export function isPlaceholderName(value: string | null | undefined): boolean {
   const text = value?.trim() ?? "";

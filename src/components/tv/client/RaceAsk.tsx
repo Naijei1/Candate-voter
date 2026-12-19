@@ -6,7 +6,7 @@ import { MarkdownAnswer } from "@/components/chat/MarkdownAnswer";
 import { ChatCancelled, postChatMessage, type ChatCallResult } from "@/lib/chat/browser";
 import { buildChatRequestBody } from "@/lib/chat/ui";
 import { ExtLink } from "../ExtLink";
-import { Icon } from "../Icon";
+import { Icon } from "@/components/ui/Icon";
 
 type Turn = { question: string; result: ChatCallResult | null };
 

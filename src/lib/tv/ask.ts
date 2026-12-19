@@ -45,11 +45,7 @@ function comparePath(race: RaceView): string {
 }
 
 function nameWords(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/"[^"]*"/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  return name.toLowerCase().replace(/"[^"]*"/g, " ").replace(/\s+/g, " ").trim();
 }
 
 function fullNames(name: string): string[] {

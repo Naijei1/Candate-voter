@@ -16,14 +16,10 @@ function Member({ member }: { member: CongressMember }) {
   return (
     <li className={`dg-m${partyClass(member.party)}`}>
       <b>{member.name}</b>
-      <span>
-        {seatLabel(member)} · {member.party}
-      </span>
+      <span>{seatLabel(member)} · {member.party}</span>
       <span className="sm">Term ends {dayLabel(member.termEnd)}</span>
       {member.url ? (
-        <ExtLink className="xl" href={member.url} icon>
-          Official website
-        </ExtLink>
+        <ExtLink className="xl" href={member.url} icon>Official website</ExtLink>
       ) : null}
       <SocialLinks name={member.name} social={member.social} />
       <CommitteeRoles bioguide={member.bioguide} name={member.name} />
@@ -36,9 +32,7 @@ export function DelegationList({ delegation, stateName, headingId = "h-dg" }: { 
     <section className="sec" aria-labelledby={headingId} id="delegation">
       <div className="sec-head">
         <div>
-          <h2 id={headingId} className="sec-t">
-            {stateName} in Congress now
-          </h2>
+          <h2 id={headingId} className="sec-t">{stateName} in Congress now</h2>
           <p className="sec-sub">
             {delegation.senators.length} U.S. Senators and {delegation.representatives.length} U.S. Representatives serving today.
           </p>
@@ -60,9 +54,7 @@ export function DelegationList({ delegation, stateName, headingId = "h-dg" }: { 
       </ul>
       <p className="src">
         Source:{" "}
-        <ExtLink className="xl" href={CONGRESS_SOURCE.href} icon>
-          {CONGRESS_SOURCE.name}
-        </ExtLink>{" "}
+        <ExtLink className="xl" href={CONGRESS_SOURCE.href} icon>{CONGRESS_SOURCE.name}</ExtLink>{" "}
         (public domain), checked {dayLabel(CONGRESS_SOURCE.retrievedAt.slice(0, 10))}.
       </p>
       <SocialSourceLine />
@@ -75,9 +67,7 @@ export function FederalRaceRow({ race }: { race: FederalRace }) {
   return (
     <li className="fr-r">
       <div className="fr-h">
-        <Link href={`/races/${race.raceId}`}>
-          <b>{race.title}</b>
-        </Link>
+        <Link href={`/races/${race.raceId}`}><b>{race.title}</b></Link>
         <span className="sm">{race.empty ? "No FEC Form 2 filing in our records yet" : `${race.candidates.length} filed with the FEC`}</span>
       </div>
       {race.candidates.length ? (
@@ -85,9 +75,7 @@ export function FederalRaceRow({ race }: { race: FederalRace }) {
           {race.candidates.map((person) => (
             <li key={person.id}>
               {person.fecUrl ? (
-                <ExtLink className="xl" href={person.fecUrl}>
-                  {person.name}
-                </ExtLink>
+                <ExtLink className="xl" href={person.fecUrl}>{person.name}</ExtLink>
               ) : (
                 person.name
               )}{" "}
@@ -106,9 +94,7 @@ export function FederalRaces({ records, stateName, cycle }: { records: FederalRe
     <section className="sec" aria-labelledby="h-fr" id="races">
       <div className="sec-head">
         <div>
-          <h2 id="h-fr" className="sec-t">
-            {stateName} federal races, {cycle}
-          </h2>
+          <h2 id="h-fr" className="sec-t">{stateName} federal races, {cycle}</h2>
           <p className="sec-sub">People who filed FEC Form 2 to run. A filing is not the same as being on the ballot.</p>
         </div>
       </div>
@@ -121,16 +107,12 @@ export function FederalRaces({ records, stateName, cycle }: { records: FederalRe
           </ul>
           <p className="src">
             Source:{" "}
-            <ExtLink className="xl" href="https://www.fec.gov/data/" icon>
-              Federal Election Commission (FEC)
-            </ExtLink>{" "}
+            <ExtLink className="xl" href="https://www.fec.gov/data/" icon>Federal Election Commission (FEC)</ExtLink>{" "}
             Form 2 filings{records.refreshedAt ? `, refreshed ${dayLabel(records.refreshedAt.slice(0, 10))}` : ""}.
           </p>
         </>
       ) : (
-        <p className="em-soon">
-          The FEC filing records for {stateName} did not load. Try again shortly.
-        </p>
+        <p className="em-soon">The FEC filing records for {stateName} did not load. Try again shortly.</p>
       )}
     </section>
   );

@@ -46,10 +46,7 @@ test("maps a presidential Form 2 without storing the street address", () => {
   assert.equal(mapped.candidate.nameAsFiled, "Allen, Lois Willow");
   assert.equal(mapped.candidate.partyAffiliation, "REP");
   assert.equal(mapped.candidate.sourceLoadedAt, "2026-10-25 18:29:15");
-  assert.equal(
-    mapped.candidate.sourceUrl,
-    "https://www.fec.gov/data/candidate/P80011018/",
-  );
+  assert.equal(mapped.candidate.sourceUrl, "https://www.fec.gov/data/candidate/P80011018/");
   assert.equal(mapped.filing.formType, "F2");
   assert.equal(mapped.filing.filingId, "2041802");
   assert.equal(mapped.filing.filedAt, null);
@@ -91,10 +88,7 @@ test("maps a House filing onto a zero-padded district race", () => {
   assert.equal(mapped.candidate.nameAsFiled, "Doe, Jane");
   assert.equal(mapped.candidate.partyAffiliation, "DEM");
   assert.equal(mapped.loadTimestamp, "2026-01-02 03:04:05");
-  assert.equal(
-    mapped.filing.sourceUrl,
-    "https://docquery.fec.gov/cgi-bin/fecimg/?202601020000000001",
-  );
+  assert.equal(mapped.filing.sourceUrl, "https://docquery.fec.gov/cgi-bin/fecimg/?202601020000000001");
   assert.match(mapped.race.sourceUrl ?? "", /office=H/);
   assert.match(mapped.race.sourceUrl ?? "", /district=07/);
 });
@@ -247,12 +241,7 @@ test("skips filings that cannot form a stable race", () => {
   );
   assert.deepEqual(
     mapForm2Filing(
-      {
-        file_number: 1,
-        load_timestamp: "2026-01-01 00:00:00",
-        candidate_office: "H",
-        election_year: "2026",
-      },
+      { file_number: 1, load_timestamp: "2026-01-01 00:00:00", candidate_office: "H", election_year: "2026" },
       { retrievedAt },
     ),
     { ok: false, reason: "missing-state" },

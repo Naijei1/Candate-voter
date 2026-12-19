@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
-import { Icon } from "../Icon";
+import { Icon } from "@/components/ui/Icon";
 
 export function MenuSheet({ children }: { children: ReactNode }) {
   const dialogRef = useRef<HTMLDialogElement>(null);

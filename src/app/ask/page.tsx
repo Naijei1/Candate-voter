@@ -1,12 +1,12 @@
 import { AskChat } from "@/components/chat/AskChat";
-import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
-import { Crumbs } from "@/components/tv/bits";
+import { Crumbs } from "@/components/ui/Guide";
 import { SAMPLE_QUESTIONS } from "@/components/tv/home/HomeAsk";
 import { federalAskQuestions } from "@/lib/chat/state-copy";
 import { DEFAULT_STATE, hasFullGuide, stateConfig, stateFromParam } from "@/lib/states";
 
-export const metadata: Metadata = { alternates: { canonical: "/ask" }, title: "AI Tool" };
+export const metadata = buildMetadata("AI Tool", "/ask");
 
 type PageProps = { searchParams: Promise<{ q?: string | string[]; state?: string | string[] }> };
 

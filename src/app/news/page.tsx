@@ -1,6 +1,6 @@
-import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
-import { Crumbs } from "@/components/tv/bits";
+import { Crumbs } from "@/components/ui/Guide";
 import { NewsFeed, type FeedCard } from "@/components/tv/client/NewsFeed";
 import { NewsSources } from "@/components/tv/NewsSources";
 import { StatePick } from "@/components/tv/StatePick";
@@ -9,7 +9,7 @@ import { stateConfig } from "@/lib/states";
 import { NEWS_TOPICS, feedLean, feedLevel, isDistrictPage, newsFeed } from "@/lib/tv/news";
 import { allRaces } from "@/lib/tv/people";
 
-export const metadata: Metadata = { alternates: { canonical: "/news" }, title: "News" };
+export const metadata = buildMetadata("News", "/news");
 export const revalidate = 3600;
 
 export default async function NewsPage() {

@@ -10,14 +10,6 @@ export const revalidate = 3600;
 
 export default function HomePage() {
   return (
-    <div className="home">
-      <HomeHero />
-      <HomeMap />
-      <HomeAsk />
-      <HomeNews />
-      <HomeMoney />
-      <HomeRaces />
-      <HomeCompare />
-    </div>
+    <div className="home"><HomeHero /><HomeMap /><HomeAsk /><HomeNews /><HomeMoney /><HomeRaces /><HomeCompare /></div>
   );
 }

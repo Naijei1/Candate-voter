@@ -3,15 +3,12 @@ import { electionStatus } from "@/lib/tv/election";
 import { WHERE_TO_VOTE } from "@/lib/tv/nav";
 import { RESULTS_VISIBLE, winnerName } from "@/lib/tv/results-gate";
 import { ExtLink } from "./ExtLink";
-import { Icon } from "./Icon";
+import { Icon } from "@/components/ui/Icon";
 
 export function WhereToVote({ className = "wtv" }: { className?: string }) {
   const info = stateConfig().voterInfo;
   return (
-    <ExtLink className={className} href={info.href} label={info.label} icon>
-      <Icon name="pin" size="sm" />
-      {WHERE_TO_VOTE}
-    </ExtLink>
+    <ExtLink className={className} href={info.href} label={info.label} icon><Icon name="pin" size="sm" />{WHERE_TO_VOTE}</ExtLink>
   );
 }
 
@@ -27,9 +24,7 @@ export function ElectionStatus({ raceId, where = false }: { raceId?: string; whe
       </p>
       <p className="estat-l">
         {status.over ? (
-          <ExtLink href={state.results.official.href} icon>
-            See official results
-          </ExtLink>
+          <ExtLink href={state.results.official.href} icon>See official results</ExtLink>
         ) : null}
         {where ? <WhereToVote /> : null}
       </p>
@@ -45,9 +40,7 @@ export function ElectionNote({ raceId }: { raceId?: string }) {
   return (
     <p className="enote">
       <b>Election over.</b> {winner ? `Won: ${winner}.` : RESULTS_VISIBLE ? "Winners marked Won." : null}{" "}
-      <ExtLink href={state.results.official.href} icon>
-        See official results
-      </ExtLink>
+      <ExtLink href={state.results.official.href} icon>See official results</ExtLink>
     </p>
   );
 }

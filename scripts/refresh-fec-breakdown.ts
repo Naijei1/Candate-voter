@@ -1,3 +1,4 @@
+import { runCli } from "./_lib/cli";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import feed from "../data/ky-fec-feed-finance.json";
@@ -38,7 +39,4 @@ async function main() {
   console.log(`Wrote ${rows.length} committees to ${path.relative(process.cwd(), OUT)}.`);
 }
 
-main().catch((error) => {
-  console.error(error instanceof Error ? error.message : error);
-  process.exitCode = 1;
-});
+runCli(main);

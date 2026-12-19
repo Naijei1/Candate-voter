@@ -66,7 +66,15 @@ export function isPostalState(value: string): boolean {
 }
 
 export function stateOptions(): Array<{ postal: string; name: string }> {
-  return Object.entries(STATE_NAMES)
-    .map(([postal, name]) => ({ postal, name }))
+  return Object.entries(STATE_NAMES).map(([postal, name]) => ({ postal, name }))
     .sort((a, b) => a.name.localeCompare(b.name, "en"));
+}
+
+export function candidateStatesFromEnv(value = process.env.CANDATE_STATES): ReadonlySet<string> | undefined {
+  if (!value?.trim()) return undefined;
+  return new Set(value.split(",").map((state) => state.trim().toUpperCase()).filter(Boolean));
+}
+
+export function includesCandidateState(states: ReadonlySet<string> | undefined, state: string | null): boolean {
+  return states === undefined || (state !== null && states.has(state));
 }

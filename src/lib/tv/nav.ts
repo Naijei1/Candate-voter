@@ -1,12 +1,6 @@
-import type { IconName } from "@/components/tv/Icon";
+import type { IconName } from "@/components/ui/Icon";
 
-export type Section = {
-  id: string;
-  label: string;
-  short: string;
-  href: string;
-  icon: IconName;
-};
+export type Section = { id: string; label: string; short: string; href: string; icon: IconName; };
 
 export const SECTIONS = [
   { id: "map", label: "Election Map", short: "Map", href: "/states", icon: "map" },

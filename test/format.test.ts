@@ -33,10 +33,7 @@ test("httpsUrl allows only https links", () => {
   assert.equal(httpsUrl(null), null);
   assert.equal(httpsUrl("http://www.fec.gov/data/"), null);
   assert.equal(httpsUrl("javascript:alert(1)"), null);
-  assert.equal(
-    httpsUrl("https://www.fec.gov/data/candidate/P80011018/"),
-    "https://www.fec.gov/data/candidate/P80011018/",
-  );
+  assert.equal(httpsUrl("https://www.fec.gov/data/candidate/P80011018/"), "https://www.fec.gov/data/candidate/P80011018/");
 });
 
 test("party labels use a readable affiliation name and keep unknown codes", () => {

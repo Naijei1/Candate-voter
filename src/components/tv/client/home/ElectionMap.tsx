@@ -6,7 +6,7 @@ import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "rea
 import type { ElectionMapData, HomePerson, MapDistrict, MapOfficer } from "@/lib/tv/home";
 import type { GeoState } from "../../UsGeoMap";
 import { ExtLink } from "../../ExtLink";
-import { Icon } from "../../Icon";
+import { Icon } from "@/components/ui/Icon";
 import { FederalMap } from "./FederalMap";
 import { UsGeoMapControls } from "../UsGeoMapControls";
 

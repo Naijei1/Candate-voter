@@ -2,7 +2,7 @@ import Link from "next/link";
 import { stateConfig } from "@/lib/states";
 import { alertExamples, zipRaceIndex } from "@/lib/tv/home";
 import { ZipFinder } from "../client/home/Locate";
-import { Icon } from "../Icon";
+import { Icon } from "@/components/ui/Icon";
 
 export function HomeAffects({ headingLevel = 2 }: { headingLevel?: 1 | 2 }) {
   const state = stateConfig();

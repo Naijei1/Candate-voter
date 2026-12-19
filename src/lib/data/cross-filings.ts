@@ -1,4 +1,4 @@
-import { raceMatchesCycle } from "./cycle-match";
+import { raceMatchesCycle } from "./cycles";
 import { linkPersonFilings } from "./person-filings";
 import type { Race } from "../types";
 import { loadPublicCandidates, type PublicCandidate } from "./view";

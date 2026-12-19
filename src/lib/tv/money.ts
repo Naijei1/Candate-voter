@@ -15,9 +15,7 @@ const SMALL = new Set(["and", "for", "of", "the", "to", "in", "on", "a", "an"]);
 const KEEP = /^(PAC|PACs|LLC|USA|US|II|III|IV|KY|DC|DBA)$/i;
 
 export function committeeTitle(name: string): string {
-  return name
-    .toLowerCase()
-    .split(/\s+/)
+  return name.toLowerCase().split(/\s+/)
     .map((word, index) => {
       if (KEEP.test(word.replace(/[.,]/g, ""))) return word.toUpperCase();
       if (index > 0 && SMALL.has(word)) return word;
@@ -60,8 +58,7 @@ export function reportsFor(person: PersonView): ReportRow[] {
 export type GiftRow = { name: string; short: string; committeeId: string | null; total: number };
 
 export function latestGifts(person: PersonView): { start: string; end: string; sourceUrl: string; fileNumber: string | null; rows: GiftRow[] } | null {
-  const report = feed.contributions
-    .filter((row) => row.candidateId === fecId(person))
+  const report = feed.contributions.filter((row) => row.candidateId === fecId(person))
     .sort((a, b) => b.end.localeCompare(a.end))[0];
   if (!report || report.committees.length === 0) return null;
   const fileNumber = /\/(\d+)\.fec$/.exec(report.dataUrl ?? "")?.[1] ?? null;
@@ -70,8 +67,7 @@ export function latestGifts(person: PersonView): { start: string; end: string; s
     end: report.end,
     sourceUrl: report.sourceUrl,
     fileNumber,
-    rows: [...report.committees]
-      .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name))
+    rows: [...report.committees].sort((a, b) => b.total - a.total || a.name.localeCompare(b.name))
       .map((row) => {
         const name = displayName(row.name);
         return { name, short: name.split(" (")[0].trim(), committeeId: row.committeeId, total: row.total };

@@ -3,8 +3,8 @@ import { Fragment, type ReactNode } from "react";
 import type { PartyInfo } from "@/lib/tv/party";
 import { initials } from "@/lib/tv/party";
 import type { PersonView } from "@/lib/tv/people";
-import { YoursLink } from "./client/Yours";
-import { Icon } from "./Icon";
+import { YoursLink } from "@/components/tv/client/Yours";
+import { Icon } from "@/components/ui/Icon";
 
 export function PartyTag({ party, size, corner }: { party: PartyInfo; size?: "sm"; corner?: boolean }) {
   const classes = ["ptag", party.key, size, corner ? "corner" : null].filter(Boolean).join(" ");
@@ -89,4 +89,8 @@ export function NextNote({ children, className }: { children: ReactNode; classNa
       <span>{children}</span>
     </p>
   );
+}
+
+export function WonTag() {
+  return <span className="won">Won</span>;
 }

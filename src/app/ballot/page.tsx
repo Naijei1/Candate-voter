@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { CountyGuide } from "@/components/tv/client/Guide";
 import { FollowButton } from "@/components/tv/client/Follow";
-import { Icon } from "@/components/tv/Icon";
+import { Icon } from "@/components/ui/Icon";
 import { RaceCards } from "@/components/tv/RaceCard";
 import { ElectionNote, WhereToVote } from "@/components/tv/Status";
 import { stateMap } from "@/lib/geo/state-maps";
@@ -10,7 +10,7 @@ import { stateConfig } from "@/lib/states";
 import { lastName } from "@/lib/tv/party";
 import { allRaces, defaultPair, type RaceView } from "@/lib/tv/people";
 
-export const metadata: Metadata = { alternates: { canonical: "/ballot" }, title: "My races" };
+export const metadata = buildMetadata("My races", "/ballot");
 
 function RaceSet({ race }: { race: RaceView }) {
   const pair = defaultPair(race);

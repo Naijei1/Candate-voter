@@ -19,15 +19,11 @@ export function CountyJump({ counties, initial, label = "County" }: { counties: 
         <label htmlFor={id}>{label}</label>
         <select id={id} className="input" value={slug} onChange={(event) => setSlug(event.target.value)}>
           {counties.map((county) => (
-            <option key={county.slug} value={county.slug}>
-              {county.name} County
-            </option>
+            <option key={county.slug} value={county.slug}>{county.name} County</option>
           ))}
         </select>
       </div>
-      <button className="btn red" type="submit">
-        Open county
-      </button>
+      <button className="btn red" type="submit">Open county</button>
     </form>
   );
 }

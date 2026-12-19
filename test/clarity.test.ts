@@ -1,3 +1,4 @@
+import { pageSource } from "./helpers/source";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -58,10 +59,7 @@ test("a live-shaped ZIP body keeps only returned districts", () => {
   assert.ok(payload);
   if (!payload) return;
   const slots = zipRaceSlots([], payload);
-  assert.deepEqual(
-    slots.map((slot) => slot.raceId),
-    ["2026-senate-KY", "2026-house-KY-06"],
-  );
+  assert.deepEqual(slots.map((slot) => slot.raceId), ["2026-senate-KY", "2026-house-KY-06"]);
   assert.equal(slots[1]?.district, "06");
   assert.equal(slots[0]?.race, null);
   assert.equal(zipSlotTitle(slots[1]!, "KY"), "U.S. House, Kentucky District 6");
@@ -95,10 +93,7 @@ test("stored race titles win and a broken district is not invented", () => {
   });
   assert.ok(dropped);
   if (!dropped) return;
-  assert.deepEqual(
-    zipRaceSlots([], dropped).map((slot) => slot.raceId),
-    ["2026-senate-KY"],
-  );
+  assert.deepEqual(zipRaceSlots([], dropped).map((slot) => slot.raceId), ["2026-senate-KY"]);
 });
 
 test("unknown ZIP is an error and does not yield districts", async () => {
@@ -212,10 +207,7 @@ test("scoreboard uses coverage counts and the explainer stays plain", () => {
 
 test("terms and candidate filing copy stay plain", () => {
   assert.match(readFileSync(new URL("../src/app/terms/page.tsx", import.meta.url), "utf8"), /does not endorse/);
-  const candidatePage = readFileSync(
-    new URL("../src/app/candidates/[candidateId]/page.tsx", import.meta.url),
-    "utf8",
-  );
+  const candidatePage = pageSource("candidates/[candidateId]");
   assert.match(candidatePage, /Filed to run/);
   assert.match(candidatePage, /state\.filings\.name/);
   assert.match(candidatePage, /website \?/);
@@ -235,11 +227,7 @@ test("empty district copy follows returned stubs and leaves coverage on filings"
     sourceUrl: null,
     updatedAt: "2026-10-26T18:00:00.000Z",
   });
-  const stub = (district: string): Race => ({
-    ...filed(district),
-    updatedAt: null,
-    empty: true,
-  });
+  const stub = (district: string): Race => ({ ...filed(district), updatedAt: null, empty: true });
   const races: Race[] = [
     stub("01"),
     stub("02"),
@@ -274,10 +262,7 @@ test("empty district copy follows returned stubs and leaves coverage on filings"
     ],
   );
   const emptyHouse = listed.filter((race) => race.office === "house" && race.empty === true);
-  assert.deepEqual(
-    emptyHouse.map((race) => race.raceId),
-    ["2026-house-KY-01", "2026-house-KY-02", "2026-house-KY-03"],
-  );
+  assert.deepEqual(emptyHouse.map((race) => race.raceId), ["2026-house-KY-01", "2026-house-KY-02", "2026-house-KY-03"]);
   assert.equal(emptyRaceSentence(emptyHouse[0]!), "No one has filed in District 1 yet.");
   assert.equal(emptyRaceSentence(listed[0]!), "No one has filed for Senate yet.");
   const atLarge: Race = {
@@ -293,10 +278,7 @@ test("empty district copy follows returned stubs and leaves coverage on filings"
     empty: true,
   };
   assert.equal(emptyRaceSentence(atLarge), "No one has filed for the at-large seat yet.");
-  assert.deepEqual(emptyHouseNext(emptyHouse[0]!, races), {
-    raceId: "2026-house-KY-04",
-    label: "See a nearby district",
-  });
+  assert.deepEqual(emptyHouseNext(emptyHouse[0]!, races), { raceId: "2026-house-KY-04", label: "See a nearby district" });
   assert.equal(
     emptyHouseNext(
       emptyHouse[0]!,
@@ -321,27 +303,18 @@ test("empty district copy follows returned stubs and leaves coverage on filings"
     title: "U.S. House, Texas District 7",
     jurisdiction: "Texas District 7",
   };
-  assert.deepEqual(
-    stateRaces([texasAtLarge, texasDistrict], "TX").map((race) => race.raceId),
-    ["2026-house-TX-07"],
-  );
+  assert.deepEqual(stateRaces([texasAtLarge, texasDistrict], "TX").map((race) => race.raceId), ["2026-house-TX-07"]);
   const txZip = parseZipLookup({
     zip: "78701",
     year: 2026,
     state: "TX",
-    districts: [
-      { district: "00", raceId: "2026-house-TX-00" },
-      { district: "37", raceId: "2026-house-TX-37" },
-    ],
+    districts: [{ district: "00", raceId: "2026-house-TX-00" }, { district: "37", raceId: "2026-house-TX-37" }],
     senateRaceId: "2026-senate-TX",
     raceIds: ["2026-senate-TX", "2026-house-TX-00", "2026-house-TX-37"],
     races: [],
   });
   assert.ok(txZip);
-  assert.deepEqual(
-    zipRaceSlots([], txZip!).map((slot) => slot.raceId),
-    ["2026-senate-TX", "2026-house-TX-37"],
-  );
+  assert.deepEqual(zipRaceSlots([], txZip!).map((slot) => slot.raceId), ["2026-senate-TX", "2026-house-TX-37"]);
   assert.equal(zipSlotTitle({ raceId: "2026-house-WY-00", office: "house", district: "00", race: null }, "WY").includes("at-large"), true);
 
   const board = stateScoreboard(races, "KY", 2026);
@@ -369,13 +342,7 @@ test("empty district copy follows returned stubs and leaves coverage on filings"
     }),
     "Source",
   );
-  assert.equal(
-    citationLabel({
-      title: "2026-senate-KY",
-      url: "/races/2026-senate-KY",
-    }),
-    "U.S. Senate, Kentucky",
-  );
+  assert.equal(citationLabel({ title: "2026-senate-KY", url: "/races/2026-senate-KY" }), "U.S. Senate, Kentucky");
   assert.equal(citationLabel({ title: "partyLabel: Democratic", url: "https://example.com/a" }), "Democratic");
   const leaked = presentAskMarkdown(
     "Ada Klein (DEM, partyLabel: Democratic). Democratic Democratic (DEM). FEC Form 2 filings stored in this site's database.",
@@ -385,20 +352,11 @@ test("empty district copy follows returned stubs and leaves coverage on filings"
   assert.match(leaked, /Democratic \(DEM\)/);
   assert.equal(leaked.includes("Democratic Democratic"), false);
   assert.match(leaked, /public FEC records/i);
-  assert.equal(
-    officeOneLiner({ office: "senate", district: null }),
-    "The U.S. Senate seat for the whole state.",
-  );
-  assert.equal(
-    officeOneLiner({ office: "house", district: "06" }),
-    "The U.S. House seat for this district.",
-  );
+  assert.equal(officeOneLiner({ office: "senate", district: null }), "The U.S. Senate seat for the whole state.");
+  assert.equal(officeOneLiner({ office: "house", district: "06" }), "The U.S. House seat for this district.");
   assert.equal(jurisdictionRepeatsTitle("U.S. Senate, Kentucky", "Kentucky"), true);
   assert.equal(
-    citationLabel({
-      title: "FEC Form 2 — Ada Klein",
-      url: "https://www.fec.gov/data/candidate/S0KY00001/",
-    }),
+    citationLabel({ title: "FEC Form 2 — Ada Klein", url: "https://www.fec.gov/data/candidate/S0KY00001/" }),
     "Statement of candidacy (Form 2) — Ada Klein",
   );
 });

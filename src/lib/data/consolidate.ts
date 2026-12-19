@@ -7,11 +7,7 @@ import {
 import type { VoterRepository } from "./repository";
 import type { FederalOffice } from "../types";
 
-export type ConsolidationResult = {
-  dryRun: boolean;
-  plans: PresidentialDuplicatePlan[];
-  copiedFilings: number;
-};
+export type ConsolidationResult = { dryRun: boolean; plans: PresidentialDuplicatePlan[]; copiedFilings: number; };
 
 export async function consolidateSamePersonDuplicates(
   repo: VoterRepository,

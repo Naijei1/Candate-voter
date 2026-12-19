@@ -1,15 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildSetExpression } from "../src/lib/data/expressions";
-import { toCandidateItem, toRaceItem } from "../src/lib/data/items";
+import { buildSetExpression, toCandidateItem, toRaceItem } from "../src/lib/data/mappers";
 import type { Candidate, Race } from "../src/lib/types";
 
 test("aliases every attribute, including reserved words", () => {
-  const expression = buildSetExpression({
-    state: "CA",
-    updatedAt: "2026-10-26T00:00:00.000Z",
-    partyAffiliation: null,
-  });
+  const expression = buildSetExpression({ state: "CA", updatedAt: "2026-10-26T00:00:00.000Z", partyAffiliation: null });
   assert.match(expression.UpdateExpression, /#state = :state/);
   assert.equal(expression.UpdateExpression.includes(" state ="), false);
   assert.match(expression.UpdateExpression, /if_not_exists\(#createdAt, :updatedAt\)/);

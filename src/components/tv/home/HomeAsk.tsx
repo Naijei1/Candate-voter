@@ -29,10 +29,7 @@ export function HomeAsk() {
         <AskBox prompts={SAMPLE_QUESTIONS} cycle={state.cycle} state={state.code} />
         <dl className="ab-list">
           {CARDS.map((card) => (
-            <div key={card.title}>
-              <dt>{card.title}</dt>
-              <dd>{card.text}</dd>
-            </div>
+            <div key={card.title}><dt>{card.title}</dt><dd>{card.text}</dd></div>
           ))}
         </dl>
       </div>

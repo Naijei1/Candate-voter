@@ -23,12 +23,7 @@ export type ZipLookupResult =
   | { ok: true; payload: ZipLookupPayload }
   | { ok: false; reason: ZipLookupFailureReason; message: string | null };
 
-export type ZipRaceSlot = {
-  raceId: string;
-  office: "senate" | "house";
-  district: string | null;
-  race: Race | null;
-};
+export type ZipRaceSlot = { raceId: string; office: "senate" | "house"; district: string | null; race: Race | null; };
 
 export function settleZipLookup(
   lookup: Promise<ZipLookupResult>,
@@ -141,10 +136,7 @@ export function zipRaceSlots(
   const ids =
     payload.raceIds.length > 0
       ? payload.raceIds
-      : [
-          ...(payload.senateRaceId ? [payload.senateRaceId] : []),
-          ...payload.districts.map((item) => item.raceId),
-        ];
+      : [...(payload.senateRaceId ? [payload.senateRaceId] : []), ...payload.districts.map((item) => item.raceId)];
 
   const slots: ZipRaceSlot[] = [];
   const seen = new Set<string>();
@@ -158,12 +150,7 @@ export function zipRaceSlots(
       office === "house" ? (districtByRace.get(raceId) ?? known?.district ?? districtFromId(raceId)) : null;
     if (office === "house" && !district) continue;
     if (
-      isBogusAtLargeContest({
-        raceId,
-        office,
-        state: payload.state,
-        district,
-      })
+      isBogusAtLargeContest({ raceId, office, state: payload.state, district })
     ) {
       continue;
     }

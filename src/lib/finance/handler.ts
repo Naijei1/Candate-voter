@@ -1,4 +1,4 @@
-import { candidateStatesFromEnv } from "../data/candidate-states";
+import { candidateStatesFromEnv } from "../data/states";
 import { cyclesFromEnv } from "../data/cycles";
 import { createDynamoRepository } from "../data/repository";
 import { FecClient, fecApiKeyFromEnv, fecHourlyLimitFromEnv } from "../fec/client";
@@ -6,9 +6,7 @@ import { runTotalsIngest, type TotalsIngestSummary } from "./ingest";
 
 export const TOTALS_TIME_RESERVE_MS = 60_000;
 
-type LambdaContext = {
-  getRemainingTimeInMillis?: () => number;
-};
+type LambdaContext = { getRemainingTimeInMillis?: () => number; };
 
 let repo: ReturnType<typeof createDynamoRepository> | undefined;
 

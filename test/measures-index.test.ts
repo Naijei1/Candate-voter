@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 test("header and footer links have pages", () => {
-  const chrome = readFileSync("src/components/tv/Chrome.tsx", "utf8");
+  const chrome = readFileSync("src/components/layout/Chrome.tsx", "utf8");
   const hrefs = new Set<string>();
   for (const match of chrome.matchAll(/href(?:=|: )\"(\/[^\"#?]*)/g)) {
     const path = match[1];

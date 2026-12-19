@@ -1,3 +1,4 @@
+import { pageSource } from "./helpers/source";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
@@ -27,7 +28,7 @@ test("Kentucky November ballot matches the Secretary of State filing list", () =
   assert.ok(KY_BALLOT_SOURCES[0].url.includes("web.sos.ky.gov"));
   assert.ok(KY_BALLOT_SOURCES[1].url.includes("clerk.house.gov"));
 
-  const chrome = readFileSync("src/components/tv/Chrome.tsx", "utf8");
+  const chrome = readFileSync("src/components/layout/Chrome.tsx", "utf8");
   const home = readFileSync("src/app/page.tsx", "utf8");
   const signIn = readFileSync("src/components/site/SignInForm.tsx", "utf8");
   assert.equal(chrome.includes("/about"), false);
@@ -43,24 +44,22 @@ test("the November seed covers every federal race and does not add primary loser
   assert.equal(seed.candidates.length, 25);
   assert.equal(seed.candidates.some((candidate) => candidate.displayName === "Nate Morris"), false);
   assert.equal(seed.candidates.filter((candidate) => candidate.raceId === "2026-house-KY-01").length, 2);
-  const page = readFileSync("src/app/races/[raceId]/page.tsx", "utf8");
-  assert.match(page, /raceView\(/);
+  const page = pageSource("races/[raceId]");
+  assert.match(page, /loadRace\(/);
+  assert.match(readFileSync("src/lib/tv/loaders.ts", "utf8"), /cache\(raceView\)/);
   assert.match(page, /race\.people\.map/);
   assert.match(page, /<ElectionNote raceId=\{race\.raceId\} \/>/);
   const status = readFileSync("src/components/tv/Status.tsx", "utf8");
   assert.match(status, /See official results/);
   assert.match(status, /export function ElectionNote[\s\S]*<ElectionStatus raceId=\{raceId\} \/>[\s\S]*See official results/);
-  assert.match(readFileSync("src/app/states/[state]/page.tsx", "utf8"), /See official results/);
+  assert.match(pageSource("states/[state]"), /See official results/);
   const script = readFileSync("scripts/seed-ky-ballot.ts", "utf8");
   assert.match(script, /--dry-run/);
 });
 
 test("only sourced stances count, and missing candidates are not enough info", () => {
   const issueIds = new Set(stanceIssues().map((issue) => issue.id));
-  assert.deepEqual(
-    stanceIssues().map((issue) => issue.id),
-    ["cost", "health", "data", "immigration", "debt"],
-  );
+  assert.deepEqual(stanceIssues().map((issue) => issue.id), ["cost", "health", "data", "immigration", "debt"]);
   const covered = ["S6KY00286", "S6KY00385", "S6KY00377", "H6KY01110", "H6KY01169", "H8KY02031", "H6KY02068", "H2KY03206", "H6KY03223", "H6KY04171", "H6KY04189", "H0KY05015", "H6KY05152", "H6KY05202", "H2KY05136", "H6KY06192", "H6KY06184", "H6KY06234", "H6KY06242", "H6KY06283"];
   for (const id of covered) {
     const rows = stancesFor(id);

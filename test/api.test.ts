@@ -1,3 +1,5 @@
+import { makeRace as race } from "./fixtures/factories";
+import { seededRepository } from "./helpers/repo";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -8,21 +10,11 @@ import { FORM2_SCOPE_NOTE } from "../src/lib/data/coverage";
 import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
 import { timingSafeStringEqual } from "../src/lib/api/auth";
 import type { ApiDeps } from "../src/lib/api/deps";
-import {
-  getCandidate,
-  getCandidateFilings,
-  getFreshness,
-  getRace,
-  getRaces,
-} from "../src/lib/api/handlers";
+import { getCandidate, getCandidateFilings, getFreshness, getRace, getRaces } from "../src/lib/api/handlers";
 import { llmsText } from "../src/lib/api/llms";
 import { openApiDocument } from "../src/lib/api/openapi-document";
 import { originFromHost } from "../src/lib/api/public-origin";
-import {
-  amplifyServerEnvLines,
-  mergeEnvFile,
-  quoteEnvValue,
-} from "../scripts/write-amplify-server-env.mjs";
+import { amplifyServerEnvLines, mergeEnvFile, quoteEnvValue } from "../scripts/write-amplify-server-env.mjs";
 import type { Candidate, Filing, IngestWatermark, Race } from "../src/lib/types";
 
 const KEY = "test-key";
@@ -40,54 +32,8 @@ function freshnessBody(watermark: IngestWatermark | null) {
 const updatedAt = "2026-10-26T05:00:00.000Z";
 const now = new Date("2026-10-26T12:00:00.000Z");
 
-function race(partial: Pick<Race, "raceId" | "office" | "cycle" | "title"> & Partial<Race>): Race {
-  return {
-    state: null,
-    district: null,
-    jurisdiction: "United States",
-    sourceUrl: "https://www.fec.gov/data/elections/",
-    updatedAt,
-    ...partial,
-  };
-}
-
-function candidate(
-  partial: Pick<Candidate, "candidateId" | "displayName"> & Partial<Candidate>,
-): Candidate {
-  return {
-    raceId: "2026-senate-CA",
-    nameAsFiled: null,
-    office: "senate",
-    partyAffiliation: "DEM",
-    fecCandidateId: partial.candidateId,
-    sourceUrl: "https://www.fec.gov/data/candidate/S0CA00123/",
-    sourceLoadedAt: "2026-10-26 04:00:00",
-    updatedAt,
-    ...partial,
-  };
-}
-
-function filing(partial: Pick<Filing, "filingId" | "fecLoadTimestamp"> & Partial<Filing>): Filing {
-  return {
-    candidateId: "S0CA00123",
-    raceId: "2026-senate-CA",
-    formType: "F2",
-    fecFilingId: partial.filingId,
-    imageNumber: null,
-    filedAt: null,
-    sourceUrl: "https://docquery.fec.gov/cgi-bin/forms/S0CA00123/1/",
-    retrievedAt: updatedAt,
-    updatedAt,
-    ...partial,
-  };
-}
-
 function deps(repo: MemoryVoterRepository, env: Record<string, string | undefined> = {}): ApiDeps {
-  return {
-    env: { CANDATE_API_KEY: KEY, ...env },
-    now,
-    repository: () => repo,
-  };
+  return { env: { CANDATE_API_KEY: KEY, ...env }, now, repository: () => repo };
 }
 
 function authed(url: string, headers: Record<string, string> = {}): Request {
@@ -96,55 +42,9 @@ function authed(url: string, headers: Record<string, string> = {}): Request {
   });
 }
 
-async function seed(repo: MemoryVoterRepository): Promise<void> {
-  await repo.upsertRace(
-    race({
-      raceId: "2026-senate-CA",
-      office: "senate",
-      cycle: 2026,
-      state: "CA",
-      title: "U.S. Senate, California",
-      jurisdiction: "California",
-    }),
-  );
-  await repo.upsertRace(
-    race({
-      raceId: "2026-house-CA-07",
-      office: "house",
-      cycle: 2026,
-      state: "CA",
-      district: "07",
-      title: "U.S. House California 07",
-      jurisdiction: "California 7",
-    }),
-  );
-  await repo.upsertRace(
-    race({
-      raceId: "2028-president",
-      office: "president",
-      cycle: 2028,
-      title: "President",
-    }),
-  );
-  await repo.upsertCandidate(
-    candidate({ candidateId: "S0CA00123", displayName: "Ada Klein", partyAffiliation: "REP" }),
-  );
-  await repo.upsertCandidate(
-    candidate({
-      candidateId: "S0CA00999",
-      displayName: "Zoe Nguyen",
-      partyAffiliation: "DEM",
-    }),
-  );
-  await repo.upsertFiling(filing({ filingId: "100", fecLoadTimestamp: "2026-10-01 00:00:00" }));
-  await repo.upsertFiling(filing({ filingId: "200", fecLoadTimestamp: "2026-10-20 00:00:00" }));
-}
-
 test("timing-safe compare covers equal values and different lengths", () => {
-  assert.equal(timingSafeStringEqual("abc", "abc"), true);
-  assert.equal(timingSafeStringEqual("abc", "abd"), false);
-  assert.equal(timingSafeStringEqual("abc", "abcd"), false);
-  assert.equal(timingSafeStringEqual("", "x"), false);
+  const cases = [["abc", "abc", true], ["abc", "abd", false], ["abc", "abcd", false], ["", "x", false]] as const;
+  for (const [left, right, expected] of cases) assert.equal(timingSafeStringEqual(left, right), expected);
 });
 
 test("api routes return 401 without a key and do not read the repository", async () => {
@@ -172,25 +72,19 @@ test("api routes return 401 without a key and do not read the repository", async
 test("a wrong key, a non-bearer scheme, and a missing server key are 401", async () => {
   const repo = new MemoryVoterRepository();
   const wrong = await getFreshness(
-    new Request("https://voter.example/api/v1/freshness", {
-      headers: { authorization: "Bearer other-key" },
-    }),
+    new Request("https://voter.example/api/v1/freshness", { headers: { authorization: "Bearer other-key" } }),
     deps(repo),
   );
   assert.equal(wrong.status, 401);
 
   const header = await getFreshness(
-    new Request("https://voter.example/api/v1/freshness", {
-      headers: { "x-api-key": "other-key" },
-    }),
+    new Request("https://voter.example/api/v1/freshness", { headers: { "x-api-key": "other-key" } }),
     deps(repo),
   );
   assert.equal(header.status, 401);
 
   const basic = await getFreshness(
-    new Request("https://voter.example/api/v1/freshness", {
-      headers: { authorization: "Basic abc", "x-api-key": KEY },
-    }),
+    new Request("https://voter.example/api/v1/freshness", { headers: { authorization: "Basic abc", "x-api-key": KEY } }),
     deps(repo),
   );
   assert.equal(basic.status, 401);
@@ -204,9 +98,7 @@ test("a wrong key, a non-bearer scheme, and a missing server key are 401", async
   assert.equal(mismatch.status, 401);
 
   const unset = await getFreshness(
-    new Request("https://voter.example/api/v1/freshness", {
-      headers: { authorization: "Bearer test-key" },
-    }),
+    new Request("https://voter.example/api/v1/freshness", { headers: { authorization: "Bearer test-key" } }),
     deps(repo, { CANDATE_API_KEY: "  " }),
   );
   assert.equal(unset.status, 401);
@@ -237,9 +129,7 @@ test("bearer and x-api-key both authorize a freshness read", async () => {
   assert.deepEqual(await bearer.json(), freshnessBody(watermark));
 
   const apiKey = await getFreshness(
-    new Request("https://voter.example/api/v1/freshness", {
-      headers: { "x-api-key": KEY },
-    }),
+    new Request("https://voter.example/api/v1/freshness", { headers: { "x-api-key": KEY } }),
     deps(repo),
   );
   assert.equal(apiKey.status, 200);
@@ -251,8 +141,7 @@ test("bearer and x-api-key both authorize a freshness read", async () => {
 });
 
 test("race list filters, paginates, and keeps domain fields", async () => {
-  const repo = new MemoryVoterRepository();
-  await seed(repo);
+  const repo = await seededRepository();
 
   const filtered = await getRaces(
     authed("https://voter.example/api/v1/races?cycle=2026&state=ca&office=Senate"),
@@ -261,10 +150,7 @@ test("race list filters, paginates, and keeps domain fields", async () => {
   assert.equal(filtered.status, 200);
   const body = await filtered.json();
   assert.deepEqual(body.cycles, [2026]);
-  assert.deepEqual(
-    body.races.map((item: Race) => item.raceId),
-    ["2026-senate-CA"],
-  );
+  assert.deepEqual(body.races.map((item: Race) => item.raceId), ["2026-senate-CA"]);
   assert.equal(body.races[0].sourceUrl, "https://www.fec.gov/data/elections/");
   assert.equal(body.races[0].updatedAt, updatedAt);
   assert.equal(body.nextCursor, null);
@@ -272,24 +158,11 @@ test("race list filters, paginates, and keeps domain fields", async () => {
   assert.equal(body.coverage.refreshedAt, null);
   assert.equal(body.coverage.scope, "fec-efile-form2");
   assert.equal(body.coverage.filingsSoFarOnly, true);
-  assert.deepEqual(body.coverage.house, [
-    {
-      cycle: 2026,
-      state: "CA",
-      districtsWithFilings: 1,
-      districtsTotal: 52,
-    },
-  ]);
+  assert.deepEqual(body.coverage.house, [{ cycle: 2026, state: "CA", districtsWithFilings: 1, districtsTotal: 52 }]);
 
-  const page = await getRaces(
-    authed("https://voter.example/api/v1/races?cycle=2026&state=KY&limit=1"),
-    deps(repo),
-  );
+  const page = await getRaces(authed("https://voter.example/api/v1/races?cycle=2026&state=KY&limit=1"), deps(repo));
   const first = await page.json();
-  assert.deepEqual(
-    first.races.map((item: Race) => item.raceId),
-    ["2026-house-KY-01"],
-  );
+  assert.deepEqual(first.races.map((item: Race) => item.raceId), ["2026-house-KY-01"]);
   assert.equal(first.races[0].empty, true);
   assert.equal(first.races[0].district, "01");
   assert.equal(first.nextCursor, "2026-house-KY-01");
@@ -299,26 +172,16 @@ test("race list filters, paginates, and keeps domain fields", async () => {
     deps(repo),
   );
   const second = await next.json();
-  assert.deepEqual(
-    second.races.map((item: Race) => item.raceId),
-    ["2026-house-KY-02"],
-  );
+  assert.deepEqual(second.races.map((item: Race) => item.raceId), ["2026-house-KY-02"]);
   assert.equal(second.nextCursor, "2026-house-KY-02");
 
-  const bad = await getRaces(
-    authed("https://voter.example/api/v1/races?office=mayor"),
-    deps(repo),
-  );
+  const bad = await getRaces(authed("https://voter.example/api/v1/races?office=mayor"), deps(repo));
   assert.equal(bad.status, 400);
-  assert.deepEqual(await bad.json(), {
-    error: "bad_request",
-    message: "office must be president, senate, or house",
-  });
+  assert.deepEqual(await bad.json(), { error: "bad_request", message: "office must be president, senate, or house" });
 });
 
 test("default race years follow the public index window", async () => {
-  const repo = new MemoryVoterRepository();
-  await seed(repo);
+  const repo = await seededRepository();
   const response = await getRaces(authed("https://voter.example/api/v1/races"), deps(repo));
   const body = await response.json();
   assert.deepEqual(body.cycles, [2025, 2026, 2027, 2028, 2029, 2030, 2031, 2032]);
@@ -351,10 +214,7 @@ test("empty house stubs stay on the state list and out of coverage", async () =>
   for (const district of ["01", "02", "03"]) await repo.upsertRace(house(district, true));
   for (const district of ["04", "05", "06"]) await repo.upsertRace(house(district, false));
 
-  const list = await getRaces(
-    authed("https://voter.example/api/v1/races?cycle=2026&state=KY"),
-    deps(repo),
-  );
+  const list = await getRaces(authed("https://voter.example/api/v1/races?cycle=2026&state=KY"), deps(repo));
   assert.equal(list.status, 200);
   const body = await list.json();
   assert.deepEqual(
@@ -374,9 +234,7 @@ test("empty house stubs stay on the state list and out of coverage", async () =>
   assert.equal(body.races[0].updatedAt, null);
   assert.equal(Object.hasOwn(body.races[0], "candidates"), false);
   assert.equal(body.races[5].empty, undefined);
-  assert.deepEqual(body.coverage.house, [
-    { cycle: 2026, state: "KY", districtsWithFilings: 3, districtsTotal: 6 },
-  ]);
+  assert.deepEqual(body.coverage.house, [{ cycle: 2026, state: "KY", districtsWithFilings: 3, districtsTotal: 6 }]);
 
   const detail = await getRace(
     authed("https://voter.example/api/v1/races/2026-house-KY-01"),
@@ -393,8 +251,7 @@ test("empty house stubs stay on the state list and out of coverage", async () =>
 });
 
 test("race, candidate, and filing routes return stored shapes", async () => {
-  const repo = new MemoryVoterRepository();
-  await seed(repo);
+  const repo = await seededRepository();
 
   const raceResponse = await getRace(
     authed("https://voter.example/api/v1/races/2026-senate-CA"),
@@ -404,23 +261,11 @@ test("race, candidate, and filing routes return stored shapes", async () => {
   assert.equal(raceResponse.status, 200);
   const raceBody = await raceResponse.json();
   assert.equal(raceBody.race.raceId, "2026-senate-CA");
+  assert.deepEqual(raceBody.candidates.map((item: Candidate) => item.displayName), ["Ada Klein", "Zoe Nguyen"]);
+  assert.deepEqual(raceBody.candidates.map((item: Candidate) => item.partyAffiliation), ["REP", "DEM"]);
   assert.deepEqual(
-    raceBody.candidates.map((item: Candidate) => item.displayName),
-    ["Ada Klein", "Zoe Nguyen"],
-  );
-  assert.deepEqual(
-    raceBody.candidates.map((item: Candidate) => item.partyAffiliation),
-    ["REP", "DEM"],
-  );
-  assert.deepEqual(
-    raceBody.candidates.map((item: { partyCode: string; partyLabel: string }) => [
-      item.partyCode,
-      item.partyLabel,
-    ]),
-    [
-      ["REP", "Republican"],
-      ["DEM", "Democratic"],
-    ],
+    raceBody.candidates.map((item: { partyCode: string; partyLabel: string }) => [item.partyCode, item.partyLabel]),
+    [["REP", "Republican"], ["DEM", "Democratic"]],
   );
   assert.equal(raceBody.coverage.filingsSoFarOnly, true);
   assert.equal(raceBody.refreshedAt, null);
@@ -473,10 +318,7 @@ test("race, candidate, and filing routes return stored shapes", async () => {
     deps(repo),
   );
   const filingsBody = await filingsResponse.json();
-  assert.deepEqual(
-    filingsBody.filings.map((item: Filing) => item.filingId),
-    ["200", "100"],
-  );
+  assert.deepEqual(filingsBody.filings.map((item: Filing) => item.filingId), ["200", "100"]);
   assert.equal(filingsBody.filings[0].formType, "F2");
   assert.equal(filingsBody.filings[0].fecLoadTimestamp, "2026-10-20 00:00:00");
   assert.equal(filingsBody.filings[0].sourceUrl.startsWith("https://"), true);
@@ -537,9 +379,7 @@ test("route modules require a key before touching the table", async () => {
     );
     assert.equal(candidateResponse.status, 401);
 
-    const filingsRoute = await import(
-      "../src/app/api/v1/candidates/[candidateId]/filings/route"
-    );
+    const filingsRoute = await import("../src/app/api/v1/candidates/[candidateId]/filings/route");
     const filingsResponse = await filingsRoute.GET(
       new Request("https://voter.example/api/v1/candidates/S0CA00123/filings"),
       { params: Promise.resolve({ candidateId: "S0CA00123" }) },
@@ -552,8 +392,7 @@ test("route modules require a key before touching the table", async () => {
 });
 
 test("race index, state filter, and race detail share top-level refreshedAt", async () => {
-  const repo = new MemoryVoterRepository();
-  await seed(repo);
+  const repo = await seededRepository();
   const watermark: IngestWatermark = {
     source: "fec-efile-form2",
     lastLoadTimestamp: "2026-10-26 04:12:03",
@@ -572,22 +411,13 @@ test("race index, state filter, and race detail share top-level refreshedAt", as
   assert.equal(indexBody.refreshedAt, updatedAt);
   assert.equal(indexBody.coverage.refreshedAt, updatedAt);
 
-  const state = await getRaces(
-    authed("https://voter.example/api/v1/races?cycle=2026&state=CA"),
-    deps(repo),
-  );
+  const state = await getRaces(authed("https://voter.example/api/v1/races?cycle=2026&state=CA"), deps(repo));
   const stateBody = await state.json();
   assert.equal(stateBody.refreshedAt, updatedAt);
   assert.equal(stateBody.coverage.refreshedAt, updatedAt);
   assert.equal(stateBody.races.filter((item: Race) => item.office === "house").length, 52);
-  assert.equal(
-    stateBody.races.find((item: Race) => item.raceId === "2026-house-CA-07")?.empty,
-    undefined,
-  );
-  assert.equal(
-    stateBody.races.find((item: Race) => item.raceId === "2026-house-CA-01")?.empty,
-    true,
-  );
+  assert.equal(stateBody.races.find((item: Race) => item.raceId === "2026-house-CA-07")?.empty, undefined);
+  assert.equal(stateBody.races.find((item: Race) => item.raceId === "2026-house-CA-01")?.empty, true);
   assert.equal(
     stateBody.races.filter((item: Race) => item.office === "senate").map((item: Race) => item.raceId).join(),
     "2026-senate-CA",
@@ -621,13 +451,10 @@ test("openapi and llms.txt describe the public read surface", () => {
   ]) {
     assert.equal(spec.includes(path), true, path);
   }
-  assert.match(spec, /YOUR_API_KEY/);
-  assert.match(spec, /page-level data-refreshed/);
-  assert.match(spec, /empty: true/);
-  assert.match(spec, /Frontend map join/);
-  assert.match(spec, /2026-house-KY-01/);
-  assert.match(spec, /2026-house-WY-00/);
-  assert.match(spec, /does not expose district geometry/);
+  for (const pattern of [
+    /YOUR_API_KEY/, /page-level data-refreshed/, /empty: true/, /Frontend map join/, /2026-house-KY-01/,
+    /2026-house-WY-00/, /does not expose district geometry/,
+  ]) assert.match(spec, pattern);
   assert.equal(spec.includes("/api/v1/geo:"), false);
   assert.match(spec, /Default 100/);
   assert.match(spec, /required: \[version, cycles, races, nextCursor, refreshedAt\]/);
@@ -636,29 +463,17 @@ test("openapi and llms.txt describe the public read surface", () => {
   assert.equal(spec.includes("__SERVER_URL__"), false);
 
   const text = llmsText({ origin: "https://voter.example", basePath: "" });
-  assert.match(text, /https:\/\/voter\.example\/sources/);
-  assert.match(text, /https:\/\/voter\.example\/openapi\.yaml/);
-  assert.match(text, /https:\/\/voter\.example\/api\/v1\/freshness/);
-  assert.match(text, /YOUR_API_KEY/);
-  assert.match(text, /House district map join/);
-  assert.match(text, /2026-house-KY-01/);
-  assert.match(text, /2026-house-WY-00/);
-  assert.match(text, /does not expose district geometry/);
+  for (const pattern of [
+    /https:\/\/voter\.example\/sources/, /https:\/\/voter\.example\/openapi\.yaml/,
+    /https:\/\/voter\.example\/api\/v1\/freshness/, /YOUR_API_KEY/, /House district map join/,
+    /2026-house-KY-01/, /2026-house-WY-00/, /does not expose district geometry/,
+  ]) assert.match(text, pattern);
 });
 
 test("public origin falls back when the host header is unusable", () => {
-  assert.equal(
-    originFromHost({ host: "voter.example:443", proto: "https" }),
-    "https://voter.example:443",
-  );
-  assert.equal(
-    originFromHost({ host: "localhost:3000", proto: null }),
-    "http://localhost:3000",
-  );
-  assert.equal(
-    originFromHost({ host: "evil host", proto: "https" }),
-    "https://voter.naijei.com",
-  );
+  assert.equal(originFromHost({ host: "voter.example:443", proto: "https" }), "https://voter.example:443");
+  assert.equal(originFromHost({ host: "localhost:3000", proto: null }), "http://localhost:3000");
+  assert.equal(originFromHost({ host: "evil host", proto: "https" }), "https://voter.naijei.com");
 });
 
 test("amplify server env copy allowlists the API key and drops the FEC key", () => {
@@ -684,11 +499,7 @@ test("amplify server env copy allowlists the API key and drops the FEC key", () 
 
   const merged = mergeEnvFile(
     'OTHER=kept\nNEXT_PUBLIC_BASE_PATH="/stale"\nCANDATE_API_KEY="old"\nFEC_API_KEY="secret"\n',
-    [
-      "CANDATE_TABLE_NAME=candate-voter",
-      'CANDATE_API_KEY="new"',
-      "NEXT_PUBLIC_BASE_PATH=/voter",
-    ],
+    ["CANDATE_TABLE_NAME=candate-voter", 'CANDATE_API_KEY="new"', "NEXT_PUBLIC_BASE_PATH=/voter"],
   );
   assert.match(merged, /^OTHER=kept$/m);
   assert.match(merged, /^NEXT_PUBLIC_BASE_PATH=\/voter$/m);
@@ -709,10 +520,7 @@ test("amplify server env copy allowlists the API key and drops the FEC key", () 
 
 test("the amplify env script writes .env.production without copying FEC_API_KEY", () => {
   const dir = mkdtempSync(join(tmpdir(), "candate-env-"));
-  writeFileSync(
-    join(dir, ".env.production"),
-    'NEXT_PUBLIC_BASE_PATH="/stale"\nFEC_API_KEY="keep"\n',
-  );
+  writeFileSync(join(dir, ".env.production"), 'NEXT_PUBLIC_BASE_PATH="/stale"\nFEC_API_KEY="keep"\n');
   const result = spawnSync(
     process.execPath,
     [join(process.cwd(), "scripts/write-amplify-server-env.mjs")],

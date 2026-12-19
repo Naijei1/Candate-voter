@@ -4,12 +4,7 @@ import test from "node:test";
 import { HOUSE_SEATS, HOUSE_SEATS_TOTAL } from "../src/lib/data/at-large";
 import { mapHintsFor } from "../src/lib/states";
 
-const index = JSON.parse(
-  readFileSync(new URL("../public/geo/cd120/index.json", import.meta.url), "utf8"),
-) as {
-  congress: number;
-  states: Record<string, string[]>;
-};
+const index = JSON.parse(readFileSync(new URL("../public/geo/cd120/index.json", import.meta.url), "utf8")) as { congress: number; states: Record<string, string[]>; };
 
 test("cd120 asset matches the 120th Congress layer used by ZIP lookup", () => {
   assert.equal(index.congress, 120);

@@ -21,7 +21,7 @@ import {
   websiteLabel,
 } from "@/lib/local/governments";
 import { ExtLink } from "./ExtLink";
-import { Icon } from "./Icon";
+import { Icon } from "@/components/ui/Icon";
 
 const number = new Intl.NumberFormat("en-US");
 

@@ -1,13 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { cycleCalendar, isMidtermCycle, isPresidentialElectionYear } from "../src/lib/data/calendar";
-import {
-  cyclesFromEnv,
-  defaultCycles,
-  formatCycleList,
-  parseCycle,
-  resolveCycle,
-} from "../src/lib/data/cycles";
+import { cyclesFromEnv, defaultCycles, formatCycleList, parseCycle, resolveCycle } from "../src/lib/data/cycles";
 
 const now = new Date("2026-10-26T12:00:00.000Z");
 
@@ -16,10 +10,7 @@ test("default cycle window covers the previous year through six years ahead", ()
 });
 
 test("CANDATE_CYCLES overrides the window and drops years outside 1980–2100", () => {
-  assert.deepEqual(
-    cyclesFromEnv({ CANDATE_CYCLES: "2028, 2026, nope, 1979, 2101, 2026" }, now),
-    [2026, 2028],
-  );
+  assert.deepEqual(cyclesFromEnv({ CANDATE_CYCLES: "2028, 2026, nope, 1979, 2101, 2026" }, now), [2026, 2028]);
 });
 
 test("an empty CANDATE_CYCLES value keeps the default window", () => {

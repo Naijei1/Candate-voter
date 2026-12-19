@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { looksLikeQuestion, searchIndex, type IndexEntry } from "@/lib/tv/index-search";
-import { Icon } from "../Icon";
+import { Icon } from "@/components/ui/Icon";
 
 type Row = IndexEntry | { g: "Ask"; t: string; s: string; h: string; i: "ask" };
 
@@ -121,9 +121,7 @@ export function CommandPalette({ index }: { index: IndexEntry[] }) {
           return (
             <div key={`${row.h}-${n}`} role="presentation">
               {heading ? (
-                <div className="ck-g" role="presentation">
-                  {heading}
-                </div>
+                <div className="ck-g" role="presentation">{heading}</div>
               ) : null}
               <a
                 className="ck-i"
@@ -139,9 +137,7 @@ export function CommandPalette({ index }: { index: IndexEntry[] }) {
                 {"img" in row && row.img !== undefined ? (
                   <span className="face">{row.img ? <img src={row.img} alt="" width={32} height={32} /> : null}</span>
                 ) : (
-                  <span className="ai">
-                    <Icon name={("i" in row && row.i) || "info"} size="sm" />
-                  </span>
+                  <span className="ai"><Icon name={("i" in row && row.i) || "info"} size="sm" /></span>
                 )}
                 <span>{row.t}</span>
                 <span className="sub">{row.s}</span>

@@ -1,3 +1,4 @@
+import { pageSource } from "./helpers/source";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -219,11 +220,10 @@ test("the governor tool answers a governor party question in another state than 
 });
 
 test("a state page shows its governor from the records, with the source and check date", () => {
-  const page = readFileSync("src/app/states/[state]/page.tsx", "utf8");
-  assert.match(page, /governorOf\(code\)/);
-  assert.match(page, /hasGovernorRecord\(governor\)/);
-  assert.match(page, /id="governor"/);
-  assert.match(page, /National Governors Association/);
+  const page = pageSource("states/[state]");
+  for (const pattern of [
+    /governorOf\(code\)/, /hasGovernorRecord\(governor\)/, /id="governor"/, /National Governors Association/,
+  ]) assert.match(page, pattern);
 });
 
 test("a senator question sent to the governor tool is answered from the senators' records", async () => {

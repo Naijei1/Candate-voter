@@ -1,13 +1,7 @@
 import data from "../../../data/ky-stances.json";
 import photos from "../../../data/ky-photos.json";
 
-export type Stance = {
-  issueId: string;
-  text: string;
-  sourceName: string;
-  sourceUrl: string;
-  sourceDate: string;
-};
+export type Stance = { issueId: string; text: string; sourceName: string; sourceUrl: string; sourceDate: string; };
 
 export type Issue = { id: string; label: string };
 

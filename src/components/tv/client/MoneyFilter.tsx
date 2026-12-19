@@ -21,14 +21,10 @@ export function MoneyFilter({ races, sets }: { races: MoneyRace[]; sets: Record<
     <>
       <div className="mfil">
         {place ? (
-          <p>
-            Showing races for <b>{placeName(place)}</b>. <Link href="/ballot?change=1">Change county</Link>
-          </p>
+          <p>Showing races for <b>{placeName(place)}</b>. <Link href="/ballot?change=1">Change county</Link></p>
         ) : (
           <p className="mfil-p">
-            <Link className="chip pick-c" href={placeHref(null)}>
-              Pick your county
-            </Link>
+            <Link className="chip pick-c" href={placeHref(null)}>Pick your county</Link>
             <span>to see only your races.</span>
           </p>
         )}

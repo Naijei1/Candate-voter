@@ -1,3 +1,4 @@
+import { pageSource } from "./helpers/source";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -81,10 +82,10 @@ test("each state page has a local office inventory, a news directory and a secti
     assert.ok(localOffices(code)?.offices.length, code);
     assert.ok(news[stateConfig(code).name], code);
   }
-  const page = readFileSync("src/app/states/[state]/page.tsx", "utf8");
+  const page = pageSource("states/[state]");
   for (const id of ['id="local"', 'id="news"']) assert.ok(page.includes(id), id);
   assert.match(page, /<NextNote>/);
-  assert.match(readFileSync("src/components/tv/bits.tsx", "utf8"), /Coming next/);
+  assert.match(readFileSync("src/components/ui/Guide.tsx", "utf8"), /Coming next/);
   const federal = readFileSync("src/components/tv/Federal.tsx", "utf8");
   for (const id of ['id="delegation"', 'id="races"']) assert.ok(federal.includes(id), id);
 });

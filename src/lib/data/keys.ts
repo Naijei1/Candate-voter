@@ -1,15 +1,8 @@
 import type { FederalOffice } from "../types";
 
-export const TABLE_KEYS = {
-  partition: "pk",
-  sort: "sk",
-} as const;
+export const TABLE_KEYS = { partition: "pk", sort: "sk" } as const;
 
-export const GSI1 = {
-  name: "gsi1",
-  partition: "gsi1pk",
-  sort: "gsi1sk",
-} as const;
+export const GSI1 = { name: "gsi1", partition: "gsi1pk", sort: "gsi1sk" } as const;
 
 export const ENTITY_META_SK = "META";
 export const FILING_SK_PREFIX = "FILING#";

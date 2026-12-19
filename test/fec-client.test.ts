@@ -19,14 +19,8 @@ test("pages Form 2 filings and pauses between calls", async () => {
       const page = new URL(url).searchParams.get("page");
       const body =
         page === "1"
-          ? {
-              pagination: { page: 1, pages: 2, per_page: 1 },
-              results: [{ file_number: 1 }],
-            }
-          : {
-              pagination: { page: 2, pages: 2, per_page: 1 },
-              results: [],
-            };
+          ? { pagination: { page: 1, pages: 2, per_page: 1 }, results: [{ file_number: 1 }] }
+          : { pagination: { page: 2, pages: 2, per_page: 1 }, results: [] };
       return new Response(JSON.stringify(body), { status: 200 });
     },
   });
@@ -49,10 +43,7 @@ test("pages Form 2 filings and pauses between calls", async () => {
 
 test("sends min_load_timestamp as a calendar date", () => {
   const client = new FecClient({ apiKey: API_KEY, fetch: async () => new Response("{}") });
-  const url = client.buildForm2Url({
-    minLoadTimestamp: "2026-10-25 18:29:15",
-    page: 1,
-  });
+  const url = client.buildForm2Url({ minLoadTimestamp: "2026-10-25 18:29:15", page: 1 });
   assert.equal(url.searchParams.get("min_load_timestamp"), "2026-10-25");
   assert.equal(url.search.includes("18:29:15"), false);
 });
@@ -69,10 +60,7 @@ test("retries 429 using Retry-After and keeps the key out of errors", async () =
     fetch: async () => {
       calls += 1;
       if (calls === 1) {
-        return new Response("{}", {
-          status: 429,
-          headers: { "retry-after": "1" },
-        });
+        return new Response("{}", { status: 429, headers: { "retry-after": "1" } });
       }
       return new Response(JSON.stringify({ results: [] }), { status: 200 });
     },
@@ -91,10 +79,7 @@ test("refuses to sleep through a long rate-limit window", async () => {
       throw new Error("should not sleep");
     },
     fetch: async () =>
-      new Response("{}", {
-        status: 429,
-        headers: { "retry-after": "3600" },
-      }),
+      new Response("{}", { status: 429, headers: { "retry-after": "3600" } }),
   });
 
   await assert.rejects(
@@ -138,10 +123,7 @@ test("paces HTTP calls to the hourly limit and stops when the window is full", a
 });
 
 test("a non-retryable HTTP error redacts the api key", async () => {
-  const client = new FecClient({
-    apiKey: API_KEY,
-    fetch: async () => new Response("nope", { status: 400 }),
-  });
+  const client = new FecClient({ apiKey: API_KEY, fetch: async () => new Response("nope", { status: 400 }) });
   await assert.rejects(
     () => client.getForm2Page({ page: 1 }),
     (error: unknown) => {

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { shouldPlayFilm } from "@/lib/site/film";
 import { withBasePath } from "@/lib/base-path";
-import { Icon } from "../../Icon";
+import { Icon } from "@/components/ui/Icon";
 
 const MP4 = "/video/vote-hero.mp4";
 const WEBM = "/video/vote-hero.webm";

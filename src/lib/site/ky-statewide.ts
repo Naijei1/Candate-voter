@@ -14,10 +14,7 @@ export type StatewideOfficial = {
   sources: StatewideSource[];
 };
 
-const SENATE_LIST: StatewideSource = {
-  name: "U.S. Senate",
-  url: "https://www.senate.gov/states/KY/intro.htm",
-};
+const SENATE_LIST: StatewideSource = { name: "U.S. Senate", url: "https://www.senate.gov/states/KY/intro.htm" };
 
 const RESULTS_2023: StatewideSource = {
   name: "Board of Elections",
@@ -66,10 +63,7 @@ export const KY_SENATORS: readonly StatewideOfficial[] = [
       sourceUrl: "https://bioguide.congress.gov/bioguide/photo/P/P000603.jpg",
       license: "Public domain",
     },
-    sources: [
-      SENATE_LIST,
-      { name: "Senate Class III", url: "https://www.senate.gov/senators/Class_III.htm" },
-    ],
+    sources: [SENATE_LIST, { name: "Senate Class III", url: "https://www.senate.gov/senators/Class_III.htm" }],
   },
 ];
 
@@ -99,11 +93,7 @@ export const KY_CONSTITUTIONAL_OFFICERS: readonly StatewideOfficial[] = [
     note: "Elected on the governor’s ticket.",
     officialSite: "https://ltgovernor.ky.gov/",
     photo: portraitFor("ky-lt-governor"),
-    sources: [
-      { name: "Lieutenant governor’s office", url: "https://ltgovernor.ky.gov/" },
-      RESULTS_2023,
-      CONSTITUTION_95,
-    ],
+    sources: [{ name: "Lieutenant governor’s office", url: "https://ltgovernor.ky.gov/" }, RESULTS_2023, CONSTITUTION_95],
   },
   {
     id: "ky-attorney-general",

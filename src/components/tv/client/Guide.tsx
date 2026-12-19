@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { ExtLink } from "../ExtLink";
-import { Icon } from "../Icon";
+import { Icon } from "@/components/ui/Icon";
 import { readPlace, savePlace } from "./device";
 
 export type GuideCounty = { fips: string; name: string; d: string; districts: number[]; clerkUrl: string | null };

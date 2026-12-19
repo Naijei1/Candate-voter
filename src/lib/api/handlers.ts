@@ -5,7 +5,7 @@ import {
   houseCoverageForRaces,
 } from "../data/coverage";
 import { withCrossContestFilings } from "../data/cross-filings";
-import { raceMatchesCycle } from "../data/cycle-match";
+import { raceMatchesCycle } from "../data/cycles";
 import { loadCandidateFilings, loadCleanCandidate, loadCycleRaces, logReadError } from "../data/read";
 import {
   loadPublicCandidates,

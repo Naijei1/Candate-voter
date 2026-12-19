@@ -18,8 +18,7 @@ function walk(dir: string): string[] {
 
 test("the site is named THE VOTE and no visitor-facing Candate name is left in src", () => {
   assert.equal(brand.name, "THE VOTE");
-  const hits = walk("src")
-    .filter((path) => /\.(ts|tsx|md|yaml)$/.test(path))
+  const hits = walk("src").filter((path) => /\.(ts|tsx|md|yaml)$/.test(path))
     .filter((path) => /\bCandate\b/.test(readFileSync(path, "utf8")));
   assert.deepEqual(hits, []);
   const layout = readFileSync("src/app/layout.tsx", "utf8");
@@ -35,7 +34,7 @@ test("nav uses the eight section names in homepage order, and /updates goes to /
   assert.deepEqual([...order].sort((x, y) => x - y), order);
   assert.match(nav, /href: "\/news"/);
   assert.match(nav, /href: "\/finance"/);
-  for (const file of ["src/components/tv/client/PrimaryNav.tsx", "src/components/tv/Chrome.tsx", "src/components/site/MobileNavigation.tsx"]) {
+  for (const file of ["src/components/tv/client/PrimaryNav.tsx", "src/components/layout/Chrome.tsx", "src/components/layout/MobileNavigation.tsx"]) {
     assert.match(readFileSync(file, "utf8"), /from "@\/lib\/tv\/nav"/, file);
   }
   const updates = readFileSync("src/middleware.ts", "utf8");
@@ -293,10 +292,7 @@ test("the full Senate comparison allows enough output for cited differences and 
       const complete = maxTokens > 900;
       return {
         stopReason: complete ? "end_turn" : "max_tokens",
-        message: {
-          role: "assistant",
-          content: [{ text: complete ? JSON.stringify({ differ, agree }) : '{"differ":[' }],
-        },
+        message: { role: "assistant", content: [{ text: complete ? JSON.stringify({ differ, agree }) : '{"differ":[' }] },
       };
     },
   });

@@ -86,13 +86,7 @@ async function loadFile(code: string): Promise<StateFile> {
   return (mod.default ?? mod) as StateFile;
 }
 
-export type LoadedState = {
-  code: StateCode;
-  name: string;
-  file: StateFile;
-  haystack: string[];
-  kinds: string[];
-};
+export type LoadedState = { code: StateCode; name: string; file: StateFile; haystack: string[]; kinds: string[]; };
 
 export function loadGovernments(code: string): Promise<LoadedState> | null {
   const upper = code.toUpperCase();
@@ -132,14 +126,12 @@ const KEEP_UPPER = new Set(["USA", "US", "ISD", "CUSD", "FPD", "PUD", "LLC", "BO
 
 export function displayName(raw: string): string {
   if (raw !== raw.toUpperCase()) return raw;
-  return raw
-    .split(/(\s+)/)
+  return raw.split(/(\s+)/)
     .map((part) => {
       if (!part.trim() || /\d/.test(part)) return part;
       const bare = part.replace(/[^A-Za-z]/g, "");
       if (KEEP_UPPER.has(bare) || (ROMAN.test(bare) && bare.length > 1)) return part;
-      return part
-        .toLowerCase()
+      return part.toLowerCase()
         .replace(/(^|[-'’/(])([a-z])/g, (_, lead: string, letter: string) => lead + letter.toUpperCase())
         .replace(/^Mc([a-z])/, (_, letter: string) => `Mc${letter.toUpperCase()}`);
     })

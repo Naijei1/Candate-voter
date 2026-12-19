@@ -22,8 +22,6 @@ export function usePlace(): Place | null {
 export function YoursLink({ className, children, ...rest }: { className?: string; children: ReactNode } & Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "href">) {
   const place = usePlace();
   return (
-    <Link className={className} href={placeHref(place)} {...rest}>
-      {children}
-    </Link>
+    <Link className={className} href={placeHref(place)} {...rest}>{children}</Link>
   );
 }

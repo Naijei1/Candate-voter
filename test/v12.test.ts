@@ -46,7 +46,7 @@ test("winners and result headlines stay hidden until the one flag is turned on",
   assert.deepEqual(visibleNews(news), news);
   assert.deepEqual(visibleNews(news, { visible: false }), [{ title: "Candidates meet in Lexington forum" }]);
   assert.equal(winners.winners.every((row) => !("votes" in row) && !("margin" in row) && !("percent" in row)), true);
-  const won = readFileSync("src/components/tv/bits.tsx", "utf8");
+  const won = readFileSync("src/components/ui/Guide.tsx", "utf8");
   assert.doesNotMatch(won.slice(won.indexOf("export function WonTag")), /votes|%|margin/i);
 });
 
@@ -77,10 +77,7 @@ test("money splits receipts into four labeled parts, in a fixed order, without c
   assert.equal(row.status, "ok");
   assert.deepEqual([row.individuals, row.committees, row.self, row.other], [600, 200, 100, 100]);
   assert.equal(row.coverageEnd, "2026-09-30");
-  assert.deepEqual(
-    fundingSegments(row).map((segment) => segment.key),
-    ["individuals", "committees", "self", "other"],
-  );
+  assert.deepEqual(fundingSegments(row).map((segment) => segment.key), ["individuals", "committees", "self", "other"]);
   const empty = breakdownFromTotals({ candidateId: "H0XX00001", committeeId: "C00000001", name: "None", cycle: 2026, retrievedAt: "2026-11-01T00:00:00Z", totals: null });
   assert.equal(empty.status, "no-data");
   assert.deepEqual(fundingSegments(empty), []);
@@ -115,10 +112,7 @@ test("state maps come from states.ts with every county assigned to its districts
   const numbers = new Set(map.districts.map((district) => district.number));
   for (const county of map.counties) {
     assert.ok(county.districts.length >= 1, county.name);
-    assert.ok(
-      county.districts.every((district) => numbers.has(district)),
-      county.name,
-    );
+    assert.ok(county.districts.every((district) => numbers.has(district)), county.name);
   }
   assert.ok(map.counties.filter((county) => county.districts.length > 1).length > 0);
   assert.deepEqual(countyNamed("Fayette")?.districts, [6]);

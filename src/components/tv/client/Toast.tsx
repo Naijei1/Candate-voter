@@ -22,8 +22,6 @@ export function Toast() {
   }, []);
 
   return (
-    <div className={shown ? "toast show" : "toast"} role="status" aria-live="polite">
-      {message}
-    </div>
+    <div className={shown ? "toast show" : "toast"} role="status" aria-live="polite">{message}</div>
   );
 }

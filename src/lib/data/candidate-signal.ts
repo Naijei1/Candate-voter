@@ -1,9 +1,6 @@
 import type { Race } from "../types";
 
-type CandidateSignal = Pick<Race, "empty"> & {
-  hasCandidates?: boolean;
-  candidates?: readonly unknown[] | null;
-};
+type CandidateSignal = Pick<Race, "empty"> & { hasCandidates?: boolean; candidates?: readonly unknown[] | null; };
 
 export function raceHasCandidates(race: CandidateSignal | null | undefined): boolean {
   if (!race) return false;

@@ -1,3 +1,4 @@
+import { pageSource } from "./helpers/source";
 import { styles } from "./helpers/styles";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -54,12 +55,7 @@ test("compare shares one daily check for concurrent misses and skips cache hits"
     limiter: createRateLimiter({ limit: 100, windowMs: 60_000 }),
     globalLimiter: createRateLimiter({ limit: 100, windowMs: 60_000 }),
     usesModel: (basis) => basis.raceId !== "2026-house-KY-01",
-    dailyLimiter: {
-      async take() {
-        checks++;
-        return checks === 1 ? { ok: true } : { ok: false, retryAfterSeconds: 10 };
-      },
-    },
+    dailyLimiter: { async take() { checks++; return checks === 1 ? { ok: true } : { ok: false, retryAfterSeconds: 10 }; } },
     summarize: async () => summary("ai"),
   });
   const race = "2026-senate-KY";
@@ -86,9 +82,7 @@ test("concurrent requests for one race spend one global slot and keep separate I
     },
   });
   const raceId = "2026-senate-KY";
-  const results = await Promise.all(
-    ["a", "b", "c", "d"].map((ip) => service.handle(raceId, ip)),
-  );
+  const results = await Promise.all(["a", "b", "c", "d"].map((ip) => service.handle(raceId, ip)));
   assert.deepEqual(results.map((result) => result?.status), [200, 200, 200, 200]);
   assert.equal(summaries, 1);
 
@@ -156,7 +150,7 @@ test("Ask covers the 50 states and the map tabs say what they show", () => {
   assert.match(CHAT_SYSTEM_PROMPT, /Kentucky/);
   assert.equal(/President, Senate, and House races/.test(CHAT_SYSTEM_PROMPT), false);
   assert.equal(/ask which state or race/i.test(CHAT_SYSTEM_PROMPT), false);
-  const map = readFileSync("src/app/states/[state]/page.tsx", "utf8");
+  const map = pageSource("states/[state]");
   assert.match(map, /label: "Congressional"/);
   assert.match(map, /label: "Statewide"/);
   assert.match(map, /label: "County"/);

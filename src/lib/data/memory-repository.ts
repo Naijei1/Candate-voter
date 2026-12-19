@@ -1,6 +1,6 @@
 import type { FinanceDirect, FinanceOutside, TotalsWatermark } from "../finance/model";
 import type { Candidate, Filing, IngestWatermark, Race } from "../types";
-import { raceMatchesCycle } from "./cycle-match";
+import { raceMatchesCycle } from "./cycles";
 import type { CandidateUpsertResult, CorrectionStatus, StoredCorrection, VoterRepository } from "./repository";
 
 export class MemoryVoterRepository implements VoterRepository {
@@ -21,9 +21,7 @@ export class MemoryVoterRepository implements VoterRepository {
   async upsertCandidate(candidate: Candidate): Promise<CandidateUpsertResult> {
     const existing = this.candidates.get(candidate.candidateId);
     if (
-      existing?.sourceLoadedAt &&
-      candidate.sourceLoadedAt &&
-      existing.sourceLoadedAt > candidate.sourceLoadedAt
+      existing?.sourceLoadedAt && candidate.sourceLoadedAt && existing.sourceLoadedAt > candidate.sourceLoadedAt
     ) {
       return "kept-newer";
     }
@@ -40,8 +38,7 @@ export class MemoryVoterRepository implements VoterRepository {
   }
 
   async listRacesByCycle(cycle: number): Promise<Race[]> {
-    return [...this.races.values()]
-      .filter((race) => raceMatchesCycle(race, cycle))
+    return [...this.races.values()].filter((race) => raceMatchesCycle(race, cycle))
       .sort((a, b) => a.raceId.localeCompare(b.raceId))
       .map((race) => clone(race));
   }
@@ -59,8 +56,7 @@ export class MemoryVoterRepository implements VoterRepository {
   }
 
   async listFilingsForCandidate(candidateId: string): Promise<Filing[]> {
-    return [...this.filings.values()]
-      .filter((filing) => filing.candidateId === candidateId)
+    return [...this.filings.values()].filter((filing) => filing.candidateId === candidateId)
       .sort((a, b) => {
         const left = a.fecLoadTimestamp ?? "";
         const right = b.fecLoadTimestamp ?? "";
@@ -107,9 +103,7 @@ export class MemoryVoterRepository implements VoterRepository {
   async upsertFinanceDirect(row: FinanceDirect): Promise<void> {
     const index = this.financeDirect.findIndex(
       (item) =>
-        item.cycle === row.cycle &&
-        item.candidateId === row.candidateId &&
-        item.scope === row.scope &&
+        item.cycle === row.cycle && item.candidateId === row.candidateId && item.scope === row.scope &&
         item.committeeId === row.committeeId &&
         item.coverageEnd === row.coverageEnd &&
         item.fileNumber === row.fileNumber,
@@ -121,9 +115,7 @@ export class MemoryVoterRepository implements VoterRepository {
   async upsertFinanceOutside(row: FinanceOutside): Promise<void> {
     const index = this.financeOutside.findIndex(
       (item) =>
-        item.cycle === row.cycle &&
-        item.candidateId === row.candidateId &&
-        item.committeeId === row.committeeId &&
+        item.cycle === row.cycle && item.candidateId === row.candidateId && item.committeeId === row.committeeId &&
         item.support === row.support,
     );
     if (index >= 0) this.financeOutside[index] = clone(row);

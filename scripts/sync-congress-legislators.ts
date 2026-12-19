@@ -1,3 +1,4 @@
+import { runCli } from "./_lib/cli";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
@@ -62,8 +63,7 @@ async function main(): Promise<void> {
 
   const membersSame = existingMembers != null && JSON.stringify(existingMembers.members) === JSON.stringify(members.members);
   const groupsSame =
-    existingGroups != null &&
-    existingGroups.congress === groups.congress &&
+    existingGroups != null && existingGroups.congress === groups.congress &&
     JSON.stringify(existingGroups.committees) === JSON.stringify(groups.committees) &&
     JSON.stringify(existingGroups.memberships) === JSON.stringify(groups.memberships);
 
@@ -86,7 +86,4 @@ async function main(): Promise<void> {
   console.log(`Wrote ${[!membersSame ? path.relative(process.cwd(), MEMBERS_OUT) : null, !groupsSame ? path.relative(process.cwd(), COMMITTEES_OUT) : null].filter(Boolean).join(" and ")}: ${summary}`);
 }
 
-main().catch((error: unknown) => {
-  console.error(error instanceof Error ? error.message : "Congress sync failed");
-  process.exitCode = 1;
-});
+runCli(main, "Congress sync failed");

@@ -1,3 +1,4 @@
+import { pageSource } from "./helpers/source";
 import { styles } from "./helpers/styles";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -5,10 +6,9 @@ import test from "node:test";
 
 test("public shell scrolls and keeps large navigation targets", () => {
   const css = styles;
-  assert.match(css, /env\(safe-area-inset-top/);
-  assert.match(css, /env\(safe-area-inset-bottom/);
-  assert.match(css, /min-height:\s*44px/);
-  assert.match(css, /font-size:\s*18px/);
+  for (const pattern of [
+    /env\(safe-area-inset-top/, /env\(safe-area-inset-bottom/, /min-height:\s*44px/, /font-size:\s*18px/,
+  ]) assert.match(css, pattern);
   assert.equal(/body\s*\{[^}]*overflow:\s*hidden/.test(css), false);
   assert.equal(/\.national-shell/.test(css), false);
   assert.match(css, /color-scheme: dark;/);
@@ -19,15 +19,9 @@ test("public shell scrolls and keeps large navigation targets", () => {
 });
 
 test("race and candidate pages return to the state journey", () => {
-  const race = readFileSync(new URL("../src/app/races/[raceId]/page.tsx", import.meta.url), "utf8");
-  const candidate = readFileSync(
-    new URL("../src/app/candidates/[candidateId]/page.tsx", import.meta.url),
-    "utf8",
-  );
-  const compare = readFileSync(
-    new URL("../src/app/races/[raceId]/compare/page.tsx", import.meta.url),
-    "utf8",
-  );
+  const race = pageSource("races/[raceId]");
+  const candidate = pageSource("candidates/[candidateId]");
+  const compare = pageSource("races/[raceId]/compare");
   assert.match(race, /label: "Election Map"/);
   assert.match(race, /label: "Federal"/);
   assert.match(candidate, /MY_RACES_CRUMB/);

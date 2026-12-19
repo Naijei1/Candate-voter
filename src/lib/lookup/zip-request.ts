@@ -1,12 +1,7 @@
 import { getZipLookup } from "@/lib/api/handlers";
 import { liveApiDeps } from "@/lib/api/deps";
 import { withBasePath } from "@/lib/base-path";
-import {
-  normalizeZip,
-  parseZipLookup,
-  ZIP_LOOKUP_TIMEOUT_MS,
-  type ZipLookupResult,
-} from "@/lib/lookup/zip-view";
+import { normalizeZip, parseZipLookup, ZIP_LOOKUP_TIMEOUT_MS, type ZipLookupResult } from "@/lib/lookup/zip-view";
 
 export { ZIP_LOOKUP_TIMEOUT_MS };
 
@@ -50,8 +45,7 @@ export async function requestZipLookup(input: {
   const env = input.env ?? process.env;
   const timeoutMs = input.timeoutMs ?? ZIP_LOOKUP_TIMEOUT_MS;
   const call =
-    input.callHandler ??
-    ((request: Request) => getZipLookup(request, liveApiDeps(env)));
+    input.callHandler ?? ((request: Request) => getZipLookup(request, liveApiDeps(env)));
 
   try {
     const response = await withTimeout(call(built.request), timeoutMs, input.signal);
@@ -120,10 +114,7 @@ function withTimeout<T>(promise: Promise<T>, timeoutMs: number, signal?: AbortSi
     const onAbort = () => finish(() => reject(abortError()));
     clock.id = setTimeout(() => finish(() => reject(timeoutError())), timeoutMs);
     signal?.addEventListener("abort", onAbort);
-    promise.then(
-      (value) => finish(() => resolve(value)),
-      (error: unknown) => finish(() => reject(error)),
-    );
+    promise.then((value) => finish(() => resolve(value)), (error: unknown) => finish(() => reject(error)));
   });
 }
 

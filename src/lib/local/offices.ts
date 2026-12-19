@@ -19,12 +19,7 @@ export type LocalOffice = {
   onlyCounty: string | null;
 };
 
-export type StateLocalOffices = {
-  code: string;
-  name: string;
-  offices: LocalOffice[];
-  sources: string[];
-};
+export type StateLocalOffices = { code: string; name: string; offices: LocalOffice[]; sources: string[]; };
 
 type InventoryRow = { offices: Record<string, string>; specials: string[]; sources: string };
 
@@ -47,12 +42,7 @@ const ONLY_COUNTY: Record<string, Record<string, string>> = {
 const rows = inventory as Record<string, InventoryRow>;
 
 function slug(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[’']/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 60);
+  return text.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
 }
 
 function capital(text: string): string {
@@ -72,9 +62,7 @@ function special(text: string): { name: string; note: string | null } {
 }
 
 const CODES: Record<string, string> = Object.fromEntries(
-  stateOptions()
-    .filter(({ name }) => name in rows)
-    .map(({ postal, name }) => [postal, name]),
+  stateOptions().filter(({ name }) => name in rows).map(({ postal, name }) => [postal, name]),
 );
 
 export function localOfficeStates(): string[] {

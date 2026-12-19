@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Icon } from "../../Icon";
+import { Icon } from "@/components/ui/Icon";
 
 export function MotionGroup({ label, className, children }: { label: string; className: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);

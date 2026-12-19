@@ -1,11 +1,6 @@
 export type PartyKey = "rep" | "dem" | "ind" | "lib" | "kp" | "wi" | "oth";
 
-export type PartyInfo = {
-  key: PartyKey;
-  tag: string;
-  name: string;
-  adjective: string;
-};
+export type PartyInfo = { key: PartyKey; tag: string; name: string; adjective: string; };
 
 const TABLE: Record<PartyKey, PartyInfo> = {
   rep: { key: "rep", tag: "Republican", name: "Republican", adjective: "Republican" },

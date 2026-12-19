@@ -4,7 +4,7 @@ import Link from "next/link";
 import { countySlug } from "@/lib/local/slug";
 import { useState, type ReactNode } from "react";
 import { ExtLink } from "../ExtLink";
-import { Icon } from "../Icon";
+import { Icon } from "@/components/ui/Icon";
 
 const ZOOMS = [1, 1.5, 2, 3];
 

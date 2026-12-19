@@ -7,7 +7,7 @@ import { stateName } from "@/lib/data/states";
 import { findRacesByZip } from "@/lib/lookup/find-races";
 import { type ZipLookupPayload, normalizeZip, settleZipLookup, zipLookupErrorCopy } from "@/lib/lookup/zip-view";
 import type { ZipRace } from "@/lib/tv/home";
-import { Icon } from "../../Icon";
+import { Icon } from "@/components/ui/Icon";
 
 export type MatchRace = { raceId: string; title: string };
 export type Match = { label: string; raceIds: string[] } | { label: string; outside: string; races: MatchRace[] };
@@ -30,9 +30,7 @@ export function MatchView({ match, races, onClear }: { match: Match; races: Reco
         <Icon name="pin" size="sm" />
         <b>{match.label}</b>
         {onClear ? (
-          <button className="linkbtn" type="button" onClick={onClear}>
-            Clear
-          </button>
+          <button className="linkbtn" type="button" onClick={onClear}>Clear</button>
         ) : null}
       </p>
       {"outside" in match ? (
@@ -149,9 +147,7 @@ export function ZipFinder({ cycle, races, id = "zip" }: { cycle: number; races: 
         }}
       >
         <Icon name="pin" size="sm" />
-        <label className="sr" htmlFor={`${id}-in`}>
-          ZIP code
-        </label>
+        <label className="sr" htmlFor={`${id}-in`}>ZIP code</label>
         <input
           id={`${id}-in`}
           name="zip"
@@ -171,15 +167,11 @@ export function ZipFinder({ cycle, races, id = "zip" }: { cycle: number; races: 
             setValue(event.target.value.replace(/[^\d-]/g, "").slice(0, 10));
           }}
         />
-        <button className="btn red sm" type="submit" disabled={pending}>
-          {pending ? "Looking…" : "Find my races"}
-        </button>
+        <button className="btn red sm" type="submit" disabled={pending}>{pending ? "Looking…" : "Find my races"}</button>
       </form>
       <div id={`${id}-out`} aria-live="polite">
         {error ? (
-          <p className="loc-note">
-            {error} <Link href="/states">Pick a state</Link>
-          </p>
+          <p className="loc-note">{error} <Link href="/states">Pick a state</Link></p>
         ) : null}
         {match ? <MatchView match={match} races={races} onClear={() => setMatch(null)} /> : null}
       </div>

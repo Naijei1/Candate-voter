@@ -19,26 +19,16 @@ function VoteTable({ votes }: { votes: readonly ProfileVote[] }) {
   return (
     <div className="tscroll" role="region" aria-label="House votes" tabIndex={0}>
       <table className="tbl">
-        <thead>
-          <tr>
-            <th scope="col">Date</th>
-            <th scope="col">Bill</th>
-            <th scope="col">Vote</th>
-          </tr>
-        </thead>
+        <thead><tr><th scope="col">Date</th><th scope="col">Bill</th><th scope="col">Vote</th></tr></thead>
         <tbody>
           {votes.map((vote) => (
             <tr key={`${vote.roll}-${vote.date}`}>
               <td className="num nowrap">{dayLabel(vote.date)}</td>
               <td>
                 <ExtLink href={vote.sourceUrl}>{vote.bill}</ExtLink>
-                <span className="vt" title={vote.title.length > 90 ? vote.title : undefined}>
-                  {shortTitle(vote.title)}
-                </span>
+                <span className="vt" title={vote.title.length >90 ? vote.title : undefined}>{shortTitle(vote.title)}</span>
               </td>
-              <td className="nowrap">
-                <b>{voteWord(vote.vote)}</b>
-              </td>
+              <td className="nowrap"><b>{voteWord(vote.vote)}</b></td>
             </tr>
           ))}
         </tbody>
@@ -55,10 +45,7 @@ export function VoteRecord({ votes, first = 4, more = true }: { votes: readonly 
     <>
       <VoteTable votes={head} />
       {more && rest.length > 0 ? (
-        <details className="more-v">
-          <summary>Show all {sorted.length} votes</summary>
-          <VoteTable votes={rest} />
-        </details>
+        <details className="more-v"><summary>Show all {sorted.length} votes</summary><VoteTable votes={rest} /></details>
       ) : null}
     </>
   );

@@ -132,9 +132,7 @@ function funded(people: readonly PersonView[]): PersonView[] {
 
 export function moneyTotals(): MoneyTotals {
   const people = funded(allPeople());
-  const outside = allPeople()
-    .map(outsideFor)
-    .filter((row): row is OutsideRow => row != null);
+  const outside = allPeople().map(outsideFor).filter((row): row is OutsideRow => row != null);
   const ends = people.map((person) => person.funding?.coverageEnd).filter((value): value is string => Boolean(value)).sort();
   return {
     raised: people.reduce((sum, person) => sum + (person.funding?.receipts ?? 0), 0),
@@ -159,9 +157,7 @@ export function donorMix(): DonorSlice[] {
 export type SpendRow = { person: HomePerson; raised: number; spent: number; cash: number };
 
 export function raisedVsSpent(race: RaceView): SpendRow[] {
-  return funded(race.people)
-    .sort((a, b) => (b.funding?.receipts ?? 0) - (a.funding?.receipts ?? 0))
-    .slice(0, 2)
+  return funded(race.people).sort((a, b) => (b.funding?.receipts ?? 0) - (a.funding?.receipts ?? 0)).slice(0, 2)
     .map((person) => ({ person: homePerson(person), raised: person.funding?.receipts ?? 0, spent: person.funding?.disbursements ?? 0, cash: person.funding?.cash ?? 0 }));
 }
 
@@ -169,9 +165,7 @@ export type OutsideLine = { person: HomePerson; race: string; support: number; o
 
 export function topOutside(limit = 3): OutsideLine[] {
   const races = new Map(allRaces().map((race) => [race.raceId, race.short]));
-  return allPeople()
-    .map(outsideFor)
-    .filter((row): row is OutsideRow => row != null)
+  return allPeople().map(outsideFor).filter((row): row is OutsideRow => row != null)
     .sort((a, b) => b.support + b.oppose - (a.support + a.oppose))
     .slice(0, limit)
     .map((row) => ({ person: homePerson(row.person), race: races.get(row.person.raceId) ?? "", support: row.support, oppose: row.oppose, sourceUrl: row.sourceUrl }));
@@ -181,8 +175,7 @@ export type TickerItem = { key: string; name: string; party: PartyKey; race: str
 
 export function moneyTicker(): TickerItem[] {
   const races = new Map(allRaces().map((race) => [race.raceId, race.short]));
-  const campaigns = funded(allPeople())
-    .sort((a, b) => (b.funding?.receipts ?? 0) - (a.funding?.receipts ?? 0))
+  const campaigns = funded(allPeople()).sort((a, b) => (b.funding?.receipts ?? 0) - (a.funding?.receipts ?? 0))
     .map((person) => ({
       key: `c-${person.id}`,
       name: person.name,
@@ -255,8 +248,7 @@ export type CompareRace = { raceId: string; title: string; people: Array<HomePer
 
 export function compareRaces(state: StateConfig = stateConfig()): { issues: Array<{ id: string; label: string }>; races: CompareRace[] } {
   const issues = stanceIssues();
-  const races = allRaces(state)
-    .filter((race) => race.people.length >= 2)
+  const races = allRaces(state).filter((race) => race.people.length >= 2)
     .map((race) => {
       const pair = defaultPair(race);
       const ordered = pair ? [...pair, ...race.people.filter((person) => person.id !== pair[0].id && person.id !== pair[1].id)] : race.people;

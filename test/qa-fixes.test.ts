@@ -115,10 +115,7 @@ test("Ask compares two Kentucky candidates from stored records without the model
       });
       return summarizeRace(basis, {
         modelId: "test",
-        converse: async () => ({
-          stopReason: "end_turn",
-          message: { role: "assistant", content: [{ text: result }] },
-        }),
+        converse: async () => ({ stopReason: "end_turn", message: { role: "assistant", content: [{ text: result }] } }),
       });
     },
   });

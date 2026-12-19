@@ -37,9 +37,7 @@ export async function changeAlertFollows(sub: string, write: () => Promise<void>
   if (!topic) return write();
   const arn = await getEmailSubscription(sub);
   if (!arn?.startsWith(`${topic}:`)) return write();
-  await usersClient().send(new PutCommand({
-    TableName: usersTableName(), Item: { pk: FILTERS, sk: sub },
-  }));
+  await usersClient().send(new PutCommand({ TableName: usersTableName(), Item: { pk: FILTERS, sk: sub } }));
   await write();
   await syncEmailFilter(sub, topic, arn);
 }

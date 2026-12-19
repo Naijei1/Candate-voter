@@ -1,3 +1,4 @@
+import { pageSource } from "./helpers/source";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
@@ -30,7 +31,7 @@ test("follow buttons sync signed-in accounts and save on this device and public 
   assert.equal(follow.includes("sign-in"), false);
   const layout = readFileSync("src/app/layout.tsx", "utf8");
   assert.match(layout, /<SessionProvider>[\s\S]*<SiteHeader \/>[\s\S]*<\/SessionProvider>/);
-  const chrome = readFileSync("src/components/tv/Chrome.tsx", "utf8");
+  const chrome = readFileSync("src/components/layout/Chrome.tsx", "utf8");
   assert.match(chrome, /<AccountMenu \/>/);
   assert.match(chrome, /<AccountMenu drawer \/>/);
   const menu = readFileSync("src/components/site/AccountMenu.tsx", "utf8");
@@ -39,7 +40,7 @@ test("follow buttons sync signed-in accounts and save on this device and public 
   assert.match(readFileSync("src/components/site/AccountPanel.tsx", "utf8"), /<SignOutForm \/>/);
   assert.equal(layout.includes("currentUser"), false);
   for (const page of ["states/[state]", "races/[raceId]", "candidates/[candidateId]"]) {
-    const source = readFileSync(`src/app/${page}/page.tsx`, "utf8");
+    const source = pageSource(page);
     assert.match(source, /<FollowButton /);
     assert.equal(source.includes("currentUser"), false);
   }
@@ -82,13 +83,11 @@ test("account infrastructure stays least privilege and separate from filings", (
   const template = readFileSync("infra/template.yaml", "utf8");
   const ingest = template.slice(0, template.indexOf("UsersTable:"));
   assert.equal(ingest.includes("dynamodb:DeleteItem"), false);
-  assert.match(template, /TableName: !Ref UsersTableName/);
-  assert.match(template, /Default: candate-voter-users/);
-  assert.match(template, /AWS::Cognito::UserPool/);
-  assert.match(template, /UsernameAttributes:\s*\n\s*- email/);
-  assert.match(template, /ALLOW_USER_PASSWORD_AUTH/);
-  assert.match(template, /GenerateSecret: false/);
-  assert.match(template, /AmplifyComputePolicy:/);
+  for (const pattern of [
+    /TableName: !Ref UsersTableName/, /Default: candate-voter-users/, /AWS::Cognito::UserPool/,
+    /UsernameAttributes:\s*\n\s*- email/, /ALLOW_USER_PASSWORD_AUTH/, /GenerateSecret: false/,
+    /AmplifyComputePolicy:/,
+  ]) assert.match(template, pattern);
   assert.equal(template.includes("ManagedPolicyName:"), false);
   assert.match(template, /dynamodb:LeadingKeys:/);
   assert.match(template, /CORRECTION#\*/);
@@ -111,7 +110,7 @@ test("account infrastructure stays least privilege and separate from filings", (
   assert.equal(googleRoute.includes("url.origin"), false);
   const privacy = readFileSync("src/app/privacy/page.tsx", "utf8");
   const terms = readFileSync("src/app/terms/page.tsx", "utf8");
-  const footer = readFileSync("src/components/tv/Chrome.tsx", "utf8");
+  const footer = readFileSync("src/components/layout/Chrome.tsx", "utf8");
   assert.match(privacy, /never sell/);
   assert.match(terms, /privacy policy/);
   assert.match(footer, /href="\/privacy"/);

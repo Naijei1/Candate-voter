@@ -1,9 +1,10 @@
+import { pageSource } from "./helpers/source";
 import { styles } from "./helpers/styles";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
-import { currentTab, keyboardOpen, MOBILE_TABS, raisesKeyboard } from "../src/components/site/MobileNavigation";
+import { currentTab, keyboardOpen, MOBILE_TABS, raisesKeyboard } from "../src/components/layout/MobileNavigation";
 
 test("phone navigation goes directly to Home and four existing section pages", () => {
   assert.deepEqual(MOBILE_TABS.map(({ href }) => href), ["/", "/states", "/ask", "/news", "/finance"]);
@@ -92,6 +93,6 @@ test("Back/Next and page action bars stay pinned above the tab bar", () => {
 });
 
 test("race pages omit standalone photo credits", () => {
-  const race = readFileSync("src/app/races/[raceId]/page.tsx", "utf8");
+  const race = pageSource("races/[raceId]");
   assert.equal(/<p className="hint">\{photo\.credit\}<\/p>/.test(race), false);
 });

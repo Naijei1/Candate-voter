@@ -5,7 +5,7 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { dayLabel } from "@/lib/format";
 import type { FeedItem, FeedLean, FeedLevel } from "@/lib/tv/news";
 import { ExtLink } from "../ExtLink";
-import { Icon } from "../Icon";
+import { Icon } from "@/components/ui/Icon";
 import { usePlace } from "./Yours";
 
 export type FeedRace = { raceId: string; title: string; district: number | null };

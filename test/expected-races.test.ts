@@ -1,3 +1,4 @@
+import { makeRace } from "./fixtures/factories";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { executeChatTool } from "../src/lib/chat/tools";
@@ -5,25 +6,14 @@ import { HOUSE_SEATS, HOUSE_SEATS_TOTAL } from "../src/lib/data/at-large";
 import { houseCoverageForRaces } from "../src/lib/data/coverage";
 import { appendExpectedRaces, expectedRaceById } from "../src/lib/data/expected-races";
 import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
-import {
-  regularSenateClass,
-  senateSeatUp,
-  statesInSenateClass,
-} from "../src/lib/data/senate-classes";
+import { regularSenateClass, senateSeatUp, statesInSenateClass } from "../src/lib/data/cycles";
 import { visibleRaces } from "../src/lib/data/view";
 import type { Race } from "../src/lib/types";
 
 const updatedAt = "2026-10-26T05:00:00.000Z";
 
 function race(partial: Pick<Race, "raceId" | "office" | "cycle" | "title"> & Partial<Race>): Race {
-  return {
-    state: null,
-    district: null,
-    jurisdiction: "United States",
-    sourceUrl: "https://www.fec.gov/data/candidates/",
-    updatedAt,
-    ...partial,
-  };
+  return makeRace({ sourceUrl: "https://www.fec.gov/data/candidates/", updatedAt, ...partial });
 }
 
 test("senate classes partition the 50 states and follow the six-year calendar", () => {
@@ -33,9 +23,7 @@ test("senate classes partition the 50 states and follow the six-year calendar", 
   const states = Object.keys(HOUSE_SEATS);
   assert.equal(states.length, 50);
   for (const state of states) {
-    const classes = ([1, 2, 3] as const).filter((senateClass) =>
-      statesInSenateClass(senateClass).includes(state),
-    );
+    const classes = ([1, 2, 3] as const).filter((senateClass) => statesInSenateClass(senateClass).includes(state));
     assert.deepEqual(classes.length, 2, state);
   }
   assert.equal(regularSenateClass(2024), 1);
@@ -62,13 +50,8 @@ test("even-year lists include every House district and only in-cycle Senate seat
   assert.equal(ky.filter((item) => item.office === "senate").map((item) => item.raceId).join(), "2026-senate-KY");
   assert.equal(ky.every((item) => item.empty === true && item.updatedAt == null), true);
   const coverage = houseCoverageForRaces(ky, [2026], "KY");
-  assert.deepEqual(coverage, [
-    { cycle: 2026, state: "KY", districtsWithFilings: 0, districtsTotal: 6 },
-  ]);
-  assert.equal(
-    ky.filter((item) => item.office === "house").length,
-    coverage[0]?.districtsTotal,
-  );
+  assert.deepEqual(coverage, [{ cycle: 2026, state: "KY", districtsWithFilings: 0, districtsTotal: 6 }]);
+  assert.equal(ky.filter((item) => item.office === "house").length, coverage[0]?.districtsTotal);
 
   const filed = race({
     raceId: "2026-house-KY-04",
@@ -162,19 +145,12 @@ test("even-year lists include every House district and only in-cycle Senate seat
   assert.equal(visibleRaces(texas).some((item) => item.raceId === "2026-house-TX-00"), false);
 
   const national = houseCoverageForRaces(appendExpectedRaces([], [2026]), [2026], null);
-  assert.deepEqual(national, [
-    { cycle: 2026, state: null, districtsWithFilings: 0, districtsTotal: HOUSE_SEATS_TOTAL },
-  ]);
+  assert.deepEqual(national, [{ cycle: 2026, state: null, districtsWithFilings: 0, districtsTotal: HOUSE_SEATS_TOTAL }]);
 });
 
 test("chat list_races returns the state slate and does not invent an off-cycle Senate race", async () => {
   const repo = new MemoryVoterRepository();
-  const ctx = {
-    repo,
-    env: {},
-    now: new Date("2026-10-26T12:00:00.000Z"),
-    root: "https://voter.example",
-  };
+  const ctx = { repo, env: {}, now: new Date("2026-10-26T12:00:00.000Z"), root: "https://voter.example" };
   const wy = await executeChatTool("list_races", { state: "WY", cycle: 2026 }, ctx);
   assert.equal(wy.ok, true);
   if (!wy.ok) return;

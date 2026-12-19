@@ -3,7 +3,7 @@ import { shortMoney } from "@/lib/finance/model";
 import { lastName } from "@/lib/tv/party";
 import type { RaceView } from "@/lib/tv/people";
 import { outsideSpending } from "@/lib/tv/race-extra";
-import { PartyTag } from "./bits";
+import { PartyTag } from "@/components/ui/Guide";
 import { ExtLink } from "./ExtLink";
 import { largestFirst, lowerFirst } from "./Funding";
 
@@ -24,9 +24,7 @@ export function MoneyList({ race, level = 3 }: { race: RaceView; level?: 3 | 4 }
               </p>
               {ok && row ? (
                 <>
-                  <p className="ml-a">
-                    Raised <b className="num">{shortMoney(row.receipts ?? 0)}</b>.
-                  </p>
+                  <p className="ml-a">Raised <b className="num">{shortMoney(row.receipts ?? 0)}</b>.</p>
                   {top ? <p className="ml-s">{`${top.amount * 2 > (row.receipts ?? 0) ? "Most" : "The largest share"} came from ${lowerFirst(top.label)}.`}</p> : null}
                 </>
               ) : (
@@ -48,12 +46,8 @@ export function MoneyList({ race, level = 3 }: { race: RaceView; level?: 3 | 4 }
           <ul className="outlist">
             {outside.map((row) => (
               <li key={row.person.id}>
-                <p className="outl">
-                  For {row.person.name}: <b className="num">{shortMoney(row.support)}</b>
-                </p>
-                <p className="outl">
-                  Against {row.person.name}: <b className="num">{shortMoney(row.oppose)}</b>
-                </p>
+                <p className="outl">For {row.person.name}: <b className="num">{shortMoney(row.support)}</b></p>
+                <p className="outl">Against {row.person.name}: <b className="num">{shortMoney(row.oppose)}</b></p>
               </li>
             ))}
           </ul>
@@ -62,9 +56,7 @@ export function MoneyList({ race, level = 3 }: { race: RaceView; level?: 3 | 4 }
             <ul className="srcl-list">
               {outside.map((row) => (
                 <li key={row.person.id}>
-                  <ExtLink className="xl" href={row.sourceUrl} icon>
-                    FEC outside spending, {row.person.name}
-                  </ExtLink>
+                  <ExtLink className="xl" href={row.sourceUrl} icon>FEC outside spending, {row.person.name}</ExtLink>
                 </li>
               ))}
             </ul>

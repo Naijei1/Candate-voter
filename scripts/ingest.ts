@@ -1,16 +1,12 @@
-import { candidateStatesFromEnv } from "../src/lib/data/candidate-states";
+import { runCli } from "./_lib/cli";
+import { candidateStatesFromEnv } from "../src/lib/data/states";
 import { createDynamoRepository } from "../src/lib/data/repository";
 import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
 import { FecClient, fecApiKeyFromEnv, fecHourlyLimitFromEnv } from "../src/lib/fec/client";
 import { runIngest } from "../src/lib/ingest/run";
 import type { VoterRepository } from "../src/lib/data/repository";
 
-type Cli = {
-  dryRun: boolean;
-  resetWatermark: boolean;
-  maxPages?: number;
-  from?: string;
-};
+type Cli = { dryRun: boolean; resetWatermark: boolean; maxPages?: number; from?: string; };
 
 async function main(): Promise<void> {
   const cli = parseArgs(process.argv.slice(2));
@@ -60,10 +56,7 @@ async function readBack(
     }
   }
 
-  return {
-    watermark: watermarkRow,
-    races: races.slice(0, 5),
-  };
+  return { watermark: watermarkRow, races: races.slice(0, 5) };
 }
 
 function parseArgs(argv: string[]): Cli {
@@ -81,9 +74,7 @@ function parseArgs(argv: string[]): Cli {
       cli.from = value;
       i += 1;
     } else if (arg === "--help") {
-      console.log(
-        "Usage: npm run ingest -- [--dry-run] [--max-pages N] [--from TIMESTAMP] [--reset-watermark]",
-      );
+      console.log("Usage: npm run ingest -- [--dry-run] [--max-pages N] [--from TIMESTAMP] [--reset-watermark]");
       process.exit(0);
     } else {
       throw new Error(`Unknown argument ${arg}`);
@@ -105,8 +96,4 @@ function positiveInt(value: string | undefined): number | undefined {
   return parsed;
 }
 
-main().catch((error: unknown) => {
-  const message = error instanceof Error ? error.message : "Ingest failed";
-  console.error(message);
-  process.exitCode = 1;
-});
+runCli(main, "Ingest failed");

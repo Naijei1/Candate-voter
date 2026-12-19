@@ -41,34 +41,18 @@ export function RaceReport({ raceId, compareHref }: { raceId: string; compareHre
       ) : (
         <>
           <div className="rr-g">
-            <div>
-              <h3>
-                <span className="cp-chip agree">Agree on</span>
-              </h3>
-              {summary.agree.length ? (
-                <ul role="list">
-                  {summary.agree.slice(0, 3).map((claim) => (
-                    <li key={claim.text}>{claim.text}</li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="rr-none">No checked point of agreement.</p>
-              )}
-            </div>
-            <div>
-              <h3>
-                <span className="cp-chip differ">Differ on</span>
-              </h3>
-              {summary.differ.length ? (
-                <ul role="list">
-                  {summary.differ.slice(0, 3).map((claim) => (
-                    <li key={claim.text}>{claim.text}</li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="rr-none">No checked point of difference.</p>
-              )}
-            </div>
+            {(["agree", "differ"] as const).map(kind => (
+              <div key={kind}>
+                <h3><span className={`cp-chip ${kind}`}>{kind === "agree" ? "Agree on" : "Differ on"}</span></h3>
+                {summary[kind].length ? (
+                  <ul role="list">
+                    {summary[kind].slice(0, 3).map(claim => <li key={claim.text}>{claim.text}</li>)}
+                  </ul>
+                ) : (
+                  <p className="rr-none">No checked point of {kind === "agree" ? "agreement" : "difference"}.</p>
+                )}
+              </div>
+            ))}
           </div>
           <p className="rr-f">Written by the AI comparison and checked against each cited record.</p>
         </>

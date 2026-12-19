@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { withBasePath } from "@/lib/base-path";
-import { Icon } from "../Icon";
+import { Icon } from "@/components/ui/Icon";
 import { openReport, toast, type ReportTarget } from "./device";
 
 const MAX_NOTE = 2000;

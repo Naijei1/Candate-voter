@@ -1,8 +1,4 @@
-export type ShortLine = {
-  short: string;
-  cut: boolean;
-  full: string;
-};
+export type ShortLine = { short: string; cut: boolean; full: string; };
 
 const TARGET_WORDS = 14;
 const MAX_WORDS = 20;

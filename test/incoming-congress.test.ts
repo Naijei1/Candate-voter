@@ -1,3 +1,4 @@
+import { pageSource } from "./helpers/source";
 import { styles } from "./helpers/styles";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -277,11 +278,9 @@ test("the state section is labeled and sourced, and never shows votes, margins o
   const markup = html(React.createElement(IncomingList, { delegation: incomingFor("AL"), stateName: "Alabama", now: before }));
   assert.ok(markup.includes(INCOMING_HEADING));
   assert.ok(markup.includes(MEMBERS_ELECT_HEADING));
-  assert.match(markup, /id="incoming"/);
-  assert.match(markup, /Barry Moore/);
-  assert.match(markup, /Unofficial/);
-  assert.match(markup, /Luke Wyatt/);
-  assert.match(markup, /unofficial until their state certifies/);
+  for (const pattern of [
+    /id="incoming"/, /Barry Moore/, /Unofficial/, /Luke Wyatt/, /unofficial until their state certifies/,
+  ]) assert.match(markup, pattern);
   assert.doesNotMatch(markup, /votes|margin|projected|flip/i);
 
   const ky = html(React.createElement(IncomingList, { delegation: incomingFor("KY"), stateName: "Kentucky", headingId: "o-inc", now: before }));
@@ -298,11 +297,10 @@ test("the state section is labeled and sourced, and never shows votes, margins o
 
 test("the nationwide roll-up counts seats and opens any state's incoming section", () => {
   const markup = html(React.createElement(IncomingElsewhere, { now: before }));
-  assert.match(markup, /535 seats in the 50 states/);
-  assert.match(markup, /8 certified/);
-  assert.match(markup, /4 with the result pending/);
-  assert.match(markup, /name="to" value="incoming"/);
-  assert.match(markup, /6 delegates for D\.C\. and the territories are not covered/);
+  for (const pattern of [
+    /535 seats in the 50 states/, /8 certified/, /4 with the result pending/, /name="to" value="incoming"/,
+    /6 delegates for D\.C\. and the territories are not covered/,
+  ]) assert.match(markup, pattern);
 });
 
 test("the section hands over to the weekly sync after Jan 3, 2027", () => {
@@ -311,8 +309,7 @@ test("the section hands over to the weekly sync after Jan 3, 2027", () => {
   assert.equal(waiting.phase, "sworn-in");
   assert.match(incomingHandoverMessage(allMembers(), after) ?? "", /stay until the next sync/);
   assert.match(html(React.createElement(IncomingList, { delegation: incomingFor("AL"), stateName: "Alabama", now: after })), /took office Jan 3, 2027/);
-  const synced: CongressMember[] = incomingSeats()
-    .filter((seat: IncomingSeat) => seat.status !== "pending")
+  const synced: CongressMember[] = incomingSeats().filter((seat: IncomingSeat) => seat.status !== "pending")
     .map((seat) => ({
       name: seat.name ?? "",
       bioguide: seat.bioguide ?? `NEW-${seat.state}-${seat.district ?? seat.senateClass}`,
@@ -344,9 +341,9 @@ test("the docs describe the Jan 3 handover and the sync script writes both data 
 });
 
 test("the officeholders and state pages include social links, committees and the incoming section", () => {
-  const officeholders = readFileSync("src/app/officeholders/page.tsx", "utf8");
+  const officeholders = pageSource("officeholders");
   for (const piece of ["SocialLinks", "CommitteeRoles", "IncomingList", "IncomingElsewhere", "incomingFor"]) assert.ok(officeholders.includes(piece), piece);
-  const state = readFileSync("src/app/states/[state]/page.tsx", "utf8");
+  const state = pageSource("states/[state]");
   assert.ok(state.includes("IncomingList"));
   const federal = readFileSync("src/components/tv/Federal.tsx", "utf8");
   for (const piece of ["SocialLinks", "CommitteeRoles", "CommitteeSourceLine", "SocialSourceLine"]) assert.ok(federal.includes(piece), piece);

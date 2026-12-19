@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { MoneyFilter } from "@/components/tv/client/MoneyFilter";
 import { ReportButton } from "@/components/tv/client/Report";
@@ -9,11 +9,9 @@ import { stateConfig } from "@/lib/states";
 import { allRaces } from "@/lib/tv/people";
 import { pacs } from "@/lib/tv/money";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/finance" },
-  title: "Finances",
+export const metadata = buildMetadata("Finances", "/finance", {
   description: "Who gives to Kentucky’s U.S. Senate and House campaigns, from Federal Election Commission reports.",
-};
+});
 export const revalidate = 3600;
 
 export default function FinancePage() {

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { signOutAction } from "@/lib/auth/actions";
 import { useSession } from "./SessionProvider";
 import { PopMenu } from "../tv/client/PopMenu";
-import { Icon } from "../tv/Icon";
+import { Icon } from "../ui/Icon";
 
 export function SignOutForm() {
   const { clearSession } = useSession();

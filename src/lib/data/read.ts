@@ -1,7 +1,7 @@
 import { memoizeRead } from "../cache/memo";
 import { cache } from "react";
 import { signalRace } from "./candidate-signal";
-import { raceMatchesCycle } from "./cycle-match";
+import { raceMatchesCycle } from "./cycles";
 import { appendExpectedRaces } from "./expected-races";
 import { collapseIdenticalFilings } from "./filings";
 import { createDynamoRepository, type VoterRepository } from "./repository";
@@ -25,10 +25,7 @@ export async function listRacesForCycles(
   repo: Pick<VoterRepository, "listRacesByCycle">,
   cycles: readonly number[],
 ): Promise<Array<{ cycle: number; races: Race[] }>> {
-  const groups = await Promise.all(cycles.map(async (cycle) => ({
-    cycle,
-    races: await loadCycleRaces(repo, cycle),
-  })));
+  const groups = await Promise.all(cycles.map(async (cycle) => ({ cycle, races: await loadCycleRaces(repo, cycle) })));
   return groups.filter((group) => group.races.length > 0);
 }
 
@@ -36,9 +33,7 @@ export async function loadCycleRaces(
   repo: Pick<VoterRepository, "listRacesByCycle">,
   cycle: number,
 ): Promise<Race[]> {
-  const stored = visibleRaces(await repo.listRacesByCycle(cycle)).filter(
-    (race) => raceMatchesCycle(race, cycle),
-  );
+  const stored = visibleRaces(await repo.listRacesByCycle(cycle)).filter((race) => raceMatchesCycle(race, cycle));
   return appendExpectedRaces(stored, [cycle]).map(signalRace);
 }
 

@@ -1,7 +1,7 @@
 import type { Race } from "../types";
 import { HOUSE_SEATS, HOUSE_SEATS_TOTAL, isBogusAtLargeContest } from "./at-large";
 import { isEmptyRace, raceHasCandidates, signalRace } from "./candidate-signal";
-import { raceMatchesCycle } from "./cycle-match";
+import { raceMatchesCycle } from "./cycles";
 import { visibleRaces } from "./view";
 
 export { isEmptyRace, raceHasCandidates, signalRace };
@@ -28,10 +28,7 @@ export function houseCoverageForRaces(
   for (const cycle of cycles) {
     const house = visible.filter(
       (race) =>
-        race.office === "house" &&
-        raceMatchesCycle(race, cycle) &&
-        race.state &&
-        raceHasCandidates(race) &&
+        race.office === "house" && raceMatchesCycle(race, cycle) && race.state && raceHasCandidates(race) &&
         !isBogusAtLargeContest(race),
     );
     if (state) {
@@ -50,12 +47,7 @@ export function houseCoverageForRaces(
     }
     let filed = 0;
     for (const count of byState.values()) filed += count;
-    rows.push({
-      cycle,
-      state: null,
-      districtsWithFilings: filed,
-      districtsTotal: HOUSE_SEATS_TOTAL,
-    });
+    rows.push({ cycle, state: null, districtsWithFilings: filed, districtsTotal: HOUSE_SEATS_TOTAL });
     for (const postal of [...byState.keys()].sort()) {
       rows.push({
         cycle,

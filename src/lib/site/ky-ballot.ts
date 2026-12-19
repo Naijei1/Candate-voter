@@ -9,11 +9,7 @@ const KY = stateConfig("KY");
 export const KY_BALLOT_CHECKED = "2026-11-03";
 
 export const KY_BALLOT_SOURCES = [
-  {
-    name: KY.filings.name,
-    url: KY.filings.href,
-    note: "General election filings · Nov 3, 2026.",
-  },
+  { name: KY.filings.name, url: KY.filings.href, note: "General election filings · Nov 3, 2026." },
   {
     name: "Clerk of the House",
     url: "https://clerk.house.gov/member_info/electionInfo/2026/120-nominations.pdf",
@@ -50,11 +46,7 @@ export type KyPerson = {
   finance: KyFinance | null;
 };
 
-export type KyRace = {
-  raceId: string;
-  note: string | null;
-  people: KyPerson[];
-};
+export type KyRace = { raceId: string; note: string | null; people: KyPerson[]; };
 
 const END = "2026-10-14";
 
@@ -96,16 +88,7 @@ const SENATE: KyRace = {
       fecCandidateId: "S6KY00286",
       alsoFecIds: [],
       holdsOffice: false,
-      finance: money(
-        "S6KY00286",
-        12476747.89,
-        14615968.43,
-        1553857.1,
-        0,
-        null,
-        "FEC committee report",
-        "C00467571",
-      ),
+      finance: money("S6KY00286", 12476747.89, 14615968.43, 1553857.1, 0, null, "FEC committee report", "C00467571"),
     },
     {
       id: "S6KY00385",
@@ -209,16 +192,7 @@ function person(
   alsoFecIds: string[] = [],
   role: KyPerson["role"] = "nominee",
 ): KyPerson {
-  return {
-    id,
-    name,
-    party,
-    role,
-    fecCandidateId: id,
-    alsoFecIds,
-    holdsOffice,
-    finance,
-  };
+  return { id, name, party, role, fecCandidateId: id, alsoFecIds, holdsOffice, finance };
 }
 
 function writeIn(id: string, name: string): KyPerson {
@@ -253,8 +227,7 @@ export function ballotCards(): BallotCard[] {
       title: senate ? "U.S. Senate" : `U.S. House District ${Number(district)}`,
       office: senate ? "senate" : "house",
       district,
-      people: [...race.people]
-        .sort((a, b) => a.name.localeCompare(b.name))
+      people: [...race.people].sort((a, b) => a.name.localeCompare(b.name))
         .map((person) => ({
           id: person.id,
           name: person.name,
@@ -272,9 +245,7 @@ export function kyBallot(raceId: string): KyRace | null {
 
 export function kyPerson(id: string): { race: KyRace; person: KyPerson } | null {
   for (const race of RACES) {
-    const person = race.people.find(
-      (row) => row.id === id || row.fecCandidateId === id || row.alsoFecIds.includes(id),
-    );
+    const person = race.people.find((row) => row.id === id || row.fecCandidateId === id || row.alsoFecIds.includes(id));
     if (person) return { race, person };
   }
   return null;
@@ -291,9 +262,7 @@ const BALLOT_UPDATED_AT = "2026-11-03T23:59:59.000Z";
 
 export function kyBallotSeed(): { races: Race[]; candidates: Candidate[] } {
   const races = RACES.map((ballot) => raceRecord(ballot.raceId));
-  const candidates = RACES.flatMap((ballot) =>
-    ballot.people.map((person) => candidateRecord(ballot.raceId, person)),
-  );
+  const candidates = RACES.flatMap((ballot) => ballot.people.map((person) => candidateRecord(ballot.raceId, person)));
   return { races, candidates };
 }
 

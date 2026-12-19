@@ -11,49 +11,25 @@ import {
   raceGsiSk,
   racePk,
 } from "./keys";
-import type {
-  Candidate,
-  FederalOffice,
-  Filing,
-  IngestWatermark,
-  Race,
-} from "../types";
+import type { Candidate, FederalOffice, Filing, IngestWatermark, Race } from "../types";
 
 const SCHEMA_VERSION = 1;
 
 const OFFICES: readonly FederalOffice[] = ["president", "senate", "house"];
 
-export type RaceItem = {
+type Stored<T, Kind extends string, Sort extends string = string> = T & {
   pk: string;
-  sk: typeof ENTITY_META_SK;
-  gsi1pk: string;
-  gsi1sk: string;
-  entityType: "race";
+  sk: Sort;
+  entityType: Kind;
   schemaVersion: typeof SCHEMA_VERSION;
-} & Race;
+};
 
-export type CandidateItem = {
-  pk: string;
-  sk: typeof ENTITY_META_SK;
-  gsi1pk: string;
-  gsi1sk: string;
-  entityType: "candidate";
-  schemaVersion: typeof SCHEMA_VERSION;
-} & Candidate;
+type Indexed<T, Kind extends string> = Stored<T, Kind, typeof ENTITY_META_SK> & { gsi1pk: string; gsi1sk: string };
 
-export type FilingItem = {
-  pk: string;
-  sk: string;
-  entityType: "filing";
-  schemaVersion: typeof SCHEMA_VERSION;
-} & Filing;
-
-export type WatermarkItem = {
-  pk: typeof INGEST_PK;
-  sk: typeof INGEST_SK;
-  entityType: "ingestWatermark";
-  schemaVersion: typeof SCHEMA_VERSION;
-} & IngestWatermark;
+export type RaceItem = Indexed<Race, "race">;
+export type CandidateItem = Indexed<Candidate, "candidate">;
+export type FilingItem = Stored<Filing, "filing">;
+export type WatermarkItem = Stored<IngestWatermark, "ingestWatermark", typeof INGEST_SK> & { pk: typeof INGEST_PK };
 
 function isOffice(value: unknown): value is FederalOffice {
   return typeof value === "string" && OFFICES.includes(value as FederalOffice);
@@ -84,12 +60,7 @@ export function toRaceItem(race: Race): RaceItem {
     [TABLE_KEYS.partition]: racePk(race.raceId),
     [TABLE_KEYS.sort]: ENTITY_META_SK,
     [GSI1.partition]: cycleGsiPk(race.cycle),
-    [GSI1.sort]: raceGsiSk({
-      office: race.office,
-      state: race.state,
-      district: race.district,
-      raceId: race.raceId,
-    }),
+    [GSI1.sort]: raceGsiSk(race),
     entityType: "race",
     schemaVersion: SCHEMA_VERSION,
     ...stored,
@@ -222,5 +193,38 @@ export function fromWatermarkItem(
     filingsUpserted: asNumber(item.filingsUpserted) ?? 0,
     skipped: asNumber(item.skipped) ?? 0,
     updatedAt: asString(item.updatedAt) ?? asString(item.lastRunAt) ?? "",
+  };
+}
+
+export function buildSetExpression(attributes: Record<string, unknown>): {
+  UpdateExpression: string;
+  ExpressionAttributeNames: Record<string, string>;
+  ExpressionAttributeValues: Record<string, unknown>;
+} {
+  const names: Record<string, string> = { "#createdAt": "createdAt" };
+  const values: Record<string, unknown> = {};
+  const sets: string[] = [];
+
+  for (const [key, value] of Object.entries(attributes)) {
+    if (key === "createdAt") {
+      throw new Error("createdAt is managed by the update expression");
+    }
+    const nameKey = `#${key}`;
+    const valueKey = `:${key}`;
+    names[nameKey] = key;
+    values[valueKey] = value;
+    sets.push(`${nameKey} = ${valueKey}`);
+  }
+
+  if (typeof values[":updatedAt"] !== "string" || values[":updatedAt"].length === 0) {
+    throw new Error("updatedAt is required on every upsert");
+  }
+
+  sets.push("#createdAt = if_not_exists(#createdAt, :updatedAt)");
+
+  return {
+    UpdateExpression: `SET ${sets.join(", ")}`,
+    ExpressionAttributeNames: names,
+    ExpressionAttributeValues: values,
   };
 }

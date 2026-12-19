@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Icon } from "../Icon";
+import { Icon } from "@/components/ui/Icon";
 
 export type StateRow = { code: string; name: string; href: string; covered: boolean };
 

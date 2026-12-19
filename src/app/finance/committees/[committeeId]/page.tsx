@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ReportButton } from "@/components/tv/client/Report";
-import { Crumbs, SectionHead } from "@/components/tv/bits";
+import { Crumbs, SectionHead } from "@/components/ui/Guide";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { MoneyView, dollars } from "@/components/tv/MoneyView";
 import { allPeople, personView } from "@/lib/tv/people";

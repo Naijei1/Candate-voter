@@ -6,7 +6,7 @@ import type { PersonView } from "@/lib/tv/people";
 import { campaignCommittee, latestGifts, pacPath, periodLong, reportsFor, type GiftRow } from "@/lib/tv/money";
 import { outsideFor } from "@/lib/tv/race-extra";
 import { ReportButton } from "./client/Report";
-import { Crumbs, SectionHead } from "./bits";
+import { Crumbs, SectionHead } from "@/components/ui/Guide";
 import { ExtLink } from "./ExtLink";
 import { FundingBlock } from "./Funding";
 

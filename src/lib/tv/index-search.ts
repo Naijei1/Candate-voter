@@ -21,9 +21,7 @@ function scoreEntry(entry: IndexEntry, query: string): number {
 }
 
 export function searchIndex(entries: readonly IndexEntry[], query: string, limit = 20): IndexEntry[] {
-  return entries
-    .map((entry) => [entry, scoreEntry(entry, query)] as const)
-    .filter(([, score]) => score > 0)
+  return entries.map((entry) => [entry, scoreEntry(entry, query)] as const).filter(([, score]) => score > 0)
     .sort((a, b) => b[1] - a[1])
     .slice(0, limit)
     .map(([entry]) => entry);

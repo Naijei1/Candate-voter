@@ -1,4 +1,4 @@
-import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
+import { documentClient } from "../aws/clients";
 import { DynamoDBDocumentClient, GetCommand, PutCommand } from "@aws-sdk/lib-dynamodb";
 import { tableNameFromEnv } from "../data/repository";
 import { checkPartition, type RecordCheck } from "./checks";
@@ -11,10 +11,7 @@ let cached: DynamoDBDocumentClient | null = null;
 
 function client(): DynamoDBDocumentClient {
   if (cached) return cached;
-  const region = process.env.AWS_REGION ?? process.env.AWS_DEFAULT_REGION ?? "us-east-1";
-  cached = DynamoDBDocumentClient.from(new DynamoDBClient({ region }), {
-    marshallOptions: { removeUndefinedValues: true },
-  });
+  cached = documentClient();
   return cached;
 }
 

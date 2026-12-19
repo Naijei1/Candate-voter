@@ -1,4 +1,4 @@
-import { candidateStatesFromEnv } from "../data/candidate-states";
+import { candidateStatesFromEnv } from "../data/states";
 import { createDynamoRepository } from "../data/repository";
 import { FecClient, fecApiKeyFromEnv, fecHourlyLimitFromEnv } from "../fec/client";
 import { runIngest, type IngestSummary } from "./run";

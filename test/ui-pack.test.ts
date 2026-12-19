@@ -1,10 +1,11 @@
+import { pageSource } from "./helpers/source";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { parseChatSuccess } from "../src/lib/chat/ui";
 
 test("state data reads the refresh timestamp alongside groups", () => {
-  const page = readFileSync(new URL("../src/app/states/[state]/page.tsx", import.meta.url), "utf8");
+  const page = pageSource("states/[state]");
   const read = readFileSync(new URL("../src/lib/tv/federal.ts", import.meta.url), "utf8");
   assert.doesNotMatch(page, /DataRefreshedBanner/);
   assert.match(read, /const watermark = await repo\.getWatermark\(\)[^]*?refreshedAt: watermark\?\.updatedAt \?\? null/);
@@ -12,7 +13,7 @@ test("state data reads the refresh timestamp alongside groups", () => {
 });
 
 test("race pages omit duplicate filing notes", () => {
-  const race = readFileSync(new URL("../src/app/races/[raceId]/page.tsx", import.meta.url), "utf8");
+  const race = pageSource("races/[raceId]");
   assert.equal(race.includes("multiFilingNote"), false);
   assert.equal(race.includes("<p className=\"mt-1 text-sm leading-6 text-muted\">{candidate.multiFilingNote}</p>"), false);
 });

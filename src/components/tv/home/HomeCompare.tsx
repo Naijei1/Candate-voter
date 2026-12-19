@@ -17,9 +17,7 @@ export function HomeCompare({ lead = true }: { lead?: boolean }) {
             What each candidate said on the same five issues, side by side, with the source for every line.
           </SectionLead>
         ) : (
-          <h2 id="h-compare" className="sr">
-            Compare two candidates
-          </h2>
+          <h2 id="h-compare" className="sr">Compare two candidates</h2>
         )}
         <ComparePreview issues={data.issues} races={data.races} initial={initial} />
       </div>
