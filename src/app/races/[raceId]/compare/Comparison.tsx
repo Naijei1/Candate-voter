@@ -1,132 +1,44 @@
-import { TextLink, NavigationLink as Link } from "@/components/ui/TextLink";
-import { SourceFooter } from "@/components/page/SourceFooter";
-import { Button, DropdownMenu } from "@/components/ui";
-import { ReactNode } from "react";
-import { ReportButton } from "@/components/tv/client/Report";
-import { Crumbs, Face, PartyTag, WonTag } from "@/components/ui/Guide";
-import { ExtLink } from "@/components/tv/ExtLink";
-import { FundingBar, fundingCoverage, FundingKey } from "@/components/tv/MoneyView";
-import { Icon } from "@/components/ui/Icon";
-import { money as formatMoney, shortMoney } from "@/lib/core/index";
-import { dayLabel } from "@/lib/format";
-import { profileFor, stanceIssues, type Stance } from "@/lib/site/ky";
-import { stateConfig } from "@/lib/states";
-import { MY_RACES_CRUMB, lastName } from "@/lib/tv/nav";
-import { isWinner } from "@/lib/site/ky";
+import { PageHeader } from "@/components/page/PageShell"; import { Button, DropdownMenu, Icon } from "@/components/ui"; import { TextLink, NavigationLink as Link } from "@/components/ui/TextLink"; import { SourceFooter } from "@/components/page/SourceFooter";
+import { ReactNode } from "react"; import { ReportButton } from "@/components/tv/client/Report"; import { Crumbs, Face, PartyTag, WonTag } from "@/components/ui/Guide";
+import { ExtLink } from "@/components/tv/ExtLink"; import { FundingBar, fundingCoverage, FundingKey } from "@/components/tv/MoneyView"; import { money as formatMoney, shortMoney } from "@/lib/core/index";
+import { dayLabel } from "@/lib/format"; import { profileFor, stanceIssues, type Stance } from "@/lib/site/ky"; import { stateConfig } from "@/lib/states";
+import { MY_RACES_CRUMB, lastName } from "@/lib/tv/nav"; import { isWinner } from "@/lib/site/ky";
 import { newsForRace, backgroundParts, isHouseVote, voteChoice, stanceFor, type PersonView, type RaceView, outsideFor, recordNote } from "@/lib/tv/view";
-
 function compareHref(race: RaceView, a: string, b: string): string { return `/races/${race.raceId}/compare?a=${a}&b=${b}`; }
-
-function StanceCell({ stance }: { stance: Stance }) {
-  const vote = isHouseVote(stance) ? voteChoice(stance.text) : null;
-  return (<>
-      <p className={partyClasses}>
-        {isHouseVote(stance) ? (<><span className="vtag inline-block text-[14px] font-bold [padding:2px_8px] rounded-card [background:var(--band)] [border-left:4px_solid_var(--navy)] mb-[4px] [border:1px_solid_var(--line)]">House vote</span>{" "}</>) : null}
-        {stance.text}
-      </p>
-      <p className="pm [&_time]:[white-space:nowrap] mt-[6px]! flex flex-wrap [gap:4px_8px] items-center text-[14px] text-(--ink-2)">
-        <time dateTime={stance.sourceDate}>{dayLabel(stance.sourceDate)}</time>{" "}
-        <ExtLink className="schip [&_.xs]:[flex:none] [&_.lb]:min-w-0 [&_.lb]:[overflow:visible] [&_.lb]:[text-overflow:clip] inline-flex items-center [border:1px_solid_var(--line-2)] rounded-ui text-[14px] font-semibold no-underline [background:var(--bg)] max-w-[100%] min-w-0 [white-space:normal] [overflow:visible] h-auto min-h-[32px] [padding:4px_10px] text-left leading-[1.3]" href={stance.sourceUrl} icon>
-          <span className="lb">{stance.sourceName}</span></ExtLink>
-      </p>
-      {vote ? <span className="hint block mt-[6px] text-[16px] text-(--ink-2)">Vote: {vote}</span> : null}
-    </>);
-}
-
-function Background({ person }: { person: PersonView }) {
-  const parts = backgroundParts(person);
-  if (parts.length === 0) return <span className="missing-record">Not in our records</span>;
-  return (<>
-      {parts.map((part, index) => (<p className={partyClasses} key={index}>{part.says ? <span className="text-(--ink-2) font-semibold">The campaign says:</span> : null}{part.says ? " " : null}{part.text}{part.muted ? (<>{" "}<span className="muted text-(--ink-2)">{part.muted}</span></>) : null}</p>))}
-    </>);
-}
-
-function Row({ label, pair, cell }: { label: string; pair: [PersonView, PersonView]; cell: (person: PersonView) => ReactNode }) { return (<div className={crowClasses}><div className="ck font-bold text-(--ink-2) text-[16px]">{label}</div>{pair.map((person) => (<div className="cv [&_p]:[margin:0px] text-[16px] rounded-card" key={person.id}><span className="cn [@media(max-width:760px)]:block [@media(max-width:760px)]:[font-size:14px] [@media(max-width:760px)]:font-bold [@media(max-width:760px)]:[color:var(--ink-2)] [@media(max-width:760px)]:[margin-bottom:2px] hidden">{lastName(person.name)}</span>{cell(person)}</div>))}</div>); }
-
-function Block({ id, title, children }: { id: string; title: string; children: ReactNode }) { return (<section className="cblk [@media(max-width:760px)]:[&_.sec-t]:[margin-top:24px] [&_.sec-t]:[margin-bottom:0px] mt-[48px]" id={id} aria-labelledby={`${id}-h`}><h2 className="sec-t sm" id={`${id}-h`}>{title}</h2>{children}</section>); }
-
+function StanceCell({ stance }: { stance: Stance }) { const vote = isHouseVote(stance) ? voteChoice(stance.text) : null; return (<> <p className={partyClasses}> {isHouseVote(stance) ? (<><span className="inline-block font-bold p-3 rounded-card mb-1">House vote</span>{" "}</>) : null} {stance.text} </p>
+      <p className="flex flex-wrap gap-3 items-center muted"> <time dateTime={stance.sourceDate}>{dayLabel(stance.sourceDate)}</time>{" "}
+        <ExtLink className="inline-flex items-center rounded-ui font-semibold no-underline min-w-0 overflow-visible h-auto min-h-8 p-3 text-left" href={stance.sourceUrl} icon> <span>{stance.sourceName}</span></ExtLink> </p> {vote ? <span className="block mt-2 muted">Vote: {vote}</span> : null} </>); }
+function Background({ person }: { person: PersonView }) { const parts = backgroundParts(person); if (parts.length === 0) return <span className="missing-record">Not in our records</span>; return (<>
+      {parts.map((part, index) => (<p className={partyClasses} key={index}>{part.says ? <span className="muted font-semibold">The campaign says:</span> : null}{part.says ? " " : null}{part.text}{part.muted ? (<>{" "}<span className="muted">{part.muted}</span></>) : null}</p>))} </>); }
+function Row({ label, pair, cell }: { label: string; pair: [PersonView, PersonView]; cell: (person: PersonView) => ReactNode }) { return (<div className={crowClasses}><div className="font-bold muted">{label}</div>{pair.map((person) => (<div className="rounded-card" key={person.id}><span className="block font-semibold md:hidden">{lastName(person.name)}</span>{cell(person)}</div>))}</div>); }
+function Block({ id, title, children }: { id: string; title: string; children: ReactNode }) { return (<section className="mt-12" id={id} aria-labelledby={`${id}-h`}><h2 className="sec-t sm" id={`${id}-h`}>{title}</h2>{children}</section>); }
 function money(value: number | null | undefined): string { return value == null ? "—" : shortMoney(value); }
-
-function Swap({ race, person, other, side }: { race: RaceView; person: PersonView; other: PersonView; side: "a" | "b" }) {
-  const choices = race.people.filter((row) => row.id !== person.id && row.id !== other.id);
-  if (choices.length === 0) return null;
-  return (<DropdownMenu label={`Change ${lastName(person.name)} to compare with ${lastName(other.name)}`} trigger={<>Change {lastName(person.name)}</>} triggerVariant="secondary" items={choices.map(row=>({kind:"link",label:row.name,badge:row.role,href:side==="a"?compareHref(race,row.id,other.id):compareHref(race,other.id,row.id)}))}/>);
-}
-
-export async function Comparison({ race, pair }: { race: RaceView; pair: [PersonView, PersonView] }) {
-  const [a, b] = pair;
-  const state = stateConfig();
-  const issues = stanceIssues();
-  const stances = issues.map((issue) => ({ issue, a: stanceFor(a.id, issue.id), b: stanceFor(b.id, issue.id) }));
-  const both = stances.filter((row) => row.a && row.b);
-  const onlyA = stances.filter((row) => row.a && !row.b);
-  const onlyB = stances.filter((row) => !row.a && row.b);
-  const neither = stances.filter((row) => !row.a && !row.b).map((row) => row.issue.label);
-  const news = await newsForRace(race.raceId, [a.id, b.id]);
-  const hasStatements = news.some((item) => item.kind === "stmt" && (item.personIds.includes(a.id) || item.personIds.includes(b.id)));
-  const missing = [...neither, ...(hasStatements ? [] : ["Statements"])];
-  const votes = { [a.id]: profileFor(a.id).votes.length, [b.id]: profileFor(b.id).votes.length };
-  const funded = pair.filter((person) => person.funding?.status === "ok");
-
-  return (<div className="wrap cmp">
-      <Crumbs items={[{ href: "/", label: "Home" }, MY_RACES_CRUMB, { href: `/races/${race.raceId}`, label: race.title }, { label: "Compare" }]} />
-      <h1 className="t-h1 pt font-semibold">Compare {lastName(a.name)} and {lastName(b.name)}</h1>
-      {race.people.length > 2 ? (<div className="cswap flex flex-wrap gap-3 [margin:8px_0_0]"><Swap race={race} person={a} other={b} side="a" /><Swap race={race} person={b} other={a} side="b" /></div>) : null}
-
-      <div className="chead [@media(max-width:760px)]:[top:60px] [@media(max-width:760px)]:[padding-block:6px] [@media(max-width:760px)]:[margin-block:4px] [&_.crow]:[border-bottom:0] [&_.crow]:items-center [&_.crow]:[padding:12px_0] sticky top-[72px] z-[5] [background:var(--bg)] [border-bottom:2px_solid_var(--line-2)] mt-[32px]">
-        <div className={crowClasses}>
-          <div className="ck font-bold text-(--ink-2) text-[16px]" aria-hidden="true" />
-          {pair.map((person) => (<div className="cw [@media(max-width:760px)]:[flex-direction:row] [@media(max-width:760px)]:items-center [@media(max-width:760px)]:flex-wrap [@media(max-width:760px)]:[gap:6px] [&_b]:[font-size:18px] flex items-center justify-between gap-[8px]" key={person.id}>
-              <Link href={`/candidates/${person.id}`}>
-                <Face person={person} size="lg" eager />
-                <span><b>{person.name}</b><span className="cw-r [@media(max-width:760px)]:hidden text-[16px] text-(--ink-2) flex gap-[6px] items-center flex-wrap"><PartyTag party={person.party} size="sm" /> {person.role}{isWinner(race.raceId, person.name) ? <WonTag /> : null}</span></span></Link></div>))}</div>
-      </div>
-
-      <Block id="c-overview" title="Background">
-        <Row label="Filed to run" pair={pair} cell={(person) => person.filing ? (<>{person.filing.label} ·{" "}<ExtLink className="xl" href={person.filing.url} icon label={`filing for ${person.name}`}>{state.filings.name}</ExtLink></>) : (<span className="missing-record">Not in our records</span>) } />
-        <Row label="Experience" pair={pair} cell={(person) => <Background person={person} />} />
-      </Block>
-
-      {both.length + onlyA.length + onlyB.length > 0 ? (<Block id="c-issues" title="Issues">
-          {both.map((row) => (<Row key={row.issue.id} label={row.issue.label} pair={pair} cell={(person) => <StanceCell stance={(person.id === a.id ? row.a : row.b)!} />} />))}
-          {( [ [a, onlyA, "a"], [b, onlyB, "b"], ] as const ).map(([person, rows, side]) =>
-            rows.length > 0 ? (<div className="conly [padding:14px_0] [border-bottom:1px_solid_var(--line)]" key={person.id}>
-                <p className="[margin:0_0_6px] font-bold text-(--ink-2) text-[16px]">Only {lastName(person.name)} has spoken on:</p>
-                <div className="flex flex-wrap [gap:4px_8px] items-start">
-                  {rows.map((row) => (<details className="ct [background:var(--band)] [border:1px_solid_var(--line)] rounded-card" key={row.issue.id}><summary>{row.issue.label}</summary><div className="ctb [&_p]:[margin:4px_0_0] [padding:0_14px_12px]"><StanceCell stance={(side === "a" ? row.a : row.b)!} /></div></details>))}</div>
-              </div>) : null,
-          )}
-        </Block>) : null}
-
-      <Block id="c-record" title="Voting record">
-        <Row label="Record" pair={pair} cell={(person) => votes[person.id] > 0 ? (<>{votes[person.id]} House votes. <TextLink href={`/candidates/${person.id}#record`}>See them</TextLink></>) : (<span className="muted text-(--ink-2)">{recordNote(person)}</span>) } />
-      </Block>
-
-      <Block id="c-finance" title="Campaign money">
-        {funded.length === 0 ? (<Row label="Raised" pair={pair} cell={() => <span className="missing-record">No totals reported to the Federal Election Commission</span>} />) : (<>
+function Swap({ race, person, other, side }: { race: RaceView; person: PersonView; other: PersonView; side: "a" | "b" }) { const choices = race.people.filter((row) => row.id !== person.id && row.id !== other.id); if (choices.length === 0) return null;
+  return (<DropdownMenu label={`Change ${lastName(person.name)} to compare with ${lastName(other.name)}`} trigger={<>Change {lastName(person.name)}</>} triggerVariant="secondary" items={choices.map(row=>({kind:"link",label:row.name,badge:row.role,href:side==="a"?compareHref(race,row.id,other.id):compareHref(race,other.id,row.id)}))}/>); }
+export async function Comparison({ race, pair }: { race: RaceView; pair: [PersonView, PersonView] }) { const [a, b] = pair; const state = stateConfig(); const issues = stanceIssues(); const stances = issues.map((issue) => ({ issue, a: stanceFor(a.id, issue.id), b: stanceFor(b.id, issue.id) }));
+  const both = stances.filter((row) => row.a && row.b); const onlyA = stances.filter((row) => row.a && !row.b); const onlyB = stances.filter((row) => !row.a && row.b); const neither = stances.filter((row) => !row.a && !row.b).map((row) => row.issue.label);
+  const news = await newsForRace(race.raceId, [a.id, b.id]); const hasStatements = news.some((item) => item.kind === "stmt" && (item.personIds.includes(a.id) || item.personIds.includes(b.id))); const missing = [...neither, ...(hasStatements ? [] : ["Statements"])];
+  const votes = { [a.id]: profileFor(a.id).votes.length, [b.id]: profileFor(b.id).votes.length }; const funded = pair.filter((person) => person.funding?.status === "ok"); return (<div className="wrap page-root">
+      <Crumbs items={[{ href: "/", label: "Home" }, MY_RACES_CRUMB, { href: `/races/${race.raceId}`, label: race.title }, { label: "Compare" }]} /> <PageHeader title={`Compare ${lastName(a.name)} and ${lastName(b.name)}`} />
+      {race.people.length > 2 ? (<div className="flex flex-wrap gap-3 my-4"><Swap race={race} person={a} other={b} side="a" /><Swap race={race} person={b} other={a} side="b" /></div>) : null} <div className="card mt-8"> <div className={crowClasses}>
+          <div className="font-bold muted" aria-hidden="true" /> {pair.map((person) => (<div className="flex items-center justify-between gap-2" key={person.id}> <Link href={`/candidates/${person.id}`}> <Face person={person} size="lg" eager />
+                <span><b>{person.name}</b><span className="muted flex gap-2 items-center flex-wrap"><PartyTag party={person.party} size="sm" /> {person.role}{isWinner(race.raceId, person.name) ? <WonTag /> : null}</span></span></Link></div>))}</div> </div> <Block id="c-overview" title="Background">
+        <Row label="Filed to run" pair={pair} cell={(person) => person.filing ? (<>{person.filing.label} ·{" "}<ExtLink href={person.filing.url} icon label={`filing for ${person.name}`}>{state.filings.name}</ExtLink></>) : (<span className="missing-record">Not in our records</span>) } />
+        <Row label="Experience" pair={pair} cell={(person) => <Background person={person} />} /> </Block> {both.length + onlyA.length + onlyB.length > 0 ? (<Block id="c-issues" title="Issues">
+          {both.map((row) => (<Row key={row.issue.id} label={row.issue.label} pair={pair} cell={(person) => <StanceCell stance={(person.id === a.id ? row.a : row.b)!} />} />))} {( [ [a, onlyA, "a"], [b, onlyB, "b"], ] as const ).map(([person, rows, side]) =>
+            rows.length > 0 ? (<div className="p-3" key={person.id}> <p className="my-4 font-bold muted">Only {lastName(person.name)} has spoken on:</p> <div className="flex flex-wrap gap-3 items-start">
+                  {rows.map((row) => (<details className="rounded-card" key={row.issue.id}><summary>{row.issue.label}</summary><div className="p-3"><StanceCell stance={(side === "a" ? row.a : row.b)!} /></div></details>))}</div> </div>) : null, )} </Block>) : null}
+      <Block id="c-record" title="Voting record"> <Row label="Record" pair={pair} cell={(person) => votes[person.id] > 0 ? (<>{votes[person.id]} House votes. <TextLink href={`/candidates/${person.id}#record`}>See them</TextLink></>) : (<span className="muted">{recordNote(person)}</span>) } /> </Block>
+      <Block id="c-finance" title="Campaign money"> {funded.length === 0 ? (<Row label="Raised" pair={pair} cell={() => <span className="missing-record">No totals reported to the Federal Election Commission</span>} />) : (<>
             <Row label="Raised" pair={pair} cell={(person) => (person.funding?.status === "ok" ? <span className="num tabular-nums">{money(person.funding.receipts)}</span> : <span className="missing-record">No totals reported</span>)} />
             <Row label="Spent" pair={pair} cell={(person) => (person.funding?.status === "ok" ? <span className="num tabular-nums">{money(person.funding.disbursements)}</span> : null)} />
             <Row label="Cash on hand" pair={pair} cell={(person) => (person.funding?.status === "ok" ? <span className="num tabular-nums">{money(person.funding.cash)}</span> : null)} />
             <Row label="Where it came from" pair={pair} cell={(person) => person.funding?.status === "ok" && (person.funding.receipts ?? 0) > 0 ? (<><FundingKey row={person.funding} compact /><FundingBar name={person.name} row={person.funding} compact /></>) : null } />
-            <Row label="Sources" pair={pair} cell={(person) => person.funding ? (<SourceFooter summary="Sources"><p className="fnote"><ExtLink className="xl" href={person.funding.sourceUrl} icon>{person.funding.status === "ok" ? fundingCoverage(person.funding) : "FEC committee page"}</ExtLink></p></SourceFooter>) : null }/>
-          </>)}
-        <Row label="Outside groups" pair={pair} cell={(person) => {
-            const outside = outsideFor(person);
-            if (!outside) return <span className="missing-record">None reported</span>;
-            return (<>
-                <p className="outl">Outside groups for {person.name}: <b className="num tabular-nums">{formatMoney(Math.round(outside.support)).replace(/\.00$/, "")}</b></p>
-                <p className="outl">Outside groups against {person.name}: <b className="num tabular-nums">{formatMoney(Math.round(outside.oppose)).replace(/\.00$/, "")}</b></p>
-                <p className="fnote"><ExtLink className="xl" href={outside.sourceUrl} icon>FEC independent expenditures</ExtLink></p>
-              </>);
-          }}/>
-      </Block>
-
-      <div className="mt-[24px]">
-        <details className="how mt-[24px] text-[16px]"><summary>Sources and method</summary><div className="how-b text-(--ink-2) max-w-[60ch] pb-[8px]">Blank means we found none.{missing.length > 0 ? ` Nothing found for either candidate: ${missing.join(", ")}.` : ""}</div></details>
-      </div>
-      <p className="page-f">{funded.map((person) => (<Button key={person.id} variant="primary" href={`/finance/candidates/${person.id}`}><Icon name="money" size="sm" />See who funds {lastName(person.name)}</Button>))}<ReportButton /></p></div>);
-}
-
+            <Row label="Sources" pair={pair} cell={(person) => person.funding ? (<SourceFooter summary="Sources"><p className="fnote"><ExtLink href={person.funding.sourceUrl} icon>{person.funding.status === "ok" ? fundingCoverage(person.funding) : "FEC committee page"}</ExtLink></p></SourceFooter>) : null }/>
+          </>)} <Row label="Outside groups" pair={pair} cell={(person) => { const outside = outsideFor(person); if (!outside) return <span className="missing-record">None reported</span>; return (<>
+                <p>Outside groups for {person.name}: <b className="num tabular-nums">{formatMoney(Math.round(outside.support)).replace(/\.00$/, "")}</b></p>
+                <p>Outside groups against {person.name}: <b className="num tabular-nums">{formatMoney(Math.round(outside.oppose)).replace(/\.00$/, "")}</b></p> <p className="fnote"><ExtLink href={outside.sourceUrl} icon>FEC independent expenditures</ExtLink></p> </>); }}/> </Block>
+      <div className="mt-6"> <details className="mt-6"><summary>Sources and method</summary><div className="muted pb-2">Blank means we found none.{missing.length > 0 ? ` Nothing found for either candidate: ${missing.join(", ")}.` : ""}</div></details> </div>
+      <p className="page-f">{funded.map((person) => (<Button key={person.id} variant="primary" href={`/finance/candidates/${person.id}`}><Icon name="money" size="sm" />See who funds {lastName(person.name)}</Button>))}<ReportButton /></p></div>); }
 const partyClasses = "pt font-semibold";
-
-const crowClasses = "crow grid grid-cols-[200px_1fr_1fr] gap-[32px] [padding:16px_0] [border-bottom:1px_solid_var(--line)]";
+const crowClasses = "grid md:grid-cols-3 gap-5 py-5";

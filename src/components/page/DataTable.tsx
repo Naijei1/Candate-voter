@@ -6,7 +6,7 @@ type Props<T> = { rows: readonly T[]; cols: Column<T>[]; keyOf: (row: T) => Key;
 
 export function DataTable<T>({ rows, cols, keyOf, empty, caption, searchText, rowId, className }: Props<T>) {
   if (!rows.length && empty != null) return empty;
-  return (<table className={className ?? "rtab mt-4"}>
+  return (<table className={`tabular-nums ${className ?? "rtab mt-4"}`}>
       {caption && <caption className="sr">{caption}</caption>}
       <thead><tr>{cols.map((col, index) => <th key={`${col.label}-${index}`} scope="col" className={col.headerClassName}>{col.label}</th>)}</tr></thead>
       <tbody>

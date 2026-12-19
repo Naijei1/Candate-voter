@@ -1,41 +1,14 @@
-import { DocumentLink } from "@/components/ui/TextLink";
-import { pageMeta } from "@/lib/core/index";
-import type { Metadata, Viewport } from "next";
-import { Public_Sans, Source_Serif_4 } from "next/font/google";
-import { Suspense } from "react";
-import { GoatCounter } from "@/components/layout/GoatCounter";
-import { MobileNavigation } from "@/components/layout/MobileNavigation";
-import { SessionProvider } from "@/components/site/SessionProvider";
-import { ServiceWorker } from "@/components/layout/ServiceWorker";
-import { SiteFooter, SiteHeader } from "@/components/layout/Chrome";
-import { OfflineNotice } from "@/components/tv/client/Follow";
-import { brand } from "@/content/brand";
-import { withBasePath } from "@/lib/base-path";
-import { PRODUCTION_ORIGIN } from "@/lib/api/http";
-import "./globals.css";
-
+import { DocumentLink } from "@/components/ui/TextLink"; import { pageMeta } from "@/lib/core/index"; import type { Metadata, Viewport } from "next";
+import { Public_Sans, Source_Serif_4 } from "next/font/google"; import { Suspense } from "react"; import { GoatCounter } from "@/components/layout/GoatCounter";
+import { MobileNavigation } from "@/components/layout/MobileNavigation"; import { SessionProvider } from "@/components/site/SessionProvider"; import { ServiceWorker } from "@/components/layout/ServiceWorker";
+import { SiteFooter, SiteHeader } from "@/components/layout/Chrome"; import { OfflineNotice } from "@/components/tv/client/Follow"; import { brand } from "@/content/brand";
+import { withBasePath } from "@/lib/base-path"; import { PRODUCTION_ORIGIN } from "@/lib/api/http"; import "./globals.css";
 const serif = Source_Serif_4({ subsets: ["latin"], weight: ["600", "700"], variable: "--tv-serif", display: "swap", });
 const sans = Public_Sans({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--tv-sans", display: "swap", });
-
 export const viewport: Viewport = { colorScheme: "dark", themeColor: "#090C12", width: "device-width", initialScale: 1, viewportFit: "cover", };
-
-export const metadata: Metadata = pageMeta({
-  metadataBase: new URL(withBasePath("/"), PRODUCTION_ORIGIN),
-  path: "./",
-  title: { default: "THE VOTE: Your U.S. Senate and House races", template: `%s · ${brand.name}`, },
-  description: brand.description,
-  applicationName: brand.name,
-  appleWebApp: { title: brand.name },
-  icons: { apple: [{ url: withBasePath("/icons/apple-touch-icon.png"), sizes: "180x180" }] },
+export const metadata: Metadata = pageMeta({ metadataBase: new URL(withBasePath("/"), PRODUCTION_ORIGIN), path: "./", title: { default: "THE VOTE: Your U.S. Senate and House races", template: `%s · ${brand.name}`, }, description: brand.description, applicationName: brand.name,
+  appleWebApp: { title: brand.name }, icons: { apple: [{ url: withBasePath("/icons/apple-touch-icon.png"), sizes: "180x180" }] },
   openGraph: { type: "website", siteName: brand.name, title: brand.name, description: brand.description, locale: "en_US", images: [{ url: "/video/vote-hero.jpg", alt: "Voters marking ballots." }], },
-  twitter: { card: "summary_large_image", title: brand.name, description: brand.description, images: ["/video/vote-hero.jpg"], },
-});
-
-export default function RootLayout({ children, }: Readonly<{ children: React.ReactNode; }>) {
-  return (<html lang="en" data-theme="dark" className={`${serif.variable} ${sans.variable}`}>
-      <body>
-        <ServiceWorker />
-        <Suspense fallback={null}><GoatCounter /></Suspense>
-        <DocumentLink className="skip absolute left-[16px] top-[-60px] z-[100] [background:var(--navy)] text-(--on-navy) [padding:12px_16px] rounded-ui" href="#main">Skip to content</DocumentLink>
-        <SessionProvider><SiteHeader /><main id="main" tabIndex={-1}><OfflineNotice />{children}</main><SiteFooter /><MobileNavigation /></SessionProvider></body></html>);
-}
+  twitter: { card: "summary_large_image", title: brand.name, description: brand.description, images: ["/video/vote-hero.jpg"], }, });
+export default function RootLayout({ children, }: Readonly<{ children: React.ReactNode; }>) { return (<html lang="en" data-theme="dark" className={`${serif.variable} ${sans.variable}`}><body><ServiceWorker /> <Suspense fallback={null}><GoatCounter /></Suspense>
+        <DocumentLink className="skip absolute p-3 rounded-ui" href="#main">Skip to content</DocumentLink> <SessionProvider><SiteHeader /><main id="main" tabIndex={-1}><OfflineNotice />{children}</main><SiteFooter /><MobileNavigation /></SessionProvider></body></html>); }

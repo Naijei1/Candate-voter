@@ -32,19 +32,19 @@ export function AccountPanel({ email, states, follows, loadError, emailEnabled, 
 
   async function unfollow(follow: Target) { setMessage(await session.updateFollow(follow, "", false)); }
 
-  return (<div>
+  return (<div className="card space-y-5 my-6 max-w-3xl">
       <SignOutForm />
       <p>{email}</p>
       {alerts !== null ? (<Button variant={alerts ? "primary" : "ghost"} type="button" aria-pressed={alerts} aria-disabled={busy} onClick={toggleAlerts}>Email me about what I follow</Button>) : null}
       {saved.length === 0 ? (<p><TextLink href="/">Find races to follow</TextLink></p>) : (<ul className="plain-list">
           {saved.map((follow) => {
             const href = followHref(follow, states);
-            return (<li key={`${follow.targetType}:${follow.targetId}`}>
+            return (<li className="flex flex-wrap justify-between items-center gap-3" key={`${follow.targetType}:${follow.targetId}`}>
                 {href ? <Button variant="ghost" href={href}>{follow.label}</Button> : follow.label}{" "}
                 <Button variant="secondary" type="button" disabled={!account || session.pending} aria-label={`Remove ${follow.label}`} onClick={() => unfollow(follow)} >Remove</Button></li>);
           })}
         </ul>)}
-      {message ? <p role="status" className="notice [padding:12px_16px] rounded-card [background:var(--surface)] text-(--text)">{message}</p> : null}</div>);
+      {message ? <p role="status" className="card mt-4">{message}</p> : null}</div>);
 }
 
 function followHref(follow: Target, states: Record<string, string>): string | null {

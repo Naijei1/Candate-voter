@@ -1,50 +1,15 @@
-import { PageShell } from "@/components/page/PageShell";
-import { Button } from "@/components/ui";
-import { buildMetadata } from "@/lib/core/index";
-import { AccountPanel } from "@/components/site/AccountPanel";
-import { alertsTopic, getEmailSubscription } from "@/lib/alerts/index";
-import { readCandidate, readRace } from "@/lib/data/repository";
-import { kyPerson } from "@/lib/site/ky";
-import { Follow } from "@/lib/users/follow-keys";
-import { currentUser } from "@/lib/auth/index";
-import { enabledStates } from "@/lib/states";
+import { PageShell } from "@/components/page/PageShell"; import { Button } from "@/components/ui"; import { buildMetadata } from "@/lib/core/index";
+import { AccountPanel } from "@/components/site/AccountPanel"; import { alertsTopic, getEmailSubscription } from "@/lib/alerts/index"; import { readCandidate, readRace } from "@/lib/data/repository";
+import { kyPerson } from "@/lib/site/ky"; import { Follow } from "@/lib/users/follow-keys"; import { currentUser } from "@/lib/auth/index"; import { enabledStates } from "@/lib/states";
 import { listFollows } from "@/lib/users/index";
-
 const states = Object.fromEntries(enabledStates().map(({ code, name }) => [code, name]));
-
 export const metadata = buildMetadata("My watchlist", "/account");
 export const dynamic = "force-dynamic";
-
-export default async function AccountPage() {
-  const user = await currentUser();
-  if (!user) {
-    return (<PageShell as="article" className="page-top [padding-top:var(--page-top)]" title="My watchlist">
-        <p className="lede">Follow a candidate, a race, or a state. What you follow is listed here.</p>
-        <p className="flex flex-wrap gap-3 mt-[24px]"><Button variant="primary" href="/sign-in">Sign in</Button></p>
-        <p className="muted text-(--ink-2)">{installHint}</p></PageShell>);
-  }
-
-  const topic = alertsTopic();
-  let follows: Array<Follow & { label: string }> = [];
-  let emailEnabled: boolean | null = null;
-  let loadError = false;
-  try {
-    const [items, subscription] = await Promise.all([listFollows(user.sub), topic ? getEmailSubscription(user.sub) : null]);
-    follows = await Promise.all(items.map(async (item) => ({ ...item, label: await followLabel(item) })));
-    if (topic && (user.emailVerified || subscription)) emailEnabled = Boolean(subscription?.startsWith(`${topic}:`));
-  } catch (error) { console.error("account load failed:", error instanceof Error ? error.name : "Error"); loadError = true; }
-
-  return (<PageShell as="article" className="page-top [padding-top:var(--page-top)]" title="My watchlist"><AccountPanel states={states} email={user.email} follows={follows} loadError={loadError} emailEnabled={emailEnabled} /><p>{installHint}</p></PageShell>);
-}
-
+export default async function AccountPage() { const user = await currentUser(); if (!user) { return (<PageShell as="article" title="My watchlist"> <p className="lede">Follow a candidate, a race, or a state. What you follow is listed here.</p>
+        <p className="flex flex-wrap gap-3 mt-6"><Button variant="primary" href="/sign-in">Sign in</Button></p> <p className="muted">{installHint}</p></PageShell>); } const topic = alertsTopic(); let follows: Array<Follow & { label: string }> = []; let emailEnabled: boolean | null = null;
+  let loadError = false; try { const [items, subscription] = await Promise.all([listFollows(user.sub), topic ? getEmailSubscription(user.sub) : null]); follows = await Promise.all(items.map(async (item) => ({ ...item, label: await followLabel(item) })));
+    if (topic && (user.emailVerified || subscription)) emailEnabled = Boolean(subscription?.startsWith(`${topic}:`)); } catch (error) { console.error("account load failed:", error instanceof Error ? error.name : "Error"); loadError = true; }
+  return (<PageShell as="article" title="My watchlist"><AccountPanel states={states} email={user.email} follows={follows} loadError={loadError} emailEnabled={emailEnabled} /><p>{installHint}</p></PageShell>); }
 const installHint = "Add THE VOTE to your Home Screen from your browser's share or menu.";
-
-async function followLabel(follow: Follow): Promise<string> {
-  if (follow.targetType === "race") return (await readRace(follow.targetId).catch(() => null))?.title ?? "Race";
-  if (follow.targetType === "candidate") {
-    const ballot = kyPerson(follow.targetId);
-    if (ballot) return ballot.person.name;
-    return (await readCandidate(follow.targetId).catch(() => null))?.displayName ?? "Candidate";
-  }
-  return follow.targetType === "jurisdiction" ? states[follow.targetId.toUpperCase()] ?? "Follow" : "Follow";
-}
+async function followLabel(follow: Follow): Promise<string> { if (follow.targetType === "race") return (await readRace(follow.targetId).catch(() => null))?.title ?? "Race"; if (follow.targetType === "candidate") { const ballot = kyPerson(follow.targetId); if (ballot) return ballot.person.name;
+    return (await readCandidate(follow.targetId).catch(() => null))?.displayName ?? "Candidate"; } return follow.targetType === "jurisdiction" ? states[follow.targetId.toUpperCase()] ?? "Follow" : "Follow"; }

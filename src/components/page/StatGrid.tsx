@@ -2,9 +2,9 @@ import type { ReactNode } from "react";
 
 type Stat = { label: string; value: ReactNode; hint?: ReactNode };
 
-const layouts = { 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3", 4: "grid-cols-[repeat(4,_minmax(0,_1fr))] [@media(max-width:1100px)]:grid-cols-[1fr_1fr]", };
+const layouts = { 1: "grid-cols-1", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3", 4: "sm:grid-cols-2 lg:grid-cols-4" };
 
 export function StatGrid({ stats, columns = 4 }: { stats: Stat[]; columns?: keyof typeof layouts }) {
-  return (<dl className={`mstats grid gap-4 [margin:0_0_24px] ${layouts[columns]}`}>
-      {stats.map(({ label, value, hint }) => (<div key={label}><dt>{label}</dt><dd className="num tabular-nums">{value}</dd>{hint != null && <dd className="muted">{hint}</dd>}</div>))}</dl>);
+  return (<dl className={`mstats grid gap-4 my-4 ${layouts[columns]}`}>
+      {stats.map(({ label, value, hint }) => (<div className="card" key={label}><dt>{label}</dt><dd className="num tabular-nums">{value}</dd>{hint != null && <dd className="muted">{hint}</dd>}</div>))}</dl>);
 }

@@ -79,7 +79,7 @@ test("the highlight layer is its own group inside the zoomed map group, before t
   match(html, /<g class="geo-ovl" aria-hidden="true"><\/g>/);
 });
 test("a state district map reserves its stage while the districts load", () => {
-  const html = renderToStaticMarkup(React.createElement(FederalMap, { state: { code: "OH", name: "Ohio", href: "/states/oh", covered: false }, back: () => {} })); match(html, /class="min-w-0"><div class="[^"]*w-full \[aspect-ratio:4_\/_3\]" aria-hidden="true"/); match(html, /Loading districts/);
+  const html = renderToStaticMarkup(React.createElement(FederalMap, { state: { code: "OH", name: "Ohio", href: "/states/oh", covered: false }, back: () => {} })); match(html, /class="min-w-0"><div class="[^"]*w-full aspect-4\/3" aria-hidden="true"/); match(html, /Loading districts/);
 });
 test("state alias redirects keep the query string", async () => {
   const { NextRequest } = await import("next/server"); const { middleware } = await import("../src/middleware"); const ky = await middleware(new NextRequest("https://voter.naijei.com/states/KY?view=congressional")); equal(ky.status, 308); equal(ky.headers.get("location"), "https://voter.naijei.com/states/ky?view=congressional");

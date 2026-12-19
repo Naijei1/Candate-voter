@@ -51,7 +51,7 @@ export function AskChat({ question = "", prompts, state, raceId, cycle, compact,
               {turn.suggestions && chips(turn.suggestions)}</article> ); })}</div>
       <form className="flex min-w-0 flex-wrap gap-3 sm:flex-nowrap" onSubmit={event => { event.preventDefault(); send(chat.draft); }} aria-label="Ask THE VOTE">
         {!compact && !raceId && (
-          <div className="w-[120px] shrink-0">
+          <div className="w-30 shrink-0">
             <Input
               hideLabel label="ZIP code (optional)" placeholder="ZIP (opt.)" inputMode="numeric" autoComplete="postal-code" pattern="[0-9]{5}" title="Enter five digits" maxLength={5} value={zip} onChange={e => setZip(e.target.value)} /></div>
         )}

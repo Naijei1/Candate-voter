@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export const srcdClasses = "srcd max-w-[none]";
+export const srcdClasses = "srcd";
 
 type Props = { open?: boolean; id?: string; children: ReactNode; summary?: string; className?: string };
 

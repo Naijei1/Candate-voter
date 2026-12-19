@@ -35,7 +35,7 @@ describe("Incoming Congress", () => {
   });
   test("social links render with accessible names, a 44px class and no empty list", () => {
     const markup = html(React.createElement(SocialLinks, { name: "Tommy Tuberville", social: { twitter: "SenTuberville", instagram: "sentuberville" } }));
-    for (const pattern of [ /aria-label="Official social media accounts for Tommy Tuberville"/, /class="soc-l [^"]*min-h-\[44px\]/, /Tommy Tuberville on X, @SenTuberville/, /Tommy Tuberville on Instagram, @sentuberville/, /rel="noopener noreferrer"/, /opens in new tab/ ]) match(markup, pattern);
+    for (const pattern of [ /aria-label="Official social media accounts for Tommy Tuberville"/, /class="inline-flex [^"]*min-h-11/, /Tommy Tuberville on X, @SenTuberville/, /Tommy Tuberville on Instagram, @sentuberville/, /rel="noopener noreferrer"/, /opens in new tab/ ]) match(markup, pattern);
     equal(html(React.createElement(SocialLinks, { name: "Nobody", social: {} })), "");
   });
   function aChair(): { bioguide: string; member: CongressMember } {

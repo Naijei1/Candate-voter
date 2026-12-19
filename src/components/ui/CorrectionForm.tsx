@@ -15,7 +15,7 @@ export function CorrectionForm({ source, candidateId }: { source: string | null;
       if (response.ok) { form.reset(); setStatus("Correction sent."); } else {
         setStatus(response.status === 429 ? "Too many reports. Try again later." : "Couldn’t send the correction. Try again."); }
     } catch { setStatus("Couldn’t send the correction. Try again."); } finally { setPending(false); } }
-  return (<form className="finder" method="post" action={withBasePath("/api/corrections")} aria-labelledby="corrections" onSubmit={submit}>
+  return (<form className="card space-y-4 mt-6" method="post" action={withBasePath("/api/corrections")} aria-labelledby="corrections" onSubmit={submit}>
       <div className="hp" aria-hidden="true"><Input label="Website" hideLabel type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" /></div>
       <Textarea label="What needs correcting?" id="correction-note" name="note" rows={4} required maxLength={2000 - (source ? source.length + 2 : 0)} />
       <Button variant="primary" type="submit" loading={pending}>Send correction</Button>

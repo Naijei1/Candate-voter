@@ -14,9 +14,9 @@ export function SignInForm({ configured, googleError, googleUrl = null, returnTo
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const banner = googleError && <p role="alert" className="notice [padding:12px_16px] rounded-card [background:var(--surface)] text-(--text)">Google sign-in didn&apos;t finish. Please try again.</p>;
+  const banner = googleError && <p role="alert" className="card mt-4">Google sign-in didn&apos;t finish. Please try again.</p>;
 
-  if (!configured) { return <>{banner}<p className="notice [padding:12px_16px] rounded-card [background:var(--surface)] text-(--text)">Sign-in unavailable.</p></>; }
+  if (!configured) { return <>{banner}<p className="card mt-4">Sign-in unavailable.</p></>; }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -46,14 +46,14 @@ export function SignInForm({ configured, googleError, googleUrl = null, returnTo
 
   const title = mode === "create" ? "Create account" : mode === "confirm" ? "Confirm email" : "Sign in";
 
-  return (<form className="finder" onSubmit={onSubmit}>
+  return (<form className="card space-y-5 mt-8" onSubmit={onSubmit}>
       {banner}
       {googleUrl ? (<p><Button variant="primary" href={googleUrl} reloadDocument>Continue with Google</Button></p>) : null}
       <p>Use your email and a password.</p>
       <Input label="Email" id="email" name="email" type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} />
       {mode === "confirm" ? (<Input label="Code" id="code" name="code" inputMode="numeric" autoComplete="one-time-code" required value={code} onChange={(event) => setCode(event.target.value)} />) : (<Input label="Password" id="password" name="password" type="password" autoComplete={mode === "create" ? "new-password" : "current-password"} required minLength={12} value={password} onChange={(event) => setPassword(event.target.value)} />)}
       <Button variant="primary" type="submit" loading={busy} fullWidth>{title}</Button>
-      {message ? (<p role="status" className="notice [padding:12px_16px] rounded-card [background:var(--surface)] text-(--text)">{message}</p>) : null}
+      {message ? (<p role="status" className="card mt-4">{message}</p>) : null}
       {mode === "sign-in" ? (<Button variant="ghost" type="button" onClick={() => setMode("create")}>Create an account</Button>) : (<Button variant="ghost" type="button" onClick={() => setMode("sign-in")}>Back to sign in</Button>)}</form>);
 }
 

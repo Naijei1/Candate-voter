@@ -16,7 +16,7 @@ const DATA_CHECKED = "2026-11-22";
 function Brand() {
   return (<Link className="brand" href="/" aria-label="THE VOTE, home">
       <span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m12 4.2 2.3 4.8 5.2.7-3.8 3.7.9 5.2L12 16.1l-4.6 2.5.9-5.2-3.8-3.7 5.2-.7z" /></svg></span>
-      <span className="flex flex-col items-center leading-[1]">
+      <span className="flex flex-col items-center leading-none">
         <span className="brand-stars" aria-hidden="true">★ ★ ★</span><span className="brand-name" translate="no">THE VOTE</span></span></Link>); }
 
 function AlertsButton() {
@@ -31,8 +31,8 @@ export function SiteHeader() {
     <header className="mast"><div className="wrap bar"><Brand /><PrimaryNav /><div className="actions"><SearchButton /><AlertsButton /><AccountMenu />
       <NavigationDrawer>
         <nav className="drawer" aria-label="All sections">
-          {[HOME_NAV, ...PRIMARY].map((item) => (<Link key={item.href} className="top" href={item.href}><Icon name={item.icon} size="sm" />{item.label}</Link>))}
-          <h3>Your races</h3><YoursLink>{MY_RACES.label}</YoursLink><WhereToVote className="wtv inline-flex items-center gap-[6px] font-semibold" /><AccountMenu drawer />
+          {[HOME_NAV, ...PRIMARY].map((item) => (<Link key={item.href} className="flex gap-2 items-center" href={item.href}><Icon name={item.icon} size="sm" />{item.label}</Link>))}
+          <h3>Your races</h3><YoursLink>{MY_RACES.label}</YoursLink><WhereToVote className="inline-flex items-center gap-1.5 font-semibold" /><AccountMenu drawer />
           <h3>More</h3>
           {MORE.map((item) => <Link key={item.id} href={item.href}>{menuLabel(item)}</Link>)}
           <TextLink href={statePath(state)}>All {state.name} races</TextLink>
