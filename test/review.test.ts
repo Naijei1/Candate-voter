@@ -2,7 +2,7 @@ import { equal, ok } from "node:assert/strict";
 import test from "node:test";
 import React, { createElement, useRef } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { postAuthSignIn, postFollows, putAdminCopy, postCorrection } from "../src/lib/api/handlers";
+import { postAuthSignIn, postFollows, putAdminCopy, postCorrection } from "../src/lib/api";
 import { Select } from "../src/components/ui/Select";
 import { CorrectionForm } from "../src/components/ui/CorrectionForm";
 

@@ -1,0 +1,37 @@
+import facts from "../data/state-facts.json";
+export type RegionKind = "state" | "district" | "county";
+export type GeoRegion = {
+  id: string;
+  d: string;
+  label: string;
+  short?: string;
+  x: number;
+  y: number;
+  hit?: number;
+  featured?: boolean;
+  href?: string;
+};
+export const US_POSTALS: ReadonlySet<string> = new Set([...Object.keys(facts), "DC"]);
+
+export function normalizeRegionId(kind: RegionKind, raw: string | number | null | undefined, state?: string): string | null {
+  const value = String(raw ?? "").trim().toUpperCase();
+  if (kind === "state") return US_POSTALS.has(value) ? value : null;
+  const postal = state?.trim().toUpperCase();
+  if (kind === "county") {
+    if (/^\d{5}$/.test(value)) return value;
+    if (!postal || !US_POSTALS.has(postal) || !/^\d{1,3}$/.test(value)) return null;
+    const prefix = postal === "DC" ? "11" : facts[postal as keyof typeof facts].fips;
+    return prefix + value.padStart(3, "0");
+  }
+  const match = /^(?:\d{4}-HOUSE-)?([A-Z]{2})-?(\d{1,2}|AL|AT-LARGE)$/.exec(value);
+  const code = match?.[1] ?? postal;
+  const suffix = match?.[2] ?? value;
+  if (!code || !US_POSTALS.has(code) || postal && postal !== code) return null;
+  const seats = facts[code as keyof typeof facts]?.seats;
+  if (seats === 1 && /^(00?|AL|AT-LARGE)$/.test(suffix)) return code + "-00";
+  if (!seats || seats === 1 || !/^\d{1,2}$/.test(suffix) || Number(suffix) < 1 || Number(suffix) > seats) return null;
+  return code + "-" + suffix.padStart(2, "0");
+}
+export const districtNumber = (id: string) => Number(id.slice(3));
+export const districtLabel = (id: string) => districtNumber(id) ? "District " + districtNumber(id) : "At-large";
+export const regionState = (id: string) => id.slice(0, 2);

@@ -1,6 +1,6 @@
 "use client";
 import { Button } from "@/components/ui"; import { useEffect, useState, type ReactNode } from "react"; import { useSession } from "@/components/site/SessionProvider";
-import { followTarget, matches, type FollowType } from "@/lib/users/follow-keys"; import { Icon } from "@/components/ui/Icon";
+import { followTarget, matches, type FollowType } from "@/lib/site"; import { Icon } from "@/components/ui/Icon";
 import { SAVED_EVENT, savedKeys, toast, setSaved, PLACE_EVENT, placeHref, readPlace, type Place } from "@/components/tv/client/device"; import { NavigationLink as Link } from "@/components/ui/TextLink";
 function listen(events: string[], sync: () => void) { sync(); events.forEach(event => window.addEventListener(event, sync)); return () => events.forEach(event => window.removeEventListener(event, sync)); }
 export function FollowButton({ id, name, type, label = "Follow", className = "follow" }: { type?: FollowType; id: string; name: string; label?: string; className?: string }) {

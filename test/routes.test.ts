@@ -8,7 +8,7 @@ import nextConfig from "../next.config";
 import robots from "../src/app/robots";
 import sitemap from "../src/app/sitemap";
 import { unstable_getResponseFromNextConfig } from "next/experimental/testing/server";
-import { SECTIONS } from "../src/lib/tv/nav";
+import { SECTIONS } from "../src/lib/site";
 import { AppRouterContext, type AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 
 test("sitewide security headers coexist with asset caching", async () => {

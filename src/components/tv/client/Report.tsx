@@ -1,6 +1,6 @@
 "use client";
-import { useSummary } from "@/lib/compare/useSummary"; import { Sheet, Button, Input, Textarea } from "@/components/ui"; import { useEffect, useRef, useState } from "react";
-import { withBasePath } from "@/lib/base-path"; import { Icon } from "@/components/ui/Icon"; import { openReport, toast, type ReportTarget } from "@/components/tv/client/device";
+import { useSummary } from "@/components/useSummary"; import { Sheet, Button, Input, Textarea } from "@/components/ui"; import { useEffect, useRef, useState } from "react";
+import { withBasePath } from "@/lib/site"; import { Icon } from "@/components/ui/Icon"; import { openReport, toast, type ReportTarget } from "@/components/tv/client/device";
 import { TextLink } from "@/components/ui/TextLink";
 const MAX_NOTE = 2000;
 export function ReportButton({ candidateId, className, children }: { candidateId?: string; className?: string; children?: React.ReactNode; }) { return (<Button variant="ghost" size="sm" className={className} type="button" onClick={() => openReport({ candidateId })}>{children ?? (<><Icon name="flag" size="sm" />Report an error</>)}</Button>); }

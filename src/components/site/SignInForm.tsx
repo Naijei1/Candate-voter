@@ -2,7 +2,7 @@
 import { Button, Input } from "@/components/ui";
 
 import { useState, type FormEvent } from "react";
-import { withBasePath } from "@/lib/base-path";
+import { withBasePath } from "@/lib/site";
 
 type Mode = "sign-in" | "create" | "confirm";
 

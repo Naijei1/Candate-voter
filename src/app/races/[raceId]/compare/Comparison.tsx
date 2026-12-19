@@ -1,9 +1,8 @@
 import { PageHeader } from "@/components/page/PageShell"; import { Button, DropdownMenu, Icon } from "@/components/ui"; import { TextLink, NavigationLink as Link } from "@/components/ui/TextLink"; import { SourceFooter } from "@/components/page/SourceFooter";
 import { ReactNode } from "react"; import { ReportButton } from "@/components/tv/client/Report"; import { Crumbs, Face, PartyTag, WonTag } from "@/components/ui/Guide";
-import { ExtLink } from "@/components/tv/ExtLink"; import { FundingBar, fundingCoverage, FundingKey } from "@/components/tv/MoneyView"; import { money as formatMoney, shortMoney } from "@/lib/core/index";
-import { dayLabel } from "@/lib/format"; import { profileFor, stanceIssues, type Stance } from "@/lib/site/ky"; import { stateConfig } from "@/lib/states";
-import { MY_RACES_CRUMB, lastName } from "@/lib/tv/nav"; import { isWinner } from "@/lib/site/ky";
-import { newsForRace, backgroundParts, isHouseVote, voteChoice, stanceFor, type PersonView, type RaceView, outsideFor, recordNote } from "@/lib/tv/view";
+import { ExtLink } from "@/components/tv/ExtLink"; import { FundingBar, fundingCoverage, FundingKey } from "@/components/tv/MoneyView"; import { money as formatMoney, shortMoney, MY_RACES_CRUMB, lastName } from "@/lib/site";
+import { dayLabel, stateConfig } from "@/lib/model"; import { profileFor, stanceIssues, type Stance, isWinner, newsForRace, backgroundParts, isHouseVote, voteChoice, stanceFor, type PersonView, type RaceView, outsideFor, recordNote } from "@/lib/view";
+
 function compareHref(race: RaceView, a: string, b: string): string { return `/races/${race.raceId}/compare?a=${a}&b=${b}`; }
 function StanceCell({ stance }: { stance: Stance }) { const vote = isHouseVote(stance) ? voteChoice(stance.text) : null; return (<> <p className={partyClasses}> {isHouseVote(stance) ? (<><span className="inline-block font-bold p-3 rounded-card mb-1">House vote</span>{" "}</>) : null} {stance.text} </p>
       <p className="flex flex-wrap gap-3 items-center muted"> <time dateTime={stance.sourceDate}>{dayLabel(stance.sourceDate)}</time>{" "}

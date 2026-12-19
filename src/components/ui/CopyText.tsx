@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { publishedCopy } from "@/lib/content/copy";
+import { publishedCopy } from "@/lib/site";
 import { Button } from "./Button";
 export function CopyText({ text }: { text: string | null }) {
   const [status, setStatus] = useState(""); const value = publishedCopy(text);

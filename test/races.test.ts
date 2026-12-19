@@ -1,12 +1,11 @@
 import assert, { deepEqual, equal, match } from "node:assert/strict";
 import test, { describe } from "node:test";
-import { buildZipLookupRequest, requestZipLookup } from "../src/lib/api/handlers";
-import { isFactualPartyAffiliationQuestion, type ConverseFn, type ConverseResponse } from "../src/lib/chat/browser";
-import { noPartisanGuardrailVersion, postChat } from "../src/lib/chat/pipeline";
-import { appendExpectedRaces, expectedRaceById, HOUSE_SEATS, HOUSE_SEATS_TOTAL, houseCoverageForRaces, senateSeatUp, visibleRaces } from "../src/lib/data/model";
-import { MemoryVoterRepository } from "../src/lib/data/repository";
-import { parseZipLookup, settleZipLookup, zipRaceSlots, zipSlotTitle } from "../src/lib/lookup/zip-view";
-import { type Race } from "../src/lib/types";
+import { buildZipLookupRequest, requestZipLookup } from "../src/lib/api";
+import { isFactualPartyAffiliationQuestion, type ConverseFn, type ConverseResponse, appendExpectedRaces, expectedRaceById, HOUSE_SEATS, HOUSE_SEATS_TOTAL, houseCoverageForRaces, senateSeatUp, visibleRaces, parseZipLookup, settleZipLookup, zipRaceSlots, zipSlotTitle, type Race } from "../src/lib/model";
+import { noPartisanGuardrailVersion, postChat } from "../src/lib/chat";
+
+import { MemoryVoterRepository } from "../src/lib/store";
+
 import { cases, makeRace } from "./harness";
 import { chatFixture, scripted as model } from "./helpers/chat";
 

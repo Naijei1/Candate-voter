@@ -1,6 +1,6 @@
 import { PageShell } from "@/components/page/PageShell"; import { Button, Input, Chip, Icon } from "@/components/ui"; import { TextLink, NavigationLink as Link } from "@/components/ui/TextLink"; import { Fragment } from "react";
-import { ExtLink } from "@/components/tv/ExtLink"; import { withBasePath } from "@/lib/base-path"; import { dayLabel } from "@/lib/format"; import { searchIndex, type IndexEntry } from "@/lib/tv/nav";
-import { stateConfig } from "@/lib/states"; import { newsFeed, allRaces, siteIndex } from "@/lib/tv/view";
+import { ExtLink } from "@/components/tv/ExtLink"; import { withBasePath, searchIndex, type IndexEntry } from "@/lib/site"; import { dayLabel, stateConfig } from "@/lib/model";
+ import { newsFeed, allRaces, siteIndex } from "@/lib/view";
 type PageProps = { searchParams: Promise<{ q?: string | string[] }> };
 const KIND: Record<IndexEntry["g"], string> = { Pages: "Page", Races: "Race", Candidates: "Candidate", Committees: "Committee" };
 function Marked({ text, query }: { text: string; query: string }) { const q = query.trim(); if (!q) return <>{text}</>; const parts = text.split(new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "ig"));

@@ -1,9 +1,9 @@
 import { TextLink } from "@/components/ui/TextLink"; import { sectionClasses } from "@/components/page/Section"; import { PageShell } from "@/components/page/PageShell";
-import { SourceFooter } from "@/components/page/SourceFooter"; import { Button } from "@/components/ui"; import { FUNDING_PARTS, type FundingBreakdown, type FundingPart } from "@/lib/finance/ingest";
-import { money as formatMoney, shortMoney } from "@/lib/core/index"; import { lastName } from "@/lib/tv/nav";
-import { type PersonView, type RaceView, campaignCommittee, latestGifts, pacPath, periodLong, reportsFor, type GiftRow, outsideFor, outsideSpending } from "@/lib/tv/view";
+import { SourceFooter } from "@/components/page/SourceFooter"; import { Button } from "@/components/ui"; import { FUNDING_PARTS, type FundingBreakdown, type FundingPart } from "@/lib/finance";
+import { money as formatMoney, shortMoney, lastName } from "@/lib/site";
+import { type PersonView, type RaceView, campaignCommittee, latestGifts, pacPath, periodLong, reportsFor, type GiftRow, outsideFor, outsideSpending } from "@/lib/view";
 import { ReportButton } from "@/components/tv/client/Report"; import { SectionHead, PartyTag } from "@/components/ui/Guide"; import { ExtLink } from "@/components/tv/ExtLink";
-import { dayLabel } from "@/lib/format";
+import { dayLabel } from "@/lib/model";
 export function dollars(value: number): string { return formatMoney(Math.round(value)).replace(/\.00$/, ""); }
 function GiftName({ row }: { row: GiftRow }) { const path = pacPath(row.committeeId); const text = <span title={row.short === row.name ? undefined : row.name}>{row.short}</span>;
   return path ? <TextLink href={path}>{text}</TextLink> : text; }

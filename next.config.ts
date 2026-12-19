@@ -1,6 +1,5 @@
 import type { NextConfig } from "next";
-import { normalizeBasePath } from "./src/lib/base-path";
-import { cityPageviewEndpoint } from "./src/lib/goatcounter";
+import { normalizeBasePath, cityPageviewEndpoint } from "./src/lib/site";
 
 const basePath = normalizeBasePath(process.env.NEXT_PUBLIC_BASE_PATH);
 

@@ -1,13 +1,11 @@
 import { GetCommand, UpdateCommand, type DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 import assert, { deepEqual, equal, match } from "node:assert/strict";
 import test, { describe } from "node:test";
-import { memoizeRead } from "../src/lib/cache/memo";
-import { consolidatePresidentialDuplicates, houseCoverageForRaces, loadVisibleCandidates, loadVisibleRace, normalizePersonName, planPresidentialDuplicates, visibleRaces } from "../src/lib/data/model";
-import { buildSetExpression, createDynamoRepository, toCandidateItem, toRaceItem, toWatermarkItem } from "../src/lib/data/repository";
-import { type FetchedForm2Page } from "../src/lib/finance/fec";
-import { runIngest } from "../src/lib/ingest/index";
-import { createAiLimits, trustedClientAddress } from "../src/lib/limits/dynamo-limit";
-import { type Candidate, type Filing, type IngestWatermark, type Race } from "../src/lib/types";
+import { memoizeRead, buildSetExpression, createDynamoRepository, toCandidateItem, toRaceItem, toWatermarkItem, createAiLimits, trustedClientAddress } from "../src/lib/store";
+import { consolidatePresidentialDuplicates, houseCoverageForRaces, loadVisibleCandidates, loadVisibleRace, normalizePersonName, planPresidentialDuplicates, visibleRaces, type Candidate, type Filing, type IngestWatermark, type Race } from "../src/lib/model";
+
+import { type FetchedForm2Page, runIngest } from "../src/lib/finance";
+
 import { cases, checkFields, makeCandidate, makeRace, memoryRepo, withRepo } from "./harness";
 
 describe("Records", () => {

@@ -1,4 +1,4 @@
-import { TextLink } from "@/components/ui/TextLink"; import { PageShell } from "@/components/page/PageShell"; import { pageMeta } from "@/lib/core/index"; import { ExtLink } from "@/components/tv/ExtLink";
+import { TextLink } from "@/components/ui/TextLink"; import { PageShell } from "@/components/page/PageShell"; import { pageMeta } from "@/lib/site"; import { ExtLink } from "@/components/tv/ExtLink";
 export const metadata = pageMeta({ title: "Privacy", path: "/privacy" });
 export default function PrivacyPage() { return (<PageShell nested className="prose" crumbs={[{ href: "/", label: "Home" }, { label: "Privacy" }]} title="Privacy" > <ul className="flex flex-col gap-2 mb-6"> <li>Your county, follows and alert choices stay in this browser.</li>
         <li>We never ask for your address and never sell personal information or use it for advertising.</li> <li>GoatCounter counts page views without cookies.</li>

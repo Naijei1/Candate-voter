@@ -1,3 +1,3 @@
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-export { putAdminCopy as PUT } from "@/lib/api/handlers";
+export { putAdminCopy as PUT } from "@/lib/api";

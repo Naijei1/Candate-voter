@@ -1,5 +1,5 @@
-import { pageMeta } from "@/lib/core/index"; import type { Metadata } from "next"; import { notFound } from "next/navigation"; import { MoneyView } from "@/components/tv/MoneyView";
-import { allPeople, personView } from "@/lib/tv/view";
+import { pageMeta } from "@/lib/site"; import type { Metadata } from "next"; import { notFound } from "next/navigation"; import { MoneyView } from "@/components/tv/MoneyView";
+import { allPeople, personView } from "@/lib/view";
 export const revalidate = 3600;
 export const runtime = "nodejs";
 type PageProps = { params: Promise<{ candidateId: string }> };

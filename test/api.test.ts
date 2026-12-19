@@ -1,10 +1,10 @@
 import assert, { deepEqual, equal, match } from "node:assert/strict";
 import test from "node:test";
 import { amplifyServerEnvLines, mergeEnvFile, quoteEnvValue } from "../scripts/write-amplify-server-env.mjs";
-import { getCandidate, getCandidateFilings, getFreshness, getRace, getRaces } from "../src/lib/api/handlers";
-import { type ApiDeps, timingSafeStringEqual } from "../src/lib/api/http";
-import { FORM2_SCOPE_NOTE } from "../src/lib/data/model";
-import { type Candidate, type Filing, type IngestWatermark, type Race } from "../src/lib/types";
+import { getCandidate, getCandidateFilings, getFreshness, getRace, getRaces, type ApiDeps, timingSafeStringEqual } from "../src/lib/api";
+
+import { FORM2_SCOPE_NOTE, type Candidate, type Filing, type IngestWatermark, type Race } from "../src/lib/model";
+
 import { callRoute, memoryRepo, type MemoryVoterRepository, seededRepository } from "./harness";
 
 const KEY = "test-key";

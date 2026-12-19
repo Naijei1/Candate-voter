@@ -4,11 +4,11 @@ import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IncomingList } from "../src/components/tv/Congress";
-import { executeChatTool } from "../src/lib/chat/tools";
-import { type CommitteeDataset, type CongressDataset, type CongressMember, type IncomingSeat, allMembers, COMMITTEE_SOURCE, committeeProblems, CONGRESS_SOURCE, datasetProblems, delegationFor, INCOMING, incomingCounts, incomingFor, incomingHandoverMessage, incomingPhase, incomingSeats, incomingSource, LEGISLATORS_PROJECT_URL, memberByBioguide } from "../src/lib/congress/index";
-import { governors, GOVERNORS_AS_OF } from "../src/lib/governors/us-governors";
-import { certifiedWinner, generalResult } from "../src/lib/site/ky";
-import { houseDistrictCodes, STATE_CODES, stateConfig } from "../src/lib/states";
+import { executeChatTool } from "../src/lib/chat";
+import { type CommitteeDataset, type CongressDataset, type CongressMember, type IncomingSeat, allMembers, COMMITTEE_SOURCE, committeeProblems, CONGRESS_SOURCE, datasetProblems, delegationFor, INCOMING, incomingCounts, incomingFor, incomingHandoverMessage, incomingPhase, incomingSeats, incomingSource, LEGISLATORS_PROJECT_URL, memberByBioguide, governors, GOVERNORS_AS_OF } from "../src/lib/officials";
+
+import { certifiedWinner, generalResult } from "../src/lib/view";
+import { houseDistrictCodes, STATE_CODES, stateConfig } from "../src/lib/model";
 import { toolContext } from "./harness";
 
 (globalThis as { React?: typeof React }).React = React; const before = new Date("2026-12-09T12:00:00Z"); const after = new Date("2027-01-05T12:00:00Z"); const html = (node: React.ReactElement) => renderToStaticMarkup(node);
@@ -49,14 +49,12 @@ test("list_officeholders returns social accounts and committee roles with their 
   assert.ok(result.sources.some((source) => /Committee assignments/.test(source.title) && source.as_of === COMMITTEE_SOURCE.retrievedAt));
 });
 
-
 const now = new Date("2026-12-02T12:00:00Z"); const dataset = JSON.parse(readFileSync("data/us-congressional-officeholders.json", "utf8")) as CongressDataset;
 test("the checked-in members of Congress file names its public source and passes its sanity checks", () => {
   equal(dataset.source, "unitedstates/congress-legislators"); equal(dataset.projectUrl, LEGISLATORS_PROJECT_URL); equal(dataset.license, "CC0-1.0"); match(dataset.retrievedAt, /^\d{4}-\d{2}-\d{2}T/); deepEqual(datasetProblems(dataset), []); equal(CONGRESS_SOURCE.retrievedAt, dataset.retrievedAt);
   for (const member of dataset.members) { assert.ok((STATE_CODES as readonly string[]).includes(member.state), member.name); match(member.party, /^(?:Democratic|Republican|Independent|[A-Z][a-z]+)/); assert.notEqual(member.party, "Democrat"); if (member.url) match(member.url, /^https:\/\//); }
 });
 test("every state has two senators and its apportioned House seats, filled or vacant", () => { for (const code of STATE_CODES) { const delegation = delegationFor(code, now); equal(delegation.senators.length, 2, code); const seats = delegation.representatives.length + delegation.vacantDistricts.length; assert.ok(seats >= 1, code); } });
-
 
 test("the governors file has one verified row for each of the 50 states", () => {
   const rows = governors(); equal(rows.length, 50); deepEqual(rows.map((row) => row.state).sort(), [...STATE_CODES].sort()); match(GOVERNORS_AS_OF, /^\d{4}-\d{2}-\d{2}$/);

@@ -1,6 +1,6 @@
-import { Section, PageShell, SourceFooter } from "@/components/page"; import { TextLink } from "@/components/ui/TextLink"; import { pageMeta } from "@/lib/core/index";
+import { Section, PageShell, SourceFooter } from "@/components/page"; import { TextLink } from "@/components/ui/TextLink"; import { pageMeta } from "@/lib/site";
 import { MoneyFilter } from "@/components/tv/client/Guide"; import { ReportButton } from "@/components/tv/client/Report"; import { ExtLink } from "@/components/tv/ExtLink";
-import { MoneyList } from "@/components/tv/MoneyView"; import { KY_BALLOT_SOURCES } from "@/lib/site/ky"; import { stateConfig } from "@/lib/states"; import { allRaces, pacs } from "@/lib/tv/view";
+import { MoneyList } from "@/components/tv/MoneyView"; import { KY_BALLOT_SOURCES, allRaces, pacs } from "@/lib/view"; import { stateConfig } from "@/lib/model";
 export const metadata = pageMeta({ title: "Finances", path: "/finance", description: "Who gives to Kentucky’s U.S. Senate and House campaigns, from Federal Election Commission reports.", });
 export const revalidate = 3600;
 export default function FinancePage() { const state = stateConfig(); const races = allRaces(state); const keyOf = (office: string, district?: string | null) => (office === "senate" ? "senate" : String(Number(district))); const sets = Object.fromEntries(

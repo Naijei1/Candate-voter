@@ -2,8 +2,8 @@
 import React, { useEffect, useState, type ReactNode } from "react";
 import { ExtLink } from "../tv/ExtLink";
 import { NavigationLink as Link } from "@/components/ui/TextLink";
-import { basePathFromEnv } from "@/lib/base-path";
-import { citationLink, type ChatSource, displayText, parseMarkdown, type InlineNode } from "@/lib/chat/browser";
+import { basePathFromEnv } from "@/lib/site";
+import { citationLink, type ChatSource, displayText, parseMarkdown, type InlineNode } from "@/lib/model";
 export function MarkdownAnswer({ markdown, sources = [] }: { markdown: string; sources?: ChatSource[] }) {
   const [origin, setOrigin] = useState<string>();
   useEffect(() => setOrigin(window.location.origin), []);

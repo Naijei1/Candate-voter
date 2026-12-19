@@ -1,5 +1,5 @@
-import { PageShell, SourceFooter } from "@/components/page"; import { pageMeta } from "@/lib/core/index"; import { ExtLink } from "@/components/tv/ExtLink";
-import { StateExplorer } from "@/components/tv/StateExplorer"; import { fullGuideStates } from "@/lib/states";
+import { PageShell, SourceFooter } from "@/components/page"; import { pageMeta } from "@/lib/site"; import { ExtLink } from "@/components/tv/ExtLink";
+import { StateExplorer } from "@/components/tv/StateExplorer"; import { fullGuideStates } from "@/lib/model";
 export const metadata = pageMeta({ title: "Explore by state", path: "/states" });
 export default function StatesPage() { const covered = fullGuideStates().map((state) => state.name); return (<> <PageShell nested crumbs={[{ href: "/", label: "Home" }, { label: "Explore by state" }]} title="Explore by state" >
         <p className="lede">All 50 states: members of Congress, FEC filings for Senate and House races, local offices and news. {covered.join(" and ")} also has the full ballot guide.</p>

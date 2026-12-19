@@ -1,8 +1,8 @@
-import { DocumentLink } from "@/components/ui/TextLink"; import { pageMeta } from "@/lib/core/index"; import type { Metadata, Viewport } from "next";
+import { DocumentLink } from "@/components/ui/TextLink"; import { pageMeta, brand, withBasePath } from "@/lib/site"; import type { Metadata, Viewport } from "next";
 import { Public_Sans, Source_Serif_4 } from "next/font/google"; import { Suspense } from "react"; import { GoatCounter } from "@/components/layout/GoatCounter";
 import { MobileNavigation } from "@/components/layout/MobileNavigation"; import { SessionProvider } from "@/components/site/SessionProvider"; import { ServiceWorker } from "@/components/layout/ServiceWorker";
-import { SiteFooter, SiteHeader } from "@/components/layout/Chrome"; import { OfflineNotice } from "@/components/tv/client/Follow"; import { brand } from "@/content/brand";
-import { withBasePath } from "@/lib/base-path"; import { PRODUCTION_ORIGIN } from "@/lib/api/http"; import "./globals.css";
+import { SiteFooter, SiteHeader } from "@/components/layout/Chrome"; import { OfflineNotice } from "@/components/tv/client/Follow";
+ import { PRODUCTION_ORIGIN } from "@/lib/api"; import "./globals.css";
 const serif = Source_Serif_4({ subsets: ["latin"], weight: ["600", "700"], variable: "--tv-serif", display: "swap", });
 const sans = Public_Sans({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--tv-sans", display: "swap", });
 export const viewport: Viewport = { colorScheme: "dark", themeColor: "#090C12", width: "device-width", initialScale: 1, viewportFit: "cover", };

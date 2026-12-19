@@ -1,10 +1,10 @@
 import { TextLink, NavigationLink as Link } from "@/components/ui/TextLink";
 import { Button, DropdownMenu, Icon } from "@/components/ui";
 import { AccountMenu } from "../site/AccountMenu";
-import { dayLabel } from "@/lib/format";
-import { stateConfig, statePath } from "@/lib/states";
-import { HOME_NAV, MY_RACES, PRIMARY, MORE, menuLabel, SECTIONS } from "@/lib/tv/nav";
-import { siteIndex } from "@/lib/tv/view";
+import { dayLabel, stateConfig, statePath } from "@/lib/model";
+
+import { HOME_NAV, MY_RACES, PRIMARY, MORE, menuLabel, SECTIONS } from "@/lib/site";
+import { siteIndex } from "@/lib/view";
 import { CommandPalette, SearchButton, NavigationDrawer, PrimaryNav } from "@/components/tv/client/NavigationDrawer";
 import { ReportButton, ReportDialog } from "@/components/tv/client/Report";
 import { Toast, YoursLink } from "@/components/tv/client/Follow";

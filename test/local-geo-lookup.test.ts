@@ -5,16 +5,15 @@ import test, { describe } from "node:test";
 import counties from "../data/ky-counties.json";
 import map from "../public/geo/counties/KY.json";
 import { stateRows } from "../src/components/tv/StateExplorer";
-import { getZipLookup } from "../src/lib/api/handlers";
-import { type ApiDeps, parseZipLookupQuery } from "../src/lib/api/http";
-import { HOUSE_SEATS, HOUSE_SEATS_TOTAL } from "../src/lib/data/model";
-import { MemoryVoterRepository } from "../src/lib/data/repository";
-import { type Point, CD119_CONGRESS, CD119_SOURCE, CD119_VINTAGE, isCdFeatureCollection, labelPoint, projectCollection, signedDistance, stateMap } from "../src/lib/geo/index";
-import { censusZipDistricts, clearZipDistrictCache, resolveDistricts, ZipLookupError } from "../src/lib/geo/zip-districts";
-import { countByType, countyOffices, directoryStateCodes, governmentSummary, loadGovernments, LOCAL_CATEGORIES, localOffices, localOfficeStates, PAGE_SIZE, searchGovernments } from "../src/lib/local/index";
-import { countySlug } from "../src/lib/local/slug";
-import { DEFAULT_STATE, enabledStates, fullGuideStates, hasFullGuide, isStateCode, STATE_CODES, stateConfig, stateFromParam, statePath } from "../src/lib/states";
-import { type Race } from "../src/lib/types";
+import { getZipLookup, type ApiDeps, parseZipLookupQuery } from "../src/lib/api";
+
+import { HOUSE_SEATS, HOUSE_SEATS_TOTAL, DEFAULT_STATE, enabledStates, fullGuideStates, hasFullGuide, isStateCode, STATE_CODES, stateConfig, stateFromParam, statePath, type Race } from "../src/lib/model";
+import { MemoryVoterRepository } from "../src/lib/store";
+import { type Point, CD119_CONGRESS, CD119_SOURCE, CD119_VINTAGE, isCdFeatureCollection, labelPoint, projectCollection, signedDistance, stateMap, censusZipDistricts, clearZipDistrictCache, resolveDistricts, ZipLookupError } from "../src/lib/geo";
+
+import { countByType, countyOffices, directoryStateCodes, governmentSummary, loadGovernments, LOCAL_CATEGORIES, localOffices, localOfficeStates, PAGE_SIZE, searchGovernments } from "../src/lib/local";
+import { countySlug } from "../src/lib/site";
+
 import { makeRace as race } from "./fixtures/factories";
 import { checkFields } from "./harness";
 
@@ -41,7 +40,6 @@ test("search filters by name words, county and type, and paginates", async () =>
   assert.ok(schools.items.some((item) => item.category === "dependent-school") || schools.total > 0); equal(searchGovernments(il, { county: "No Such County" }).total, 0); equal(searchGovernments(il, { type: "bogus" as never }).total, 0); equal(searchGovernments(il, { q: "zzzzqqqq" }).total, 0);
   equal(searchGovernments(il, { pageSize: 5000 }).items.length, 100);
 });
-
 
 test("the local office inventory covers all 50 states in five filter groups", () => {
   equal(localOfficeStates().length, 50); deepEqual(LOCAL_CATEGORIES.map((row) => row.label), ["County", "City", "Judicial", "School", "Special Districts"]);

@@ -1,11 +1,11 @@
 import assert, { deepEqual, equal } from "node:assert/strict";
 import test from "node:test";
-import { MemoryVoterRepository } from "../src/lib/data/repository";
-import { type FecForm2Filing, type FetchedForm2Page } from "../src/lib/finance/fec";
-import { congressionalDistricts } from "../src/lib/geo/index";
-import { defineIngest, nextWatermark, runIngest } from "../src/lib/ingest/index";
-import { emptyPlace, placeSearch, sanitizePlace } from "../src/lib/place/selection";
-import { parseFollowType } from "../src/lib/users/follow-keys";
+import { MemoryVoterRepository } from "../src/lib/store";
+import { type FecForm2Filing, type FetchedForm2Page, defineIngest, nextWatermark, runIngest } from "../src/lib/finance";
+import { congressionalDistricts } from "../src/lib/geo";
+
+import { emptyPlace, placeSearch, sanitizePlace } from "../src/lib/model";
+import { parseFollowType } from "../src/lib/site";
 import { handler as ingestWorker } from "../workers/fec-ingest/app";
 import { handler as totalsWorker } from "../workers/fec-totals/app";
 import { checkFields } from "./harness";

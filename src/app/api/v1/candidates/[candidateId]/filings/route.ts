@@ -1,5 +1,4 @@
-import { liveResource } from "@/lib/api/http";
-import { getCandidateFilings } from "@/lib/api/handlers";
+import { liveResource, getCandidateFilings } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

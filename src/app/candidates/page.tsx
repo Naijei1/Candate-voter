@@ -1,5 +1,5 @@
-import { PageShell, SourceFooter } from "@/components/page"; import { pageMeta } from "@/lib/core/index"; import { ExtLink } from "@/components/tv/ExtLink";
-import { RaceSection } from "@/components/tv/RaceCard"; import { KY_BALLOT_SOURCES } from "@/lib/site/ky"; import { stateConfig } from "@/lib/states"; import { allRaces } from "@/lib/tv/view";
+import { PageShell, SourceFooter } from "@/components/page"; import { pageMeta } from "@/lib/site"; import { ExtLink } from "@/components/tv/ExtLink";
+import { RaceSection } from "@/components/tv/RaceCard"; import { KY_BALLOT_SOURCES, allRaces } from "@/lib/view"; import { stateConfig } from "@/lib/model";
 export const metadata = pageMeta({ title: "Candidates", path: "/candidates" });
 export const revalidate = 3600;
 export default function CandidatesPage() { const state = stateConfig(); const races = allRaces(state); return (<PageShell nested crumbs={[{ href: "/", label: "Home" }, { label: "Candidates" }]} title="Candidates" >

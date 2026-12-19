@@ -1,8 +1,9 @@
 "use client";
+import {GeoMap} from "@/components/GeoMap"; import {countyRegion} from "@/components/GeoExplorer";
 import { Section, sectionTitleClasses } from "@/components/page/Section"; import { FilterField } from "@/components/page/FilterBar"; import { Button, Input, Chip, Tabs as UiTabs } from "@/components/ui";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react"; import { ExtLink } from "@/components/tv/ExtLink"; import { Icon } from "@/components/ui/Icon";
 import { readPlace, savePlace, placeHref, placeName } from "@/components/tv/client/device"; import { TextLink } from "@/components/ui/TextLink"; import { usePlace } from "@/components/tv/client/Follow";
-export type GuideCounty = { fips: string; name: string; d: string; districts: number[]; clerkUrl: string | null; };
+export type GuideCounty = { fips: string; name: string; d: string; x:number; y:number; districts: number[]; clerkUrl: string | null; };
 function canon(counties: GuideCounty[], value: string): GuideCounty | null { const want = value.trim().toLowerCase().replace(/\s+county$/, ""); return counties.find((county) => county.name.toLowerCase() === want) ?? null; }
 function districtText(districts: number[]): string { return districts.length > 1 ? `House Districts ${districts.join(" and ")}` : `House District ${districts[0]}`; }
 function setParams(county: string | null, district: number | null) { const url = new URL(location.href); url.searchParams.delete("change");
@@ -40,8 +41,7 @@ export function CountyGuide({ viewBox, counties, sets, stateName, quick, summary
             </div> {error ? (<p className="flex gap-2 items-center font-semibold" id="c-err"><Icon name="warn" size="sm" />Choose a county from the list.</p>) : null} </FilterField>
           <div className="quick flex flex-wrap gap-3 items-center" role="group" aria-label="Largest counties"><span>Or pick one:</span>{quick.filter((name) => names.includes(name)).map((name) => (<Chip key={name} onClick={() => choose(canon(counties, name))}>{name}</Chip>))}</div>
           <Button variant="primary" type="button" onClick={() => choose(current)}>Show my races</Button> </div> <div> <div className="relative mt-6">
-            <svg className="kymap w-full h-auto block" viewBox={viewBox} role="img" aria-label={`Map of ${stateName}’s ${counties.length} counties${current ? `. ${current.name} County is selected.` : ""}`}>
-              {counties.map((county) => (<path key={county.fips} className={`county-shape none pick${current?.fips === county.fips ? " on" : ""}`} d={county.d} onClick={() => pick(county.name)}><title>{`${county.name} County`}</title></path>))}</svg>
+            <GeoMap kind="county" idBase="guide" label={stateName+" counties"} viewBox={viewBox} regions={counties.map(countyRegion)} selected={current?.fips??null} onSelect={id=>pick(counties.find(row=>row.fips===id)!.name)}/>
           </div> <p className="mt-3 muted" aria-live="polite">{current ? `${current.name} County: ${districtText(current.districts)}` : "Or select your county on the map."}</p></div> </section>
       {view.step === "split" ? (<Section className="mt-10 p-7 rounded-card" headingId="gs-h" titleClassName={`${sectionTitleClasses} sm`} title={<>{view.county.name} County has {view.county.districts.length === 2 ? "two" : view.county.districts.length} House districts</>} sub="Pick the one on your voter card.">
           <div className="flex flex-wrap gap-3 items-center">{view.county.districts.map((district, index) => (<Button key={district} ref={index === 0 ? splitFirst : undefined} variant="secondary" type="button" onClick={() => show(view.county, [district])} >District {district}</Button>))}</div>
@@ -49,9 +49,10 @@ export function CountyGuide({ viewBox, counties, sets, stateName, quick, summary
         </Section>) : null} </>); }
 export type TabPanel = { id: string; label: string; panel: ReactNode; };
 export function Tabs({ label, tabs, param = "tab", listClass = "tabs", aliases, }: { label: string; tabs: TabPanel[]; param?: string; listClass?: string; aliases?: Record<string, string>; }) {
-  const [active, setActive] = useState(tabs[0]?.id ?? ""); useEffect(() => { const sync = () => { const raw = new URLSearchParams(location.search).get(param); const wanted = raw && aliases?.[raw] ? aliases[raw] : raw;
+  const [active, setActive] = useState(tabs[0]?.id ?? ""); useEffect(() => { const sync = () => { const params=new URLSearchParams(location.search);
+      const raw = params.get(param) ?? (param==="view" && params.has("district") ? "congressional" : null); const wanted = raw && aliases?.[raw] ? aliases[raw] : raw;
       setActive(tabs.some((tab) => tab.id === wanted) ? (wanted as string) : (tabs[0]?.id ?? "")); }; sync(); window.addEventListener("popstate", sync); return () => window.removeEventListener("popstate", sync);
-  }, [tabs, param, aliases]); const choose = (id: string) => { setActive(id); const url = new URL(location.href); if (id === tabs[0]?.id) url.searchParams.delete(param); else url.searchParams.set(param, id);
+  }, [tabs, param, aliases]); const choose = (id: string) => { setActive(id); const url = new URL(location.href); if (id === tabs[0]?.id && !url.searchParams.has("district")) url.searchParams.delete(param); else url.searchParams.set(param, id);
     history.replaceState(history.state, "", url); }; return <UiTabs label={label} tabs={tabs} idBase="pn" value={active} onChange={choose} variant={listClass === "seg" ? "segmented" : "underline"} />; }
 export type MoneyRace = { key: string; label: string; };
 export function MoneyFilter({ races, sets }: { races: MoneyRace[]; sets: Record<string, ReactNode>; }) { const place = usePlace(); const [shown, setShown] = useState<string[]>(["senate"]);

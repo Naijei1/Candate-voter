@@ -1,9 +1,8 @@
 import assert, { deepEqual, equal, match } from "node:assert/strict";
 import test, { describe } from "node:test";
-import { candidateStatesFromEnv } from "../src/lib/data/model";
-import { buildRaceId, FecApiError, FecClient, fecImagePdf, mapForm2Filing, type FecForm2Filing } from "../src/lib/finance/fec";
-import { mapCandidateCycleTotal, mapCommitteeReport, mapScheduleEByCandidate, runTotalsIngest } from "../src/lib/finance/ingest";
-import { type Candidate, type Race } from "../src/lib/types";
+import { candidateStatesFromEnv, type Candidate, type Race } from "../src/lib/model";
+import { buildRaceId, FecApiError, FecClient, fecImagePdf, mapForm2Filing, type FecForm2Filing, mapCandidateCycleTotal, mapCommitteeReport, mapScheduleEByCandidate, runTotalsIngest } from "../src/lib/finance";
+
 import { cases, checkFields, makeCandidate, makeRace, memoryRepo, withRepo } from "./harness";
 
 const context = { raceId: "2026-senate-KY", name: "Booker, Charles", committeeId: "C00929208", committeeName: "BOOKER FOR THE COMMONWEALTH", updatedAt: "2026-11-02T00:00:00.000Z" };

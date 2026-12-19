@@ -1,4 +1,4 @@
-import { type Race, type Candidate, type Filing } from "../../src/lib/types";
+import { type Race, type Candidate, type Filing } from "../../src/lib/model";
 
 const updatedAt = "2026-10-26T05:00:00.000Z";
 

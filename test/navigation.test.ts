@@ -8,11 +8,11 @@ import { currentTab, MOBILE_TABS } from "../src/components/layout/MobileNavigati
 import { HomeHero } from "../src/components/tv/home/HomeHero";
 import { HomeMoney } from "../src/components/tv/home/HomeMoney";
 import { stateRows } from "../src/components/tv/StateExplorer";
-import { UsGeoMap, type GeoState } from "../src/components/tv/UsGeoMap";
-import { US_POSTALS, US_STATE_SHAPES } from "../src/lib/geo/index";
-import { stateConfig } from "../src/lib/states";
-import { HOME_NAV, MOBILE_TAB_IDS, MORE, PRIMARY, sectionOf, SECTIONS } from "../src/lib/tv/nav";
-import { answerQuestion, siteIndex } from "../src/lib/tv/view";
+import { GeoMap } from "../src/components/GeoMap";
+import { stateRegions, US_POSTALS, US_STATE_SHAPES } from "../src/lib/geo";
+import { stateConfig } from "../src/lib/model";
+import { HOME_NAV, MOBILE_TAB_IDS, MORE, PRIMARY, sectionOf, SECTIONS } from "../src/lib/site";
+import { answerQuestion, siteIndex } from "../src/lib/view";
 
 test("phone navigation goes directly to Home and four existing section pages", () => {
   deepEqual(MOBILE_TABS.map(({ href }) => href), ["/", "/states", "/ask", "/news", "/finance"]);
@@ -44,22 +44,24 @@ test("state alias redirects keep the query string", async () => {
   const ny = await middleware(new NextRequest("https://voter.naijei.com/states/New%20York")); equal(ny.headers.get("location"), "https://voter.naijei.com/states/ny"); const canonical = await middleware(new NextRequest("https://voter.naijei.com/states/ky?view=congressional")); equal(canonical.headers.get("location"), null);
   const unknown = await middleware(new NextRequest("https://voter.naijei.com/states/zz")); equal(unknown.headers.get("location"), null);
 });
-function render(states: GeoState[], zoomable: boolean): string { return renderToStaticMarkup(React.createElement(UsGeoMap, { states, zoomable, idBase: "t", label: "United States map." })); }
+function render(){return renderToStaticMarkup(React.createElement(GeoMap,{...stateRegions(),kind:"state",idBase:"t",label:"United States",selected:null,onSelect:()=>{}}));}
 test("the U.S. map draws every state's real outline, not a tile grid", () => {
-  const rows = stateRows(); equal(rows.length, 50); const states = new Set([...US_POSTALS].filter((code) => code !== "DC")); deepEqual(new Set(rows.map((row) => row.code)), states); const html = render(rows, true); equal(html.match(/<path class="geo-p" d="M/g)?.length, 50);
+  const rows = stateRows(); equal(rows.length, 50); const states = new Set([...US_POSTALS].filter((code) => code !== "DC")); deepEqual(new Set(rows.map((row) => row.code)), states); const html = render(); equal(html.match(/<path d="M/g)?.length, 50);
   for (const shape of US_STATE_SHAPES) { if (states.has(shape.postal)) assert.ok(html.includes(`d="${shape.d}"`), shape.postal); }
   match(html, /viewBox="0 0 960 600"/);
 });
 test("one state holds the tab stop and every state has a plain accessible name", () => {
-  const rows = stateRows(); const html = render(rows, true); equal(html.match(/tabindex="0"/g)?.length, 1); match(html, /id="t-KY"[^>]*tabindex="0"/); match(html, /data-zoom=""[^>]*role="button"[^>]*aria-label="Kentucky: full ballot guide. Zoom in"/); equal(html.match(/data-zoom=""/g)?.length, 50);
-  match(html, /href="\/states\/oh"[^>]*aria-label="Ohio: U.S. House districts. Zoom in"/); match(html, /href="\/states\/wy"[^>]*aria-label="Wyoming: U.S. House districts. Zoom in"/); equal(html.match(/<a [^>]*href="\/states\/[a-z]{2}"/g)?.length, 50); match(html, /<g class="geo-ls" aria-hidden="true">/);
-  assert.doesNotMatch(render(rows, false), /data-zoom|role="button"/);
+  const rows = stateRows(); const html = render(); equal(html.match(/tabindex="0"/g)?.length, 1); match(html, /id="t-KY"[^>]*tabindex="0"/); equal(html.match(/role="button"/g)?.length,50);
+ for(const row of rows) {
+ assert.ok(html.includes('aria-label="'+row.name+'"'));
+ equal(stateRegions().regions.find(region=>region.id===row.code)?.href,row.href);
+ }
+ match(html,/data-layer="labels"/);
 });
 test("state aliases redirect permanently and unknown states stay missing", async () => {
   const { default: page } = await import("../src/app/states/[state]/page"); for (const state of ["KY", "kentucky", "Kentucky"]) { await assert.rejects(page({ params: Promise.resolve({ state }) }), { digest: "NEXT_REDIRECT;replace;/states/ky;308;" }); }
   await assert.rejects(page({ params: Promise.resolve({ state: "ZZ" }) }), { digest: "NEXT_HTTP_ERROR_FALLBACK;404" });
 });
-
 
 test("header, phone menu and tab bar share one list of section names", () => {
   deepEqual( SECTIONS.map((item) => item.label), ["Election Map", "AI Tool", "News", "Finances", "Races to Watch", "Compare", "Affects Me", "Podcast & Videos", "Ballot Measures"] ); deepEqual(MOBILE_TABS.map((tab) => tab.href), [HOME_NAV.href, ...MOBILE_TAB_IDS.map((id) => SECTIONS.find((item) => item.id === id)?.href)]);

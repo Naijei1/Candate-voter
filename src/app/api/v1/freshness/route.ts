@@ -1,5 +1,4 @@
-import { liveRoute } from "@/lib/api/http";
-import { getFreshness } from "@/lib/api/handlers";
+import { liveRoute, getFreshness } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

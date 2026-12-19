@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
-import { withBasePath } from "@/lib/base-path";
+import { withBasePath } from "@/lib/site";
 
 export function ServiceWorker() { const path = usePathname();
   useEffect(() => {

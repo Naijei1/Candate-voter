@@ -4,14 +4,12 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MarkdownAnswer } from "../src/components/chat/MarkdownAnswer";
 import { postTurn, type ChatTurn } from "../src/components/chat/useChat";
-import { ChatCancelled, citationLink, parseChatSuccess, parseMarkdown, plainText, postChatMessage, resolveEntities, shouldDropHistoryForSend, type ChatAnswer, type ConverseFn, type ConverseResponse } from "../src/lib/chat/browser";
-import { indexedPerson } from "../src/lib/chat/fastpath";
-import { parseChatRequest, postChat, withoutVoteAdvice, type ChatDeps } from "../src/lib/chat/pipeline";
-import { executeChatTool } from "../src/lib/chat/tools";
-import { createCompareService, summarizeRace } from "../src/lib/compare/index";
-import { MemoryVoterRepository } from "../src/lib/data/repository";
-import { createRateLimiter } from "../src/lib/limits/dynamo-limit";
-import { type Candidate } from "../src/lib/types";
+import { ChatCancelled, citationLink, parseChatSuccess, parseMarkdown, plainText, postChatMessage, resolveEntities, shouldDropHistoryForSend, type ChatAnswer, type ConverseFn, type ConverseResponse, type Candidate } from "../src/lib/model";
+import { indexedPerson, parseChatRequest, postChat, withoutVoteAdvice, type ChatDeps, executeChatTool } from "../src/lib/chat";
+
+import { createCompareService, summarizeRace } from "../src/lib/view";
+import { MemoryVoterRepository, createRateLimiter } from "../src/lib/store";
+
 import { makeCandidate } from "./fixtures/factories";
 import { cases, checkFields } from "./harness";
 import { chatFixture, scripted } from "./helpers/chat";

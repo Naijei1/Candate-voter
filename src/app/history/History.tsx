@@ -1,6 +1,6 @@
 import { DataTable, Section, PageShell, SourceFooter } from "@/components/page"; import { TextLink } from "@/components/ui/TextLink"; import { ExtLink } from "@/components/tv/ExtLink";
-import { dayLabel } from "@/lib/format";
-import { basisLabel, chamberControlLabel, congresses, congressStatus, congressYears, HISTORY_SOURCES, historyPartyKey, ordinal, presidents, seatsLine, termLabel, vicePresidents, vicePresidentsOf, type Chamber, type President, type CongressRow } from "@/lib/history/us-history";
+import { dayLabel } from "@/lib/model";
+import { basisLabel, chamberControlLabel, congresses, congressStatus, congressYears, HISTORY_SOURCES, historyPartyKey, ordinal, presidents, seatsLine, termLabel, vicePresidents, vicePresidentsOf, type Chamber, type President, type CongressRow } from "@/lib/officials";
 function Tag({ label }: { label: string }) { return <span className={`ptag sm ${historyPartyKey(label)}`}>{label}</span>; }
 function ChamberCell({ chamber, incoming }: { chamber: Chamber; incoming?: boolean }) { const basis = basisLabel(chamber); return (<> {chamber.control ? <Tag label={chamber.control} /> : <span>{chamberControlLabel(chamber)}</span>} <span>{seatsLine(chamber)}</span> {basis ? <span>{basis}</span> : null}
       {chamber.controlNote && !incoming ? <span>{chamber.controlNote}</span> : null} </>); }

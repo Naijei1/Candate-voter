@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { stateFromParam, stateConfig, statePath } from "@/lib/states";
+import { stateFromParam, stateConfig, statePath } from "@/lib/model";
 
 const SECTIONS = new Set(["races", "delegation", "incoming", "local", "news"]);
 

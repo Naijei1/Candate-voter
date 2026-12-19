@@ -1,8 +1,8 @@
 import assert, { deepEqual, equal, match } from "node:assert/strict";
 import test, { describe } from "node:test";
-import { type ConverseFn } from "../src/lib/chat/browser";
-import { AI_CACHE_MS, COMPARE_RACE_IDS, compareBasis, createCompareService, FALLBACK_CACHE_MS, parseModelJson, recordsOnlySummary, REFUSALS, summarizeRace, validateClaims, type CompareBasis, type CompareSummary } from "../src/lib/compare/index";
-import { createRateLimiter, trustedClientAddress } from "../src/lib/limits/dynamo-limit";
+import { type ConverseFn } from "../src/lib/model";
+import { AI_CACHE_MS, COMPARE_RACE_IDS, compareBasis, createCompareService, FALLBACK_CACHE_MS, parseModelJson, recordsOnlySummary, REFUSALS, summarizeRace, validateClaims, type CompareBasis, type CompareSummary } from "../src/lib/view";
+import { createRateLimiter, trustedClientAddress } from "../src/lib/store";
 import { checkFields } from "./harness";
 
 describe("Answer cache", () => {

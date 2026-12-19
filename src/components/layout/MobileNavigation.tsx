@@ -4,7 +4,7 @@ import { NavigationLink as Link } from "@/components/ui/TextLink";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { Icon, type IconName } from "@/components/ui/Icon";
-import { HOME_NAV, MOBILE_TAB_IDS, SECTIONS, sectionOf } from "@/lib/tv/nav";
+import { HOME_NAV, MOBILE_TAB_IDS, SECTIONS, sectionOf } from "@/lib/site";
 
 export const MOBILE_TABS = [ { id: "home", href: HOME_NAV.href, label: HOME_NAV.short, icon: HOME_NAV.icon }, ...MOBILE_TAB_IDS.map((id) => { const item = SECTIONS.find((row) => row.id === id)!; return { id: item.id, href: item.href, label: item.short, icon: item.icon }; }), ] as const satisfies ReadonlyArray<{ id: string; href: string; label: string; icon: IconName }>;
 

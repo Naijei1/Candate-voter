@@ -1,7 +1,7 @@
 "use client";
 import { Button, Input, Textarea } from "@/components/ui";
 import React, { useState, type FormEvent } from "react";
-import { withBasePath } from "@/lib/base-path";
+import { withBasePath } from "@/lib/site";
 export function CorrectionForm({ source, raceId, candidateId }: { source: string | null; raceId?: string; candidateId?: string }) {
   const [pending, setPending] = useState(false); const [status, setStatus] = useState("");
   async function submit(event: FormEvent<HTMLFormElement>) {

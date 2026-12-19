@@ -1,6 +1,6 @@
 "use client";
 import { Button, Input, Chip, TextLink } from "@/components/ui";
-import { resolveEntities, errorCopy, type ChatSource, askHistoryKey } from "@/lib/chat/browser";
+import { resolveEntities, errorCopy, type ChatSource, askHistoryKey } from "@/lib/model";
 import React, { useEffect, useRef, useState } from "react";
 import { ExtLink } from "../tv/ExtLink";
 import { MarkdownAnswer } from "./MarkdownAnswer";

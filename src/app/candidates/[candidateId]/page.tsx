@@ -1,4 +1,4 @@
-import { pageMeta } from "@/lib/core/index"; import { loadPerson, allPeople } from "@/lib/tv/view"; import type { Metadata } from "next"; import { notFound } from "next/navigation";
+import { pageMeta } from "@/lib/site"; import { loadPerson, allPeople } from "@/lib/view"; import type { Metadata } from "next"; import { notFound } from "next/navigation";
 import { CandidateProfile } from "./CandidateProfile";
 export const revalidate = 3600;
 export const runtime = "nodejs";

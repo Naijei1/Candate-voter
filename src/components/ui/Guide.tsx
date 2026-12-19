@@ -1,7 +1,7 @@
 import { TextLink, NavigationLink as Link } from "@/components/ui/TextLink";
 import { Fragment, type ReactNode } from "react";
-import { type PartyInfo, initials } from "@/lib/tv/nav";
-import { type PersonView } from "@/lib/tv/view";
+import { type PartyInfo, initials } from "@/lib/site";
+import { type PersonView } from "@/lib/view";
 import { YoursLink } from "@/components/tv/client/Follow";
 import { Icon } from "@/components/ui/Icon";
 export function PartyTag({ party, size, corner }: { party: PartyInfo; size?: "sm"; corner?: boolean }) {

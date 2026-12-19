@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
-import { withBasePath } from "@/lib/base-path";
-import { brand } from "@/content/brand";
+import { withBasePath, brand } from "@/lib/site";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {

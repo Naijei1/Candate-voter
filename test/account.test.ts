@@ -13,10 +13,10 @@ import { GET as callback } from "../src/app/sign-in/google/route";
 import { GET as start } from "../src/app/sign-in/google/start/route";
 import { AccountPanel } from "../src/components/site/AccountPanel";
 import { FollowButton } from "../src/components/tv/client/Follow";
-import { accountRoute, meUser } from "../src/lib/api/http";
-import { followReturnPath, ID_COOKIE, ID_MAX_AGE, isAdmin, passwordError, REFRESH_COOKIE, REFRESH_MAX_AGE, sessionCookie, shouldRefresh } from "../src/lib/auth/index";
-import { deviceKey, FOLLOW_LIMIT, FOLLOW_LIMIT_MESSAGE, followSortKey, followTarget, loadFollows, userPartition, writeFollow } from "../src/lib/users/follow-keys";
-import { changeFollow } from "../src/lib/users/index";
+import { accountRoute, meUser } from "../src/lib/api";
+import { followReturnPath, ID_COOKIE, ID_MAX_AGE, isAdmin, passwordError, REFRESH_COOKIE, REFRESH_MAX_AGE, sessionCookie, shouldRefresh, changeFollow } from "../src/lib/auth";
+import { deviceKey, FOLLOW_LIMIT, FOLLOW_LIMIT_MESSAGE, followSortKey, followTarget, loadFollows, userPartition, writeFollow } from "../src/lib/site";
+
 import { middleware } from "../src/middleware";
 
 test("account writes reject malformed JSON and log unexpected failures", async t => {

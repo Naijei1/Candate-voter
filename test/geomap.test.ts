@@ -1,0 +1,135 @@
+import { deepEqual, equal, match, doesNotMatch } from "node:assert/strict";
+import test, { type TestContext } from "node:test";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { GeoMap, nearestRegion, type GeoMapProps } from "../src/components/GeoMap";
+import { GeoExplorer } from "../src/components/GeoExplorer";
+import { electionMapData } from "../src/lib/view";
+import { stateRegions } from "../src/lib/geo";
+import { ElectionMap, zipSelection } from "../src/components/tv/client/home/ElectionMap";
+import { zipLookupBody } from "../src/lib/api";
+import { normalizeRegionId } from "../src/lib/region";
+
+const regions = [
+  { id: "KY-01", d: "M0 0h10v10Z", label: "District 1", x: 5, y: 5, featured: true },
+  { id: "KY-06", d: "M10 0h10v10Z", label: "District 6", x: 15, y: 5 },
+];
+const props: GeoMapProps = {
+  kind: "district", idBase: "test", label: "Kentucky", viewBox: "0 0 20 10", regions, selected: "06", onSelect: () => { },
+};
+
+test("canonical map IDs and directional navigation", () => {
+  equal(normalizeRegionId("state", " tx "), "TX");
+  equal(normalizeRegionId("district", "2026-house-ky-6"), "KY-06");
+  equal(normalizeRegionId("district", "7", "KY"), null);
+  equal(normalizeRegionId("county", 67, "KY"), "21067");
+  equal(nearestRegion(regions, "KY-01", [1, 0]), "KY-06");
+  equal(nearestRegion(regions, "KY-06", [1, 0]), undefined);
+});
+
+test("actual paths have the featured, base and selected paints in stable layers", () => {
+  const html = renderToStaticMarkup(React.createElement(GeoMap, props));
+  deepEqual([...html.matchAll(/data-layer="(\w+)"/g)].map(item => item[1]), ["base", "hover", "selected", "focus", "labels"]);
+  match(html, /fill="#1E2B45" stroke="#3D5584" stroke-width="1"/);
+  match(html, /fill="#171E2E" stroke="#2A364F" stroke-width="0.9"/);
+  match(html, /data-layer="selected" pointer-events="none"[^>]*><path data-region-id="KY-06"[^>]*fill="#3C5AA6" stroke="#9BB6F7" stroke-width="1.8"/);
+  equal(html.match(/aria-pressed="true"/g)?.length, 1);
+  equal(html.match(/tabindex="0"/g)?.length, 1);
+});
+
+function hooks(context: TestContext, runEffects = false) {
+  const state: unknown[] = [];
+  let index = 0;
+  context.mock.method(React, "useState", (initial: unknown) => {
+    const slot = index++;
+    if (!(slot in state)) state[slot] = typeof initial === "function" ? initial() : initial;
+    return [state[slot], (next: unknown) => {
+      state[slot] = typeof next === "function" ? next(state[slot]) : next;
+    }];
+  });
+  context.mock.method(React, "useRef", (current: unknown) => ({ current }));
+  context.mock.method(React, "useEffect", (effect: () => void) => { if (runEffects) effect(); });
+  return () => { index = 0; };
+}
+
+test("hover overlays clear on both leave events, ignore touch and never cover selection", context => {
+  const reset = hooks(context);
+  function draw() {
+    reset();
+    const svg = GeoMap(props);
+    return { html: renderToStaticMarkup(svg), buttons: svg.props.children[0].props.children, root: svg.props };
+  }
+  for (const leave of ["onPointerLeave", "onMouseLeave"]) {
+    const { buttons, root } = draw();
+    buttons[0].props.onPointerEnter({ pointerType: "touch" });
+    doesNotMatch(draw().html, /data-hovered/);
+    buttons[1].props.onPointerEnter({ pointerType: "mouse" });
+    doesNotMatch(draw().html, /data-hovered/);
+    for (const target of [buttons[0].props, root]) {
+      buttons[0].props.onPointerEnter({ pointerType: "mouse" });
+      match(draw().html, /data-hovered="true".*data-layer="hover"[^>]*><path[^>]*fill="#243456" stroke="#6B8CE0" stroke-width="1.3".*data-layer="selected"/);
+      target[leave]();
+      doesNotMatch(draw().html, /data-hovered|#243456/);
+    }
+  }
+});
+
+test("40507 lookup, dropdown, map activation and panel share a district", context => {
+  const reset = hooks(context);
+  const payload = zipLookupBody({ zip: "40507", year: 2026, hit: { state: "KY", districts: ["06"] }, races: [] });
+  const { postal, district } = zipSelection(payload);
+  equal(postal, "KY");
+  equal(district, "KY-06");
+  function draw() {
+    reset();
+    const grid = GeoExplorer({ ...props, initial: district, selectLabel: "District", panel: id => id });
+    const [left, right] = grid.props.children;
+    const [select, panel] = left.props.children;
+    const svg = GeoMap(right.props.children[0].props);
+    const buttons = svg.props.children[0].props.children;
+    const pressed = buttons.filter((button: React.ReactElement<{ "aria-pressed": boolean; }>) => button.props["aria-pressed"]);
+    equal(pressed.length, 1);
+    equal(pressed[0].props["data-region-id"], select.props.value);
+    equal(panel.props.children, select.props.value);
+    return { select: select.props, buttons };
+  }
+  equal(draw().select.value, "KY-06");
+  draw().buttons[0].props.onClick({});
+  equal(draw().select.value, "KY-01");
+  draw().select.onChange("KY-06");
+  equal(draw().select.value, "KY-06");
+  draw().buttons[0].props.onKeyDown({ key: " ", preventDefault() { } });
+  equal(draw().select.value, "KY-01");
+});
+
+test("Home receives ZIP results after a different state was selected", context => {
+  const reset = hooks(context, true);
+  context.mock.method(React, "useId", () => "home");
+  const events = new EventTarget();
+  Object.assign(globalThis, { window: events, React });
+  context.after(() => {
+    Reflect.deleteProperty(globalThis, "window");
+    Reflect.deleteProperty(globalThis, "React");
+  });
+  const usMap = stateRegions();
+  const states = usMap.regions.map(row => ({ code: row.id, name: row.label, covered: !!row.featured, href: row.href! }));
+  const data = electionMapData();
+  function draw() {
+    reset();
+    const maps: GeoMapProps[] = [];
+    function visit(node: React.ReactNode) {
+      React.Children.forEach(node, child => {
+        if (!React.isValidElement<{ children?: React.ReactNode }>(child)) return;
+        if (child.type === GeoMap) maps.push(child.props as GeoMapProps);
+        else visit(child.props.children);
+      });
+    }
+    visit(ElectionMap({ data, states, usMap }));
+    return maps;
+  }
+  draw()[0].onSelect("TX");
+  equal(draw()[0].selected, "TX");
+  const detail = zipLookupBody({ zip: "40507", year: 2026, hit: { state: "KY", districts: ["6"] }, races: [] });
+  events.dispatchEvent(new CustomEvent("vote:zip", { detail }));
+  deepEqual(draw().map(row => row.selected), ["KY", "KY-06"]);
+});

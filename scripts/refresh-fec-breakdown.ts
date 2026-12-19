@@ -2,9 +2,9 @@ import { runCli } from "./_lib/cli";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import feed from "../data/ky-fec-feed-finance.json";
-import { breakdownFromTotals, type FundingBreakdown } from "../src/lib/finance/ingest";
-import { FecClient, fecApiKeyFromEnv } from "../src/lib/finance/fec";
-import { stateConfig } from "../src/lib/states";
+import { breakdownFromTotals, type FundingBreakdown, FecClient, fecApiKeyFromEnv } from "../src/lib/finance";
+
+import { stateConfig } from "../src/lib/model";
 
 const OUT = path.join(__dirname, "..", "data", "ky-fec-breakdown.json");
 const CYCLE = stateConfig("KY").cycle;

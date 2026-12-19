@@ -1,8 +1,8 @@
 import assert, { deepEqual, equal, match } from "node:assert/strict";
 import test, { describe } from "node:test";
-import { newsDirectory, newsDirectoryStates, usageLine } from "../src/lib/news/sources";
-import { decodeHtmlEntities, parseNewsFeed } from "../src/lib/site/ky";
-import { isDistrictPage } from "../src/lib/tv/view";
+import { newsDirectory, newsDirectoryStates, usageLine } from "../src/lib/site";
+import { decodeHtmlEntities, parseNewsFeed, isDistrictPage } from "../src/lib/view";
+
 import { checkFields } from "./harness";
 
 test("every state has six outlets, three liberal and three conservative", () => {

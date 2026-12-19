@@ -1,5 +1,5 @@
-import { pageMeta } from "@/lib/core/index"; import { cache } from "react"; import type { Metadata } from "next"; import { notFound } from "next/navigation"; import { stateMap } from "@/lib/geo/index";
-import { countySlug } from "@/lib/local/slug"; import { stateConfig } from "@/lib/states"; import { CountyGuide } from "./CountyGuide";
+import { pageMeta, countySlug } from "@/lib/site"; import { cache } from "react"; import type { Metadata } from "next"; import { notFound } from "next/navigation"; import { stateMap } from "@/lib/geo";
+ import { stateConfig } from "@/lib/model"; import { CountyGuide } from "./CountyGuide";
 export const revalidate = 3600;
 type PageProps = { params: Promise<{ county: string }> };
 const countyFor = cache((slug: string) => { return stateMap().counties.find((county) => countySlug(county.name) === slug) ?? null; });

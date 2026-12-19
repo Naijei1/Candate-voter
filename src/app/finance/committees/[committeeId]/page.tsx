@@ -1,7 +1,7 @@
-import { PageShell, SourceFooter } from "@/components/page"; import { TextLink } from "@/components/ui/TextLink"; import { pageMeta } from "@/lib/core/index"; import type { Metadata } from "next";
+import { PageShell, SourceFooter } from "@/components/page"; import { TextLink } from "@/components/ui/TextLink"; import { pageMeta } from "@/lib/site"; import type { Metadata } from "next";
 import { notFound } from "next/navigation"; import { ReportButton } from "@/components/tv/client/Report"; import { SectionHead } from "@/components/ui/Guide"; import { ExtLink } from "@/components/tv/ExtLink";
-import { MoneyView, dollars } from "@/components/tv/MoneyView"; import { allPeople, personView, campaignCommittee, committeeOwner, pacFor, pacs } from "@/lib/tv/view";
-import { stateConfig } from "@/lib/states";
+import { MoneyView, dollars } from "@/components/tv/MoneyView"; import { allPeople, personView, campaignCommittee, committeeOwner, pacFor, pacs } from "@/lib/view";
+import { stateConfig } from "@/lib/model";
 export const revalidate = 3600;
 export const runtime = "nodejs";
 type PageProps = { params: Promise<{ committeeId: string }> };

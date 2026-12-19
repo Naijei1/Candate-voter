@@ -1,6 +1,6 @@
-import { PageShell, EmptyState, SourceFooter } from "@/components/page"; import { TextLink } from "@/components/ui/TextLink"; import { pageMeta } from "@/lib/core/index";
+import { PageShell, EmptyState, SourceFooter } from "@/components/page"; import { TextLink } from "@/components/ui/TextLink"; import { pageMeta, newsDirectory } from "@/lib/site";
 import { NewsFeed, type FeedCard } from "@/components/tv/client/NewsFeed"; import { NewsSources } from "@/components/tv/Congress"; import { StatePick } from "@/components/tv/StateExplorer";
-import { newsDirectory } from "@/lib/news/sources"; import { stateConfig } from "@/lib/states"; import { NEWS_TOPICS, feedLean, feedLevel, isDistrictPage, newsFeed, allRaces } from "@/lib/tv/view";
+ import { stateConfig } from "@/lib/model"; import { NEWS_TOPICS, feedLean, feedLevel, isDistrictPage, newsFeed, allRaces } from "@/lib/view";
 export const metadata = pageMeta({ title: "News", path: "/news" });
 export const revalidate = 3600;
 export default async function NewsPage() { const state = stateConfig(); const items: FeedCard[] = (await newsFeed()).map((item) => ({ ...item, lean: feedLean(item), level: feedLevel(item), districtPage: isDistrictPage(item.title) }));

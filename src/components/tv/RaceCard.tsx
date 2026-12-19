@@ -1,9 +1,9 @@
 import { NavigationLink as Link } from "@/components/ui/TextLink"; import { Face, PartyTag, WonTag } from "@/components/ui/Guide"; import { Icon } from "@/components/ui/Icon";
-import { WHERE_TO_VOTE } from "@/lib/tv/nav"; import { isWinner, RESULTS_VISIBLE, winnerName } from "@/lib/site/ky";
-import { type PersonView, RaceView, type FederalRace, FederalRecords, electionStatus } from "@/lib/tv/view"; import { dayLabel } from "@/lib/format"; import { type ProfileVote } from "@/lib/site/ky";
+import { WHERE_TO_VOTE } from "@/lib/site"; import { isWinner, RESULTS_VISIBLE, winnerName, type PersonView, RaceView, type FederalRace, FederalRecords, electionStatus, type ProfileVote } from "@/lib/view";
+ import { dayLabel, stateConfig } from "@/lib/model";
 import { ExtLink } from "@/components/tv/ExtLink"; import { Section } from "@/components/page/Section"; import { SourceFooter } from "@/components/page/SourceFooter";
 import { EntityCard } from "@/components/page/EntityCard"; import { CommitteeRoles, CommitteeSourceLine, SocialLinks, SocialSourceLine } from "@/components/tv/Congress";
-import { CONGRESS_SOURCE, seatLabel, type Delegation, type CongressMember } from "@/lib/congress/index"; import { buttonClass } from "@/components/ui/Button"; import { stateConfig } from "@/lib/states";
+import { CONGRESS_SOURCE, seatLabel, type Delegation, type CongressMember } from "@/lib/officials"; import { buttonClass } from "@/components/ui/Button";
 function winnerFirst(race: Pick<RaceView, "raceId" | "people">): PersonView[] { return [...race.people].sort((a, b) => Number(isWinner(race.raceId, b.name)) - Number(isWinner(race.raceId, a.name))); }
 export function RaceCard({ person, race }: { person: PersonView; race: Pick<RaceView, "raceId"> }) { return <li><Link className="card flex items-center gap-2 sm:gap-4" href={`/candidates/${person.id}`}>
     <Face person={person} size="lg" eager /><span className="grid gap-2 justify-items-start grow"> <span className="flex flex-wrap items-center gap-2"><b>{person.name}</b>

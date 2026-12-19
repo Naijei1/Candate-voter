@@ -1,5 +1,5 @@
-import { PageShell } from "@/components/page/PageShell"; import type { Metadata } from "next"; import { withBasePath } from "@/lib/base-path";
-import { followReturnPath, cognitoSettings, googleSignInConfigured } from "@/lib/auth/index"; import { SignInForm } from "@/components/site/SignInForm";
+import { PageShell } from "@/components/page/PageShell"; import type { Metadata } from "next"; import { withBasePath } from "@/lib/site";
+import { followReturnPath, cognitoSettings, googleSignInConfigured } from "@/lib/auth"; import { SignInForm } from "@/components/site/SignInForm";
 export const metadata: Metadata = { alternates: { canonical: "/sign-in" }, title: "Sign in" };
 export const dynamic = "force-dynamic";
 export default async function SignInPage({ searchParams }: { searchParams: Promise<{ error?: string | string[]; returnTo?: string | string[] }> }) { const params = await searchParams; const returnTo = followReturnPath(params.returnTo); const start = withBasePath("/sign-in/google/start");

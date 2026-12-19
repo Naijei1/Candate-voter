@@ -1,7 +1,7 @@
 "use client";
 import { Sheet, SheetTrigger, DropdownMenu, Button, Input } from "@/components/ui"; import { DocumentLink, NavigationLink as Link } from "@/components/ui/TextLink";
 import { usePathname, useRouter } from "next/navigation"; import { useEffect, useState, useMemo, useRef } from "react";
-import { PRIMARY, MORE, menuLabel, SECTIONS, sectionOf, type SectionId, looksLikeQuestion, searchIndex, type IndexEntry } from "@/lib/tv/nav"; import { Icon } from "@/components/ui/Icon";
+import { PRIMARY, MORE, menuLabel, SECTIONS, sectionOf, type SectionId, looksLikeQuestion, searchIndex, type IndexEntry } from "@/lib/site"; import { Icon } from "@/components/ui/Icon";
 export function NavigationDrawer({ children }: { children: React.ReactNode; }) { return <SheetTrigger label="Menu" icon="menu" className="only-m hidden">{({ open, setOpen }) => <Sheet title="Menu" open={open} onClose={() => setOpen(false)}>{children}</Sheet>}</SheetTrigger>; }
 export { sectionOf };
 function useSectionInView(active: boolean): SectionId | null { const [inView, setInView] = useState<SectionId | null>(null); useEffect(() => {

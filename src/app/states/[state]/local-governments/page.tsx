@@ -1,8 +1,8 @@
-import { PageShell, Section, sectionClasses, SourceFooter } from "@/components/page"; import { TextLink, NavigationLink as Link } from "@/components/ui/TextLink"; import { pageMeta } from "@/lib/core/index";
+import { PageShell, Section, sectionClasses, SourceFooter } from "@/components/page"; import { TextLink, NavigationLink as Link } from "@/components/ui/TextLink"; import { pageMeta } from "@/lib/site";
 import { Chip } from "@/components/ui"; import type { Metadata } from "next"; import { notFound } from "next/navigation";
-import { CountyBoardPanel, GovernmentFilters, GovernmentList, GovernmentPager, GovernmentSourceLine, } from "@/components/tv/LocalGovernments"; import { ExtLink } from "@/components/tv/ExtLink";
-import { DIRECTORY_SOURCES, GOVERNMENT_TYPES, cleanQuery, countByType, countyBoard, countyGovernment, countyNames, governmentSummary, governmentType, type GovernmentType, governmentsHref, loadGovernments, searchGovernments, typeLabel } from "@/lib/local/index";
-import { US_POSTALS } from "@/lib/geo/index"; import { isStateCode, stateConfig } from "@/lib/states";
+import { CountyBoardPanel, GovernmentFilters, GovernmentList, GovernmentPager, GovernmentSourceLine } from "@/components/tv/LocalGovernments"; import { ExtLink } from "@/components/tv/ExtLink";
+import { DIRECTORY_SOURCES, GOVERNMENT_TYPES, cleanQuery, countByType, countyBoard, countyGovernment, countyNames, governmentSummary, governmentType, type GovernmentType, governmentsHref, loadGovernments, searchGovernments, typeLabel } from "@/lib/local";
+import { US_POSTALS } from "@/lib/geo"; import { isStateCode, stateConfig } from "@/lib/model";
 export const runtime = "nodejs";
 type Params = { state: string };
 type Search = Record<string, string | string[] | undefined>;

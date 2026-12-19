@@ -1,9 +1,8 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { withBasePath } from "@/lib/base-path";
+import { withBasePath, deviceKey, loadFollows, matches, writeFollow, type Target } from "@/lib/site";
 
-import { deviceKey, loadFollows, matches, writeFollow, type Target } from "@/lib/users/follow-keys";
 import { clearSavedKey, savedTargets, toast } from "../tv/client/device";
 
 export type ClientSession = { signedIn: boolean; email: string | null; admin: boolean; };

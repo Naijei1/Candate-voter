@@ -1,6 +1,6 @@
 "use client";
 
-import { followTarget, type FollowType } from "@/lib/users/follow-keys";
+import { followTarget, type FollowType } from "@/lib/site";
 
 export function readJson<T>(key: string, fallback: T): T {
   try {

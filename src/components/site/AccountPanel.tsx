@@ -2,12 +2,11 @@
 import { TextLink } from "@/components/ui/TextLink";
 import { Button } from "@/components/ui";
 
-import { withBasePath } from "@/lib/base-path";
+import { withBasePath, deviceKey, matches, type Target, type Follow } from "@/lib/site";
 import { SignOutForm } from "./AccountMenu";
 import { useState } from "react";
 import { useSession } from "./SessionProvider";
 import { savedNames } from "../tv/client/device";
-import { deviceKey, matches, type Target, type Follow } from "@/lib/users/follow-keys";
 
 export function AccountPanel({ email, states, follows, loadError, emailEnabled, }: { email: string; states: Record<string, string>; follows: Array<Follow & { label: string; }>; emailEnabled: boolean | null; loadError: boolean; }) {
   const session = useSession();

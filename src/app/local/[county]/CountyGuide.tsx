@@ -1,15 +1,15 @@
 import { buttonClass, Icon } from "@/components/ui"; import { PageHeader, Section, sectionClasses, sectionTitleClasses, SourceFooter } from "@/components/page";
-import { NavigationLink as Link } from "@/components/ui/TextLink"; import { Crumbs, NextNote } from "@/components/ui/Guide"; import { LocalOffices } from "@/components/tv/client/Maps";
+import { NavigationLink as Link } from "@/components/ui/TextLink"; import { Crumbs, NextNote } from "@/components/ui/Guide"; import { LocalMap, LocalOffices } from "@/components/tv/client/Maps";
 import { ExtLink } from "@/components/tv/ExtLink"; import { CountyGovernmentsSection } from "@/components/tv/LocalGovernments"; import { RaceRow } from "@/components/tv/RaceCard";
-import { stateMap } from "@/lib/geo/index"; import { LOCAL_CATEGORIES, countyOffices, localOffices } from "@/lib/local/index"; import { stateConfig, statePath } from "@/lib/states";
-import { allRaces } from "@/lib/tv/view";
+import { countyRegions,stateMap } from "@/lib/geo"; import { LOCAL_CATEGORIES, countyOffices, localOffices } from "@/lib/local"; import { stateConfig, statePath } from "@/lib/model";
+import { allRaces } from "@/lib/view";
 export function CountyGuide({ county }: { county: ReturnType<typeof stateMap>["counties"][number] }) { const state = stateConfig(); const map = stateMap(); const taxonomy = localOffices(state.code); const offices = countyOffices(state.code, county.name); const races = allRaces(state);
   const senate = races.find((race) => race.office === "senate"); const house = races.filter((race) => race.office === "house" && county.districts.includes(Number(race.district))); const clerkName = `${county.name} County Clerk`; return (<div className="wrap page-root">
       <Crumbs items={[ { href: "/", label: "Home" }, { href: statePath(state), label: "Election Map" }, { href: "/local", label: "Local" }, { label: `${county.name} County` }, ]} />
       <PageHeader title={`${county.name} County, ${state.name}`} lede="Local offices in this county." /> <div className="grid gap-2 mt-6 p-0 rounded-none">
         <NextNote>Official county clerk ballots, with everyone running.</NextNote> <p>Until then, the {clerkName}{county.clerk ? `, ${county.clerk},` : ""} has the official list.</p> <p className="flex flex-wrap gap-2 mt-2">
           {county.clerkUrl ? (<ExtLink className={buttonClass({variant:"primary",size:"sm"})} href={county.clerkUrl} icon>{clerkName}’s website</ExtLink>) : null} <ExtLink className={buttonClass({variant:"ghost",size:"sm"})} href={state.voterInfo.href} icon>Where to vote</ExtLink></p> </div>
-      <Section grouped headingId="h-local" title="Local offices" sub="Which of these are on a given ballot depends on the year and where you live in the county." > <LocalOffices offices={offices} categories={LOCAL_CATEGORIES} last={
+      <LocalMap map={countyRegions(state.code)} guide initial={county.fips}/><Section grouped headingId="h-local" title="Local offices" sub="Which of these are on a given ballot depends on the year and where you live in the county." > <LocalOffices offices={offices} categories={LOCAL_CATEGORIES} last={
             county.clerkUrl ? (<ExtLink className="flex flex-col items-center justify-center gap-2 h-full min-h-35 p-4 text-center no-underline rounded-card" href={county.clerkUrl}> <Icon name="plus" /> <b>Every other race on this ballot</b>
                 <span>Constables, special districts and more, from the {clerkName}.</span> </ExtLink>) : null }/> </Section> <CountyGovernmentsSection code={state.code} countyName={county.name} stateName={state.name} /> <section className={sectionClasses} aria-labelledby="h-fed">
         <div className="sec-head"> <div> <h2 id="h-fed" className={sectionTitleClasses}>Federal races for {county.name} County</h2>

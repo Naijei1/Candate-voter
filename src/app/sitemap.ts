@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
-import { PRODUCTION_ORIGIN } from "@/lib/api/http";
-import { normalizeBasePath } from "@/lib/base-path";
-import { kyBallotSeed } from "@/lib/site/ky";
-import { stateMap } from "@/lib/geo/index";
-import { countySlug } from "@/lib/local/slug";
-import { enabledStates, statePath } from "@/lib/states";
+import { PRODUCTION_ORIGIN } from "@/lib/api";
+import { normalizeBasePath, countySlug } from "@/lib/site";
+import { kyBallotSeed } from "@/lib/view";
+import { stateMap } from "@/lib/geo";
+
+import { enabledStates, statePath } from "@/lib/model";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const prefix = normalizeBasePath(process.env.NEXT_PUBLIC_BASE_PATH);

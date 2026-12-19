@@ -1,5 +1,5 @@
-import { pageMeta } from "@/lib/core/index"; import { loadRace, federalRaceTitle, allRaces } from "@/lib/tv/view"; import type { Metadata } from "next"; import { notFound } from "next/navigation";
-import { hasFullGuide, stateConfig, stateForFederalRaceId, type FederalStateConfig } from "@/lib/states"; import { RaceGuide, FederalRacePage, raceShape } from "./RaceGuide";
+import { pageMeta } from "@/lib/site"; import { loadRace, federalRaceTitle, allRaces } from "@/lib/view"; import type { Metadata } from "next"; import { notFound } from "next/navigation";
+import { hasFullGuide, stateConfig, stateForFederalRaceId, type FederalStateConfig } from "@/lib/model"; import { RaceGuide, FederalRacePage, raceShape } from "./RaceGuide";
 export const revalidate = 3600;
 export const runtime = "nodejs";
 type PageProps = { params: Promise<{ raceId: string }> };

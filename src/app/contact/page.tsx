@@ -1,5 +1,5 @@
-import { ExtLink } from "@/components/tv/ExtLink"; import { PageShell } from "@/components/page/PageShell"; import { pageMeta, httpsUrl } from "@/lib/core/index";
-import { CorrectionForm } from "@/components/ui/CorrectionForm"; import { CopyText } from "@/components/ui/CopyText"; import { loadSiteCopy } from "@/lib/content/index";
+import { ExtLink } from "@/components/tv/ExtLink"; import { PageShell } from "@/components/page/PageShell"; import { pageMeta, httpsUrl } from "@/lib/site";
+import { CorrectionForm } from "@/components/ui/CorrectionForm"; import { CopyText } from "@/components/ui/CopyText"; import { loadSiteCopy } from "@/lib/store";
 export const metadata = pageMeta({ title: "Contact", path: "/contact" });
 export const dynamic = "force-dynamic";
 export default async function ContactPage({ searchParams }: { searchParams: Promise<{ source?: string; race?: string; candidate?: string }> }) { const query = await searchParams; const source = typeof query.source === "string" && query.source.length <= 500 ? httpsUrl(query.source) : null;

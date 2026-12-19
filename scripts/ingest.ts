@@ -1,9 +1,8 @@
 import { parseArgs } from "node:util";
 import { runCli } from "./_lib/cli";
-import { candidateStatesFromEnv } from "../src/lib/data/model";
-import { createDynamoRepository, MemoryVoterRepository, type VoterRepository } from "../src/lib/data/repository";
-import { FecClient, fecApiKeyFromEnv, fecHourlyLimitFromEnv } from "../src/lib/finance/fec";
-import { runIngest } from "../src/lib/ingest/index";
+import { candidateStatesFromEnv } from "../src/lib/model";
+import { createDynamoRepository, MemoryVoterRepository, type VoterRepository } from "../src/lib/store";
+import { FecClient, fecApiKeyFromEnv, fecHourlyLimitFromEnv, runIngest } from "../src/lib/finance";
 
 function positiveInt(value?: string) {
   const n = Number(value);

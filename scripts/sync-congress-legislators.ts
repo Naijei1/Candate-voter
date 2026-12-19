@@ -1,8 +1,8 @@
-import { fetchJson } from "../src/lib/core/index";
+import { fetchJson } from "../src/lib/site";
 import { runCli } from "./_lib/cli";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { COMMITTEES_URL, COMMITTEE_MEMBERSHIP_URL, buildCommitteeDataset, committeeProblems, resolveCongress, serializeCommitteeDataset, type CommitteeDataset, LEGISLATORS_CURRENT_URL, LEGISLATORS_SOCIAL_URL, buildCongressDataset, datasetProblems, type CongressDataset, incomingHandoverMessage } from "../src/lib/congress/index";
+import { COMMITTEES_URL, COMMITTEE_MEMBERSHIP_URL, buildCommitteeDataset, committeeProblems, resolveCongress, serializeCommitteeDataset, type CommitteeDataset, LEGISLATORS_CURRENT_URL, LEGISLATORS_SOCIAL_URL, buildCongressDataset, datasetProblems, type CongressDataset, incomingHandoverMessage } from "../src/lib/officials";
 
 const DATA = path.join(process.cwd(), "data");
 const MEMBERS_OUT = path.join(DATA, "us-congressional-officeholders.json");

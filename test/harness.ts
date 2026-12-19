@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { MemoryVoterRepository } from "../src/lib/data/repository";
-import { type Candidate, type Race } from "../src/lib/types";
+import { MemoryVoterRepository } from "../src/lib/store";
+import { type Candidate, type Race } from "../src/lib/model";
 
 export { makeCandidate,makeRace } from "./fixtures/factories";
 export { seededRepository } from "./helpers/repo";

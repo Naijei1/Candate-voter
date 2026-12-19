@@ -1,5 +1,5 @@
-import { parseMediaSlot } from "@/lib/content/copy";
-import { mediaBucketName, readBrandObject, loadSiteCopy } from "@/lib/content/index";
+import { parseMediaSlot } from "@/lib/site";
+import { mediaBucketName, readBrandObject, loadSiteCopy } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";

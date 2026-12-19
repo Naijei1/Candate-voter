@@ -3,8 +3,7 @@
 import { usePathname } from "next/navigation";
 import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
-import { normalizeBasePath } from "@/lib/base-path";
-import { isGoatCounterHostname, normalizeGoatCounterPath, sendCityPageview } from "@/lib/goatcounter";
+import { normalizeBasePath, isGoatCounterHostname, normalizeGoatCounterPath, sendCityPageview } from "@/lib/site";
 
 type Pageview = { path: string; title: string; event: false; referrer: string };
 

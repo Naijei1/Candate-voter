@@ -4,10 +4,10 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import winners from "../data/ky-2026-general-winners.json";
 import HistoryPage from "../src/app/history/page";
-import { executeChatTool } from "../src/lib/chat/tools";
-import { congresses, congressStatus, ordinal, presidents, seatsLine, vicePresidents, vicePresidentsOf } from "../src/lib/history/us-history";
-import { candidateElectionStatus, currentKentuckyOfficeholders, generalResult, hidesHeadline, isWinner, kentuckyEasternPollsClosed, kentuckyPollsClosed, kentuckyResultsPhase, KY_BALLOT_SOURCES, KY_FEDERAL_RACES, kyBallot, kyBallotSeed, kyPerson, primaryResults, RESULTS_VISIBLE, visibleNews, winnerName } from "../src/lib/site/ky";
-import { siteIndex } from "../src/lib/tv/view";
+import { executeChatTool } from "../src/lib/chat";
+import { congresses, congressStatus, ordinal, presidents, seatsLine, vicePresidents, vicePresidentsOf } from "../src/lib/officials";
+import { candidateElectionStatus, currentKentuckyOfficeholders, generalResult, hidesHeadline, isWinner, kentuckyEasternPollsClosed, kentuckyPollsClosed, kentuckyResultsPhase, KY_BALLOT_SOURCES, KY_FEDERAL_RACES, kyBallot, kyBallotSeed, kyPerson, primaryResults, RESULTS_VISIBLE, visibleNews, winnerName, siteIndex } from "../src/lib/view";
+
 import { toolContext } from "./harness";
 
 describe("US history", () => {
@@ -75,13 +75,11 @@ test("the current delegation includes both senators and Massie through noon ET o
   equal(current.find((member) => member.district === 4)?.name, "Thomas Massie"); equal(currentKentuckyOfficeholders(new Date("2027-01-03T17:00:00Z")).some((member) => member.district === 4), false);
 });
 
-
 test("winners and result headlines stay hidden until the one flag is turned on", () => {
   equal(winners.display, true); equal(RESULTS_VISIBLE, true); const first = winners.winners[0]; assert.ok(first); equal(isWinner(first.raceId, first.name), true); equal(winnerName(first.raceId), first.name); equal(isWinner(first.raceId, first.name, { visible: false }), false);
   equal(winnerName(first.raceId, { visible: false }), null); equal(hidesHeadline("Barr wins Senate seat"), false); equal(hidesHeadline("Barr wins Senate seat", { visible: false }), true); const news = [{ title: "Candidates meet in Lexington forum" }, { title: "McGrath concedes" }]; deepEqual(visibleNews(news), news);
   deepEqual(visibleNews(news, { visible: false }), [{ title: "Candidates meet in Lexington forum" }]); equal(winners.winners.every((row) => !("votes" in row) && !("margin" in row) && !("percent" in row)), true);
 });
-
 
 test("Kentucky November ballot matches the Secretary of State filing list", () => {
   const senate = kyBallot("2026-senate-KY"); assert.ok(senate); deepEqual( senate.people.map((person) => person.name), ["Andy Barr", "Charles Booker", "Christopher Campbell", "Thomas Michael Murphy"] ); equal(senate.people.find((person) => person.name === "Thomas Michael Murphy")?.role, "write-in");

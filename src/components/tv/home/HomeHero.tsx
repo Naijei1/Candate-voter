@@ -1,9 +1,9 @@
-import { Button } from "@/components/ui"; import { RESULTS_VISIBLE } from "@/lib/site/ky";
-import { alertExamples, zipRaceIndex, racesToWatch, type WatchCard, compareRaces, electionMapData, feedLean, newsFeed } from "@/lib/tv/view"; import { stateConfig, isStateCode } from "@/lib/states";
+import { Button } from "@/components/ui"; import { RESULTS_VISIBLE, alertExamples, zipRaceIndex, racesToWatch, type WatchCard, compareRaces, electionMapData, feedLean, newsFeed } from "@/lib/view";
+ import { stateConfig, isStateCode, dayLabel } from "@/lib/model";
 import { HeroFilm, ElectionMap } from "@/components/tv/client/home/ElectionMap"; import { ElectionStatus } from "@/components/tv/RaceCard";
-import { TextLink, NavigationLink as Link } from "@/components/ui/TextLink"; import { ZipFinder } from "@/components/tv/client/home/Locate"; import { section } from "@/lib/tv/nav";
-import { AskChat } from "@/components/chat/AskChat"; import { ComparePreview } from "@/components/tv/client/home/ComparePreview"; import { dayLabel } from "@/lib/format";
-import { ExtLink } from "@/components/tv/ExtLink"; import { stateRows } from "@/components/tv/StateExplorer"; import { UsGeoMap } from "@/components/tv/UsGeoMap"; import { type ReactNode } from "react";
+import { TextLink, NavigationLink as Link } from "@/components/ui/TextLink"; import { ZipFinder } from "@/components/tv/client/home/Locate"; import { section } from "@/lib/site";
+import { AskChat } from "@/components/chat/AskChat"; import { ComparePreview } from "@/components/tv/client/home/ComparePreview";
+import { ExtLink } from "@/components/tv/ExtLink"; import { stateRows } from "@/components/tv/StateExplorer"; import {stateRegions} from "@/lib/geo"; import { type ReactNode } from "react";
 export function HomeHero() { const state = stateConfig(); return (<> <section className="relative isolate overflow-hidden text-center px-5 py-24" id="hero">
         <HeroFilm targetId="hero" /><h1 className="display" translate="no">THE VOTE</h1>
         <p className="mx-auto max-w-xl mt-5 mb-7">Explore Senate and House races in all 50 states. Find {state.name}’s full ballot guide{RESULTS_VISIBLE && `, including ${state.cycle} winners`}.</p>
@@ -34,7 +34,7 @@ export async function HomeNews() { const items = (await newsFeed()).slice(0,3); 
 export function HomeMap() { const state = stateConfig(); const states = stateRows().map((row) => ({ ...row, houseDistricts: isStateCode(row.code) ? stateConfig(row.code).houseDistricts : undefined }));
   return (<section className="py-14" id="start-here" aria-labelledby="h-map"> <div className="wrap" id="map">
         <SectionLead id="h-map" title="Start here">Enter your ZIP code, or pick any state on the map.</SectionLead> <ZipFinder cycle={state.cycle} races={zipRaceIndex(state)} />
-        <ElectionMap data={electionMapData(state)} states={states} usMap={<UsGeoMap states={states} zoomable idBase="home-map" label="United States map. Select any state to zoom in." />} /></div></section>); }
+        <ElectionMap data={electionMapData(state)} states={states} usMap={stateRegions()} /></div></section>); }
 export function SectionLead({ id, title, children, more, }: { id: string; title: string; children?: ReactNode; more?: { href: string; label: string }; }) {
   return <div className="flex flex-wrap justify-between items-center gap-4 mb-6"><div><h2 id={id}>{title}</h2>{children && <p className="muted mt-2">{children}</p>}</div>
     {more && <TextLink href={more.href}>{more.label}</TextLink>}</div>; }

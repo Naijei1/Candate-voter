@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { resolveEntities, applyPagePrefix, askHistoryScope, narrowAskContext, scopeFromHistoryKey, shouldDropHistoryForSend, type AskHistoryScope, ChatCancelled, postChatMessage, buildChatRequestBody, type ChatCallResult, type ChatContextInput, type ChatErrorKind, type ChatMode, type ChatSource } from "@/lib/chat/browser";
+import { resolveEntities, applyPagePrefix, askHistoryScope, narrowAskContext, scopeFromHistoryKey, shouldDropHistoryForSend, type AskHistoryScope, ChatCancelled, postChatMessage, buildChatRequestBody, type ChatCallResult, type ChatContextInput, type ChatErrorKind, type ChatMode, type ChatSource } from "@/lib/model";
 const SESSION_KEY = "candate.chat.session";
 export type UserTurn = { id: string; role: "user"; text: string };
 type AssistantTurn = { id: string; role: "assistant" } & (

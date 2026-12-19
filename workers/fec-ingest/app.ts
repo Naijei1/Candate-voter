@@ -1,1 +1,1 @@
-export { handler } from "../../src/lib/ingest/index";
+export { handler } from "../../src/lib/finance";

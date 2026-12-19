@@ -1,6 +1,6 @@
 "use client";
 import { TextLink } from "@/components/ui/TextLink"; import { FilterBar, FilterSelect } from "@/components/page/FilterBar"; import { EmptyState } from "@/components/page/EmptyState";
-import { useEffect, useId, useMemo, useState, type ReactNode } from "react"; import { dayLabel } from "@/lib/format"; import { type FeedItem, FeedLean, FeedLevel } from "@/lib/tv/view";
+import { useEffect, useId, useMemo, useState, type ReactNode } from "react"; import { dayLabel } from "@/lib/model"; import { type FeedItem, FeedLean, FeedLevel } from "@/lib/view";
 import { ExtLink } from "@/components/tv/ExtLink"; import { Icon } from "@/components/ui/Icon"; import { usePlace } from "@/components/tv/client/Follow";
 export type FeedRace = { raceId: string; title: string; district: number | null; };
 export type FeedCard = FeedItem & { lean: FeedLean; level: FeedLevel; districtPage: boolean; };

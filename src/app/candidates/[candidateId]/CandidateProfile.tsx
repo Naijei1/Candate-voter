@@ -1,8 +1,8 @@
 import { Button, Icon } from "@/components/ui"; import { PageHeader, Section, SourceFooter } from "@/components/page"; import { TextLink, NavigationLink as Link } from "@/components/ui/TextLink";
-import { isWinner } from "@/lib/site/ky"; import { loadPerson, newsForPerson, mainRival, personRecord, splitSentence } from "@/lib/tv/view"; import { FollowButton } from "@/components/tv/client/Follow";
+import { isWinner, loadPerson, newsForPerson, mainRival, personRecord, splitSentence, KY_BALLOT_SOURCES } from "@/lib/view";  import { FollowButton } from "@/components/tv/client/Follow";
 import { More, ReportButton } from "@/components/tv/client/Report"; import { Crumbs, Face, PartyTag, WonTag } from "@/components/ui/Guide"; import { ExtLink } from "@/components/tv/ExtLink";
-import { FundingBlock } from "@/components/tv/MoneyView"; import { VoteRecord } from "@/components/tv/RaceCard"; import { dayLabel } from "@/lib/format"; import { KY_BALLOT_SOURCES } from "@/lib/site/ky";
-import { stateConfig } from "@/lib/states"; import { MY_RACES_CRUMB, initials, lastName } from "@/lib/tv/nav";
+import { FundingBlock } from "@/components/tv/MoneyView"; import { VoteRecord } from "@/components/tv/RaceCard"; import { dayLabel, stateConfig } from "@/lib/model";
+ import { MY_RACES_CRUMB, initials, lastName } from "@/lib/site";
 type Fact = ReturnType<typeof personRecord>["facts"][number];
 function FactRow({ fact }: { fact: Fact }) { return (<div><dt>{fact.term}</dt><dd>{fact.text}{fact.muted ? (<>{" "}<span className="muted">{fact.muted}</span></>) : null}{fact.hint ? <span className="block mt-2 muted">{fact.hint}</span> : null}</dd></div>); }
 export async function CandidateProfile({ person }: { person: NonNullable<ReturnType<typeof loadPerson>> }) { const state = stateConfig(); const race = person.race; const record = personRecord(person); const rival = mainRival(race, person.id); const news = await newsForPerson(person.id);

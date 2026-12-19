@@ -1,9 +1,9 @@
 import { Input, Icon } from "@/components/ui"; import { Section, DataTable, PageShell } from "@/components/page"; import { TextLink } from "@/components/ui/TextLink";
 import calendar from "../../../data/ky-election-calendar.json"; import film from "../../../data/ky-hero-film.json"; import stanceData from "../../../data/ky-stances.json";
 import { ReportButton } from "@/components/tv/client/Report"; import { SourceFilter } from "@/components/tv/client/NewsFeed"; import { ExtLink } from "@/components/tv/ExtLink";
-import { dayLabel } from "@/lib/format"; import { DIRECTORY_SOURCES } from "@/lib/local/index";
-import { KY_BALLOT_CHECKED, KY_BALLOT_SOURCES, kyPerson, KY_CONGRESSIONAL_ROSTER_SOURCE, kyStatewide, profileVoteSelection, allPortraits } from "@/lib/site/ky"; import { stateConfig } from "@/lib/states";
-import { newsFeed } from "@/lib/tv/view";
+import { dayLabel, stateConfig } from "@/lib/model"; import { DIRECTORY_SOURCES } from "@/lib/local";
+import { KY_BALLOT_CHECKED, KY_BALLOT_SOURCES, kyPerson, KY_CONGRESSIONAL_ROSTER_SOURCE, kyStatewide, profileVoteSelection, allPortraits, newsFeed } from "@/lib/view";
+
 type Status = "working" | "demonstration" | "awaiting" | "planned";
 const STATUS_LABEL: Record<Status, string> = { working: "Working", demonstration: "Demonstration", awaiting: "Awaiting content", planned: "Planned" };
 export default async function SourcesPage() { const state = stateConfig(); const news = await newsFeed(); const newsChecked = news.map((item) => item.retrievedAt).sort() .at(-1); const newsSources = [...new Map(news.map((item) => [item.source, item])).values()];

@@ -2,11 +2,9 @@ import { Button, Icon } from "@/components/ui"; import { PageHeader, SourceFoote
 import { notFound } from "next/navigation"; import { FollowButton } from "@/components/tv/client/Follow"; import { AskChat } from "@/components/chat/AskChat";
 import { RaceReport, ReportButton } from "@/components/tv/client/Report"; import { Tabs } from "@/components/tv/client/Guide"; import { Crumbs, Empty, Face, NextNote } from "@/components/ui/Guide";
 import { ExtLink } from "@/components/tv/ExtLink"; import { NewsList } from "@/components/tv/Congress"; import { MoneyList } from "@/components/tv/MoneyView";
-import { RaceCards, ElectionNote, VoteRecord, FederalRaceRow } from "@/components/tv/RaceCard"; import { shortMoney } from "@/lib/core/index"; import { dayLabel } from "@/lib/format";
-import { KY_BALLOT_SOURCES, profileFor, type SocialAccount, stanceIssues } from "@/lib/site/ky"; import { CONGRESS_SOURCE, memberForRace } from "@/lib/congress/index";
-import { stateConfig, statePath, type FederalStateConfig } from "@/lib/states"; import { isWinner, winnerName } from "@/lib/site/ky";
-import { federalRaceFor, federalRaceTitle, raceQuestions, newsForRace, splitSentence, defaultPair, isHouseVote, stanceFor, voteChoice, type PersonView, type RaceView, raceTimeline, recordNote } from "@/lib/tv/view";
-import { initials, lastName } from "@/lib/tv/nav";
+import { RaceCards, ElectionNote, VoteRecord, FederalRaceRow } from "@/components/tv/RaceCard"; import { shortMoney, initials, lastName } from "@/lib/site"; import { dayLabel, stateConfig, statePath, type FederalStateConfig } from "@/lib/model";
+import { KY_BALLOT_SOURCES, profileFor, type SocialAccount, stanceIssues, isWinner, winnerName, federalRaceFor, federalRaceTitle, raceQuestions, newsForRace, splitSentence, defaultPair, isHouseVote, stanceFor, voteChoice, type PersonView, type RaceView, raceTimeline, recordNote } from "@/lib/view"; import { CONGRESS_SOURCE, memberForRace } from "@/lib/officials";
+
 const OLD_TABS = { overview: "record", issues: "record", finance: "money", statements: "news", polls: "record" };
 function Stat({ term, value }: { term: string; value: number | null | undefined }) { return (<div className="row-span-2 grid grid-rows-subgrid"><dt>{term}</dt><dd className="num tabular-nums">{value == null ? "No FEC report" : shortMoney(value)}</dd></div>); }
 function Side({ person, race }: { person: PersonView; race: RaceView }) { const src = person.photo?.src ?? person.photo?.small ?? null; const endorsements = profileFor(person.id).endorsements.length; const funding = person.funding?.status === "ok" ? person.funding : null;

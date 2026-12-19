@@ -1,8 +1,8 @@
 import { buttonClass, Button, Icon } from "@/components/ui"; import { Section, PageShell, DataTable } from "@/components/page"; import { TextLink, NavigationLink as Link } from "@/components/ui/TextLink";
-import { pageMeta } from "@/lib/core/index"; import { NextNote } from "@/components/ui/Guide"; import { stateConfig } from "@/lib/states"; import { allRaces, defaultPair, type RaceView } from "@/lib/tv/view";
+import { pageMeta, lastName } from "@/lib/site"; import { NextNote } from "@/components/ui/Guide"; import { stateConfig } from "@/lib/model"; import { allRaces, defaultPair, type RaceView } from "@/lib/view";
 import { ExtLink } from "@/components/tv/ExtLink"; import film from "../../data/ky-hero-film.json"; import { HomeAffects } from "@/components/tv/home/HomeHero";
 import { CountyGuide } from "@/components/tv/client/Guide"; import { FollowButton } from "@/components/tv/client/Follow"; import { RaceSection, ElectionNote, WhereToVote } from "@/components/tv/RaceCard";
-import { stateMap } from "@/lib/geo/index"; import { lastName } from "@/lib/tv/nav";
+import { stateMap } from "@/lib/geo";
 function PollsPage() { const state = stateConfig(); const races = allRaces(state); return (<PageShell nested title="Polls and Analysis" crumbs={[{ href: "/", label: "Home" }, { label: "Polls and Analysis" }]} lede={<>No qualifying polls for {state.name}’s {state.cycle} races.</>}>
       <p className="muted">We list a poll only when its method is published. None has met that bar yet.</p>
       <Section headingId="h-pr" title="Race pages"><ul className="ruled-l">{races.map((race) => (<li key={race.raceId}><TextLink href={`/races/${race.raceId}`}>{race.title}</TextLink></li>))}</ul></Section></PageShell>); }
@@ -19,7 +19,7 @@ function RaceSet({ race }: { race: RaceView }) { const pair = defaultPair(race);
         {pair ? (<Button variant="secondary" href={`/races/${race.raceId}/compare?a=${pair[0].id}&b=${pair[1].id}`}>Compare {lastName(pair[0].name)} and {lastName(pair[1].name)}</Button>) : null}
         <Link className="inline-flex items-center gap-2 min-h-11 font-semibold" href={`/races/${race.raceId}?tab=money`}><Icon name="money" size="sm" />Campaign money</Link> <FollowButton type="race" id={race.raceId} name={race.title} label="Follow race" /></p></RaceSection>); }
 function BallotPage() { const state = stateConfig(); const map = stateMap(state.code); const races = allRaces(state); const sets = Object.fromEntries(races.map((race) => [race.office === "senate" ? "senate" : String(Number(race.district)), <RaceSet key={race.raceId} race={race} />]));
-  return (<PageShell title="My races" > <CountyGuide viewBox={map.viewBox} stateName={state.name} quick={state.quickCounties} summary={<ElectionNote />} counties={map.counties.map(({ fips, name, d, districts, clerkUrl }) => ({ fips, name, d, districts, clerkUrl }))} sets={sets} />
+  return (<PageShell title="My races" > <CountyGuide viewBox={map.viewBox} stateName={state.name} quick={state.quickCounties} summary={<ElectionNote />} counties={map.counties.map(({ fips, name, d, x, y, districts, clerkUrl }) => ({ fips, name, d, x, y, districts, clerkUrl }))} sets={sets} />
       <p className="sec-sub flex flex-wrap items-center gap-3 page-f">U.S. Senate and House races only. <WhereToVote /></p></PageShell>); }
 const pages = { "polls": { title: "Polls and Analysis", View: PollsPage }, "measures": { title: "Ballot measures", View: MeasuresPage }, "videos": { title: "Podcast & Videos", View: VideosPage }, "affects-me": { title: "Affects Me", View: AffectsMePage }, "ballot": { title: "My races", View: BallotPage }, };
 export function guidePage(slug: keyof typeof pages) { const { title, View } = pages[slug]; return { metadata: pageMeta({ title, path: `/${slug}` }), View }; }
