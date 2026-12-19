@@ -1,7 +1,7 @@
-import { PageShell, SourceFooter } from "@/components/layout"; import { TextLink } from "@/components/ui"; import { pageMeta } from "@/lib/model"; import type { Metadata } from "next";
-import { notFound } from "next/navigation"; import { ReportButton } from "@/components/tv/client/Report"; import { SectionHead } from "@/components/ui"; import { ExtLink } from "@/components/tv/ExtLink";
-import { MoneyView, dollars } from "@/components/tv/MoneyView"; import { allPeople, personView, campaignCommittee, committeeOwner, pacFor, pacs } from "@/lib/view";
-import { stateConfig } from "@/lib/model";
+import { PageShell, SourceFooter } from "@/components/layout"; import { TextLink } from "@/components/ui"; import { pageMeta, stateConfig } from "@/lib/model"; import type { Metadata } from "next";
+import { notFound } from "next/navigation"; import { ReportButton } from "@/components/tv/widgets"; import { SectionHead } from "@/components/blocks"; import { ExtLink } from "@/components/tv/ExtLink";
+import { MoneyView, dollars } from "@/components/tv/money"; import { allPeople, personView, campaignCommittee, committeeOwner, pacFor, pacs } from "@/lib/view";
+
 export const revalidate = 3600;
 type PageProps = { params: Promise<{ committeeId: string }> };
 function ownerOf(committeeId: string) { const fecId = committeeOwner(committeeId); if (!fecId) return null; const person = allPeople().find((row) => row.id === fecId || row.funding?.candidateId === fecId); const view = person ? personView(person.id) : null;
@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 function periodWords(start: string, end: string): string { const fmt = (value: string) => { const [y, m, d] = value.split("-").map(Number); return { label: `${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1]} ${d}`, y }; }; const a = fmt(start); const b = fmt(end);
   return a.y === b.y ? `${a.label} to ${b.label}, ${b.y}` : `${a.label}, ${a.y} to ${b.label}, ${b.y}`; }
 export default async function CommitteePage({ params }: PageProps) { const committeeId = (await params).committeeId.trim().toUpperCase(); const owner = ownerOf(committeeId); if (owner) return <MoneyView person={owner} />; const pac = pacFor(committeeId); if (!pac) notFound();
-  return (<PageShell nested crumbs={[{ href: "/", label: "Home" }, { href: "/finance", label: "Finances" }, { label: pac.name }]} title={pac.name} >
+  return (<PageShell nested crumbs={[{ href: "/finance", label: "Finances" }, { label: pac.name }]} title={pac.name} >
       <p className="lede">A political action committee (PAC). It gave <b className="num tabular-nums">{dollars(pac.total)}</b> to {stateConfig().name} campaigns.</p> <section className="sec" aria-labelledby="h-g"> <SectionHead id="h-g" title="Who it gave to" /> <ul className="p-0 my-4">
           {pac.gifts.map((gift, index) => { const person = allPeople().find((row) => row.id === gift.candidateId || row.funding?.candidateId === gift.candidateId); const race = person ? personView(person.id)?.race : null; return (<li key={`${gift.candidateId}-${index}`}>
                 <span>{person ? <TextLink href={`/candidates/${person.id}`}>{person.name}</TextLink> : gift.candidateId}<span className="muted">{race ? `${race.title}. ` : null}{periodWords(gift.start, gift.end)}</span></span> <b className="num tabular-nums">{dollars(gift.total)}</b></li>); })} </ul>

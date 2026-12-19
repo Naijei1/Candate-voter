@@ -1,8 +1,8 @@
-import { pageMeta } from "@/lib/model"; import { loadPerson, allPeople } from "@/lib/view"; import type { Metadata } from "next"; import { notFound } from "next/navigation";
+import { pageMeta } from "@/lib/model"; import { loadPerson, allPeople } from "@/lib/view"; import { recordPage } from "@/app/recordPage";
 import { CandidateProfile } from "./CandidateProfile";
 export const revalidate = 3600;
-type PageProps = { params: Promise<{ candidateId: string }> };
-export function generateStaticParams() { return allPeople().map((person) => ({ candidateId: person.id })); }
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> { const id = (await params).candidateId; const person = loadPerson(id); if (!person) return { title: "Candidate not found" };
-  return pageMeta({ title: person.name, path: `/candidates/${encodeURIComponent(person.id)}`, description: `${person.name}, ${person.role} for ${person.race.title}: verified facts, statements and campaign money, each with its source.`, }); }
-export default async function CandidatePage({ params }: PageProps) { const id = (await params).candidateId; const person = loadPerson(id); if (!person) notFound(); return <CandidateProfile person={person} />; }
+const { generateStaticParams, generateMetadata, Page } = recordPage("candidateId",
+  () => allPeople().map(person => person.id), loadPerson, "Candidate not found",
+  person => pageMeta({ title: person.name, path: `/candidates/${encodeURIComponent(person.id)}`, description: `${person.name}, ${person.role} for ${person.race.title}: verified facts, statements and campaign money, each with its source.`, }),
+  person => <CandidateProfile person={person} />);
+export { generateStaticParams, generateMetadata, Page as default };

@@ -1,7 +1,8 @@
-import { PageHeader } from "@/components/layout"; import { Button, DropdownMenu, Icon } from "@/components/ui"; import { TextLink, NavigationLink as Link } from "@/components/ui"; import { SourceFooter } from "@/components/layout";
-import { ReactNode } from "react"; import { ReportButton } from "@/components/tv/client/Report"; import { Crumbs, Face, PartyTag, WonTag } from "@/components/ui";
-import { ExtLink } from "@/components/tv/ExtLink"; import { FundingBar, fundingCoverage, FundingKey } from "@/components/tv/MoneyView"; import { money as formatMoney, shortMoney, MY_RACES_CRUMB, lastName } from "@/lib/model";
-import { dayLabel, stateConfig } from "@/lib/model"; import { profileFor, stanceIssues, type Stance, isWinner, newsForRace, backgroundParts, isHouseVote, voteChoice, stanceFor, type PersonView, type RaceView, outsideFor, recordNote } from "@/lib/view";
+import { Disclosure } from "@/components/blocks";
+import { PageHeader, SourceFooter } from "@/components/layout"; import { Button, DropdownMenu, Icon, TextLink, NavigationLink as Link, Crumbs, Face, PartyTag, WonTag } from "@/components/ui";
+import { ReactNode } from "react"; import { ReportButton } from "@/components/tv/widgets";
+import { ExtLink } from "@/components/tv/ExtLink"; import { FundingBar, fundingCoverage, FundingKey } from "@/components/tv/money"; import { money as formatMoney, shortMoney, MY_RACES_CRUMB, lastName, dayLabel, stateConfig } from "@/lib/model";
+import { profileFor, pairedStances, type Stance, isWinner, newsForRace, backgroundParts, isHouseVote, voteChoice, type PersonView, type RaceView, outsideFor, recordNote } from "@/lib/view";
 
 function compareHref(race: RaceView, a: string, b: string): string { return `/races/${race.raceId}/compare?a=${a}&b=${b}`; }
 function StanceCell({ stance }: { stance: Stance }) { const vote = isHouseVote(stance) ? voteChoice(stance.text) : null; return (<> <p className="pt font-semibold"> {isHouseVote(stance) ? (<><span className="inline-block font-bold p-3 rounded-card mb-1">House vote</span>{" "}</>) : null} {stance.text} </p>
@@ -14,7 +15,7 @@ function Block({ id, title, children }: { id: string; title: string; children: R
 function money(value: number | null | undefined): string { return value == null ? "—" : shortMoney(value); }
 function Swap({ race, person, other, side }: { race: RaceView; person: PersonView; other: PersonView; side: "a" | "b" }) { const choices = race.people.filter((row) => row.id !== person.id && row.id !== other.id); if (choices.length === 0) return null;
   return (<DropdownMenu label={`Change ${lastName(person.name)} to compare with ${lastName(other.name)}`} trigger={<>Change {lastName(person.name)}</>} triggerVariant="secondary" items={choices.map(row=>({kind:"link",label:row.name,badge:row.role,href:side==="a"?compareHref(race,row.id,other.id):compareHref(race,other.id,row.id)}))}/>); }
-export async function Comparison({ race, pair }: { race: RaceView; pair: [PersonView, PersonView] }) { const [a, b] = pair; const state = stateConfig(); const issues = stanceIssues(); const stances = issues.map((issue) => ({ issue, a: stanceFor(a.id, issue.id), b: stanceFor(b.id, issue.id) }));
+export async function Comparison({ race, pair }: { race: RaceView; pair: [PersonView, PersonView] }) { const [a, b] = pair; const state = stateConfig(); const stances = pairedStances(pair);
   const both = stances.filter((row) => row.a && row.b); const onlyA = stances.filter((row) => row.a && !row.b); const onlyB = stances.filter((row) => !row.a && row.b); const neither = stances.filter((row) => !row.a && !row.b).map((row) => row.issue.label);
   const news = await newsForRace(race.raceId, [a.id, b.id]); const hasStatements = news.some((item) => item.kind === "stmt" && (item.personIds.includes(a.id) || item.personIds.includes(b.id))); const missing = [...neither, ...(hasStatements ? [] : ["Statements"])];
   const votes = { [a.id]: profileFor(a.id).votes.length, [b.id]: profileFor(b.id).votes.length }; const funded = pair.filter((person) => person.funding?.status === "ok"); return (<div className="wrap page-root">
@@ -26,7 +27,7 @@ export async function Comparison({ race, pair }: { race: RaceView; pair: [Person
         <Row label="Experience" pair={pair} cell={(person) => <Background person={person} />} /> </Block> {both.length + onlyA.length + onlyB.length > 0 ? (<Block id="c-issues" title="Issues">
           {both.map((row) => (<Row key={row.issue.id} label={row.issue.label} pair={pair} cell={(person) => <StanceCell stance={(person.id === a.id ? row.a : row.b)!} />} />))} {( [ [a, onlyA, "a"], [b, onlyB, "b"], ] as const ).map(([person, rows, side]) =>
             rows.length > 0 ? (<div className="p-3" key={person.id}> <p className="my-4 font-bold muted">Only {lastName(person.name)} has spoken on:</p> <div className="flex flex-wrap gap-3 items-start">
-                  {rows.map((row) => (<details className="rounded-card" key={row.issue.id}><summary>{row.issue.label}</summary><div className="p-3"><StanceCell stance={(side === "a" ? row.a : row.b)!} /></div></details>))}</div> </div>) : null, )} </Block>) : null}
+                  {rows.map((row) => (<Disclosure className="rounded-card" key={row.issue.id} label={<>{row.issue.label}</>}><div className="p-3"><StanceCell stance={(side === "a" ? row.a : row.b)!} /></div></Disclosure>))}</div> </div>) : null, )} </Block>) : null}
       <Block id="c-record" title="Voting record"> <Row label="Record" pair={pair} cell={(person) => votes[person.id] > 0 ? (<>{votes[person.id]} House votes. <TextLink href={`/candidates/${person.id}#record`}>See them</TextLink></>) : (<span className="muted">{recordNote(person)}</span>) } /> </Block>
       <Block id="c-finance" title="Campaign money"> {funded.length === 0 ? (<Row label="Raised" pair={pair} cell={() => <span className="missing-record">No totals reported to the Federal Election Commission</span>} />) : (<>
             <Row label="Raised" pair={pair} cell={(person) => (person.funding?.status === "ok" ? <span className="num tabular-nums">{money(person.funding.receipts)}</span> : <span className="missing-record">No totals reported</span>)} />
@@ -37,6 +38,6 @@ export async function Comparison({ race, pair }: { race: RaceView; pair: [Person
           </>)} <Row label="Outside groups" pair={pair} cell={(person) => { const outside = outsideFor(person); if (!outside) return <span className="missing-record">None reported</span>; return (<>
                 <p>Outside groups for {person.name}: <b className="num tabular-nums">{formatMoney(Math.round(outside.support)).replace(/\.00$/, "")}</b></p>
                 <p>Outside groups against {person.name}: <b className="num tabular-nums">{formatMoney(Math.round(outside.oppose)).replace(/\.00$/, "")}</b></p> <p className="fnote"><ExtLink href={outside.sourceUrl} icon>FEC independent expenditures</ExtLink></p> </>); }}/> </Block>
-      <div className="mt-6"> <details className="mt-6"><summary>Sources and method</summary><div className="muted pb-2">Blank means we found none.{missing.length > 0 ? ` Nothing found for either candidate: ${missing.join(", ")}.` : ""}</div></details> </div>
+      <div className="mt-6"> <Disclosure className="mt-6" label={<>Sources and method</>}><div className="muted pb-2">Blank means we found none.{missing.length > 0 ? ` Nothing found for either candidate: ${missing.join(", ")}.` : ""}</div></Disclosure> </div>
       <p className="page-f">{funded.map((person) => (<Button key={person.id} variant="primary" href={`/finance/candidates/${person.id}`}><Icon name="money" size="sm" />See who funds {lastName(person.name)}</Button>))}<ReportButton /></p></div>); }
  const crowClasses = "grid md:grid-cols-3 gap-5 py-5";

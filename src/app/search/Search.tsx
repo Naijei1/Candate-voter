@@ -1,13 +1,13 @@
-import { PageShell } from "@/components/layout"; import { Button, Input, Chip, Icon } from "@/components/ui"; import { TextLink, NavigationLink as Link } from "@/components/ui"; import { Fragment } from "react";
-import { ExtLink } from "@/components/tv/ExtLink"; import { withBasePath, searchIndex, type IndexEntry } from "@/lib/model"; import { dayLabel, stateConfig } from "@/lib/model";
- import { newsFeed, allRaces, siteIndex } from "@/lib/view";
+import { PageShell } from "@/components/layout"; import { Portrait, Button, Input, Chip, Icon, TextLink, NavigationLink as Link } from "@/components/ui";  import { Fragment } from "react";
+import { ExtLink } from "@/components/tv/ExtLink"; import { firstParam, withBasePath, searchIndex, type IndexEntry, dayLabel, stateConfig } from "@/lib/model";
+import { newsFeed, allRaces, siteIndex } from "@/lib/view";
 type PageProps = { searchParams: Promise<{ q?: string | string[] }> };
 const KIND: Record<IndexEntry["g"], string> = { Pages: "Page", Races: "Race", Candidates: "Candidate", Committees: "Committee" };
 function Marked({ text, query }: { text: string; query: string }) { const q = query.trim(); if (!q) return <>{text}</>; const parts = text.split(new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "ig"));
   return <>{parts.map((part, index) => (index % 2 ? <mark key={index}>{part}</mark> : <Fragment key={index}>{part}</Fragment>))}</>; }
-function Lead({ entry }: { entry: IndexEntry }) { if (entry.img !== undefined) { return <span className="face">{entry.img ? <img src={entry.img} alt="" width={48} height={48} loading="lazy" /> : null}</span>; }
+function Lead({ entry }: { entry: IndexEntry }) { if (entry.img !== undefined) { return <span className="face">{entry.img ? <Portrait src={entry.img} alt="" width={48} /> : null}</span>; }
   return (<span className="w-10 h-10 rounded-card grid place-items-center"><Icon name={entry.i ?? "info"} size="sm" /></span>); }
-export default async function SearchPage({ searchParams }: PageProps) { const state = stateConfig(); const raw = (await searchParams).q; const query = (Array.isArray(raw) ? raw[0] : raw)?.trim().slice(0, 120) ?? ""; const rows = query ? searchIndex(siteIndex(), query, 12) : [];
+export default async function SearchPage({ searchParams }: PageProps) { const state = stateConfig(); const query = firstParam((await searchParams).q)?.trim().slice(0, 120) ?? ""; const rows = query ? searchIndex(siteIndex(), query, 12) : [];
   const words = query.toLowerCase().split(/\s+/).filter(Boolean); const news = query ? (await newsFeed()).filter((item) => words.every((word) => item.title.toLowerCase().includes(word))).slice(0, 4) : []; return (<PageShell title={query ? `Search: ${query}` : "Search"}> <form className="mt-8 grid md:grid-cols-2 items-center gap-3" role="search" action={withBasePath("/search")} method="get">
         <Input leadingIcon="search" hideLabel label="Search" id="s-q" name="q" defaultValue={query} autoComplete="off" placeholder="Name or district" maxLength={120} /> <Button variant="primary" type="submit">Search</Button> </form> {query ? (<>
           <p className="muted mt-4" aria-live="polite">{rows.length ? `${rows.length} ${rows.length === 1 ? "result" : "results"}` : ""}</p> {rows.length ? (<div className="flex flex-col rounded-none overflow-hidden">

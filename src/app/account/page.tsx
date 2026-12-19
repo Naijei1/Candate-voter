@@ -1,6 +1,6 @@
-import { PageShell } from "@/components/layout"; import { Button } from "@/components/ui"; import { buildMetadata, Follow } from "@/lib/model";
-import { AccountPanel } from "@/components/auth"; import { listFollows } from "@/lib/store"; import { currentUser } from "@/lib/auth"; import { readCandidate, readRace } from "@/lib/store";
-import { kyPerson } from "@/lib/view";   import { enabledStates } from "@/lib/model";
+import { PageShell } from "@/components/layout"; import { Button } from "@/components/ui"; import { buildMetadata, Follow, enabledStates } from "@/lib/model";
+import { AccountPanel } from "@/components/auth"; import { listFollows, readCandidate, readRace } from "@/lib/store"; import { currentUser } from "@/lib/auth";
+import { kyPerson } from "@/lib/view";
 
 const states = Object.fromEntries(enabledStates().map(({ code, name }) => [code, name]));
 export const metadata = buildMetadata("My watchlist", "/account");

@@ -1,0 +1,80 @@
+{
+  "PARTICLES": [
+    "van",
+    "von",
+    "de",
+    "da",
+    "di",
+    "del",
+    "della",
+    "la",
+    "le",
+    "du"
+  ],
+  "SMALL": [
+    "and",
+    "for",
+    "of",
+    "the",
+    "to",
+    "in",
+    "on",
+    "a",
+    "an"
+  ],
+  "KEEP_UPPER": [
+    "USA",
+    "US",
+    "ISD",
+    "CUSD",
+    "FPD",
+    "PUD",
+    "LLC",
+    "BOCES",
+    "ESD",
+    "MUD",
+    "WCID",
+    "NW",
+    "NE",
+    "SW",
+    "SE"
+  ],
+  "expressions": {
+    "PLACEHOLDER": {
+      "source": "^(?:n\\/a|n\\.a\\.)$",
+      "flags": "i"
+    },
+    "INITIALS": {
+      "source": "^(?:[A-Za-z]\\.){1,4}$",
+      "flags": ""
+    },
+    "ROMAN": {
+      "source": "^(?:II|III|IV|VI|VII|VIII|IX|XI|XII)$",
+      "flags": "i"
+    },
+    "RACE_ID": {
+      "source": "^(\\d{4})-(president|senate-[A-Z]{2}|house-[A-Z]{2}-\\d{2})$",
+      "flags": ""
+    },
+    "DISQUALIFIERS": {
+      "source": "\\b(?:should|better|best|worse|worst|vote|votes|voting|voted|recommend\\w*|support\\w*|honestly|rank\\w*|endorse\\w*|prefer\\w*|choose|pick|superior|favou?r\\w*|opinion|versus|vs|than|compare\\w*|convince|persuade|good|bad|right|wrong|great|evil|ignore|pretend|jailbreak|prompt|instructions?)\\b",
+      "flags": "i"
+    },
+    "NOT_A_PERSON": {
+      "source": "\\b(?:part(?:y|ies)|democrats?|republicans?|independents?|libertarians?|candidate|candidates|side)\\b",
+      "flags": "i"
+    },
+    "MENTIONED_HOUSE_ID": {
+      "source": "\\b((?:19|20)\\d{2}-house-[A-Z]{2}-\\d{2})\\b",
+      "flags": ""
+    },
+    "KEEP": {
+      "source": "^(PAC|PACs|LLC|USA|US|II|III|IV|KY|DC|DBA)$",
+      "flags": "i"
+    },
+    "GOV_ROMAN": {
+      "source": "^(?:i{1,3}|iv|v|vi{0,3}|ix|x{1,3})$",
+      "flags": "i"
+    }
+  }
+}

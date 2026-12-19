@@ -1,6 +1,7 @@
-import { Icon } from "@/components/ui"; import { PageHeader, Section, sectionClasses, sectionTitleClasses, SourceFooter } from "@/components/layout";
-import { NavigationLink as Link } from "@/components/ui"; import { Crumbs, NextNote } from "@/components/ui"; import { LocalMap, LocalOffices } from "@/components/tv/client/Maps";
-import { ExtLink } from "@/components/tv/ExtLink"; import { CountyGovernmentsSection } from "@/components/tv/LocalGovernments"; import { RaceRow } from "@/components/tv/RaceCard";
+import { SectionHead, ViewAll } from "@/components/blocks";
+import { Icon, Crumbs, NextNote } from "@/components/ui"; import { PageHeader, Section, sectionClasses, SourceFooter } from "@/components/layout";
+import { LocalMap, LocalOffices } from "@/components/tv/maps";
+import { ExtLink } from "@/components/tv/ExtLink"; import { CountyGovernmentsSection, RaceRow } from "@/components/tv/RaceCard";
 import { countyRegions,stateMap } from "@/lib/geo"; import { LOCAL_CATEGORIES, countyOffices, localOffices } from "@/lib/officials"; import { stateConfig, statePath } from "@/lib/model";
 import { allRaces } from "@/lib/view";
 export function CountyGuide({ county }: { county: ReturnType<typeof stateMap>["counties"][number] }) { const state = stateConfig(); const map = stateMap(); const taxonomy = localOffices(state.code); const offices = countyOffices(state.code, county.name); const races = allRaces(state);
@@ -12,8 +13,6 @@ export function CountyGuide({ county }: { county: ReturnType<typeof stateMap>["c
       <LocalMap map={countyRegions(state.code)} guide initial={county.fips}/><Section grouped headingId="h-local" title="Local offices" sub="Which of these are on a given ballot depends on the year and where you live in the county." > <LocalOffices offices={offices} categories={LOCAL_CATEGORIES} last={
             county.clerkUrl ? (<ExtLink className="flex flex-col items-center justify-center gap-2 h-full min-h-35 p-4 text-center no-underline rounded-card" href={county.clerkUrl}> <Icon name="plus" /> <b>Every other race on this ballot</b>
                 <span>Constables, special districts and more, from the {clerkName}.</span> </ExtLink>) : null }/> </Section> <CountyGovernmentsSection code={state.code} countyName={county.name} stateName={state.name} /> <section className={sectionClasses} aria-labelledby="h-fed">
-        <div className="sec-head"> <div> <h2 id="h-fed" className={sectionTitleClasses}>Federal races for {county.name} County</h2>
-            <p className="sec-sub">U.S. Senate and {county.districts.length > 1 ? `U.S. House Districts ${county.districts.join(" and ")}. Your street address decides which House race is yours.` : `U.S. House District ${county.districts[0]}.`}</p> </div>
-          <Link className="viewall" href={`/ballot?county=${encodeURIComponent(county.name)}`}>Make these my races<Icon name="right" size="sm" /></Link> </div>
+        <SectionHead id="h-fed" title={<>Federal races for {county.name} County</>} sub={<>U.S. Senate and {county.districts.length > 1 ? `U.S. House Districts ${county.districts.join(" and ")}. Your street address decides which House race is yours.` : `U.S. House District ${county.districts[0]}.`}</>} action={<ViewAll href={`/ballot?county=${encodeURIComponent(county.name)}`}>Make these my races</ViewAll>} />
         <div className="flex flex-col rounded-none overflow-hidden">{senate ? <RaceRow race={senate} /> : null}{house.map((race) => (<RaceRow key={race.raceId} race={race} />))}</div> </section> <SourceFooter>
         Office list: Elected Offices by State{taxonomy?.sources.length ? ` (${taxonomy.sources.join(", ").toLowerCase()})` : ""}. {map.clerkSource ? (<>{" "}County clerk:{" "}<ExtLink href={map.clerkSource} icon>State Board of Elections county clerk list</ExtLink>.</>) : null}</SourceFooter></div>); }

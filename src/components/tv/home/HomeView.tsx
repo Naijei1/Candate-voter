@@ -1,12 +1,14 @@
+import copy from "../../../../data/copy.json";
+import { SectionLead } from "@/components/blocks";
 import { ElectionClock } from "@/components/tv/client/ElectionClock";
 import { preload } from "react-dom";
 import { heroPoster, heroPosterSet } from "@/lib/client";
-import { Button } from "@/components/ui"; import { RESULTS_VISIBLE, heroTelemetry, filingUpdates, zipRaceIndex, racesToWatch, type WatchCard, compareRaces, electionMapData, feedLean, newsFeed } from "@/lib/view";
- import { stateConfig, dayLabel } from "@/lib/model";
-import { HeroFilm, ElectionMap } from "@/components/tv/client/home/ElectionMap"; import { ElectionStatus } from "@/components/tv/RaceCard";
-import { TextLink, NavigationLink as Link } from "@/components/ui"; import { ZipFinder } from "@/components/tv/client/home/Locate"; import { section } from "@/lib/model";
+import { Button, TextLink, NavigationLink as Link } from "@/components/ui"; import { RESULTS_VISIBLE, heroTelemetry, filingUpdates, zipRaceIndex, racesToWatch, type WatchCard, compareRaces, electionMapData, feedLean, newsFeed } from "@/lib/view";
+import { stateConfig, dayLabel, section } from "@/lib/model";
+import { HeroFilm, ElectionMap } from "@/components/tv/client/home/ElectionMap"; import { ElectionStatus, stateRows } from "@/components/tv/RaceCard";
+import { ZipFinder } from "@/components/tv/maps";
 import { AskChat } from "@/components/chat"; import { ComparePreview } from "@/components/tv/client/home/ComparePreview";
-import { ExtLink } from "@/components/tv/ExtLink"; import { stateRows } from "@/components/tv/StateExplorer"; import {stateRegions} from "@/lib/geo"; import { type ReactNode } from "react";
+import { ExtLink } from "@/components/tv/ExtLink";  import {stateRegions} from "@/lib/geo";
 export function HomeHero() {
   preload(heroPoster, { as: "image", imageSrcSet: heroPosterSet, imageSizes: "100vw", fetchPriority: "high" });
   const state = stateConfig();
@@ -38,7 +40,7 @@ export function HomeAffects({ headingLevel = 2 }: { headingLevel?: 1 | 2 }) { co
     <div className="space-y-4"><Heading>What affects you</Heading><ZipFinder cycle={state.cycle} races={zipRaceIndex(state)} id="aff-zip" /><TextLink href="/ballot">Or pick your county</TextLink></div>
     <div className="card space-y-4"><p className="eyebrow">Recent filings</p>{filingUpdates().map(row => <p key={row.kind}><TextLink href={row.href}>{row.text}</TextLink> {row.date}</p>)}
     <Button href="/account">My watchlist</Button></div></section>; }
-export const SAMPLE_QUESTIONS = [ "How much has each Senate candidate raised?", "Who won the 6th District?", "Where does Zach Dembo stand on health care costs?", "Who ran in the 4th District?", "Who gives to Andy Barr’s campaign?", "What did Comer and Williams say about data centers?", ];
+export const SAMPLE_QUESTIONS = copy.sampleQuestions;
 export function HomeAsk() { const state = stateConfig(); return (<section className="py-14 bg-band" id="ask" aria-labelledby="h-ask"> <div className="wrap">
         <SectionLead id="h-ask" title="Ask about any candidate" more={{ href: section("ask").href, label: "Open the AI Tool" }}>Learn who they are, how they differ, and where they find middle ground.</SectionLead>
         <AskChat compact prompts={SAMPLE_QUESTIONS} cycle={state.cycle} state={state.code} /> </div></section>); }
@@ -60,6 +62,3 @@ export function HomeMap() { const state = stateConfig(); const states = stateRow
   return (<section className="py-14" id="start-here" aria-labelledby="h-map"> <div className="wrap" id="map">
         <SectionLead id="h-map" title="Start here">Enter your ZIP code, or pick any state on the map.</SectionLead> <ZipFinder cycle={state.cycle} races={zipRaceIndex(state)} />
         <ElectionMap data={electionMapData(state)} states={states} usMap={stateRegions()} /></div></section>); }
-export function SectionLead({ id, title, children, more, }: { id: string; title: string; children?: ReactNode; more?: { href: string; label: string }; }) {
-  return <div className="flex flex-wrap justify-between items-center gap-4 mb-6"><div><h2 id={id}>{title}</h2>{children && <p className="muted mt-2">{children}</p>}</div>
-    {more && <TextLink href={more.href}>{more.label}</TextLink>}</div>; }

@@ -1,10 +1,19 @@
-import { pageMeta } from "@/lib/model"; import { loadRace, federalRaceTitle, allRaces } from "@/lib/view"; import type { Metadata } from "next"; import { notFound } from "next/navigation";
-import { hasFullGuide, stateConfig, stateForFederalRaceId, type FederalStateConfig } from "@/lib/model"; import { RaceGuide, FederalRacePage, raceShape } from "./RaceViews";
+import { pageMeta, hasFullGuide, stateConfig, stateForFederalRaceId } from "@/lib/model"; import { loadRace, federalRaceTitle, allRaces } from "@/lib/view"; import { recordPage } from "@/app/recordPage";
+import { RaceGuide, FederalRacePage, raceShape } from "./RaceViews";
 export const revalidate = 3600;
-type PageProps = { params: Promise<{ raceId: string }> };
-export function generateStaticParams() { return allRaces().map((race) => ({ raceId: race.raceId })); }
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> { const raceId = (await params).raceId; const race = loadRace(raceId); const federal = race ? null : federalState(raceId);
-  if (federal) { const title = federalRaceTitle(raceShape(raceId), federal.name); return pageMeta({ path: `/races/${raceId}`, title, description: `People who filed FEC Form 2 for ${title}, and who holds the seat now.`, }); } if (!race) return { title: "Race not found" };
-  return pageMeta({ title: `${race.title}, ${stateConfig().name}`, path: `/races/${race.raceId}`, description: `Everyone running for ${race.title} in ${stateConfig().name}, with sourced facts, positions and campaign money.`, }); }
-function federalState(raceId: string): FederalStateConfig | null { const state = stateForFederalRaceId(raceId); return state && !hasFullGuide(state) && raceId.startsWith(`${state.cycle}-`) ? state : null; }
-export default async function RacePage({ params }: PageProps) { const raceId = (await params).raceId; const race = loadRace(raceId); if (!race) { const state = federalState(raceId); if (state) return <FederalRacePage raceId={raceId} state={state} />; notFound(); } return <RaceGuide race={race} />; }
+function raceRecord(raceId: string) {
+  const race = loadRace(raceId);
+  if (race) return { race, raceId };
+  const state = stateForFederalRaceId(raceId);
+  return state && !hasFullGuide(state) && raceId.startsWith(`${state.cycle}-`) ? { state, raceId } : null;
+}
+const { generateStaticParams, generateMetadata, Page } = recordPage("raceId",
+  () => allRaces().map(race => race.raceId), raceRecord, "Race not found",
+  ({ race, state, raceId }) => {
+    if (race) return pageMeta({ title: `${race.title}, ${stateConfig().name}`, path: `/races/${race.raceId}`,
+      description: `Everyone running for ${race.title} in ${stateConfig().name}, with sourced facts, positions and campaign money.` });
+    const title = federalRaceTitle(raceShape(raceId), state.name);
+    return pageMeta({ path: `/races/${raceId}`, title, description: `People who filed FEC Form 2 for ${title}, and who holds the seat now.` });
+  },
+  ({ race, state, raceId }) => race ? <RaceGuide race={race} /> : <FederalRacePage raceId={raceId} state={state} />);
+export { generateStaticParams, generateMetadata, Page as default };

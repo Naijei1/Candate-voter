@@ -1,7 +1,7 @@
 "use client";
-import { Button } from "@/components/ui"; import { useEffect, useState, type ReactNode } from "react"; import { useSession } from "@/components/auth";
-import type { FollowType } from "@/lib/client"; import { followTarget, matches } from "@/lib/client"; import { Icon } from "@/components/ui";
-import { SAVED_EVENT, savedKeys, toast, setSaved, PLACE_EVENT, placeHref, readPlace, type Place } from "@/lib/hooks"; import { NavigationLink as Link } from "@/components/ui";
+import { Button, Icon, NavigationLink as Link } from "@/components/ui"; import { useEffect, useState, type ReactNode } from "react"; import { useSession } from "@/components/auth";
+import { type FollowType, followTarget, matches } from "@/lib/client";
+import { SAVED_EVENT, savedKeys, toast, setSaved, PLACE_EVENT, placeHref, readPlace, type Place } from "@/lib/hooks";
 function listen(events: string[], sync: () => void) { sync(); events.forEach(event => window.addEventListener(event, sync)); return () => events.forEach(event => window.removeEventListener(event, sync)); }
 export function FollowButton({ id, name, type, label = "Follow", className = "follow" }: { type?: FollowType; id: string; name: string; label?: string; className?: string }) {
   const { signedIn, follows, pending, updateFollow } = useSession(); const target = followTarget(id, type); const [local, setOn] = useState(false); const on = signedIn && follows ? follows.some(matches(target)) : local;

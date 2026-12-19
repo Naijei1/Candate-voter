@@ -1,3 +1,4 @@
+import directory from "../../data/client-directory.json";
 import { STATE_NAMES } from "./state-names";
 import type { PostalCode } from "./region";
 import { normalizeRegionId, seatCounts, senateClasses, electionHosts, displayZone } from "./region";
@@ -17,11 +18,13 @@ export type MapHints = { readonly fitPad: number; readonly localLatitude: boolea
 export const CYCLE = 2026;
 export const DEFAULT_STATE = "KY" satisfies StateCode;
 export function isStateCode(value: string): value is StateCode { return Object.prototype.hasOwnProperty.call(seatCounts, value); }
-export function stateFromParam(value: string | string[] | undefined | null): StateCode | null { const raw = normalizeRegionId("state", Array.isArray(value) ? value[0] : value) ?? ""; return isStateCode(raw) ? raw : null; }
+export const firstParam = (value: string | string[] | null | undefined) => Array.isArray(value) ? value[0] : value ?? undefined;
+export function stateFromParam(value: string | string[] | undefined | null): StateCode | null { const raw = normalizeRegionId("state", firstParam(value)) ?? ""; return isStateCode(raw) ? raw : null; }
 export function collapseRepeatedParty(text: string): string { return text.replace(/\b([A-Z][a-z]+(?:-[A-Z][a-z]+)*)(?:\s+\1)+\s+\(([A-Za-z][A-Za-z0-9/]{1,8})\)/g, "$1 ($2)"); }
 const DAY_FORMAT = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 export function calendarDay(value: string | Date, timeZone = displayZone(DEFAULT_STATE)): string { const text = value instanceof Date ? value.toISOString() : value.trim(); if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return text; const date = new Date(text); if (Number.isNaN(date.getTime())) { const match = /^(\d{4}-\d{2}-\d{2})/.exec(text); return match?.[1] ?? text; } return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(date); }
-export function dayLabel(value: string): string { const day = calendarDay(value); const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day); if (!match) return value; const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))); return DAY_FORMAT.format(date); }
+export const dayLabel = (value: string) => formatDay(value, DAY_FORMAT);
+export function formatDay(value: string, formatter: Intl.DateTimeFormat): string { const day = calendarDay(value); const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day); if (!match) return value; const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))); return formatter.format(date); }
 const postalNames: Record<string,string> = { ...STATE_NAMES, PR: "Puerto Rico", VI: "U.S. Virgin Islands", AS: "American Samoa", GU: "Guam", MP: "Northern Mariana Islands" };
 export function stateName(postal: string): string { return postalNames[postal] ?? postal; }
 export function isPostalState(value: string): boolean { return Object.prototype.hasOwnProperty.call(postalNames, value); }
@@ -65,7 +68,7 @@ export function settleZipLookup(lookup: Promise<ZipLookupResult>, timeoutMs = ZI
 export function normalizeZip(input: string): string | null { const match = ZIP.exec(input.trim()); return match?.[1] ?? null; }
 export function zipLookupErrorCopy(result: Extract<ZipLookupResult, { ok: false; }>): string { if (result.reason === "not_found") { return withZipNextStep(result.message ?? "No House district is published for that ZIP."); } if (result.reason === "bad_request") { return withZipNextStep(result.message ?? "Enter a 5-digit ZIP code."); } if (result.reason === "timeout") return "That lookup took too long."; if (result.reason === "bad_response") return "The lookup didn't return races we can show."; return "ZIP lookup isn't available right now."; }
 function withZipNextStep(message: string): string { const text = message.trim().replace(/[.]+$/, ""); return `${text}. Check the ZIP or pick a state below.`; }
-export const GOVERNOR_SOURCE_HOSTS: readonly string[] = ["azgovernor.gov","delaware.gov","evers.wi.gov","gov-pritzker-newsroom.prezly.com","gov.alaska.gov","gov.georgia.gov","gov.idaho.gov","gov.louisiana.gov","gov.nv.gov","gov.texas.gov","governor.alabama.gov","governor.arkansas.gov","governor.hawaii.gov","governor.iowa.gov","governor.ky.gov","governor.maryland.gov","governor.mo.gov","governor.mt.gov","governor.nc.gov","governor.nebraska.gov","governor.ohio.gov","governor.ri.gov","governor.sc.gov","governor.utah.gov","governor.vermont.gov","governor.wa.gov","governor.wv.gov","governor.wyo.gov","governorreeves.ms.gov","nj.gov","oklahoma.gov","portal.ct.gov","www.ca.gov","www.colorado.gov","www.flgov.com","www.governor.nd.gov","www.governor.ny.gov","www.governor.state.nm.us","www.governor.virginia.gov","www.in.gov","www.kansas.gov","www.maine.gov","www.mass.gov","www.michigan.gov","www.mn.gov","www.nga.org","www.oregon.gov","www.pa.gov","www.tn.gov"];
+export const GOVERNOR_SOURCE_HOSTS: readonly string[] = directory.governors;
 export type ChatSource = { title: string; url: string; as_of: string; };
 export type ChatMode = "factual" | "alignment";
 export type ChatAnswer = { outcome?: "answered" | "needs_clarification" | "coverage_gap" | "no_match" | "out_of_scope" | "advice_refused"; suggestions?: string[]; answer_markdown: string; sources: ChatSource[]; refused: boolean; mode?: ChatMode; refreshedAt?: string | null; };
@@ -77,9 +80,7 @@ export function labelForRaceId(raceId: string): string | null { const president 
 function isRaceSlug(value: string): boolean { return RACE_SLUG_EXACT.test(value.trim()); }
 export function displayText(text: string) { return collapseRepeatedParty(text.replace(/\((\w+), partyLabel: ([^)]+)\)/g, "$2 ($1)").replace(/partyLabel: */g, "").replace(/FEC Form 2 filings stored in this site's database/gi, "public FEC records")); }
 export type ChatFailureCode = "timeout" | "model_unavailable" | "incomplete";
-export const CHAT_TIMEOUT_MESSAGE = "The answer took too long. Try a narrower question.";
-export const CHAT_INCOMPLETE_MESSAGE = "The answer was incomplete. Try one race at a time.";
-export const CHAT_MODEL_UNAVAILABLE_MESSAGE = "The model is unavailable.";
+export const { CHAT_TIMEOUT_MESSAGE, CHAT_INCOMPLETE_MESSAGE, CHAT_MODEL_UNAVAILABLE_MESSAGE } = directory.chatMessages;
 export const MAX_CHAT_MESSAGE = 2000;
 export const THREAD_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,80}$/;
 export type ChatErrorKind = "bad_request" | "rate_limit" | "unavailable" | "network" | "timeout" | "model_unavailable" | "incomplete";
@@ -102,8 +103,7 @@ function chatFailureCode(data: unknown): ChatFailureCode | null { if (!data || t
 export function errorCopy(kind: ChatErrorKind, remainingSeconds: number | null): string { if (kind === "bad_request") return "Please shorten or rephrase your question (max 2,000 characters)."; if (kind === "rate_limit") { if (remainingSeconds != null && remainingSeconds > 0) { return `Too many questions right now — wait ${waitPhrase(remainingSeconds)} and retry.`; } if (remainingSeconds === 0) return "Too many questions right now. You can retry.";
     return "Too many questions right now — wait a minute and retry."; } if (kind === "network") return "Check your connection and try again."; if (kind === "timeout") return CHAT_TIMEOUT_MESSAGE; if (kind === "incomplete") return CHAT_INCOMPLETE_MESSAGE; if (kind === "model_unavailable") return CHAT_MODEL_UNAVAILABLE_MESSAGE; return "Answers are temporarily unavailable. Try again shortly."; }
 const APP_ORIGINS = new Set(["https://voter.naijei.com", "https://main.d253xhq1uabld3.amplifyapp.com"]);
-const SOURCE_HOSTS = new Set(["api.open.fec.gov", "docquery.fec.gov", "www.fec.gov", "apps.legislature.ky.gov", "elect.ky.gov", "governor.ky.gov", "govoteky.com", "ltgovernor.ky.gov", "treasury.ky.gov", "vrsws.sos.ky.gov", "web.sos.ky.gov", "www.ag.ky.gov", "www.auditor.ky.gov", "www.govote.ky.gov", "www.kyagr.com", "www.sos.ky.gov", "bioguide.congress.gov", "clerk.house.gov", "comer.house.gov", "guthrie.house.gov", "halrogers.house.gov", "oversight.house.gov",
-  "www.mcconnell.senate.gov", "www.paul.senate.gov", "www.senate.gov", "geocoding.geo.census.gov", "tigerweb.geo.census.gov", "www.census.gov", "ballotpedia.org", "charlesbookerky.org", "kentuckylantern.com", "www.courier-journal.com", "www.kentucky.com", "github.com", "whogoverns.org", "theunitedstates.io", "unitedstates.github.io", "www.usa.gov", ...GOVERNOR_SOURCE_HOSTS, ...electionHosts]);
+const SOURCE_HOSTS = new Set([...directory.sources, ...GOVERNOR_SOURCE_HOSTS, ...electionHosts]);
 function congressHost(hostname: string): boolean { return /^(?:[a-z0-9-]+\.)+(?:senate|house)\.gov$/.test(hostname); }
 export function citationLink(url: string, options: CitationOptions = {}): CitationView | null { const text = url.trim(); if (!text || text.length > 2_000 || /[\u0000-\u001F\s\\]/.test(text)) return null; if (text.startsWith("/") && !text.startsWith("//")) return { href: text, external: false }; let parsed: URL; try { parsed = new URL(text); } catch { return null; }
   if (parsed.username || parsed.password) return null; if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null; if (parsed.origin === options.origin || APP_ORIGINS.has(parsed.origin)) { const base = (options.basePath ?? "").replace(/\/+$/, ""); const path = base && (parsed.pathname === base || parsed.pathname.startsWith(`${base}/`)) ? parsed.pathname.slice(base.length) || "/" : parsed.pathname;
@@ -165,20 +165,22 @@ export function basePathFromEnv(env?: Record<string, string | undefined>): strin
 export function withBasePath(path: string, env?: Record<string, string | undefined>): string { const base = basePathFromEnv(env); const suffix = path.startsWith("/") ? path : `/${path}`; return `${base}${suffix}`; }
 const allowedHostnames = new Set(["voter.naijei.com", "main.d253xhq1uabld3.amplifyapp.com"]);
 export const cityPageviewEndpoint = "https://admin.naijei.com/api/city";
-const staticPaths = new Set(["/", "/accessibility", "/account", "/ask", "/ballot", "/candidates", "/contact", "/finance", "/finance/example", "/history", "/map", "/news", "/officeholders", "/privacy", "/sign-in", "/sources", "/states/ky", "/terms", "/updates"]);
-const routeTemplates: ReadonlyArray<readonly [RegExp, string]> = [[/^\/(account|users?|alerts?)\/.+$/, "/$1/:id"], [/^\/candidates\/[^/]+$/, "/candidates/:id"], [/^\/races\/[^/]+(\/compare)?$/, "/races/:id$1"], [/^\/finance\/committees\/[^/]+$/, "/finance/committees/:id"]];
+const staticPaths = new Set(directory.staticPaths);
+const routeTemplates: ReadonlyArray<readonly [RegExp, string]> = directory.routeTemplates.map(({ source, flags, replacement }) => [new RegExp(source, flags), replacement]);
 export function isGoatCounterHostname(hostname: string): boolean { return allowedHostnames.has(hostname); }
 export function normalizeGoatCounterPath(pathname: string, basePath = ""): string { const appPath = basePath && (pathname === basePath || pathname.startsWith(`${basePath}/`)) ? pathname.slice(basePath.length) : pathname; const path = appPath.split(/[?#]/, 1)[0].replace(/\/+$/, "") || "/"; if (staticPaths.has(path)) return path; for (const [pattern, template] of routeTemplates) { if (pattern.test(path)) return path.replace(pattern, template); } return "/:unknown"; }
 type CityPageviewBrowser = { location: Pick<Location, "hostname" | "protocol">; navigator: { doNotTrack?: string | null; globalPrivacyControl?: boolean; }; doNotTrack?: string | null; };
 export function sendCityPageview(path: string, browser: CityPageviewBrowser): void { const { location, navigator, doNotTrack } = browser; if (location.protocol !== "https:" || !isGoatCounterHostname(location.hostname)) return; if (navigator.doNotTrack === "1" || doNotTrack === "1" || navigator.globalPrivacyControl === true) return; void fetch(cityPageviewEndpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path }), credentials: "omit", referrerPolicy: "no-referrer", keepalive: true }).catch(() => {}); }
-type Section = { id: string; label: string; short: string; href: string; icon: IconName; };
-export const SECTIONS = [{"id":"map","label":"Election Map","short":"Map","href":"/states","icon":"map"},{"id":"ask","label":"AI Tool","short":"AI Tool","href":"/ask","icon":"ask"},{"id":"news","label":"News","short":"News","href":"/news","icon":"news"},{"id":"money","label":"Finances","short":"Finances","href":"/finance","icon":"money"},{"id":"races","label":"Races to Watch","short":"Races","href":"/races","icon":"star"},{"id":"compare","label":"Compare","short":"Compare","href":"/compare","icon":"swap"},{"id":"affects","label":"Affects Me","short":"Affects Me","href":"/affects-me","icon":"pin"},{"id":"media","label":"Podcast & Videos","short":"Videos","href":"/videos","icon":"play"}] as Section[];
+type Section = typeof directory.sections[number] & { icon: IconName };
+export function ordinal(n: number): string { const tail = n % 100 >= 11 && n % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th"; return `${n}${tail}`; }
+export const { mapLevels, newsLevels, newsLeans } = directory;
+export const SECTIONS = directory.sections as Section[];
 export const PRIMARY = SECTIONS.filter(({ id }) => ["map", "ask", "news", "money", "compare"].includes(id));
 export const MORE = SECTIONS.filter(item => !PRIMARY.includes(item));
 export function menuLabel(item: Section) { return ["media", "measures"].includes(item.id) ? item.label + " · Coming next" : item.label; }
 export type SectionId = (typeof SECTIONS)[number]["id"];
 export function section(id: SectionId): Section { return SECTIONS.find(item => item.id === id) as Section; }
-export const HOME_NAV = {"href":"/","label":"Home","short":"Home","icon":"home"} as Omit<Section,"id">;
+export const HOME_NAV = directory.home as Omit<Section,"id">;
 export const MOBILE_TAB_IDS = ["map", "ask", "news", "money"] as const satisfies ReadonlyArray<SectionId>;
 export function sectionOf(pathname: string): SectionId | null { if (/^\/races\/[^/]+\/compare(\/|$)/.test(pathname) || /^\/compare(\/|$)/.test(pathname)) return "compare"; if (/^\/(states|ballot|local)(\/|$)/.test(pathname)) return "map"; if (/^\/ask(\/|$)/.test(pathname)) return "ask"; if (/^\/news(\/|$)/.test(pathname)) return "news"; if (/^\/finance(\/|$)/.test(pathname)) return "money"; if (/^\/(races|candidates)(\/|$)/.test(pathname)) return "races";
   if (/^\/affects-me(\/|$)/.test(pathname)) return "affects"; if (/^\/videos(\/|$)/.test(pathname)) return "media"; if (/^\/measures(\/|$)/.test(pathname)) return "measures"; return null; }

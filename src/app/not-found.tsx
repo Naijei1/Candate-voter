@@ -1,4 +1,4 @@
-import { TextLink } from "@/components/ui"; import { PageShell } from "@/components/layout"; import type { Metadata } from "next"; import { Button } from "@/components/ui";
+import { TextLink, Button } from "@/components/ui"; import { PageShell } from "@/components/layout"; import type { Metadata } from "next";
 import { section } from "@/lib/model";
 export const metadata: Metadata = { title: "Page not found" };
 export default function NotFound() { return (<PageShell title="Page not found" lede="We can’t find that page. It may have moved." >

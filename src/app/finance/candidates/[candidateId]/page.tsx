@@ -1,8 +1,12 @@
-import { pageMeta } from "@/lib/model"; import type { Metadata } from "next"; import { notFound } from "next/navigation"; import { MoneyView } from "@/components/tv/MoneyView";
+import { pageMeta } from "@/lib/model"; import { recordPage } from "@/app/recordPage"; import { MoneyView } from "@/components/tv/money";
 import { allPeople, personView } from "@/lib/view";
 export const revalidate = 3600;
-type PageProps = { params: Promise<{ candidateId: string }> };
-export function generateStaticParams() { return allPeople().filter((person) => person.funding).map((person) => ({ candidateId: person.id })); }
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> { const person = personView((await params).candidateId); if (!person?.funding) return { title: "Campaign money" };
-  return pageMeta({ path: `/finance/candidates/${person.id}`, title: `Who gives to ${person.name}`, description: `Who gives to ${person.name}’s campaign, from Federal Election Commission reports.`, }); }
-export default async function MoneyPage({ params }: PageProps) { const person = personView((await params).candidateId); if (!person?.funding) notFound(); return <MoneyView person={{ ...person, funding: person.funding }} />; }
+function fundedPerson(id: string) {
+  const person = personView(id);
+  return person?.funding ? { ...person, funding: person.funding } : null;
+}
+const { generateStaticParams, generateMetadata, Page } = recordPage("candidateId",
+  () => allPeople().filter(person => person.funding).map(person => person.id), fundedPerson, "Campaign money",
+  person => pageMeta({ path: `/finance/candidates/${person.id}`, title: `Who gives to ${person.name}`, description: `Who gives to ${person.name}’s campaign, from Federal Election Commission reports.`, }),
+  person => <MoneyView person={person} />);
+export { generateStaticParams, generateMetadata, Page as default };

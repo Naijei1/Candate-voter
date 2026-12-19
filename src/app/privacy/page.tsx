@@ -1,6 +1,3 @@
-import { TextLink } from "@/components/ui"; import { PageShell } from "@/components/layout"; import { pageMeta } from "@/lib/model"; import { ExtLink } from "@/components/tv/ExtLink";
-export const metadata = pageMeta({ title: "Privacy", path: "/privacy" });
-export default function PrivacyPage() { return (<PageShell nested className="prose" crumbs={[{ href: "/", label: "Home" }, { label: "Privacy" }]} title="Privacy" > <ul className="flex flex-col gap-2 mb-6"> <li>Your county, follows and alert choices stay in this browser.</li>
-        <li>We never ask for your address and never sell personal information or use it for advertising.</li> <li>GoatCounter counts page views without cookies.</li>
-        <li><span>We record an approximate city from your IP address, then discard the address. We use no cookies for this.<ExtLink href="https://db-ip.com" className="flex min-h-11 w-fit items-center">IP Geolocation by DB-IP</ExtLink></span></li>
-        <li>Ask answers from our records and does not store your question.</li> <li>Error reports go to private review.</li> </ul> <h2 className="sec-t">Contact</h2> <p>See <TextLink href="/contact">Contact</TextLink> for questions.</p></PageShell>); }
+import { guidePage } from "../guidePage";
+const { metadata, View } = guidePage("privacy");
+export { metadata, View as default };

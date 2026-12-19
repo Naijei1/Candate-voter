@@ -1,5 +1,5 @@
 "use client";
-import React, { useRef, useState } from "react"; import { normalizeRegionId, regionState, type GeoRegion, type RegionKind } from "@/lib/region"; import { withBasePath } from "@/lib/client";
+import React, { useRef, useState } from "react"; import { normalizeRegionId, regionState, type GeoRegion, type RegionKind, nearestRegion } from "@/lib/region"; import { withBasePath } from "@/lib/client";
 
 export const GEO_TOKENS = { base: { fill: "#171E2E", stroke: "#2A364F", strokeWidth: 0.9 }, featured: { fill: "#1E2B45", stroke: "#3D5584", strokeWidth: 1 },
   hover: { fill: "#243456", stroke: "#6B8CE0", strokeWidth: 1.3 }, selected: { fill: "#3C5AA6", stroke: "#9BB6F7", strokeWidth: 1.8 },
@@ -9,7 +9,7 @@ export type GeoMapProps = {
   selected: string | null; onSelect: (id: string) => void; onZoom?: (id: string) => void; labels?: boolean;
 };
 const directions: Record<string, [number, number]> = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
-import { nearestRegion } from "@/lib/region"; export { nearestRegion };
+ export { nearestRegion };
 type BaseProps = Pick<GeoMapProps, "idBase" | "regions" | "onSelect" | "onZoom"> & {
   ordered: GeoRegion[];
   byId: Map<string, GeoRegion>;

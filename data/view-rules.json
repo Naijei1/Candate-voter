@@ -1,0 +1,74 @@
+{
+  "ITEM": "(?!(?:including|especially|not|such|and|or)\\b)[\\w'’$-]+(?:\\s+[\\w'’$-]+){0,2}",
+  "VERB": "(?:is|are|was|were|will|would|has|have|had|remains?|should|must|can|could|may|might)\\b",
+  "topics": [
+    {
+      "id": "finance",
+      "source": "\\b(raised|fundrais\\w*|campaign finance|spent|spending|donor|money|FEC)\\b",
+      "flags": "i"
+    },
+    {
+      "id": "pac",
+      "source": "\\b(PACs?|super PAC|outside (?:group|spending))\\b",
+      "flags": "i"
+    },
+    {
+      "id": "polls",
+      "source": "\\bpolls?\\b|\\bpolling\\b|\\bsurvey\\b",
+      "flags": "i"
+    },
+    {
+      "id": "debates",
+      "source": "\\bdebates?\\b|\\bforum\\b",
+      "flags": "i"
+    },
+    {
+      "id": "measures",
+      "source": "\\b(amendment|ballot measure|ballot question)\\b",
+      "flags": "i"
+    },
+    {
+      "id": "deadlines",
+      "source": "\\b(deadline|early voting|register|registration|absentee|polls open)\\b",
+      "flags": "i"
+    }
+  ],
+  "expressions": {
+    "REVEALING": {
+      "source": "\\b(rep\\.?-elect|senator-elect|congressman-elect|congresswoman-elect|wins?|won|winner|victor(?:y|ies|ious)|defeats?|defeated|unseats?|flips?|flipped|concedes?|conceded|re-?elected|elected|cruise to|blue wave|red wave|blue splash|landslide)\\b",
+      "flags": "i"
+    },
+    "FEDERAL": {
+      "source": "^U\\.S\\. (representative|senator)\\b",
+      "flags": "i"
+    },
+    "OFFICIAL_SOURCE": {
+      "source": "\\b(clerk|congress legislators|house biography|official house website|house oversight|legislative research|secretary of state|federal election commission|fec\\b|state board of elections|membership resolution)",
+      "flags": "i"
+    },
+    "CAMPAIGN_SOURCE": {
+      "source": "\\bcampaign\\b",
+      "flags": "i"
+    },
+    "LEGISLATURE": {
+      "source": "\\b(Kentucky (?:State )?Senate|Kentucky House|General Assembly|state legislature|state senate|state house)\\b",
+      "flags": "i"
+    },
+    "CONTEXT": {
+      "source": "^(?:at|in|during|on)\\b.{0,80}?,\\s+(said|says)\\b",
+      "flags": "i"
+    },
+    "OPENER": {
+      "source": "^(?:as|at|in|during|after|before|on|for|with|under|while|since)\\b",
+      "flags": "i"
+    },
+    "BOUNDARY": {
+      "source": "(;\\s+|,\\s+(?:and that|and|but|or|which|with|while|so)\\s+|,\\s+|\\s+(?:and that|so that|so|before|because|while|after|until|which)\\s+)",
+      "flags": "g"
+    },
+    "DANGLING": {
+      "source": "\\b(?:the|a|an|of|to|for|in|on|at|by|with|and|or|but|his|her|their|its|our|that|this|these|those|more|most|very)$",
+      "flags": "i"
+    }
+  }
+}

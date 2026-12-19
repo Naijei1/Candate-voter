@@ -1,0 +1,48 @@
+[
+  {
+    "path": "/admin",
+    "destination": "/",
+    "status": 308
+  },
+  {
+    "path": "/polls",
+    "destination": "/news",
+    "status": 308
+  },
+  {
+    "path": "/measures",
+    "destination": "/states/ky",
+    "status": 308
+  },
+  {
+    "path": "/media",
+    "destination": "/news",
+    "status": 308
+  },
+  {
+    "path": "/history",
+    "destination": "/officeholders",
+    "status": 308
+  },
+  {
+    "path": "/map",
+    "destination": "/",
+    "status": 307,
+    "hash": "map",
+    "lane": false
+  },
+  {
+    "path": "/updates",
+    "destination": "/news",
+    "status": 307,
+    "hash": "",
+    "lane": true
+  },
+  {
+    "path": "/finance/example",
+    "destination": "/finance",
+    "status": 307,
+    "hash": "",
+    "lane": false
+  }
+]

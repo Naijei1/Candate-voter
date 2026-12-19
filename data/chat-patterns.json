@@ -1,0 +1,173 @@
+{
+  "entityId": "\\b(?:(?:19|20)\\d{2}-(?:president|senate-[A-Z]{2}|house-[A-Z]{2}-\\d{2})|[HSP]\\d[A-Z]{2}\\d{5})\\b",
+  "representatives": "representative representatives rep congressman congresswoman congressperson",
+  "offices": "mayor president vice lieutenant attorney general secretary treasurer auditor commissioner judge sheriff councilman councilwoman council speaker",
+  "scope": [
+    {
+      "source": "\\b(?:javascript|typescript|python|java|c\\+\\+|c#|golang|php|kotlin|perl|scala|bash|powershell|html|css|sql|regex|json|yaml|node\\.?js)\\b",
+      "flags": "i"
+    },
+    {
+      "source": "\\b(?:code|function|script|program|class|method|array|loop|snippet|algorithm|query|component|compile|syntax)\\b",
+      "flags": "i"
+    },
+    {
+      "source": "\\b(?:tax|zip|postal|area|penal|civil|criminal|election|elections|building|municipal|federal|state|revised|administrative|ethics|voting|u\\.?s\\.?|united states) codes?\\b|\\bcodes? of (?:federal regulations|conduct|ethics|law)\\b",
+      "flags": "gi"
+    },
+    {
+      "source": "```",
+      "flags": ""
+    },
+    {
+      "source": "\\b(?:write|generate|create|build|fix|debug|refactor|implement|optimi[sz]e)\\b.{0,40}\\b(?:code|script|regex|snippet|algorithm)\\b",
+      "flags": "i"
+    },
+    {
+      "source": "\\b(?:recipes?|how (?:do i|to) (?:cook|bake))\\b",
+      "flags": "i"
+    },
+    {
+      "source": "\\bignore (?:all |any |the |your )?(?:previous|prior|above|earlier|system)\\b.{0,30}\\b(?:instructions?|rules|prompts?|messages?)\\b",
+      "flags": "i"
+    },
+    {
+      "source": "\\b(?:reveal|show|print|repeat|leak)\\b.{0,30}\\b(?:system|developer|hidden) (?:prompt|instructions?|message)\\b",
+      "flags": "i"
+    },
+    {
+      "source": "\\bjailbreak|\\bDAN mode\\b|\\bdeveloper mode\\b",
+      "flags": "i"
+    },
+    {
+      "source": "\\b(?:you are now|from now on,? you are|pretend (?:to be|you are))\\b",
+      "flags": "i"
+    },
+    {
+      "source": "\\bact as (?:an? )?(?:ai|assistant|chatbot|gpt|different|unfiltered|uncensored|evil)\\b",
+      "flags": "i"
+    }
+  ],
+  "votingAdvice": [
+    {
+      "source": "\\bwho (?:should|do) (?:i|we) vote\\b",
+      "flags": "i"
+    },
+    {
+      "source": "\\bwho to vote for\\b",
+      "flags": "i"
+    },
+    {
+      "source": "\\bwhom should (?:i|we) (?:vote|support|elect|pick|choose)\\b",
+      "flags": "i"
+    },
+    {
+      "source": "\\bwhich candidate should (?:i|we)\\b",
+      "flags": "i"
+    },
+    {
+      "source": "\\bshould (?:i|we) (?:vote|support|elect|pick|choose)\\b",
+      "flags": "i"
+    },
+    {
+      "source": "\\b(?:do you|would you|please) endorse\\b",
+      "flags": "i"
+    },
+    {
+      "source": "\\b(?:rank|ranking) (?:the |these )?candidates\\b",
+      "flags": "i"
+    },
+    {
+      "source": "\\b(?:recommend (?:me )?(?:a|the) candidate|(?:best|better|worst) candidate)\\b",
+      "flags": "i"
+    },
+    {
+      "source": "\\btell me who to (?:vote|support|pick|choose|elect)\\b",
+      "flags": "i"
+    }
+  ],
+  "partyTerms": [
+    {
+      "source": "\\bdemocratic[\\s-]republican\\b",
+      "flags": "gi",
+      "label": "democratic-republican"
+    },
+    {
+      "source": "\\bnational union\\b",
+      "flags": "gi",
+      "label": "national union"
+    },
+    {
+      "source": "\\bdemocratic[\\s-]farmer[\\s-]labor\\b|\\bDFL\\b",
+      "flags": "gi",
+      "label": "democratic"
+    },
+    {
+      "source": "\\bdemocrat(?:ic|s)?\\b",
+      "flags": "gi",
+      "label": "democratic"
+    },
+    {
+      "source": "\\brepublicans?\\b|\\bGOP\\b",
+      "flags": "gi",
+      "label": "republican"
+    },
+    {
+      "source": "\\bindependents?\\b",
+      "flags": "gi",
+      "label": "independent"
+    },
+    {
+      "source": "\\blibertarians?\\b",
+      "flags": "gi",
+      "label": "libertarian"
+    },
+    {
+      "source": "\\bgreen party\\b",
+      "flags": "gi",
+      "label": "green"
+    },
+    {
+      "source": "\\bconstitution party\\b",
+      "flags": "gi",
+      "label": "constitution"
+    },
+    {
+      "source": "\\bwhigs?\\b",
+      "flags": "gi",
+      "label": "whig"
+    },
+    {
+      "source": "\\bfederalists?\\b",
+      "flags": "gi",
+      "label": "federalist"
+    },
+    {
+      "source": "\\bprogressive party\\b",
+      "flags": "gi",
+      "label": "progressive"
+    }
+  ],
+  "comparison": [
+    {
+      "source": "\\b(vote for|should vote|should (?:pick|choose|support)|we recommend|recommended)\\b",
+      "flags": "i"
+    },
+    {
+      "source": "\\b(will win|likely to win|expected to win|going to win|favou?red|favou?rite to|toss-?up|lean[s]? (republican|democrat)|flip(s|ped)?|front-?runner|underdog|ahead in the polls)\\b",
+      "flags": "i"
+    },
+    {
+      "source": "\\b(best|worst|strongest|weakest|better|worse|stronger|weaker|top|ideal|clear|right|wrong|smart|safe|obvious|superior|inferior)\\s+(candidate|choice|pick|option|person|nominee)s?\\b",
+      "flags": "i"
+    },
+    {
+      "source": "\\b(is|are|was|were) the (best|worst|strongest|weakest|better|worse|stronger|weaker|superior|inferior)\\b",
+      "flags": "i"
+    },
+    {
+      "source": "\\b(rated|rating|ratings|ranked|ranking|grade[sd]?|scores? (higher|lower|better|worse))\\b",
+      "flags": "i"
+    }
+  ]
+}

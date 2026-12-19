@@ -1,0 +1,45 @@
+{
+  "pollsClose": "18:00",
+  "results": {
+    "live": {
+      "href": "https://vrsws.sos.ky.gov/liveresults/",
+      "label": "Election night results"
+    },
+    "official": {
+      "href": "https://elect.ky.gov/results/2020-2029/Pages/2026.aspx",
+      "label": "State Board of Elections results"
+    },
+    "sourceName": "KY State Board of Elections"
+  },
+  "filings": {
+    "name": "Kentucky Secretary of State",
+    "href": "https://web.sos.ky.gov/candidatefilings/Default.aspx?id=3"
+  },
+  "quickCounties": [
+    "Jefferson",
+    "Fayette",
+    "Kenton",
+    "Boone",
+    "Warren",
+    "Hardin"
+  ],
+  "electionOffice": {
+    "label": "Kentucky State Board of Elections"
+  },
+  "voterInfo": {
+    "href": "https://vrsws.sos.ky.gov/VIC/Default.aspx",
+    "label": "Kentucky Voter Information Center"
+  },
+  "map": {
+    "districts": "/geo/cd120/KY.json",
+    "counties": "/geo/counties/KY.json"
+  },
+  "mapHints": {
+    "fitPad": 4,
+    "localLatitude": true,
+    "compactLabelDistricts": [
+      "03"
+    ],
+    "hideHouseLegend": true
+  }
+}

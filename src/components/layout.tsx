@@ -1,8 +1,8 @@
 import { AccountMenu } from "@/components/auth"; import { Toast, YoursLink } from "@/components/tv/client/Follow";
-import { MobileNavigation, NavigationDrawer, PrimaryNav, SearchButton } from "./browser"; import { ReportButton, ReportDialog } from "@/components/tv/client/Report";
+import { MobileNavigation, NavigationDrawer, PrimaryNav, SearchButton } from "./browser"; import { ReportButton, ReportDialog } from "@/components/tv/widgets";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { Button, Crumb, Crumbs, DropdownMenu, Icon, NavigationLink as Link, TextLink } from "@/components/ui";
-import { dayLabel, stateConfig, statePath } from "@/lib/model"; import { HOME_NAV, MORE, MY_RACES, PRIMARY, SECTIONS, WHERE_TO_VOTE, menuLabel } from "@/lib/model";
+import { dayLabel, stateConfig, statePath, HOME_NAV, MORE, MY_RACES, PRIMARY, SECTIONS, WHERE_TO_VOTE, menuLabel } from "@/lib/model";
 import { Key, ReactNode } from "react"; export { MobileNavigation }; export { GoatCounter, ServiceWorker } from "./browser";
 export function WhereToVote({ className = "ui-btn ui-btn--secondary ui-btn--md" }: { className?: string }) { const info = stateConfig().voterInfo; return (<ExtLink className={className} href={info.href} label={info.label} icon><Icon name="pin" size="sm" />{WHERE_TO_VOTE}</ExtLink>); }
 const DATA_CHECKED = "2026-11-22";
@@ -40,16 +40,14 @@ export function SiteFooter() {
 
 export const sectionClasses = "sec";
 
-export const sectionTitleClasses = "sec-t";
 
 type SectionProps = { title: ReactNode; grouped?: boolean; subId?: string; sub?: ReactNode; id?: string; headingId?: string; action?: ReactNode; children: ReactNode; className?: string; titleClassName?: string; };
 
 export function Section({ title, grouped, subId, sub, id, headingId, action, children, className, titleClassName }: SectionProps) {
-  const heading = <h2 id={headingId} className={titleClassName ?? sectionTitleClasses}>{title}</h2>;
+  const heading = <h2 id={headingId} className={titleClassName ?? "sec-t"}>{title}</h2>;
   const lead = (<>{heading}{sub && <p id={subId} className="sec-sub">{sub}</p>}</>);
   return (<section id={id} aria-labelledby={headingId} className={className ?? sectionClasses}>{grouped || action ? (<div className="sec-head"><div>{lead}</div>{action}</div>) : lead}{children}</section>); }
 
-export { EmptyState, FilterBar, FilterField, FilterSelect } from "./filters";
 
 type Stat = { label: string; value: ReactNode; hint?: ReactNode };
 
@@ -78,13 +76,12 @@ export function PageHeader({ title, kicker, lede, actions }: PageShellProps) {
 
 export function PageShell({ headerClassName, nested, title, lede, kicker, crumbs, sources, actions, children, className = "", as: Wrapper = "div" }: PageShellProps) {
   const header = <PageHeader title={title} kicker={kicker} lede={lede} actions={actions} />;
-  return (<Wrapper className={`${wrapperClasses} ${nested ? "pt-10" : "page-root"} ${className}`}>{crumbs && <Crumbs items={crumbs} />}{headerClassName ? <div className={headerClassName}>{header}</div> : header}{children}{sources && <SourceFooter>{sources}</SourceFooter>}</Wrapper>); }
+  return (<Wrapper className={`${wrapperClasses} ${nested ? "pt-10" : "page-root"} ${className}`}>{crumbs && <Crumbs items={[{ href: "/", label: "Home" }, ...crumbs]} />}{headerClassName ? <div className={headerClassName}>{header}</div> : header}{children}{sources && <SourceFooter>{sources}</SourceFooter>}</Wrapper>); }
 
-export const srcdClasses = "srcd";
 
-type SourceFooterProps = { open?: boolean; id?: string; children: ReactNode; summary?: string; className?: string };
+type SourceFooterProps = { source?: boolean; open?: boolean; id?: string; children: ReactNode; summary?: string; className?: string };
 
-export function SourceFooter({ children, summary, className, id, open }: SourceFooterProps) { if (!summary) return <div id={id} className={className ?? "src muted mt-4"}>{children}</div>; return (<details open={open} className={className ?? srcdClasses}><summary>{summary}</summary>{children}</details>); }
+export function SourceFooter({ source, children, summary, className, id, open }: SourceFooterProps) { if (!summary) return <div id={id} className={className ?? "src muted mt-4"}>{source && "Source: "}{children}</div>; return (<details open={open} className={className ?? "srcd"}><summary>{summary}</summary>{children}</details>); }
 
 type Column<T> = { label: string; render: (row: T) => ReactNode; hideLabel?: boolean; rowHeader?: boolean; className?: string; headerClassName?: string; };
 

@@ -1,13 +1,13 @@
 "use client";
-import { Button, DropdownMenu, Icon, Input, TextLink } from "@/components/ui"; import { signOutAction } from "@/lib/actions"; import { savedNames } from "@/lib/hooks";
-import type { Follow, Target } from "@/lib/client"; import { deviceKey, matches } from "@/lib/client"; import { type ReactNode, useState, startTransition, useContext } from "react";
+import { Button, DropdownMenu, Icon, Input, TextLink } from "@/components/ui"; import { signOutAction } from "@/lib/actions"; import { savedNames, SessionContext, useAccount, followHref, useSignIn } from "@/lib/hooks";
+import { type Follow, type Target, deviceKey, matches } from "@/lib/client";  import { type ReactNode, useState, startTransition, useContext } from "react";
 export function SignOutForm() { const { clearSession } = useSession(); return (<form action={() => { clearSession(); return signOutAction(); }}><Button variant="ghost" size="sm" type="submit">Sign out</Button></form>); }
 export function AccountMenu({ drawer = false }: { drawer?: boolean; }) { const { signedIn, email, clearSession } = useSession(); const icon = <Icon name="user" size="sm" />;
   if (!signedIn || !email) { return drawer ? <TextLink href="/sign-in">Sign in</TextLink> : (<Button variant="secondary" size="sm" href="/sign-in" className="signin whitespace-nowrap">{icon}<span>Sign in</span></Button>); }
   const links = (<><p className="p-3">{email}</p><TextLink href="/account">My watchlist</TextLink><SignOutForm /></>);
   return drawer ? links : (<DropdownMenu label="Account" size="sm" triggerVariant="secondary" triggerClassName="signin whitespace-nowrap" trigger={<>{icon}<span>Account</span></>} align="end" header={<p className="ui-menu-h">{email}</p>} items={[ { kind: "link", label: "My watchlist", href: "/account", icon: "star" }, { kind: "divider" }, { kind: "button", label: "Sign out", onSelect: () => { clearSession(); startTransition(signOutAction); } } ]} />); }
 
-import { SessionContext, useAccount, followHref } from "@/lib/hooks";
+
 export const useSession = () => useContext(SessionContext);
 export function SessionProvider({ children }: { children: ReactNode }) {
   const account = useAccount();
@@ -29,7 +29,7 @@ export function AccountPanel({ email, states, follows, loadError, }: { email: st
         </ul>)}
       {message ? <p role="status" className="card mt-4">{message}</p> : null}</div>); }
 
-import { useSignIn } from "@/lib/hooks";
+
 export function SignInForm({ configured, googleError, googleUrl = null, returnTo }: { configured: boolean; googleError?: boolean; googleUrl?: string | null; returnTo?: string | null; }) {
   const { mode, setMode, email, setEmail, password, setPassword, code, setCode, message, busy, onSubmit } = useSignIn(returnTo);
   const banner = googleError && <p role="alert" className="card mt-4">Google sign-in didn&apos;t finish. Please try again.</p>;

@@ -1,17 +1,20 @@
 "use client";
 import { formatUrl } from "next/dist/shared/lib/router/utils/format-url";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
-import { useCorrection } from "@/lib/hooks";
-import { YoursLink } from "@/components/tv/client/Follow"; import type { PartyInfo } from "@/lib/client"; import { initials, withBasePath } from "@/lib/client";
-import { lockScroll, moveIndex, typeahead, useMenu, useSheet } from "@/lib/hooks"; import type { PersonView } from "@/lib/view"; import Link from "next/link";
+import { useCorrection, lockScroll, moveIndex, typeahead, useMenu, useSheet } from "@/lib/hooks";
+import { YoursLink } from "@/components/tv/client/Follow"; import { type PartyInfo, initials, withBasePath } from "@/lib/client";
+import type { PersonView } from "@/lib/view"; import Link from "next/link";
 
-import React, { type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ComponentProps, Fragment, type InputHTMLAttributes, type ReactNode, type Ref, type RefObject, type TextareaHTMLAttributes, useId, useState } from "react";
-export function PartyTag({ party, size, corner }: { party: PartyInfo; size?: "sm"; corner?: boolean }) {
-  const classes = ["ptag", party.key, size, corner ? "corner" : null].filter(Boolean).join(" ");
+import React, { type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ComponentProps, Fragment, type InputHTMLAttributes, type ReactNode, type Ref, type TextareaHTMLAttributes, useId, useState } from "react";
+export function PartyTag({ party, size }: { party: PartyInfo; size?: "sm" }) {
+  const classes = cx("ptag", party.key, size);
   return <span className={classes}>{party.tag}</span>; }
-export function Face({ person, size, eager }: { person: Pick<PersonView, "name" | "photo">; size?: "lg" | "sm"; eager?: boolean }) {
-  const src = person.photo?.small ?? person.photo?.src ?? null; return (<span className={["face", size, src ? null : "noimg"].filter(Boolean).join(" ")}>
-      <span className="ini">{initials(person.name)}</span>{src ? <img src={src} alt="" loading={eager ? "eager" : "lazy"} width={48} height={48} /> : null}</span> ); }
+export function Portrait({ width, height = width, alt = "", loading = "lazy", ...image }: ComponentProps<"img">) {
+  return <img {...image} alt={alt} loading={loading} width={width} height={height} />;
+}
+export function Face({ person, size, eager }: { person: Pick<PersonView, "name" | "photo">; size?: "lg"; eager?: boolean }) {
+  const src = person.photo?.small ?? person.photo?.src ?? null; return (<span className={cx("face", size, !src && "noimg")}>
+      <span className="ini">{initials(person.name)}</span>{src ? <Portrait src={src} alt="" loading={eager ? "eager" : "lazy"} width={48} /> : null}</span> ); }
 export type Crumb = { href?: string; label: string; yours?: boolean };
 export function Crumbs({ items }: { items: Crumb[] }) {
   const parent = [...items].reverse().find((item, index) => index > 0 && item.href); return (<nav className="crumbs" aria-label="Breadcrumb">
@@ -23,28 +26,25 @@ export function Crumbs({ items }: { items: Crumb[] }) {
               /</span> ) : null}
           {index === items.length - 1 || !item.href ? (<span aria-current="page">{item.label}</span> ) : item.yours ? (<YoursLink>{item.label}</YoursLink>
           ) : (<TextLink href={item.href}>{item.label}</TextLink> )}</Fragment> ))}</span></nav> ); }
-export function SectionHead({ id, title, more }: { id: string; title: string; more?: { href: string; label: string } }) { return (<div className="sec-head"><div>
-        <h2 id={id} className="sec-t">{title}</h2></div>{more ? (<NavigationLink className="viewall" href={more.href}>{more.label}
-          <Icon name="right" size="sm" /></NavigationLink> ) : null}</div> ); }
 export function Empty({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) { return (<div className="empty"><p className="empty-t">{title}</p>{children}
       {action}</div> ); }
 export function NextNote({ children, className }: { children: ReactNode; className?: string }) { return (<p className={`next-note${className ? ` ${className}` : ""}`}>
       <span className="eyebrow">Coming next</span><span>{children}</span></p> ); }
 export function WonTag() { return <span className="won">Won</span>; }
 
-export type SheetProps = { open: boolean; onClose: () => void; title: string; side?: "right" | "left" | "bottom"; children: ReactNode; footer?: ReactNode; initialFocus?: RefObject<HTMLElement | null>; closeOnNavigate?: boolean; };
+export type SheetProps = { open: boolean; onClose: () => void; title: string; children: ReactNode; };
 export { lockScroll, moveIndex };
 export function SheetTrigger({ label, icon, className, children }: {
   label: string; icon?: IconName; className?: string; children: (api: { open: boolean; setOpen: (v: boolean) => void; }) => ReactNode; }) {
   const [open, setOpen] = useState(false);
   return <><Button className={className} variant={icon ? "icon" : "secondary"} aria-label={label} aria-haspopup="dialog" aria-expanded={open} leadingIcon={icon}
     onClick={() => setOpen(true)} >{label}</Button>{children({ open, setOpen })}</>; }
-export function Sheet({ open, onClose, title, side = "right", children, footer, initialFocus, closeOnNavigate = true }: SheetProps) {
-  const { id, dialog } = useSheet(open, onClose, closeOnNavigate, initialFocus);
-  return <dialog className="ui-sheet" ref={dialog} data-side={side} aria-labelledby={id} onClose={() => { if (open) onClose(); }} onCancel={e => { e.preventDefault(); onClose(); }} onSubmit={e => { if (!e.defaultPrevented) onClose(); }}
-    onClick={e => { if (e.target === e.currentTarget || closeOnNavigate && (e.target as HTMLElement).closest("a[href]")) onClose(); }} ><div className="ui-sheet-h"><h2 id={id}>{title}</h2>
+export function Sheet({ open, onClose, title, children }: SheetProps) {
+  const { id, dialog } = useSheet(open, onClose);
+  return <dialog className="ui-sheet" ref={dialog} data-side="right" aria-labelledby={id} onClose={() => { if (open) onClose(); }} onCancel={e => { e.preventDefault(); onClose(); }} onSubmit={e => { if (!e.defaultPrevented) onClose(); }}
+    onClick={e => { if (e.target === e.currentTarget || (e.target as HTMLElement).closest("a[href]")) onClose(); }} ><div className="ui-sheet-h"><h2 id={id}>{title}</h2>
       <Button variant="icon" aria-label="Close" leadingIcon="close" onClick={onClose} /></div>
-    <div className="ui-sheet-b">{children}</div>{footer && <footer className="ui-sheet-f">{footer}</footer>}</dialog>; }
+    <div className="ui-sheet-b">{children}</div></dialog>; }
 
 export type TabItem = { id: string; label: ReactNode; panel?: ReactNode; count?: number; disabled?: boolean; };
 export type TabsProps = { panelId?: string; label: string; tabs: TabItem[]; value?: string; defaultValue?: string; onChange?: (id: string) => void; variant?: "underline" | "segmented"; size?: "sm" | "md"; idBase?: string; fullWidth?: boolean; };
@@ -166,24 +166,28 @@ export function cx(...parts: Array<string | false | null | undefined>): string {
 import paths from "../../data/icons.json";
 export type IconName = keyof typeof paths;
 export function Icon({ name, size, className }: { name: IconName; size?: "xs" | "sm" | "lg"; className?: string }) {
-  const classes = ["ic", size, className].filter(Boolean).join(" ");
+  const classes = cx("ic", size, className);
   return (<svg className={classes} viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={paths[name]} /></svg> ); }
 
 type FieldBase = { label: string; hideLabel?: boolean; hint?: string; error?: string; size?: "sm" | "md" | "lg"; fullWidth?: boolean; };
 export type InputProps = FieldBase & Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & { leadingIcon?: IconName; trailingSlot?: ReactNode; clearable?: boolean; onClear?: () => void; };
-export type TextareaProps = FieldBase & TextareaHTMLAttributes<HTMLTextAreaElement> & { autoGrow?: boolean; };
+export type TextareaProps = FieldBase & TextareaHTMLAttributes<HTMLTextAreaElement>;
 export function describedBy(id: string, hint?: string, error?: string) { return cx(hint && id + "-hint", error && id + "-error") || undefined; }
 export function Messages({ id, hint, error }: { id: string; hint?: string; error?: string; }) {
   return <>{hint && <p id={id + "-hint"} className="ui-hint">{hint}</p>}{error && <p id={id + "-error"} role="alert" className="ui-error"><Icon name="warn" />{error}</p>}</>; }
 function useField(id?: string, hint?: string, error?: string, description?: string) {
   const uid = useId(); id ??= uid;
   return { id, "aria-invalid": error ? true : undefined, "aria-describedby": cx(description, describedBy(id, hint, error)) || undefined }; }
+function Field({ label, hideLabel, hint, error, size, fullWidth, id, children }: FieldBase & { id: string; children: ReactNode }) {
+  return <div className={cx("ui-field", fullWidth && "w-full")} data-invalid={error || undefined} data-size={size}>
+    <label className={hideLabel ? "sr" : undefined} htmlFor={id}>{label}</label><div className="ui-input-wrap">{children}</div>
+    <Messages id={id} hint={hint} error={error} /></div>;
+}
 export function Input({ label, hideLabel, hint, error, size, fullWidth, leadingIcon, trailingSlot, clearable, onClear, className, onChange, ...props }: InputProps & {
   ref?: Ref<HTMLInputElement>; }) {
   const field = useField(props.id, hint, error, props["aria-describedby"]); const [mirror, setMirror] = useState(props.defaultValue);
   if (props.type === "hidden") return <input {...props} />;
-  return <div className={cx("ui-field", fullWidth && "w-full")} data-invalid={error || undefined} data-size={size}>
-    <label className={hideLabel ? "sr" : undefined} htmlFor={field.id}>{label}</label><div className="ui-input-wrap">{leadingIcon && <Icon name={leadingIcon} />}
+  return <Field {...{ label, hideLabel, hint, error, size, fullWidth }} id={field.id}>{leadingIcon && <Icon name={leadingIcon} />}
       <input {...props} {...field}
         aria-invalid={field["aria-invalid"] ?? props["aria-invalid"]} className={cx("ui-input", className)} onChange={event => { if (clearable) setMirror(event.target.value); onChange?.(event); }} />
       {clearable && String(props.value ?? mirror ?? "") !== "" && <Button variant="icon" size="sm" leadingIcon="close" aria-label="Clear" disabled={props.disabled || props.readOnly} onClick={event => {
@@ -191,14 +195,11 @@ export function Input({ label, hideLabel, hint, error, size, fullWidth, leadingI
           if (onClear) onClear(); else { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, "");
             input.dispatchEvent(new Event("input", { bubbles: true })); }
           setMirror(""); input.focus(); }} />}
-      {trailingSlot}</div><Messages {...field} hint={hint} error={error} /></div>; }
-export function Textarea({ label, hideLabel, hint, error, size, fullWidth, autoGrow, className, onInput, ...props }: TextareaProps & { ref?: Ref<HTMLTextAreaElement>; }) {
+      {trailingSlot}</Field>; }
+export function Textarea({ label, hideLabel, hint, error, size, fullWidth, className, ...props }: TextareaProps & { ref?: Ref<HTMLTextAreaElement>; }) {
   const field = useField(props.id, hint, error, props["aria-describedby"]);
-  return <div className={cx("ui-field", fullWidth && "w-full")} data-invalid={error || undefined} data-size={size}>
-    <label className={hideLabel ? "sr" : undefined} htmlFor={field.id}>{label}</label><div className="ui-input-wrap">
-      <textarea {...props} {...field} aria-invalid={field["aria-invalid"] ?? props["aria-invalid"]} className={cx("ui-input ui-textarea", className)} onInput={e => {
-          if (autoGrow) { const el = e.currentTarget; el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; }
-          onInput?.(e); }} /></div><Messages {...field} hint={hint} error={error} /></div>; }
+  return <Field {...{ label, hideLabel, hint, error, size, fullWidth }} id={field.id}>
+      <textarea {...props} {...field} aria-invalid={field["aria-invalid"] ?? props["aria-invalid"]} className={cx("ui-input ui-textarea", className)} /></Field>; }
 
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "icon";
@@ -217,3 +218,7 @@ export function Button({ variant, size, fullWidth, className, loading, leadingIc
   if (disabled || loading) return <a {...link} {...attrs} onClick={undefined} aria-disabled tabIndex={-1}>{content}</a>;
   if (!reloadDocument && !external && /^(?:\/(?!\/)|#|\?)/.test(href)) return <NavigationLink {...link} {...attrs} href={href}>{content}</NavigationLink>;
   return <a {...link} {...attrs} href={href} {...external && { target: "_blank", rel: "noopener noreferrer" }}>{content}{external && <Icon name="ext" />}</a>; }
+
+export function FilterSelect({ all, options, ...props }: SelectProps & { all?: string }) {
+  return <div className="field "><Select {...props} options={all ? [{ value: "", label: all }, ...options] : options} /></div>;
+}

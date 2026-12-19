@@ -60,7 +60,7 @@ class DynamoVoterRepository { readonly liveReads = true; constructor(private rea
 function decodeRows<T>(items: Record<string, unknown>[], decode: (item: Record<string, unknown>) => T | null): T[] { return items.map(decode).filter((row): row is T => row !== null); }
 export function isLiveRepository(repo: object): boolean { return "liveReads" in repo && (repo as { liveReads?: boolean; }).liveReads === true; }
 function throwIfAborted(signal: AbortSignal | undefined): void { if (!signal?.aborted) return; const error = new Error("The operation was aborted"); error.name = "AbortError"; throw error; }
-function asRecord(value: unknown): Record<string, unknown> | null { if (!value || typeof value !== "object" || Array.isArray(value)) return null; return value as Record<string, unknown>; }
+export function asRecord(value: unknown): Record<string, unknown> | null { if (!value || typeof value !== "object" || Array.isArray(value)) return null; return value as Record<string, unknown>; }
 function correctionFields(row: StoredCorrection) { const initial: CorrectionEvent = { at: row.createdAt, by: "public", status: "new" }; return { status: row.status ?? "new", statusLog: row.statusLog?.length ? row.statusLog : [initial] }; }
 function select<T>(rows: Map<string, T>, include: (row: T) => boolean, order: (a: T, b: T) => number) { return [...rows.values()].filter(include).sort(order).map(row => clone(row)); }
 export class MemoryVoterRepository implements VoterRepository { private readonly races = new Map<string, Race>(); private readonly candidates = new Map<string, Candidate>(); private readonly filings = new Map<string, Filing>(); private readonly superseded = new Set<string>(); private watermark: IngestWatermark | null = null; readonly corrections: StoredCorrection[] = [];
@@ -73,10 +73,15 @@ function clone<T>(value: T): T { return structuredClone(value); }
 export function logReadError(operation: string, error: unknown): void { const name = error instanceof Error ? error.name : "Error"; const message = error instanceof Error ? error.message : "unknown error"; console.error(`DynamoDB ${operation} failed: ${name}: ${message}`); } export const readRacePartition = memoizeRead((cycle: number) => createDynamoRepository().listRacesByCycle(cycle), error => logReadError("listRacesByCycle", error)); type RaceReader = Pick<VoterRepository, "listRacesByCycle">;
 export async function loadStoredRaces(repo: RaceReader, cycles: readonly number[]) { const groups = await Promise.all(cycles.map(year => repo.listRacesByCycle(year))); return visibleRaces(groups.flat()); }
 export function filterRaces(races: readonly Race[], { state, office }: ExpectedRaceFilter) { return races.filter(race => (!state || race.state === state) && (!office || race.office === office)); }
-export async function loadPublicCandidate(repo: Pick<VoterRepository, "getCandidate">, id: string) { const candidate = await repo.getCandidate(id); return candidate ? presentCandidate(candidate) : null; }
+async function candidateRecord<T>(repo: Pick<VoterRepository, "getCandidate">, id: string, present: (row: Candidate) => T) {
+  const candidate = await repo.getCandidate(id);
+  return candidate ? present(candidate) : null;
+}
+export const loadPublicCandidate = (repo: Pick<VoterRepository, "getCandidate">, id: string) => candidateRecord(repo, id, presentCandidate);
 export async function storedCycle(repo: RaceReader, cycle: number) { return (await loadStoredRaces(repo, [cycle])).filter(row => raceMatchesCycle(row, cycle)); }
 export async function loadCycleRaces(repo: Pick<VoterRepository, "listRacesByCycle">, cycle: number): Promise<Race[]> { const stored = await storedCycle(repo, cycle); return appendExpectedRaces(stored, [cycle]).map(signalRace); } export const readRace = cache((raceId: string) => loadVisibleRace(createDynamoRepository(), raceId));
-async function loadCleanCandidate(repo: Pick<VoterRepository, "getCandidate">, candidateId: string) { const candidate = await repo.getCandidate(candidateId); return candidate ? cleanCandidate(candidate) : null; } export const readCandidate = cache((candidateId: string) => loadCleanCandidate(createDynamoRepository(), candidateId)); export const readWatermark = cache(() => createDynamoRepository().getWatermark());
+export const readCandidate = cache((id: string) => candidateRecord(createDynamoRepository(), id, cleanCandidate));
+export const readWatermark = cache(() => createDynamoRepository().getWatermark());
 export async function loadCandidateFilings(repo: Pick<VoterRepository, "listFilingsForCandidate">, candidateId: string) { return collapseIdenticalFilings(await repo.listFilingsForCandidate(candidateId)); }
 export async function loadRaceIndex(repo: Pick<VoterRepository, "listRacesByCycle">, cycles: readonly number[], filter: ExpectedRaceFilter) { const rows = await loadStoredRaces(repo, cycles); return filterRaces(appendExpectedRaces(rows, cycles, filter), filter); } const DAY_MS = 86_400_000; const COUNTER_TIMEOUT_MS = 1_500;
 export const DAILY_LIMIT_MESSAGE = "Ask is busy today. Try again tomorrow."; type CounterClient = { send(command: UpdateCommand, options: { abortSignal: AbortSignal; }): Promise<{ Attributes?: Record<string, unknown>; }>; }; let client: CounterClient | undefined;

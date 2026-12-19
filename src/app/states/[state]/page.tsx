@@ -1,4 +1,4 @@
-import { pageMeta } from "@/lib/model"; import type { Metadata } from "next"; import { notFound, permanentRedirect } from "next/navigation"; import { stateName, enabledStates, hasFullGuide, isStateCode, stateConfig, type StateConfig } from "@/lib/model";
+import { pageMeta, stateName, enabledStates, hasFullGuide, isStateCode, stateConfig, type StateConfig } from "@/lib/model"; import type { Metadata } from "next"; import { notFound, permanentRedirect } from "next/navigation";
 import { normalizeRegionId } from "@/lib/region"; import { CoveredState, FederalState } from "./StateViews";
 export const dynamicParams = true;
 export const revalidate = 3600;

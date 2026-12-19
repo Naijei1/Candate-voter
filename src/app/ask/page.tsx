@@ -4,7 +4,7 @@ import { Button } from "@/components/ui";
 import { AskChat } from "@/components/chat";
 import { PageShell } from "@/components/layout";
 import { SAMPLE_QUESTIONS } from "@/components/tv/home/HomeView";
-import { AskEntry, AskStateName } from "@/components/tv/client/AskEntry";
+import { AskEntry, AskStateName } from "@/components/tv/widgets";
 
 export const dynamic = "force-static";
 export const metadata = pageMeta({ title: "AI Tool", path: "/ask" });
@@ -14,7 +14,7 @@ export default function AskPage() {
     state.code, hasFullGuide(state) ? SAMPLE_QUESTIONS : federalAskQuestions(state)
   ]));
   const lede = <>Ask about candidates, members of Congress, local offices and elections in <Suspense fallback={stateConfig().name}><AskStateName /></Suspense> or any other state.</>;
-  return <PageShell title="AI Tool" crumbs={[{href:"/",label:"Home"},{label:"AI Tool"}]} lede={lede}>
+  return <PageShell title="AI Tool" crumbs={[{label:"AI Tool"}]} lede={lede}>
     <div className="mt-8">
       <Suspense fallback={<AskChat prompts={SAMPLE_QUESTIONS} />}>
         <AskEntry prompts={prompts} />

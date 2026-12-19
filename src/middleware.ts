@@ -2,35 +2,44 @@ import { NextResponse, type NextRequest } from "next/server";
 import { stateFromParam, enabledStates } from "./lib/model";
 import { cognitoSettings, InvalidRefreshTokenError, refreshIdToken, ID_COOKIE, ID_MAX_AGE, REFRESH_COOKIE, sessionCookie, shouldRefresh } from "./lib/auth";
 
-const redirects = new Map(Object.entries({ "/admin": "/", "/polls": "/news", "/measures": "/states/ky", "/media": "/news", "/history": "/officeholders" }));
+import rules from "../data/redirects.json";
+
+const redirects = new Map(rules.map(rule => [rule.path, rule]));
 export async function middleware(request: NextRequest) {
   const url = request.nextUrl.clone();
   const path = url.pathname.replace(/\/$/, "");
   const local = /^\/states\/([a-z]{2})\/local-governments$/i.exec(path);
-  if (local) {
-    url.pathname = "/states/" + local[1].toLowerCase();
-    url.hash = "local";
-    if (local[1].toLowerCase() === "ky") url.searchParams.set("view", "local");
+  function stateRedirect(code: string | null, section: string) {
+    url.pathname = code ? "/states/" + code.toLowerCase() : "/states";
+    if (code?.toLowerCase() === "ky" && section === "local") url.searchParams.set("view", "local");
+    url.hash = code && /^(races|delegation|incoming|local|news)$/.test(section) ? section : "";
     return NextResponse.redirect(url, 308);
   }
-  const destination = redirects.get(path);
-  if (destination) {
-    url.pathname = destination;
-    return NextResponse.redirect(url, 308);
+  if (local) return stateRedirect(local[1], "local");
+  const rule = redirects.get(path);
+  if (rule && (rule.status === 308 || path === url.pathname)) {
+    url.pathname = rule.destination;
+    if (rule.status === 307) {
+      url.search = rule.lane && url.searchParams.get("lane") === "reporting" ? "lane=reporting" : "";
+      url.hash = rule.hash ?? "";
+    }
+    return NextResponse.redirect(url, rule.status);
   }
   if (path === "/states/go") {
     const code = stateFromParam(url.searchParams.get("state"));
     const section = url.searchParams.get("to") ?? "";
-    url.pathname = code ? "/states/" + code.toLowerCase() : "/states";
     url.search = "";
-    if (code === "KY" && section === "local") url.searchParams.set("view", "local");
-    url.hash = code && /^(races|delegation|incoming|local|news)$/.test(section) ? section : "";
-    return NextResponse.redirect(url, 308);
+    return stateRedirect(code, section);
   }
-  const moved = legacyRedirect(request);
-  if (moved) return moved;
-  const alias = stateAliasRedirect(request);
-  if (alias) return alias;
+  const match = /^\/states\/([^/]+)\/?$/.exec(url.pathname);
+  if (match) {
+    const raw = decodeSlug(match[1]);
+    const slug = raw && aliases.get(stateSlug(raw));
+    if (slug && raw !== slug) {
+      url.pathname = "/states/" + slug;
+      return NextResponse.redirect(url, 308);
+    }
+  }
   const refreshToken = request.cookies.get(REFRESH_COOKIE)?.value;
   if (!refreshToken || !shouldRefresh(request.cookies.get(ID_COOKIE)?.value, refreshToken)) {
     return NextResponse.next();
@@ -55,45 +64,11 @@ export async function middleware(request: NextRequest) {
   }
 }
 
-function legacyRedirect(request: NextRequest) {
-  const path = request.nextUrl.pathname;
-  if (path !== "/map" && path !== "/updates" && path !== "/finance/example") return null;
-  const url = request.nextUrl.clone();
-  if (path === "/map") {
-    url.pathname = "/";
-    url.search = "";
-    url.hash = "map";
-    return NextResponse.redirect(url, 307);
-  }
-  if (path === "/updates") {
-    const lane = url.searchParams.get("lane") === "reporting" ? "reporting" : "";
-    url.pathname = "/news";
-    url.search = lane ? "lane=reporting" : "";
-    url.hash = "";
-    return NextResponse.redirect(url, 307);
-  }
-  url.pathname = "/finance";
-  url.search = "";
-  url.hash = "";
-  return NextResponse.redirect(url, 307);
+const stateSlug = (name: string) => name.toLowerCase().replaceAll(" ", "-");
+function decodeSlug(value: string) {
+  try { return decodeURIComponent(value); } catch { return null; }
 }
-
-function stateAliasRedirect(request: NextRequest) {
-  const match = /^\/states\/([^/]+)\/?$/.exec(request.nextUrl.pathname);
-  if (!match) return null;
-  let raw = match[1];
-  try {
-    raw = decodeURIComponent(raw);
-  } catch {
-    return null;
-  }
-  const slug = raw.toLowerCase().replaceAll(" ", "-");
-  const state = enabledStates().find((row) => row.slug === slug || row.name.toLowerCase().replaceAll(" ", "-") === slug);
-  if (!state || raw === state.slug) return null;
-  const url = request.nextUrl.clone();
-  url.pathname = `/states/${state.slug}`;
-  return NextResponse.redirect(url, 308);
-}
+const aliases = new Map(enabledStates().flatMap(({ name, slug }) => [[slug, slug], [stateSlug(name), slug]] as const));
 
 export const config = {
   matcher: [

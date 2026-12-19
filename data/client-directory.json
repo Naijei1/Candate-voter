@@ -1,0 +1,228 @@
+{
+  "governors": [
+    "azgovernor.gov",
+    "delaware.gov",
+    "evers.wi.gov",
+    "gov-pritzker-newsroom.prezly.com",
+    "gov.alaska.gov",
+    "gov.georgia.gov",
+    "gov.idaho.gov",
+    "gov.louisiana.gov",
+    "gov.nv.gov",
+    "gov.texas.gov",
+    "governor.alabama.gov",
+    "governor.arkansas.gov",
+    "governor.hawaii.gov",
+    "governor.iowa.gov",
+    "governor.ky.gov",
+    "governor.maryland.gov",
+    "governor.mo.gov",
+    "governor.mt.gov",
+    "governor.nc.gov",
+    "governor.nebraska.gov",
+    "governor.ohio.gov",
+    "governor.ri.gov",
+    "governor.sc.gov",
+    "governor.utah.gov",
+    "governor.vermont.gov",
+    "governor.wa.gov",
+    "governor.wv.gov",
+    "governor.wyo.gov",
+    "governorreeves.ms.gov",
+    "nj.gov",
+    "oklahoma.gov",
+    "portal.ct.gov",
+    "www.ca.gov",
+    "www.colorado.gov",
+    "www.flgov.com",
+    "www.governor.nd.gov",
+    "www.governor.ny.gov",
+    "www.governor.state.nm.us",
+    "www.governor.virginia.gov",
+    "www.in.gov",
+    "www.kansas.gov",
+    "www.maine.gov",
+    "www.mass.gov",
+    "www.michigan.gov",
+    "www.mn.gov",
+    "www.nga.org",
+    "www.oregon.gov",
+    "www.pa.gov",
+    "www.tn.gov"
+  ],
+  "staticPaths": [
+    "/",
+    "/accessibility",
+    "/account",
+    "/ask",
+    "/ballot",
+    "/candidates",
+    "/contact",
+    "/finance",
+    "/finance/example",
+    "/history",
+    "/map",
+    "/news",
+    "/officeholders",
+    "/privacy",
+    "/sign-in",
+    "/sources",
+    "/states/ky",
+    "/terms",
+    "/updates"
+  ],
+  "sources": [
+    "api.open.fec.gov",
+    "docquery.fec.gov",
+    "www.fec.gov",
+    "apps.legislature.ky.gov",
+    "elect.ky.gov",
+    "governor.ky.gov",
+    "govoteky.com",
+    "ltgovernor.ky.gov",
+    "treasury.ky.gov",
+    "vrsws.sos.ky.gov",
+    "web.sos.ky.gov",
+    "www.ag.ky.gov",
+    "www.auditor.ky.gov",
+    "www.govote.ky.gov",
+    "www.kyagr.com",
+    "www.sos.ky.gov",
+    "bioguide.congress.gov",
+    "clerk.house.gov",
+    "comer.house.gov",
+    "guthrie.house.gov",
+    "halrogers.house.gov",
+    "oversight.house.gov",
+    "www.mcconnell.senate.gov",
+    "www.paul.senate.gov",
+    "www.senate.gov",
+    "geocoding.geo.census.gov",
+    "tigerweb.geo.census.gov",
+    "www.census.gov",
+    "ballotpedia.org",
+    "charlesbookerky.org",
+    "kentuckylantern.com",
+    "www.courier-journal.com",
+    "www.kentucky.com",
+    "github.com",
+    "whogoverns.org",
+    "theunitedstates.io",
+    "unitedstates.github.io",
+    "www.usa.gov"
+  ],
+  "sections": [
+    {
+      "id": "map",
+      "label": "Election Map",
+      "short": "Map",
+      "href": "/states",
+      "icon": "map"
+    },
+    {
+      "id": "ask",
+      "label": "AI Tool",
+      "short": "AI Tool",
+      "href": "/ask",
+      "icon": "ask"
+    },
+    {
+      "id": "news",
+      "label": "News",
+      "short": "News",
+      "href": "/news",
+      "icon": "news"
+    },
+    {
+      "id": "money",
+      "label": "Finances",
+      "short": "Finances",
+      "href": "/finance",
+      "icon": "money"
+    },
+    {
+      "id": "races",
+      "label": "Races to Watch",
+      "short": "Races",
+      "href": "/races",
+      "icon": "star"
+    },
+    {
+      "id": "compare",
+      "label": "Compare",
+      "short": "Compare",
+      "href": "/compare",
+      "icon": "swap"
+    },
+    {
+      "id": "affects",
+      "label": "Affects Me",
+      "short": "Affects Me",
+      "href": "/affects-me",
+      "icon": "pin"
+    },
+    {
+      "id": "media",
+      "label": "Podcast & Videos",
+      "short": "Videos",
+      "href": "/videos",
+      "icon": "play"
+    }
+  ],
+  "home": {
+    "href": "/",
+    "label": "Home",
+    "short": "Home",
+    "icon": "home"
+  },
+  "newsLevels": {
+    "federal": "Federal",
+    "state": "State",
+    "local": "Local"
+  },
+  "newsLeans": {
+    "liberal": "Liberal",
+    "conservative": "Conservative"
+  },
+  "mapLevels": [
+    {
+      "id": "federal",
+      "label": "Federal"
+    },
+    {
+      "id": "officers",
+      "label": "State Officers"
+    },
+    {
+      "id": "local",
+      "label": "Local"
+    }
+  ],
+  "routeTemplates": [
+    {
+      "source": "^\\/(account|users?|alerts?)\\/.+$",
+      "flags": "",
+      "replacement": "/$1/:id"
+    },
+    {
+      "source": "^\\/candidates\\/[^/]+$",
+      "flags": "",
+      "replacement": "/candidates/:id"
+    },
+    {
+      "source": "^\\/races\\/[^/]+(\\/compare)?$",
+      "flags": "",
+      "replacement": "/races/:id$1"
+    },
+    {
+      "source": "^\\/finance\\/committees\\/[^/]+$",
+      "flags": "",
+      "replacement": "/finance/committees/:id"
+    }
+  ],
+  "chatMessages": {
+    "CHAT_TIMEOUT_MESSAGE": "The answer took too long. Try a narrower question.",
+    "CHAT_INCOMPLETE_MESSAGE": "The answer was incomplete. Try one race at a time.",
+    "CHAT_MODEL_UNAVAILABLE_MESSAGE": "The model is unavailable."
+  }
+}
