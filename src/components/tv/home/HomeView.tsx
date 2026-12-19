@@ -12,7 +12,7 @@ export function HomeHero() {
   const state = stateConfig();
   const metrics = heroTelemetry();
   return <>
-    <section className="hero text-center px-5" id="hero">
+    <section className="hero" id="hero">
       <HeroFilm targetId="hero" />
       <div className="wrap">
         <h1 className="display-hero" translate="no">THE VOTE</h1>
@@ -42,8 +42,8 @@ export const SAMPLE_QUESTIONS = [ "How much has each Senate candidate raised?", 
 export function HomeAsk() { const state = stateConfig(); return (<section className="py-14 bg-band" id="ask" aria-labelledby="h-ask"> <div className="wrap">
         <SectionLead id="h-ask" title="Ask about any candidate" more={{ href: section("ask").href, label: "Open the AI Tool" }}>Learn who they are, how they differ, and where they find middle ground.</SectionLead>
         <AskChat compact prompts={SAMPLE_QUESTIONS} cycle={state.cycle} state={state.code} /> </div></section>); }
-export function WatchCardView({ card }: { card: WatchCard }) { return <li className="card space-y-3"><h3><Link href={`/races/${card.raceId}`}>{card.title}</Link></h3>
-    {card.pair.map(person => <p key={person.name}>{person.name} <span className="muted">{person.partyTag}{person.won && " · Won"}</span></p>)} <p className="muted">{card.reason}</p></li>; }
+export function WatchCardView({ card }: { card: WatchCard }) { return <li className="card flex flex-col gap-3"><h3><Link href={`/races/${card.raceId}`}>{card.title}</Link></h3>
+    {card.pair.map(person => <p key={person.name}>{person.name} <span className="muted">{person.partyTag}{person.won && " · Won"}</span></p>)} <p className="muted mt-auto">{card.reason}</p></li>; }
 export function HomeRaces() { const cards = racesToWatch().slice(0, 3); return (<section className="py-14" id="races" aria-labelledby="h-races"> <div className="wrap">
         <SectionLead id="h-races" title="Races to watch" more={{ href: section("races").href, label: "All races" }}>Open seats first, then the races with the most money.</SectionLead>
         <ul className="grid gap-5 md:grid-cols-3" role="list">{cards.map((card) => (<WatchCardView key={card.raceId} card={card} />))}</ul></div></section>); }
@@ -53,8 +53,8 @@ export function HomeCompare({ lead = true }: { lead?: boolean }) { const state =
         {lead ? (<SectionLead id="h-compare" title="Compare two candidates" more={{ href: section("compare").href, label: "Compare any two" }}>What each candidate said on the same five issues, side by side, with the source for every line.</SectionLead>) : (<h2 id="h-compare" className="sr">Compare two candidates</h2>)}
         <ComparePreview issues={data.issues} races={data.races} initial={initial} /></div></section>); }
 export async function HomeNews() { const items = (await newsFeed()).slice(0,3); return <section id="news" className="wrap py-14"><SectionLead id="h-news" title="News" more={{href:"/news", label:"All headlines"}} />
-    <div className="grid gap-5 md:grid-cols-3">{items.map(item => <article key={item.url} className="card space-y-3">
-      <h3><ExtLink href={item.url}>{item.title}</ExtLink></h3><p className="muted">{item.source} · {dayLabel(item.date)} · {feedLean(item).label}</p></article>)}</div>
+    <div className="grid gap-5 md:grid-cols-3">{items.map(item => <article key={item.url} className="card flex flex-col gap-3">
+      <h3><ExtLink href={item.url}>{item.title}</ExtLink></h3><p className="muted mt-auto">{item.source} · {dayLabel(item.date)} · {feedLean(item).label}</p></article>)}</div>
     {!items.length && <p>No headlines in our records.</p>}</section>; }
 export function HomeMap() { const state = stateConfig(); const states = stateRows();
   return (<section className="py-14" id="start-here" aria-labelledby="h-map"> <div className="wrap" id="map">

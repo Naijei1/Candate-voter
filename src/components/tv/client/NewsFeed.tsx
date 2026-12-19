@@ -6,8 +6,8 @@ export type { FeedCard, FeedRace };
 const LEVELS: Array<{ id: FeedLevel; label: string; }> = [ { id: "federal", label: "Federal" }, { id: "state", label: "State" }, { id: "local", label: "Local" }, ];
 const LEANS = [ { id: "liberal", label: "Liberal" }, { id: "conservative", label: "Conservative" }, ] as const;
 function Card({ item }: { item: FeedCard }) {
-  return <li className="story p-4"><ExtLink className="text-lg font-semibold" href={item.url}>{item.title}</ExtLink>
-    <p className="muted">{item.source} · {item.lean.label}</p></li>; }
+  return <li className="story p-4 flex flex-col gap-3"><ExtLink block className="text-lg font-semibold" href={item.url}>{item.title}</ExtLink>
+    <p className="muted mt-auto">{item.source} · {item.lean.label}</p></li>; }
 export function NewsFeed({ items, topics, races }: { items: FeedCard[]; topics: ReadonlyArray<{ id: string; label: string; }>; races: FeedRace[]; }) { const base = useId().replace(/:/g, ""); const place = usePlace();
   const { mine, level, lean, source, topic, race, query, more, update, myRaces, sources, used, chooseRace, reset, filtered, headlines, shown, pages, extra } = useNews(items, races, topics, place);
   const placeControl = myRaces ? (<FilterBar.Chip active={mine} onClick={() => update({ mine: !mine })}><Icon name="pin" size="sm" />My races</FilterBar.Chip>) : (<FilterBar.Chip href="/ballot"><Icon name="pin" size="sm" />Set my county</FilterBar.Chip>);

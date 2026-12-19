@@ -64,7 +64,7 @@ export function StatGrid({ stats, columns = 4 }: { stats: Stat[]; columns?: keyo
 type EntityCardProps = { href?: string; title: ReactNode; kicker?: ReactNode; meta?: ReactNode; badge?: ReactNode; children?: ReactNode; as?: "article" | "li"; };
 
 export function EntityCard({ href, title, kicker, meta, badge, children, as: Card = "article" }: EntityCardProps) { return (<Card className="entity">{kicker}
-      <div className="entity-title">{href ? <Link href={href}><b>{title}</b></Link> : <b>{title}</b>}{badge}</div>{meta && <span className="sm">{meta}</span>}
+      <div className="entity-title">{href ? <Link data-block href={href}><b>{title}</b></Link> : <b>{title}</b>}{badge}</div>{meta && <span className="sm">{meta}</span>}
       {children}</Card>); }
 
 export const wrapperClasses = "wrap";

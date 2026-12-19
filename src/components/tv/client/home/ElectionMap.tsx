@@ -10,7 +10,7 @@ function Person({ person }: { person: HomePerson | MapOfficer }) {
   const info = <>{person.photo && <img className="portrait w-10 h-10 rounded-ui" src={person.photo} alt="" loading="lazy" width={40} height={40} />}
     <span>{"office" in person && <span className="muted block">{person.office}</span>}<b>{person.name}</b>
       <span className={`pt font-semibold ${person.party}`}>{person.partyTag}</span></span>{"won" in person && person.won && <span className="won">Won</span>}</>;
-  return <li className="flex items-center gap-3 p-3">{"href" in person ? <Link className="flex items-center gap-3" href={person.href}>{info}</Link> : info}</li>;
+  return <li className="flex items-center gap-3 p-3">{"href" in person ? <Link data-block className="flex items-center gap-3" href={person.href}>{info}</Link> : info}</li>;
 }
 export { zipSelection } from "@/lib/hooks";
 export function ElectionMap({ data, states, usMap }: { data: ElectionMapData; states: GeoState[]; usMap: { regions: GeoRegion[]; viewBox: string; }; }) {
@@ -49,16 +49,20 @@ export function ElectionMap({ data, states, usMap }: { data: ElectionMapData; st
         <GeoMap kind="county" idBase={base} label={data.state.name + " counties"} regions={data.counties.map(countyRegion)} viewBox={data.countyViewBox} selected={county} onSelect={setCounty} /> :
         <GeoMap kind="state" idBase="home-map" label="United States" {...usMap} selected={selected} onSelect={chooseState} onZoom={zoomIn} />}</div></div></>); }
 const emHClasses = "font-semibold my-4";
-export function MotionGroup({ label, className, children }: { label: string; className: string; children: ReactNode; }) {
-  const ref = useRef<HTMLDivElement>(null); const [paused, setPaused] = useState(false);
+export function MotionGroup({ className, children }: { className: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
   const away = useOffscreen(ref);
-  return (<div ref={ref} className={`motion relative ${className}`} data-paused={paused || away ? "" : undefined}>
-    <Button className="motion-b" type="button" onClick={() => setPaused(!paused)}><Icon name={paused ? "play" : "pause"} size="xs" />{paused ? `Play ${label}` : `Pause ${label}`}</Button> {children}</div>); }
+  return <div ref={ref} className={`motion relative ${className}`} data-paused={away ? "" : undefined}>{children}</div>;
+}
 import { heroPoster, heroPosterSet } from "@/lib/client";
-export function HeroFilm({ targetId }: { targetId: string; }) {
-  const { videoRef, load, playing, setPlaying, toggle } = useFilm(targetId);
+export function HeroFilm({ targetId }: { targetId: string }) {
+  const { videoRef, load } = useFilm(targetId);
   const [ready, setReady] = useState(false);
-  return (<> <div className="hero-film absolute inset-0 -z-10" data-ready={load && ready || undefined} aria-hidden="true"><img className="hero-poster absolute w-full h-full object-cover" src={heroPoster} srcSet={heroPosterSet} sizes="100vw" width={1600} height={900} decoding="async" alt="" fetchPriority="high" />
-    {load ? (<video ref={videoRef} className="absolute w-full h-full object-cover" onCanPlay={() => setReady(true)} onLoadStart={() => setReady(false)} muted loop playsInline preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}>
-      <source src={withBasePath("/video/vote-hero.webm")} type="video/webm" /> <source src={withBasePath("/video/vote-hero.mp4")} type="video/mp4" /> </video>) : null} <div className="absolute inset-0 bg-bg/75" /> </div>
-    {load && <Button className="absolute bottom-4 left-4" type="button" onClick={toggle}> <Icon name={playing ? "pause" : "play"} size="sm" />{playing ? "Pause film" : "Play film"}</Button>} </>); }
+  return <div className="hero-film" data-ready={(load && ready) || undefined} aria-hidden="true">
+    <img className="hero-poster" src={heroPoster} srcSet={heroPosterSet} sizes="100vw" width={1600} height={900} decoding="async" alt="" fetchPriority="high" />
+    {load && <video ref={videoRef} onCanPlay={() => setReady(true)} onLoadStart={() => setReady(false)} muted loop playsInline preload="none">
+      <source src={withBasePath("/video/vote-hero.webm")} type="video/webm" />
+      <source src={withBasePath("/video/vote-hero.mp4")} type="video/mp4" />
+    </video>}
+  </div>;
+}

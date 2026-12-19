@@ -87,24 +87,22 @@ export function useSheet(open: boolean, onClose: () => void, closeOnNavigate: bo
 export function useOffscreen(ref: RefObject<HTMLDivElement | null>) { const [away, setAway] = useState(false); useEffect(() => { const node = ref.current; if (!node) return; let onScreen = true; const sync = () => setAway(document.hidden || !onScreen);
     const observer = "IntersectionObserver" in window ? new IntersectionObserver(([entry]) => ((onScreen = Boolean(entry?.isIntersecting)), sync())) : null; observer?.observe(node); document.addEventListener("visibilitychange", sync); return () => { observer?.disconnect(); document.removeEventListener("visibilitychange", sync); }; }, [ref]); return away; }
 function saveData(): boolean { const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string; }; }).connection; return Boolean(connection?.saveData) || connection?.effectiveType === "2g" || connection?.effectiveType === "slow-2g"; }
-export function useFilm(targetId: string) { const videoRef = useRef<HTMLVideoElement>(null); const [load, setLoad] = useState(false); const [wanted, setWanted] = useState(false); const [playing, setPlaying] = useState(false); const userChose = useRef(false); const wantedRef = useRef(false); wantedRef.current = wanted; useEffect(() => {
+export function useFilm(targetId: string) { const videoRef = useRef<HTMLVideoElement>(null); const [load, setLoad] = useState(false);
+  useEffect(() => {
     const desktop = window.matchMedia("(min-width: 1024px)");
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let cancel = () => {};
     const eligible = () => desktop.matches && !motion.matches && !saveData();
     function schedule() {
       cancel();
-      if (userChose.current) return;
       if (!eligible()) {
         setLoad(false);
-        setWanted(false);
         return;
       }
       if (document.readyState !== "complete" || document.visibilityState !== "visible" || videoRef.current) return;
       const start = () => {
-        if (userChose.current || !eligible() || document.hidden || videoRef.current) return;
+        if (!eligible() || document.hidden || videoRef.current) return;
         setLoad(true);
-        setWanted(true);
       };
       if (window.requestIdleCallback) {
         const id = window.requestIdleCallback(start, { timeout: 2500 });
@@ -126,9 +124,19 @@ export function useFilm(targetId: string) { const videoRef = useRef<HTMLVideoEle
       desktop.removeEventListener("change", schedule);
       motion.removeEventListener("change", schedule);
     };
-  }, []); useEffect(() => { const video = videoRef.current; const stage = document.getElementById(targetId);
-    if (!video || !stage) return; video.muted = true; let onScreen = stage.getBoundingClientRect().bottom > 0; const sync = () => { if (wantedRef.current && shouldPlayFilm({ tabHidden: document.hidden, heroOnScreen: onScreen })) void video.play().catch(() => setPlaying(false)); else video.pause(); }; const observer = new IntersectionObserver(([entry]) => { onScreen = Boolean(entry?.isIntersecting);
-    sync(); }, { threshold: 0.2 },); observer.observe(stage); document.addEventListener("visibilitychange", sync); sync(); return () => { observer.disconnect(); document.removeEventListener("visibilitychange", sync); }; }, [load, wanted, targetId]); return { videoRef, load, playing, setPlaying, toggle() { userChose.current = true; setLoad(true); setWanted(!playing); if (playing) videoRef.current?.pause(); } }; }
+  }, []);
+  useEffect(() => {
+    const video = videoRef.current, target = document.getElementById(targetId);
+    if (!load || !video || !target) return;
+    let seen = false;
+    const sync = () => (shouldPlayFilm({ tabHidden: document.hidden, heroOnScreen: seen }) ? video.play().catch(() => undefined) : video.pause());
+    const io = new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; sync(); });
+    io.observe(target);
+    document.addEventListener("visibilitychange", sync);
+    return () => { io.disconnect(); document.removeEventListener("visibilitychange", sync); };
+  }, [load, targetId]);
+  return { videoRef, load };
+}
 export type FeedRace = { raceId: string; title: string; district: number | null; }; export type FeedCard = FeedItem & { lean: FeedLean; level: FeedLevel; districtPage: boolean; }; const emptyFilters = { mine: false, level: "", lean: "", source: "", topic: "", race: "", query: "", more: false };
 export function useNews(items: FeedCard[], races: FeedRace[], topics: ReadonlyArray<{ id: string; label: string }>, place: Place | null) { const [filters, setFilters] = useState(emptyFilters); const { mine, level, lean, source, topic, race, query, more } = filters; const update = (values: Partial<typeof filters>) => setFilters(current => ({ ...current, ...values })); useEffect(() => {
   const race = new URLSearchParams(location.search).get("race"); if (race && races.some(row => row.raceId === race)) setFilters(current => ({ ...current, race, more: true })); }, [races]); const myRaces = useMemo(() => { if (!place?.d.length) return null; return races.filter((row) => row.district == null || place.d.includes(row.district)).map((row) => row.raceId); }, [place, races]);

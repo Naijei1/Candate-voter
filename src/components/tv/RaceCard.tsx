@@ -5,12 +5,21 @@ import { ExtLink } from "@/components/tv/ExtLink"; import { Section } from "@/co
 import { EntityCard } from "@/components/layout"; import { CommitteeRoles, CommitteeSourceLine, SocialLinks, SocialSourceLine } from "@/components/tv/Congress";
 import { CONGRESS_SOURCE, seatLabel, type Delegation, type CongressMember } from "@/lib/officials";
 function winnerFirst(race: Pick<RaceView, "raceId" | "people">): PersonView[] { return [...race.people].sort((a, b) => Number(isWinner(race.raceId, b.name)) - Number(isWinner(race.raceId, a.name))); }
-export function RaceCard({ person, race }: { person: PersonView; race: Pick<RaceView, "raceId"> }) { return <li><Link className="card flex items-center gap-2 sm:gap-4" href={`/candidates/${person.id}`}>
-    <Face person={person} size="lg" eager /><span className="grid gap-2 justify-items-start grow"> <span className="flex flex-wrap items-center gap-2"><b>{person.name}</b>
-    {isWinner(race.raceId, person.name) && <WonTag />}</span><PartyTag party={person.party} size="sm" /></span><Icon name="right" size="sm" /></Link></li>; }
-export function RaceCards({ race }: { race: RaceView }) { return (<ul className="p-0 my-4 grid gap-2 md:grid-cols-2" role="list" aria-label={`Candidates for ${race.title}`}>{winnerFirst(race).map((person) => (<RaceCard key={person.id} person={person} race={race} />))}</ul>); }
+export function RaceCard({ person, race }: { person: PersonView; race: Pick<RaceView, "raceId"> }) {
+  return <li className="flex">
+    <Link data-block className="card cand" href={`/candidates/${person.id}`}>
+      <Face person={person} size="lg" eager />
+      <span className="cand-b">
+        <span className="cand-n"><b>{person.name}</b>{isWinner(race.raceId, person.name) && <WonTag />}</span>
+        <PartyTag party={person.party} size="sm" />
+      </span>
+      <Icon name="right" size="sm" />
+    </Link>
+  </li>;
+}
+export function RaceCards({ race }: { race: RaceView }) { return (<ul className="p-0 my-4 grid gap-3 md:grid-cols-2" role="list" aria-label={`Candidates for ${race.title}`}>{winnerFirst(race).map((person) => (<RaceCard key={person.id} person={person} race={race} />))}</ul>); }
 function count(n: number): string { return n === 1 ? "1 candidate" : `${n} candidates`; }
-export function RaceRow({ race, yours }: { race: RaceView; yours?: boolean }) { return <Link className="flex flex-wrap gap-4 items-center py-4" href={`/races/${race.raceId}`}>
+export function RaceRow({ race, yours }: { race: RaceView; yours?: boolean }) { return <Link data-block className="flex flex-wrap gap-4 items-center py-4" href={`/races/${race.raceId}`}>
     <span className="grow"><b>{race.title}</b><span className="block muted">{count(race.people.length)}</span></span>
     <span className="flex flex-wrap gap-1" aria-hidden="true">{race.people.map(person => <Face key={person.id} person={person} />)}</span> {yours && <b>Your district</b>}<Icon name="right" size="sm" /></Link>; }
 export { count as candidateCount };
