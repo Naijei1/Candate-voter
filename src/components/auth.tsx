@@ -1,6 +1,6 @@
 "use client";
 import { Button, DropdownMenu, Icon, Input, TextLink } from "@/components/ui"; import { signOutAction } from "@/lib/actions"; import { savedNames } from "@/lib/hooks";
-import { Follow, Target, deviceKey, matches } from "@/lib/model"; import { ReactNode, useState, startTransition, useContext } from "react";
+import type { Follow, Target } from "@/lib/client"; import { deviceKey, matches } from "@/lib/client"; import { type ReactNode, useState, startTransition, useContext } from "react";
 export function SignOutForm() { const { clearSession } = useSession(); return (<form action={() => { clearSession(); return signOutAction(); }}><Button variant="ghost" size="sm" type="submit">Sign out</Button></form>); }
 export function AccountMenu({ drawer = false }: { drawer?: boolean; }) { const { signedIn, email, clearSession } = useSession(); const icon = <Icon name="user" size="sm" />;
   if (!signedIn || !email) { return drawer ? <TextLink href="/sign-in">Sign in</TextLink> : (<Button variant="secondary" size="sm" href="/sign-in" className="signin whitespace-nowrap">{icon}<span>Sign in</span></Button>); }

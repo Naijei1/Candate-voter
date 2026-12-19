@@ -1,6 +1,6 @@
 "use client";
-import { RaceReport } from "../Report"; import { TextLink } from "@/components/ui"; import { FilterBar, FilterSelect } from "@/components/layout";
-import { Sheet } from "@/components/ui"; import { useId, useState } from "react"; import { type CompareRace, type CompareSide, type HomePerson } from "@/lib/view"; import { initials } from "@/lib/model";
+import { RaceReport } from "../Report"; import { TextLink } from "@/components/ui"; import { FilterBar, FilterSelect } from "@/components/filters";
+import { Sheet } from "@/components/ui"; import { useId, useState } from "react"; import type { CompareRace, CompareSide, HomePerson } from "@/lib/view"; import { initials } from "@/lib/client";
 import { ExtLink } from "@/components/tv/ExtLink"; import { Icon } from "@/components/ui";
 function Face({ person }: { person: HomePerson; }) { return (<div className="text-center">
       <span className={`portrait grid place-items-center w-28 h-28 mx-auto my-4 rounded-ui overflow-hidden ${person.party}`}>{person.photo ? <img src={person.photo} alt="" loading="lazy" width={112} height={112} /> : <span className="ini">{initials(person.name)}</span>}</span>

@@ -1,9 +1,10 @@
 "use client";
+import { useRouter } from "next/navigation";
 import { useCorrection } from "@/lib/hooks";
-import { YoursLink } from "@/components/tv/client/Follow"; import { PartyInfo, initials, withBasePath } from "@/lib/model";
-import { lockScroll, moveIndex, typeahead, useMenu, useSheet } from "@/lib/hooks"; import { PersonView } from "@/lib/view"; import Link from "next/link";
+import { YoursLink } from "@/components/tv/client/Follow"; import type { PartyInfo } from "@/lib/client"; import { initials, withBasePath } from "@/lib/client";
+import { lockScroll, moveIndex, typeahead, useMenu, useSheet } from "@/lib/hooks"; import type { PersonView } from "@/lib/view"; import Link from "next/link";
 
-import React, { AnchorHTMLAttributes, ButtonHTMLAttributes, ComponentProps, Fragment, InputHTMLAttributes, ReactNode, Ref, RefObject, TextareaHTMLAttributes, useId, useState } from "react";
+import React, { type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ComponentProps, Fragment, type InputHTMLAttributes, type ReactNode, type Ref, type RefObject, type TextareaHTMLAttributes, useId, useState } from "react";
 export function PartyTag({ party, size, corner }: { party: PartyInfo; size?: "sm"; corner?: boolean }) {
   const classes = ["ptag", party.key, size, corner ? "corner" : null].filter(Boolean).join(" ");
   return <span className={classes}>{party.tag}</span>; }
@@ -14,16 +15,16 @@ export type Crumb = { href?: string; label: string; yours?: boolean };
 export function Crumbs({ items }: { items: Crumb[] }) {
   const parent = [...items].reverse().find((item, index) => index > 0 && item.href); return (<nav className="crumbs" aria-label="Breadcrumb">
       {parent?.yours ? (<YoursLink className="crumb-up sm:hidden">← {parent.label}</YoursLink>
-      ) : parent?.href ? (<Link className="crumb-up sm:hidden" href={parent.href}>
-          ← {parent.label}</Link> ) : null}
+      ) : parent?.href ? (<NavigationLink className="crumb-up sm:hidden" href={parent.href}>
+          ← {parent.label}</NavigationLink> ) : null}
       <span className="hidden flex-wrap items-center gap-1 sm:flex">{items.map((item, index) => (<Fragment key={`${item.label}-${index}`}>
           {index > 0 ? (<span className="sep" aria-hidden="true">
               /</span> ) : null}
           {index === items.length - 1 || !item.href ? (<span aria-current="page">{item.label}</span> ) : item.yours ? (<YoursLink>{item.label}</YoursLink>
           ) : (<TextLink href={item.href}>{item.label}</TextLink> )}</Fragment> ))}</span></nav> ); }
 export function SectionHead({ id, title, more }: { id: string; title: string; more?: { href: string; label: string } }) { return (<div className="sec-head"><div>
-        <h2 id={id} className="sec-t">{title}</h2></div>{more ? (<Link className="viewall" href={more.href}>{more.label}
-          <Icon name="right" size="sm" /></Link> ) : null}</div> ); }
+        <h2 id={id} className="sec-t">{title}</h2></div>{more ? (<NavigationLink className="viewall" href={more.href}>{more.label}
+          <Icon name="right" size="sm" /></NavigationLink> ) : null}</div> ); }
 export function Empty({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) { return (<div className="empty"><p className="empty-t">{title}</p>{children}
       {action}</div> ); }
 export function NextNote({ children, className }: { children: ReactNode; className?: string }) { return (<p className={`next-note${className ? ` ${className}` : ""}`}>
@@ -101,9 +102,9 @@ export function DropdownMenu({ label, trigger, size, triggerLabel, triggerVarian
         if (item.kind === "heading") return <div key={i} role="presentation" className="ui-menu-h">{item.label}</div>;
         const props = { role: "menuitem", tabIndex: -1, id: id + i, "data-index": i, className: cx("ui-menu-item", item.danger && "is-danger") };
         const content = <>{item.icon && <Icon name={item.icon} />}{item.label}{item.badge != null && <span className="ui-badge">{item.badge}</span>}</>;
-        return item.kind === "link" ? <Link key={i} {...props} href={item.href}
+        return item.kind === "link" ? <NavigationLink key={i} {...props} href={item.href}
           aria-current={item.current ? "page" : undefined}
-          onClick={close}>{content}</Link> : <button key={i} {...props} type="button" disabled={item.disabled} onClick={() => { close(); item.onSelect(); }} >{content}</button>;
+          onClick={close}>{content}</NavigationLink> : <button key={i} {...props} type="button" disabled={item.disabled} onClick={() => { close(); item.onSelect(); }} >{content}</button>;
       })}</div>}</div>; }
 
 export type ChipProps = { children: ReactNode; active?: boolean; count?: number; icon?: IconName; href?: string; onClick?: () => void; onRemove?: () => void; removeLabel?: string; size?: "sm" | "md"; disabled?: boolean; };
@@ -119,8 +120,38 @@ export function ChipGroup({ label, children, wrap = true }: { label: string; chi
 export function TextLink({ external, className, children, href, ...props }: ComponentProps<"a"> & { href: string; external?: boolean }) {
   const style = cx("text-link", className); return external
     ? <a {...props} className={style} href={href} target="_blank" rel="noopener noreferrer">{children}{"\u00a0"}<span aria-hidden="true">↗</span><span className="sr"> (opens in new tab)</span></a>
-    : <Link {...props} className={style} href={href}>{children}</Link>; }
-export function NavigationLink(props: ComponentProps<typeof Link>) { return <Link {...props} />; }
+    : <NavigationLink {...props} className={style} href={href}>{children}</NavigationLink>; }
+const prefetched = new Set<string>();
+
+export function shouldPrefetch(href: string): boolean {
+  const connection = typeof navigator === "undefined" ? undefined :
+    (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  return !!href && !/^(#|mailto:|tel:|https?:|[/]api[/]|[/][/])/i.test(href) && !connection?.saveData;
+}
+
+export function __resetPrefetchCache() {
+  prefetched.clear();
+}
+
+export function NavigationLink(props: ComponentProps<typeof Link>) {
+  if (typeof window === "undefined") return <Link {...props} prefetch={props.prefetch === true} />;
+  return <IntentLink {...props} />;
+}
+
+function IntentLink({ href, prefetch, onMouseEnter, onFocus, onTouchStart, ...rest }: ComponentProps<typeof Link>) {
+  const router = useRouter();
+  function warm() {
+    const path = typeof href === "string" ? href : href.pathname ?? "";
+    if (shouldPrefetch(path) && !prefetched.has(path)) {
+      prefetched.add(path);
+      router.prefetch(path);
+    }
+  }
+  return <Link {...rest} href={href} prefetch={prefetch === true}
+    onMouseEnter={event => { warm(); onMouseEnter?.(event); }}
+    onFocus={event => { warm(); onFocus?.(event); }}
+    onTouchStart={event => { warm(); onTouchStart?.(event); }} />;
+}
 export function DocumentLink(props: ComponentProps<"a">) { return <a {...props} />; }
 
 export function CorrectionForm({ source, raceId, candidateId }: { source: string | null; raceId?: string; candidateId?: string }) {
@@ -184,5 +215,5 @@ export function Button({ variant, size, fullWidth, className, loading, leadingIc
   if (rest.href === undefined) return <button type="button" {...rest} {...attrs} disabled={disabled || loading}>{content}</button>;
   const { external, reloadDocument, href, ...link } = rest;
   if (disabled || loading) return <a {...link} {...attrs} onClick={undefined} aria-disabled tabIndex={-1}>{content}</a>;
-  if (!reloadDocument && !external && /^(?:\/(?!\/)|#|\?)/.test(href)) return <Link {...link} {...attrs} href={href}>{content}</Link>;
+  if (!reloadDocument && !external && /^(?:\/(?!\/)|#|\?)/.test(href)) return <NavigationLink {...link} {...attrs} href={href}>{content}</NavigationLink>;
   return <a {...link} {...attrs} href={href} {...external && { target: "_blank", rel: "noopener noreferrer" }}>{content}{external && <Icon name="ext" />}</a>; }

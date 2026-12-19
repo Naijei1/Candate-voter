@@ -1,10 +1,14 @@
+import { preload } from "react-dom";
+import { smallHeroPoster, heroPosterSet } from "@/lib/client";
 import { Button } from "@/components/ui"; import { RESULTS_VISIBLE, filingUpdates, zipRaceIndex, racesToWatch, type WatchCard, compareRaces, electionMapData, feedLean, newsFeed } from "@/lib/view";
  import { stateConfig, dayLabel } from "@/lib/model";
 import { HeroFilm, ElectionMap } from "@/components/tv/client/home/ElectionMap"; import { ElectionStatus } from "@/components/tv/RaceCard";
 import { TextLink, NavigationLink as Link } from "@/components/ui"; import { ZipFinder } from "@/components/tv/client/home/Locate"; import { section } from "@/lib/model";
 import { AskChat } from "@/components/chat"; import { ComparePreview } from "@/components/tv/client/home/ComparePreview";
 import { ExtLink } from "@/components/tv/ExtLink"; import { stateRows } from "@/components/tv/StateExplorer"; import {stateRegions} from "@/lib/geo"; import { type ReactNode } from "react";
-export function HomeHero() { const state = stateConfig(); return (<> <section className="relative isolate overflow-hidden text-center px-5 py-24" id="hero">
+export function HomeHero() {
+  preload(smallHeroPoster, { as: "image", imageSrcSet: heroPosterSet, imageSizes: "100vw", fetchPriority: "high" });
+   const state = stateConfig(); return (<> <section className="relative isolate overflow-hidden text-center px-5 py-24" id="hero">
         <HeroFilm targetId="hero" /><h1 className="display" translate="no">THE VOTE</h1>
         <p className="mx-auto max-w-xl mt-5 mb-7">Explore Senate and House races in all 50 states. Find {state.name}’s full ballot guide{RESULTS_VISIBLE && `, including ${state.cycle} winners`}.</p>
         <Button href="#start-here" variant="primary" size="lg" trailingIcon="arrow">Find my races</Button> </section><div className="wrap py-4"><ElectionStatus where /></div></>); }

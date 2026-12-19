@@ -44,9 +44,21 @@ function hooks(context: TestContext, runEffects = false) {
       state[slot] = typeof next === "function" ? next(state[slot]) : next;
     }];
   });
+  context.mock.method(React, "useMemo", (factory: () => unknown) => factory());
+  context.mock.method(React, "useCallback", (callback: unknown) => callback);
+  context.mock.method(React, "useLayoutEffect", () => {});
   context.mock.method(React, "useRef", (current: unknown) => ({ current }));
   context.mock.method(React, "useEffect", (effect: () => void) => { if (runEffects) effect(); });
   return () => { index = 0; };
+}
+
+function baseButtons(svg: ReturnType<typeof GeoMap>) {
+  const layer = svg.props.children[0];
+  return layer.type.type(layer.props).props.children;
+}
+
+function regionEvent(index: number) {
+  return { currentTarget: { dataset: { id: regions[index].id } } };
 }
 
 test("hover overlays clear on both leave events, ignore touch and never cover selection", context => {
@@ -54,18 +66,18 @@ test("hover overlays clear on both leave events, ignore touch and never cover se
   function draw() {
     reset();
     const svg = GeoMap(props);
-    return { html: renderToStaticMarkup(svg), buttons: svg.props.children[0].props.children, root: svg.props };
+    return { html: renderToStaticMarkup(svg), buttons: baseButtons(svg), root: svg.props };
   }
   for (const leave of ["onPointerLeave", "onMouseLeave"]) {
     const { buttons, root } = draw();
-    buttons[0].props.onPointerEnter({ pointerType: "touch" });
+    buttons[0].props.onPointerEnter({ ...regionEvent(0), pointerType: "touch" });
     doesNotMatch(draw().html, /data-hovered/);
-    buttons[1].props.onPointerEnter({ pointerType: "mouse" });
+    buttons[1].props.onPointerEnter({ ...regionEvent(1), pointerType: "mouse" });
     doesNotMatch(draw().html, /data-hovered/);
     for (const target of [buttons[0].props, root]) {
-      buttons[0].props.onPointerEnter({ pointerType: "mouse" });
+      buttons[0].props.onPointerEnter({ ...regionEvent(0), pointerType: "mouse" });
       match(draw().html, /data-hovered="true".*data-layer="hover"[^>]*><path[^>]*fill="#243456" stroke="#6B8CE0" stroke-width="1.3".*data-layer="selected"/);
-      target[leave]();
+      target[leave](regionEvent(0));
       doesNotMatch(draw().html, /data-hovered|#243456/);
     }
   }
@@ -83,7 +95,7 @@ test("40507 lookup, dropdown, map activation and panel share a district", contex
     const [left, right] = grid.props.children;
     const [select, panel] = left.props.children;
     const svg = GeoMap(right.props.children[0].props);
-    const buttons = svg.props.children[0].props.children;
+    const buttons = baseButtons(svg);
     const pressed = buttons.filter((button: React.ReactElement<{ "aria-pressed": boolean; }>) => button.props["aria-pressed"]);
     equal(pressed.length, 1);
     equal(pressed[0].props["data-region-id"], select.props.value);
@@ -91,11 +103,11 @@ test("40507 lookup, dropdown, map activation and panel share a district", contex
     return { select: select.props, buttons };
   }
   equal(draw().select.value, "KY-06");
-  draw().buttons[0].props.onClick({});
+  draw().buttons[0].props.onClick(regionEvent(0));
   equal(draw().select.value, "KY-01");
   draw().select.onChange("KY-06");
   equal(draw().select.value, "KY-06");
-  draw().buttons[0].props.onKeyDown({ key: " ", preventDefault() { } });
+  draw().buttons[0].props.onKeyDown({ ...regionEvent(0), key: " ", preventDefault() { } });
   equal(draw().select.value, "KY-01");
 });
 

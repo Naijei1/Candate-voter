@@ -34,7 +34,7 @@ const headings = {
 };
 for (const [route, expected] of Object.entries(headings)) test(`public page /${route} renders`, async () => {
     const { default: Page, generateStaticParams } = await import(`../src/app/${route ? route + "/" : ""}page.tsx`);
-    const params = generateStaticParams?.()[0] ?? { state: "ky", raceId: "2026-senate-KY" };
+    const params = route === "states/[state]" ? { state: "ky" } : generateStaticParams?.()[0] ?? { state: "ky", raceId: "2026-senate-KY" };
     const tree = await Page({ params: Promise.resolve(params), searchParams: Promise.resolve({}) });
     const output = new PassThrough();
     const stream = renderToPipeableStream(tree, {

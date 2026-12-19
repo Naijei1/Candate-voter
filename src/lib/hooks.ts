@@ -1,6 +1,6 @@
 "use client";
-import { ChatContextInput, resolveEntities, narrowAskContext, applyPagePrefix, AskHistoryScope, ChatCallResult, ChatErrorKind, ChatMode, ChatSource, buildChatRequestBody, postChatMessage, scopeFromHistoryKey, ChatCancelled, shouldDropHistoryForSend, askHistoryScope, followTarget, type FollowType, Target, deviceKey, loadFollows, matches, withBasePath, writeFollow, type ZipLookupPayload, shouldPlayFilm, isGoatCounterHostname, normalizeBasePath, normalizeGoatCounterPath, sendCityPageview, HOUSE_SEATS, stateName, normalizeZip, settleZipLookup, zipLookupErrorCopy } from "./model";
-import { useCallback, type RefObject, createContext, useEffect, useRef, useState, type FormEvent, useId, useLayoutEffect, useMemo } from "react"; import { type ElectionMapData, type MapDistrict, type FeedItem, type FeedLean, type FeedLevel, type ZipRace } from "./view"; import { normalizeRegionId, districtLabel, type RegionKind, type GeoRegion } from "./region";
+import type { ChatContextInput, AskHistoryScope, ChatCallResult, ChatErrorKind, ChatMode, ChatSource, FollowType, Target, ZipLookupPayload } from "./client"; import { resolveEntities, narrowAskContext, applyPagePrefix, buildChatRequestBody, postChatMessage, scopeFromHistoryKey, ChatCancelled, shouldDropHistoryForSend, askHistoryScope, followTarget, deviceKey, loadFollows, matches, withBasePath, writeFollow, shouldPlayFilm, isGoatCounterHostname, normalizeBasePath, normalizeGoatCounterPath, sendCityPageview, HOUSE_SEATS, stateName, normalizeZip, settleZipLookup, zipLookupErrorCopy } from "./client";
+import { startTransition, useCallback, type RefObject, createContext, useEffect, useRef, useState, type FormEvent, useId, useLayoutEffect, useMemo } from "react"; import type { ElectionMapData, MapDistrict, FeedItem, FeedLean, FeedLevel, ZipRace } from "./view"; import { normalizeRegionId, districtLabel, type RegionKind, type GeoRegion } from "./region";
 import { type StateRow } from "@/components/tv/client/Maps"; import { districtMapFor, findRacesByZip } from "./actions"; import { usePathname } from "next/navigation"; export const SESSION_KEY = "candate.chat.session"; export type UserTurn = { id: string; role: "user"; text: string };
 type AssistantTurn = { id: string; role: "assistant" } & ( | { status: "loading" } | { status: "done" | "refused"; markdown: string; suggestions?: string[]; sources: ChatSource[]; mode: ChatMode | null } | { status: "error"; kind: ChatErrorKind; retryAt: number | null; retryAfterSeconds: number | null; hadRetryAfter: boolean } );
 export type ChatTurn = UserTurn | AssistantTurn; export type History = { turns: ChatTurn[]; draft: string; threadId?: string; bindingKey: string | null; historyScope: AskHistoryScope | null; }; export const empty: History = { turns: [], draft: "", bindingKey: null, historyScope: null };
@@ -39,11 +39,14 @@ export function openReport(target: ReportTarget = {}) { window.dispatchEvent(new
 const EMPTY: ClientSession = { signedIn: false, email: null }; export const SessionContext = createContext<SessionValue>({ ...EMPTY, clearSession: () => {}, refreshSession: async () => {}, follows: null, pending: false, updateFollow: async () => "Watchlist unavailable.", });
 export function useAccount() { const [session, setSession] = useState<ClientSession>(EMPTY); const [follows, setFollows] = useState<Target[] | null>(null); const [pending, setPending] = useState(false); const pendingRef = useRef(false); const generation = useRef(0); const lastCheck = useRef(0); const clearSession = useCallback(() => { generation.current += 1; setSession(EMPTY); }, []);
   const refreshSession = useCallback(async () => { lastCheck.current = Date.now(); const mine = ++generation.current; try { const response = await fetch(withBasePath("/api/auth/session"), { cache: "no-store" }); if (response.status === 401 || response.status === 403) { if (mine === generation.current) setSession(EMPTY); return; } if (!response.ok) return; const body: ClientSession = await response.json();
-      if (mine === generation.current) setSession(body.signedIn ? body : EMPTY); } catch { } }, []); useEffect(() => { const check = () => { if (document.visibilityState === "visible" && Date.now() - lastCheck.current >= 30000) void refreshSession(); }; void refreshSession(); window.addEventListener("focus", check); document.addEventListener("visibilitychange", check); return () => { generation.current++;
+      if (mine === generation.current) startTransition(() => setSession(body.signedIn ? body : EMPTY)); } catch { } }, []); useEffect(() => { const check = () => { if (document.visibilityState === "visible" && Date.now() - lastCheck.current >= 30000) startTransition(refreshSession); }; startTransition(refreshSession); window.addEventListener("focus", check); document.addEventListener("visibilitychange", check); return () => { generation.current++;
       window.removeEventListener("focus", check); document.removeEventListener("visibilitychange", check); }; }, [refreshSession]); const active = useRef<AbortController | null>(null); useEffect(() => { setFollows(null); pendingRef.current = false; setPending(false); if (!session.signedIn) return; const controller = new AbortController(); active.current = controller; const { signal } = controller; pendingRef.current = true; setPending(true);
     loadFollows(savedTargets, signal, (item) => clearSavedKey(deviceKey(item))).then(({ follows, error }) => { if (signal.aborted) return; setFollows(follows); if (error) toast(error); }).catch(() => { if (!signal.aborted) toast("Could not load your watchlist."); }).finally(() => { if (!signal.aborted) { pendingRef.current = false; setPending(false); } }); return () => controller.abort(); }, [session.signedIn, session.email]);
-  async function updateFollow(target: Target, _name: string, on: boolean) { const signal = active.current?.signal; if (!follows || pendingRef.current || !signal || signal.aborted) return "Watchlist unavailable. Please reload."; pendingRef.current = true; setPending(true); let previous: Target[] | null = null; setFollows((current) => { previous = current; if (!current) return current;
-      return on ? (current.some(matches(target)) ? current : [...current, target]) : current.filter((item) => !matches(target)(item)); }); const error = await writeFollow(target, on); if (signal.aborted) return "Your session changed."; if (error) setFollows(previous); else if (!on) clearSavedKey(deviceKey(target)); pendingRef.current = false; setPending(false); return error; } return { ...session, clearSession, refreshSession, follows, pending, updateFollow }; }
+  const updateFollow = useCallback(async (target: Target, _name: string, on: boolean) => { const signal = active.current?.signal; if (!follows || pendingRef.current || !signal || signal.aborted) return "Watchlist unavailable. Please reload."; pendingRef.current = true; setPending(true); let previous: Target[] | null = null; setFollows((current) => { previous = current; if (!current) return current;
+      return on ? (current.some(matches(target)) ? current : [...current, target]) : current.filter((item) => !matches(target)(item)); }); const error = await writeFollow(target, on); if (signal.aborted) return "Your session changed."; if (error) setFollows(previous); else if (!on) clearSavedKey(deviceKey(target)); pendingRef.current = false; setPending(false); return error;
+  }, [follows]);
+  return useMemo(() => ({ ...session, clearSession, refreshSession, follows, pending, updateFollow }),
+    [session, clearSession, refreshSession, follows, pending, updateFollow]); }
 export function followHref(follow: Target, states: Record<string, string>): string | null { if (follow.targetType === "race") return `/races/${follow.targetId}`; if (follow.targetType === "candidate") return `/candidates/${follow.targetId}`; if (follow.targetType === "jurisdiction" && states[follow.targetId.toUpperCase()]) return `/states/${follow.targetId.toLowerCase()}`; return null; }
 export function useCorrection(source: string | null, raceId?: string, candidateId?: string) { const [pending, setPending] = useState(false); const [status, setStatus] = useState(""); async function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); if (pending) return; const form = event.currentTarget; const data = new FormData(form); const note = String(data.get("note") ?? "").trim(); if (!note) { setStatus("Enter a correction.");
     return; } setPending(true); setStatus(""); try { const response = await fetch(withBasePath("/api/corrections"), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ raceId, candidateId, website: data.get("website"), note: source && source.length + note.length + 2 <= 2000 ? `${note}\n\n${source}` : note, }), }); if (response.ok && (await response.json()).stored !== false) { form.reset();
@@ -83,11 +86,47 @@ export function useSheet(open: boolean, onClose: () => void, closeOnNavigate: bo
   useEffect(() => { if (!open) return; const el = dialog.current!; const before = document.activeElement as HTMLElement; const restore = lockScroll(document); el.showModal(); (initialFocus?.current ?? el.querySelector("button"))?.focus(); return () => { if (el.open) el.close(); restore(); before?.focus(); }; }, [open, initialFocus]); return { id, dialog }; }
 export function useOffscreen(ref: RefObject<HTMLDivElement | null>) { const [away, setAway] = useState(false); useEffect(() => { const node = ref.current; if (!node) return; let onScreen = true; const sync = () => setAway(document.hidden || !onScreen);
     const observer = "IntersectionObserver" in window ? new IntersectionObserver(([entry]) => ((onScreen = Boolean(entry?.isIntersecting)), sync())) : null; observer?.observe(node); document.addEventListener("visibilitychange", sync); return () => { observer?.disconnect(); document.removeEventListener("visibilitychange", sync); }; }, [ref]); return away; }
-function prefersReducedMotion(): boolean { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
 function saveData(): boolean { const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string; }; }).connection; return Boolean(connection?.saveData) || connection?.effectiveType === "2g" || connection?.effectiveType === "slow-2g"; }
-export function useFilm(targetId: string) { const videoRef = useRef<HTMLVideoElement>(null); const [load, setLoad] = useState(false); const [wanted, setWanted] = useState(false); const [playing, setPlaying] = useState(false); const wantedRef = useRef(false); wantedRef.current = wanted; useEffect(() => { const auto = !prefersReducedMotion() && !saveData(); if (!auto) return; const start = () => {
-    setLoad(true); setWanted(true); }; const idle = window.requestIdleCallback?.bind(window); if (idle) { const id = idle(start, { timeout: 1200 }); return () => window.cancelIdleCallback(id); } const timer = window.setTimeout(start, 300); return () => window.clearTimeout(timer); }, []); useEffect(() => { const video = videoRef.current; const stage = document.getElementById(targetId);
-    if (!video || !stage) return; video.muted = true; let onScreen = true; const sync = () => { if (wantedRef.current && shouldPlayFilm({ tabHidden: document.hidden, heroOnScreen: onScreen })) void video.play().catch(() => setPlaying(false)); else video.pause(); }; const observer = new IntersectionObserver(([entry]) => { onScreen = Boolean(entry?.isIntersecting);
+export function useFilm(targetId: string) { const videoRef = useRef<HTMLVideoElement>(null); const [load, setLoad] = useState(false); const [wanted, setWanted] = useState(false); const [playing, setPlaying] = useState(false); const wantedRef = useRef(false); wantedRef.current = wanted; useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let cancel = () => {};
+    const eligible = () => desktop.matches && !motion.matches && !saveData();
+    function schedule() {
+      cancel();
+      if (!eligible()) {
+        setLoad(false);
+        setWanted(false);
+        return;
+      }
+      if (document.readyState !== "complete" || document.visibilityState !== "visible" || videoRef.current) return;
+      const start = () => {
+        if (!eligible() || document.hidden || videoRef.current) return;
+        setLoad(true);
+        setWanted(true);
+      };
+      if (window.requestIdleCallback) {
+        const id = window.requestIdleCallback(start, { timeout: 2500 });
+        cancel = () => window.cancelIdleCallback(id);
+      } else {
+        const timer = window.setTimeout(start, 1200);
+        cancel = () => window.clearTimeout(timer);
+      }
+    }
+    window.addEventListener("load", schedule);
+    document.addEventListener("visibilitychange", schedule);
+    desktop.addEventListener("change", schedule);
+    motion.addEventListener("change", schedule);
+    schedule();
+    return () => {
+      cancel();
+      window.removeEventListener("load", schedule);
+      document.removeEventListener("visibilitychange", schedule);
+      desktop.removeEventListener("change", schedule);
+      motion.removeEventListener("change", schedule);
+    };
+  }, []); useEffect(() => { const video = videoRef.current; const stage = document.getElementById(targetId);
+    if (!video || !stage) return; video.muted = true; let onScreen = stage.getBoundingClientRect().bottom > 0; const sync = () => { if (wantedRef.current && shouldPlayFilm({ tabHidden: document.hidden, heroOnScreen: onScreen })) void video.play().catch(() => setPlaying(false)); else video.pause(); }; const observer = new IntersectionObserver(([entry]) => { onScreen = Boolean(entry?.isIntersecting);
     sync(); }, { threshold: 0.2 },); observer.observe(stage); document.addEventListener("visibilitychange", sync); sync(); return () => { observer.disconnect(); document.removeEventListener("visibilitychange", sync); }; }, [load, wanted, targetId]); return { videoRef, load, playing, setPlaying, toggle() { setLoad(true); setWanted(!playing); if (playing) videoRef.current?.pause(); } }; }
 export type FeedRace = { raceId: string; title: string; district: number | null; }; export type FeedCard = FeedItem & { lean: FeedLean; level: FeedLevel; districtPage: boolean; }; const emptyFilters = { mine: false, level: "", lean: "", source: "", topic: "", race: "", query: "", more: false };
 export function useNews(items: FeedCard[], races: FeedRace[], topics: ReadonlyArray<{ id: string; label: string }>, place: Place | null) { const [filters, setFilters] = useState(emptyFilters); const { mine, level, lean, source, topic, race, query, more } = filters; const update = (values: Partial<typeof filters>) => setFilters(current => ({ ...current, ...values })); useEffect(() => {

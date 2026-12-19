@@ -1,4 +1,12 @@
 import states from "../../data/states.json"; const facts = states.facts;
+export type PostalCode = keyof typeof facts;
+export const seatCounts: Record<string, number> = Object.fromEntries(Object.entries(facts).map(([code, row]) => [code, row.seats]));
+export const senateClasses = states.CLASS_STATES;
+export const electionHosts = Object.values(states.electionOffices.offices).map(href => new URL(href).hostname);
+export function displayZone(code: PostalCode) {
+  const row = facts[code];
+  return "display" in row ? row.display : row.zones[0];
+}
 export type RegionKind = "state" | "district" | "county";
 export type GeoRegion = { id: string; d: string; label: string; short?: string;
   x: number; y: number; hit?: number; featured?: boolean; href?: string; };

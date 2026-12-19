@@ -1,7 +1,7 @@
 "use client";
 import { countyRegion } from "@/components/GeoExplorer"; import { GeoMap } from "@/components/GeoMap"; import { FederalMap } from "@/components/tv/client/home/FederalMap";
 import { ExtLink } from "@/components/tv/ExtLink"; import { Button, Chip, Icon, NavigationLink as Link, Select, TextLink, Tabs as UiTabs } from "@/components/ui";
-import { type GeoRegion } from "@/lib/region"; import { countySlug, withBasePath } from "@/lib/model"; import { HomePerson, MapOfficer, type ElectionMapData } from "@/lib/view";
+import { type GeoRegion } from "@/lib/region"; import { countySlug, withBasePath } from "@/lib/client"; import type { HomePerson, MapOfficer, ElectionMapData } from "@/lib/view";
 import { useRef, useState, type ReactNode } from "react"; import type { StateRow as GeoState } from "../Maps";
 
 import { useElection, type Level } from "@/lib/hooks"; import { useFilm, useOffscreen } from "@/lib/hooks";
@@ -54,10 +54,11 @@ export function MotionGroup({ label, className, children }: { label: string; cla
   const away = useOffscreen(ref);
   return (<div ref={ref} className={`motion relative ${className}`} data-paused={paused || away ? "" : undefined}>
     <Button className="motion-b" type="button" onClick={() => setPaused(!paused)}><Icon name={paused ? "play" : "pause"} size="xs" />{paused ? `Play ${label}` : `Pause ${label}`}</Button> {children}</div>); }
-const POSTER = "/video/vote-hero.jpg";
+import { heroPoster, heroPosterSet } from "@/lib/client";
 export function HeroFilm({ targetId }: { targetId: string; }) {
   const { videoRef, load, playing, setPlaying, toggle } = useFilm(targetId);
-  return (<> <div className="absolute inset-0 -z-10" aria-hidden="true"><img className="absolute w-full h-full object-cover" src={withBasePath(POSTER)} alt="" fetchPriority="high" />
-    {load ? (<video ref={videoRef} className="absolute w-full h-full object-cover" poster={withBasePath(POSTER)} muted loop playsInline preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}>
+  const [ready, setReady] = useState(false);
+  return (<> <div className="hero-film absolute inset-0 -z-10" data-ready={load && ready || undefined} aria-hidden="true"><img className="hero-poster absolute w-full h-full object-cover" src={heroPoster} srcSet={heroPosterSet} sizes="100vw" width={1600} height={900} decoding="async" alt="" fetchPriority="high" />
+    {load ? (<video ref={videoRef} className="absolute w-full h-full object-cover" autoPlay onCanPlay={() => setReady(true)} onLoadStart={() => setReady(false)} muted loop playsInline preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}>
       <source src={withBasePath("/video/vote-hero.webm")} type="video/webm" /> <source src={withBasePath("/video/vote-hero.mp4")} type="video/mp4" /> </video>) : null} <div className="absolute inset-0 bg-bg/75" /> </div>
-    <Button className="absolute bottom-4 left-4" type="button" onClick={toggle}> <Icon name={playing ? "pause" : "play"} size="sm" />{playing ? "Pause film" : "Play film"}</Button> </>); }
+    {load && <Button className="absolute bottom-4 left-4" type="button" onClick={toggle}> <Icon name={playing ? "pause" : "play"} size="sm" />{playing ? "Pause film" : "Play film"}</Button>} </>); }

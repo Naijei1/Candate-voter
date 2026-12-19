@@ -2,8 +2,8 @@
 import { GeoMap } from "@/components/GeoMap"; import { GeoExplorer, countyRegion, districtRegion, useGeoSelection } from "@/components/GeoExplorer";
 import type { GeoRegion } from "@/lib/region"; import { FederalMap } from "./home/FederalMap";
 import { TextLink } from "@/components/ui"; import { Button, Select, Chip, ChipGroup } from "@/components/ui";
-import { countySlug, withBasePath } from "@/lib/model"; import { useState, type ReactNode } from "react"; import { ExtLink } from "@/components/tv/ExtLink"; import { Icon } from "@/components/ui";
-import { type LocalCategory, LocalOffice } from "@/lib/officials";
+import { countySlug, withBasePath } from "@/lib/client"; import { useState, type ReactNode } from "react"; import { ExtLink } from "@/components/tv/ExtLink"; import { Icon } from "@/components/ui";
+import type { LocalCategory, LocalOffice } from "@/lib/officials";
 const openCounty = (slug: string) => location.assign(withBasePath(`/local/${slug}`));
 const ZOOMS = [1, 1.5, 2, 3];
 export function ZoomBox({ children }: { children: ReactNode; }) {

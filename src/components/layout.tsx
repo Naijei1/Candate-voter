@@ -1,7 +1,7 @@
 import { AccountMenu } from "@/components/auth"; import { Toast, YoursLink } from "@/components/tv/client/Follow";
 import { MobileNavigation, NavigationDrawer, PrimaryNav, SearchButton } from "./browser"; import { ReportButton, ReportDialog } from "@/components/tv/client/Report";
 import { ExtLink } from "@/components/tv/ExtLink";
-import { Button, Chip, Crumb, Crumbs, DropdownMenu, Empty, Icon, Input, NavigationLink as Link, Select, SelectProps, TextLink } from "@/components/ui";
+import { Button, Crumb, Crumbs, DropdownMenu, Icon, NavigationLink as Link, TextLink } from "@/components/ui";
 import { dayLabel, stateConfig, statePath } from "@/lib/model"; import { HOME_NAV, MORE, MY_RACES, PRIMARY, SECTIONS, WHERE_TO_VOTE, menuLabel } from "@/lib/model";
 import { Key, ReactNode } from "react"; export { MobileNavigation }; export { GoatCounter, ServiceWorker } from "./browser";
 export function WhereToVote({ className = "ui-btn ui-btn--secondary ui-btn--md" }: { className?: string }) { const info = stateConfig().voterInfo; return (<ExtLink className={className} href={info.href} label={info.label} icon><Icon name="pin" size="sm" />{WHERE_TO_VOTE}</ExtLink>); }
@@ -49,9 +49,7 @@ export function Section({ title, grouped, subId, sub, id, headingId, action, chi
   const lead = (<>{heading}{sub && <p id={subId} className="sec-sub">{sub}</p>}</>);
   return (<section id={id} aria-labelledby={headingId} className={className ?? sectionClasses}>{grouped || action ? (<div className="sec-head"><div>{lead}</div>{action}</div>) : lead}{children}</section>); }
 
-type EmptyStateProps = { title: string; hint?: ReactNode; action?: ReactNode; children?: ReactNode };
-
-export function EmptyState({ title, hint, action, children }: EmptyStateProps) { return <Empty title={title} action={action}>{hint}{children}</Empty>; }
+export { EmptyState, FilterBar, FilterField, FilterSelect } from "./filters";
 
 type Stat = { label: string; value: ReactNode; hint?: ReactNode };
 
@@ -60,14 +58,6 @@ const layouts = { 1: "grid-cols-1", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3", 4:
 export function StatGrid({ stats, columns = 4 }: { stats: Stat[]; columns?: keyof typeof layouts }) { return (<dl className={`mstats grid gap-4 my-4 ${layouts[columns]}`}>
       {stats.map(({ label, value, hint }) => (<div className="card" key={label}><dt>{label}</dt><dd className="num tabular-nums">{value}</dd>{hint != null && <dd className="muted">{hint}</dd>}</div>))}</dl>); }
 
-type FilterBarProps = { children: ReactNode; className?: string };
-
-function Filters({ children, className = "flex flex-wrap items-end gap-3" }: FilterBarProps) { return <div className={className}>{children}</div>; }
-
-export const FilterBar = Object.assign(Filters, { Select, Input, Chip, Button });
-export function FilterField({ children, className = "" }: FilterBarProps) { return (<div className={`field ${className}`}>{children}</div>); }
-
-export function FilterSelect({ all, options, ...props }: SelectProps & { all?: string }) { return (<FilterField><Select {...props} options={all ? [{ value: "", label: all }, ...options] : options} /></FilterField>); }
 
 
 

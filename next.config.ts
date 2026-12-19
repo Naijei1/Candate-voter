@@ -1,10 +1,11 @@
 import type { NextConfig } from "next";
-import { normalizeBasePath, cityPageviewEndpoint } from "./src/lib/model";
+import { normalizeBasePath, cityPageviewEndpoint } from "./src/lib/client";
 
 const basePath = normalizeBasePath(process.env.NEXT_PUBLIC_BASE_PATH);
 
 const nextConfig: NextConfig = {
   outputFileTracingRoot: process.cwd(),
+  compress: true,
   poweredByHeader: false,
   outputFileTracingIncludes: {
     "/": ["./public/geo/cd119/*.json"],
@@ -56,6 +57,14 @@ const nextConfig: NextConfig = {
         source: `/${directory}/:path*`,
         headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
       })),
+      {
+        source: "/:path*.(svg|png|jpg|jpeg|webp|avif|woff2)",
+        headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=31536000" }],
+      },
+      {
+        source: "/video/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
     ];
   },
 
