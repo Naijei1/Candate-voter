@@ -1,3 +1,4 @@
+import { timeUntil as remainingMs } from "@/lib/core/async";
 import { parseCycle } from "../data/cycles";
 import { isPostalState } from "../data/states";
 import { isResourceId } from "../api/ids";
@@ -359,11 +360,6 @@ function converseSignal(
   if (parent && timeout) return { signal: AbortSignal.any([parent, timeout]) };
   const signal = parent ?? timeout;
   return signal ? { signal } : {};
-}
-
-function remainingMs(deadlineMs: number | undefined): number | null {
-  if (deadlineMs == null) return null;
-  return deadlineMs - Date.now();
 }
 
 function isDeadlineError(error: unknown): boolean {

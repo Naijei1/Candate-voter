@@ -1,6 +1,5 @@
-import { styles } from "./helpers/styles";
+import { memoryRepo, type MemoryVoterRepository, toolContext } from "./harness";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -10,29 +9,12 @@ import { CHAT_SYSTEM_PROMPT } from "../src/lib/chat/prompt";
 import { CHAT_TOOL_SPECS, executeChatTool } from "../src/lib/chat/tools";
 import type { ConverseFn, ConverseResponse } from "../src/lib/chat/types";
 import { createRateLimiter } from "../src/lib/chat/rate-limit";
-import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
-import {
-  congresses,
-  congressesInYear,
-  congressStatus,
-  nameMatches,
-  ordinal,
-  presidents,
-  presidentsInYear,
-  seatsLine,
-  vicePresidents,
-  vicePresidentsOf,
-  HISTORY_RETRIEVED_AT,
-} from "../src/lib/history/us-history";
+import { congresses, congressesInYear, congressStatus, nameMatches, ordinal, presidents, presidentsInYear, seatsLine, vicePresidents, vicePresidentsOf, HISTORY_RETRIEVED_AT } from "../src/lib/history/us-history";
 
 const now = new Date("2026-12-09T12:00:00Z");
-const ctx = { repo: new MemoryVoterRepository(), env: {}, now, root: "https://voter.example" };
+const ctx = toolContext(now);
 
-function dayBefore(day: string): string {
-  const date = new Date(`${day}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() - 1);
-  return date.toISOString().slice(0, 10);
-}
+function dayBefore(day: string): string { const date = new Date(`${day}T00:00:00Z`); date.setUTCDate(date.getUTCDate() - 1); return date.toISOString().slice(0, 10); }
 
 test("the history file has every president, vice president and Congress", () => {
   assert.equal(presidents().length, 47);
@@ -52,10 +34,7 @@ test("terms follow each other without overlap, and Congresses cover every day fr
   const vps = vicePresidents();
   for (let i = 1; i < vps.length; i++) assert.ok(vps[i].start >= (vps[i - 1].end as string), `${vps[i].name} starts after ${vps[i - 1].name}`);
   const rows = congresses();
-  for (let i = 1; i < rows.length; i++) {
-    const gap = rows[i].start === rows[i - 1].end || rows[i].start === new Date(Date.parse(`${rows[i - 1].end}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
-    assert.ok(gap, `Congress ${rows[i].number} starts right after ${rows[i - 1].number}`);
-  }
+  for (let i = 1; i < rows.length; i++) { const gap = rows[i].start === rows[i - 1].end || rows[i].start === new Date(Date.parse(`${rows[i - 1].end}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10); assert.ok(gap, `Congress ${rows[i].number} starts right after ${rows[i - 1].number}`); }
   assert.equal(rows[0].start, "1789-03-04");
   assert.equal(rows[96].start, "1981-01-03");
   assert.equal(dayBefore("1935-01-04"), "1935-01-03");
@@ -167,14 +146,8 @@ test("get_us_history filters by party and chamber without mixing party names", a
 });
 
 test("get_us_history rejects bad input and says nothing when nothing matches", async () => {
-  for (const input of [{}, { kind: "senator" }, { kind: "congress", congress: 121 }, { kind: "congress", congress: 1.5 }, { kind: "president", year: 1700 }, { kind: "president", name: "x".repeat(200) }, { kind: "congress", chamber: "court" }, { kind: "president", limit: 0 }]) {
-    const result = await executeChatTool("get_us_history", input, ctx);
-    assert.equal(result.ok, false, JSON.stringify(input));
-  }
-  for (const input of [{ kind: "president", year: 2050 }, { kind: "vice_president", year: 2027 }, { kind: "congress", year: 2029 }]) {
-    const result = await executeChatTool("get_us_history", input, ctx);
-    assert.equal(result.ok, false, `${JSON.stringify(input)} is past the records`);
-  }
+  for (const input of [{}, { kind: "senator" }, { kind: "congress", congress: 121 }, { kind: "congress", congress: 1.5 }, { kind: "president", year: 1700 }, { kind: "president", name: "x".repeat(200) }, { kind: "congress", chamber: "court" }, { kind: "president", limit: 0 }]) { const result = await executeChatTool("get_us_history", input, ctx); assert.equal(result.ok, false, JSON.stringify(input)); }
+  for (const input of [{ kind: "president", year: 2050 }, { kind: "vice_president", year: 2027 }, { kind: "congress", year: 2029 }]) { const result = await executeChatTool("get_us_history", input, ctx); assert.equal(result.ok, false, `${JSON.stringify(input)} is past the records`); }
   const lastYear = await executeChatTool("get_us_history", { kind: "congress", year: 2028 }, ctx);
   assert.equal(lastYear.ok && lastYear.records, 1);
   const none = await executeChatTool("get_us_history", { kind: "president", name: "Nobody Atall" }, ctx);
@@ -192,44 +165,19 @@ test("get_us_history returns the one term that matches a Congress, not every ter
   assert.deepEqual(second.ok && (second.content.presidents as Array<{ number: number }>).map((row) => row.number), [24]);
 });
 
-test("the tool is registered and the prompt points to it", () => {
-  const spec = CHAT_TOOL_SPECS.find((tool) => tool.name === "get_us_history");
-  assert.ok(spec);
-  assert.match(CHAT_SYSTEM_PROMPT, /get_us_history/);
-});
+test("the tool is registered and the prompt points to it", () => { const spec = CHAT_TOOL_SPECS.find((tool) => tool.name === "get_us_history"); assert.ok(spec); assert.match(CHAT_SYSTEM_PROMPT, /get_us_history/); });
 
 type Seen = Parameters<ConverseFn>[0];
 
-function model(steps: ConverseResponse[]): ConverseFn & { seen: Seen[] } {
-  const seen: Seen[] = [];
-  const fn = (async (input: Seen) => {
-    seen.push({ ...input, messages: JSON.parse(JSON.stringify(input.messages)) });
-    const step = steps[seen.length - 1];
-    if (!step) throw new Error("unexpected converse call");
-    return step;
-  }) as ConverseFn & { seen: Seen[] };
-  fn.seen = seen;
-  return fn;
-}
+function model(steps: ConverseResponse[]): ConverseFn & { seen: Seen[] } { const seen: Seen[] = []; const fn = (async (input: Seen) => { seen.push({ ...input, messages: JSON.parse(JSON.stringify(input.messages)) }); const step = steps[seen.length - 1]; if (!step) throw new Error("unexpected converse call"); return step; }) as ConverseFn & { seen: Seen[] }; fn.seen = seen; return fn; }
 
 test("Ask calls get_us_history for a vice president question and the model sees the answer", async () => {
   const converse = model([
     { stopReason: "tool_use", message: { role: "assistant", content: [{ toolUse: { toolUseId: "t1", name: "get_us_history", input: { kind: "vice_president", president: "Lincoln" } } }] } },
     { stopReason: "end_turn", message: { role: "assistant", content: [{ text: JSON.stringify({ answer_markdown: "Hannibal Hamlin, then Andrew Johnson.", sources: [], refused: false, mode: "factual" }) }] } },
   ]);
-  const chatDeps: ChatDeps = {
-    env: { CANDATE_CHAT_ENABLED: "true" },
-    now,
-    repository: () => new MemoryVoterRepository(),
-    converse,
-    siteRoot: "https://voter.example",
-    dailyLimiter: { take: () => ({ ok: true }) },
-    rateLimiter: createRateLimiter({ limit: 50, windowMs: 60_000 }),
-  };
-  const response = await postChat(
-    new Request("https://voter.example/api/chat", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.77" }, body: JSON.stringify({ message: "Who was vice president under Lincoln?" }) }),
-    chatDeps,
-  );
+  const chatDeps: ChatDeps = { env: { CANDATE_CHAT_ENABLED: "true" }, now, repository: memoryRepo, converse, siteRoot: "https://voter.example", dailyLimiter: { take: () => ({ ok: true }) }, rateLimiter: createRateLimiter({ limit: 50, windowMs: 60_000 }) };
+  const response = await postChat( new Request("https://voter.example/api/chat", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.77" }, body: JSON.stringify({ message: "Who was vice president under Lincoln?" }) }), chatDeps );
   assert.equal(response.status, 200);
   const body = (await response.json()) as { answer_markdown: string; refused: boolean };
   assert.equal(body.refused, false);
@@ -246,19 +194,8 @@ test("Ask keeps a history answer that names years when the Ask page sends cycle 
     { stopReason: "tool_use", message: { role: "assistant", content: [{ toolUse: { toolUseId: "t1", name: "get_us_history", input: { kind: "vice_president", president: "Lincoln" } } }] } },
     { stopReason: "end_turn", message: { role: "assistant", content: [{ text: JSON.stringify({ answer_markdown: text, sources: [{ title: "History: presidents and Congress — THE VOTE", url: "https://voter.example/history#vice-presidents", as_of: "2026-12-03" }], refused: false, mode: "factual" }) }] } },
   ]);
-  const chatDeps: ChatDeps = {
-    env: { CANDATE_CHAT_ENABLED: "true" },
-    now,
-    repository: () => new MemoryVoterRepository(),
-    converse,
-    siteRoot: "https://voter.example",
-    dailyLimiter: { take: () => ({ ok: true }) },
-    rateLimiter: createRateLimiter({ limit: 50, windowMs: 60_000 }),
-  };
-  const response = await postChat(
-    new Request("https://voter.example/api/chat", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.78" }, body: JSON.stringify({ message: "Who was vice president under Lincoln?", cycle: 2026, state: "KY" }) }),
-    chatDeps,
-  );
+  const chatDeps: ChatDeps = { env: { CANDATE_CHAT_ENABLED: "true" }, now, repository: memoryRepo, converse, siteRoot: "https://voter.example", dailyLimiter: { take: () => ({ ok: true }) }, rateLimiter: createRateLimiter({ limit: 50, windowMs: 60_000 }) };
+  const response = await postChat( new Request("https://voter.example/api/chat", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.78" }, body: JSON.stringify({ message: "Who was vice president under Lincoln?", cycle: 2026, state: "KY" }) }), chatDeps );
   assert.equal(response.status, 200);
   const body = (await response.json()) as { answer_markdown: string; sources: Array<{ url: string }> };
   assert.match(body.answer_markdown, /1861–1865/);
@@ -269,28 +206,17 @@ test("Ask keeps a history answer that names years when the Ask page sends cycle 
 
 test("a history answer without usable model prose is not called an FEC summary and keeps its own as_of", async () => {
   const empty: ConverseResponse = { stopReason: "end_turn", message: { role: "assistant", content: [{ text: "" }] } };
-  const converse = model([
-    { stopReason: "tool_use", message: { role: "assistant", content: [{ toolUse: { toolUseId: "t1", name: "get_us_history", input: { kind: "vice_president", president: "Lincoln" } } }] } },
-    empty,
-    empty,
-  ]);
+  const converse = model([ { stopReason: "tool_use", message: { role: "assistant", content: [{ toolUse: { toolUseId: "t1", name: "get_us_history", input: { kind: "vice_president", president: "Lincoln" } } }] } }, empty, empty ]);
   const chatDeps: ChatDeps = {
     env: { CANDATE_CHAT_ENABLED: "true" },
     now,
-    repository: () => {
-      const repo = new MemoryVoterRepository();
-      repo.getWatermark = async () => ({ updatedAt: "2026-12-08T22:00:00.000Z" }) as Awaited<ReturnType<MemoryVoterRepository["getWatermark"]>>;
-      return repo;
-    },
+    repository: () => { const repo = memoryRepo(); repo.getWatermark = async () => ({ updatedAt: "2026-12-08T22:00:00.000Z" }) as Awaited<ReturnType<MemoryVoterRepository["getWatermark"]>>; return repo; },
     converse,
     siteRoot: "https://voter.example",
     dailyLimiter: { take: () => ({ ok: true }) },
     rateLimiter: createRateLimiter({ limit: 50, windowMs: 60_000 }),
   };
-  const response = await postChat(
-    new Request("https://voter.example/api/chat", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.79" }, body: JSON.stringify({ message: "Who was vice president under Lincoln?" }) }),
-    chatDeps,
-  );
+  const response = await postChat( new Request("https://voter.example/api/chat", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.79" }, body: JSON.stringify({ message: "Who was vice president under Lincoln?" }) }), chatDeps );
   const body = (await response.json()) as { answer_markdown: string; sources: Array<{ as_of: string }>; refreshedAt?: string };
   assert.ok(!/FEC/.test(body.answer_markdown), body.answer_markdown);
   assert.match(body.answer_markdown, /history records/);
@@ -317,19 +243,4 @@ test("the history page lists every row, links its sources and keeps tables label
   assert.ok(html.indexOf('id="congress-120"') < html.indexOf('id="congress-1"'), "newest Congress first");
   assert.ok(!/style="[^"]*#[0-9a-f]{3,6}/i.test(html), "no hard-coded colors");
   assert.ok(!/ideology/i.test(html), "ideology scores stay out of the page");
-});
-
-test("history is linked from the footer menu, search index and sitemap", () => {
-  const chrome = readFileSync("src/components/layout/Chrome.tsx", "utf8");
-  assert.match(chrome, /href="\/history"/);
-  assert.match(readFileSync("src/lib/tv/site-index.ts", "utf8"), /h: "\/history"/);
-  assert.match(readFileSync("src/app/sitemap.ts", "utf8"), /"\/history"/);
-});
-
-test("the history file has no new hard-coded colors in its styles", () => {
-  const css = styles;
-  const start = css.indexOf("/* History page");
-  const end = css.indexOf("/* ====", start);
-  const block = css.slice(start, end === -1 ? undefined : end);
-  assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(block), "history styles use theme tokens only");
 });

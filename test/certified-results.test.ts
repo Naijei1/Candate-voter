@@ -19,21 +19,12 @@ test("reconciles real SBE primary tables including repeated headers on continuat
   assert.equal(results[0].countyCount, 35);
   assert.deepEqual(results[0].pages, [2, 3]);
   assert.deepEqual(results[0].candidates.map((person) => person.votes), [77678, 5068, 2774, 2645]);
-  assert.deepEqual(results[1].candidates, [
-    { name: "Ed Gallrein", party: "Republican Party", candidateId: "H6KY04171", votes: 57822, winner: true },
-    { name: "Thomas Massie", party: "Republican Party", candidateId: "H2KY04121", votes: 47539, winner: false },
-  ]);
+  assert.deepEqual(results[1].candidates, [ { name: "Ed Gallrein", party: "Republican Party", candidateId: "H6KY04171", votes: 57822, winner: true }, { name: "Thomas Massie", party: "Republican Party", candidateId: "H2KY04121", votes: 47539, winner: false } ]);
 });
 
 test("rejects a primary import with mismatched totals, duplicate counties, or shifted headers", () => {
   const { text, sourceUrl, retrievedAt } = fixture.primary;
-  for (const [broken, reason] of [
-    [text.replace("Total Votes 77,678", "Total Votes 77,679"), /County sums disagree/],
-    [text.replace("\nAllen ", "\nAdair "), /Duplicate county/],
-    [text.replace("Total Votes 77,678 5,068 2,774 2,645\nJames R.", "Total Votes 77,678 5,068 2,774 2,645\nJames"), /Candidate header changed/],
-  ] as const) {
-    assert.throws(() => importResults(broken, "primary", null, sourceUrl, retrievedAt), reason);
-  }
+  for (const [broken, reason] of [ [text.replace("Total Votes 77,678", "Total Votes 77,679"), /County sums disagree/], [text.replace("\nAllen ", "\nAdair "), /Duplicate county/], [text.replace("Total Votes 77,678 5,068 2,774 2,645\nJames R.", "Total Votes 77,678 5,068 2,774 2,645\nJames"), /Candidate header changed/] ] as const) { assert.throws(() => importResults(broken, "primary", null, sourceUrl, retrievedAt), reason); }
 });
 
 test("replaces results only after every expected contest reconciles", async (t) => {
@@ -44,14 +35,7 @@ test("replaces results only after every expected contest reconciles", async (t) 
   const existing = await readFile(new URL(`../data/${filename}`, import.meta.url), "utf8");
   await writeFile(output, existing);
   const { text, sourceUrl, retrievedAt } = fixture.primary;
-  for (const [certificate, reason] of [
-    [text.replace("Total Votes 77,678", "Total Votes 77,679"), /County sums disagree/],
-    [text, /Missing certified primary contests: .*2026-house-KY-04:Democratic Party/],
-  ] as const) {
-    await assert.rejects(replaceCertifiedResults(output, certificate, "primary", null, sourceUrl, retrievedAt), reason);
-    assert.equal(await readFile(output, "utf8"), existing);
-    assert.deepEqual(await readdir(dir), [filename]);
-  }
+  for (const [certificate, reason] of [ [text.replace("Total Votes 77,678", "Total Votes 77,679"), /County sums disagree/], [text, /Missing certified primary contests: .*2026-house-KY-04:Democratic Party/] ] as const) { await assert.rejects(replaceCertifiedResults(output, certificate, "primary", null, sourceUrl, retrievedAt), reason); assert.equal(await readFile(output, "utf8"), existing); assert.deepEqual(await readdir(dir), [filename]); }
 
   const date = "2026-11-23";
   const generalInput = [generalCertificateFixture(), "general", date, fixture.general.sourceUrl, date] as const;
@@ -65,12 +49,7 @@ test("reads the certified general layout including repeated write-in party colum
   const { verified, rejected } = readSbeReports(fixture.general.text, "general", 2024);
   assert.deepEqual(rejected, []);
   assert.equal(verified[0].countyCount, 1);
-  assert.deepEqual(verified[0].candidates.map(({ name, party, votes }) => [name, party, votes]), [
-    ["Morgan McGarvey", "Democratic Party", 203100],
-    ["Mike Craven", "Republican Party", 124713],
-    ["Daniel Cobble", "Write-in", 27],
-    ["Jared Randall", "Write-in", 24],
-  ]);
+  assert.deepEqual(verified[0].candidates.map(({ name, party, votes }) => [name, party, votes]), [ ["Morgan McGarvey", "Democratic Party", 203100], ["Mike Craven", "Republican Party", 124713], ["Daniel Cobble", "Write-in", 27], ["Jared Randall", "Write-in", 24] ]);
 });
 
 test("rejects historical and unofficial documents and requires a verified date for the general", () => {
@@ -88,17 +67,8 @@ test("imports all seven general contests with ballot names and a verified certif
   const { results, rejected } = importResults(text, "general", date, source, retrievedAt);
   assert.deepEqual(rejected, []);
   assert.deepEqual(results.map(({ raceId }) => raceId), [...KY_FEDERAL_RACES]);
-  for (const result of results) {
-    assert.equal(result.election, "general");
-    assert.equal(result.certificationDate, date);
-    assert.deepEqual(
-      result.candidates.map(({ name, candidateId }) => [name, candidateId]),
-      kyBallot(result.raceId)!.people.filter(({ role }) => role === "nominee").map(({ name, id }) => [name, id]),
-    );
-  }
-  for (const invalidDate of [null, "2026-11-02", "2026-11-25", "2026-11-31"]) {
-    assert.throws(() => importResults(text, "general", invalidDate, source, retrievedAt), /verified certification date/);
-  }
+  for (const result of results) { assert.equal(result.election, "general"); assert.equal(result.certificationDate, date); assert.deepEqual( result.candidates.map(({ name, candidateId }) => [name, candidateId]), kyBallot(result.raceId)!.people.filter(({ role }) => role === "nominee").map(({ name, id }) => [name, id]) ); }
+  for (const invalidDate of [null, "2026-11-02", "2026-11-25", "2026-11-31"]) { assert.throws(() => importResults(text, "general", invalidDate, source, retrievedAt), /verified certification date/); }
 });
 
 test("rejects a general certificate missing a contest or a ballot nominee", () => {

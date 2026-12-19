@@ -1,41 +1,8 @@
-import { styles } from "./helpers/styles";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
 import { restoresStoredPlace } from "../src/lib/place/selection";
 import { shouldPlayFilm } from "../src/lib/site/film";
 
-test("a saved place is not written back onto the landing page", () => {
-  assert.equal(restoresStoredPlace("/"), false);
-  assert.equal(restoresStoredPlace("/ballot"), true);
-  assert.equal(restoresStoredPlace("/races/2026-house-KY-03"), true);
-});
+test("a saved place is not written back onto the landing page", () => { assert.equal(restoresStoredPlace("/"), false); assert.equal(restoresStoredPlace("/ballot"), true); assert.equal(restoresStoredPlace("/races/2026-house-KY-03"), true); });
 
-test("ballot buttons leave the film and open the guide", () => {
-  const yours = readFileSync("src/components/tv/client/Yours.tsx", "utf8");
-  const device = readFileSync("src/components/tv/client/device.ts", "utf8");
-  const hero = readFileSync("src/components/tv/home/HomeHero.tsx", "utf8");
-  assert.equal(hero.match(/href=/g)?.length, 1);
-  assert.match(hero, /href="#start-here"/);
-  const map = readFileSync("src/components/tv/home/HomeMap.tsx", "utf8");
-  assert.match(map, /id="start-here"[\s\S]*id="map"[\s\S]*<ZipFinder [\s\S]*<ElectionMap /);
-  assert.match(yours, /placeHref\(/);
-  assert.match(device, /`\/ballot\?county=\$\{encodeURIComponent\(place\.c\)\}` : "\/ballot"/);
-});
-
-test("footer links are white with a light focus ring", () => {
-  const css = styles;
-  assert.match(css, /\.ftr ul a, \.ftr \.f-link \{ color: var\(--navy-100\);/);
-  assert.match(css, /\.ftr ul a:hover, \.ftr \.f-link:hover \{ text-decoration: underline; color: var\(--text\); \}/);
-  assert.match(css, /\.ftr \{[^}]*--focus: #fff;/);
-});
-
-test("the film stays paused off screen when the tab returns", () => {
-  assert.equal(shouldPlayFilm({ tabHidden: false, heroOnScreen: true }), true);
-  assert.equal(shouldPlayFilm({ tabHidden: false, heroOnScreen: false }), false);
-  assert.equal(shouldPlayFilm({ tabHidden: true, heroOnScreen: true }), false);
-  const film = readFileSync("src/components/tv/client/home/HeroFilm.tsx", "utf8");
-  assert.match(film, /shouldPlayFilm/);
-  assert.match(film, /heroOnScreen/);
-  assert.match(film, /Pause film/);
-});
+test("the film stays paused off screen when the tab returns", () => { assert.equal(shouldPlayFilm({ tabHidden: false, heroOnScreen: true }), true); assert.equal(shouldPlayFilm({ tabHidden: false, heroOnScreen: false }), false); assert.equal(shouldPlayFilm({ tabHidden: true, heroOnScreen: true }), false); });

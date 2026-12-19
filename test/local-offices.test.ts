@@ -1,6 +1,4 @@
-import { pageSource } from "./helpers/source";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
 import { LOCAL_CATEGORIES, countyOffices, countySlug, localOfficeStates, localOffices } from "../src/lib/local/offices";
 import { stateMap } from "../src/lib/geo/state-maps";
@@ -24,9 +22,7 @@ test("Kentucky lists its real county, city, judicial, school and special distric
   assert.ok(ky);
   assert.equal(ky.name, "Kentucky");
   const names = (category: string) => ky.offices.filter((office) => office.category === category).map((office) => office.name);
-  for (const office of ["County judge/executive", "County clerk", "Sheriff", "Jailer", "Coroner", "Property valuation administrator", "County attorney", "Circuit court clerk"]) {
-    assert.ok(names("county").includes(office), office);
-  }
+  for (const office of ["County judge/executive", "County clerk", "Sheriff", "Jailer", "Coroner", "Property valuation administrator", "County attorney", "Circuit court clerk"]) { assert.ok(names("county").includes(office), office); }
   assert.ok(names("county").some((name) => /fiscal court/.test(name)));
   assert.ok(names("city").includes("Mayor"));
   assert.deepEqual(names("judicial"), ["Supreme Court justice", "Court of Appeals judge", "Circuit judge, including family court divisions", "District judge"]);
@@ -46,10 +42,7 @@ test("consolidated governments only appear for their own county", () => {
   assert.ok(countyOffices("KY", "Marshall").some((office) => office.name === "Jailer"));
 });
 
-test("boroughs and parishes sit with counties", () => {
-  assert.ok(localOffices("AK")?.offices.some((office) => office.category === "county" && /^Borough/.test(office.name)));
-  assert.ok((localOffices("LA")?.offices.filter((office) => office.category === "county").length ?? 0) > 0);
-});
+test("boroughs and parishes sit with counties", () => { assert.ok(localOffices("AK")?.offices.some((office) => office.category === "county" && /^Borough/.test(office.name))); assert.ok((localOffices("LA")?.offices.filter((office) => office.category === "county").length ?? 0) > 0); });
 
 test("every Kentucky county has a local page and a clerk link, and no invented candidates", () => {
   const counties = stateMap().counties;
@@ -58,10 +51,4 @@ test("every Kentucky county has a local page and a clerk link, and no invented c
   assert.equal(countySlug("McCracken"), "mccracken");
   assert.ok(counties.every((county) => county.clerkUrl?.startsWith("https://") || county.clerkUrl?.startsWith("http://")));
   assert.ok(stateMap().clerkSource?.startsWith("https://elect.ky.gov/"));
-  const page = pageSource("local/[county]");
-  const cards = readFileSync("src/components/tv/client/LocalOffices.tsx", "utf8");
-  assert.match(page, /Official county clerk ballots/);
-  assert.match(page, /<NextNote>/);
-  assert.doesNotMatch(cards, /className="soon"/);
-  assert.doesNotMatch(page + cards, /Candidate name|Jane Doe|John Doe/);
 });

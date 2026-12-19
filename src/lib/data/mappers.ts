@@ -1,3 +1,4 @@
+import { text as nonEmpty } from "@/lib/core/text";
 import {
   ENTITY_META_SK,
   GSI1,
@@ -105,11 +106,6 @@ export function toWatermarkItem(watermark: IngestWatermark): WatermarkItem {
     ...watermark,
     updatedAt,
   };
-}
-
-function nonEmpty(value: string | null | undefined): string | null {
-  const text = value?.trim() ?? "";
-  return text.length > 0 ? text : null;
 }
 
 export function fromRaceItem(item: Record<string, unknown>): Race | null {

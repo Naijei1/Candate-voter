@@ -19,15 +19,15 @@ export default async function AccountPage() {
   const user = await currentUser();
   if (!user) {
     return (
-      <article className="wrap page-root page-top">
-        <h1 className="t-h1 pt">My watchlist</h1>
-        <p className="lede">Follow a candidate, a race, or a state. What you follow is listed here.</p>
-        <p className="acct-actions">
+      <article className={wrapperClasses}>
+        <h1 className={headingClasses}>My watchlist</h1>
+        <p className="lede text-[18px] text-(--text-muted) mt-[12px] max-w-[62ch] [@media(max-width:760px)]:text-[18px] [@media(max-width:760px)]:[body:has(.chead)_&]:text-[16px] [@media(max-width:760px)]:[body:has(.chead)_&]:[margin-block:4px_8px] [@media(min-width:761px)]:text-[18px] [&.sm]:text-[16px] [&.sm]:mt-0 [&.sm]:mb-[16px]">Follow a candidate, a race, or a state. What you follow is listed here.</p>
+        <p className="flex flex-wrap gap-[12px] mt-[24px]">
           <Button variant="primary" href="/sign-in">
             Sign in
           </Button>
         </p>
-        <p className="muted">{installHint}</p>
+        <p className="muted text-(--ink-2)">{installHint}</p>
       </article>
     );
   }
@@ -46,8 +46,8 @@ export default async function AccountPage() {
   }
 
   return (
-    <article className="wrap page-root page-top">
-      <h1 className="t-h1 pt">My watchlist</h1>
+    <article className={wrapperClasses}>
+      <h1 className={headingClasses}>My watchlist</h1>
       <AccountPanel states={states} email={user.email} follows={follows} loadError={loadError} emailEnabled={emailEnabled} />
       <p>{installHint}</p>
     </article>
@@ -65,3 +65,21 @@ async function followLabel(follow: Follow): Promise<string> {
   }
   return follow.targetType === "jurisdiction" ? states[follow.targetId.toUpperCase()] ?? "Follow" : "Follow";
 }
+
+const wrapperClasses = [
+  "wrap [@media(max-width:760px)]:[padding-inline:16px] [margin:0_auto]",
+  "[max-width:calc(var(--content)_+_2_*_var(--gutter))] [padding-inline:var(--gutter)]",
+  "[&.page-top]:[padding-top:var(--page-top)] [&.page-top_>_h1:first-child]:mt-0 [&.page-top_>_.crumbs_+_h1]:mt-0",
+  "page-root [@media(min-width:761px)]:pt-[32px] [@media(max-width:600px)]:[&_.sec-head]:flex-wrap",
+  "[@media(max-width:600px)]:[&_.sec-head]:items-start [@media(max-width:760px)]:[&:has(.nf)_>_.lede]:mt-[8px]",
+  "page-top [padding-top:var(--page-top)]",
+].join(" ");
+
+const headingClasses = [
+  "t-h1 [&.pt]:mt-[8px] [@media(max-width:760px)]:text-[36px]",
+  "[@media(max-width:760px)]:[body:has(.chead)_&.pt]:text-[28px]",
+  "[@media(max-width:760px)]:[body:has(.chead)_&.pt]:pt-[12px] [text-wrap:balance] text-(--text)",
+  "[font:700_var(--fs-5)/1.15_var(--serif)] tracking-[-.02em] pt [p&]:text-[16px] [p&]:leading-[1.45]",
+  "[&:has(~_.pmore[open])]:hidden font-semibold [&.rep]:text-(--text) [&.dem]:text-(--text) [&.ind]:text-(--text)",
+  "[&.oth]:text-(--text) [&.wi]:text-(--text) [&.lib]:text-(--text) [&.kp]:text-(--text)",
+].join(" ");

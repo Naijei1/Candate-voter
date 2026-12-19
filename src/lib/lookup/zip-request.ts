@@ -1,3 +1,4 @@
+import { readErrorDetail } from "@/lib/core/http";
 import { getZipLookup } from "@/lib/api/handlers";
 import { liveApiDeps } from "@/lib/api/deps";
 import { withBasePath } from "@/lib/base-path";
@@ -79,20 +80,6 @@ async function readZipResponse(response: Response): Promise<ZipLookupResult> {
     return { ok: false, reason: "bad_request", message: detail.message };
   }
   return { ok: false, reason: "unavailable", message: null };
-}
-
-async function readErrorDetail(
-  response: Response,
-): Promise<{ message: string | null; code: string | null }> {
-  try {
-    const body = (await response.json()) as { message?: unknown; code?: unknown };
-    return {
-      message: typeof body.message === "string" && body.message.trim() ? body.message.trim() : null,
-      code: typeof body.code === "string" && body.code.trim() ? body.code.trim() : null,
-    };
-  } catch {
-    return { message: null, code: null };
-  }
 }
 
 function withTimeout<T>(promise: Promise<T>, timeoutMs: number, signal?: AbortSignal): Promise<T> {

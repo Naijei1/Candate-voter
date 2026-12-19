@@ -56,9 +56,9 @@ export function Crumbs({ items }: { items: Crumb[] }) {
 
 export function SectionHead({ id, title, more }: { id: string; title: string; more?: { href: string; label: string } }) {
   return (
-    <div className="sec-head">
+    <div className="sec-head flex [align-items:flex-end] justify-between gap-[16px] mb-[24px]">
       <div>
-        <h2 id={id} className="sec-t">
+        <h2 id={id} className="sec-t [font:700_var(--fs-3)/1.2_var(--serif)] tracking-[-.01em]">
           {title}
         </h2>
       </div>
@@ -75,7 +75,7 @@ export function SectionHead({ id, title, more }: { id: string; title: string; mo
 export function Empty({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
   return (
     <div className="empty">
-      <p className="empty-t">{title}</p>
+      <p className="empty-t [font:700_22px/1.2_var(--serif)]">{title}</p>
       {children}
       {action}
     </div>
@@ -85,7 +85,7 @@ export function Empty({ title, children, action }: { title: string; children?: R
 export function NextNote({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <p className={`next-note${className ? ` ${className}` : ""}`}>
-      <span className="next-k">Coming next</span>
+      <span className="[font:700_14px/1.4_var(--sans)] text-(--accent-t) [text-transform:none]">Coming next</span>
       <span>{children}</span>
     </p>
   );

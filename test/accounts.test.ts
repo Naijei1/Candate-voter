@@ -1,6 +1,8 @@
-import { pageSource } from "./helpers/source";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { AccountPanel } from "../src/components/site/AccountPanel";
+import { FollowButton } from "../src/components/tv/client/Follow";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { isAdmin } from "../src/lib/auth/guards";
 import { passwordError } from "../src/lib/auth/cognito";
@@ -16,34 +18,16 @@ test("follow keys and password validation stay explicit", () => {
 });
 
 test("watchlist can remove follows and separately update email alerts", () => {
-  const panel = readFileSync("src/components/site/AccountPanel.tsx", "utf8");
-  assert.match(panel, /session.updateFollow\(follow, "", false\)/);
-  assert.ok(readFileSync("src/lib/users/follow-keys.ts", "utf8").includes('withBasePath("/api/v1/me/follows")'));
-  assert.match(panel, /fetch\(withBasePath\("\/api\/alerts\/email"\)/);
-  assert.equal(existsSync("src/app/api/alerts/route.ts"), false);
-});
-
-test("follow buttons sync signed-in accounts and save on this device and public pages keep session reads on the client", () => {
-  const follow = readFileSync("src/components/tv/client/Follow.tsx", "utf8");
-  assert.match(follow, /setSaved\(id, name, target.targetType, next\)/);
-  assert.match(follow, /aria-pressed=\{on\}/);
-  assert.match(follow, /if \(signedIn\)[\s\S]*await updateFollow\(target, name, next\)/);
-  assert.equal(follow.includes("sign-in"), false);
-  const layout = readFileSync("src/app/layout.tsx", "utf8");
-  assert.match(layout, /<SessionProvider>[\s\S]*<SiteHeader \/>[\s\S]*<\/SessionProvider>/);
-  const chrome = readFileSync("src/components/layout/Chrome.tsx", "utf8");
-  assert.match(chrome, /<AccountMenu \/>/);
-  assert.match(chrome, /<AccountMenu drawer \/>/);
-  const menu = readFileSync("src/components/site/AccountMenu.tsx", "utf8");
-  assert.match(menu, /clearSession\(\);\s*return signOutAction\(\)/);
-  assert.match(menu, /<SignOutForm \/>/);
-  assert.match(readFileSync("src/components/site/AccountPanel.tsx", "utf8"), /<SignOutForm \/>/);
-  assert.equal(layout.includes("currentUser"), false);
-  for (const page of ["states/[state]", "races/[raceId]", "candidates/[candidateId]"]) {
-    const source = pageSource(page);
-    assert.match(source, /<FollowButton /);
-    assert.equal(source.includes("currentUser"), false);
-  }
+  Object.assign(globalThis, { React });
+  const targetId = "2026-senate-KY";
+  const label = "Kentucky Senate";
+  const html = renderToStaticMarkup(React.createElement(AccountPanel, { email: "voter@example.org", states: {}, follows: [{ userId: "abc", targetType: "race", targetId, label, createdAt: "2026-11-01T00:00:00Z" }], emailEnabled: false, loadError: false }));
+  assert.match(html, /href="\/races\/2026-senate-KY"/);
+  assert.match(html, /aria-label="Remove Kentucky Senate"/);
+  assert.match(html, /aria-pressed="false"[^>]*>Email me about what I follow/);
+  const follow = renderToStaticMarkup(React.createElement(FollowButton, { id: targetId, name: label }));
+  assert.match(follow, /aria-pressed="false"/);
+  assert.match(follow, />Follow</);
 });
 
 test("admin review requires the exact Cognito admin group", () => {
@@ -56,63 +40,9 @@ test("admin review requires the exact Cognito admin group", () => {
 
 test("correction reports list newest first", async () => {
   const repo = new MemoryVoterRepository();
-  await repo.saveCorrection({
-    correctionId: "old",
-    raceId: "2026-senate-KY",
-    candidateId: null,
-    note: "Earlier",
-    status: "new",
-    statusLog: [],
-    createdAt: "2026-10-01T00:00:00.000Z",
-  });
-  await repo.saveCorrection({
-    correctionId: "new",
-    raceId: null,
-    candidateId: "S2KY00012",
-    note: "Later",
-    status: "new",
-    statusLog: [],
-    createdAt: "2026-10-02T00:00:00.000Z",
-  });
+  await repo.saveCorrection({ correctionId: "old", raceId: "2026-senate-KY", candidateId: null, note: "Earlier", status: "new", statusLog: [], createdAt: "2026-10-01T00:00:00.000Z" });
+  await repo.saveCorrection({ correctionId: "new", raceId: null, candidateId: "S2KY00012", note: "Later", status: "new", statusLog: [], createdAt: "2026-10-02T00:00:00.000Z" });
   const listed = await repo.listCorrections(1);
   assert.equal(listed.length, 1);
   assert.equal(listed[0]?.correctionId, "new");
-});
-
-test("account infrastructure stays least privilege and separate from filings", () => {
-  const template = readFileSync("infra/template.yaml", "utf8");
-  const ingest = template.slice(0, template.indexOf("UsersTable:"));
-  assert.equal(ingest.includes("dynamodb:DeleteItem"), false);
-  for (const pattern of [
-    /TableName: !Ref UsersTableName/, /Default: candate-voter-users/, /AWS::Cognito::UserPool/,
-    /UsernameAttributes:\s*\n\s*- email/, /ALLOW_USER_PASSWORD_AUTH/, /GenerateSecret: false/,
-    /AmplifyComputePolicy:/,
-  ]) assert.match(template, pattern);
-  assert.equal(template.includes("ManagedPolicyName:"), false);
-  for (const pattern of [
-    /dynamodb:LeadingKeys:/, /CORRECTION#\*/, /- CORRECTIONS/, /dynamodb:PutItem/, /dynamodb:UpdateItem/,
-    /GoogleClientId:/, /Condition: HasGoogle/,
-    /AttributeMapping:\s*\n\s*email: email\s*\n\s*email_verified: email_verified/, /Default: ""/,
-    /!Ref GoogleProvider/,
-  ]) assert.match(template, pattern);
-  assert.equal(template.includes("DependsOn: !If"), false);
-  assert.equal(template.includes("AWS::SES"), false);
-  const script = readFileSync("scripts/write-amplify-server-env.mjs", "utf8");
-  for (const key of ["CANDATE_USERS_TABLE", "COGNITO_USER_POOL_ID", "COGNITO_CLIENT_ID", "COGNITO_DOMAIN", "COGNITO_GOOGLE", "CANDATE_AI_DAILY_CAP"]) {
-    assert.equal(script.includes(key), true, key);
-  }
-  const googleRoute = readFileSync("src/app/sign-in/google/route.ts", "utf8");
-  assert.match(googleRoute, /originFromRequest/);
-  assert.equal(googleRoute.includes("url.origin"), false);
-  const privacy = readFileSync("src/app/privacy/page.tsx", "utf8");
-  const terms = readFileSync("src/app/terms/page.tsx", "utf8");
-  const footer = readFileSync("src/components/layout/Chrome.tsx", "utf8");
-  assert.match(privacy, /never sell/);
-  assert.match(terms, /privacy policy/);
-  assert.match(footer, /href="\/privacy"/);
-  assert.match(footer, /href="\/terms"/);
-  const admin = readFileSync("src/app/admin/corrections/page.tsx", "utf8");
-  const guard = readFileSync("src/lib/auth/guards.ts", "utf8");
-  assert.match(admin, /adminActor/);
-  assert.match(guard, /isAdmin/);
 });

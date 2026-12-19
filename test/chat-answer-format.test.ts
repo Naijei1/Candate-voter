@@ -6,8 +6,7 @@ import { createRateLimiter } from "../src/lib/chat/rate-limit";
 import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
 import type { ConverseFn, ConverseResponse } from "../src/lib/chat/types";
 
-const json = (markdown: string) =>
-  JSON.stringify({ answer_markdown: markdown, sources: [], refused: false, mode: "factual" });
+const json = (markdown: string) => JSON.stringify({ answer_markdown: markdown, sources: [], refused: false, mode: "factual" });
 
 test("JSON extraction takes the answer object from prose, fences and trailing text", () => {
   const cases = [
@@ -25,63 +24,24 @@ test("JSON extraction takes the answer object from prose, fences and trailing te
   assert.equal(parseModelAnswer('{"answer_markdown": "cut off'), null);
 });
 
-test("proseFromModelText removes thinking, fences and an embedded answer object", () => {
-  assert.equal(proseFromModelText("<thinking>x</thinking>California has 57 counties."), "California has 57 counties.");
-  assert.equal(proseFromModelText("Andy Barr won.\n\n```json\n" + json("Andy Barr won.") + "\n```"), "Andy Barr won.");
-  assert.equal(proseFromModelText("<thinking>only thoughts"), null);
-});
+test("proseFromModelText removes thinking, fences and an embedded answer object", () => { assert.equal(proseFromModelText("<thinking>x</thinking>California has 57 counties."), "California has 57 counties."); assert.equal(proseFromModelText("Andy Barr won.\n\n```json\n" + json("Andy Barr won.") + "\n```"), "Andy Barr won."); assert.equal(proseFromModelText("<thinking>only thoughts"), null); });
 
-const tool = (name = "get_local_governments", input: Record<string, unknown> = { state: "CA" }): ConverseResponse => ({
-  stopReason: "tool_use",
-  message: { role: "assistant", content: [{ toolUse: { toolUseId: `t-${name}`, name, input } }] },
-});
+const tool = (name = "get_local_governments", input: Record<string, unknown> = { state: "CA" }): ConverseResponse => ({ stopReason: "tool_use", message: { role: "assistant", content: [{ toolUse: { toolUseId: `t-${name}`, name, input } }] } });
 const text = (value: string): ConverseResponse => ({ stopReason: "end_turn", message: { role: "assistant", content: [{ text: value }] } });
 
 type Seen = Parameters<ConverseFn>[0];
-function model(steps: ConverseResponse[]): ConverseFn & { seen: Seen[] } {
-  const seen: Seen[] = [];
-  const fn = (async (input: Seen) => {
-    seen.push({ ...input, messages: JSON.parse(JSON.stringify(input.messages)) });
-    const step = steps[seen.length - 1];
-    if (!step) throw new Error("unexpected converse call");
-    return step;
-  }) as ConverseFn & { seen: Seen[] };
-  fn.seen = seen;
-  return fn;
-}
+function model(steps: ConverseResponse[]): ConverseFn & { seen: Seen[] } { const seen: Seen[] = []; const fn = (async (input: Seen) => { seen.push({ ...input, messages: JSON.parse(JSON.stringify(input.messages)) }); const step = steps[seen.length - 1]; if (!step) throw new Error("unexpected converse call"); return step; }) as ConverseFn & { seen: Seen[] }; fn.seen = seen; return fn; }
 
-function deps(converse: ConverseFn): ChatDeps {
-  return {
-    env: { CANDATE_CHAT_ENABLED: "true" },
-    now: new Date("2026-12-08T12:00:00Z"),
-    repository: () => new MemoryVoterRepository(),
-    converse,
-    siteRoot: "https://voter.example",
-    dailyLimiter: { take: () => ({ ok: true }) },
-    rateLimiter: createRateLimiter({ limit: 50, windowMs: 60_000 }),
-  };
-}
+function deps(converse: ConverseFn): ChatDeps { return { env: { CANDATE_CHAT_ENABLED: "true" }, now: new Date("2026-12-08T12:00:00Z"), repository: () => new MemoryVoterRepository(), converse, siteRoot: "https://voter.example", dailyLimiter: { take: () => ({ ok: true }) }, rateLimiter: createRateLimiter({ limit: 50, windowMs: 60_000 }) }; }
 
 async function ask(converse: ConverseFn, message = "How many counties and school districts does California have?") {
-  const response = await postChat(
-    new Request("https://voter.example/api/chat", {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.77" },
-      body: JSON.stringify({ message, state: "CA" }),
-    }),
-    deps(converse),
-  );
+  const response = await postChat( new Request("https://voter.example/api/chat", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.77" }, body: JSON.stringify({ message, state: "CA" }) }), deps(converse) );
   return (await response.json()) as { answer_markdown: string; sources: Array<{ url: string }>; refused: boolean };
 }
 
 const PROSE = "California has 57 counties and 1,056 school districts, per the U.S. Census Bureau.";
 
-test("a JSON reply, even wrapped in prose, is used without a retry", async () => {
-  const converse = model([tool(), text("Answer:\n```json\n" + json("**California** has 57 counties.") + "\n```")]);
-  const body = await ask(converse);
-  assert.equal(converse.seen.length, 2);
-  assert.match(body.answer_markdown, /57 counties/);
-});
+test("a JSON reply, even wrapped in prose, is used without a retry", async () => { const converse = model([tool(), text("Answer:\n```json\n" + json("**California** has 57 counties.") + "\n```")]); const body = await ask(converse); assert.equal(converse.seen.length, 2); assert.match(body.answer_markdown, /57 counties/); });
 
 test("a grounded prose reply needs no JSON reminder", async () => {
   const converse = model([tool(), text(PROSE), text(json("California has **57 counties** and 1,056 school districts."))]);
@@ -102,38 +62,15 @@ test("the prose answer is shown with the tool citations", async () => {
   assert.ok(body.sources.some((source) => /census\.gov|voter\.example\/states\/ca\/local-governments/.test(source.url)));
 });
 
-test("prose that cites a link the tools did not return falls back to the record list", async () => {
-  const bad = "California has 57 counties. See https://example.com/made-up-page for details.";
-  const converse = model([tool(), text(bad), text(bad)]);
-  const body = await ask(converse);
-  assert.doesNotMatch(body.answer_markdown, /example\.com/);
-  assert.match(body.answer_markdown, /^- /m);
-});
+test("prose that cites a link the tools did not return falls back to the record list", async () => { const bad = "California has 57 counties. See https://example.com/made-up-page for details."; const converse = model([tool(), text(bad), text(bad)]); const body = await ask(converse); assert.doesNotMatch(body.answer_markdown, /example\.com/); assert.match(body.answer_markdown, /^- /m); });
 
-test("a reply that is already JSON needs no retry, and no retry runs without tool records", async () => {
-  const converse = model([text("Just chatting about nothing.")]);
-  await ask(converse, "Who are California's senators?");
-  assert.equal(converse.seen.length, 1);
-});
+test("a reply that is already JSON needs no retry, and no retry runs without tool records", async () => { const converse = model([text("Just chatting about nothing.")]); await ask(converse, "Who are California's senators?"); assert.equal(converse.seen.length, 1); });
 
-test("finalizeAnswer keeps the record list when prose is not accepted", () => {
-  const result = finalizeAnswer({
-    modelText: PROSE,
-    toolRecords: 2,
-    toolSources: [{ title: "T", url: "https://voter.example/x", as_of: "2026-06-30" }],
-    snippets: ["County of Alameda (County)"],
-    groundedText: "",
-    toolsCalled: 1,
-  });
-  assert.match(result.answer_markdown, /Based on public FEC records/);
-});
+test("finalizeAnswer keeps the record list when prose is not accepted", () => { const result = finalizeAnswer({ modelText: PROSE, toolRecords: 2, toolSources: [{ title: "T", url: "https://voter.example/x", as_of: "2026-06-30" }], snippets: ["County of Alameda (County)"], groundedText: "", toolsCalled: 1 }); assert.match(result.answer_markdown, /Based on public FEC records/); });
 
 test("a reply cut off at the token cap after the full prose answer is recovered, without a retry", async () => {
   const prose = "California has 57 counties and 1,056 school districts, per the U.S. Census Bureau.";
-  const truncated: ConverseResponse = {
-    stopReason: "max_tokens",
-    message: { role: "assistant", content: [{ text: `${prose}\n\n{"answer_markdown":"${prose}","sources":[{"title":"California local governments — THE VOTE","url":"https://voter.example/states/ca/local` }] },
-  };
+  const truncated: ConverseResponse = { stopReason: "max_tokens", message: { role: "assistant", content: [{ text: `${prose}\n\n{"answer_markdown":"${prose}","sources":[{"title":"California local governments — THE VOTE","url":"https://voter.example/states/ca/local` }] } };
   const converse = model([tool(), truncated]);
   const body = await ask(converse);
   assert.equal(converse.seen.length, 2);
@@ -143,13 +80,6 @@ test("a reply cut off at the token cap after the full prose answer is recovered,
 
 test("a cut-off reply with no tool records is still reported as incomplete", async () => {
   const converse = model([{ stopReason: "max_tokens", message: { role: "assistant", content: [{ text: "Partial" }] } }]);
-  const response = await postChat(
-    new Request("https://voter.example/api/chat", {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.78" },
-      body: JSON.stringify({ message: "Who are California's senators?" }),
-    }),
-    deps(converse),
-  );
+  const response = await postChat( new Request("https://voter.example/api/chat", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.78" }, body: JSON.stringify({ message: "Who are California's senators?" }) }), deps(converse) );
   assert.equal(response.status, 503);
 });

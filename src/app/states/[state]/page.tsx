@@ -1,3 +1,4 @@
+import { pageMeta } from "@/lib/core/meta";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { stateName } from "@/lib/data/states";
@@ -22,8 +23,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const code = (await params).state.toUpperCase();
   if (!US_POSTALS.has(code)) return { title: "State not found" };
   const state = covered(code);
-  return {
-    alternates: { canonical: `/states/${code.toLowerCase()}` },
+  return pageMeta({
+    path: `/states/${code.toLowerCase()}`,
     title: state ? `${state.name} federal races` : stateName(code),
     description: state
       ? hasFullGuide(state)
@@ -31,7 +32,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         : `${state.name}'s members of Congress, FEC filings for its U.S. Senate and House races, and its local offices.`
       : undefined,
     robots: state ? undefined : { index: false },
-  };
+  });
 }
 
 export default async function StatePage({ params }: PageProps) {

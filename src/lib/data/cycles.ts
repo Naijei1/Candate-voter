@@ -1,3 +1,4 @@
+import { envText } from "@/lib/core/env";
 import type { Race } from "../types";
 
 const MIN_CYCLE = 1980;
@@ -26,7 +27,7 @@ export function cyclesFromEnv(
   env: Record<string, string | undefined> = process.env,
   now: Date = new Date(),
 ): number[] {
-  const raw = env.CANDATE_CYCLES?.trim();
+  const raw = envText(env.CANDATE_CYCLES);
   if (!raw) return defaultCycles(now);
 
   const cycles = new Set<number>();

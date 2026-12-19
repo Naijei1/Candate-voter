@@ -1,3 +1,5 @@
+import { governmentDisplayName as displayName } from "@/lib/core/text";
+export { displayName };
 import directory from "../../../data/local-governments/index.json";
 import { STATE_CODES, isStateCode, type StateCode } from "../states";
 
@@ -119,24 +121,6 @@ export function governmentSummary(code: string): (DirectoryState & { code: State
 
 export function directoryStateCodes(): StateCode[] {
   return STATE_CODES.filter((code) => INDEX.states[code]);
-}
-
-const ROMAN = /^(?:i{1,3}|iv|v|vi{0,3}|ix|x{1,3})$/i;
-const KEEP_UPPER = new Set(["USA", "US", "ISD", "CUSD", "FPD", "PUD", "LLC", "BOCES", "ESD", "MUD", "WCID", "NW", "NE", "SW", "SE"]);
-
-export function displayName(raw: string): string {
-  if (raw !== raw.toUpperCase()) return raw;
-  return raw.split(/(\s+)/)
-    .map((part) => {
-      if (!part.trim() || /\d/.test(part)) return part;
-      const bare = part.replace(/[^A-Za-z]/g, "");
-      if (KEEP_UPPER.has(bare) || (ROMAN.test(bare) && bare.length > 1)) return part;
-      return part.toLowerCase()
-        .replace(/(^|[-'’/(])([a-z])/g, (_, lead: string, letter: string) => lead + letter.toUpperCase())
-        .replace(/^Mc([a-z])/, (_, letter: string) => `Mc${letter.toUpperCase()}`);
-    })
-    .join("")
-    .replace(/\b(Of|The|And|For|In|On|At)\b(?!$)/g, (word, _w, offset: number) => (offset === 0 ? word : word.toLowerCase()));
 }
 
 export function websiteHref(stored: string): string | null {

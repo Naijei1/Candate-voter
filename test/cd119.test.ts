@@ -4,16 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { HOUSE_SEATS, HOUSE_SEATS_TOTAL } from "../src/lib/data/at-large";
-import {
-  CD119_CONGRESS,
-  CD119_SOURCE,
-  CD119_VINTAGE,
-  districtCodeForMap,
-  districtHasCandidates,
-  isCdFeatureCollection,
-  projectCollection,
-  raceForDistrict,
-} from "../src/lib/geo/cd119";
+import { CD119_CONGRESS, CD119_SOURCE, CD119_VINTAGE, districtCodeForMap, districtHasCandidates, isCdFeatureCollection, projectCollection, raceForDistrict } from "../src/lib/geo/cd119";
 import type { Race } from "../src/lib/types";
 
 const index = JSON.parse(readFileSync(new URL("../public/geo/cd119/index.json", import.meta.url), "utf8")) as { source: string; vintage: number; congress: number; states: Record<string, string[]>; };
@@ -40,30 +31,9 @@ test("district join uses raceId and does not treat at-large 01 as 00", () => {
   assert.equal(districtCodeForMap("WY", "01"), null);
   assert.equal(districtCodeForMap("DC", "00"), null);
 
-  const filed: Race = {
-    raceId: "2026-house-KY-01",
-    office: "house",
-    cycle: 2026,
-    state: "KY",
-    district: "01",
-    title: "U.S. House, Kentucky District 1",
-    jurisdiction: "Kentucky District 1",
-    sourceUrl: null,
-    updatedAt: "2026-10-01T00:00:00.000Z",
-  };
+  const filed: Race = { raceId: "2026-house-KY-01", office: "house", cycle: 2026, state: "KY", district: "01", title: "U.S. House, Kentucky District 1", jurisdiction: "Kentucky District 1", sourceUrl: null, updatedAt: "2026-10-01T00:00:00.000Z" };
   const empty: Race = { ...filed, raceId: "2026-house-KY-02", district: "02", empty: true, updatedAt: null };
-  const atLarge: Race = {
-    raceId: "2026-house-WY-00",
-    office: "house",
-    cycle: 2026,
-    state: "WY",
-    district: "00",
-    title: "U.S. House, Wyoming at-large",
-    jurisdiction: "Wyoming at-large",
-    sourceUrl: null,
-    updatedAt: null,
-    empty: true,
-  };
+  const atLarge: Race = { raceId: "2026-house-WY-00", office: "house", cycle: 2026, state: "WY", district: "00", title: "U.S. House, Wyoming at-large", jurisdiction: "Wyoming at-large", sourceUrl: null, updatedAt: null, empty: true };
   const legacy: Race = { ...atLarge, raceId: "2026-house-WY-01", district: "01" };
 
   assert.equal(raceForDistrict([filed, empty], "KY", "01")?.raceId, "2026-house-KY-01");
@@ -77,31 +47,14 @@ test("district join uses raceId and does not treat at-large 01 as 00", () => {
   assert.equal(districtHasCandidates({ ...filed, hasCandidates: false }), false);
   assert.equal(districtHasCandidates(empty), false);
 
-  const idaho01: Race = {
-    ...empty,
-    raceId: "2026-house-ID-01",
-    state: "ID",
-    district: "01",
-    title: "U.S. House, Idaho District 1",
-    jurisdiction: "Idaho District 1",
-    hasCandidates: false,
-  };
+  const idaho01: Race = { ...empty, raceId: "2026-house-ID-01", state: "ID", district: "01", title: "U.S. House, Idaho District 1", jurisdiction: "Idaho District 1", hasCandidates: false };
   const idaho02: Race = { ...idaho01, raceId: "2026-house-ID-02", district: "02" };
   assert.equal(districtHasCandidates(idaho01), false);
   assert.equal(districtHasCandidates(idaho02), false);
 });
 
 test("a district feature projects to an even-odd path", () => {
-  const collection = {
-    type: "FeatureCollection" as const,
-    features: [
-      {
-        type: "Feature" as const,
-        properties: { district: "01", state: "KY" },
-        geometry: { type: "Polygon" as const, coordinates: [[[-89, 39], [-82, 39], [-82, 36], [-89, 36], [-89, 39]]] },
-      },
-    ],
-  };
+  const collection = { type: "FeatureCollection" as const, features: [ { type: "Feature" as const, properties: { district: "01", state: "KY" }, geometry: { type: "Polygon" as const, coordinates: [[[-89, 39], [-82, 39], [-82, 36], [-89, 36], [-89, 39]]] } } ] };
   assert.equal(isCdFeatureCollection(collection), true);
   const drawn = projectCollection(collection, 200, 100, 10);
   assert.equal(drawn.length, 1);
@@ -117,21 +70,12 @@ test("a district feature projects to an even-odd path", () => {
   assert.ok(paths.every((item) => item.d.includes("M") && item.d.includes("Z")));
 });
 
-test("a concave polygon gets a label inside an arm", () => {
-  const polygon: Point[][] = [[[0, 0], [8, 0], [8, 8], [6, 8], [6, 2], [2, 2], [2, 8], [0, 8]]];
-  assert.ok(signedDistance([4, 4], polygon) < 0);
-  const point = labelPoint(polygon);
-  assert.ok(signedDistance(point, polygon) > 0);
-  assert.notDeepEqual(point, [4, 4]);
-});
+test("a concave polygon gets a label inside an arm", () => { const polygon: Point[][] = [[[0, 0], [8, 0], [8, 8], [6, 8], [6, 2], [2, 2], [2, 8], [0, 8]]]; assert.ok(signedDistance([4, 4], polygon) < 0); const point = labelPoint(polygon); assert.ok(signedDistance(point, polygon) > 0); assert.notDeepEqual(point, [4, 4]); });
 
 test("all six Kentucky labels are inside their own rendered district", () => {
   const ky = JSON.parse(readFileSync(new URL("../public/geo/cd120/KY.json", import.meta.url), "utf8"));
   assert.ok(isCdFeatureCollection(ky));
   const paths = projectCollection(ky, 1000, 640, 20, true);
   assert.deepEqual(paths.map(({ district }) => district).sort(), ["01", "02", "03", "04", "05", "06"]);
-  for (const { d, district, labelX, labelY } of paths) {
-    const rings = d.split("Z").filter(Boolean).map((ring) => ring.slice(1).split("L").map((point) => point.split(" ").map(Number) as Point));
-    assert.ok(signedDistance([labelX, labelY], rings) > 0, `District ${district}`);
-  }
+  for (const { d, district, labelX, labelY } of paths) { const rings = d.split("Z").filter(Boolean).map((ring) => ring.slice(1).split("L").map((point) => point.split(" ").map(Number) as Point)); assert.ok(signedDistance([labelX, labelY], rings) > 0, `District ${district}`); }
 });

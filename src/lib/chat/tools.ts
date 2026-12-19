@@ -1,3 +1,4 @@
+import { clean } from "@/lib/core/text";
 import schemas from "../../content/chat-tools.json";
 import { congresses, congressesInYear, congressStatus, congressYears, HISTORY_RETRIEVED_AT, HISTORY_SOURCES, nameMatches, normalizeName, ordinal, presidentOn, presidents, presidentsInYear, seatsLine, vicePresidents, vicePresidentsInYear, vicePresidentsOf, yearOf, type Chamber, type CongressRow, type President, type VicePresident } from "../history/us-history";
 import { type ChatSource } from "./types";
@@ -211,10 +212,6 @@ function runUsHistory(input: Record<string, unknown>, root: string, now: Date): 
 const OFFICES = ["governor"] as const;
 const MAX_ROWS = 50;
 
-function clean(value: string): string {
-  return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-}
-
 function canonicalParty(value: string): string {
   const word = clean(value).replace(/s$/, "");
   if (word === "democrat" || word === "democratic") return "democratic";
@@ -295,7 +292,6 @@ function runStateExecutives(input: Record<string, unknown>, ctxState: string | u
     },
   };
 }
-
 
 const LIST_DEFAULT = 20;
 const LIST_STATE_DEFAULT = 80;

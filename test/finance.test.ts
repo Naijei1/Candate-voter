@@ -1,35 +1,18 @@
+import { cases, makeCandidate, makeRace, withRepo, memoryRepo } from "./harness";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
-import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
-import { FecApiError } from "../src/lib/fec/client";
+import { FecApiError, FecClient } from "../src/lib/fec/client";
 import { mapCandidateCycleTotal, mapCommitteeReport, mapScheduleEByCandidate } from "../src/lib/finance/map";
 import { fecImagePdf } from "../src/lib/finance/model";
 import { candidateStatesFromEnv } from "../src/lib/data/states";
 import { runTotalsIngest } from "../src/lib/finance/ingest";
 import type { Race, Candidate } from "../src/lib/types";
 
-const context = {
-  raceId: "2026-senate-KY",
-  name: "Booker, Charles",
-  committeeId: "C00929208",
-  committeeName: "BOOKER FOR THE COMMONWEALTH",
-  updatedAt: "2026-11-02T00:00:00.000Z",
-};
+const context = { raceId: "2026-senate-KY", name: "Booker, Charles", committeeId: "C00929208", committeeName: "BOOKER FOR THE COMMONWEALTH", updatedAt: "2026-11-02T00:00:00.000Z" };
 
 test("cycle totals keep cash, debts, and the filing image separate from outside spending", () => {
   const direct = mapCandidateCycleTotal(
-    {
-      candidate_id: "S6KY00385",
-      cycle: 2026,
-      receipts: 1936323.82,
-      disbursements: 1632724.93,
-      last_cash_on_hand_end_period: 303598.89,
-      last_debts_owed_by_committee: 130576.87,
-      coverage_start_date: "2025-10-01T00:00:00",
-      coverage_end_date: "2026-10-14T00:00:00",
-      last_beginning_image_number: "202610229941012642",
-    },
+    { candidate_id: "S6KY00385", cycle: 2026, receipts: 1936323.82, disbursements: 1632724.93, last_cash_on_hand_end_period: 303598.89, last_debts_owed_by_committee: 130576.87, coverage_start_date: "2025-10-01T00:00:00", coverage_end_date: "2026-10-14T00:00:00", last_beginning_image_number: "202610229941012642" },
     context,
   );
   assert.ok(direct);
@@ -38,18 +21,7 @@ test("cycle totals keep cash, debts, and the filing image separate from outside 
   assert.equal(direct.debts, 130576.87);
   assert.equal(direct.sourceLabel, "FEC filing");
   assert.equal(fecImagePdf("202610229941012642"), "https://docquery.fec.gov/pdf/642/202610229941012642/202610229941012642.pdf");
-  const outside = mapScheduleEByCandidate(
-    {
-      candidate_id: "S6KY00385",
-      committee_id: "C00489252",
-      committee_name: "NEW POWER PAC",
-      support_oppose_indicator: "S",
-      total: 3427.87,
-      count: 2,
-      cycle: 2026,
-    },
-    { raceId: context.raceId, candidateName: context.name, updatedAt: context.updatedAt },
-  );
+  const outside = mapScheduleEByCandidate( { candidate_id: "S6KY00385", committee_id: "C00489252", committee_name: "NEW POWER PAC", support_oppose_indicator: "S", total: 3427.87, count: 2, cycle: 2026 }, { raceId: context.raceId, candidateName: context.name, updatedAt: context.updatedAt } );
   assert.ok(outside);
   assert.equal(outside.total, 3427.87);
   assert.equal("receipts" in outside, false);
@@ -57,23 +29,8 @@ test("cycle totals keep cash, debts, and the filing image separate from outside 
 });
 
 test("an amended report is skipped and period receipts stay separate from the cycle total", () => {
-  const cycle = mapCandidateCycleTotal(
-    {
-      candidate_id: "S6KY00385",
-      cycle: 2026,
-      receipts: 100,
-      disbursements: 40,
-      cash_on_hand_end_period: 10,
-      debts_owed_by_committee: 2,
-      coverage_start_date: "2025-01-01",
-      coverage_end_date: "2026-09-30",
-    },
-    context,
-  );
-  const stale = mapCommitteeReport(
-    { most_recent: false, cycle: 2026, committee_id: "C00929208", total_receipts_period: 999, coverage_end_date: "2026-10-14" },
-    { ...context, candidateId: "S6KY00385" },
-  );
+  const cycle = mapCandidateCycleTotal( { candidate_id: "S6KY00385", cycle: 2026, receipts: 100, disbursements: 40, cash_on_hand_end_period: 10, debts_owed_by_committee: 2, coverage_start_date: "2025-01-01", coverage_end_date: "2026-09-30" }, context );
+  const stale = mapCommitteeReport( { most_recent: false, cycle: 2026, committee_id: "C00929208", total_receipts_period: 999, coverage_end_date: "2026-10-14" }, { ...context, candidateId: "S6KY00385" } );
   const period = mapCommitteeReport(
     {
       most_recent: true,
@@ -97,30 +54,9 @@ test("an amended report is skipped and period receipts stay separate from the cy
 });
 
 test("totals ingest writes direct and outside rows without combining them", async () => {
-  const repo = new MemoryVoterRepository();
-  const race: Race = {
-    raceId: "2026-senate-KY",
-    office: "senate",
-    cycle: 2026,
-    state: "KY",
-    district: null,
-    title: "U.S. Senate, Kentucky",
-    jurisdiction: "Kentucky",
-    sourceUrl: null,
-    updatedAt: "2026-11-02T00:00:00.000Z",
-  };
-  const candidate: Candidate = {
-    candidateId: "S6KY00385",
-    raceId: race.raceId,
-    displayName: "Charles Booker",
-    nameAsFiled: "BOOKER, CHARLES",
-    office: "senate",
-    partyAffiliation: "DEM",
-    fecCandidateId: "S6KY00385",
-    sourceUrl: null,
-    sourceLoadedAt: null,
-    updatedAt: "2026-11-02T00:00:00.000Z",
-  };
+  const repo = memoryRepo();
+  const race: Race = { raceId: "2026-senate-KY", office: "senate", cycle: 2026, state: "KY", district: null, title: "U.S. Senate, Kentucky", jurisdiction: "Kentucky", sourceUrl: null, updatedAt: "2026-11-02T00:00:00.000Z" };
+  const candidate: Candidate = { candidateId: "S6KY00385", raceId: race.raceId, displayName: "Charles Booker", nameAsFiled: "BOOKER, CHARLES", office: "senate", partyAffiliation: "DEM", fecCandidateId: "S6KY00385", sourceUrl: null, sourceLoadedAt: null, updatedAt: "2026-11-02T00:00:00.000Z" };
   await repo.upsertRace(race);
   await repo.upsertCandidate(candidate);
   await repo.upsertRace({ ...race, raceId: "2026-senate-OH", state: "OH" });
@@ -131,22 +67,15 @@ test("totals ingest writes direct and outside rows without combining them", asyn
     states: candidateStatesFromEnv(" ky, tn "),
     now: () => new Date("2026-11-02T12:00:00.000Z"),
     fec: {
-      async getCandidateTotals(id) {
-        assert.equal(id, candidate.fecCandidateId);
-        return { candidate_id: "S6KY00385", cycle: 2026, receipts: 100, disbursements: 40, cash_on_hand_end_period: 10, debts_owed_by_committee: 2, coverage_end_date: "2026-09-30" };
-      },
-      async getCandidateCommittees() {
-        return [{ committee_id: "C00929208", name: "BOOKER FOR THE COMMONWEALTH", designation: "P" }];
-      },
+      async getCandidateTotals(id) { assert.equal(id, candidate.fecCandidateId); return { candidate_id: "S6KY00385", cycle: 2026, receipts: 100, disbursements: 40, cash_on_hand_end_period: 10, debts_owed_by_committee: 2, coverage_end_date: "2026-09-30" }; },
+      async getCandidateCommittees() { return [{ committee_id: "C00929208", name: "BOOKER FOR THE COMMONWEALTH", designation: "P" }]; },
       async *iterateCommitteeReports() {
         yield [
           { most_recent: false, cycle: 2026, committee_id: "C00929208", total_receipts_period: 999, coverage_end_date: "2026-03-31", file_number: 1 },
           { most_recent: true, cycle: 2026, committee_id: "C00929208", total_receipts_period: 15, coverage_end_date: "2026-03-31", file_number: 2, pdf_url: "https://docquery.fec.gov/pdf/example.pdf" },
         ];
       },
-      async getScheduleEByCandidate() {
-        return [{ candidate_id: "S6KY00385", committee_id: "C00489252", committee_name: "NEW POWER PAC", support_oppose_indicator: "S", total: 9, cycle: 2026, count: 1 }];
-      },
+      async getScheduleEByCandidate() { return [{ candidate_id: "S6KY00385", committee_id: "C00489252", committee_name: "NEW POWER PAC", support_oppose_indicator: "S", total: 9, cycle: 2026, count: 1 }]; },
     },
   });
   assert.equal(summary.directUpserted, 1);
@@ -162,60 +91,24 @@ test("totals ingest writes direct and outside rows without combining them", asyn
   assert.equal(mark?.cursorCandidateId, null);
 });
 
+function financeRepo() {
+  const { raceId, updatedAt } = context;
+  const race = makeRace({ raceId, updatedAt, office: "senate", cycle: 2026, state: "KY", title: "U.S. Senate, Kentucky", jurisdiction: "Kentucky", sourceUrl: null });
+  const candidates = ["S6KY00001", "S6KY00002"].map((id) => makeCandidate({ candidateId: id, displayName: id, nameAsFiled: id, raceId, updatedAt, partyAffiliation: null, sourceUrl: null, sourceLoadedAt: null }));
+  return withRepo([race], candidates);
+}
+
 test("totals ingest stops before the time budget and the next run resumes", async () => {
-  const repo = new MemoryVoterRepository();
-  await repo.upsertRace({
-    raceId: "2026-senate-KY",
-    office: "senate",
-    cycle: 2026,
-    state: "KY",
-    district: null,
-    title: "U.S. Senate, Kentucky",
-    jurisdiction: "Kentucky",
-    sourceUrl: null,
-    updatedAt: "2026-11-02T00:00:00.000Z",
-  });
-  for (const id of ["S6KY00001", "S6KY00002"]) {
-    await repo.upsertCandidate({
-      candidateId: id,
-      raceId: "2026-senate-KY",
-      displayName: id,
-      nameAsFiled: id,
-      office: "senate",
-      partyAffiliation: null,
-      fecCandidateId: id,
-      sourceUrl: null,
-      sourceLoadedAt: null,
-      updatedAt: "2026-11-02T00:00:00.000Z",
-    });
-  }
+  const repo = await financeRepo();
   const seen: string[] = [];
   const fec = {
-    async getCandidateTotals(id: string) {
-      seen.push(id);
-      return { candidate_id: id, cycle: 2026, receipts: 1, disbursements: 1, cash_on_hand_end_period: 1, debts_owed_by_committee: 0 };
-    },
-    async getCandidateCommittees() {
-      return [];
-    },
-    async *iterateCommitteeReports() {
-      yield [];
-    },
-    async getScheduleEByCandidate() {
-      return [];
-    },
+    async getCandidateTotals(id: string) { seen.push(id); return { candidate_id: id, cycle: 2026, receipts: 1, disbursements: 1, cash_on_hand_end_period: 1, debts_owed_by_committee: 0 }; },
+    async getCandidateCommittees() { return []; },
+    async *iterateCommitteeReports() { yield []; },
+    async getScheduleEByCandidate() { return []; },
   };
   let allow = true;
-  const first = await runTotalsIngest({
-    repo,
-    fec,
-    cycles: [2026],
-    shouldContinue: () => {
-      const ok = allow;
-      allow = false;
-      return ok;
-    },
-  });
+  const first = await runTotalsIngest({ repo, fec, cycles: [2026], shouldContinue: () => { const ok = allow; allow = false; return ok; } });
   assert.equal(first.status, "partial");
   assert.equal(first.cursorCandidateId, "S6KY00001");
   const saved = await repo.getTotalsWatermark();
@@ -228,49 +121,14 @@ test("totals ingest stops before the time budget and the next run resumes", asyn
 });
 
 test("a 429 keeps the cursor and records rate_limited", async () => {
-  const repo = new MemoryVoterRepository();
-  await repo.upsertRace({
-    raceId: "2026-senate-KY",
-    office: "senate",
-    cycle: 2026,
-    state: "KY",
-    district: null,
-    title: "U.S. Senate, Kentucky",
-    jurisdiction: "Kentucky",
-    sourceUrl: null,
-    updatedAt: "2026-11-02T00:00:00.000Z",
-  });
-  for (const id of ["S6KY00001", "S6KY00002"]) {
-    await repo.upsertCandidate({
-      candidateId: id,
-      raceId: "2026-senate-KY",
-      displayName: id,
-      nameAsFiled: id,
-      office: "senate",
-      partyAffiliation: null,
-      fecCandidateId: id,
-      sourceUrl: null,
-      sourceLoadedAt: null,
-      updatedAt: "2026-11-02T00:00:00.000Z",
-    });
-  }
+  const repo = await financeRepo();
   const seen: string[] = [];
   const limited = new FecApiError("slow down", 429, true, 0);
   const fec = {
-    async getCandidateTotals(id: string) {
-      seen.push(id);
-      if (id === "S6KY00002") throw limited;
-      return { candidate_id: id, cycle: 2026, receipts: 1, disbursements: 1, cash_on_hand_end_period: 1, debts_owed_by_committee: 0 };
-    },
-    async getCandidateCommittees() {
-      return [];
-    },
-    async *iterateCommitteeReports() {
-      yield [];
-    },
-    async getScheduleEByCandidate() {
-      return [];
-    },
+    async getCandidateTotals(id: string) { seen.push(id); if (id === "S6KY00002") throw limited; return { candidate_id: id, cycle: 2026, receipts: 1, disbursements: 1, cash_on_hand_end_period: 1, debts_owed_by_committee: 0 }; },
+    async getCandidateCommittees() { return []; },
+    async *iterateCommitteeReports() { yield []; },
+    async getScheduleEByCandidate() { return []; },
   };
   const first = await runTotalsIngest({ repo, fec, cycles: [2026] });
   assert.equal(first.status, "rate_limited");
@@ -281,30 +139,21 @@ test("a 429 keeps the cursor and records rate_limited", async () => {
   assert.equal(mark?.lastStatus, "rate_limited");
   assert.equal(mark?.httpStatus, 429);
   assert.match(mark?.lastError ?? "", /HTTP 429/);
-  const second = await runTotalsIngest({
-    repo,
-    fec: { ...fec, async getCandidateTotals(id: string) {
-      seen.push(id);
-      return { candidate_id: id, cycle: 2026, receipts: 2, disbursements: 1, cash_on_hand_end_period: 1, debts_owed_by_committee: 0 };
-    } },
-    cycles: [2026],
-  });
+  const second = await runTotalsIngest({ repo, fec: { ...fec, async getCandidateTotals(id: string) { seen.push(id); return { candidate_id: id, cycle: 2026, receipts: 2, disbursements: 1, cash_on_hand_end_period: 1, debts_owed_by_committee: 0 }; } }, cycles: [2026] });
   assert.equal(second.status, "success");
   assert.deepEqual(seen, ["S6KY00001", "S6KY00002", "S6KY00002"]);
 });
 
-test("totals worker is a second function and does not itemize Schedule E lines", () => {
-  const template = readFileSync("infra/template.yaml", "utf8");
-  assert.equal(template.includes("ManagedPolicyName:"), false);
-  assert.match(template, /Description: >-/);
-  assert.match(template, /FunctionName: candate-voter-fec-totals/);
-  assert.match(template, /workers\/fec-totals\/app\.ts/);
-  assert.match(template, /FEC_API_KEY: !Ref FecApiKey/);
-  const client = readFileSync("src/lib/fec/client.ts", "utf8");
-  assert.match(client, /\/schedules\/schedule_e\/by_candidate\//);
-  assert.equal(client.includes("/schedules/schedule_e/?"), false);
-  const page = readFileSync("src/app/finance/page.tsx", "utf8");
-  assert.equal(page.includes("example-pac"), false);
-  assert.doesNotMatch(page, /FinanceExplanation|\/finance\/example/);
-  assert.match(page, /Who gives to each campaign/);
+cases("Schedule E requests candidate totals", ["S6KY00385", "H8KY02031"], async (id) => {
+  const client = new FecClient({
+    apiKey: "test",
+    fetch: async (input) => {
+      const url = new URL(String(input));
+      assert.equal(url.pathname, "/v1/schedules/schedule_e/by_candidate/");
+      assert.equal(url.searchParams.get("candidate_id"), id);
+      assert.equal(url.searchParams.get("cycle"), "2026");
+      return Response.json({ results: [{ candidate_id: id }] });
+    },
+  });
+  assert.deepEqual(await client.getScheduleEByCandidate(id, 2026), [{ candidate_id: id }]);
 });

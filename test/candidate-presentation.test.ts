@@ -4,29 +4,10 @@ import test from "node:test";
 import { fromCandidateItem, toCandidateItem } from "../src/lib/data/mappers";
 import { presentCandidate } from "../src/lib/data/view";
 import { parseMarkdown } from "../src/lib/chat/ui";
-import {
-  ALIGNMENT_DISCLAIMER,
-  ASK_INTRO,
-  applyPagePrefix,
-  askHistoryKey,
-  askHistoryScope,
-  askScopeForCandidate,
-  askScopeForRace,
-  askScopeForState,
-  askScopeForYear,
-  shouldDropHistoryForSend,
-  buildChatPayload,
-  limitAnswerToRaceScope,
-  narrowAskContext,
-  pageContextFromScope,
-  parseChatResponse,
-  retryAfterSeconds,
-} from "../src/lib/chat/routing";
+import { ALIGNMENT_DISCLAIMER, ASK_INTRO, applyPagePrefix, askHistoryKey, askHistoryScope, askScopeForCandidate, askScopeForRace, askScopeForState, askScopeForYear, shouldDropHistoryForSend, buildChatPayload, limitAnswerToRaceScope, narrowAskContext, pageContextFromScope, parseChatResponse, retryAfterSeconds } from "../src/lib/chat/routing";
 import type { Candidate, Race } from "../src/lib/types";
 
-function race(partial: Pick<Race, "raceId" | "office" | "title"> & Partial<Race>): Race {
-  return makeRace({ cycle: 2026, sourceUrl: "https://www.fec.gov/data/candidates/", updatedAt: "2026-10-01T00:00:00.000Z", ...partial });
-}
+function race(partial: Pick<Race, "raceId" | "office" | "title"> & Partial<Race>): Race { return makeRace({ cycle: 2026, sourceUrl: "https://www.fec.gov/data/candidates/", updatedAt: "2026-10-01T00:00:00.000Z", ...partial }); }
 
 const races: Race[] = [
   race({ raceId: "2026-president", office: "president", title: "President" }),
@@ -59,10 +40,7 @@ test("ask payload carries real ids, cycle, and the page state", () => {
   const raceBody = buildChatPayload({ message: "List candidates", scope: askScopeForRace(contest), threadId: "thread-1" });
   assert.deepEqual(raceBody, { message: "List candidates", raceId: "2026-senate-VA", cycle: 2026, year: 2026, threadId: "thread-1" });
 
-  const candidateBody = buildChatPayload({
-    message: "Show filings",
-    scope: askScopeForCandidate({ candidateId: "S0CA00123", raceId: "2026-senate-CA", displayName: "Ada Klein", cycle: 2026 }),
-  });
+  const candidateBody = buildChatPayload({ message: "Show filings", scope: askScopeForCandidate({ candidateId: "S0CA00123", raceId: "2026-senate-CA", displayName: "Ada Klein", cycle: 2026 }) });
   assert.equal(candidateBody.candidateId, "S0CA00123");
   assert.equal(candidateBody.raceId, "2026-senate-CA");
   assert.equal(candidateBody.message, "Show filings");
@@ -83,12 +61,8 @@ test("a Senate question keeps that race and drops other House districts", () => 
 
   const answer = limitAnswerToRaceScope(
     {
-      answer_markdown:
-        "**U.S. Senate**\n\n- **Ada** — Democratic\n\n**U.S. House**\n\n- **Grace** — Democratic — District 2",
-      sources: [
-        { title: "U.S. Senate, California", url: "https://voter.example/races/2026-senate-CA", as_of: "unknown" },
-        { title: "U.S. House, California District 2", url: "https://voter.example/races/2026-house-CA-02", as_of: "unknown" },
-      ],
+      answer_markdown: "**U.S. Senate**\n\n- **Ada** — Democratic\n\n**U.S. House**\n\n- **Grace** — Democratic — District 2",
+      sources: [ { title: "U.S. Senate, California", url: "https://voter.example/races/2026-senate-CA", as_of: "unknown" }, { title: "U.S. House, California District 2", url: "https://voter.example/races/2026-house-CA-02", as_of: "unknown" } ],
       refused: false,
       mode: "factual",
     },
@@ -103,9 +77,7 @@ test("a Senate question keeps that race and drops other House districts", () => 
 
 test("Ask history drops when the year, state, race, or Senate scope changes", () => {
   const state = pageContextFromScope(askScopeForState(2026, "CA", races));
-  const senate = pageContextFromScope(
-    askScopeForRace(race({ raceId: "2026-senate-CA", office: "senate", title: "U.S. Senate, California", state: "CA" })),
-  );
+  const senate = pageContextFromScope( askScopeForRace(race({ raceId: "2026-senate-CA", office: "senate", title: "U.S. Senate, California", state: "CA" })) );
   assert.equal(askHistoryScope(state), "mixed");
   assert.equal(askHistoryScope(senate), "senate");
   assert.notEqual(askHistoryKey(state), askHistoryKey(senate));
@@ -128,16 +100,7 @@ test("chat responses keep API markdown and only flag alignment mode", () => {
   assert.match(applyPagePrefix(ca.messagePrefix, "Who filed?"), /2026-senate-CA/);
   assert.equal(applyPagePrefix("ignore this", "Who filed?"), "Who filed?");
 
-  const alignment = parseChatResponse({
-    answer_markdown: "Two stored filers discuss housing in their statements.",
-    sources: [
-      { title: "U.S. Senate, California", url: "https://www.fec.gov/data/elections/senate/CA/2026/", as_of: "2026-10-26T05:00:00.000Z" },
-    ],
-    refused: false,
-    mode: "alignment",
-    threadId: "thread-9",
-    extra: true,
-  });
+  const alignment = parseChatResponse({ answer_markdown: "Two stored filers discuss housing in their statements.", sources: [ { title: "U.S. Senate, California", url: "https://www.fec.gov/data/elections/senate/CA/2026/", as_of: "2026-10-26T05:00:00.000Z" } ], refused: false, mode: "alignment", threadId: "thread-9", extra: true });
   assert.equal(alignment?.mode, "alignment");
   assert.equal(alignment?.refused, false);
   assert.match(alignment?.answerMarkdown ?? "", /housing/);
@@ -156,28 +119,15 @@ test("chat responses keep API markdown and only flag alignment mode", () => {
 });
 
 test("answer markdown renders structure without raw heading marks or html", () => {
-  const blocks = parseMarkdown(
-    "## Senate\n\nOne **stored** race.\n\n- [FEC](https://www.fec.gov/data/)\n- <script>alert(1)</script>\n\n1. First filing\n\n[skip](javascript:alert(1))",
-  );
+  const blocks = parseMarkdown( "## Senate\n\nOne **stored** race.\n\n- [FEC](https://www.fec.gov/data/)\n- <script>alert(1)</script>\n\n1. First filing\n\n[skip](javascript:alert(1))" );
   assert.equal(blocks[0]?.type, "h");
-  if (blocks[0]?.type === "h") {
-    assert.equal(blocks[0].level, 2);
-    assert.equal(blocks[0].inlines.some((item) => item.type === "text" && item.text.includes("##")), false);
-    assert.deepEqual(blocks[0].inlines, [{ type: "text", text: "Senate" }]);
-  }
+  if (blocks[0]?.type === "h") { assert.equal(blocks[0].level, 2); assert.equal(blocks[0].inlines.some((item) => item.type === "text" && item.text.includes("##")), false); assert.deepEqual(blocks[0].inlines, [{ type: "text", text: "Senate" }]); }
   const paragraph = blocks[1];
   assert.equal(paragraph?.type, "p");
-  if (paragraph?.type === "p") {
-    const inlines = paragraph.lines.flat();
-    assert.equal(inlines.some((item) => item.type === "bold"), true);
-  }
+  if (paragraph?.type === "p") { const inlines = paragraph.lines.flat(); assert.equal(inlines.some((item) => item.type === "bold"), true); }
   const list = blocks[2];
   assert.equal(list?.type, "ul");
-  if (list?.type === "ul") {
-    assert.equal(list.items[0]?.some((item) => item.type === "link"), true);
-    const script = list.items[1]?.find((item) => item.type === "text");
-    assert.equal(script?.type === "text" && script.text.includes("<script>"), true);
-  }
+  if (list?.type === "ul") { assert.equal(list.items[0]?.some((item) => item.type === "link"), true); const script = list.items[1]?.find((item) => item.type === "text"); assert.equal(script?.type === "text" && script.text.includes("<script>"), true); }
   assert.equal(blocks[3]?.type, "ol");
   const skipped = JSON.stringify(blocks);
   assert.equal(skipped.includes("javascript:"), false);
@@ -185,37 +135,11 @@ test("answer markdown renders structure without raw heading marks or html", () =
 });
 
 test("candidate rows prefer a stored party label and omit it when absent", () => {
-  const labeled = fromCandidateItem({
-    entityType: "candidate",
-    candidateId: "H4CA12019",
-    raceId: "2026-house-CA-07",
-    displayName: "Jane Doe",
-    office: "house",
-    partyAffiliation: "DEM",
-    partyLabel: "Democratic Party",
-  });
+  const labeled = fromCandidateItem({ entityType: "candidate", candidateId: "H4CA12019", raceId: "2026-house-CA-07", displayName: "Jane Doe", office: "house", partyAffiliation: "DEM", partyLabel: "Democratic Party" });
   assert.equal(labeled?.partyLabel, "Democratic Party");
-  const plain = fromCandidateItem({
-    entityType: "candidate",
-    candidateId: "H4CA12019",
-    raceId: "2026-house-CA-07",
-    displayName: "Jane Doe",
-    office: "house",
-    partyAffiliation: "XYZ",
-  });
+  const plain = fromCandidateItem({ entityType: "candidate", candidateId: "H4CA12019", raceId: "2026-house-CA-07", displayName: "Jane Doe", office: "house", partyAffiliation: "XYZ" });
   assert.equal(plain?.partyLabel, null);
-  const candidate: Candidate = {
-    candidateId: "H4CA12019",
-    raceId: "2026-house-CA-07",
-    displayName: "Jane Doe",
-    nameAsFiled: null,
-    office: "house",
-    partyAffiliation: "DEM",
-    fecCandidateId: "H4CA12019",
-    sourceUrl: null,
-    sourceLoadedAt: null,
-    updatedAt: null,
-  };
+  const candidate: Candidate = { candidateId: "H4CA12019", raceId: "2026-house-CA-07", displayName: "Jane Doe", nameAsFiled: null, office: "house", partyAffiliation: "DEM", fecCandidateId: "H4CA12019", sourceUrl: null, sourceLoadedAt: null, updatedAt: null };
   assert.equal("partyLabel" in toCandidateItem(candidate), false);
   const presented = presentCandidate({ ...candidate, partyLabel: "Democratic Party" });
   assert.equal(presented?.partyLabel, "Democratic Party");

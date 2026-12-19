@@ -1,3 +1,5 @@
+import { displayName } from "@/lib/core/text";
+import { committeeTitle } from "@/lib/core/text";
 import feed from "../../../data/ky-fec-feed-finance.json";
 import type { PersonView } from "./people";
 
@@ -11,19 +13,7 @@ export function periodLong(start: string, end: string): string {
   return `${MONTHS[sm - 1]} ${sd}, ${sy} – ${MONTHS[em - 1]} ${ed}, ${ey}`;
 }
 
-const SMALL = new Set(["and", "for", "of", "the", "to", "in", "on", "a", "an"]);
-const KEEP = /^(PAC|PACs|LLC|USA|US|II|III|IV|KY|DC|DBA)$/i;
-
-export function committeeTitle(name: string): string {
-  return name.toLowerCase().split(/\s+/)
-    .map((word, index) => {
-      if (KEEP.test(word.replace(/[.,]/g, ""))) return word.toUpperCase();
-      if (index > 0 && SMALL.has(word)) return word;
-      return word.replace(/^([("']?)([a-z])/, (_, lead: string, letter: string) => lead + letter.toUpperCase());
-    })
-    .join(" ")
-    .replace(/,\s*Inc\.?$/i, ", Inc.");
-}
+export { committeeTitle } from "@/lib/core/text";
 
 export function fecId(person: PersonView): string {
   return person.funding?.candidateId ?? person.id;
@@ -73,10 +63,6 @@ export function latestGifts(person: PersonView): { start: string; end: string; s
         return { name, short: name.split(" (")[0].trim(), committeeId: row.committeeId, total: row.total };
       }),
   };
-}
-
-function displayName(name: string): string {
-  return name === name.toUpperCase() ? committeeTitle(name) : name;
 }
 
 export type PacGift = { candidateId: string; start: string; end: string; total: number; sourceUrl: string };

@@ -1,3 +1,4 @@
+import { slug } from "@/lib/core/text";
 import inventory from "../../../data/state-news-sources.json";
 import { stateOptions } from "@/lib/data/states";
 
@@ -63,14 +64,6 @@ const LINKS: Record<string, { site: string; feed?: string; terms?: string }> = {
 };
 
 const RATERS = ["MBFC", "AllSides", "InfluenceWatch"] as const;
-
-function slug(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[’']/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-}
 
 export function rightsKind(category: string): RightsKind {
   const value = category.trim().toLowerCase();

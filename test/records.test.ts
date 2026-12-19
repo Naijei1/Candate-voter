@@ -1,4 +1,4 @@
-import { makeRace, makeCandidate } from "./fixtures/factories";
+import { cases, makeRace, makeCandidate, memoryRepo, withRepo } from "./harness";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { HOUSE_SEATS, HOUSE_SEATS_TOTAL, canonicalRaceId } from "../src/lib/data/at-large";
@@ -6,7 +6,6 @@ import { consolidatePresidentialDuplicates } from "../src/lib/data/consolidate";
 import { houseCoverageForRaces } from "../src/lib/data/coverage";
 import { fromRaceItem } from "../src/lib/data/mappers";
 import { planPresidentialDuplicates } from "../src/lib/data/dedupe";
-import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
 import { normalizePersonName } from "../src/lib/data/names";
 import { loadPublicCandidates, loadVisibleCandidates, loadVisibleRace, visibleRaces } from "../src/lib/data/view";
 import { answerAlignment } from "../src/lib/chat/compose";
@@ -15,35 +14,11 @@ import type { Candidate, Filing, Race } from "../src/lib/types";
 
 const updatedAt = "2026-10-26T05:00:00.000Z";
 
-function race(partial: Pick<Race, "raceId" | "office" | "cycle" | "title"> & Partial<Race>): Race {
-  return makeRace({ sourceUrl: "https://www.fec.gov/data/candidates/?district=01", updatedAt, ...partial });
-}
+function race(partial: Pick<Race, "raceId" | "office" | "cycle" | "title"> & Partial<Race>): Race { return makeRace({ sourceUrl: "https://www.fec.gov/data/candidates/?district=01", updatedAt, ...partial }); }
 
-function candidate(
-  partial: Pick<Candidate, "candidateId" | "displayName" | "raceId" | "office"> & Partial<Candidate>,
-): Candidate {
-  return makeCandidate({
-    nameAsFiled: partial.displayName,
-    partyAffiliation: "REP",
-    sourceUrl: null,
-    sourceLoadedAt: "2026-10-01 00:00:00",
-    updatedAt,
-    ...partial,
-  });
-}
+function candidate( partial: Pick<Candidate, "candidateId" | "displayName" | "raceId" | "office"> & Partial<Candidate> ): Candidate { return makeCandidate({ nameAsFiled: partial.displayName, partyAffiliation: "REP", sourceUrl: null, sourceLoadedAt: "2026-10-01 00:00:00", updatedAt, ...partial }); }
 
-test("name normalization drops n/a and keeps initials", () => {
-  const cases = [
-    ["CYRUS SAJNA", "Cyrus Sajna"],
-    ["James n/a Athans", "James Athans"],
-    ["N/A", null],
-    ["JJ JOHNSON", "JJ Johnson"],
-    ["Byron D.A. Ivey", "Byron D.A. Ivey"],
-    ["Deja Maria Golden", "Deja Maria Golden"],
-    ["O'BRIEN", "O'Brien"],
-  ] as const;
-  for (const [input, expected] of cases) assert.equal(normalizePersonName(input), expected);
-});
+cases("normalize person name", [ ["CYRUS SAJNA", "Cyrus Sajna"], ["James n/a Athans", "James Athans"], ["N/A", null], ["JJ JOHNSON", "JJ Johnson"], ["Byron D.A. Ivey", "Byron D.A. Ivey"], ["Deja Maria Golden", "Deja Maria Golden"], ["O'BRIEN", "O'Brien"] ], ([input, expected]) => assert.equal(normalizePersonName(input), expected));
 
 test("house seat totals and Wyoming aliases", () => {
   const total = Object.values(HOUSE_SEATS).reduce((sum, seats) => sum + seats, 0);
@@ -55,62 +30,20 @@ test("house seat totals and Wyoming aliases", () => {
 });
 
 test("fromRaceItem keeps empty stubs and ignores a false flag", () => {
-  const stub = fromRaceItem({
-    entityType: "race",
-    raceId: "2026-house-KY-01",
-    office: "house",
-    cycle: 2026,
-    state: "KY",
-    district: "01",
-    title: "U.S. House, Kentucky District 1",
-    jurisdiction: "Kentucky District 1",
-    sourceUrl: null,
-    updatedAt: null,
-    empty: true,
-  });
+  const stub = fromRaceItem({ entityType: "race", raceId: "2026-house-KY-01", office: "house", cycle: 2026, state: "KY", district: "01", title: "U.S. House, Kentucky District 1", jurisdiction: "Kentucky District 1", sourceUrl: null, updatedAt: null, empty: true });
   assert.equal(stub?.empty, true);
   assert.equal(stub?.updatedAt, null);
   assert.equal(stub?.raceId, "2026-house-KY-01");
 
-  const filed = fromRaceItem({
-    entityType: "race",
-    raceId: "2026-house-KY-06",
-    office: "house",
-    cycle: 2026,
-    state: "KY",
-    district: "06",
-    title: "U.S. House, Kentucky District 6",
-    jurisdiction: "Kentucky District 6",
-    sourceUrl: "https://www.fec.gov/data/elections/",
-    updatedAt: updatedAt,
-    empty: false,
-  });
+  const filed = fromRaceItem({ entityType: "race", raceId: "2026-house-KY-06", office: "house", cycle: 2026, state: "KY", district: "06", title: "U.S. House, Kentucky District 6", jurisdiction: "Kentucky District 6", sourceUrl: "https://www.fec.gov/data/elections/", updatedAt: updatedAt, empty: false });
   assert.equal(filed?.empty, undefined);
   assert.equal(Object.prototype.hasOwnProperty.call(filed, "empty"), false);
 });
 
 test("a filing wins over an empty stub for the same at-large seat", () => {
   const races = visibleRaces([
-    race({
-      raceId: "2026-house-WY-00",
-      office: "house",
-      cycle: 2026,
-      state: "WY",
-      district: "00",
-      title: "U.S. House, Wyoming at-large",
-      jurisdiction: "Wyoming at-large",
-      updatedAt: null,
-      empty: true,
-    }),
-    race({
-      raceId: "2026-house-WY-01",
-      office: "house",
-      cycle: 2026,
-      state: "WY",
-      district: "01",
-      title: "U.S. House, Wyoming District 1",
-      jurisdiction: "Wyoming District 1",
-    }),
+    race({ raceId: "2026-house-WY-00", office: "house", cycle: 2026, state: "WY", district: "00", title: "U.S. House, Wyoming at-large", jurisdiction: "Wyoming at-large", updatedAt: null, empty: true }),
+    race({ raceId: "2026-house-WY-01", office: "house", cycle: 2026, state: "WY", district: "01", title: "U.S. House, Wyoming District 1", jurisdiction: "Wyoming District 1" }),
   ]);
   assert.equal(races.length, 1);
   assert.equal(races[0]?.raceId, "2026-house-WY-00");
@@ -120,33 +53,9 @@ test("a filing wins over an empty stub for the same at-large seat", () => {
 
 test("visible races fold Wyoming district 1 into at-large and count it once", async () => {
   const races = visibleRaces([
-    race({
-      raceId: "2026-house-WY-01",
-      office: "house",
-      cycle: 2026,
-      state: "WY",
-      district: "01",
-      title: "U.S. House, Wyoming District 1",
-      jurisdiction: "Wyoming District 1",
-    }),
-    race({
-      raceId: "2026-house-WY-00",
-      office: "house",
-      cycle: 2026,
-      state: "WY",
-      district: "00",
-      title: "U.S. House, Wyoming at-large",
-      jurisdiction: "Wyoming at-large",
-      sourceUrl: "https://www.fec.gov/data/candidates/?district=00",
-    }),
-    race({
-      raceId: "2026-house-CA-07",
-      office: "house",
-      cycle: 2026,
-      state: "CA",
-      district: "07",
-      title: "U.S. House, California District 7",
-    }),
+    race({ raceId: "2026-house-WY-01", office: "house", cycle: 2026, state: "WY", district: "01", title: "U.S. House, Wyoming District 1", jurisdiction: "Wyoming District 1" }),
+    race({ raceId: "2026-house-WY-00", office: "house", cycle: 2026, state: "WY", district: "00", title: "U.S. House, Wyoming at-large", jurisdiction: "Wyoming at-large", sourceUrl: "https://www.fec.gov/data/candidates/?district=00" }),
+    race({ raceId: "2026-house-CA-07", office: "house", cycle: 2026, state: "CA", district: "07", title: "U.S. House, California District 7" }),
   ]);
   assert.deepEqual(races.map((item) => item.raceId), ["2026-house-CA-07", "2026-house-WY-00"]);
   assert.equal(races.find((item) => item.state === "WY")?.title, "U.S. House, Wyoming at-large");
@@ -154,15 +63,9 @@ test("visible races fold Wyoming district 1 into at-large and count it once", as
   const coverage = houseCoverageForRaces(races, [2026], "WY");
   assert.deepEqual(coverage, [{ cycle: 2026, state: "WY", districtsWithFilings: 1, districtsTotal: 1 }]);
 
-  const repo = new MemoryVoterRepository();
-  for (const item of [
-    race({ raceId: "2026-house-WY-01", office: "house", cycle: 2026, state: "WY", district: "01", title: "U.S. House, Wyoming District 1" }),
-  ]) {
-    await repo.upsertRace(item);
-  }
-  await repo.upsertCandidate(
-    candidate({ candidateId: "H6WY01181", displayName: "Richard L Dodson", raceId: "2026-house-WY-01", office: "house" }),
-  );
+  const repo = memoryRepo();
+  for (const item of [ race({ raceId: "2026-house-WY-01", office: "house", cycle: 2026, state: "WY", district: "01", title: "U.S. House, Wyoming District 1" }) ]) { await repo.upsertRace(item); }
+  await repo.upsertCandidate( candidate({ candidateId: "H6WY01181", displayName: "Richard L Dodson", raceId: "2026-house-WY-01", office: "house" }) );
   const visible = await loadVisibleRace(repo, "2026-house-WY-01");
   assert.equal(visible?.raceId, "2026-house-WY-00");
   assert.equal(visible?.title, "U.S. House, Wyoming at-large");
@@ -171,27 +74,13 @@ test("visible races fold Wyoming district 1 into at-large and count it once", as
 });
 
 test("presidential duplicates collapse on read and consolidate copies filings", async () => {
-  const repo = new MemoryVoterRepository();
-  await repo.upsertRace(race({ raceId: "2028-president", office: "president", cycle: 2028, title: "President" }));
-  await repo.upsertCandidate(
+  const repo = await withRepo([
+    race({ raceId: "2028-president", office: "president", cycle: 2028, title: "President" })
+  ], [
     candidate({ candidateId: "P80009640", displayName: "Cyrus Sajna", raceId: "2028-president", office: "president" }),
-  );
-  await repo.upsertCandidate(
-    candidate({ candidateId: "P00006890", displayName: "CYRUS SAJNA", raceId: "2028-president", office: "president" }),
-  );
-  const filing = (id: string, candidateId: string): Filing => ({
-    filingId: id,
-    candidateId,
-    raceId: "2028-president",
-    formType: "F2",
-    fecFilingId: id,
-    imageNumber: null,
-    filedAt: null,
-    fecLoadTimestamp: "2026-05-01 00:00:00",
-    sourceUrl: "https://docquery.fec.gov/cgi-bin/fecimg/?1",
-    retrievedAt: updatedAt,
-    updatedAt,
-  });
+    candidate({ candidateId: "P00006890", displayName: "CYRUS SAJNA", raceId: "2028-president", office: "president" })
+  ]);
+  const filing = (id: string, candidateId: string): Filing => ({ filingId: id, candidateId, raceId: "2028-president", formType: "F2", fecFilingId: id, imageNumber: null, filedAt: null, fecLoadTimestamp: "2026-05-01 00:00:00", sourceUrl: "https://docquery.fec.gov/cgi-bin/fecimg/?1", retrievedAt: updatedAt, updatedAt });
   await repo.upsertFiling(filing("1", "P80009640"));
   await repo.upsertFiling(filing("2", "P00006890"));
 
@@ -217,53 +106,33 @@ test("presidential duplicates collapse on read and consolidate copies filings", 
 });
 
 test("chat coverage tool reports filings so far", async () => {
-  const repo = new MemoryVoterRepository();
-  await repo.upsertRace(
-    race({ raceId: "2026-house-WY-00", office: "house", cycle: 2026, state: "WY", district: "00", title: "U.S. House, Wyoming at-large" }),
-  );
-  const result = await executeChatTool(
-    "get_coverage",
-    { cycle: 2026, state: "WY" },
-    { repo, env: {}, now: new Date("2026-10-26T12:00:00.000Z"), root: "https://voter.example" },
-  );
+  const repo = await withRepo([
+    race({ raceId: "2026-house-WY-00", office: "house", cycle: 2026, state: "WY", district: "00", title: "U.S. House, Wyoming at-large" })
+  ]);
+  const result = await executeChatTool( "get_coverage", { cycle: 2026, state: "WY" }, { repo, env: {}, now: new Date("2026-10-26T12:00:00.000Z"), root: "https://voter.example" } );
   assert.equal(result.ok, true);
   if (!result.ok) return;
   assert.equal(result.content.filingsSoFarOnly, true);
   assert.deepEqual(result.content.house, [{ cycle: 2026, state: "WY", districtsWithFilings: 1, districtsTotal: 1 }]);
 
-  const blocked = await executeChatTool(
-    "list_races",
-    { office: "senate", cycle: 2026 },
-    { repo, env: {}, now: new Date("2026-10-26T12:00:00.000Z"), root: "https://voter.example" },
-  );
+  const blocked = await executeChatTool( "list_races", { office: "senate", cycle: 2026 }, { repo, env: {}, now: new Date("2026-10-26T12:00:00.000Z"), root: "https://voter.example" } );
   assert.equal(blocked.ok, false);
   if (blocked.ok) return;
   assert.match(blocked.message, /state/i);
 });
 
 test("same-name senate filings collapse to one row and name each party once", async () => {
-  const repo = new MemoryVoterRepository();
-  await repo.upsertRace(
-    race({ raceId: "2026-senate-NY", office: "senate", cycle: 2026, state: "NY", title: "U.S. Senate, New York", jurisdiction: "New York" }),
-  );
+  const repo = await withRepo([
+    race({ raceId: "2026-senate-NY", office: "senate", cycle: 2026, state: "NY", title: "U.S. Senate, New York", jurisdiction: "New York" })
+  ]);
   const parties = ["REP", "REP", "REP", "REP", "WRI", "WRI", "WRI", "WRI"];
   for (let index = 0; index < parties.length; index += 1) {
     const candidateId = `S6NY0000${index + 1}`;
     await repo.upsertCandidate(
-      candidate({
-        candidateId,
-        displayName: index % 2 === 0 ? "GAVIN SOLOMON" : "Gavin Solomon",
-        raceId: "2026-senate-NY",
-        office: "senate",
-        partyAffiliation: parties[index] ?? "REP",
-        sourceUrl: `https://www.fec.gov/data/candidate/${candidateId}/`,
-        sourceLoadedAt: index === 3 ? "2026-10-20 00:00:00" : "2026-10-01 00:00:00",
-      }),
+      candidate({ candidateId, displayName: index % 2 === 0 ? "GAVIN SOLOMON" : "Gavin Solomon", raceId: "2026-senate-NY", office: "senate", partyAffiliation: parties[index] ?? "REP", sourceUrl: `https://www.fec.gov/data/candidate/${candidateId}/`, sourceLoadedAt: index === 3 ? "2026-10-20 00:00:00" : "2026-10-01 00:00:00" }),
     );
   }
-  await repo.upsertCandidate(
-    candidate({ candidateId: "S6NY00999", displayName: "Maria Chen", raceId: "2026-senate-NY", office: "senate", partyAffiliation: "DEM" }),
-  );
+  await repo.upsertCandidate( candidate({ candidateId: "S6NY00999", displayName: "Maria Chen", raceId: "2026-senate-NY", office: "senate", partyAffiliation: "DEM" }) );
   await repo.upsertCandidate(candidate({ candidateId: "S6NY00111", displayName: "Cher", raceId: "2026-senate-NY", office: "senate" }));
   await repo.upsertCandidate(candidate({ candidateId: "S6NY00112", displayName: "CHER", raceId: "2026-senate-NY", office: "senate" }));
 

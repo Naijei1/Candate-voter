@@ -7,7 +7,7 @@ export function NewsImg({ src }: { src: string }) {
   if (failed) return null;
   return (
     <img
-      className="nimg"
+      className="nimg w-[160px] h-[107px] object-cover flex-none [order:2] ml-auto [@media(max-width:760px)]:w-[96px] [@media(max-width:760px)]:h-[72px] rounded-[12px] [background:none]"
       src={src}
       alt=""
       loading="lazy"

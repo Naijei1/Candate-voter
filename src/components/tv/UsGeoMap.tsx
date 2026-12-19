@@ -21,7 +21,7 @@ function Shape({ shape, row, zoomable, tabbable, idBase }: { shape: UsStateShape
     <a
       id={`${idBase}-${shape.postal}`}
       href={row.href}
-      className={`geo-s${row.covered ? " live" : ""}`}
+      className={`geo-s cursor-pointer${row.covered ? " live" : ""}`}
       data-code={shape.postal}
       data-x={shape.x}
       data-y={shape.y}
@@ -31,7 +31,7 @@ function Shape({ shape, row, zoomable, tabbable, idBase }: { shape: UsStateShape
       aria-label={stateLabel(row, zoomable)}
     >
       <path className="geo-p" d={shape.d} />
-      {hit ? <circle className="geo-hit" cx={shape.x} cy={shape.y} r={hit} /> : null}
+      {hit ? <circle className="[fill:transparent]" cx={shape.x} cy={shape.y} r={hit} /> : null}
     </a>
   );
 }
@@ -40,7 +40,7 @@ export function UsGeoMap({ states, zoomable = false, idBase, label }: { states: 
   const byCode = new Map(states.map((row) => [row.code, row]));
   const start = states.find((row) => row.covered)?.code ?? states[0]?.code;
   return (
-    <svg className="geo" viewBox={`0 0 ${US_MAP_VIEW.width} ${US_MAP_VIEW.height}`} role="group" aria-label={`${label} Arrow keys move between states.`}>
+    <svg className="geo block w-full h-auto [overflow:visible]" viewBox={`0 0 ${US_MAP_VIEW.width} ${US_MAP_VIEW.height}`} role="group" aria-label={`${label} Arrow keys move between states.`}>
       <g className="geo-g">
         {ORDER.map((shape) => {
           const row = byCode.get(shape.postal);
@@ -49,7 +49,7 @@ export function UsGeoMap({ states, zoomable = false, idBase, label }: { states: 
         <g className="geo-ovl" aria-hidden="true" />
         <g className="geo-ls" aria-hidden="true">
           {ORDER.filter((shape) => byCode.has(shape.postal) && !NO_LABEL.has(shape.postal)).map((shape) => (
-            <text key={shape.postal} className={`geo-l${byCode.get(shape.postal)?.covered ? " live" : ""}`} x={shape.x} y={shape.y}>
+            <text key={shape.postal} className={`geo-l fill-(--map-label) [font:700_14px/1_var(--sans)] [text-anchor:middle] [dominant-baseline:central] [pointer-events:none] [transition:opacity_.3s] ${byCode.get(shape.postal)?.covered ? "live" : ""}`} x={shape.x} y={shape.y}>
               {shape.postal}
             </text>
           ))}

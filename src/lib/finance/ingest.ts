@@ -1,3 +1,4 @@
+import { delay } from "@/lib/core/async";
 import { includesCandidateState } from "../data/states";
 import type { VoterRepository } from "../data/repository";
 import { FecApiError, type FecClient } from "../fec/client";
@@ -183,12 +184,6 @@ export async function runTotalsIngest(options: {
       };
     }
   }
-}
-
-function delay(ms: number): Promise<void> {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
 }
 
 async function listWork(repo: VoterRepository, cycles: number[], states?: ReadonlySet<string>): Promise<WorkItem[]> {

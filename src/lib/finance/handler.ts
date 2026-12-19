@@ -1,3 +1,5 @@
+import { remainingMs } from "@/lib/core/async";
+import { numberFromEnv } from "@/lib/core/env";
 import { candidateStatesFromEnv } from "../data/states";
 import { cyclesFromEnv } from "../data/cycles";
 import { createDynamoRepository } from "../data/repository";
@@ -25,19 +27,6 @@ export async function handler(event: unknown = {}, context?: LambdaContext): Pro
     fec,
     states: candidateStatesFromEnv(),
     cycles: cyclesFromEnv(),
-    shouldContinue: () => remainingMs(context) > TOTALS_TIME_RESERVE_MS,
+    shouldContinue: () => remainingMs(context, TOTALS_TIME_RESERVE_MS + 1) > TOTALS_TIME_RESERVE_MS,
   });
-}
-
-function remainingMs(context: LambdaContext | undefined): number {
-  const reported = context?.getRemainingTimeInMillis?.();
-  if (typeof reported === "number") return reported;
-  return TOTALS_TIME_RESERVE_MS + 1;
-}
-
-function numberFromEnv(value: string | undefined): number | undefined {
-  if (!value?.trim()) return undefined;
-  const parsed = Number(value);
-  if (!Number.isFinite(parsed) || parsed <= 0) return undefined;
-  return Math.floor(parsed);
 }

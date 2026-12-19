@@ -26,8 +26,8 @@ export function zipInputCode(value: string): string | null {
 
 export function MatchView({ match, races, onClear }: { match: Match; races: Record<string, ZipRace>; onClear?: () => void; }) {
   return (
-    <div className="match" role="status">
-      <p className="match-h">
+    <div className="match mt-[4px] [width:min(560px,_100%)] text-left [background:var(--surface-raised)] [border:1px_solid_var(--border-strong)] rounded-[12px] [padding:14px_16px]" role="status">
+      <p className="match-h [&_.ui-btn--ghost]:ml-auto [&_.ui-btn--ghost]:min-h-[32px] flex items-center gap-[8px] flex-wrap text-(--text)">
         <Icon name="pin" size="sm" />
         <b>{match.label}</b>
         {onClear ? (
@@ -37,7 +37,7 @@ export function MatchView({ match, races, onClear }: { match: Match; races: Reco
       {"outside" in match ? (
         <>
           {match.races.length ? (
-            <ul className="match-l" role="list">
+            <ul className={matchLClasses} role="list">
               {match.races.map((race) => (
                 <li key={race.raceId}>
                   <Link href={`/races/${race.raceId}`}>
@@ -49,14 +49,14 @@ export function MatchView({ match, races, onClear }: { match: Match; races: Reco
               ))}
             </ul>
           ) : null}
-          <p className="match-n">
+          <p className="mt-[6px] text-(--text-muted)">
             <Link href={`/states/${match.outside.toLowerCase()}`}>{stateName(match.outside)} federal races and members of Congress</Link>
             <br />State and county ballots are coming next.
           </p>
         </>
       ) : (
         <>
-          <ul className="match-l" role="list">
+          <ul className={matchLClasses} role="list">
             {match.raceIds.map((raceId) => {
               const race = races[raceId];
               if (!race) return null;
@@ -70,7 +70,7 @@ export function MatchView({ match, races, onClear }: { match: Match; races: Reco
                       {shown.map((person, index) => (
                         <Fragment key={`${person.name}-${index}`}>
                           {index > 0 ? " · " : ""}
-                          {person.name} ({person.partyTag}){person.won ? <>{" "}<strong className="won-h">Won</strong></> : null}
+                          {person.name} ({person.partyTag}){person.won ? <>{" "}<strong className="won-h text-(--text) [@media(min-width:761px)]:text-[16px] inline-flex items-center ml-[8px] [padding:2px_8px] rounded-[6px] [font:700_14px/1.2_var(--sans)] tracking-[.04em] [vertical-align:1px] [background:transparent] [border:1px_solid_var(--text-muted)] [font:700_18px/1.2_var(--serif)] text-(--navy-800)">Won</strong></> : null}
                         </Fragment>
                       ))}
                       {extra > 0 ? ` and ${extra} more` : ""}
@@ -140,9 +140,9 @@ export function ZipFinder({ cycle, races, id = "zip" }: { cycle: number; races: 
   }
 
   return (
-    <div className="zipf">
+    <div className="zipf mt-[28px] [&_.match]:mt-[14px] [&_.loc-note]:mt-[12px] [&_.loc-note]:[background:var(--surface)]">
       <form
-        className="zipf-f"
+        className="zipf-f flex items-center gap-[8px] [padding:6px_6px_6px_18px] rounded-[12px] max-w-[520px] [&_input]:[flex:1] [&_input]:min-w-0 [&_input]:min-h-[48px] [&_input]:[border:0] [&_input]:[background:none] [&_input]:[font:600_18px/1.2_var(--sans)] [&_input:focus-visible]:[outline:none] [&:focus-within]:[box-shadow:0_0_0_3px_var(--focus)] [@media(max-width:760px)]:flex-wrap [@media(max-width:760px)]:p-[10px] [@media(max-width:760px)]:[&_input]:[flex:1_1_140px] [@media(max-width:760px)]:[&_.ui-btn]:[flex:1_1_100%] [background:var(--surface-raised)] text-(--text) [border:1px_solid_var(--border-strong)] [&_.ic]:text-(--text-muted) [&_input]:text-(--text) [&_input]:font-normal [&:focus-within]:[border-color:var(--text)]"
         onSubmit={(event) => {
           event.preventDefault();
           if (!pending) void submit();
@@ -176,10 +176,18 @@ export function ZipFinder({ cycle, races, id = "zip" }: { cycle: number; races: 
       </form>
       <div id={`${id}-out`} aria-live="polite">
         {error ? (
-          <p className="loc-note">{error} <Link href="/states">Pick a state</Link></p>
+          <p className="loc-note text-(--text) [background:rgb(20_23_26_/_75%)] rounded-[12px] [padding:10px_14px] text-[16px] text-left">{error} <Link href="/states">Pick a state</Link></p>
         ) : null}
         {match ? <MatchView match={match} races={races} onClear={() => { setMatch(null); setValue(""); inputRef.current?.focus(); }} /> : null}
       </div>
     </div>
   );
 }
+
+const matchLClasses = [
+  "match-l [&_a]:grid [&_a]:grid-cols-[1fr_auto] [&_a]:[gap:2px_12px] [&_a]:items-center [&_a]:[padding:10px_12px]",
+  "[&_a]:rounded-[12px] [&_a]:[background:var(--surface-2)] [&_a]:text-(--text) [&_a]:no-underline [&_a_b]:font-bold",
+  "[&_a_span]:[grid-column:1] [&_a_span]:text-[16px] [&_a_span]:text-(--text-muted) [&_a_.ic]:[grid-row:1_/_span_2]",
+  "[&_a_.ic]:[grid-column:2] [&_a:hover]:[background:var(--surface-raised)] [&_+_.ui-btn]:mt-[12px] grid gap-[8px]",
+  "mt-[10px]",
+].join(" ");

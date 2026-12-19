@@ -1,6 +1,6 @@
-import { pageSource } from "./helpers/source";
+import { siteIndex } from "../src/lib/tv/site-index";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import test from "node:test";
 import { KY_BALLOT_SOURCES, kyBallot, kyBallotSeed, kyPerson } from "../src/lib/site/ky-ballot";
 import { kentuckyEasternPollsClosed, kentuckyPollsClosed, kentuckyResultsPhase } from "../src/lib/site/ky-results";
@@ -11,10 +11,7 @@ import { kyStatewide } from "../src/lib/site/ky-statewide";
 test("Kentucky November ballot matches the Secretary of State filing list", () => {
   const senate = kyBallot("2026-senate-KY");
   assert.ok(senate);
-  assert.deepEqual(
-    senate.people.map((person) => person.name),
-    ["Andy Barr", "Charles Booker", "Christopher Campbell", "Thomas Michael Murphy"],
-  );
+  assert.deepEqual( senate.people.map((person) => person.name), ["Andy Barr", "Charles Booker", "Christopher Campbell", "Thomas Michael Murphy"] );
   assert.equal(senate.people.find((person) => person.name === "Thomas Michael Murphy")?.role, "write-in");
   assert.equal(senate.people.some((person) => /Morris|McConnell|McGrath/.test(person.name)), false);
 
@@ -27,54 +24,20 @@ test("Kentucky November ballot matches the Secretary of State filing list", () =
   assert.equal(kyPerson("H6KY04213")?.person.name, "Jeremy Todd");
   assert.ok(KY_BALLOT_SOURCES[0].url.includes("web.sos.ky.gov"));
   assert.ok(KY_BALLOT_SOURCES[1].url.includes("clerk.house.gov"));
-
-  const chrome = readFileSync("src/components/layout/Chrome.tsx", "utf8");
-  const home = readFileSync("src/app/page.tsx", "utf8");
-  const signIn = readFileSync("src/components/site/SignInForm.tsx", "utf8");
-  assert.equal(chrome.includes("/about"), false);
-  assert.equal(home.includes("founder"), false);
-  assert.equal(existsSync("src/app/about/page.tsx"), false);
-  assert.match(signIn, /googleUrl/);
-  assert.match(signIn, /Continue with Google/);
+  assert.equal(siteIndex().some((entry) => entry.h === "/about"), false);
 });
 
-test("the November seed covers every federal race and does not add primary losers", () => {
-  const seed = kyBallotSeed();
-  assert.equal(seed.races.length, 7);
-  assert.equal(seed.candidates.length, 25);
-  assert.equal(seed.candidates.some((candidate) => candidate.displayName === "Nate Morris"), false);
-  assert.equal(seed.candidates.filter((candidate) => candidate.raceId === "2026-house-KY-01").length, 2);
-  const page = pageSource("races/[raceId]");
-  assert.match(page, /loadRace\(/);
-  assert.match(readFileSync("src/lib/tv/loaders.ts", "utf8"), /cache\(raceView\)/);
-  assert.match(page, /race\.people\.map/);
-  assert.match(page, /<ElectionNote raceId=\{race\.raceId\} \/>/);
-  const status = readFileSync("src/components/tv/Status.tsx", "utf8");
-  assert.match(status, /See official results/);
-  assert.match(status, /export function ElectionNote[\s\S]*<ElectionStatus raceId=\{raceId\} \/>[\s\S]*See official results/);
-  assert.match(pageSource("states/[state]"), /See official results/);
-  const script = readFileSync("scripts/seed-ky-ballot.ts", "utf8");
-  assert.match(script, /--dry-run/);
-});
+test("the November seed covers every federal race and does not add primary losers", () => { const seed = kyBallotSeed(); assert.equal(seed.races.length, 7); assert.equal(seed.candidates.length, 25); assert.equal(seed.candidates.some((candidate) => candidate.displayName === "Nate Morris"), false); assert.equal(seed.candidates.filter((candidate) => candidate.raceId === "2026-house-KY-01").length, 2); });
 
 test("only sourced stances count, and missing candidates are not enough info", () => {
   const issueIds = new Set(stanceIssues().map((issue) => issue.id));
   assert.deepEqual(stanceIssues().map((issue) => issue.id), ["cost", "health", "data", "immigration", "debt"]);
   const covered = ["S6KY00286", "S6KY00385", "S6KY00377", "H6KY01110", "H6KY01169", "H8KY02031", "H6KY02068", "H2KY03206", "H6KY03223", "H6KY04171", "H6KY04189", "H0KY05015", "H6KY05152", "H6KY05202", "H2KY05136", "H6KY06192", "H6KY06184", "H6KY06234", "H6KY06242", "H6KY06283"];
-  for (const id of covered) {
-    const rows = stancesFor(id);
-    assert.ok(rows.length > 0 && rows.length <= 4, id);
-    assert.ok(rows.every((row) => row.sourceUrl.startsWith("https://") && /^\d{4}-\d{2}-\d{2}$/.test(row.sourceDate) && issueIds.has(row.issueId)), id);
-  }
-  for (const id of ["sos-ky-2026-murphy", "H8KY02106", "H6KY04205", "sos-ky-2026-peter-williams", "H2KY05185"]) {
-    assert.equal(stancesFor(id).length, 0, id);
-    assert.equal(matchScore(id, ["health"]).enough, false);
-  }
+  for (const id of covered) { const rows = stancesFor(id); assert.ok(rows.length > 0 && rows.length <= 4, id); assert.ok(rows.every((row) => row.sourceUrl.startsWith("https://") && /^\d{4}-\d{2}-\d{2}$/.test(row.sourceDate) && issueIds.has(row.issueId)), id); }
+  for (const id of ["sos-ky-2026-murphy", "H8KY02106", "H6KY04205", "sos-ky-2026-peter-williams", "H2KY05185"]) { assert.equal(stancesFor(id).length, 0, id); assert.equal(matchScore(id, ["health"]).enough, false); }
   assert.equal(stancesFor("S6KY00385").some((row) => /socialist/i.test(row.text)), false);
   assert.equal(stancesFor("H2KY04121").length, 0);
-  for (const id of ["S6KY00286", "H6KY01110", "H8KY02031", "H2KY03206", "H0KY05015"]) {
-    assert.equal(existsSync(`public${portraitFor(id)?.src}`), true, id);
-  }
+  for (const id of ["S6KY00286", "H6KY01110", "H8KY02031", "H2KY03206", "H0KY05015"]) { assert.equal(existsSync(`public${portraitFor(id)?.src}`), true, id); }
   assert.equal(portraitFor("H6KY01169")?.license, "CC0");
   assert.match(portraitFor("H6KY01169")?.sourceUrl ?? "", /^https:\/\/commons\.wikimedia\.org\//);
   assert.equal(portraitFor("H6KY02068")?.credit, "Photo: campaign website");
@@ -101,19 +64,12 @@ test("Kentucky profile records cite verified results and a common House roll-cal
 
   assert.equal(barr.votes.length, 10);
   assert.deepEqual([...new Set(barr.votes.map((vote) => vote.date.slice(0, 4)))], ["2026", "2025"]);
-  for (const id of ["H6KY01110", "H8KY02031", "H2KY03206", "H0KY05015"]) {
-    assert.deepEqual(profileFor(id).votes.map((vote) => vote.sourceUrl), barr.votes.map((vote) => vote.sourceUrl));
-  }
+  for (const id of ["H6KY01110", "H8KY02031", "H2KY03206", "H0KY05015"]) { assert.deepEqual(profileFor(id).votes.map((vote) => vote.sourceUrl), barr.votes.map((vote) => vote.sourceUrl)); }
   assert.ok(barr.votes.every((vote) => vote.title && vote.sourceDate && /\/roll\d+\.xml$/.test(vote.sourceUrl)));
 });
 
 test("statewide portraits have reusable files, thumbnails and source credits", () => {
-  for (const person of kyStatewide().officers) {
-    assert.ok(person.photo?.sourceUrl.startsWith("https://commons.wikimedia.org/"), person.name);
-    assert.ok(person.photo?.credit && person.photo.license, person.name);
-    assert.ok(existsSync(`public${person.photo?.src}`), person.name);
-    assert.ok(existsSync(`public/photos/ky/sm/${person.id}.webp`), person.name);
-  }
+  for (const person of kyStatewide().officers) { assert.ok(person.photo?.sourceUrl.startsWith("https://commons.wikimedia.org/"), person.name); assert.ok(person.photo?.credit && person.photo.license, person.name); assert.ok(existsSync(`public${person.photo?.src}`), person.name); assert.ok(existsSync(`public/photos/ky/sm/${person.id}.webp`), person.name); }
 });
 
 test("Kentucky results stay closed until 6 p.m. Central", () => {

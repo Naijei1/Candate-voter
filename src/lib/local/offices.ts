@@ -1,3 +1,4 @@
+import { slug } from "@/lib/core/text";
 import inventory from "../../../data/local-offices-by-state.json";
 import { stateOptions } from "@/lib/data/states";
 
@@ -41,10 +42,6 @@ const ONLY_COUNTY: Record<string, Record<string, string>> = {
 
 const rows = inventory as Record<string, InventoryRow>;
 
-function slug(text: string): string {
-  return text.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
-}
-
 function capital(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
@@ -77,7 +74,7 @@ export function localOffices(code: string): StateLocalOffices | null {
   const offices: LocalOffice[] = [];
   const seen = new Set<string>();
   const add = (category: LocalCategory, parts: { name: string; note: string | null }, raw: string) => {
-    let id = `${category}-${slug(parts.name)}`;
+    let id = `${category}-${slug(parts.name).slice(0, 60)}`;
     while (seen.has(id)) id += "-x";
     seen.add(id);
     offices.push({ id, category, name: capital(parts.name), note: parts.note, onlyCounty: only[raw.trim()] ?? null });

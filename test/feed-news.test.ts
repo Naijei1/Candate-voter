@@ -41,15 +41,7 @@ test("RSS keeps result headlines tied to a Kentucky federal candidate or race", 
     <item><title>Alaska candidate wins the race</title><link>https://kentuckylantern.com/alaska/</link><pubDate>Thu, 19 Nov 2026 17:00:00 GMT</pubDate></item>
   </channel></rss>`;
   const items = parseNewsFeed(rss, LANTERN, "2026-11-22");
-  assert.deepEqual(items.map(({ title, personIds, raceIds }) => ({ title, personIds, raceIds })), [
-    { title: "Zach Dembo wins the race", personIds: ["H6KY06184"], raceIds: ["2026-house-KY-06"] },
-    { title: "Who won the election in Kentucky's 2nd Congressional District?", personIds: [], raceIds: ["2026-house-KY-02"] },
-  ]);
+  assert.deepEqual(items.map(({ title, personIds, raceIds }) => ({ title, personIds, raceIds })), [ { title: "Zach Dembo wins the race", personIds: ["H6KY06184"], raceIds: ["2026-house-KY-06"] }, { title: "Who won the election in Kentucky's 2nd Congressional District?", personIds: [], raceIds: ["2026-house-KY-02"] } ]);
 });
 
-test("a House page titled only with a Kentucky county is a district page, not a headline", () => {
-  assert.equal(isDistrictPage("Bullitt County"), true);
-  assert.equal(isDistrictPage("  spencer county "), true);
-  assert.equal(isDistrictPage("Guthrie, Judge Executive Summers, Louisville MSD Celebrate Largest Grant Award in Bullitt County History"), false);
-  assert.equal(isDistrictPage("Not A County"), false);
-});
+test("a House page titled only with a Kentucky county is a district page, not a headline", () => { assert.equal(isDistrictPage("Bullitt County"), true); assert.equal(isDistrictPage("  spencer county "), true); assert.equal(isDistrictPage("Guthrie, Judge Executive Summers, Louisville MSD Celebrate Largest Grant Award in Bullitt County History"), false); assert.equal(isDistrictPage("Not A County"), false); });

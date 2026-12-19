@@ -22,28 +22,8 @@ test("non-KY ZIP lookup renders returned federal House and Senate race links alo
       senateRaceId: "2026-senate-OH",
       raceIds: ["2026-senate-OH", "2026-house-OH-03"],
       races: [
-        {
-          raceId: "2026-senate-OH",
-          office: "senate",
-          cycle: 2026,
-          state: "OH",
-          district: null,
-          title: "U.S. Senate, Ohio",
-          jurisdiction: "Ohio",
-          sourceUrl: "https://www.fec.gov/data/elections/",
-          updatedAt: "2026-10-26T05:00:00.000Z",
-        },
-        {
-          raceId: "2026-house-OH-03",
-          office: "house",
-          cycle: 2026,
-          state: "OH",
-          district: "03",
-          title: "U.S. House, Ohio District 3",
-          jurisdiction: "Ohio District 3",
-          sourceUrl: "https://www.fec.gov/data/elections/",
-          updatedAt: "2026-10-26T05:00:00.000Z",
-        },
+        { raceId: "2026-senate-OH", office: "senate", cycle: 2026, state: "OH", district: null, title: "U.S. Senate, Ohio", jurisdiction: "Ohio", sourceUrl: "https://www.fec.gov/data/elections/", updatedAt: "2026-10-26T05:00:00.000Z" },
+        { raceId: "2026-house-OH-03", office: "house", cycle: 2026, state: "OH", district: "03", title: "U.S. House, Ohio District 3", jurisdiction: "Ohio District 3", sourceUrl: "https://www.fec.gov/data/elections/", updatedAt: "2026-10-26T05:00:00.000Z" },
       ],
     },
     {},
@@ -57,32 +37,18 @@ test("non-KY ZIP lookup renders returned federal House and Senate race links alo
   assert.ok(html.includes("State and county ballots are coming next"));
 });
 
-test("zipInputCode accepts 5-digit, whitespace-padded, and ZIP+4 inputs and rejects short codes", () => {
-  assert.equal(zipInputCode("40507"), "40507");
-  assert.equal(zipInputCode(" 40502-1234 "), "40502");
-  assert.equal(zipInputCode("4321"), null);
-  assert.equal(zipInputCode("abcde"), null);
-});
+test("zipInputCode accepts 5-digit, whitespace-padded, and ZIP+4 inputs and rejects short codes", () => { assert.equal(zipInputCode("40507"), "40507"); assert.equal(zipInputCode(" 40502-1234 "), "40502"); assert.equal(zipInputCode("4321"), null); assert.equal(zipInputCode("abcde"), null); });
 
 test("getZipLookup returns 503 when repository fails", async () => {
   const repo = new MemoryVoterRepository();
-  repo.listRacesByCycle = async () => {
-    throw new Error("storage offline");
-  };
-  const response = await getZipLookup(
-    new Request("https://voter.example/api/v1/lookup/zip?zip=43215&year=2026", { headers: { authorization: "Bearer test-key" } }),
-    { env: { CANDATE_API_KEY: "test-key" }, repository: () => repo, lookupZip: async () => ({ state: "OH", districts: ["03"] }) },
-  );
+  repo.listRacesByCycle = async () => { throw new Error("storage offline"); };
+  const response = await getZipLookup( new Request("https://voter.example/api/v1/lookup/zip?zip=43215&year=2026", { headers: { authorization: "Bearer test-key" } }), { env: { CANDATE_API_KEY: "test-key" }, repository: () => repo, lookupZip: async () => ({ state: "OH", districts: ["03"] }) } );
   assert.equal(response.status, 503);
 });
 
 test("every PRIMARY and MORE nav link resolves to a page and sectionOf handles nested /measures", () => {
   assert.equal(PRIMARY.length, 5);
-  for (const item of [...PRIMARY, ...MORE]) {
-    const slug = item.href.replace(/^\//, "");
-    const pagePath = path.join(process.cwd(), "src", "app", slug, "page.tsx");
-    assert.ok(fs.existsSync(pagePath), "Missing page for " + item.href);
-  }
+  for (const item of [...PRIMARY, ...MORE]) { const slug = item.href.replace(/^\//, ""); const pagePath = path.join(process.cwd(), "src", "app", slug, "page.tsx"); assert.ok(fs.existsSync(pagePath), "Missing page for " + item.href); }
   assert.equal(sectionOf("/measures"), "measures");
   assert.equal(sectionOf("/measures/ky-amendment-1"), "measures");
 });

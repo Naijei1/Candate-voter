@@ -1,3 +1,5 @@
+import { text } from "@/lib/core/text";
+import { upgradeHttpUrl as httpsUrl } from "@/lib/core/text";
 import { STATE_CODES, isStateCode, type StateCode } from "../states";
 
 export const LEGISLATORS_CURRENT_URL = "https://unitedstates.github.io/congress-legislators/legislators-current.json";
@@ -59,10 +61,6 @@ const PARTY_NAMES: Record<string, string> = {
   Libertarian: "Libertarian",
 };
 
-function text(value: unknown): string | null {
-  return typeof value === "string" && value.trim() ? value.trim() : null;
-}
-
 function memberName(name: RawLegislator["name"]): string | null {
   const full = text(name?.official_full);
   if (full) return full;
@@ -77,12 +75,6 @@ function partyName(value: unknown): string {
   const raw = text(value);
   if (!raw) return "Party not listed";
   return PARTY_NAMES[raw] ?? raw;
-}
-
-function httpsUrl(value: unknown): string | null {
-  const raw = text(value);
-  if (!raw || !/^https?:\/\//i.test(raw)) return null;
-  return raw.replace(/^http:\/\//i, "https://");
 }
 
 function socialHandles(row: RawSocial | undefined): CongressMember["social"] {

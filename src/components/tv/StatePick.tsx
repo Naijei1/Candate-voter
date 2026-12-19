@@ -10,9 +10,9 @@ export function StatePick({ to, current, id = `state-pick-${to}`, label = "Anoth
     .sort((a, b) => a.name.localeCompare(b.name, "en"))
     .map((state) => ({ value: state.code, label: state.name }));
   return (
-    <form className="cj st-pick" action={withBasePath("/states/go")} method="get">
+    <form className="cj flex flex-wrap items-end gap-[12px] [&_.field]:[min-width:min(280px,_100%)] [&_.field]:[flex:0_1_320px] [&_.field_label]:text-[16px] [&_.field_label]:text-(--text-muted) [@media(max-width:760px)]:[&_.ui-btn]:w-full [margin:8px_0_24px]" action={withBasePath("/states/go")} method="get">
       <Input label="Destination" type="hidden" name="to" value={to} />
-      <div className="field">
+      <div className="field flex flex-col gap-[6px] [&_label]:text-[16px] [&_label]:font-semibold">
         <Select
           label={label}
           id={id}

@@ -18,12 +18,12 @@ export function ElectionStatus({ raceId, where = false }: { raceId?: string; whe
   const status = electionStatus(state);
   const winner = raceId ? winnerName(raceId) : null;
   return (
-    <div className="estat">
+    <div className="estat grid gap-[4px] [padding:14px_16px] [border-left:4px_solid_var(--navy)] [background:var(--surface)] rounded-[12px] [margin:12px_0] [border-left-color:var(--accent-t)] [&_p]:m-0 [&_p]:text-[16px] [&_p]:leading-[1.45] [@media(min-width:761px)]:[&_p]:text-[16px] [border:1px_solid_var(--line)] [border-color:var(--line)] max-w-[none] [&_p]:max-w-[none]">
       <p>
         <b>{status.text}</b>
         {winner ? ` Won: ${winner}.` : status.over && RESULTS_VISIBLE && !raceId ? " Winners are marked “Won.”" : null}
       </p>
-      <p className="estat-l">
+      <p className="estat-l [&:empty]:hidden [&_a]:min-h-[44px] [&_a]:inline-flex [&_a]:items-center [&_a]:gap-[6px] flex flex-wrap [gap:4px_20px]">
         {status.over ? (
           <ExtLink href={state.results.official.href} icon>See official results</ExtLink>
         ) : null}
@@ -39,7 +39,7 @@ export function ElectionNote({ raceId }: { raceId?: string }) {
   if (!status.over) return <ElectionStatus raceId={raceId} />;
   const winner = raceId ? winnerName(raceId) : null;
   return (
-    <p className="enote">
+    <p className="enote [margin:12px_0_0] [padding:10px_14px] [border-left:4px_solid_var(--navy)] [background:var(--surface)] rounded-[12px] text-[16px] leading-[1.5] [border-left-color:#ABB4BE] [&_a]:whitespace-nowrap [&_a_.ic]:ml-[4px] [&_a_.ic]:[vertical-align:-2px] [border:1px_solid_var(--line)] [border-color:var(--line)] max-w-[none]">
       <b>Election over.</b> {winner ? `Won: ${winner}.` : RESULTS_VISIBLE ? "Winners marked Won." : null}{" "}
       <ExtLink href={state.results.official.href} icon>See official results</ExtLink>
     </p>

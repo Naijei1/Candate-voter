@@ -56,16 +56,16 @@ export default async function CommitteePage({ params }: PageProps) {
   if (!pac) notFound();
 
   return (
-    <div className="wrap">
+    <div className="wrap [@media(max-width:760px)]:[padding-inline:16px] [margin:0_auto] [max-width:calc(var(--content)_+_2_*_var(--gutter))] [padding-inline:var(--gutter)] [&.page-top]:[padding-top:var(--page-top)] [&.page-top_>_h1:first-child]:mt-0 [&.page-top_>_.crumbs_+_h1]:mt-0">
       <Crumbs items={[{ href: "/", label: "Home" }, { href: "/finance", label: "Finances" }, { label: pac.name }]} />
-      <h1 className="t-h1 pt">{pac.name}</h1>
-      <p className="lede">
-        A political action committee (PAC). It gave <b className="num">{dollars(pac.total)}</b> to {stateConfig().name} campaigns.
+      <h1 className="t-h1 [&.pt]:mt-[8px] [@media(max-width:760px)]:text-[36px] [@media(max-width:760px)]:[body:has(.chead)_&.pt]:text-[28px] [@media(max-width:760px)]:[body:has(.chead)_&.pt]:pt-[12px] [text-wrap:balance] text-(--text) [font:700_var(--fs-5)/1.15_var(--serif)] tracking-[-.02em] pt [p&]:text-[16px] [p&]:leading-[1.45] [&:has(~_.pmore[open])]:hidden font-semibold [&.rep]:text-(--text) [&.dem]:text-(--text) [&.ind]:text-(--text) [&.oth]:text-(--text) [&.wi]:text-(--text) [&.lib]:text-(--text) [&.kp]:text-(--text)">{pac.name}</h1>
+      <p className="lede text-[18px] text-(--text-muted) mt-[12px] max-w-[62ch] [@media(max-width:760px)]:text-[18px] [@media(max-width:760px)]:[body:has(.chead)_&]:text-[16px] [@media(max-width:760px)]:[body:has(.chead)_&]:[margin-block:4px_8px] [@media(min-width:761px)]:text-[18px] [&.sm]:text-[16px] [&.sm]:mt-0 [&.sm]:mb-[16px]">
+        A political action committee (PAC). It gave <b className="num tabular-nums">{dollars(pac.total)}</b> to {stateConfig().name} campaigns.
       </p>
 
-      <section className="sec" aria-labelledby="h-g">
+      <section className="sec [@media(max-width:760px)]:mt-[48px] [margin-top:var(--sec-gap)] [&_.sec-head_+_.sec]:mt-[32px] [&_.sec_+_.sec]:mt-[56px] [@media(max-width:760px)]:[&_.sec-head_+_.sec]:mt-[24px] [@media(max-width:760px)]:[&_.sec_+_.sec]:mt-[40px] [@media(max-width:760px)]:[body:has(.phead)_&]:mt-[24px]" aria-labelledby="h-g">
         <SectionHead id="h-g" title="Who it gave to" />
-        <ul className="glist">
+        <ul className="glist [list-style:none] p-0 [margin:12px_0_0] [border-top:1px_solid_var(--line)] [&_li]:flex [&_li]:justify-between [&_li]:items-start [&_li]:gap-[16px] [&_li]:[padding:12px_0] [&_li]:[border-bottom:1px_solid_var(--line)] [&_.gn]:flex [&_.gn]:flex-col [&_.gn]:gap-[2px] [&_.gn]:min-w-0 [&_.gn]:[overflow-wrap:anywhere] [&_.gn_a]:min-h-[44px] [&_.gn_a]:inline-flex [&_.gn_a]:items-center [&_.gn_.muted]:text-[16px] [&_>_li_>_b]:flex-none [&_>_li_>_b]:whitespace-nowrap [&_>_li_>_b]:pt-[10px] [&_li]:max-w-[none]">
           {pac.gifts.map((gift, index) => {
             const person = allPeople().find((row) => row.id === gift.candidateId || row.funding?.candidateId === gift.candidateId);
             const race = person ? personView(person.id)?.race : null;
@@ -73,27 +73,27 @@ export default async function CommitteePage({ params }: PageProps) {
               <li key={`${gift.candidateId}-${index}`}>
                 <span className="gn">
                   {person ? <Link href={`/candidates/${person.id}`}>{person.name}</Link> : gift.candidateId}
-                  <span className="muted">
+                  <span className="muted text-(--ink-2)">
                     {race ? `${race.title}. ` : null}
                     {periodWords(gift.start, gift.end)}
                   </span>
                 </span>
-                <b className="num">{dollars(gift.total)}</b>
+                <b className="num tabular-nums">{dollars(gift.total)}</b>
               </li>
             );
           })}
         </ul>
-        <details className="srcd">
+        <details className="srcd [&_>_summary]:cursor-pointer [&_>_summary]:inline-flex [&_>_summary]:items-center [&_>_summary]:min-h-[44px] [&_>_summary]:font-semibold [&_>_summary]:text-(--link) [&[open]_>_summary]:mb-[4px] max-w-[none]">
           <summary>Sources</summary>
-          <ul className="srcl-list">
+          <ul className="srcl-list [&_a]:min-h-[44px] [&_a]:inline-flex [&_a]:items-center [&_a]:gap-[6px] [list-style:none] p-[0] [margin:4px_0_0] grid gap-[0]">
             <li>
-              <ExtLink className="xl" href={`https://www.fec.gov/data/committee/${pac.committeeId}/`} icon>
+              <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={`https://www.fec.gov/data/committee/${pac.committeeId}/`} icon>
                 FEC committee page
               </ExtLink>
             </li>
             {pac.gifts.map((gift, index) => (
               <li key={`${gift.sourceUrl}-${index}`}>
-                <ExtLink className="xl" href={gift.sourceUrl} icon>
+                <ExtLink className="xl [&_.ic.xs]:w-[14px] [&_.ic.xs]:h-[14px] [&_.ic.xs]:ml-[4px] [&_.ic.xs]:[vertical-align:-2px] [&_.ic.xs]:flex-none" href={gift.sourceUrl} icon>
                   FEC filing, {periodWords(gift.start, gift.end)}
                 </ExtLink>
               </li>
@@ -101,7 +101,7 @@ export default async function CommitteePage({ params }: PageProps) {
           </ul>
         </details>
       </section>
-      <p className="page-f">
+      <p className="page-f [&_a]:min-h-[44px] [&_a]:inline-flex [&_a]:items-center flex flex-wrap [gap:8px_24px] items-center mt-[48px] pt-[24px] [border-top:1px_solid_var(--line)]">
         <ReportButton />
       </p>
     </div>

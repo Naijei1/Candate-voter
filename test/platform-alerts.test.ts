@@ -47,8 +47,7 @@ test("only stored finance periods, SOS entries and explicitly certified results 
   const input = (status: string) => [{ raceId: "2026-senate-KY", election: "general", status, sourceUrl: official }];
   assert.deepEqual(certifiedEvents(input("unofficial")), []);
   assert.equal(certifiedEvents(input("certified"))[0]?.id, "certified:2026-senate-KY");
-  assert.equal(certifiedEvents([{ ...input("certified")[0], election: "primary", party: "Democratic Party" }])[0]?.id,
-    "certified:2026-senate-KY:primary:Democratic Party");
+  assert.equal(certifiedEvents([{ ...input("certified")[0], election: "primary", party: "Democratic Party" }])[0]?.id, "certified:2026-senate-KY:primary:Democratic Party");
   assert.deepEqual(certifiedEvents(null), []);
 });
 
@@ -56,11 +55,7 @@ test("dispatch coalesces matching follows into one publish and claims an event o
   const [event] = fecReportEvents([report]);
   const ids = new Set<string>();
   const sent: string[][] = [];
-  async function claim({ id }: typeof event) {
-    if (ids.has(id)) return false;
-    ids.add(id);
-    return true;
-  }
+  async function claim({ id }: typeof event) { if (ids.has(id)) return false; ids.add(id); return true; }
   const publish = async (item: typeof event) => { sent.push(item.follow); };
   const inputs = [event, { ...event, follow: ["candidate:S6KY00385"] }];
   const runs = await Promise.all([sendNewEvents(inputs, claim, publish), sendNewEvents(inputs, claim, publish)]);
@@ -69,9 +64,7 @@ test("dispatch coalesces matching follows into one publish and claims an event o
 });
 
 test("alert dispatch requires the configured secret header", () => {
-  const req = (secret?: string) => new Request("https://voter.example/api/alerts/dispatch", {
-    method: "POST", headers: secret ? { [DISPATCH_HEADER]: secret } : {},
-  });
+  const req = (secret?: string) => new Request("https://voter.example/api/alerts/dispatch", { method: "POST", headers: secret ? { [DISPATCH_HEADER]: secret } : {} });
   assert.equal(canDispatch(req("secret"), "secret"), true);
   assert.equal(canDispatch(req("secreT"), "secret"), false);
   assert.equal(canDispatch(req("different length"), "secret"), false);
@@ -84,36 +77,16 @@ test("a missing certified file is reported independently and does not seed a bas
   const settings = { CANDATE_CYCLES: "2026", THEVOTE_ALERTS_TOPIC_ARN: topic, THEVOTE_ALERTS_SECRET: "dispatch-test" };
   const previous = Object.fromEntries(Object.keys(settings).map((key) => [key, process.env[key]]));
   Object.assign(process.env, settings);
-  t.after(() => {
-    for (const [key, value] of Object.entries(previous)) {
-      if (value === undefined) delete process.env[key];
-      else process.env[key] = value;
-    }
-  });
-  const readFile = t.mock.method(fsPromises, "readFile", async () => {
-    throw Object.assign(new Error("missing certified file"), { code: "ENOENT" });
-  });
+  t.after(() => { for (const [key, value] of Object.entries(previous)) { if (value === undefined) delete process.env[key]; else process.env[key] = value; } });
+  const readFile = t.mock.method(fsPromises, "readFile", async () => { throw Object.assign(new Error("missing certified file"), { code: "ENOENT" }); });
   syncBuiltinESMExports();
   t.after(() => { readFile.mock.restore(); syncBuiltinESMExports(); });
-  t.mock.method(globalThis, "fetch", async () => new Response(
-    '<option selected="selected">2026 General Election</option><div id="ctl00_MainContent_pOfficeResults"></div>',
-  ));
+  t.mock.method(globalThis, "fetch", async () => new Response( '<option selected="selected">2026 General Election</option><div id="ctl00_MainContent_pOfficeResults"></div>' ));
   const writes: string[] = [];
-  t.mock.method(DynamoDBDocumentClient.prototype, "send", async (command: GetCommand | QueryCommand | PutCommand) => {
-    if (command instanceof GetCommand && command.input.Key?.sk === "BASELINE#fec:2026") return { Item: { ids: [] } };
-    if (command instanceof QueryCommand && command.input.IndexName) return { Items: [toDirectItem(report)] };
-    if (command instanceof PutCommand) writes.push(command.input.Item?.sk);
-    return {};
-  });
+  t.mock.method(DynamoDBDocumentClient.prototype, "send", async (command: GetCommand | QueryCommand | PutCommand) => { if (command instanceof GetCommand && command.input.Key?.sk === "BASELINE#fec:2026") return { Item: { ids: [] } }; if (command instanceof QueryCommand && command.input.IndexName) return { Items: [toDirectItem(report)] }; if (command instanceof PutCommand) writes.push(command.input.Item?.sk); return {}; });
   const subjects: string[] = [];
-  t.mock.method(SNSClient.prototype, "send", async (command: PublishCommand) => {
-    assert.ok(command.input.Subject);
-    subjects.push(command.input.Subject);
-    return {};
-  });
-  const response = await dispatch(new Request("https://voter.example/api/alerts/dispatch", {
-    method: "POST", headers: { [DISPATCH_HEADER]: settings.THEVOTE_ALERTS_SECRET },
-  }));
+  t.mock.method(SNSClient.prototype, "send", async (command: PublishCommand) => { assert.ok(command.input.Subject); subjects.push(command.input.Subject); return {}; });
+  const response = await dispatch(new Request("https://voter.example/api/alerts/dispatch", { method: "POST", headers: { [DISPATCH_HEADER]: settings.THEVOTE_ALERTS_SECRET } }));
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { published: 1, sources: { certified: "unavailable" } });
   assert.deepEqual(subjects, ["New FEC report: Andy Barr"]);

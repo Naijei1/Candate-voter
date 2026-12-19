@@ -63,9 +63,9 @@ export function AskBox({ prompts, cycle, state: postal }: { prompts: string[]; c
 
 
   return (
-    <div className="ab" ref={boxRef}>
+    <div className="ab [margin:0_auto] max-w-[860px] [margin-inline:0]" ref={boxRef}>
       <form
-        className="ab-f"
+        className="ab-f flex items-center gap-[8px] [padding:8px_8px_8px_22px] rounded-[999px] [border:1px_solid_rgb(var(--fg-rgb)_/_25%)] [&:focus-within]:[border-color:#fff] [&_input]:[flex:1] [&_input]:min-w-0 [&_input]:min-h-[52px] [&_input]:[border:0] [&_input]:[background:none] [&_input]:text-(--text) [&_input]:[font:400_18px/1.3_var(--sans)] [&_input:focus-visible]:[outline:none] [@media(max-width:760px)]:rounded-[12px] [@media(max-width:760px)]:[padding:6px_6px_6px_14px] [@media(max-width:760px)]:[&_input]:text-[16px] [@media(max-width:420px)]:flex-wrap [@media(max-width:420px)]:rounded-[12px] [@media(max-width:420px)]:p-[12px] [@media(max-width:420px)]:gap-[8px] [@media(max-width:420px)]:[&_input]:[flex:1_1_100%] [@media(max-width:420px)]:[&_input]:min-h-[48px] [@media(max-width:420px)]:[&_.ui-btn]:[flex:1_1_100%] [@media(max-width:420px)]:[&_.ui-btn]:justify-center [@media(max-width:420px)]:[&_.ui-btn]:min-h-[48px] [box-shadow:none] [background:var(--surface-raised)]"
         role="search"
         aria-label="Ask THE VOTE"
         onSubmit={(event) => {
@@ -92,12 +92,12 @@ export function AskBox({ prompts, cycle, state: postal }: { prompts: string[]; c
         </Button>
       </form>
 
-      <div className="ab-chips" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onFocus={() => setHold(true)} onBlur={() => setHold(false)}>
+      <div className="ab-chips [&_ul]:flex [&_ul]:flex-wrap [&_ul]:justify-start [&_ul]:[gap:8px_12px] justify-start text-left [&_ul]:text-left [&_p]:text-left mt-[22px] text-center" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onFocus={() => setHold(true)} onBlur={() => setHold(false)}>
         <ul role="list" aria-label="Sample questions">
           {prompts.map((prompt, index) => (
             <li key={prompt}>
               <Chip
-                className={`ab-c${rotating && index === lit ? " lit" : ""}`}
+                className={`ab-c [&.lit]:font-semibold leading-[1.4] [&.lit]:[background:var(--surface-raised)] [&.lit]:text-(--text) [&.lit]:[border-color:var(--accent-t)] text-[16px] [transition:background-color_.3s,_color_.3s,_border-color_.3s] [padding-block:8px] rounded-[12px] [border-color:transparent] [background:var(--surface)] ${rotating && index === lit ? "lit" : ""}`}
                 onClick={() => {
                   setDraft(prompt);
                   void ask(prompt);
@@ -108,27 +108,27 @@ export function AskBox({ prompts, cycle, state: postal }: { prompts: string[]; c
             </li>
           ))}
         </ul>
-        <Button variant="ghost" size="sm" className="ab-rot" type="button" onClick={() => setRotating(!rotating)}>
+        <Button variant="ghost" size="sm" className="mt-[10px] text-[14px] text-(--text-muted)" type="button" onClick={() => setRotating(!rotating)}>
           <Icon name={rotating ? "pause" : "play"} size="xs" />
           {rotating ? "Stop highlighting questions" : "Highlight questions"}
         </Button>
       </div>
 
-      <div className="ab-out" aria-live="polite" aria-busy={state.status === "loading"}>
+      <div className="ab-out [&:empty]:hidden" aria-live="polite" aria-busy={state.status === "loading"}>
         {state.status === "loading" ? (
-          <p className="ab-wait">
-            <span className="spin" aria-hidden="true" />
+          <p className="ab-wait flex items-center gap-[10px] mt-[24px] text-(--text-muted) [justify-content:flex-start]">
+            <span className="spin w-[18px] h-[18px] rounded-[50%] [border:2px_solid_rgb(var(--fg-rgb)_/_25%)] [border-top-color:#fff] [animation:spin_1s_linear_infinite] motion-reduce:[animation-duration:3s]" aria-hidden="true" />
             Looking up public records…
           </p>
         ) : null}
         {state.status === "done" ? (
-          <article className="ab-a" aria-label="Answer">
-            <p className="ab-q">{state.question}</p>
+          <article className="ab-a mt-[24px] [padding:22px_24px] rounded-[12px] [background:var(--surface)] [border:1px_solid_var(--border)] text-left" aria-label="Answer">
+            <p className="ab-q [font:700_18px/1.2_var(--serif)] mb-[10px]">{state.question}</p>
             {state.result.ok ? (
               <>
                 <MarkdownAnswer markdown={state.result.answer_markdown} />
                 {state.result.sources.length > 0 ? (
-                  <ol className="ab-src">
+                  <ol className="mt-[12px] pl-[20px] [list-style:decimal] text-[16px]">
                     {state.result.sources.slice(0, 4).map((source, index) => (
                       <li key={`${source.url}-${index}`}>
                         {source.url.startsWith("/") ? <Link href={source.url}>{source.title}</Link> : <ExtLink href={source.url}>{source.title || source.url}</ExtLink>}
@@ -142,7 +142,7 @@ export function AskBox({ prompts, cycle, state: postal }: { prompts: string[]; c
                 The AI tool could not answer right now. <Link href="/states">Browse state records</Link>
               </p>
             )}
-            <p className="ab-more">
+            <p className="ab-more mt-[12px]">
               <Link href={`/ask?q=${encodeURIComponent(state.question)}`}>Open in the AI Tool</Link>
             </p>
           </article>

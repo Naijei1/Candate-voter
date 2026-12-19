@@ -16,7 +16,7 @@ export default async function CorrectionsQueuePage() {
   try {
     const items = await createDynamoRepository().listCorrections(50);
     return (
-      <article className="wrap">
+      <article className={wrapperClasses}>
         <p><Link href="/admin">Admin</Link></p>
         <h1>Review queue</h1>
         <p>new, reviewing, fixed, or rejected. Reports are not published on the race page.</p>
@@ -26,10 +26,16 @@ export default async function CorrectionsQueuePage() {
   } catch (error) {
     console.error("corrections list failed:", error instanceof Error ? error.name : "Error");
     return (
-      <article className="wrap">
+      <article className={wrapperClasses}>
         <h1>Review queue</h1>
-        <p className="notice notice-error" role="alert">Could not load reports.</p>
+        <p className="notice [padding:12px_16px] rounded-[12px] [background:var(--surface)] text-(--text) [&_p]:max-w-[none] notice-error" role="alert">Could not load reports.</p>
       </article>
     );
   }
 }
+
+const wrapperClasses = [
+  "wrap [@media(max-width:760px)]:[padding-inline:16px] [margin:0_auto]",
+  "[max-width:calc(var(--content)_+_2_*_var(--gutter))] [padding-inline:var(--gutter)]",
+  "[&.page-top]:[padding-top:var(--page-top)] [&.page-top_>_h1:first-child]:mt-0 [&.page-top_>_.crumbs_+_h1]:mt-0",
+].join(" ");

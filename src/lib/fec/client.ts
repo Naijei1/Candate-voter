@@ -1,3 +1,6 @@
+import { delay, retry } from "@/lib/core/async";
+import { envText } from "@/lib/core/env";
+import { errorSuffix, fetchJson, HttpError } from "@/lib/core/http";
 import type { FecForm2Filing, FecForm2Page, FecForm2Query } from "./types";
 
 export const FEC_API_BASE_URL = "https://api.open.fec.gov/v1";
@@ -8,15 +11,13 @@ const MAX_PAGES_SAFETY = 500;
 const MAX_ATTEMPTS = 5;
 const MAX_BACKOFF_MS = 120_000;
 
-export class FecApiError extends Error {
-  readonly status: number;
+export class FecApiError extends HttpError {
   readonly retryable: boolean;
   readonly retryAfterMs: number | null;
 
   constructor(message: string, status: number, retryable: boolean, retryAfterMs: number | null = null) {
-    super(message);
+    super(status, message);
     this.name = "FecApiError";
-    this.status = status;
     this.retryable = retryable;
     this.retryAfterMs = retryAfterMs;
   }
@@ -102,7 +103,7 @@ export class FecClient {
 
   async getForm2Page(query: FecForm2Query): Promise<FecForm2Page> {
     const url = this.buildForm2Url(query);
-    return (await this.fetchJson(url)) as FecForm2Page;
+    return (await this.requestPage(url)) as FecForm2Page;
   }
 
   buildForm2Url(query: FecForm2Query): URL {
@@ -135,7 +136,7 @@ export class FecClient {
         page: String(page),
         sort: "candidate_id",
       });
-      const body = await this.fetchJson(url);
+      const body = await this.requestPage(url);
       const results = asRecords(body.results);
       if (results.length === 0) return;
       yield results;
@@ -190,7 +191,7 @@ export class FecClient {
         page: String(page),
         sort: "-coverage_end_date",
       });
-      const body = await this.fetchJson(url);
+      const body = await this.requestPage(url);
       const results = asRecords(body.results);
       if (results.length === 0) return;
       yield results;
@@ -208,7 +209,7 @@ export class FecClient {
   }
 
   private async getResults(url: URL): Promise<Record<string, unknown>[]> {
-    const body = await this.fetchJson(url);
+    const body = await this.requestPage(url);
     return asRecords(body.results);
   }
 
@@ -236,64 +237,48 @@ export class FecClient {
     this.callsInWindow += 1;
   }
 
-  private async fetchJson(url: URL): Promise<{
+  private async requestPage(url: URL): Promise<{
     results?: unknown[];
     pagination?: { pages?: number };
   }> {
     await this.pace();
     const path = `${url.pathname}${redactQuery(url)}`;
 
-    let lastRetryAfter: number | null = null;
-    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
-      let response: Response;
-      try {
-        response = await this.fetchImpl(url, {
-          headers: {
-            accept: "application/json",
-            "user-agent": "candate-voter-ingest/0.1",
-          },
-        });
-      } catch {
-        if (attempt === MAX_ATTEMPTS - 1) {
-          throw new FecApiError(
-            `FEC request failed before a response (${path})`,
-            0,
-            true,
+    return retry(
+      () => fetchJson<{ results?: unknown[]; pagination?: { pages?: number } }>(url, {
+        fetchImpl: this.fetchImpl,
+        headers: {
+          accept: "application/json",
+          "user-agent": "candate-voter-ingest/0.1",
+        },
+        networkError: () => new FecApiError(`FEC request failed before a response (${path})`, 0, true),
+        responseError: async (response) => {
+          const detail = await errorSuffix(response);
+          const { status } = response;
+          return new FecApiError(
+            `FEC request failed with HTTP ${status} (${path})${detail}`,
+            status,
+            status === 429 || status >= 500,
+            retryAfterMs(response.headers.get("retry-after"), this.now()),
           );
-        }
-        await this.sleepImpl(this.backoffMs(attempt, null));
-        continue;
-      }
-
-      if (response.ok) {
-        return (await response.json()) as { results?: unknown[]; pagination?: { pages?: number } };
-      }
-
-      const detail = await readErrorDetail(response);
-      const retryable = response.status === 429 || response.status >= 500;
-      lastRetryAfter = retryAfterMs(response.headers.get("retry-after"), this.now());
-      if (!retryable || attempt === MAX_ATTEMPTS - 1) {
-        throw new FecApiError(
-          `FEC request failed with HTTP ${response.status} (${path})${detail}`,
-          response.status,
-          retryable,
-          lastRetryAfter,
-        );
-      }
-
-      const wait = this.backoffMs(attempt, lastRetryAfter);
-      if (wait > MAX_BACKOFF_MS) {
-        throw new FecApiError(
-          `FEC rate limit window is longer than ${MAX_BACKOFF_MS / 1000}s (HTTP ${response.status}, ${path}). The ingest cursor is saved; run again after the window resets.`,
-          response.status,
-          true,
-          lastRetryAfter,
-        );
-      }
-      await this.sleepImpl(wait);
-    }
-
-    throw new FecApiError(`FEC request failed (${path})`, 0, true);
+        },
+      }),
+      {
+        tries: MAX_ATTEMPTS,
+        sleep: this.sleepImpl,
+        backoff: (attempt, error) => {
+          if (!(error instanceof FecApiError) || !error.retryable) return null;
+          const wait = this.backoffMs(attempt - 1, error.retryAfterMs);
+          if (wait <= MAX_BACKOFF_MS) return wait;
+          throw new FecApiError(
+            `FEC rate limit window is longer than ${MAX_BACKOFF_MS / 1000}s (HTTP ${error.status}, ${path}). The ingest cursor is saved; run again after the window resets.`,
+            error.status,
+            true,
+            error.retryAfterMs,
+          );
+        },
+      },
+    );
   }
 
   private backoffMs(attempt: number, retryAfter: number | null): number {
@@ -309,14 +294,14 @@ const DEFAULT_FEC_HOURLY_LIMIT = 900;
 export function fecHourlyLimitFromEnv(
   env: Record<string, string | undefined> = process.env,
 ): number {
-  const parsed = Number(env.FEC_HOURLY_LIMIT?.trim() || NaN);
+  const parsed = Number(envText(env.FEC_HOURLY_LIMIT) || NaN);
   return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : DEFAULT_FEC_HOURLY_LIMIT;
 }
 
 export function fecApiKeyFromEnv(
   env: Record<string, string | undefined> = process.env,
 ): string {
-  const key = env.FEC_API_KEY?.trim() ?? "";
+  const key = envText(env.FEC_API_KEY);
   if (!key) {
     throw new FecApiError(
       "Set FEC_API_KEY. OpenFEC requires an api.data.gov key. DEMO_KEY is the public demo key and shares a very small hourly limit. A free key is at https://api.data.gov/signup/.",
@@ -344,18 +329,6 @@ function fecLoadDate(timestamp: string): string {
   return date;
 }
 
-async function readErrorDetail(response: Response): Promise<string> {
-  try {
-    const text = await response.text();
-    const parsed = JSON.parse(text) as { message?: unknown };
-    if (typeof parsed.message !== "string") return "";
-    const message = parsed.message.replace(/\s+/g, " ").trim().slice(0, 300);
-    return message ? `: ${message}` : "";
-  } catch {
-    return "";
-  }
-}
-
 function redactQuery(url: URL): string {
   const params = new URLSearchParams(url.search);
   if (params.has("api_key")) params.set("api_key", "redacted");
@@ -375,10 +348,4 @@ function retryAfterMs(header: string | null, now: number): number | null {
 function asRecords(value: unknown): Record<string, unknown>[] {
   if (!Array.isArray(value)) return [];
   return value.filter((item): item is Record<string, unknown> => !!item && typeof item === "object" && !Array.isArray(item));
-}
-
-function delay(ms: number): Promise<void> {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
 }

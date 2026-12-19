@@ -10,7 +10,7 @@ type Row = IndexEntry | { g: "Ask"; t: string; s: string; h: string; i: "ask" };
 
 export function SearchButton() {
   return (
-    <Button variant="icon" className="srch-b" type="button" aria-label="Search" onClick={() => window.dispatchEvent(new Event("tv:search"))}>
+    <Button variant="icon" className="srch-b inline-flex items-center gap-[6px] min-h-[44px] p-0 rounded-[999px] [border:0] [background:none] text-(--text) [font:600_16px/1.2_var(--sans)] cursor-pointer whitespace-nowrap [&:hover]:[background:var(--band)] [@media(max-width:1000px)]:p-0 [@media(max-width:1000px)]:w-[44px] [@media(max-width:1000px)]:justify-center [@media(max-width:1000px)]:[&_span]:absolute [@media(max-width:1000px)]:[&_span]:w-[1px] [@media(max-width:1000px)]:[&_span]:h-[1px] [@media(max-width:1000px)]:[&_span]:overflow-hidden [@media(max-width:1000px)]:[&_span]:[clip:rect(0_0_0_0)] [@media(max-width:1000px)]:[&_span]:whitespace-nowrap w-[44px] h-[44px] justify-center [&:hover]:p-0 [&:hover]:w-[44px] [&:hover]:h-[44px] [&:hover]:justify-center [&:hover]:rounded-[999px] [&:hover]:text-(--text)" type="button" aria-label="Search" onClick={() => window.dispatchEvent(new Event("tv:search"))}>
       <Icon name="search" />
     </Button>
   );
@@ -87,14 +87,14 @@ export function CommandPalette({ index }: { index: IndexEntry[] }) {
   let group = "";
   return (
     <dialog
-      className="cmdk"
+      className="cmdk fixed top-[10vh] left-[50%] [transform:translateX(-50%)] m-0 [width:min(640px,_calc(100vw_-_24px))] [background:var(--surface)] rounded-[12px] [box-shadow:var(--shadow-pop)] overflow-hidden"
       ref={dialogRef}
       aria-label="Search"
       onClick={(event) => {
         if (event.target === dialogRef.current) dialogRef.current?.close();
       }}
     >
-      <div className="ck-in">
+      <div className="ck-in [&_input]:[flex:1] [&_input]:min-h-[52px] [&_input]:[border:0] [&_input]:[background:none] [&_input]:text-(--ink) [&_input]:[font:400_18px_var(--sans)] [&_input]:[outline:none] flex items-center gap-[12px] [padding:8px_8px_8px_20px] [border-bottom:1px_solid_var(--line)]">
         <Input leadingIcon="search" clearable hideLabel label="Search"
           ref={inputRef}
           type="search"
@@ -114,17 +114,17 @@ export function CommandPalette({ index }: { index: IndexEntry[] }) {
           <Icon name="close" />
         </Button>
       </div>
-      <div className="ck-list" id="ck-list" role="listbox" aria-label="Results">
+      <div className="ck-list max-h-[60vh] overflow-y-auto [overscroll-behavior:contain] p-[8px]" id="ck-list" role="listbox" aria-label="Results">
         {rows.map((row, n) => {
           const heading = row.g !== group ? row.g : null;
           group = row.g;
           return (
             <div key={`${row.h}-${n}`} role="presentation">
               {heading ? (
-                <div className="ck-g" role="presentation">{heading}</div>
+                <div className="text-[14px] font-bold text-(--ink-2) [padding:12px_12px_4px]" role="presentation">{heading}</div>
               ) : null}
               <a
-                className="ck-i"
+                className="ck-i [&_>_:first-child]:[grid-row:1_/_3] [&_.sub]:text-[16px] [&_.sub]:text-(--ink-2) [&[aria-selected='true']]:[background:var(--band)] [&:hover]:[background:var(--band)] rounded-[12px] grid [grid-template-columns:40px_1fr] [grid-template-rows:auto_auto] gap-x-[12px] items-center [padding:8px_12px] rounded-[12px] no-underline text-(--ink) min-h-[52px]"
                 role="option"
                 id={`ck-${n}`}
                 href={row.h}
@@ -137,7 +137,7 @@ export function CommandPalette({ index }: { index: IndexEntry[] }) {
                 {"img" in row && row.img !== undefined ? (
                   <span className="face">{row.img ? <img src={row.img} alt="" width={32} height={32} /> : null}</span>
                 ) : (
-                  <span className="ai"><Icon name={("i" in row && row.i) || "info"} size="sm" /></span>
+                  <span className="ai w-[40px] h-[40px] rounded-[12px] grid [place-items:center] [background:var(--band)] text-(--text)"><Icon name={("i" in row && row.i) || "info"} size="sm" /></span>
                 )}
                 <span>{row.t}</span>
                 <span className="sub">{row.s}</span>

@@ -15,22 +15,10 @@ test("the checked-in members of Congress file names its public source and passes
   assert.match(dataset.retrievedAt, /^\d{4}-\d{2}-\d{2}T/);
   assert.deepEqual(datasetProblems(dataset), []);
   assert.equal(CONGRESS_SOURCE.retrievedAt, dataset.retrievedAt);
-  for (const member of dataset.members) {
-    assert.ok((STATE_CODES as readonly string[]).includes(member.state), member.name);
-    assert.match(member.party, /^(?:Democratic|Republican|Independent|[A-Z][a-z]+)/);
-    assert.notEqual(member.party, "Democrat");
-    if (member.url) assert.match(member.url, /^https:\/\//);
-  }
+  for (const member of dataset.members) { assert.ok((STATE_CODES as readonly string[]).includes(member.state), member.name); assert.match(member.party, /^(?:Democratic|Republican|Independent|[A-Z][a-z]+)/); assert.notEqual(member.party, "Democrat"); if (member.url) assert.match(member.url, /^https:\/\//); }
 });
 
-test("every state has two senators and its apportioned House seats, filled or vacant", () => {
-  for (const code of STATE_CODES) {
-    const delegation = delegationFor(code, now);
-    assert.equal(delegation.senators.length, 2, code);
-    const seats = delegation.representatives.length + delegation.vacantDistricts.length;
-    assert.ok(seats >= 1, code);
-  }
-});
+test("every state has two senators and its apportioned House seats, filled or vacant", () => { for (const code of STATE_CODES) { const delegation = delegationFor(code, now); assert.equal(delegation.senators.length, 2, code); const seats = delegation.representatives.length + delegation.vacantDistricts.length; assert.ok(seats >= 1, code); } });
 
 test("delegation lookups for Kentucky, California, New York, Texas and Wyoming", () => {
   const ky = delegationFor("KY", now);

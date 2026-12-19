@@ -9,30 +9,14 @@ import type { Race } from "../src/lib/types";
 const older = "2026-05-01T00:00:00.000Z";
 const newer = "2026-10-01T00:00:00.000Z";
 
-function race(partial: Pick<Race, "raceId" | "office" | "title"> & Partial<Race>): Race {
-  return makeRace({ cycle: 2026, sourceUrl: "https://www.fec.gov/data/candidates/", updatedAt: older, ...partial });
-}
+function race(partial: Pick<Race, "raceId" | "office" | "title"> & Partial<Race>): Race { return makeRace({ cycle: 2026, sourceUrl: "https://www.fec.gov/data/candidates/", updatedAt: older, ...partial }); }
 
 test("spotlight picks one race per office by newest update, not by party or size", () => {
   const races = [
     race({ raceId: "2026-senate-WY", office: "senate", title: "U.S. Senate, Wyoming", state: "WY", updatedAt: newer }),
     race({ raceId: "2026-senate-CA", office: "senate", title: "U.S. Senate, California", state: "CA", updatedAt: older }),
-    race({
-      raceId: "2026-house-CA-12",
-      office: "house",
-      title: "U.S. House, California District 12",
-      state: "CA",
-      district: "12",
-      updatedAt: older,
-    }),
-    race({
-      raceId: "2026-house-TX-07",
-      office: "house",
-      title: "U.S. House, Texas District 7",
-      state: "TX",
-      district: "07",
-      updatedAt: newer,
-    }),
+    race({ raceId: "2026-house-CA-12", office: "house", title: "U.S. House, California District 12", state: "CA", district: "12", updatedAt: older }),
+    race({ raceId: "2026-house-TX-07", office: "house", title: "U.S. House, Texas District 7", state: "TX", district: "07", updatedAt: newer }),
     race({ raceId: "2028-president", office: "president", title: "President", cycle: 2028 }),
   ];
 
@@ -40,10 +24,7 @@ test("spotlight picks one race per office by newest update, not by party or size
 });
 
 test("spotlight fills open spots from the newest remaining race", () => {
-  const races = [
-    race({ raceId: "2026-senate-ME", office: "senate", title: "Senate ME", state: "ME", updatedAt: older }),
-    race({ raceId: "2026-senate-OR", office: "senate", title: "Senate OR", state: "OR", updatedAt: newer }),
-  ];
+  const races = [ race({ raceId: "2026-senate-ME", office: "senate", title: "Senate ME", state: "ME", updatedAt: older }), race({ raceId: "2026-senate-OR", office: "senate", title: "Senate OR", state: "OR", updatedAt: newer }) ];
   assert.deepEqual(spotlightRaces(races).map((item) => item.raceId), ["2026-senate-OR", "2026-senate-ME"]);
 });
 
@@ -59,25 +40,11 @@ test("state view lists Senate and House only, with president kept national", () 
   assert.deepEqual(stateRaces(races, "VA").map((item) => item.raceId), ["2026-senate-VA", "2026-house-VA-01", "2026-house-VA-02"]);
   assert.equal(presidentialRace(races)?.raceId, "2026-president");
   assert.equal(stateRaces(races, "WY").length, 0);
-  assert.equal(
-    filingCoverageLabel(races, "WY"),
-    "0 of 1 districts have a filing. Counts are FEC Form 2 electronic filings stored so far, not a full ballot or a certified candidate list.",
-  );
-  assert.equal(
-    filingCoverageLabel(races, "VA"),
-    "Someone has filed for Senate. 2 of 11 districts have a filing. Counts are FEC Form 2 electronic filings stored so far, not a full ballot or a certified candidate list.",
-  );
+  assert.equal( filingCoverageLabel(races, "WY"), "0 of 1 districts have a filing. Counts are FEC Form 2 electronic filings stored so far, not a full ballot or a certified candidate list." );
+  assert.equal( filingCoverageLabel(races, "VA"), "Someone has filed for Senate. 2 of 11 districts have a filing. Counts are FEC Form 2 electronic filings stored so far, not a full ballot or a certified candidate list." );
   assert.match(filingCoverageLabel(races, "VA"), /2 of 11 districts have a filing/);
   assert.deepEqual(statesWithRaces(races), ["MD", "VA"]);
-  const onlyStub = race({
-    raceId: "2026-house-WY-00",
-    office: "house",
-    title: "U.S. House, Wyoming at-large",
-    state: "WY",
-    district: "00",
-    updatedAt: null,
-    empty: true,
-  });
+  const onlyStub = race({ raceId: "2026-house-WY-00", office: "house", title: "U.S. House, Wyoming at-large", state: "WY", district: "00", updatedAt: null, empty: true });
   assert.deepEqual(spotlightRaces([onlyStub, races[3]!]).map((item) => item.raceId), ["2026-house-VA-01"]);
   assert.deepEqual(statesWithRaces([onlyStub, ...races]), ["MD", "VA"]);
 });
@@ -86,22 +53,14 @@ test("the state map is one geographic outline per state and DC", () => {
   assert.equal(US_STATE_SHAPES.length, 51);
   const codes = US_STATE_SHAPES.map((shape) => shape.postal);
   assert.equal(new Set(codes).size, 51);
-  for (const postal of ["CA", "TX", "NY", "AK", "HI", "DC", "VA"]) {
-    assert.ok(codes.includes(postal));
-  }
-  for (const shape of US_STATE_SHAPES) {
-    assert.match(shape.d, /^M[\d.-]/);
-    assert.ok(shape.d.length > 40);
-  }
+  for (const postal of ["CA", "TX", "NY", "AK", "HI", "DC", "VA"]) { assert.ok(codes.includes(postal)); }
+  for (const shape of US_STATE_SHAPES) { assert.match(shape.d, /^M[\d.-]/); assert.ok(shape.d.length > 40); }
   const dc = US_STATE_SHAPES.find((shape) => shape.postal === "DC");
   assert.ok(dc);
   const nums = dc.d.match(/-?\d+(?:\.\d+)?/g)?.map(Number) ?? [];
   let maxX = -Infinity;
   let maxY = -Infinity;
-  for (let index = 0; index < nums.length; index += 2) {
-    maxX = Math.max(maxX, nums[index] ?? 0);
-    maxY = Math.max(maxY, nums[index + 1] ?? 0);
-  }
+  for (let index = 0; index < nums.length; index += 2) { maxX = Math.max(maxX, nums[index] ?? 0); maxY = Math.max(maxY, nums[index + 1] ?? 0); }
   assert.ok(DC_CALLOUT.labelX > maxX);
   assert.ok(DC_CALLOUT.labelY > maxY);
 });
@@ -109,25 +68,9 @@ test("the state map is one geographic outline per state and DC", () => {
 test("coverage and the map ignore empty ballot stubs", () => {
   const races = [
     race({ raceId: "2026-house-KY-04", office: "house", title: "House 4", state: "KY", district: "04" }),
-    race({
-      raceId: "2026-house-KY-01",
-      office: "house",
-      title: "U.S. House, Kentucky District 1",
-      state: "KY",
-      district: "01",
-      empty: true,
-      updatedAt: null,
-    }),
+    race({ raceId: "2026-house-KY-01", office: "house", title: "U.S. House, Kentucky District 1", state: "KY", district: "01", empty: true, updatedAt: null }),
     race({ raceId: "2026-senate-KY", office: "senate", title: "U.S. Senate, Kentucky", state: "KY", empty: true, updatedAt: null }),
-    race({
-      raceId: "2026-house-WY-00",
-      office: "house",
-      title: "U.S. House, Wyoming at-large",
-      state: "WY",
-      district: "00",
-      empty: true,
-      updatedAt: null,
-    }),
+    race({ raceId: "2026-house-WY-00", office: "house", title: "U.S. House, Wyoming at-large", state: "WY", district: "00", empty: true, updatedAt: null }),
   ];
   assert.match(filingCoverageLabel(races, "KY", 2026), /1 of 6 districts has a filing/);
   assert.doesNotMatch(filingCoverageLabel(races, "KY", 2026), /Someone has filed for Senate/);
@@ -145,19 +88,11 @@ test("KY panel loads Senate and House race ids for that state", () => {
     race({ raceId: "2026-house-KY-05", office: "house", title: "House 5", state: "KY", district: "05" }),
     race({ raceId: "2026-senate-TN", office: "senate", title: "U.S. Senate, Tennessee", state: "TN" }),
   ];
-  assert.deepEqual(stateRaces(races, "KY").map((item) => item.raceId), [
-    "2026-senate-KY",
-    "2026-house-KY-04",
-    "2026-house-KY-05",
-    "2026-house-KY-06",
-  ]);
+  assert.deepEqual(stateRaces(races, "KY").map((item) => item.raceId), [ "2026-senate-KY", "2026-house-KY-04", "2026-house-KY-05", "2026-house-KY-06" ]);
 });
 
 test("senate footer count is people on the race, not the race row", () => {
-  const races = [
-    race({ raceId: "2026-senate-KY", office: "senate", title: "U.S. Senate, Kentucky", state: "KY", jurisdiction: "Kentucky" }),
-    race({ raceId: "2026-house-KY-03", office: "house", title: "U.S. House, Kentucky District 3", state: "KY", district: "03" }),
-  ];
+  const races = [ race({ raceId: "2026-senate-KY", office: "senate", title: "U.S. Senate, Kentucky", state: "KY", jurisdiction: "Kentucky" }), race({ raceId: "2026-house-KY-03", office: "house", title: "U.S. House, Kentucky District 3", state: "KY", district: "03" }) ];
   assert.equal(senateCandidateCount(races, (id) => (id === "2026-senate-KY" ? 2 : undefined)), 2);
   assert.equal(senateCandidateCount(races, () => undefined), null);
   assert.equal(senateCandidateCount(races, () => null), null);

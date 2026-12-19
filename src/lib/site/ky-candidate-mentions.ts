@@ -1,3 +1,4 @@
+import { clean } from "@/lib/core/text";
 import { ballotCards, kyBallot } from "./ky-ballot";
 
 const raceIds = ballotCards().map((race) => race.raceId);
@@ -9,7 +10,7 @@ const kentuckyCandidates = raceIds.flatMap((raceId) =>
 type CandidateMention = (typeof kentuckyCandidates)[number];
 
 function normalized(text: string): string {
-  return text.normalize("NFKD").toLowerCase().replace(/\p{M}/gu, "").replace(/[^a-z0-9]+/g, " ").trim();
+  return clean(text.normalize("NFKD").toLowerCase());
 }
 
 function nameParts(name: string): string[] {

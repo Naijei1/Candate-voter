@@ -83,7 +83,7 @@ export function ReportDialog() {
   return (
     <Sheet title="Report an error" open={open} onClose={() => setOpen(false)} initialFocus={whatRef}>
       <form className="ui-report" onSubmit={submit} noValidate>
-        <div className="field">
+        <div className="field flex flex-col gap-[6px] [&_label]:text-[16px] [&_label]:font-semibold">
           <Textarea
             label="What is wrong?"
             ref={whatRef}
@@ -95,7 +95,7 @@ export function ReportDialog() {
             placeholder="For example: the filing date for this candidate is wrong…"
           />
         </div>
-        <div className="field">
+        <div className="field flex flex-col gap-[6px] [&_label]:text-[16px] [&_label]:font-semibold">
           <Input
             label="Link to a source that shows the right information (optional)"
             id="rp-src"
@@ -106,18 +106,18 @@ export function ReportDialog() {
             placeholder="https://"
           />
         </div>
-        <div className="field">
+        <div className="field flex flex-col gap-[6px] [&_label]:text-[16px] [&_label]:font-semibold">
           <Input label="Page" id="rp-page" readOnly value={page} />
         </div>
         <div className="hp" aria-hidden="true">
           <Input label="Website" id="rp-web" name="website" tabIndex={-1} autoComplete="off" />
         </div>
         {error ? (
-          <p className="err-msg" role="alert">
+          <p className="err-msg text-(--err) flex gap-[6px] items-center text-(--err) text-[16px] font-semibold" role="alert">
             {error}
           </p>
         ) : null}
-        <div className="row">
+        <div className="row flex flex-wrap gap-[12px] items-center">
           <Button variant="primary" type="submit" disabled={sending}>
             {sending ? "Sending…" : "Send report"}
           </Button>

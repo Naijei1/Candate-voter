@@ -6,7 +6,7 @@ export function NavigationDrawer({
 }: {
   children: React.ReactNode;
 }) {
-  return <SheetTrigger label="Menu" icon="menu" className="only-m">{({
+  return <SheetTrigger label="Menu" icon="menu" className="only-m [@media(max-width:1000px)]:[display:inline-grid] hidden">{({
     open,
     setOpen
   }) => <Sheet title="Menu" open={open} onClose={() => setOpen(false)}>{children}</Sheet>}

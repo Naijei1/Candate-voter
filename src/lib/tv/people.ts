@@ -1,3 +1,5 @@
+import { raceTitle } from "@/lib/core/format";
+import { lettersKey as nameKey } from "@/lib/core/text";
 import filings from "../../../data/ky-sos-filing-snapshot.json";
 import { fundingFor, type FundingBreakdown } from "@/lib/finance/breakdown";
 import { dayLabel } from "@/lib/format";
@@ -38,11 +40,7 @@ export type RaceView = {
   people: PersonView[];
 };
 
-export function raceTitle(raceId: string): string {
-  if (raceId.includes("-senate-")) return "U.S. Senate";
-  const district = raceId.slice(-2);
-  return district === "00" ? "U.S. House At-Large" : `U.S. House District ${Number(district)}`;
-}
+export { raceTitle } from "@/lib/core/format";
 
 export function raceShort(raceId: string): string {
   if (raceId.includes("-senate-")) return "Senate";
@@ -74,10 +72,6 @@ function personOrder(a: KyPerson, b: KyPerson): number {
   const bw = b.role === "write-in" ? 1 : 0;
   if (aw !== bw) return aw - bw;
   return lastName(a.name).localeCompare(lastName(b.name)) || a.name.localeCompare(b.name);
-}
-
-function nameKey(name: string): string {
-  return name.toLowerCase().replace(/[^a-z]/g, "");
 }
 
 function filingFor(raceId: string, name: string): Filing | null {

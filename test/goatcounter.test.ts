@@ -5,12 +5,7 @@ import { isGoatCounterHostname, normalizeGoatCounterPath, sendCityPageview } fro
 test("GoatCounter is enabled only on both production hostnames", () => {
   assert.equal(isGoatCounterHostname("voter.naijei.com"), true);
   assert.equal(isGoatCounterHostname("main.d253xhq1uabld3.amplifyapp.com"), true);
-  for (const hostname of [
-    "", "localhost", "127.0.0.1", "192.168.1.4", "admin.naijei.com",
-    "www.voter.naijei.com", "voter.naijei.com.evil.test", "preview.amplifyapp.com",
-  ]) {
-    assert.equal(isGoatCounterHostname(hostname), false, hostname);
-  }
+  for (const hostname of [ "", "localhost", "127.0.0.1", "192.168.1.4", "admin.naijei.com", "www.voter.naijei.com", "voter.naijei.com.evil.test", "preview.amplifyapp.com" ]) { assert.equal(isGoatCounterHostname(hostname), false, hostname); }
 });
 
 test("GoatCounter paths contain only known labels and placeholders", () => {
@@ -26,9 +21,7 @@ test("GoatCounter paths contain only known labels and placeholders", () => {
     ["/states/ky", "/states/ky"],
     ["/measures/KY/referendum", "/:unknown"],
     ["/finance/committees/C00000001", "/finance/committees/:id"],
-  ]) {
-    assert.equal(normalizeGoatCounterPath(input), expected, input);
-  }
+  ]) { assert.equal(normalizeGoatCounterPath(input), expected, input); }
 });
 
 test("city pageviews send only the sanitized GoatCounter label", (t) => {
@@ -37,29 +30,14 @@ test("city pageviews send only the sanitized GoatCounter label", (t) => {
   sendCityPageview(path, { location: { hostname: "voter.naijei.com", protocol: "https:" }, navigator: {} });
 
   assert.equal(fetchMock.mock.callCount(), 1);
-  assert.deepEqual(fetchMock.mock.calls[0].arguments, ["https://admin.naijei.com/api/city", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: '{"path":"/races/:id/compare"}',
-    credentials: "omit",
-    referrerPolicy: "no-referrer",
-    keepalive: true,
-  }]);
+  assert.deepEqual(fetchMock.mock.calls[0].arguments, ["https://admin.naijei.com/api/city", { method: "POST", headers: { "Content-Type": "application/json" }, body: '{"path":"/races/:id/compare"}', credentials: "omit", referrerPolicy: "no-referrer", keepalive: true }]);
 });
 
 test("city pageviews skip opt-outs, non-HTTPS pages, and non-production hosts", (t) => {
   const fetchMock = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 204 }));
   const browser = { location: { hostname: "voter.naijei.com", protocol: "https:" }, navigator: {} };
 
-  for (const settings of [
-    { navigator: { doNotTrack: "1" } },
-    { doNotTrack: "1" },
-    { navigator: { globalPrivacyControl: true } },
-    { location: { ...browser.location, protocol: "http:" } },
-    { location: { ...browser.location, hostname: "localhost" } },
-  ]) {
-    sendCityPageview("/privacy", { ...browser, ...settings });
-  }
+  for (const settings of [ { navigator: { doNotTrack: "1" } }, { doNotTrack: "1" }, { navigator: { globalPrivacyControl: true } }, { location: { ...browser.location, protocol: "http:" } }, { location: { ...browser.location, hostname: "localhost" } } ]) { sendCityPageview("/privacy", { ...browser, ...settings }); }
 
   assert.equal(fetchMock.mock.callCount(), 0);
 });

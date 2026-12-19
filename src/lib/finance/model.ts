@@ -50,19 +50,9 @@ export type TotalsWatermark = {
   updatedAt: string;
 };
 
-export function formatMoney(value: number | null): string {
-  if (value == null) return "—";
-  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(value);
-}
+export { money as formatMoney } from "@/lib/core/format";
 
-const WHOLE_DOLLARS = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
-
-export function shortMoney(value: number): string {
-  const abs = Math.abs(value);
-  if (abs >= 999_500) return `$${(value / 1_000_000).toFixed(1).replace(/\.0$/, "")} million`;
-  if (abs >= 1_000) return WHOLE_DOLLARS.format(Math.round(value / 1_000) * 1_000);
-  return WHOLE_DOLLARS.format(value);
-}
+export { shortMoney } from "@/lib/core/format";
 
 export function fecImagePdf(image: string | null | undefined): string | null {
   const text = image?.trim() ?? "";

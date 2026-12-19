@@ -6,34 +6,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { MarkdownAnswer } from "../src/components/chat/MarkdownAnswer";
 import { applyAskBinding, settleAssistantTurn, type ChatTurn } from "../src/components/chat/useChat";
 import { CHAT_TIMEOUT_MS, ChatCancelled, postChatMessage } from "../src/lib/chat/browser";
-import {
-  buildChatRequestBody,
-  chatPageHref,
-  citationLink,
-  classifyChatStatus,
-  contextFromLocation,
-  contextLabel,
-  presentedAskContext,
-  errorCopy,
-  formatAsOf,
-  parseChatSuccess,
-  parseMarkdown,
-  parseRetryAfterSeconds,
-  plainText,
-  rateLimitRemainingSeconds,
-  suggestedPrompts,
-  type InlineNode,
-} from "../src/lib/chat/ui";
+import { buildChatRequestBody, chatPageHref, citationLink, classifyChatStatus, contextFromLocation, contextLabel, presentedAskContext, errorCopy, formatAsOf, parseChatSuccess, parseMarkdown, parseRetryAfterSeconds, plainText, rateLimitRemainingSeconds, suggestedPrompts, type InlineNode } from "../src/lib/chat/ui";
 
 const NEUTRAL = /rank|endorse|should vote|best candidate|worst candidate|vote for/i;
 
 test("request body keeps the locked fields and drops an invalid thread id", () => {
-  const built = buildChatRequestBody({
-    message: "  Who filed in Alaska Senate?  ",
-    raceId: "2026-senate-AK",
-    cycle: 2026,
-    threadId: "not valid",
-  });
+  const built = buildChatRequestBody({ message: "  Who filed in Alaska Senate?  ", raceId: "2026-senate-AK", cycle: 2026, threadId: "not valid" });
   assert.equal(built.ok, true);
   if (!built.ok) return;
   assert.deepEqual(built.body, { message: "Who filed in Alaska Senate?", raceId: "2026-senate-AK", cycle: 2026, year: 2026 });
@@ -50,21 +28,13 @@ test("context comes from the route and the year control", () => {
   assert.equal(race.cycle, 2026);
   assert.equal(contextLabel(race), "AK Senate · 2026");
 
-  const chat = contextFromLocation({
-    pathname: "/ask",
-    searchParams: new URLSearchParams("candidateId=H0AK00123&year=2026"),
-    cycles: [2026],
-  });
+  const chat = contextFromLocation({ pathname: "/ask", searchParams: new URLSearchParams("candidateId=H0AK00123&year=2026"), cycles: [2026] });
   assert.equal(chat.panel, false);
   assert.equal(chat.candidateId, "H0AK00123");
   assert.equal(contextLabel(chat), "This candidate · 2026");
   assert.equal(chatPageHref({ raceId: "2026-senate-AK", cycle: 2026 }, "Who filed?"), "/ask?raceId=2026-senate-AK&year=2026&q=Who+filed%3F");
 
-  const home = contextFromLocation({
-    pathname: "/",
-    searchParams: new URLSearchParams("year=2026&state=tx&zip=78701-1234"),
-    cycles: [2026, 2028],
-  });
+  const home = contextFromLocation({ pathname: "/", searchParams: new URLSearchParams("year=2026&state=tx&zip=78701-1234"), cycles: [2026, 2028] });
   assert.equal(home.panel, true);
   assert.equal(home.state, "TX");
   assert.equal(home.zip, "78701");
@@ -78,15 +48,9 @@ test("context comes from the route and the year control", () => {
 });
 
 test("suggested prompts and error copy stay factual", () => {
-  for (const prompt of suggestedPrompts({})) {
-    assert.equal(NEUTRAL.test(prompt), false);
-  }
-  for (const prompt of suggestedPrompts({ raceId: "2026-senate-AK", candidateId: "H0AK00123" })) {
-    assert.equal(NEUTRAL.test(prompt), false);
-  }
-  for (const code of ["bad_request", "rate_limit", "unavailable", "network", "timeout", "incomplete", "model_unavailable"] as const) {
-    assert.equal(NEUTRAL.test(errorCopy(code, code === "rate_limit" ? 12 : null)), false);
-  }
+  for (const prompt of suggestedPrompts({})) { assert.equal(NEUTRAL.test(prompt), false); }
+  for (const prompt of suggestedPrompts({ raceId: "2026-senate-AK", candidateId: "H0AK00123" })) { assert.equal(NEUTRAL.test(prompt), false); }
+  for (const code of ["bad_request", "rate_limit", "unavailable", "network", "timeout", "incomplete", "model_unavailable"] as const) { assert.equal(NEUTRAL.test(errorCopy(code, code === "rate_limit" ? 12 : null)), false); }
   assert.equal(errorCopy("timeout", null), "The answer took too long. Try a narrower question.");
   assert.equal(errorCopy("incomplete", null), "The answer was incomplete. Try one race at a time.");
   assert.equal(errorCopy("model_unavailable", null), "The model is unavailable.");
@@ -109,17 +73,7 @@ test("Retry-After accepts delta-seconds and an HTTP-date", () => {
 });
 
 test("success parsing keeps refused and drops malformed sources", () => {
-  const parsed = parseChatSuccess({
-    answer_markdown: "Two candidates filed.",
-    refused: false,
-    mode: "factual",
-    threadId: "thread-1",
-    sources: [
-      { title: "Alaska Senate", url: "/races/2026-senate-AK", as_of: "2026-10-26T17:00:00Z" },
-      { title: "", url: "/nope", as_of: "unknown" },
-      { note: "invented" },
-    ],
-  });
+  const parsed = parseChatSuccess({ answer_markdown: "Two candidates filed.", refused: false, mode: "factual", threadId: "thread-1", sources: [ { title: "Alaska Senate", url: "/races/2026-senate-AK", as_of: "2026-10-26T17:00:00Z" }, { title: "", url: "/nope", as_of: "unknown" }, { note: "invented" } ] });
   assert.equal(parsed.ok, true);
   if (!parsed.ok) return;
   assert.equal(parsed.refused, false);
@@ -137,10 +91,7 @@ test("success parsing keeps refused and drops malformed sources", () => {
 });
 
 test("markdown allows paragraphs, lists, bold, and safe links", () => {
-  const blocks = parseMarkdown(
-    "See **FEC filings** for [Alaska Senate](/races/2026-senate-AK) and [FEC](https://www.fec.gov/data/).\n\n- Filed Mar 4\n- Filed May 12\n\n<script>alert(1)</script>",
-    { origin: "https://voter.naijei.com" },
-  );
+  const blocks = parseMarkdown( "See **FEC filings** for [Alaska Senate](/races/2026-senate-AK) and [FEC](https://www.fec.gov/data/).\n\n- Filed Mar 4\n- Filed May 12\n\n<script>alert(1)</script>", { origin: "https://voter.naijei.com" } );
   assert.equal(blocks[0]?.type, "p");
   assert.equal(blocks[1]?.type, "ul");
   assert.equal(blocks[2]?.type, "p");
@@ -160,25 +111,15 @@ test("markdown allows paragraphs, lists, bold, and safe links", () => {
 
 test("citations stay in-app for THE VOTE paths and open FEC in a new tab", () => {
   assert.deepEqual(citationLink("/races/2026-senate-AK"), { href: "/races/2026-senate-AK", external: false });
-  assert.deepEqual(
-    citationLink("https://voter.naijei.com/voter/candidates/H0AK00123", { origin: "https://voter.naijei.com", basePath: "/voter" }),
-    { href: "/candidates/H0AK00123", external: false },
-  );
+  assert.deepEqual( citationLink("https://voter.naijei.com/voter/candidates/H0AK00123", { origin: "https://voter.naijei.com", basePath: "/voter" }), { href: "/candidates/H0AK00123", external: false } );
   const fec = citationLink("https://www.fec.gov/data/elections/senate/AK/2026/");
   assert.equal(fec?.external, true);
   assert.equal(citationLink("javascript:alert(1)"), null);
   assert.equal(citationLink("https://main.d253xhq1uabld3.amplifyapp.com/sources")?.href, "/sources");
-  for (const url of ["https://example.com/races/example", "https://fec.gov.evil.com/data", "data:text/html,bad", "javascript:alert(1)", "/\\evil.com"]) {
-    assert.equal(citationLink(url), null);
-    assert.deepEqual(parseMarkdown(`[Read more](${url})`), parseMarkdown("Read more"));
-  }
+  for (const url of ["https://example.com/races/example", "https://fec.gov.evil.com/data", "data:text/html,bad", "javascript:alert(1)", "/\\evil.com"]) { assert.equal(citationLink(url), null); assert.deepEqual(parseMarkdown(`[Read more](${url})`), parseMarkdown("Read more")); }
 });
 
-test("citation freshness uses Eastern time and handles unknown dates", () => {
-  assert.match(formatAsOf("2026-11-04T17:30:00Z"), /Nov 4, 2026.*12:30 PM EST/);
-  assert.equal(formatAsOf("unknown"), "As of unknown");
-  assert.equal(formatAsOf("Election Day"), "As of Election Day");
-});
+test("citation freshness uses Eastern time and handles unknown dates", () => { assert.match(formatAsOf("2026-11-04T17:30:00Z"), /Nov 4, 2026.*12:30 PM EST/); assert.equal(formatAsOf("unknown"), "As of unknown"); assert.equal(formatAsOf("Election Day"), "As of Election Day"); });
 
 test("POST /api/chat maps 200, refused, 400, 429, 503, and network", async () => {
   const done = await postChatMessage({
@@ -188,13 +129,7 @@ test("POST /api/chat maps 200, refused, 400, 429, 503, and network", async () =>
       assert.equal(init?.method, "POST");
       const body = JSON.parse(String(init?.body));
       assert.deepEqual(Object.keys(body), ["message"]);
-      return jsonResponse({
-        answer_markdown: "One filing.",
-        sources: [{ title: "Race", url: "/races/2026-senate-AK", as_of: "unknown" }],
-        refused: false,
-        mode: "factual",
-        threadId: "abc",
-      });
+      return jsonResponse({ answer_markdown: "One filing.", sources: [{ title: "Race", url: "/races/2026-senate-AK", as_of: "unknown" }], refused: false, mode: "factual", threadId: "abc" });
     },
   });
   assert.equal(done.ok, true);
@@ -203,22 +138,14 @@ test("POST /api/chat maps 200, refused, 400, 429, 503, and network", async () =>
   assert.equal(done.mode, "factual");
   assert.equal(done.sources.length, 1);
 
-  const refused = await postChatMessage({
-    body: { message: "Who should I vote for?" },
-    fetchImpl: async () =>
-      jsonResponse({ answer_markdown: "I can't recommend a candidate.", sources: [], refused: true, mode: "factual" }),
-  });
+  const refused = await postChatMessage({ body: { message: "Who should I vote for?" }, fetchImpl: async () => jsonResponse({ answer_markdown: "I can't recommend a candidate.", sources: [], refused: true, mode: "factual" }) });
   assert.equal(refused.ok && refused.refused, true);
   assert.equal(refused.ok && refused.mode, "factual");
 
   const bad = await postChatMessage({ body: { message: "x" }, fetchImpl: async () => jsonResponse({ error: "bad_request" }, 400) });
   assert.deepEqual(bad, { ok: false, kind: "bad_request", retryAfterSeconds: null });
 
-  const limited = await postChatMessage({
-    body: { message: "x" },
-    nowMs: () => 1_000,
-    fetchImpl: async () => jsonResponse({ error: "rate_limited" }, 429, { "Retry-After": "15" }),
-  });
+  const limited = await postChatMessage({ body: { message: "x" }, nowMs: () => 1_000, fetchImpl: async () => jsonResponse({ error: "rate_limited" }, 429, { "Retry-After": "15" }) });
   assert.deepEqual(limited, { ok: false, kind: "rate_limit", retryAfterSeconds: 15 });
 
   const down = await postChatMessage({ body: { message: "x" }, fetchImpl: async () => jsonResponse({ error: "unavailable" }, 503) });
@@ -227,18 +154,10 @@ test("POST /api/chat maps 200, refused, 400, 429, 503, and network", async () =>
   assert.equal(down.kind, "unavailable");
   assert.equal(down.retryAfterSeconds, null);
 
-  const offline = await postChatMessage({
-    body: { message: "x" },
-    fetchImpl: async () => {
-      throw new TypeError("failed");
-    },
-  });
+  const offline = await postChatMessage({ body: { message: "x" }, fetchImpl: async () => { throw new TypeError("failed"); } });
   assert.deepEqual(offline, { ok: false, kind: "network", retryAfterSeconds: null });
 
-  const broken = await postChatMessage({
-    body: { message: "x" },
-    fetchImpl: async () => jsonResponse({ sources: [{ title: "Invented", url: "https://example.com", as_of: "now" }] }),
-  });
+  const broken = await postChatMessage({ body: { message: "x" }, fetchImpl: async () => jsonResponse({ sources: [{ title: "Invented", url: "https://example.com", as_of: "now" }] }) });
   assert.equal(broken.ok, false);
   if (broken.ok) return;
   assert.equal("sources" in broken, false);
@@ -249,13 +168,7 @@ test("chat client timeout settles when fetch never resolves", async () => {
   const result = await postChatMessage({
     body: { message: "Who filed?", raceId: "2026-senate-KY", cycle: 2026 },
     timeoutMs: 40,
-    fetchImpl: async (_input, init) => {
-      const body = JSON.parse(String(init?.body));
-      assert.equal(body.raceId, "2026-senate-KY");
-      assert.equal(body.cycle, 2026);
-      assert.equal(body.message, "Who filed?");
-      return new Promise(() => {});
-    },
+    fetchImpl: async (_input, init) => { const body = JSON.parse(String(init?.body)); assert.equal(body.raceId, "2026-senate-KY"); assert.equal(body.cycle, 2026); assert.equal(body.message, "Who filed?"); return new Promise(() => {}); },
   });
   assert.deepEqual(result, { ok: false, kind: "timeout", retryAfterSeconds: null });
   assert.ok(Date.now() - started < 1_000);
@@ -263,55 +176,30 @@ test("chat client timeout settles when fetch never resolves", async () => {
 
 test("caller abort cancels even when fetch ignores the signal", async () => {
   const controller = new AbortController();
-  const pending = postChatMessage({
-    body: { message: "Who filed?", raceId: "2026-senate-KY", cycle: 2026 },
-    signal: controller.signal,
-    timeoutMs: 5_000,
-    fetchImpl: () => new Promise(() => {}),
-  });
+  const pending = postChatMessage({ body: { message: "Who filed?", raceId: "2026-senate-KY", cycle: 2026 }, signal: controller.signal, timeoutMs: 5_000, fetchImpl: () => new Promise(() => {}) });
   controller.abort();
   await assert.rejects(pending, (error: unknown) => error instanceof ChatCancelled);
 });
 
 test("503 code picks the visitor sentence and a missing code stays on status", async () => {
-  const timed = await postChatMessage({
-    body: { message: "x" },
-    fetchImpl: async () => jsonResponse({ error: "unavailable", message: "slow", code: "timeout" }, 503),
-  });
+  const timed = await postChatMessage({ body: { message: "x" }, fetchImpl: async () => jsonResponse({ error: "unavailable", message: "slow", code: "timeout" }, 503) });
   assert.deepEqual(timed, { ok: false, kind: "timeout", retryAfterSeconds: null });
 
-  const model = await postChatMessage({
-    body: { message: "x" },
-    fetchImpl: async () => jsonResponse({ error: "unavailable", code: "model_unavailable" }, 503),
-  });
+  const model = await postChatMessage({ body: { message: "x" }, fetchImpl: async () => jsonResponse({ error: "unavailable", code: "model_unavailable" }, 503) });
   assert.deepEqual(model, { ok: false, kind: "model_unavailable", retryAfterSeconds: null });
 
-  const incomplete = await postChatMessage({
-    body: { message: "x" },
-    fetchImpl: async () => jsonResponse({ error: "unavailable", code: "incomplete" }, 503),
-  });
+  const incomplete = await postChatMessage({ body: { message: "x" }, fetchImpl: async () => jsonResponse({ error: "unavailable", code: "incomplete" }, 503) });
   assert.deepEqual(incomplete, { ok: false, kind: "incomplete", retryAfterSeconds: null });
 
-  const plain = await postChatMessage({
-    body: { message: "x" },
-    fetchImpl: async () => jsonResponse({ error: "unavailable", message: "down" }, 503),
-  });
+  const plain = await postChatMessage({ body: { message: "x" }, fetchImpl: async () => jsonResponse({ error: "unavailable", message: "down" }, 503) });
   assert.deepEqual(plain, { ok: false, kind: "unavailable", retryAfterSeconds: null });
 });
 
-test("504 maps to the retryable unavailable error", async () => {
-  const gateway = await postChatMessage({ body: { message: "x" }, fetchImpl: async () => jsonResponse({ error: "timeout" }, 504) });
-  assert.deepEqual(gateway, { ok: false, kind: "unavailable", retryAfterSeconds: null });
-});
+test("504 maps to the retryable unavailable error", async () => { const gateway = await postChatMessage({ body: { message: "x" }, fetchImpl: async () => jsonResponse({ error: "timeout" }, 504) }); assert.deepEqual(gateway, { ok: false, kind: "unavailable", retryAfterSeconds: null }); });
 
 test("a settled answer or timeout replaces the loading row", () => {
   const loading: ChatTurn[] = [{ id: "u", role: "user", text: "Who filed?" }, { id: "a", role: "assistant", status: "loading" }];
-  const done = settleAssistantTurn(
-    loading,
-    "a",
-    { ok: true, refused: false, answer_markdown: "Two candidates filed.", sources: [], mode: "factual" },
-    0,
-  );
+  const done = settleAssistantTurn( loading, "a", { ok: true, refused: false, answer_markdown: "Two candidates filed.", sources: [], mode: "factual" }, 0 );
   assert.equal(done[1]?.role === "assistant" && done[1].status, "done");
 
   const timedOut = settleAssistantTurn(loading, "missing", { ok: false, kind: "network", retryAfterSeconds: null }, 0);
@@ -321,12 +209,7 @@ test("a settled answer or timeout replaces the loading row", () => {
 });
 
 test("markdown answers replace internal labels and raw links", () => {
-  const leaked = render(
-    React.createElement(MarkdownAnswer, {
-      markdown:
-        'See partyLabel: "Republican" in this site\'s database. [https://www.fec.gov/data/](https://www.fec.gov/data/) [2026-house-KY-01](/races/2026-house-KY-01)',
-    }),
-  );
+  const leaked = render( React.createElement(MarkdownAnswer, { markdown: 'See partyLabel: "Republican" in this site\'s database. [https://www.fec.gov/data/](https://www.fec.gov/data/) [2026-house-KY-01](/races/2026-house-KY-01)' }) );
   assert.doesNotMatch(leaked, /partyLabel/);
   assert.doesNotMatch(leaked, /database/i);
   assert.match(leaked, /Republican/);
@@ -336,42 +219,23 @@ test("markdown answers replace internal labels and raw links", () => {
 });
 
 test("Ask context year follows the year control and stale threads stay stored", () => {
-  const located = contextFromLocation({
-    pathname: "/races/2026-senate-CA",
-    searchParams: new URLSearchParams("year=2028&state=CA"),
-    cycles: [2026, 2028],
-  });
+  const located = contextFromLocation({ pathname: "/races/2026-senate-CA", searchParams: new URLSearchParams("year=2028&state=CA"), cycles: [2026, 2028] });
   assert.equal(located.cycle, 2028);
   assert.equal(located.raceId, undefined);
-  const shown = presentedAskContext(located, {
-    cycle: 2026,
-    raceId: "2026-senate-CA",
-    state: "CA",
-    label: "U.S. Senate, California · 2026",
-    messagePrefix: "Page context: browsing California · 2026. Stored Senate and House race ids: 2026-senate-CA, 2026-house-CA-11.",
-  });
+  const shown = presentedAskContext(located, { cycle: 2026, raceId: "2026-senate-CA", state: "CA", label: "U.S. Senate, California · 2026", messagePrefix: "Page context: browsing California · 2026. Stored Senate and House race ids: 2026-senate-CA, 2026-house-CA-11." });
   assert.equal(shown.cycle, 2028);
   assert.equal(shown.raceId, undefined);
   assert.equal(shown.label, undefined);
   assert.equal(shown.messagePrefix, undefined);
   assert.equal(contextLabel(shown), "California · 2028");
 
-  const matched = presentedAskContext(
-    contextFromLocation({ pathname: "/races/2026-senate-CA", searchParams: new URLSearchParams("year=2026&state=CA"), cycles: [2026, 2028] }),
-    { cycle: 2026, raceId: "2026-senate-CA", state: "CA", label: "U.S. Senate, California · 2026" },
-  );
+  const matched = presentedAskContext( contextFromLocation({ pathname: "/races/2026-senate-CA", searchParams: new URLSearchParams("year=2026&state=CA"), cycles: [2026, 2028] }), { cycle: 2026, raceId: "2026-senate-CA", state: "CA", label: "U.S. Senate, California · 2026" } );
   assert.equal(matched.raceId, "2026-senate-CA");
   assert.equal(matched.cycle, 2026);
   assert.equal(contextLabel(matched), "U.S. Senate, California · 2026");
 
   const empty = { bindingKey: null, historyScope: null, draft: "", turns: [] as ChatTurn[] };
-  const stored = {
-    bindingKey: "2026|CA|2026-senate-CA||mixed",
-    historyScope: "mixed" as const,
-    threadId: "thread-house",
-    draft: "old",
-    turns: [{ id: "u", role: "user" as const, text: "Who is running?" }],
-  };
+  const stored = { bindingKey: "2026|CA|2026-senate-CA||mixed", historyScope: "mixed" as const, threadId: "thread-house", draft: "old", turns: [{ id: "u", role: "user" as const, text: "Who is running?" }] };
   const opened = applyAskBinding(empty, "2026|CA|2026-senate-CA||senate", stored);
   assert.equal(opened.restore, false);
   assert.equal(opened.state.turns.length, 0);
@@ -394,26 +258,13 @@ test("Ask context year follows the year control and stale threads stay stored", 
   assert.equal(settled.state.turns.length, 1);
 });
 
-test("Ask times out after 25 seconds", () => {
-  assert.equal(CHAT_TIMEOUT_MS, 25_000);
-});
+test("Ask times out after 25 seconds", () => { assert.equal(CHAT_TIMEOUT_MS, 25_000); });
 
-function render(node: React.ReactElement): string {
-  return renderToStaticMarkup(node);
-}
+function render(node: React.ReactElement): string { return renderToStaticMarkup(node); }
 
-function jsonResponse(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
-  return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });
-}
+function jsonResponse(body: unknown, status = 200, headers: Record<string, string> = {}): Response { return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } }); }
 
-function collectHrefs(nodes: InlineNode[]): string[] {
-  const hrefs: string[] = [];
-  for (const node of nodes) {
-    if (node.type === "link") hrefs.push(node.href);
-    if (node.type !== "text") hrefs.push(...collectHrefs(node.children));
-  }
-  return hrefs;
-}
+function collectHrefs(nodes: InlineNode[]): string[] { const hrefs: string[] = []; for (const node of nodes) { if (node.type === "link") hrefs.push(node.href); if (node.type !== "text") hrefs.push(...collectHrefs(node.children)); } return hrefs; }
 
 test("AskChat preserves the restored draft without q and submits q only on an empty thread", () => {
   let draft = "restored draft";

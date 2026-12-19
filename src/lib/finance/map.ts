@@ -1,3 +1,4 @@
+import { parseMoney as money } from "@/lib/core/format";
 import { candidateTotalsUrl, fecImagePdf, scheduleEUrl, type FinanceDirect, type FinanceOutside } from "./model";
 
 export type FinanceContext = {
@@ -104,12 +105,6 @@ export function principalCommittee(rows: Record<string, unknown>[]): { committee
   const committeeId = text(chosen.committee_id);
   if (!committeeId) return null;
   return { committeeId, committeeName: text(chosen.name) ?? text(chosen.committee_name) };
-}
-
-function money(value: unknown): number | null {
-  if (typeof value === "number" && Number.isFinite(value)) return value;
-  if (typeof value === "string" && value.trim() && Number.isFinite(Number(value))) return Number(value);
-  return null;
 }
 
 function text(value: unknown): string | null {

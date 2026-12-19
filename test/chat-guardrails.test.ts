@@ -1,5 +1,8 @@
+import { cases } from "./harness";
+import { NextRequest } from "next/server";
+import { middleware } from "../src/middleware";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { createCompareService } from "../src/lib/compare/service";
 import { summarizeRace } from "../src/lib/compare/summarize";
@@ -24,47 +27,18 @@ test("certification copy follows the calendar day and does not name a winner", (
   assert.equal(basis?.know.some((claim) => /is not a candidate/.test(claim.text)), false);
 });
 
-test("public names use the shorter officeholder form when it is the same person", () => {
-  assert.equal(shownName("James R. Comer", "H6KY01110"), "James Comer");
-  assert.equal(shownName("S. Brett Guthrie", "H8KY02031"), "Brett Guthrie");
-  assert.equal(shownName("Hal Rogers", "H0KY05015"), "Hal Rogers");
-  assert.equal(shownName("Jay J Bowman", "H6KY06234"), "Jay J Bowman");
-});
+test("public names use the shorter officeholder form when it is the same person", () => { assert.equal(shownName("James R. Comer", "H6KY01110"), "James Comer"); assert.equal(shownName("S. Brett Guthrie", "H8KY02031"), "Brett Guthrie"); assert.equal(shownName("Hal Rogers", "H0KY05015"), "Hal Rogers"); assert.equal(shownName("Jay J Bowman", "H6KY06234"), "Jay J Bowman"); });
 
 test("dead campaign and X links are not stored", () => {
   const profiles = readFileSync("data/ky-profiles.json", "utf8");
   const filings = readFileSync("src/content/fec/2026-senate-ky.json", "utf8");
-  for (const url of ["campbell4congress.info", "x.com/barrforsenate", "x.com/Bowman2026_KY", "NATEMORRIS.COM", "natemorris.com"]) {
-    assert.equal(profiles.includes(url), false, url);
-    assert.equal(filings.includes(url), false, url);
-  }
+  for (const url of ["campbell4congress.info", "x.com/barrforsenate", "x.com/Bowman2026_KY", "NATEMORRIS.COM", "natemorris.com"]) { assert.equal(profiles.includes(url), false, url); assert.equal(filings.includes(url), false, url); }
   assert.match(profiles, /barrforsenate\.com/);
 });
 
-test("the hero opens on the public-domain voting excerpt", () => {
-  const film = JSON.parse(readFileSync("data/ky-hero-film.json", "utf8")) as { title: string; license: string }[];
-  assert.equal(film[0]?.title, "Tuesday in November");
-  assert.match(film[0]?.license ?? "", /Public domain/);
-  assert.match(readFileSync("src/app/layout.tsx", "utf8"), /Voters marking ballots/);
-});
+test("the hero opens on the public-domain voting excerpt", () => { const film = JSON.parse(readFileSync("data/ky-hero-film.json", "utf8")) as { title: string; license: string }[]; assert.equal(film[0]?.title, "Tuesday in November"); assert.match(film[0]?.license ?? "", /Public domain/); });
 
-test("news and finance can be cached, and unknown routes are real 404s", () => {
-  const news = readFileSync("src/app/news/page.tsx", "utf8");
-  const finance = readFileSync("src/app/finance/page.tsx", "utf8");
-  assert.match(news, /export const revalidate = 3600/);
-  assert.match(finance, /export const revalidate = 3600/);
-  assert.equal(news.includes("force-dynamic"), false);
-  assert.equal(finance.includes("force-dynamic"), false);
-  assert.equal(news.includes("searchParams"), false);
-  assert.equal(finance.includes("searchParams"), false);
-  assert.equal(existsSync("src/app/loading.tsx"), false);
-  assert.equal(existsSync("src/app/about/page.tsx"), false);
-  const middleware = readFileSync("src/middleware.ts", "utf8");
-  assert.match(middleware, /pathname = "\/news"/);
-  assert.match(middleware, /hash = "map"/);
-  assert.match(readFileSync("src/components/tv/client/Guide.tsx", "utf8"), /Pick the one on your voter card/);
-  assert.match(readFileSync("src/lib/tv/people.ts", "utf8"), /person\.role === "write-in" \? "Write-in" : person\.party/);
-});
+cases("legacy destination", [ ["/map?state=KY", "/#map"], ["/updates?lane=reporting&x=1", "/news?lane=reporting"], ["/updates?lane=other", "/news"], ["/finance/example", "/finance"] ], async ([from, to]) => { const origin = "https://voter.example"; const response = await middleware(new NextRequest(origin + from)); assert.equal(response.status, 307); assert.equal(response.headers.get("location"), origin + to); });
 
 test("Ask's Kentucky ballot tool returns the stored ballot, money, primaries and results status", async () => {
   const ctx = { repo: new MemoryVoterRepository(), env: {}, now, root: "https://voter.example", cycle: 2026, state: "KY" };
@@ -90,8 +64,7 @@ test("Ask's Kentucky ballot tool returns the stored ballot, money, primaries and
   assert.ok(fromSenatePage.sources.some((source) => source.as_of === "2026-10-14" && /fec\.gov/.test(source.url)));
 
   const general = (senate.content.races as Array<{ general: { status: string; winner?: string; certificationDue?: string | null } }>)[0]?.general;
-  if (RESULTS_VISIBLE) assert.deepEqual(general, { status: "won", winner: "Andy Barr", certified: "2026-11-23" });
-  else assert.equal(general?.status, "not certified yet");
+  if (RESULTS_VISIBLE) assert.deepEqual(general, { status: "won", winner: "Andy Barr", certified: "2026-11-23" }); else assert.equal(general?.status, "not certified yet");
 
   const bad = await executeChatTool("get_kentucky_ballot", { raceId: "2026-senate-OH" }, ctx);
   assert.equal(bad.ok, false);
@@ -100,40 +73,18 @@ test("Ask's Kentucky ballot tool returns the stored ballot, money, primaries and
 test("Ask compares two Kentucky candidates from stored records without the model", async () => {
   const repo = new MemoryVoterRepository();
   let calls = 0;
-  const converse: ConverseFn = async () => {
-    calls += 1;
-    throw new Error("model should not be called");
-  };
+  const converse: ConverseFn = async () => { calls += 1; throw new Error("model should not be called"); };
   const compare = createCompareService({
     limiter: createRateLimiter({ limit: 5, windowMs: 60_000 }),
     globalLimiter: createRateLimiter({ limit: 5, windowMs: 60_000 }),
     async summarize(basis) {
       const cites = basis.people.map((person) => basis.evidence.find((row) => row.personId === person.id)?.id);
-      const result = JSON.stringify({
-        differ: [{ text: "Barr and Booker addressed the cost of living in different ways.", cites }],
-        agree: [{ text: "Both candidates discussed costs.", cites }],
-      });
-      return summarizeRace(basis, {
-        modelId: "test",
-        converse: async () => ({ stopReason: "end_turn", message: { role: "assistant", content: [{ text: result }] } }),
-      });
+      const result = JSON.stringify({ differ: [{ text: "Barr and Booker addressed the cost of living in different ways.", cites }], agree: [{ text: "Both candidates discussed costs.", cites }] });
+      return summarizeRace(basis, { modelId: "test", converse: async () => ({ stopReason: "end_turn", message: { role: "assistant", content: [{ text: result }] } }) });
     },
   });
-  const deps: ChatDeps = {
-    env: { CANDATE_CHAT_ENABLED: "true" },
-    now,
-    repository: () => repo,
-    converse,
-    siteRoot: "https://voter.example",
-    dailyLimiter: { take: () => ({ ok: true }) },
-    rateLimiter: createRateLimiter({ limit: 20, windowMs: 60_000 }),
-    compare,
-  };
-  const response = await postChat(new Request("https://voter.example/api/chat", {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.10" },
-    body: JSON.stringify({ message: "Where do Barr and Booker differ and agree?", cycle: 2026, state: "KY" }),
-  }), deps);
+  const deps: ChatDeps = { env: { CANDATE_CHAT_ENABLED: "true" }, now, repository: () => repo, converse, siteRoot: "https://voter.example", dailyLimiter: { take: () => ({ ok: true }) }, rateLimiter: createRateLimiter({ limit: 20, windowMs: 60_000 }), compare };
+  const response = await postChat(new Request("https://voter.example/api/chat", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.10" }, body: JSON.stringify({ message: "Where do Barr and Booker differ and agree?", cycle: 2026, state: "KY" }) }), deps);
   assert.equal(response.status, 200);
   const compared = ((await response.json()) as { answer_markdown: string }).answer_markdown;
 

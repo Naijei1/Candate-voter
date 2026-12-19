@@ -1,3 +1,5 @@
+import { text } from "@/lib/core/text";
+import { upgradeHttpUrl as httpsUrl } from "@/lib/core/text";
 import type { CongressMember } from "./legislators";
 
 export const COMMITTEES_URL = "https://unitedstates.github.io/congress-legislators/committees-current.json";
@@ -32,10 +34,6 @@ type RawCommittee = { type?: unknown; name?: unknown; url?: unknown; thomas_id?:
 type RawSubcommittee = { name?: unknown; thomas_id?: unknown };
 type RawMember = { bioguide?: unknown; title?: unknown };
 
-function text(value: unknown): string | null {
-  return typeof value === "string" && value.trim() ? value.trim() : null;
-}
-
 export function normalizeRole(title: unknown): CommitteeRole | null {
   const raw = text(title)?.toLowerCase();
   if (!raw) return null;
@@ -45,11 +43,6 @@ export function normalizeRole(title: unknown): CommitteeRole | null {
   if (raw.startsWith("co")) return "Co-chair";
   if (raw.startsWith("chair")) return "Chair";
   return null;
-}
-
-function httpsUrl(value: unknown): string | null {
-  const raw = text(value);
-  return raw && /^https?:\/\//i.test(raw) ? raw.replace(/^http:\/\//i, "https://") : null;
 }
 
 export function buildCommitteeDataset(input: {

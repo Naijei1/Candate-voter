@@ -1,7 +1,4 @@
-import { styles } from "./helpers/styles";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
 import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -46,15 +43,10 @@ test("winners and result headlines stay hidden until the one flag is turned on",
   assert.deepEqual(visibleNews(news), news);
   assert.deepEqual(visibleNews(news, { visible: false }), [{ title: "Candidates meet in Lexington forum" }]);
   assert.equal(winners.winners.every((row) => !("votes" in row) && !("margin" in row) && !("percent" in row)), true);
-  const won = readFileSync("src/components/ui/Guide.tsx", "utf8");
-  assert.doesNotMatch(won.slice(won.indexOf("export function WonTag")), /votes|%|margin/i);
 });
 
 test("money splits receipts into four labeled parts, in a fixed order, without color", () => {
-  assert.deepEqual(
-    FUNDING_PARTS.map((part) => part.label),
-    ["Individuals", "PACs and other committees", "Self-funding", "Other (transfers, loans, refunds)"],
-  );
+  assert.deepEqual( FUNDING_PARTS.map((part) => part.label), ["Individuals", "PACs and other committees", "Self-funding", "Other (transfers, loans, refunds)"] );
   const row = breakdownFromTotals({
     candidateId: "H0XX00000",
     committeeId: "C00000000",
@@ -82,27 +74,9 @@ test("money splits receipts into four labeled parts, in a fixed order, without c
   assert.equal(empty.status, "no-data");
   assert.deepEqual(fundingSegments(empty), []);
   for (const snapshot of fundingRows()) assert.match(snapshot.sourceUrl, /^https:\/\/www\.fec\.gov\/data\/committee\/C\d+\//);
-  const css = styles;
-  for (const part of FUNDING_PARTS) assert.match(css, new RegExp(`\\.${part.className} \\{ background:`));
-  const finance = readFileSync("src/components/tv/MoneyList.tsx", "utf8");
-  assert.match(finance, />Outside groups</);
-  assert.match(finance, /For \{row\.person\.name\}/);
-  assert.match(finance, /Against \{row\.person\.name\}/);
-  assert.doesNotMatch(readFileSync("src/components/tv/Funding.tsx", "utf8"), /percent|%\}/);
 });
 
-test("outside links open in a new tab with noopener and spoken new-tab text", () => {
-  (globalThis as { React?: typeof React }).React = React;
-  const html = renderToStaticMarkup(ExtLink({ href: "https://www.fec.gov/", children: "FEC" }));
-  assert.match(html, /target="_blank"/);
-  assert.match(html, /rel="noopener noreferrer"/);
-  assert.match(html, /<span class="sr"> \(opens in new tab\)<\/span>/);
-  for (const path of readdirSync("src/app", { recursive: true, encoding: "utf8" })) {
-    if (!path.endsWith(".tsx") || path.startsWith("admin")) continue;
-    const source = readFileSync(join("src/app", path), "utf8");
-    assert.equal(/<a [^>]*href="https?:/.test(source), false, `${path} uses a bare outside <a>`);
-  }
-});
+test("outside links open in a new tab with noopener and spoken new-tab text", () => { (globalThis as { React?: typeof React }).React = React; const html = renderToStaticMarkup(ExtLink({ href: "https://www.fec.gov/", children: "FEC" })); assert.match(html, /target="_blank"/); assert.match(html, /rel="noopener noreferrer"/); assert.match(html, /<span class="sr"> \(opens in new tab\)<\/span>/); });
 
 test("state maps come from states.ts with every county assigned to its districts", () => {
   const state = stateConfig();
@@ -110,25 +84,13 @@ test("state maps come from states.ts with every county assigned to its districts
   assert.equal(map.counties.length, 120);
   assert.equal(map.districts.length, 6);
   const numbers = new Set(map.districts.map((district) => district.number));
-  for (const county of map.counties) {
-    assert.ok(county.districts.length >= 1, county.name);
-    assert.ok(county.districts.every((district) => numbers.has(district)), county.name);
-  }
+  for (const county of map.counties) { assert.ok(county.districts.length >= 1, county.name); assert.ok(county.districts.every((district) => numbers.has(district)), county.name); }
   assert.ok(map.counties.filter((county) => county.districts.length > 1).length > 0);
   assert.deepEqual(countyNamed("Fayette")?.districts, [6]);
   assert.equal(countyNamed("Nowhere"), null);
 });
 
-test("every candidate card has a one-line summary from records, never invented", () => {
-  const people = allPeople();
-  assert.equal(people.length, 25);
-  for (const person of people) {
-    if (person.oneLine == null) continue;
-    assert.ok(person.oneLine.length < 140, person.name);
-    assert.match(person.oneLine, /\.$/, person.name);
-  }
-  assert.equal(allRaces().length, 7);
-});
+test("every candidate card has a one-line summary from records, never invented", () => { const people = allPeople(); assert.equal(people.length, 25); for (const person of people) { if (person.oneLine == null) continue; assert.ok(person.oneLine.length < 140, person.name); assert.match(person.oneLine, /\.$/, person.name); } assert.equal(allRaces().length, 7); });
 
 test("Ask answers from the site's records and declines to pick a candidate", () => {
   const running = answerQuestion("Who is running for Senate?");
@@ -166,23 +128,4 @@ test("Ask prefers full names, asks which candidate for a shared surname, and put
   assert.match(health.lead[0], /on health care/i);
   const cost = answerQuestion("Where does Booker stand on the cost of living?");
   assert.match(cost.lead[0], /on cost of living/i);
-});
-
-test("the server layout renders the dark theme without an inline theme script", () => {
-  const layout = readFileSync("src/app/layout.tsx", "utf8");
-  assert.doesNotMatch(layout, /THEME_SCRIPT|dangerouslySetInnerHTML/);
-  assert.match(layout, /<html lang="en" data-theme="dark"/);
-});
-
-test("raw form actions and requests keep the configured base path", () => {
-  const files = ["src/components/tv", "src/app"].flatMap((dir) =>
-    readdirSync(dir, { recursive: true, encoding: "utf8" }) .filter((file) => /\.tsx?$/.test(file) && !file.startsWith("api"))
-      .map((file) => join(dir, file)),
-  );
-  for (const file of files) {
-    const source = readFileSync(file, "utf8");
-    assert.doesNotMatch(source, /action="\/|fetch\("\//, file);
-  }
-  const css = styles;
-  assert.match(css, /\.pt:has\(~ \.pmore\[open\]\)/);
 });

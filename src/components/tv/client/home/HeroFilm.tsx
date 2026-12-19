@@ -71,18 +71,18 @@ export function HeroFilm({ targetId }: { targetId: string }) {
 
   return (
     <>
-      <div className="hf" aria-hidden="true">
-        <img className="hf-poster" src={withBasePath(POSTER)} alt="" fetchPriority="high" />
+      <div className="hf absolute [inset:0] z-[-1]" aria-hidden="true">
+        <img className="hf-poster absolute [inset:0] w-full h-full object-cover [filter:saturate(1.15)_contrast(1.06)_brightness(1.22)]" src={withBasePath(POSTER)} alt="" fetchPriority="high" />
         {load ? (
-          <video ref={videoRef} className="hf-video" poster={withBasePath(POSTER)} muted loop playsInline preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}>
+          <video ref={videoRef} className="hf-video absolute [inset:0] w-full h-full object-cover [filter:saturate(1.15)_contrast(1.06)_brightness(1.22)]" poster={withBasePath(POSTER)} muted loop playsInline preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}>
             <source src={withBasePath(WEBM)} type="video/webm" />
             <source src={withBasePath(MP4)} type="video/mp4" />
           </video>
         ) : null}
-        <div className="hf-shade" />
+        <div className="hf-shade [background:radial-gradient(ellipse_60%_56%_at_50%_52%,_rgb(20_23_26_/_74%),_rgb(20_23_26_/_50%)_55%,_rgb(20_23_26_/_0%)_100%),_linear-gradient(90deg,_rgb(211_47_66_/_18%),_rgb(211_47_66_/_0%)_36%,_rgb(47_99_216_/_0%)_64%,_rgb(47_99_216_/_18%)),_linear-gradient(180deg,_rgb(20_23_26_/_30%)_0%,_rgb(20_23_26_/_10%)_38%,_rgb(20_23_26_/_50%)_78%,_#14171A_100%)] absolute inset-0" />
       </div>
       <Button
-        className="hf-toggle"
+        className="hf-toggle absolute inline-flex items-center gap-[8px] min-h-[44px] [padding:0_16px] rounded-[999px] [border:1px_solid_rgb(var(--fg-rgb)_/_55%)] [background:rgb(20_23_26_/_70%)] text-(--text) [font:600_16px/1_var(--sans)] cursor-pointer [--focus:#FFFFFF] [&:hover]:[background:rgb(20_23_26_/_90%)] [@media(max-width:760px)]:left-[12px] [@media(max-width:760px)]:bottom-[12px] [left:max(var(--gutter),_calc((100%_-_var(--content))_/_2))] bottom-[28px]"
         type="button"
         onClick={() => {
           setLoad(true);

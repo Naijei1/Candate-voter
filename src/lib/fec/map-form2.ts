@@ -1,3 +1,4 @@
+import { text as clean } from "@/lib/core/text";
 import { canonicalDistrict, isListedHouseDistrict } from "../data/at-large";
 import { isPlaceholderName, normalizeFiledName, normalizePersonName } from "../data/names";
 import { isPostalState, stateName } from "../data/states";
@@ -169,11 +170,6 @@ function normalizeParty(value: string | null | undefined): string | null {
   const party = (value ?? "").trim().toUpperCase();
   if (!party || party.length > 10) return null;
   return party;
-}
-
-function clean(value: string | null | undefined): string | null {
-  const text = (value ?? "").trim();
-  return text.length > 0 ? text : null;
 }
 
 function buildDisplayName(row: FecForm2Filing): string | null {

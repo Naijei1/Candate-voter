@@ -1,3 +1,5 @@
+import { nameKey } from "@/lib/core/text";
+import { plainText } from "@/lib/core/text";
 import { withBasePath } from "../base-path";
 import type { PublicCandidate } from "../data/view";
 import type { FinanceDirect } from "../finance/model";
@@ -45,12 +47,6 @@ export function fecReportEvents(rows: FinanceDirect[]): AlertEvent[] {
   });
 }
 
-function plainText(html: string): string {
-  return html.replace(/<[^>]*>/g, " ").replace(/&(?:quot|amp|apos|#39|#34|nbsp);/g, (entity) => ({
-    "&quot;": '"', "&amp;": "&", "&apos;": "'", "&#39;": "'", "&#34;": '"', "&nbsp;": " ",
-  })[entity] ?? entity).replace(/\s+/g, " ").trim();
-}
-
 export function parseSosFilings(html: string, listUrl: string): SosFiling[] {
   const year = /<option selected="selected"[^>]*>\s*(\d{4})[^<]*Election\s*<\/option>/i.exec(html)?.[1];
   if (!year || !html.includes('id="ctl00_MainContent_pOfficeResults"')) throw new Error("Unrecognized Kentucky SOS filing list");
@@ -69,10 +65,6 @@ export function parseSosFilings(html: string, listUrl: string): SosFiling[] {
     filings.push({ id: person[1], name: plainText(person[2]), raceId, filed, sourceUrl: new URL(`Default.aspx?cand=${person[1]}`, listUrl).href });
   }
   return filings;
-}
-
-function nameKey(name: string): string {
-  return name.toLowerCase().replace(/[^a-z0-9]+/g, "");
 }
 
 export function sosEvents(rows: SosFiling[], roster: PublicCandidate[] = []): AlertEvent[] {

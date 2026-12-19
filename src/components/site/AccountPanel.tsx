@@ -73,7 +73,7 @@ export function AccountPanel({
           <Link href="/">Find races to follow</Link>
         </p>
       ) : (
-        <ul className="plain-list">
+        <ul className="plain-list [&.admin-l]:mt-[24px] [&.admin-l]:[border-top:1px_solid_var(--border)] [&.admin-l]:max-w-[none] [&.admin-l_li]:max-w-[none] [&.admin-l_li]:[border-bottom:1px_solid_var(--border)] [&.admin-l_a]:flex [&.admin-l_a]:items-center [&.admin-l_a]:min-h-[56px] [&.admin-l_a]:font-semibold">
           {saved.map((follow) => {
             const href = followHref(follow, states);
             return (
@@ -93,7 +93,7 @@ export function AccountPanel({
           })}
         </ul>
       )}
-      {message ? <p role="status" className="notice">{message}</p> : null}
+      {message ? <p role="status" className="notice [padding:12px_16px] rounded-[12px] [background:var(--surface)] text-(--text) [&_p]:max-w-[none]">{message}</p> : null}
     </div>
   );
 }

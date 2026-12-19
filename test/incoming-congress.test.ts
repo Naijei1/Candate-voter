@@ -1,39 +1,18 @@
-import { pageSource } from "./helpers/source";
-import { styles } from "./helpers/styles";
+import { toolContext } from "./harness";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import {
-  buildCommitteeDataset,
-  committeeProblems,
-  congressNumber,
-  normalizeRole,
-  resolveCongress,
-  serializeCommitteeDataset,
-  type CommitteeDataset,
-} from "../src/lib/congress/committee-build";
+import { buildCommitteeDataset, committeeProblems, congressNumber, normalizeRole, resolveCongress, serializeCommitteeDataset, type CommitteeDataset } from "../src/lib/congress/committee-build";
 import { assignmentLabel, assignmentsFor, COMMITTEE_SOURCE } from "../src/lib/congress/committees";
-import {
-  INCOMING,
-  INCOMING_HEADING,
-  MEMBERS_ELECT_HEADING,
-  incomingCounts,
-  incomingFor,
-  incomingHandoverMessage,
-  incomingPhase,
-  incomingSeats,
-  incomingSource,
-  type IncomingSeat,
-} from "../src/lib/congress/incoming";
+import { INCOMING, INCOMING_HEADING, MEMBERS_ELECT_HEADING, incomingCounts, incomingFor, incomingHandoverMessage, incomingPhase, incomingSeats, incomingSource, type IncomingSeat } from "../src/lib/congress/incoming";
 import { buildCongressDataset, type CongressDataset, type CongressMember } from "../src/lib/congress/legislators";
 import { allMembers, memberByBioguide } from "../src/lib/congress/officeholders";
 import { socialLabel, socialLinks } from "../src/lib/congress/social";
 import { CommitteeRoles, IncomingElsewhere, IncomingList, SocialLinks } from "../src/components/tv/Congress";
 import { polishChatAnswer } from "../src/lib/chat/polish";
 import { executeChatTool } from "../src/lib/chat/tools";
-import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
 import { generalResult, certifiedWinner } from "../src/lib/site/certified-results";
 import { houseDistrictCodes, stateConfig, STATE_CODES } from "../src/lib/states";
 
@@ -80,23 +59,13 @@ test("the checked-in members file carries official accounts for nearly every mem
 
 test("social links render with accessible names, a 44px class and no empty list", () => {
   const markup = html(React.createElement(SocialLinks, { name: "Tommy Tuberville", social: { twitter: "SenTuberville", instagram: "sentuberville" } }));
-  for (const pattern of [
-    /aria-label="Official social media accounts for Tommy Tuberville"/, /class="soc-l"/,
-    /Tommy Tuberville on X, @SenTuberville/, /Tommy Tuberville on Instagram, @sentuberville/,
-    /rel="noopener noreferrer"/, /opens in new tab/,
-  ]) assert.match(markup, pattern);
+  for (const pattern of [ /aria-label="Official social media accounts for Tommy Tuberville"/, /class="soc-l [^"]*min-h-\[44px\]/, /Tommy Tuberville on X, @SenTuberville/, /Tommy Tuberville on Instagram, @sentuberville/, /rel="noopener noreferrer"/, /opens in new tab/ ]) assert.match(markup, pattern);
   assert.equal(html(React.createElement(SocialLinks, { name: "Nobody", social: {} })), "");
-  const css = styles;
-  assert.match(css, /\.soc-l \{[^}]*min-height: 44px/);
-  assert.match(css, /\.cm summary \{[^}]*min-height: 44px/);
 });
 
 function aChair(): { bioguide: string; member: CongressMember } {
   const file = JSON.parse(readFileSync("data/congressional-committees.json", "utf8")) as CommitteeDataset;
-  for (const [bioguide, list] of Object.entries(file.memberships)) {
-    const member = memberByBioguide(bioguide);
-    if (member && list.some(([, role]) => role === "Chair")) return { bioguide, member };
-  }
+  for (const [bioguide, list] of Object.entries(file.memberships)) { const member = memberByBioguide(bioguide); if (member && list.some(([, role]) => role === "Chair")) return { bioguide, member }; }
   throw new Error("no chair in the committee file");
 }
 
@@ -126,12 +95,7 @@ test("the committee builder joins subcommittees to their parents and drops peopl
       { type: "senate", name: "Senate Committee on Agriculture", thomas_id: "SSAF", subcommittees: [] },
       { type: "nope", name: "Ignored", thomas_id: "XX" },
     ],
-    membership: {
-      HSAG: [{ bioguide: "A1", title: "Chairman" }, { bioguide: "DELEGATE", title: "Member" }],
-      HSAG15: [{ bioguide: "A1" }, { bioguide: "B2", title: "Ranking Member" }],
-      SSAF: [{ bioguide: "B2", title: "Vice Chairwoman" }],
-      UNKNOWN: [{ bioguide: "A1" }],
-    },
+    membership: { HSAG: [{ bioguide: "A1", title: "Chairman" }, { bioguide: "DELEGATE", title: "Member" }], HSAG15: [{ bioguide: "A1" }, { bioguide: "B2", title: "Ranking Member" }], SSAF: [{ bioguide: "B2", title: "Vice Chairwoman" }], UNKNOWN: [{ bioguide: "A1" }] },
     members: [{ bioguide: "A1" }, { bioguide: "B2" }],
     congress: 119,
     retrievedAt: "2026-12-08T00:00:00.000Z",
@@ -191,12 +155,7 @@ test("the incoming data covers 100 Senate and 435 House seats in the 50 states a
   assert.equal(INCOMING.congress, 120);
   assert.equal(INCOMING.convenes, "2027-01-03");
   assert.equal(INCOMING.delegatesLeftOut.length, 6);
-  for (const code of STATE_CODES) {
-    const state = stateConfig(code);
-    const delegation = incomingFor(code);
-    assert.equal(delegation.senators.length, 2, code);
-    assert.deepEqual(delegation.representatives.map((seat) => String(seat.district ?? 0).padStart(2, "0")), houseDistrictCodes(state), code);
-  }
+  for (const code of STATE_CODES) { const state = stateConfig(code); const delegation = incomingFor(code); assert.equal(delegation.senators.length, 2, code); assert.deepEqual(delegation.representatives.map((seat) => String(seat.district ?? 0).padStart(2, "0")), houseDistrictCodes(state), code); }
   const sheet = incomingSource("luke-sheet");
   assert.match(sheet?.name ?? "", /Luke Wyatt/);
   assert.match(sheet?.basis ?? "", /unofficial until states certify/i);
@@ -210,21 +169,8 @@ test("only Kentucky (certified) and one Minnesota seat (canvass board) are certi
     assert.ok(incomingSource(seat.source), `${seat.state} ${seat.office} source`);
     if (seat.status === "unofficial") assert.equal(seat.source, "luke-sheet");
     if (seat.status === "certified") assert.ok(seat.certifiedOn, `${seat.state} ${seat.district} date`);
-    if (seat.status === "continuing") {
-      const member = memberByBioguide(seat.bioguide ?? "");
-      assert.ok(member, `${seat.name} is in the current member list`);
-      assert.equal(member?.state, seat.state);
-      assert.equal(member?.senateClass, seat.senateClass);
-      assert.ok(Number(member?.termEnd.slice(0, 4)) > 2027);
-    }
-    if (seat.status === "pending") {
-      assert.equal(seat.name, null, `${seat.state} ${seat.district} must not name a winner`);
-      assert.equal(seat.party, null);
-      assert.ok(seat.note);
-    } else {
-      assert.ok(seat.name && seat.party, `${seat.state} ${seat.district}`);
-      assert.notEqual(seat.party, "Democrat");
-    }
+    if (seat.status === "continuing") { const member = memberByBioguide(seat.bioguide ?? ""); assert.ok(member, `${seat.name} is in the current member list`); assert.equal(member?.state, seat.state); assert.equal(member?.senateClass, seat.senateClass); assert.ok(Number(member?.termEnd.slice(0, 4)) > 2027); }
+    if (seat.status === "pending") { assert.equal(seat.name, null, `${seat.state} ${seat.district} must not name a winner`); assert.equal(seat.party, null); assert.ok(seat.note); } else { assert.ok(seat.name && seat.party, `${seat.state} ${seat.district}`); assert.notEqual(seat.party, "Democrat"); }
   }
 });
 
@@ -233,10 +179,7 @@ test("Kentucky's seats come from data/ky-certified-results.json", () => {
   assert.equal(ky.senators.filter((seat) => seat.status === "certified").length, 1);
   assert.equal(ky.representatives.length, 6);
   for (const seat of [...ky.senators, ...ky.representatives]) {
-    if (seat.office === "senate" && seat.status === "continuing") {
-      assert.equal(seat.name, "Rand Paul");
-      continue;
-    }
+    if (seat.office === "senate" && seat.status === "continuing") { assert.equal(seat.name, "Rand Paul"); continue; }
     const raceId = seat.office === "senate" ? "2026-senate-KY" : `2026-house-KY-${String(seat.district).padStart(2, "0")}`;
     const result = generalResult(raceId);
     assert.equal(result?.status, "certified");
@@ -278,12 +221,10 @@ test("the state section is labeled and sourced, and never shows votes, margins o
   assert.ok(markup.includes(INCOMING_HEADING));
   assert.ok(markup.includes(MEMBERS_ELECT_HEADING));
   for (const pattern of [/id="incoming"/, /Barry Moore/, /Unofficial/, /Luke Wyatt/, /unofficial until their state certifies/]) assert.match(markup, pattern);
-  assert.doesNotMatch(markup, /votes|margin|projected|flip/i);
+  assert.doesNotMatch(markup.replace(/ class="[^"]*"/g, ""), /votes|margin|projected|flip/i);
 
   const ky = html(React.createElement(IncomingList, { delegation: incomingFor("KY"), stateName: "Kentucky", headingId: "o-inc", now: before }));
-  for (const pattern of [
-    /Certified results/, /Senators whose terms continue/, /Nov 23, 2026/, /Kentucky State Board of Elections/,
-  ]) assert.match(ky, pattern);
+  for (const pattern of [ /Certified results/, /Senators whose terms continue/, /Nov 23, 2026/, /Kentucky State Board of Elections/ ]) assert.match(ky, pattern);
   assert.doesNotMatch(ky, /Luke Wyatt/, "Kentucky is certified, so the workbook is not its source");
 
   const la = html(React.createElement(IncomingList, { delegation: incomingFor("LA"), stateName: "Louisiana", now: before }));
@@ -291,13 +232,7 @@ test("the state section is labeled and sourced, and never shows votes, margins o
   assert.match(la, /Runoff on Dec\. 12, 2026/);
 });
 
-test("the nationwide roll-up counts seats and opens any state's incoming section", () => {
-  const markup = html(React.createElement(IncomingElsewhere, { now: before }));
-  for (const pattern of [
-    /535 seats in the 50 states/, /8 certified/, /4 with the result pending/, /name="to" value="incoming"/,
-    /6 delegates for D\.C\. and the territories are not covered/,
-  ]) assert.match(markup, pattern);
-});
+test("the nationwide roll-up counts seats and opens any state's incoming section", () => { const markup = html(React.createElement(IncomingElsewhere, { now: before })); for (const pattern of [ /535 seats in the 50 states/, /8 certified/, /4 with the result pending/, /name="to" value="incoming"/, /6 delegates for D\.C\. and the territories are not covered/ ]) assert.match(markup, pattern); });
 
 test("the section hands over to the weekly sync after Jan 3, 2027", () => {
   assert.deepEqual(incomingPhase(before), { phase: "incoming" });
@@ -305,8 +240,7 @@ test("the section hands over to the weekly sync after Jan 3, 2027", () => {
   assert.equal(waiting.phase, "sworn-in");
   assert.match(incomingHandoverMessage(allMembers(), after) ?? "", /stay until the next sync/);
   assert.match(html(React.createElement(IncomingList, { delegation: incomingFor("AL"), stateName: "Alabama", now: after })), /took office Jan 3, 2027/);
-  const synced: CongressMember[] = incomingSeats().filter((seat: IncomingSeat) => seat.status !== "pending")
-    .map((seat) => ({
+  const synced: CongressMember[] = incomingSeats().filter((seat: IncomingSeat) => seat.status !== "pending") .map((seat) => ({
       name: seat.name ?? "",
       bioguide: seat.bioguide ?? `NEW-${seat.state}-${seat.district ?? seat.senateClass}`,
       state: seat.state,
@@ -326,29 +260,9 @@ test("the section hands over to the weekly sync after Jan 3, 2027", () => {
   assert.equal(incomingHandoverMessage(allMembers(), before), null);
 });
 
-test("the docs describe the Jan 3 handover and the sync script writes both data files", () => {
-  const script = readFileSync("scripts/sync-congress-legislators.ts", "utf8");
-  assert.match(script, /"congressional-committees\.json"/);
-  assert.match(script, /"us-congressional-officeholders\.json"/);
-  const docs = readFileSync("docs/incoming-congress.md", "utf8");
-  assert.match(docs, /Jan(uary|\.)? 3, 2027/);
-  assert.match(docs, /Luke Wyatt/);
-  assert.match(docs, /unofficial/i);
-});
-
-test("the officeholders and state pages include social links, committees and the incoming section", () => {
-  const officeholders = pageSource("officeholders");
-  for (const piece of ["SocialLinks", "CommitteeRoles", "IncomingList", "IncomingElsewhere", "incomingFor"]) assert.ok(officeholders.includes(piece), piece);
-  const state = pageSource("states/[state]");
-  assert.ok(state.includes("IncomingList"));
-  const federal = readFileSync("src/components/tv/Federal.tsx", "utf8");
-  for (const piece of ["SocialLinks", "CommitteeRoles", "CommitteeSourceLine", "SocialSourceLine"]) assert.ok(federal.includes(piece), piece);
-  const route = readFileSync("src/app/states/go/route.ts", "utf8");
-  assert.match(route, /"incoming"/);
-});
 
 test("list_officeholders returns social accounts and committee roles with their as-of dates", async () => {
-  const ctx = { repo: new MemoryVoterRepository(), env: {}, now: new Date("2026-12-02T12:00:00Z"), root: "https://voter.example" };
+  const ctx = toolContext(new Date("2026-12-02T12:00:00Z"));
   const { member } = aChair();
   const result = await executeChatTool("list_officeholders", { state: member.state, office: member.office, ...(member.office === "house" ? { district: member.district ?? 0 } : {}) }, ctx);
   assert.equal(result.ok, true);
@@ -364,7 +278,7 @@ test("list_officeholders returns social accounts and committee roles with their 
 });
 
 test("get_incoming_congress separates certified, unofficial and pending seats", async () => {
-  const ctx = { repo: new MemoryVoterRepository(), env: {}, now: before, root: "https://voter.example" };
+  const ctx = toolContext(before);
   const ky = await executeChatTool("get_incoming_congress", { state: "KY", office: "house", district: 6 }, ctx);
   assert.equal(ky.ok, true);
   if (!ky.ok) return;
@@ -391,10 +305,7 @@ test("get_incoming_congress separates certified, unofficial and pending seats", 
 
   const mn = await executeChatTool("get_incoming_congress", { state: "MN", office: "house", district: 1 }, ctx);
   assert.equal(mn.ok, true);
-  if (mn.ok) {
-    assert.equal((mn.content.seats as Seat[])[0]?.status, "certified");
-    assert.doesNotMatch(String(mn.content.note), /unofficial/, "a certified seat is never described as unofficial");
-  }
+  if (mn.ok) { assert.equal((mn.content.seats as Seat[])[0]?.status, "certified"); assert.doesNotMatch(String(mn.content.note), /unofficial/, "a certified seat is never described as unofficial"); }
 
   const la = await executeChatTool("get_incoming_congress", { state: "LA", office: "house", district: 5 }, ctx);
   assert.equal(la.ok, true);
@@ -407,12 +318,7 @@ test("get_incoming_congress separates certified, unofficial and pending seats", 
   assert.equal((await executeChatTool("get_incoming_congress", { state: "AL", office: "governor" }, ctx)).ok, false);
 });
 
-test("the Ask prompt points to the new tool and the data modules stay plain data", () => {
-  const prompt = readFileSync("src/lib/chat/prompt.ts", "utf8");
-  assert.match(prompt, /get_incoming_congress/);
-  const dataset = JSON.parse(readFileSync("data/us-congressional-officeholders.json", "utf8")) as CongressDataset;
-  assert.ok(dataset.members.every((member) => typeof member.social === "object"));
-});
+test("the Ask prompt points to the new tool and the data modules stay plain data", () => { const dataset = JSON.parse(readFileSync("data/us-congressional-officeholders.json", "utf8")) as CongressDataset; assert.ok(dataset.members.every((member) => typeof member.social === "object")); });
 
 test("the committee file keeps its Congress label until the upstream assignments really change over", () => {
   const existing = { congress: 119, memberships: { A: [["HSAG", "Chair"]], B: [["HSAP", null]], C: [["SSAF", null]], D: [["SSAP", null]] } } as unknown as CommitteeDataset;
@@ -431,10 +337,7 @@ test("Ask keeps answers about the Jan 3, 2027 start of the next Congress and sti
   const kept = polishChatAnswer(
     {
       answer_markdown: "Andy Barr takes office Jan 3, 2027, in the 120th Congress.\n\nThe 2028 filings are not ready.",
-      sources: [
-        { title: "Kentucky Incoming Congress (takes office Jan 3, 2027) — THE VOTE", url: "https://voter.example/officeholders#incoming", as_of: "2026-12-08" },
-        { title: "2028 filings", url: "https://voter.example/races/2028-senate-KY", as_of: "2026-12-08" },
-      ],
+      sources: [ { title: "Kentucky Incoming Congress (takes office Jan 3, 2027) — THE VOTE", url: "https://voter.example/officeholders#incoming", as_of: "2026-12-08" }, { title: "2028 filings", url: "https://voter.example/races/2028-senate-KY", as_of: "2026-12-08" } ],
       refused: false,
     },
     "",

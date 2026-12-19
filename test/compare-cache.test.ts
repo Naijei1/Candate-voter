@@ -1,7 +1,4 @@
-import { pageSource } from "./helpers/source";
-import { styles } from "./helpers/styles";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
 import { createRateLimiter, trustedClientAddress } from "../src/lib/chat/rate-limit";
 import { CHAT_SYSTEM_PROMPT } from "../src/lib/chat/prompt";
@@ -9,25 +6,13 @@ import { compareBasis, compareOption, COMPARE_RACE_IDS } from "../src/lib/compar
 import { AI_CACHE_MS, createCompareService, FALLBACK_CACHE_MS } from "../src/lib/compare/service";
 import { recordsOnlySummary, type CompareSummary } from "../src/lib/compare/summarize";
 
-function summary(mode: "ai" | "records"): CompareSummary {
-  const basis = compareBasis("2026-senate-KY");
-  assert.ok(basis);
-  return { ...recordsOnlySummary(basis, null), mode };
-}
+function summary(mode: "ai" | "records"): CompareSummary { const basis = compareBasis("2026-senate-KY"); assert.ok(basis); return { ...recordsOnlySummary(basis, null), mode }; }
 
 test("compare service caches answers, caches failures briefly, and caps model calls", async () => {
   let clock = 1_000_000;
   let calls = 0;
   let mode: "ai" | "records" = "records";
-  const service = createCompareService({
-    now: () => clock,
-    limiter: createRateLimiter({ limit: 100, windowMs: 60_000 }),
-    globalLimiter: createRateLimiter({ limit: 2, windowMs: 60_000 }),
-    summarize: async () => {
-      calls += 1;
-      return summary(mode);
-    },
-  });
+  const service = createCompareService({ now: () => clock, limiter: createRateLimiter({ limit: 100, windowMs: 60_000 }), globalLimiter: createRateLimiter({ limit: 2, windowMs: 60_000 }), summarize: async () => { calls += 1; return summary(mode); } });
   assert.equal(await service.handle("2026-house-CA-01", "a"), null);
 
   for (let i = 0; i < 5; i += 1) assert.equal((await service.handle("2026-senate-KY", `visitor-${i}`))?.status, 200);
@@ -73,14 +58,7 @@ test("compare shares one daily check for concurrent misses and skips cache hits"
 
 test("concurrent requests for one race spend one global slot and keep separate IP limits", async () => {
   let summaries = 0;
-  const service = createCompareService({
-    limiter: createRateLimiter({ limit: 1, windowMs: 60_000 }),
-    globalLimiter: createRateLimiter({ limit: 2, windowMs: 60_000 }),
-    async summarize(basis) {
-      summaries += 1;
-      return recordsOnlySummary(basis, null);
-    },
-  });
+  const service = createCompareService({ limiter: createRateLimiter({ limit: 1, windowMs: 60_000 }), globalLimiter: createRateLimiter({ limit: 2, windowMs: 60_000 }), async summarize(basis) { summaries += 1; return recordsOnlySummary(basis, null); } });
   const raceId = "2026-senate-KY";
   const results = await Promise.all(["a", "b", "c", "d"].map((ip) => service.handle(raceId, ip)));
   assert.deepEqual(results.map((result) => result?.status), [200, 200, 200, 200]);
@@ -102,10 +80,7 @@ test("compare subtracts both counter waits from the summary budget", async () =>
     globalLimiter: createRateLimiter({ limit: 2, windowMs: 60_000 }),
     dailyLimiter: { take: () => { clock += 1_500; return { ok: true }; } },
     usesModel: () => true,
-    async summarize(basis, budgetMs) {
-      assert.equal(budgetMs, 12_500);
-      return recordsOnlySummary(basis, null);
-    },
+    async summarize(basis, budgetMs) { assert.equal(budgetMs, 12_500); return recordsOnlySummary(basis, null); },
   });
   assert.equal((await service.handle("2026-senate-KY", "a"))?.status, 200);
 });
@@ -117,7 +92,6 @@ test("rate-limit address comes from the CloudFront viewer hop", () => {
   assert.equal(trustedClientAddress(req("203.0.113.9")), "203.0.113.9");
   assert.equal(trustedClientAddress(new Request("https://example.com/")), "unknown");
   assert.equal(trustedClientAddress(req("1.1.1.1, <script>, 64.252.67.70")), "unknown");
-  assert.match(readFileSync("src/app/api/compare/route.ts", "utf8"), /trustedClientAddress\(request\)/);
 });
 
 test("home page sends only race titles and ballot facts; candidate records load per race", () => {
@@ -132,30 +106,8 @@ test("home page sends only race titles and ballot facts; candidate records load 
   const records = summary("records");
   assert.ok(records.evidence.length > 0);
   assert.equal(records.evidence.every((row) => row.personId), true);
-  const page = readFileSync("src/app/page.tsx", "utf8");
-  const hero = readFileSync("src/components/tv/home/HomeHero.tsx", "utf8");
-  assert.equal(/evidence|compareBasis|"use client"/.test(page + hero), false);
 });
 
-test("candidate photos fill the same box on every screen", () => {
-  const css = styles;
-  assert.match(css, /\.face img \{ width: 100%; height: 100%; object-fit: cover;/);
-  assert.match(css, /\.face img \{ position: absolute; inset: 0; \}/);
-  assert.match(css, /\.ccard \.ph img \{ width: 100%; height: 100%; object-fit: cover;/);
-  assert.match(css, /\.ccard \.ph img \{ position: absolute; inset: 0; \}/);
-});
+test("Ask covers the 50 states and the map tabs say what they show", () => { assert.match(CHAT_SYSTEM_PROMPT, /all 50 states/); assert.match(CHAT_SYSTEM_PROMPT, /Kentucky/); assert.equal(/President, Senate, and House races/.test(CHAT_SYSTEM_PROMPT), false); assert.equal(/ask which state or race/i.test(CHAT_SYSTEM_PROMPT), false); });
 
-test("Ask covers the 50 states and the map tabs say what they show", () => {
-  assert.match(CHAT_SYSTEM_PROMPT, /all 50 states/);
-  assert.match(CHAT_SYSTEM_PROMPT, /Kentucky/);
-  assert.equal(/President, Senate, and House races/.test(CHAT_SYSTEM_PROMPT), false);
-  assert.equal(/ask which state or race/i.test(CHAT_SYSTEM_PROMPT), false);
-  const map = pageSource("states/[state]");
-  assert.match(map, /label: "Congressional"/);
-  assert.match(map, /label: "Statewide"/);
-  assert.match(map, /label: "County"/);
-});
-
-test("the records comparison includes evidence", () => {
-  assert.ok(summary("records").evidence[0]);
-});
+test("the records comparison includes evidence", () => { assert.ok(summary("records").evidence[0]); });

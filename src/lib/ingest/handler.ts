@@ -1,3 +1,4 @@
+import { numberFromEnv } from "@/lib/core/env";
 import { candidateStatesFromEnv } from "../data/states";
 import { createDynamoRepository } from "../data/repository";
 import { FecClient, fecApiKeyFromEnv, fecHourlyLimitFromEnv } from "../fec/client";
@@ -33,11 +34,4 @@ export async function handler(
     minLoadTimestamp: event.minLoadTimestamp,
     dryRun: false,
   });
-}
-
-function numberFromEnv(value: string | undefined): number | undefined {
-  if (!value?.trim()) return undefined;
-  const parsed = Number(value);
-  if (!Number.isFinite(parsed) || parsed <= 0) return undefined;
-  return Math.floor(parsed);
 }

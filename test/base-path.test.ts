@@ -12,6 +12,4 @@ test("base path stays empty unless a real prefix is configured", () => {
   assert.equal(withBasePath("/openapi.yaml", {}), "/openapi.yaml");
 });
 
-test("the base path applies to corrections", () => {
-  assert.equal(withBasePath("/api/corrections", { NEXT_PUBLIC_BASE_PATH: "/voter" }), "/voter/api/corrections");
-});
+test("the base path applies to corrections", () => { assert.equal(withBasePath("/api/corrections", { NEXT_PUBLIC_BASE_PATH: "/voter" }), "/voter/api/corrections"); });

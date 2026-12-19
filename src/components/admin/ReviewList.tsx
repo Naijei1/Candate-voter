@@ -40,11 +40,11 @@ export function ReviewList({ items }: { items: ReviewRow[]; }) {
 
   if (rows.length === 0) return <p>No reports yet.</p>;
   return (
-    <ul className="plain-list">
+    <ul className="plain-list [&.admin-l]:mt-[24px] [&.admin-l]:[border-top:1px_solid_var(--border)] [&.admin-l]:max-w-[none] [&.admin-l_li]:max-w-[none] [&.admin-l_li]:[border-bottom:1px_solid_var(--border)] [&.admin-l_a]:flex [&.admin-l_a]:items-center [&.admin-l_a]:min-h-[56px] [&.admin-l_a]:font-semibold">
       {rows.map((item) => (
         <li key={item.correctionId}>
           <p>{item.note}</p>
-          <p className="hint">
+          <p className="hint block mt-[6px] text-[16px] text-(--ink-2) [&_a]:text-(--ink-2)">
             {item.status} · {item.createdAt}
             {item.raceId ? ` · ${item.raceId}` : ""}
             {item.candidateId ? ` · ${item.candidateId}` : ""}

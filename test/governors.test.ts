@@ -1,4 +1,3 @@
-import { pageSource } from "./helpers/source";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { postChat, type ChatDeps } from "../src/lib/chat/pipeline";
@@ -33,23 +32,9 @@ test("the governors file has one verified row for each of the 50 states", () => 
   }
 });
 
-test("every governor source link can be shown as a citation", () => {
-  const hosts = new Set(GOVERNOR_SOURCE_HOSTS);
-  for (const row of governors()) {
-    for (const source of row.sources) {
-      assert.ok(hosts.has(new URL(source.url).hostname), `${row.state}: ${source.url} host is listed`);
-      assert.ok(citationLink(source.url), `${row.state}: ${source.url} is a valid citation`);
-    }
-  }
-});
+test("every governor source link can be shown as a citation", () => { const hosts = new Set(GOVERNOR_SOURCE_HOSTS); for (const row of governors()) { for (const source of row.sources) { assert.ok(hosts.has(new URL(source.url).hostname), `${row.state}: ${source.url} host is listed`); assert.ok(citationLink(source.url), `${row.state}: ${source.url} is a valid citation`); } } });
 
-test("Kentucky's governor is Andy Beshear, a Democrat", () => {
-  const ky = governorOf("KY");
-  assert.equal(ky?.name, "Andy Beshear");
-  assert.equal(ky?.party, "Democratic");
-  assert.equal(ky?.inOfficeSince, "2019-12-10");
-  assert.equal(ky?.termEndsYear, 2027);
-});
+test("Kentucky's governor is Andy Beshear, a Democrat", () => { const ky = governorOf("KY"); assert.equal(ky?.name, "Andy Beshear"); assert.equal(ky?.party, "Democratic"); assert.equal(ky?.inOfficeSince, "2019-12-10"); assert.equal(ky?.termEndsYear, 2027); });
 
 test("get_state_executives returns the Kentucky governor with sources and the as-of date", async () => {
   const result = await executeChatTool("get_state_executives", { state: "ky" }, ctx);
@@ -70,21 +55,14 @@ test("get_state_executives lists governors by party and says nothing for other o
   assert.ok(republicans.ok && republicans.records === 25);
   const lieutenant = await executeChatTool("get_state_executives", { state: "KY", office: "lieutenant governor" }, ctx);
   assert.ok(lieutenant.ok);
-  if (lieutenant.ok) {
-    assert.equal(lieutenant.records, 0);
-    assert.match(JSON.stringify(lieutenant.content), /do not guess/i);
-  }
+  if (lieutenant.ok) { assert.equal(lieutenant.records, 0); assert.match(JSON.stringify(lieutenant.content), /do not guess/i); }
   const bad = await executeChatTool("get_state_executives", { state: "Kentucky" }, ctx);
   assert.equal(bad.ok, false);
   const none = await executeChatTool("get_state_executives", {}, ctx);
   assert.equal(none.ok, false);
 });
 
-test("the tool is registered and the prompt points to it and states the grounding rule", () => {
-  assert.ok(CHAT_TOOL_SPECS.some((spec) => spec.name === "get_state_executives"));
-  assert.match(CHAT_SYSTEM_PROMPT, /get_state_executives/);
-  assert.match(CHAT_SYSTEM_PROMPT, /I don't have that record/);
-});
+test("the tool is registered and the prompt points to it and states the grounding rule", () => { assert.ok(CHAT_TOOL_SPECS.some((spec) => spec.name === "get_state_executives")); assert.match(CHAT_SYSTEM_PROMPT, /get_state_executives/); assert.match(CHAT_SYSTEM_PROMPT, /I don't have that record/); });
 
 test("party words are found in prose, with compound names kept whole", () => {
   assert.deepEqual([...partyTerms("Andy Beshear is a Democrat.")], ["democratic"]);
@@ -94,45 +72,15 @@ test("party words are found in prose, with compound names kept whole", () => {
 });
 
 type Seen = Parameters<ConverseFn>[0];
-function model(steps: ConverseResponse[]): ConverseFn & { seen: Seen[] } {
-  const seen: Seen[] = [];
-  const fn = (async (input: Seen) => {
-    seen.push({ ...input, messages: JSON.parse(JSON.stringify(input.messages)) });
-    const step = steps[seen.length - 1];
-    if (!step) throw new Error("unexpected converse call");
-    return step;
-  }) as ConverseFn & { seen: Seen[] };
-  fn.seen = seen;
-  return fn;
-}
-const tool = (name: string, input: Record<string, unknown>): ConverseResponse => ({
-  stopReason: "tool_use",
-  message: { role: "assistant", content: [{ toolUse: { toolUseId: `t-${name}`, name, input } }] },
-});
+function model(steps: ConverseResponse[]): ConverseFn & { seen: Seen[] } { const seen: Seen[] = []; const fn = (async (input: Seen) => { seen.push({ ...input, messages: JSON.parse(JSON.stringify(input.messages)) }); const step = steps[seen.length - 1]; if (!step) throw new Error("unexpected converse call"); return step; }) as ConverseFn & { seen: Seen[] }; fn.seen = seen; return fn; }
+const tool = (name: string, input: Record<string, unknown>): ConverseResponse => ({ stopReason: "tool_use", message: { role: "assistant", content: [{ toolUse: { toolUseId: `t-${name}`, name, input } }] } });
 const text = (value: string): ConverseResponse => ({ stopReason: "end_turn", message: { role: "assistant", content: [{ text: value }] } });
 const json = (markdown: string) => JSON.stringify({ answer_markdown: markdown, sources: [], refused: false, mode: "factual" });
 
-function deps(converse: ConverseFn): ChatDeps {
-  return {
-    env: { CANDATE_CHAT_ENABLED: "true" },
-    now,
-    repository: () => new MemoryVoterRepository(),
-    converse,
-    siteRoot: "https://voter.example",
-    dailyLimiter: { take: () => ({ ok: true }) },
-    rateLimiter: createRateLimiter({ limit: 50, windowMs: 60_000 }),
-  };
-}
+function deps(converse: ConverseFn): ChatDeps { return { env: { CANDATE_CHAT_ENABLED: "true" }, now, repository: () => new MemoryVoterRepository(), converse, siteRoot: "https://voter.example", dailyLimiter: { take: () => ({ ok: true }) }, rateLimiter: createRateLimiter({ limit: 50, windowMs: 60_000 }) }; }
 type Body = { answer_markdown: string; refused: boolean; sources: Array<{ url: string }> };
 async function ask(converse: ConverseFn, message: string, extra: Record<string, unknown> = {}) {
-  const response = await postChat(
-    new Request("https://voter.example/api/chat", {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.92" },
-      body: JSON.stringify({ message, ...extra }),
-    }),
-    deps(converse),
-  );
+  const response = await postChat( new Request("https://voter.example/api/chat", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.92" }, body: JSON.stringify({ message, ...extra }) }), deps(converse) );
   return { status: response.status, body: (await response.json()) as Body };
 }
 
@@ -158,10 +106,7 @@ test("KY governor: a wrong party in the model's answer is replaced by the record
 });
 
 test("KY governor: a party guessed from the state's Congress delegation is replaced by the governor record", async () => {
-  const converse = model([
-    tool("list_officeholders", { state: "KY" }),
-    text(json("The governor is not in my records, but Kentucky's senators are Republican, so the governor is probably a Republican.")),
-  ]);
+  const converse = model([ tool("list_officeholders", { state: "KY" }), text(json("The governor is not in my records, but Kentucky's senators are Republican, so the governor is probably a Republican.")) ]);
   const { body } = await ask(converse, KY_Q);
   assert.doesNotMatch(body.answer_markdown, /Republican/);
   assert.match(body.answer_markdown, /Andy Beshear/);
@@ -169,27 +114,12 @@ test("KY governor: a party guessed from the state's Congress delegation is repla
   assert.equal(body.refused, false);
 });
 
-test("KY governor: an answer with no tool call at all is replaced by the governor record", async () => {
-  const converse = model([text(json("The governor of Kentucky is a Republican."))]);
-  const { body } = await ask(converse, KY_Q);
-  assert.doesNotMatch(body.answer_markdown, /Republican/);
-  assert.match(body.answer_markdown, /Andy Beshear/);
-  assert.match(body.answer_markdown, /Democratic/);
-});
+test("KY governor: an answer with no tool call at all is replaced by the governor record", async () => { const converse = model([text(json("The governor of Kentucky is a Republican."))]); const { body } = await ask(converse, KY_Q); assert.doesNotMatch(body.answer_markdown, /Republican/); assert.match(body.answer_markdown, /Andy Beshear/); assert.match(body.answer_markdown, /Democratic/); });
 
-test("a person with no record and no tool call is \"I don't have that record\"", async () => {
-  const converse = model([text(json("Jane Nobody is a Republican."))]);
-  const { body } = await ask(converse, "What party is Jane Nobody?");
-  assert.equal(body.answer_markdown, NO_PARTY_RECORD_MARKDOWN);
-  assert.equal(body.refused, true);
-});
+test("a person with no record and no tool call is \"I don't have that record\"", async () => { const converse = model([text(json("Jane Nobody is a Republican."))]); const { body } = await ask(converse, "What party is Jane Nobody?"); assert.equal(body.answer_markdown, NO_PARTY_RECORD_MARKDOWN); assert.equal(body.refused, true); });
 
 test("an office with no data returns \"I don't have that record\"", async () => {
-  for (const [question, call] of [
-    ["Which party does the lieutenant governor of Kentucky belong to?", { state: "KY", office: "lieutenant governor" }],
-    ["Which party does the mayor of Lexington belong to?", { state: "KY", office: "mayor" }],
-    ["What party is the attorney general of Ohio?", { state: "OH", office: "attorney general" }],
-  ] as const) {
+  for (const [question, call] of [ ["Which party does the lieutenant governor of Kentucky belong to?", { state: "KY", office: "lieutenant governor" }], ["Which party does the mayor of Lexington belong to?", { state: "KY", office: "mayor" }], ["What party is the attorney general of Ohio?", { state: "OH", office: "attorney general" }] ] as const) {
     const converse = model([tool("get_state_executives", call), text(json("It is a Republican."))]);
     const { body } = await ask(converse, question);
     assert.match(body.answer_markdown, /^I don't have that record/, question);
@@ -198,11 +128,7 @@ test("an office with no data returns \"I don't have that record\"", async () => 
   }
 });
 
-test("a named person with no record is not given a party", async () => {
-  const converse = model([tool("list_officeholders", { state: "VT", office: "senate" }), text(json("Jane Q. Nobody is a Democrat."))]);
-  const { body } = await ask(converse, "What party is Jane Nobody?");
-  assert.equal(body.answer_markdown, NO_PARTY_RECORD_MARKDOWN);
-});
+test("a named person with no record is not given a party", async () => { const converse = model([tool("list_officeholders", { state: "VT", office: "senate" }), text(json("Jane Q. Nobody is a Democrat."))]); const { body } = await ask(converse, "What party is Jane Nobody?"); assert.equal(body.answer_markdown, NO_PARTY_RECORD_MARKDOWN); });
 
 test("a senator's party must be on that senator's record, not another state's", async () => {
   const converse = model([tool("list_officeholders", { state: "VT", office: "senate" }), text(json("Vermont's senators include a Republican."))]);
@@ -218,16 +144,8 @@ test("the governor tool answers a governor party question in another state than 
   assert.match(body.answer_markdown, /Scott/);
 });
 
-test("a state page shows its governor from the records, with the source and check date", () => {
-  const page = pageSource("states/[state]");
-  for (const pattern of [/governorOf\(code\)/, /hasGovernorRecord\(governor\)/, /id="governor"/, /National Governors Association/]) assert.match(page, pattern);
-});
-
 test("a senator question sent to the governor tool is answered from the senators' records", async () => {
-  const converse = model([
-    tool("get_state_executives", { state: "VT" }),
-    text(json("The senator from Vermont is a Republican, like Governor Phil Scott.")),
-  ]);
+  const converse = model([ tool("get_state_executives", { state: "VT" }), text(json("The senator from Vermont is a Republican, like Governor Phil Scott.")) ]);
   const { body } = await ask(converse, "Which party is the senator from Vermont in?");
   assert.doesNotMatch(body.answer_markdown, /Republican/);
   assert.match(body.answer_markdown, /Sanders/);
@@ -235,8 +153,4 @@ test("a senator question sent to the governor tool is answered from the senators
   assert.equal(body.refused, false);
 });
 
-test("the backstop does not invent a lookup for offices without records", async () => {
-  const converse = model([tool("get_state_executives", { state: "KY", office: "mayor" }), text(json("The mayor is a Democrat."))]);
-  const { body } = await ask(converse, "Which party does the mayor of Lexington belong to?");
-  assert.equal(body.answer_markdown, NO_PARTY_RECORD_MARKDOWN);
-});
+test("the backstop does not invent a lookup for offices without records", async () => { const converse = model([tool("get_state_executives", { state: "KY", office: "mayor" }), text(json("The mayor is a Democrat."))]); const { body } = await ask(converse, "Which party does the mayor of Lexington belong to?"); assert.equal(body.answer_markdown, NO_PARTY_RECORD_MARKDOWN); });

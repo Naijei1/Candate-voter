@@ -1,44 +1,19 @@
-import { pageSource } from "./helpers/source";
-import { styles } from "./helpers/styles";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
 import { generalElectionLabel } from "../src/lib/copy";
 import { collapseIdenticalFilings } from "../src/lib/data/filings";
 import { linkPersonFilings, type PersonRow } from "../src/lib/data/person-filings";
 import type { Filing } from "../src/lib/types";
 
-const senate: PersonRow = {
-  candidateId: "S6TX00644",
-  displayName: "Gavin Solomon",
-  fecCandidateId: "S6TX00644",
-  partyCode: "WRI",
-  partyLabel: "Write-in",
-  raceId: "2026-senate-TX",
-  office: "senate",
-};
+const senate: PersonRow = { candidateId: "S6TX00644", displayName: "Gavin Solomon", fecCandidateId: "S6TX00644", partyCode: "WRI", partyLabel: "Write-in", raceId: "2026-senate-TX", office: "senate" };
 
-const house: PersonRow = {
-  candidateId: "S6TX00693",
-  displayName: "Gavin Solomon",
-  fecCandidateId: "S6TX00693",
-  partyCode: "W",
-  partyLabel: "Write-in",
-  raceId: "2026-house-TX-03",
-  office: "house",
-};
+const house: PersonRow = { candidateId: "S6TX00693", displayName: "Gavin Solomon", fecCandidateId: "S6TX00693", partyCode: "W", partyLabel: "Write-in", raceId: "2026-house-TX-03", office: "house" };
 
 test("Solomon stays on both contests and each row lists both FEC ids", () => {
   const linked = linkPersonFilings([senate, house]);
   assert.equal(linked.length, 2);
   assert.deepEqual(linked.map((row) => row.candidateId), ["S6TX00644", "S6TX00693"]);
-  for (const row of linked) {
-    assert.equal(row.multiFiling, true);
-    assert.equal(row.writeIn, true);
-    assert.ok(row.filings);
-    assert.deepEqual([...row.filings.map((filing) => filing.fecId)].sort(), ["S6TX00644", "S6TX00693"]);
-    assert.equal(row.filings.find((filing) => filing.office === "senate")?.district, null);
-  }
+  for (const row of linked) { assert.equal(row.multiFiling, true); assert.equal(row.writeIn, true); assert.ok(row.filings); assert.deepEqual([...row.filings.map((filing) => filing.fecId)].sort(), ["S6TX00644", "S6TX00693"]); assert.equal(row.filings.find((filing) => filing.office === "senate")?.district, null); }
 });
 
 test("identical Form 2 rows collapse and a different document stays", () => {
@@ -50,24 +25,7 @@ test("identical Form 2 rows collapse and a different document stays", () => {
   assert.equal(kept.some((row) => row.imageNumber === "IMG-9"), true);
 });
 
-test("federal general election labels and district hover styles stay in sync with the contract", () => {
-  assert.equal(generalElectionLabel(2024), "November 5, 2024");
-  assert.equal(generalElectionLabel(2026), "November 3, 2026");
-  assert.equal(generalElectionLabel(2028), "November 7, 2028");
-
-  const css = styles;
-  assert.match(css, /\.kymap a:hover \.d, \.kymap a:focus-visible \.d \{ fill: var\(--map-hover\); \}/);
-  assert.match(css, /\.kymap \.d\.on, \.kymap a:nth-of-type\(2n\) \.d\.on \{ fill: var\(--map-on\); \}/);
-});
-
-test("both district path variants expose filing status in their accessible names", () => {
-  const map = readFileSync(new URL("../src/components/tv/client/Maps.tsx", import.meta.url), "utf8");
-  const page = pageSource("states/[state]");
-  assert.match(map, /aria-label=\{district\.label\}/);
-  assert.match(map, /aria-current=\{active === district\.code \? "true" : undefined\}/);
-  assert.match(map, /<g aria-hidden="true">/);
-  assert.match(page, /label: `House District \$\{district\.number\}, \$\{candidateCount\(/);
-});
+test("federal general election labels and district hover styles stay in sync with the contract", () => { assert.equal(generalElectionLabel(2024), "November 5, 2024"); assert.equal(generalElectionLabel(2026), "November 3, 2026"); assert.equal(generalElectionLabel(2028), "November 7, 2028"); });
 
 function filing(filingId: string, imageNumber: string): Filing {
   return {

@@ -1,3 +1,4 @@
+import { escapeRegExp } from "@/lib/core/text";
 import calendar from "../../../data/ky-election-calendar.json";
 import counties from "../../../data/ky-counties.json";
 import { shortMoney } from "@/lib/finance/model";
@@ -54,10 +55,6 @@ function fullNames(name: string): string[] {
   const first = stripped.split(" ")[0];
   const nickname = name.match(/"([^"]+)"/)?.[1]?.toLowerCase();
   return [...new Set([name.toLowerCase().replace(/"/g, ""), stripped, `${first} ${last}`, ...(nickname ? [`${nickname} ${last}`] : [])])];
-}
-
-function escapeRegExp(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 function fecSource(person: PersonView): AskSource {

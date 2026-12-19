@@ -1,3 +1,4 @@
+import { escapeRegExp } from "@/lib/core/text";
 import { houseContestTitle } from "../data/at-large";
 import { leadSentences, presidentialContestNote } from "../data/calendar";
 import { stateName, stateOptions } from "../data/states";
@@ -426,8 +427,4 @@ function cleanup(text: string): string {
     .replace(/[ \t]+\n/g, "\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
-}
-
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }

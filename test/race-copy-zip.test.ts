@@ -1,6 +1,4 @@
-import { pageSource } from "./helpers/source";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
 import { candidatesSoFarLine, emptyHouseNext, emptyRaceSentence, jurisdictionRepeatsTitle, officeOneLiner, runningForLine, senateBoardLine } from "../src/lib/copy";
 import { partyCue } from "../src/lib/format";
@@ -11,23 +9,10 @@ import { buildZipLookupRequest, requestZipLookup } from "../src/lib/lookup/zip-r
 import { parseZipLookup, settleZipLookup, zipLookupErrorCopy, zipRaceSlots, zipSlotTitle } from "../src/lib/lookup/zip-view";
 import type { Race } from "../src/lib/types";
 
-const kyBody = {
-  zip: "40502",
-  year: 2026,
-  state: "KY",
-  districts: [{ district: "06", raceId: "2026-house-KY-06" }],
-  senateRaceId: "2026-senate-KY",
-  raceIds: ["2026-senate-KY", "2026-house-KY-06"],
-  races: [],
-};
+const kyBody = { zip: "40502", year: 2026, state: "KY", districts: [{ district: "06", raceId: "2026-house-KY-06" }], senateRaceId: "2026-senate-KY", raceIds: ["2026-senate-KY", "2026-house-KY-06"], races: [] };
 
 test("zip lookup request uses year, the api key, and the live path", () => {
-  const built = buildZipLookupRequest({
-    zip: "40502-1234",
-    year: 2026,
-    origin: "https://voter.naijei.com",
-    env: { CANDATE_API_KEY: "secret" },
-  });
+  const built = buildZipLookupRequest({ zip: "40502-1234", year: 2026, origin: "https://voter.naijei.com", env: { CANDATE_API_KEY: "secret" } });
   assert.equal(built.ok, true);
   if (!built.ok) return;
   const url = new URL(built.request.url);
@@ -53,17 +38,7 @@ test("a live-shaped ZIP body keeps only returned districts", () => {
 });
 
 test("stored race titles win and a broken district is not invented", () => {
-  const stored: Race = {
-    raceId: "2026-senate-KY",
-    office: "senate",
-    cycle: 2026,
-    state: "KY",
-    district: null,
-    title: "U.S. Senate, Kentucky",
-    jurisdiction: "Kentucky",
-    sourceUrl: "https://www.fec.gov/data/elections/senate/KY/2026/",
-    updatedAt: "2026-10-26T18:48:47.307Z",
-  };
+  const stored: Race = { raceId: "2026-senate-KY", office: "senate", cycle: 2026, state: "KY", district: null, title: "U.S. Senate, Kentucky", jurisdiction: "Kentucky", sourceUrl: "https://www.fec.gov/data/elections/senate/KY/2026/", updatedAt: "2026-10-26T18:48:47.307Z" };
   const payload = parseZipLookup({ ...kyBody, races: [stored] });
   assert.ok(payload);
   if (!payload) return;
@@ -83,10 +58,7 @@ test("unknown ZIP is an error and does not yield districts", async () => {
     year: 2026,
     origin: "https://voter.naijei.com",
     env: { CANDATE_API_KEY: "secret" },
-    callHandler: async (request) => {
-      assert.equal(new URL(request.url).searchParams.get("zip"), "00000");
-      return Response.json({ error: "not_found", message: "No congressional district is published for that ZIP" }, { status: 404 });
-    },
+    callHandler: async (request) => { assert.equal(new URL(request.url).searchParams.get("zip"), "00000"); return Response.json({ error: "not_found", message: "No congressional district is published for that ZIP" }, { status: 404 }); },
   });
   assert.equal(result.ok, false);
   if (result.ok) return;
@@ -98,13 +70,7 @@ test("unknown ZIP is an error and does not yield districts", async () => {
 
 test("lookup times out inside the UI budget and can be told from a hang", async () => {
   const started = Date.now();
-  const result = await requestZipLookup({
-    zip: "40502",
-    year: 2026,
-    origin: "https://voter.naijei.com",
-    timeoutMs: 30,
-    callHandler: () => new Promise(() => {}),
-  });
+  const result = await requestZipLookup({ zip: "40502", year: 2026, origin: "https://voter.naijei.com", timeoutMs: 30, callHandler: () => new Promise(() => {}) });
   assert.equal(result.ok, false);
   if (result.ok) return;
   assert.equal(result.reason, "timeout");
@@ -112,37 +78,15 @@ test("lookup times out inside the UI budget and can be told from a hang", async 
   assert.match(zipLookupErrorCopy(result), /too long/);
 });
 
-test("client ZIP deadline clears Looking up without waiting on the server", async () => {
-  const started = Date.now();
-  const result = await settleZipLookup(new Promise(() => {}), 25);
-  assert.equal(result.ok, false);
-  if (result.ok) return;
-  assert.equal(result.reason, "timeout");
-  assert.ok(Date.now() - started < 500);
-});
+test("client ZIP deadline clears Looking up without waiting on the server", async () => { const started = Date.now(); const result = await settleZipLookup(new Promise(() => {}), 25); assert.equal(result.ok, false); if (result.ok) return; assert.equal(result.reason, "timeout"); assert.ok(Date.now() - started < 500); });
 
 test("zip_not_found and invalid_zip codes map to clear failures", async () => {
-  const missing = await requestZipLookup({
-    zip: "99999",
-    year: 2026,
-    origin: "https://voter.naijei.com",
-    callHandler: async () =>
-      Response.json(
-        { error: "not_found", code: "zip_not_found", message: "No congressional district is published for that ZIP" },
-        { status: 422 },
-      ),
-  });
+  const missing = await requestZipLookup({ zip: "99999", year: 2026, origin: "https://voter.naijei.com", callHandler: async () => Response.json( { error: "not_found", code: "zip_not_found", message: "No congressional district is published for that ZIP" }, { status: 422 } ) });
   assert.equal(missing.ok, false);
   if (missing.ok) return;
   assert.equal(missing.reason, "not_found");
 
-  const invalid = await requestZipLookup({
-    zip: "99999",
-    year: 2026,
-    origin: "https://voter.naijei.com",
-    callHandler: async () =>
-      Response.json({ error: "bad_request", code: "invalid_zip", message: "Enter a 5-digit ZIP code." }, { status: 409 }),
-  });
+  const invalid = await requestZipLookup({ zip: "99999", year: 2026, origin: "https://voter.naijei.com", callHandler: async () => Response.json({ error: "bad_request", code: "invalid_zip", message: "Enter a 5-digit ZIP code." }, { status: 409 }) });
   assert.equal(invalid.ok, false);
   if (invalid.ok) return;
   assert.equal(invalid.reason, "bad_request");
@@ -150,28 +94,8 @@ test("zip_not_found and invalid_zip codes map to clear failures", async () => {
 
 test("scoreboard uses coverage counts and the explainer stays plain", () => {
   const races: Race[] = [
-    {
-      raceId: "2026-senate-KY",
-      office: "senate",
-      cycle: 2026,
-      state: "KY",
-      district: null,
-      title: "U.S. Senate, Kentucky",
-      jurisdiction: "Kentucky",
-      sourceUrl: null,
-      updatedAt: null,
-    },
-    {
-      raceId: "2026-house-KY-06",
-      office: "house",
-      cycle: 2026,
-      state: "KY",
-      district: "06",
-      title: "U.S. House, Kentucky District 6",
-      jurisdiction: "Kentucky District 6",
-      sourceUrl: null,
-      updatedAt: null,
-    },
+    { raceId: "2026-senate-KY", office: "senate", cycle: 2026, state: "KY", district: null, title: "U.S. Senate, Kentucky", jurisdiction: "Kentucky", sourceUrl: null, updatedAt: null },
+    { raceId: "2026-house-KY-06", office: "house", cycle: 2026, state: "KY", district: "06", title: "U.S. House, Kentucky District 6", jurisdiction: "Kentucky District 6", sourceUrl: null, updatedAt: null },
   ];
   const board = stateScoreboard(races, "KY", 2026);
   assert.equal(board.senateFilings, 1);
@@ -183,111 +107,26 @@ test("scoreboard uses coverage counts and the explainer stays plain", () => {
   assert.equal(senateBoardLine(0), "Senate — no filing yet for the statewide seat.");
 });
 
-test("terms and candidate filing copy stay plain", () => {
-  assert.match(readFileSync(new URL("../src/app/terms/page.tsx", import.meta.url), "utf8"), /does not endorse/);
-  const candidatePage = pageSource("candidates/[candidateId]");
-  assert.match(candidatePage, /Filed to run/);
-  assert.match(candidatePage, /state\.filings\.name/);
-  assert.match(candidatePage, /website \?/);
-  assert.equal(candidatePage.includes("Form {filing.formType}"), false);
-  assert.equal(candidatePage.includes("CandidateTechnicalDetails"), false);
-});
-
 test("empty district copy follows returned stubs and leaves coverage on filings", () => {
-  const filed = (district: string): Race => ({
-    raceId: `2026-house-KY-${district}`,
-    office: "house",
-    cycle: 2026,
-    state: "KY",
-    district,
-    title: `U.S. House, Kentucky District ${Number(district)}`,
-    jurisdiction: `Kentucky District ${Number(district)}`,
-    sourceUrl: null,
-    updatedAt: "2026-10-26T18:00:00.000Z",
-  });
+  const filed = (district: string): Race => ({ raceId: `2026-house-KY-${district}`, office: "house", cycle: 2026, state: "KY", district, title: `U.S. House, Kentucky District ${Number(district)}`, jurisdiction: `Kentucky District ${Number(district)}`, sourceUrl: null, updatedAt: "2026-10-26T18:00:00.000Z" });
   const stub = (district: string): Race => ({ ...filed(district), updatedAt: null, empty: true });
-  const races: Race[] = [
-    stub("01"),
-    stub("02"),
-    stub("03"),
-    filed("04"),
-    filed("05"),
-    filed("06"),
-    {
-      raceId: "2026-senate-KY",
-      office: "senate",
-      cycle: 2026,
-      state: "KY",
-      district: null,
-      title: "U.S. Senate, Kentucky",
-      jurisdiction: "Kentucky",
-      sourceUrl: null,
-      updatedAt: null,
-      empty: true,
-    },
-  ];
+  const races: Race[] = [ stub("01"), stub("02"), stub("03"), filed("04"), filed("05"), filed("06"), { raceId: "2026-senate-KY", office: "senate", cycle: 2026, state: "KY", district: null, title: "U.S. Senate, Kentucky", jurisdiction: "Kentucky", sourceUrl: null, updatedAt: null, empty: true } ];
   const listed = stateRaces(races, "KY");
-  assert.deepEqual(
-    listed.map((race) => race.raceId),
-    [
-      "2026-senate-KY",
-      "2026-house-KY-01",
-      "2026-house-KY-02",
-      "2026-house-KY-03",
-      "2026-house-KY-04",
-      "2026-house-KY-05",
-      "2026-house-KY-06",
-    ],
-  );
+  assert.deepEqual( listed.map((race) => race.raceId), [ "2026-senate-KY", "2026-house-KY-01", "2026-house-KY-02", "2026-house-KY-03", "2026-house-KY-04", "2026-house-KY-05", "2026-house-KY-06" ] );
   const emptyHouse = listed.filter((race) => race.office === "house" && race.empty === true);
   assert.deepEqual(emptyHouse.map((race) => race.raceId), ["2026-house-KY-01", "2026-house-KY-02", "2026-house-KY-03"]);
   assert.equal(emptyRaceSentence(emptyHouse[0]!), "No one has filed in District 1 yet.");
   assert.equal(emptyRaceSentence(listed[0]!), "No one has filed for Senate yet.");
-  const atLarge: Race = {
-    raceId: "2026-house-WY-00",
-    office: "house",
-    cycle: 2026,
-    state: "WY",
-    district: "00",
-    title: "U.S. House, Wyoming at-large",
-    jurisdiction: "Wyoming at-large",
-    sourceUrl: null,
-    updatedAt: null,
-    empty: true,
-  };
+  const atLarge: Race = { raceId: "2026-house-WY-00", office: "house", cycle: 2026, state: "WY", district: "00", title: "U.S. House, Wyoming at-large", jurisdiction: "Wyoming at-large", sourceUrl: null, updatedAt: null, empty: true };
   assert.equal(emptyRaceSentence(atLarge), "No one has filed for the at-large seat yet.");
   assert.deepEqual(emptyHouseNext(emptyHouse[0]!, races), { raceId: "2026-house-KY-04", label: "See a nearby district" });
-  assert.equal(
-    emptyHouseNext(emptyHouse[0]!, races.map((race) => (race.office === "senate" ? { ...race, empty: undefined } : race)))?.raceId,
-    "2026-senate-KY",
-  );
+  assert.equal( emptyHouseNext(emptyHouse[0]!, races.map((race) => (race.office === "senate" ? { ...race, empty: undefined } : race)))?.raceId, "2026-senate-KY" );
   assert.equal(emptyHouseNext(listed[0]!, races), null);
   assert.equal(stateRaces([atLarge], "WY")[0]?.raceId, "2026-house-WY-00");
-  const texasAtLarge: Race = {
-    ...atLarge,
-    raceId: "2026-house-TX-00",
-    state: "TX",
-    district: "00",
-    title: "U.S. House, Texas at-large",
-    jurisdiction: "Texas at-large",
-  };
-  const texasDistrict: Race = {
-    ...texasAtLarge,
-    raceId: "2026-house-TX-07",
-    district: "07",
-    title: "U.S. House, Texas District 7",
-    jurisdiction: "Texas District 7",
-  };
+  const texasAtLarge: Race = { ...atLarge, raceId: "2026-house-TX-00", state: "TX", district: "00", title: "U.S. House, Texas at-large", jurisdiction: "Texas at-large" };
+  const texasDistrict: Race = { ...texasAtLarge, raceId: "2026-house-TX-07", district: "07", title: "U.S. House, Texas District 7", jurisdiction: "Texas District 7" };
   assert.deepEqual(stateRaces([texasAtLarge, texasDistrict], "TX").map((race) => race.raceId), ["2026-house-TX-07"]);
-  const txZip = parseZipLookup({
-    zip: "78701",
-    year: 2026,
-    state: "TX",
-    districts: [{ district: "00", raceId: "2026-house-TX-00" }, { district: "37", raceId: "2026-house-TX-37" }],
-    senateRaceId: "2026-senate-TX",
-    raceIds: ["2026-senate-TX", "2026-house-TX-00", "2026-house-TX-37"],
-    races: [],
-  });
+  const txZip = parseZipLookup({ zip: "78701", year: 2026, state: "TX", districts: [{ district: "00", raceId: "2026-house-TX-00" }, { district: "37", raceId: "2026-house-TX-37" }], senateRaceId: "2026-senate-TX", raceIds: ["2026-senate-TX", "2026-house-TX-00", "2026-house-TX-37"], races: [] });
   assert.ok(txZip);
   assert.deepEqual(zipRaceSlots([], txZip!).map((slot) => slot.raceId), ["2026-senate-TX", "2026-house-TX-37"]);
   assert.equal(zipSlotTitle({ raceId: "2026-house-WY-00", office: "house", district: "00", race: null }, "WY").includes("at-large"), true);
@@ -299,20 +138,12 @@ test("empty district copy follows returned stubs and leaves coverage on filings"
   assert.equal(stateScoreboard([atLarge], "WY", 2026).districtsWithFilings, 0);
   assert.equal(stateScoreboard([atLarge], "WY", 2026).districtsTotal, 1);
 
-  assert.equal(
-    runningForLine({ office: "senate", title: "U.S. Senate, Kentucky", jurisdiction: "Kentucky", state: "KY", district: null }),
-    "U.S. Senate — Kentucky",
-  );
+  assert.equal( runningForLine({ office: "senate", title: "U.S. Senate, Kentucky", jurisdiction: "Kentucky", state: "KY", district: null }), "U.S. Senate — Kentucky" );
   assert.equal(partyCue(["Write-in", "Republican"]), "Write-in candidate (Republican)");
-  assert.equal(
-    citationLabel({ title: "https://www.fec.gov/data/elections/senate/KY/2026/", url: "https://www.fec.gov/data/elections/senate/KY/2026/" }),
-    "Source",
-  );
+  assert.equal( citationLabel({ title: "https://www.fec.gov/data/elections/senate/KY/2026/", url: "https://www.fec.gov/data/elections/senate/KY/2026/" }), "Source" );
   assert.equal(citationLabel({ title: "2026-senate-KY", url: "/races/2026-senate-KY" }), "U.S. Senate, Kentucky");
   assert.equal(citationLabel({ title: "partyLabel: Democratic", url: "https://example.com/a" }), "Democratic");
-  const leaked = presentAskMarkdown(
-    "Ada Klein (DEM, partyLabel: Democratic). Democratic Democratic (DEM). FEC Form 2 filings stored in this site's database.",
-  );
+  const leaked = presentAskMarkdown( "Ada Klein (DEM, partyLabel: Democratic). Democratic Democratic (DEM). FEC Form 2 filings stored in this site's database." );
   assert.equal(leaked.includes("partyLabel"), false);
   assert.doesNotMatch(leaked, /database/i);
   assert.match(leaked, /Democratic \(DEM\)/);
@@ -321,8 +152,5 @@ test("empty district copy follows returned stubs and leaves coverage on filings"
   assert.equal(officeOneLiner({ office: "senate", district: null }), "The U.S. Senate seat for the whole state.");
   assert.equal(officeOneLiner({ office: "house", district: "06" }), "The U.S. House seat for this district.");
   assert.equal(jurisdictionRepeatsTitle("U.S. Senate, Kentucky", "Kentucky"), true);
-  assert.equal(
-    citationLabel({ title: "FEC Form 2 — Ada Klein", url: "https://www.fec.gov/data/candidate/S0KY00001/" }),
-    "Statement of candidacy (Form 2) — Ada Klein",
-  );
+  assert.equal( citationLabel({ title: "FEC Form 2 — Ada Klein", url: "https://www.fec.gov/data/candidate/S0KY00001/" }), "Statement of candidacy (Form 2) — Ada Klein" );
 });

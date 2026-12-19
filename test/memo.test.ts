@@ -39,10 +39,7 @@ test("refresh failures keep the last good value for six hours and log once per o
   let now = 0;
   const errors: unknown[] = [];
   const failure = new Error("unavailable");
-  const read = memoizeRead(async () => {
-    if (++reads === 1) return "good";
-    throw failure;
-  }, (error) => errors.push(error), () => now);
+  const read = memoizeRead(async () => { if (++reads === 1) return "good"; throw failure; }, (error) => errors.push(error), () => now);
   assert.equal(await read("ky"), "good");
   now = TEN_MINUTES;
   assert.equal(await read("ky"), "good");

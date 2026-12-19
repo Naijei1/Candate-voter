@@ -21,27 +21,16 @@ test("all 50 states are enabled and Kentucky is the default", () => {
 });
 
 test("registry reproduces the Kentucky race ids and results links", () => {
-  assert.deepEqual([...KY_FEDERAL_RACES], [
-    "2026-senate-KY", "2026-house-KY-01", "2026-house-KY-02", "2026-house-KY-03",
-    "2026-house-KY-04", "2026-house-KY-05", "2026-house-KY-06",
-  ]);
+  assert.deepEqual([...KY_FEDERAL_RACES], [ "2026-senate-KY", "2026-house-KY-01", "2026-house-KY-02", "2026-house-KY-03", "2026-house-KY-04", "2026-house-KY-05", "2026-house-KY-06" ]);
   assert.deepEqual([...KY_FEDERAL_RACES], federalRaceIds(stateConfig("KY")));
   assert.equal(KY_RESULTS_SOURCE, "KY State Board of Elections");
   assert.equal(KY_RESULTS_LINKS[1].href, "https://elect.ky.gov/results/2020-2029/Pages/2026.aspx");
   assert.equal(KY_RESULTS_LINKS[0].href, "https://vrsws.sos.ky.gov/liveresults/");
 });
 
-test("at-large states use district 00", () => {
-  const atLarge = { ...stateConfig(), houseDistricts: 1 };
-  assert.deepEqual(houseDistrictCodes(atLarge), ["00"]);
-  assert.deepEqual(federalRaceIds(atLarge, 2028), ["2028-senate-KY", "2028-house-KY-00"]);
-});
+test("at-large states use district 00", () => { const atLarge = { ...stateConfig(), houseDistricts: 1 }; assert.deepEqual(houseDistrictCodes(atLarge), ["00"]); assert.deepEqual(federalRaceIds(atLarge, 2028), ["2028-senate-KY", "2028-house-KY-00"]); });
 
-test("poll closing follows both Kentucky time zones", () => {
-  assert.equal(kentuckyResultsPhase(new Date("2026-11-03T22:30:00Z")), "before");
-  assert.equal(kentuckyResultsPhase(new Date("2026-11-03T23:30:00Z")), "partial");
-  assert.equal(kentuckyResultsPhase(new Date("2026-11-04T00:30:00Z")), "closed");
-});
+test("poll closing follows both Kentucky time zones", () => { assert.equal(kentuckyResultsPhase(new Date("2026-11-03T22:30:00Z")), "before"); assert.equal(kentuckyResultsPhase(new Date("2026-11-03T23:30:00Z")), "partial"); assert.equal(kentuckyResultsPhase(new Date("2026-11-04T00:30:00Z")), "closed"); });
 
 test("Ask copy defaults to Kentucky and the district check reads Kentucky", () => {
   assert.equal(ASK_INTRO, "Ask about Kentucky’s races.");
@@ -49,11 +38,7 @@ test("Ask copy defaults to Kentucky and the district check reads Kentucky", () =
   assert.equal(VOTING_ADVICE_MARKDOWN, "I can't tell you who to vote for. I can show who filed for each race, who holds office now and what they've reported.");
   assert.match(CHAT_SYSTEM_PROMPT, /all 50 states/);
   assert.match(CHAT_SYSTEM_PROMPT, /Kentucky/);
-  assert.deepEqual(askSampleQuestions(), [
-    "Who is running for U.S. Senate in Kentucky?",
-    "Who is running in District 3?",
-    "What did Kentucky candidates say about health care?",
-  ]);
+  assert.deepEqual(askSampleQuestions(), [ "Who is running for U.S. Senate in Kentucky?", "Who is running in District 3?", "What did Kentucky candidates say about health care?" ]);
   assert.equal(mentionedHouseDistrict("Who is running in District 3?"), "3");
   assert.equal(mentionedHouseDistrict("district 03"), "3");
   assert.equal(mentionedHouseDistrict("District 6"), "6");
@@ -61,8 +46,4 @@ test("Ask copy defaults to Kentucky and the district check reads Kentucky", () =
   assert.equal(mentionedHouseDistrict("District 10"), null);
 });
 
-test("follow return paths come from enabled states", () => {
-  assert.equal(followReturnPath("/states/ky"), "/states/ky");
-  assert.equal(followReturnPath("/states/oh"), "/states/oh");
-  assert.equal(followReturnPath("/states/dc"), null);
-});
+test("follow return paths come from enabled states", () => { assert.equal(followReturnPath("/states/ky"), "/states/ky"); assert.equal(followReturnPath("/states/oh"), "/states/oh"); assert.equal(followReturnPath("/states/dc"), null); });

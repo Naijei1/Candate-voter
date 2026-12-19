@@ -10,29 +10,14 @@ test("the shared follow write enforces the race and candidate quota even with em
   t.after(() => { if (topic !== undefined) process.env.THEVOTE_ALERTS_TOPIC_ARN = topic; });
 
   const userId = "follow-limit-user";
-  const rows = new Map(Array.from({ length: FOLLOW_LIMIT - 1 }, (_, index) => {
-    const targetType = index % 2 === 0 ? "race" : "candidate";
-    const targetId = `target-${index}`;
-    return [followSortKey(targetType, targetId), { targetType, targetId, createdAt: "2026-11-22T00:00:00Z" }];
-  }));
+  const rows = new Map(Array.from({ length: FOLLOW_LIMIT - 1 }, (_, index) => { const targetType = index % 2 === 0 ? "race" : "candidate"; const targetId = `target-${index}`; return [followSortKey(targetType, targetId), { targetType, targetId, createdAt: "2026-11-22T00:00:00Z" }]; }));
   let locked = false;
   t.mock.method(DynamoDBDocumentClient.prototype, "send", async (command: DeleteCommand | PutCommand | QueryCommand) => {
-    if (command instanceof PutCommand && command.input.Item?.sk === "ALERT_LOCK") {
-      assert.match(command.input.ConditionExpression ?? "", /attribute_not_exists/);
-      if (locked) throw Object.assign(new Error("locked"), { name: "ConditionalCheckFailedException" });
-      locked = true;
-      return {};
-    }
+    if (command instanceof PutCommand && command.input.Item?.sk === "ALERT_LOCK") { assert.match(command.input.ConditionExpression ?? "", /attribute_not_exists/); if (locked) throw Object.assign(new Error("locked"), { name: "ConditionalCheckFailedException" }); locked = true; return {}; }
     assert.ok(locked);
-    if (command instanceof QueryCommand) {
-      assert.equal(command.input.ConsistentRead, true);
-      return { Items: [...rows.values()] };
-    }
+    if (command instanceof QueryCommand) { assert.equal(command.input.ConsistentRead, true); return { Items: [...rows.values()] }; }
     if (command instanceof PutCommand) rows.set(command.input.Item?.sk, command.input.Item as { targetType: string; targetId: string; createdAt: string });
-    if (command instanceof DeleteCommand) {
-      if (command.input.Key?.sk === "ALERT_LOCK") locked = false;
-      else rows.delete(command.input.Key?.sk);
-    }
+    if (command instanceof DeleteCommand) { if (command.input.Key?.sk === "ALERT_LOCK") locked = false; else rows.delete(command.input.Key?.sk); }
     return {};
   });
   const save = (targetType: string, targetId: string) => changeFollow(userId, { targetType, targetId }, false);

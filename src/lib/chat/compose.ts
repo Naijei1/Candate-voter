@@ -1,3 +1,4 @@
+import { clean } from "@/lib/core/text";
 import { type ChatSource, type ChatAnswer, type ChatRequest } from "./types";
 import { GOVERNMENT_ONLY_MARKDOWN } from "./prompt";
 import { stripThinking } from "./config";
@@ -277,10 +278,6 @@ export function partyTerms(text: string): Set<string> {
     rest = rest.replace(new RegExp(pattern.source, pattern.flags), " ");
   }
   return found;
-}
-
-function clean(value: string): string {
-  return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 
 function partyRows(value: unknown, inherited: Record<string, string> = {}, into: Row[] = []): Row[] {

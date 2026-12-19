@@ -19,17 +19,7 @@ export function formatInstant(value: string | null | undefined): string | null {
   return INSTANT_FORMAT.format(date);
 }
 
-export function httpsUrl(value: string | null | undefined): string | null {
-  const text = value?.trim() ?? "";
-  if (!text) return null;
-  try {
-    const url = new URL(text);
-    if (url.protocol !== "https:") return null;
-    return url.toString();
-  } catch {
-    return null;
-  }
-}
+export { httpsUrl } from "@/lib/core/text";
 
 export function partyCode(party: string | null | undefined): string | null {
   const code = party?.trim().toUpperCase() ?? "";
