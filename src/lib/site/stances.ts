@@ -12,17 +12,11 @@ type PhotoRow = { src: string; credit: string; sourceUrl: string; license: strin
 
 const portraits = photos.photos as Record<string, PhotoRow>;
 
-export function stanceIssues(): Issue[] {
-  return issues;
-}
+export function stanceIssues(): Issue[] { return issues; }
 
-export function portraitFor(candidateId: string): PhotoRow | null {
-  return portraits[candidateId] ?? null;
-}
+export function portraitFor(candidateId: string): PhotoRow | null { return portraits[candidateId] ?? null; }
 
-export function stancesFor(candidateId: string): Stance[] {
-  return byCandidate[candidateId] ?? [];
-}
+export function stancesFor(candidateId: string): Stance[] { return byCandidate[candidateId] ?? []; }
 
 export function matchScore(candidateId: string, selected: readonly string[]): { enough: boolean; percent: number | null; rows: Array<Stance | { issueId: string; missing: true }> } {
   const rows = stancesFor(candidateId);
@@ -33,6 +27,4 @@ export function matchScore(candidateId: string, selected: readonly string[]): { 
   return { enough: true, percent: Math.round((hits / picked.length) * 100), rows: detail };
 }
 
-export function allPortraits(): Array<[string, PhotoRow]> {
-  return Object.entries(portraits);
-}
+export function allPortraits(): Array<[string, PhotoRow]> { return Object.entries(portraits); }

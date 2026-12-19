@@ -8,27 +8,11 @@ export const COMMITTEE_MEMBERSHIP_URL = "https://unitedstates.github.io/congress
 export type CommitteeChamber = "house" | "senate" | "joint";
 export type CommitteeRole = "Chair" | "Vice Chair" | "Co-chair" | "Ranking Member" | "Ex Officio";
 
-export type Committee = {
-  id: string;
-  chamber: CommitteeChamber;
-  name: string;
-  url: string | null;
-  subcommittees: { id: string; name: string }[];
-};
+export type Committee = { id: string; chamber: CommitteeChamber; name: string; url: string | null; subcommittees: { id: string; name: string }[]; };
 
 export type Assignment = [id: string, role: CommitteeRole | null];
 
-export type CommitteeDataset = {
-  source: string;
-  sourceUrl: string;
-  membershipSourceUrl: string;
-  projectUrl: string;
-  license: string;
-  congress: number;
-  retrievedAt: string;
-  committees: Committee[];
-  memberships: Record<string, Assignment[]>;
-};
+export type CommitteeDataset = { source: string; sourceUrl: string; membershipSourceUrl: string; projectUrl: string; license: string; congress: number; retrievedAt: string; committees: Committee[]; memberships: Record<string, Assignment[]>; };
 
 type RawCommittee = { type?: unknown; name?: unknown; url?: unknown; thomas_id?: unknown; subcommittees?: unknown; };
 type RawSubcommittee = { name?: unknown; thomas_id?: unknown };
@@ -45,13 +29,7 @@ export function normalizeRole(title: unknown): CommitteeRole | null {
   return null;
 }
 
-export function buildCommitteeDataset(input: {
-  committees: unknown;
-  membership: unknown;
-  members: readonly Pick<CongressMember, "bioguide">[];
-  congress: number;
-  retrievedAt: string;
-}): CommitteeDataset {
+export function buildCommitteeDataset(input: { committees: unknown; membership: unknown; members: readonly Pick<CongressMember, "bioguide">[]; congress: number; retrievedAt: string; }): CommitteeDataset {
   const rawCommittees = Array.isArray(input.committees) ? (input.committees as RawCommittee[]) : [];
   const rawMembership = input.membership && typeof input.membership === "object" && !Array.isArray(input.membership) ? (input.membership as Record<string, unknown>) : {};
   const known = new Set(input.members.map((member) => member.bioguide));
@@ -64,11 +42,7 @@ export function buildCommitteeDataset(input: {
     const chamber = row.type === "house" || row.type === "senate" || row.type === "joint" ? row.type : null;
     if (!id || !name || !chamber) continue;
     const subs = Array.isArray(row.subcommittees) ? (row.subcommittees as RawSubcommittee[]) : [];
-    const subcommittees = subs.flatMap((sub) => {
-      const subId = text(sub.thomas_id);
-      const subName = text(sub.name);
-      return subId && subName ? [{ id: `${id}${subId}`, name: subName }] : [];
-    });
+    const subcommittees = subs.flatMap((sub) => { const subId = text(sub.thomas_id); const subName = text(sub.name); return subId && subName ? [{ id: `${id}${subId}`, name: subName }] : []; });
     committees.push({ id, chamber, name, url: httpsUrl(row.url), subcommittees });
     names.set(id, name);
     for (const sub of subcommittees) names.set(sub.id, sub.name);
@@ -78,28 +52,13 @@ export function buildCommitteeDataset(input: {
   const memberships: Record<string, Assignment[]> = {};
   for (const [id, rows] of Object.entries(rawMembership)) {
     if (!names.has(id) || !Array.isArray(rows)) continue;
-    for (const row of rows as RawMember[]) {
-      const bioguide = text(row?.bioguide);
-      if (!bioguide || !known.has(bioguide)) continue;
-      (memberships[bioguide] ??= []).push([id, normalizeRole(row.title)]);
-    }
+    for (const row of rows as RawMember[]) { const bioguide = text(row?.bioguide); if (!bioguide || !known.has(bioguide)) continue; (memberships[bioguide] ??= []).push([id, normalizeRole(row.title)]); }
   }
-  for (const list of Object.values(memberships)) {
-    list.sort((a, b) => a[0].length - b[0].length || (names.get(a[0]) ?? "").localeCompare(names.get(b[0]) ?? "", "en"));
-  }
+  for (const list of Object.values(memberships)) { list.sort((a, b) => a[0].length - b[0].length || (names.get(a[0]) ?? "").localeCompare(names.get(b[0]) ?? "", "en")); }
   const sorted = Object.fromEntries(Object.entries(memberships).sort(([a], [b]) => a.localeCompare(b, "en")));
 
-  return {
-    source: "unitedstates/congress-legislators",
-    sourceUrl: COMMITTEES_URL,
-    membershipSourceUrl: COMMITTEE_MEMBERSHIP_URL,
-    projectUrl: "https://github.com/unitedstates/congress-legislators",
-    license: "CC0-1.0",
-    congress: input.congress,
-    retrievedAt: input.retrievedAt,
-    committees,
-    memberships: sorted,
-  };
+  return { source: "unitedstates/congress-legislators", sourceUrl: COMMITTEES_URL, membershipSourceUrl: COMMITTEE_MEMBERSHIP_URL, projectUrl: "https://github.com/unitedstates/congress-legislators", license: "CC0-1.0", congress: input.congress,
+    retrievedAt: input.retrievedAt, committees, memberships: sorted };
 }
 
 export function committeeProblems(dataset: CommitteeDataset): string[] {
@@ -108,16 +67,11 @@ export function committeeProblems(dataset: CommitteeDataset): string[] {
   if (dataset.committees.length < 30) problems.push(`expected about 49 committees, found ${dataset.committees.length}`);
   const members = Object.keys(dataset.memberships).length;
   if (members < 400) problems.push(`expected assignments for about 530 members, found ${members}`);
-  for (const [bioguide, list] of Object.entries(dataset.memberships)) {
-    for (const [id] of list) if (!ids.has(id)) problems.push(`${bioguide} lists unknown committee ${id}`);
-  }
+  for (const [bioguide, list] of Object.entries(dataset.memberships)) { for (const [id] of list) if (!ids.has(id)) problems.push(`${bioguide} lists unknown committee ${id}`); }
   return problems;
 }
 
-export function congressNumber(now: Date): number {
-  const year = now.getUTCFullYear();
-  const beforeSwearingIn = year % 2 === 1 && now.getTime() < Date.UTC(year, 0, 3, 17);
-  return Math.floor(((beforeSwearingIn ? year - 1 : year) - 1789) / 2) + 1;
+export function congressNumber(now: Date): number { const year = now.getUTCFullYear(); const beforeSwearingIn = year % 2 === 1 && now.getTime() < Date.UTC(year, 0, 3, 17); return Math.floor(((beforeSwearingIn ? year - 1 : year) - 1789) / 2) + 1;
 }
 
 export function resolveCongress(input: { existing: Pick<CommitteeDataset, "congress" | "memberships"> | null; next: Pick<CommitteeDataset, "memberships">; now: Date }): number {

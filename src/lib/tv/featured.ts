@@ -7,19 +7,12 @@ import { raceTitle } from "./people";
 
 export type Featured = { label: string; text: string; href: string; source: { label: string; url: string } };
 
-function isoToday(now: Date): string {
-  return now.toISOString().slice(0, 10);
-}
+function isoToday(now: Date): string { return now.toISOString().slice(0, 10); }
 
-function nextKeyDate(now = new Date()) {
-  const today = isoToday(now);
-  const rows = [...KY_ELECTION_CALENDAR].sort((a, b) => a.date.localeCompare(b.date));
-  return rows.find((row) => row.date >= today) ?? rows.at(-1) ?? null;
-}
+function nextKeyDate(now = new Date()) { const today = isoToday(now); const rows = [...KY_ELECTION_CALENDAR].sort((a, b) => a.date.localeCompare(b.date)); return rows.find((row) => row.date >= today) ?? rows.at(-1) ?? null; }
 
 export function latestFiling() {
-  const rows = feed.reports.filter((report) => report.receiptDate && report.sourceUrl && kyPerson(report.candidateId))
-    .sort((a, b) => b.receiptDate.localeCompare(a.receiptDate) || b.fileNumber.localeCompare(a.fileNumber));
+  const rows = feed.reports.filter((report) => report.receiptDate && report.sourceUrl && kyPerson(report.candidateId)).sort((a, b) => b.receiptDate.localeCompare(a.receiptDate) || b.fileNumber.localeCompare(a.fileNumber));
   const report = rows[0];
   if (!report) return null;
   const hit = kyPerson(report.candidateId);
@@ -29,32 +22,11 @@ export function latestFiling() {
 export function featured(now = new Date()): Featured[] {
   const items: Featured[] = [];
   const date = nextKeyDate(now);
-  if (date) {
-    items.push({
-      label: "Key dates",
-      text: `${dayLabel(date.date)}: ${date.label}`,
-      href: "/states/ky#dates",
-      source: { label: date.sourceName, url: date.sourceUrl },
-    });
-  }
+  if (date) { items.push({ label: "Key dates", text: `${dayLabel(date.date)}: ${date.label}`, href: "/states/ky#dates", source: { label: date.sourceName, url: date.sourceUrl } }); }
   const clerk = KY_BALLOT_SOURCES.find((source) => source.name === "Clerk of the House");
   const published = clerk ? /Published (\w{3} \d{1,2}, \d{4})/.exec(clerk.note)?.[1] : null;
-  if (clerk && published) {
-    items.push({
-      label: "Recently updated",
-      text: `${raceTitle("2026-senate-KY")}, ${published}`,
-      href: "/races/2026-senate-KY",
-      source: { label: clerk.name, url: clerk.url },
-    });
-  }
+  if (clerk && published) { items.push({ label: "Recently updated", text: `${raceTitle("2026-senate-KY")}, ${published}`, href: "/races/2026-senate-KY", source: { label: clerk.name, url: clerk.url } }); }
   const filing = latestFiling();
-  if (filing) {
-    items.push({
-      label: "Recent filings",
-      text: `${filing.person.name}, ${dayLabel(filing.report.receiptDate.slice(0, 10))}`,
-      href: `/races/${filing.raceId}?tab=money`,
-      source: { label: "New FEC report", url: filing.report.sourceUrl },
-    });
-  }
+  if (filing) { items.push({ label: "Recent filings", text: `${filing.person.name}, ${dayLabel(filing.report.receiptDate.slice(0, 10))}`, href: `/races/${filing.raceId}?tab=money`, source: { label: "New FEC report", url: filing.report.sourceUrl } }); }
   return items;
 }

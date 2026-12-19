@@ -15,33 +15,21 @@ const PREDICATE = new RegExp(`^${VERB}`, "i");
 const APPOSITIVE = new RegExp(`^(?:especially|including|particularly|notably|such as|like|which|who|whose)\\b[^;]*?,\\s+${VERB}`, "i");
 const DANGLING = /\b(?:the|a|an|of|to|for|in|on|at|by|with|and|or|but|his|her|their|its|our|that|this|these|those|more|most|very)$/i;
 
-function words(text: string): number {
-  return text.trim().split(/\s+/).filter(Boolean).length;
-}
+function words(text: string): number { return text.trim().split(/\s+/).filter(Boolean).length; }
 
 function sentenceEnd(text: string): number | null {
   const abbreviation = /\b(?:[A-Z](?:\.[A-Z])+|U\.S|Mr|Mrs|Ms|Dr|Sen|Rep|Gov|Jr|Sr|St|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.$/;
-  for (const match of text.matchAll(/[.!?](?=\s+[A-Z"“])/g)) {
-    const end = match.index + 1;
-    if (!abbreviation.test(text.slice(0, end))) return end;
-  }
+  for (const match of text.matchAll(/[.!?](?=\s+[A-Z"“])/g)) { const end = match.index + 1; if (!abbreviation.test(text.slice(0, end))) return end; }
   return null;
 }
 
-function withoutContext(text: string): string {
-  const match = CONTEXT.exec(text);
-  if (!match) return text;
-  const rest = text.slice(match[0].length - match[1].length);
-  return rest.charAt(0).toUpperCase() + rest.slice(1);
-}
+function withoutContext(text: string): string { const match = CONTEXT.exec(text); if (!match) return text; const rest = text.slice(match[0].length - match[1].length); return rest.charAt(0).toUpperCase() + rest.slice(1); }
 
 export function shortLine(text: string): ShortLine {
   const full = text.trim();
   const body = withoutContext(full);
   const stripped = body.replace(/[.!?]$/, "");
-  if (words(body) <= TARGET_WORDS && sentenceEnd(body) == null) {
-    return { short: stripped, cut: body !== full, full };
-  }
+  if (words(body) <= TARGET_WORDS && sentenceEnd(body) == null) { return { short: stripped, cut: body !== full, full }; }
 
   const end = sentenceEnd(body);
   const first = end != null ? body.slice(0, end).replace(/[.!?]$/, "") : stripped;
@@ -58,15 +46,9 @@ export function shortLine(text: string): ShortLine {
     if (isComma) firstComma = false;
     if (opener) continue;
     if (series.some(([start, end]) => match.index >= start && match.index < end)) continue;
-    if (aside) {
-      if (isComma) aside = false;
-      continue;
-    }
+    if (aside) { if (isComma) aside = false; continue; }
     const rest = first.slice(match.index + match[0].length);
-    if (isComma && /^not\s/i.test(rest)) {
-      aside = true;
-      continue;
-    }
+    if (isComma && /^not\s/i.test(rest)) { aside = true; continue; }
     const tail = first.slice(match.index).replace(/^[,;]?\s+/, "");
     if (PREDICATE.test(rest) || (isComma && APPOSITIVE.test(tail))) continue;
     if (words(head) < MIN_WORDS || DANGLING.test(head)) continue;
@@ -79,9 +61,4 @@ export function shortLine(text: string): ShortLine {
   return { short: first, cut: first !== stripped || body !== full, full };
 }
 
-export function splitSentence(text: string): [string, string] {
-  const full = text.trim();
-  const end = sentenceEnd(full);
-  if (end == null) return [full, ""];
-  return [full.slice(0, end), full.slice(end)];
-}
+export function splitSentence(text: string): [string, string] { const full = text.trim(); const end = sentenceEnd(full); if (end == null) return [full, ""]; return [full.slice(0, end), full.slice(end)]; }

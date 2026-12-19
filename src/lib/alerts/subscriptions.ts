@@ -11,26 +11,15 @@ const FILTERS = "ALERTS#FILTERS";
 const recordKey = (sub: string) => ({ pk: userPartition(sub), sk: "EMAIL_ALERTS" });
 
 export async function getEmailSubscription(sub: string): Promise<string | null> {
-  const result = await usersClient().send(new GetCommand({
-    TableName: usersTableName(), Key: recordKey(sub), ConsistentRead: true,
-  }));
+  const result = await usersClient().send(new GetCommand({ TableName: usersTableName(), Key: recordKey(sub), ConsistentRead: true }));
   return typeof result.Item?.subscriptionArn === "string" ? result.Item.subscriptionArn : null;
 }
 
 async function attributes(topic: string, arn: string) {
-  try {
-    return (await alertsClient(topic).send(new GetSubscriptionAttributesCommand({ SubscriptionArn: arn }))).Attributes;
-  } catch (error) {
-    if (error instanceof Error && error.name === "NotFoundException") return undefined;
-    throw error;
-  }
+  try { return (await alertsClient(topic).send(new GetSubscriptionAttributesCommand({ SubscriptionArn: arn }))).Attributes; } catch (error) { if (error instanceof Error && error.name === "NotFoundException") return undefined; throw error; }
 }
 
-async function setFilter(topic: string, arn: string, policy: string) {
-  await alertsClient(topic).send(new SetSubscriptionAttributesCommand({
-    SubscriptionArn: arn, AttributeName: "FilterPolicy", AttributeValue: policy,
-  }));
-}
+async function setFilter(topic: string, arn: string, policy: string) { await alertsClient(topic).send(new SetSubscriptionAttributesCommand({ SubscriptionArn: arn, AttributeName: "FilterPolicy", AttributeValue: policy })); }
 
 export async function changeAlertFollows(sub: string, write: () => Promise<void>): Promise<void> {
   const topic = alertsTopic();
@@ -45,12 +34,8 @@ export async function changeAlertFollows(sub: string, write: () => Promise<void>
 async function syncEmailFilter(sub: string, topic: string, arn: string | null): Promise<void> {
   if (arn?.startsWith(`${topic}:`)) {
     const current = await attributes(topic, arn);
-    if (current) {
-      const policy = followFilter(await listFollows(sub));
-      if (current.FilterPolicy !== policy) await setFilter(topic, arn, policy);
-    } else {
-      await usersClient().send(new DeleteCommand({ TableName: usersTableName(), Key: recordKey(sub) }));
-    }
+    if (current) { const policy = followFilter(await listFollows(sub)); if (current.FilterPolicy !== policy) await setFilter(topic, arn, policy); } else {
+      await usersClient().send(new DeleteCommand({ TableName: usersTableName(), Key: recordKey(sub) })); }
   }
   await usersClient().send(new DeleteCommand({ TableName: usersTableName(), Key: { pk: FILTERS, sk: sub } }));
 }
@@ -62,54 +47,36 @@ export async function setEmailAlerts(user: VerifiedUser, enabled: boolean, topic
     const current = arn ? await attributes(topic, arn) : undefined;
     if (!enabled) {
       if (arn && current) {
-        if (current.PendingConfirmation === "true") {
-          await usersClient().send(new PutCommand({
-            TableName: usersTableName(), Item: { pk: CANCELED, sk: arn, sub: user.sub },
-          }));
-          await setFilter(topic, arn, MUTED_FILTER);
-        } else {
-          await alertsClient(topic).send(new UnsubscribeCommand({ SubscriptionArn: arn }));
-        }
+        if (current.PendingConfirmation === "true") { await usersClient().send(new PutCommand({ TableName: usersTableName(), Item: { pk: CANCELED, sk: arn, sub: user.sub } })); await setFilter(topic, arn, MUTED_FILTER); } else {
+          await alertsClient(topic).send(new UnsubscribeCommand({ SubscriptionArn: arn })); }
       }
       await usersClient().send(new DeleteCommand({ TableName: usersTableName(), Key: recordKey(user.sub) }));
       return;
     }
     if (!user.emailVerified) throw new Error("A verified email is required");
     const policy = followFilter(await listFollows(user.sub));
-    const result = arn && current ? { SubscriptionArn: arn } : await alertsClient(topic).send(new SubscribeCommand({
-      TopicArn: topic, Protocol: "email", Endpoint: user.email, ReturnSubscriptionArn: true,
-      Attributes: { FilterPolicy: policy, FilterPolicyScope: "MessageAttributes" },
-    }));
+    const result = arn && current ? { SubscriptionArn: arn } : await alertsClient(topic).send(new SubscribeCommand({ TopicArn: topic, Protocol: "email", Endpoint: user.email, ReturnSubscriptionArn: true,
+      Attributes: { FilterPolicy: policy, FilterPolicyScope: "MessageAttributes" } }));
     const subscriptionArn = result.SubscriptionArn;
     if (!subscriptionArn?.startsWith(`${topic}:`)) throw new Error("SNS did not return a subscription ARN");
     const canceledKey = { pk: CANCELED, sk: subscriptionArn };
     const canceled = await usersClient().send(new GetCommand({ TableName: usersTableName(), Key: canceledKey, ConsistentRead: true }));
     if (canceled.Item || (current && current.FilterPolicy !== policy)) await setFilter(topic, subscriptionArn, policy);
-    await usersClient().send(new PutCommand({
-      TableName: usersTableName(), Item: { ...recordKey(user.sub), subscriptionArn },
-    }));
+    await usersClient().send(new PutCommand({ TableName: usersTableName(), Item: { ...recordKey(user.sub), subscriptionArn } }));
     if (canceled.Item) await usersClient().send(new DeleteCommand({ TableName: usersTableName(), Key: canceledKey }));
   });
 }
 
 export async function reconcileEmailSubscriptions(topic: string): Promise<void> {
-  const results = await Promise.allSettled([
-    forEachPending(FILTERS, async ({ sk: sub }) => {
-      if (typeof sub !== "string") return;
-      await withFollowLock(sub, async () => syncEmailFilter(sub, topic, await getEmailSubscription(sub)));
-    }),
+  const results = await Promise.allSettled([ forEachPending(FILTERS, async ({ sk: sub }) => { if (typeof sub !== "string") return; await withFollowLock(sub, async () => syncEmailFilter(sub, topic, await getEmailSubscription(sub))); }),
     forEachPending(CANCELED, async ({ sk: arn, sub }) => {
       if (typeof arn !== "string" || !arn.startsWith(`${topic}:`) || typeof sub !== "string") return;
       await withFollowLock(sub, async () => {
-        if (await getEmailSubscription(sub) !== arn) {
-          const current = await attributes(topic, arn);
-          if (current?.PendingConfirmation === "true") return;
-          if (current) await alertsClient(topic).send(new UnsubscribeCommand({ SubscriptionArn: arn }));
-        }
+        if (await getEmailSubscription(sub) !== arn) { const current = await attributes(topic, arn); if (current?.PendingConfirmation === "true") return;
+          if (current) await alertsClient(topic).send(new UnsubscribeCommand({ SubscriptionArn: arn })); }
         await usersClient().send(new DeleteCommand({ TableName: usersTableName(), Key: { pk: CANCELED, sk: arn } }));
       });
-    }),
-  ]);
+    }), ]);
   if (results.some((result) => result.status === "rejected")) throw new Error("Subscription reconciliation incomplete");
 }
 
@@ -117,13 +84,8 @@ async function forEachPending(partition: string, handle: (item: Record<string, u
   let cursor: Record<string, unknown> | undefined;
   let failed = false;
   do {
-    const rows = await usersClient().send(new QueryCommand({
-      TableName: usersTableName(), KeyConditionExpression: "pk = :pk", ExpressionAttributeValues: { ":pk": partition },
-      ExclusiveStartKey: cursor,
-    }));
-    for (const item of rows.Items ?? []) {
-      try { await handle(item); } catch { failed = true; }
-    }
+    const rows = await usersClient().send(new QueryCommand({ TableName: usersTableName(), KeyConditionExpression: "pk = :pk", ExpressionAttributeValues: { ":pk": partition }, ExclusiveStartKey: cursor }));
+    for (const item of rows.Items ?? []) { try { await handle(item); } catch { failed = true; } }
     cursor = rows.LastEvaluatedKey;
   } while (cursor);
   if (failed) throw new Error("Pending subscriptions remain");

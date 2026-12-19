@@ -1,3 +1,4 @@
+import { inTerm } from "./term";
 import data from "../../../data/us-congressional-officeholders.json";
 import { houseDistrictCodes, stateConfig, type StateCode } from "../states";
 import type { CongressDataset, CongressMember } from "./legislators";
@@ -5,27 +6,11 @@ import { regularSenateClass } from "../data/cycles";
 
 const DATASET = data as CongressDataset;
 
-export const CONGRESS_SOURCE = {
-  name: DATASET.source,
-  href: DATASET.projectUrl,
-  dataUrl: DATASET.sourceUrl,
-  retrievedAt: DATASET.retrievedAt,
-} as const;
+export const CONGRESS_SOURCE = { name: DATASET.source, href: DATASET.projectUrl, dataUrl: DATASET.sourceUrl, retrievedAt: DATASET.retrievedAt } as const;
 
-export type Delegation = {
-  state: StateCode;
-  senators: CongressMember[];
-  representatives: CongressMember[];
-  vacantDistricts: string[];
-};
+export type Delegation = { state: StateCode; senators: CongressMember[]; representatives: CongressMember[]; vacantDistricts: string[]; };
 
-function inTerm(member: CongressMember, instant: number): boolean {
-  return instant >= Date.parse(`${member.termStart}T17:00:00Z`) && instant < Date.parse(`${member.termEnd}T17:00:00Z`);
-}
-
-export function allMembers(): readonly CongressMember[] {
-  return DATASET.members;
-}
+export function allMembers(): readonly CongressMember[] { return DATASET.members; }
 
 export function delegationFor(state: StateCode, now = new Date()): Delegation {
   const instant = now.getTime();
@@ -37,14 +22,10 @@ export function delegationFor(state: StateCode, now = new Date()): Delegation {
   return { state, senators, representatives, vacantDistricts };
 }
 
-export function districtCode(member: Pick<CongressMember, "district">): string {
-  return String(member.district ?? 0).padStart(2, "0");
-}
+export function districtCode(member: Pick<CongressMember, "district">): string { return String(member.district ?? 0).padStart(2, "0"); }
 
-export function seatLabel(member: Pick<CongressMember, "office" | "district">): string {
-  if (member.office === "senate") return "U.S. Senator";
-  return member.district ? `U.S. Representative, District ${member.district}` : "U.S. Representative, at-large";
-}
+export function seatLabel(member: Pick<CongressMember, "office" | "district">): string { if (member.office === "senate") return "U.S. Senator";
+  return member.district ? `U.S. Representative, District ${member.district}` : "U.S. Representative, at-large"; }
 
 export function memberForRace(raceId: string, now = new Date()): CongressMember[] {
   const match = /^\d{4}-(senate|house)-([A-Z]{2})(?:-(\d{2}))?$/.exec(raceId);
@@ -58,6 +39,4 @@ export function memberForRace(raceId: string, now = new Date()): CongressMember[
   return delegation.representatives.filter((member) => districtCode(member) === match[3]);
 }
 
-export function memberByBioguide(bioguide: string): CongressMember | null {
-  return DATASET.members.find((member) => member.bioguide === bioguide) ?? null;
-}
+export function memberByBioguide(bioguide: string): CongressMember | null { return DATASET.members.find((member) => member.bioguide === bioguide) ?? null; }

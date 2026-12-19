@@ -15,63 +15,31 @@ import { reconcileEmailSubscriptions } from "./subscriptions";
 const PARTITION = "ALERTS#EVENTS";
 export const DISPATCH_HEADER = "x-thevote-alerts-secret";
 
-export function canDispatch(request: Request, expected = process.env.THEVOTE_ALERTS_SECRET): boolean {
-  const provided = request.headers.get(DISPATCH_HEADER);
-  return Boolean(expected && provided && timingSafeStringEqual(provided, expected));
-}
+export function canDispatch(request: Request, expected = process.env.THEVOTE_ALERTS_SECRET): boolean { const provided = request.headers.get(DISPATCH_HEADER); return Boolean(expected && provided && timingSafeStringEqual(provided, expected)); }
 
 async function putOnce(sk: string, fields: object): Promise<boolean> {
-  try {
-    await usersClient().send(new PutCommand({
-      TableName: usersTableName(), Item: { pk: PARTITION, sk, ...fields },
-      ConditionExpression: "attribute_not_exists(pk)",
-    }));
-    return true;
-  } catch (error) {
-    if (error instanceof Error && error.name === "ConditionalCheckFailedException") return false;
-    throw error;
-  }
+  try { await usersClient().send(new PutCommand({ TableName: usersTableName(), Item: { pk: PARTITION, sk, ...fields }, ConditionExpression: "attribute_not_exists(pk)" })); return true; } catch (error) {
+    if (error instanceof Error && error.name === "ConditionalCheckFailedException") return false; throw error; }
 }
 
 async function afterBaseline(source: string, events: AlertEvent[]): Promise<AlertEvent[]> {
   const sk = `BASELINE#${source}`;
-  const result = await usersClient().send(new GetCommand({
-    TableName: usersTableName(), Key: { pk: PARTITION, sk }, ConsistentRead: true,
-  }));
-  if (!result.Item) {
-    if (await putOnce(sk, { ids: events.map(({ id }) => id), observedAt: new Date().toISOString() })) return [];
-    return afterBaseline(source, events);
-  }
+  const result = await usersClient().send(new GetCommand({ TableName: usersTableName(), Key: { pk: PARTITION, sk }, ConsistentRead: true }));
+  if (!result.Item) { if (await putOnce(sk, { ids: events.map(({ id }) => id), observedAt: new Date().toISOString() })) return []; return afterBaseline(source, events); }
   const existing = new Set<string>(result.Item.ids);
   return events.filter(({ id }) => !existing.has(id));
 }
 
-export async function sendNewEvents(events: AlertEvent[], claim: (event: AlertEvent) => Promise<boolean>, publish: (event: AlertEvent) => Promise<void>): Promise<number> {
-  let published = 0;
-  const pending = mergeEvents(events);
-  for (const event of pending) {
-    if (!(await claim(event))) continue;
-    await publish(event);
-    published += 1;
-  }
-  return published;
-}
+export async function sendNewEvents(events: AlertEvent[], claim: (event: AlertEvent) => Promise<boolean>, publish: (event: AlertEvent) => Promise<void>): Promise<number> { let published = 0; const pending = mergeEvents(events);
+  for (const event of pending) { if (!(await claim(event))) continue; await publish(event); published += 1; } return published; }
 
 async function publishEvent(topic: string, event: AlertEvent): Promise<void> {
   try {
-    await alertsClient(topic).send(new PublishCommand({
-      TopicArn: topic,
-      Subject: [...event.subject.replace(/[\r\n\t]/g, " ")].slice(0, 99).join(""),
-      Message: `${event.subject}\n\n${event.source}\n${new URL(event.page, PRODUCTION_ORIGIN).href}`,
-      MessageAttributes: { follow: { DataType: "String.Array", StringValue: JSON.stringify(event.follow) } },
-    }));
+    await alertsClient(topic).send(new PublishCommand({ TopicArn: topic, Subject: [...event.subject.replace(/[\r\n\t]/g, " ")].slice(0, 99).join(""), Message: `${event.subject}\n\n${event.source}\n${new URL(event.page, PRODUCTION_ORIGIN).href}`,
+      MessageAttributes: { follow: { DataType: "String.Array", StringValue: JSON.stringify(event.follow) } } }));
   } catch (error) {
     const status = (error as { $metadata?: { httpStatusCode?: number } })?.$metadata?.httpStatusCode;
-    if (status && status >= 400 && status < 500) {
-      await usersClient().send(new DeleteCommand({
-        TableName: usersTableName(), Key: { pk: PARTITION, sk: `EVENT#${event.id}` },
-      }));
-    }
+    if (status && status >= 400 && status < 500) { await usersClient().send(new DeleteCommand({ TableName: usersTableName(), Key: { pk: PARTITION, sk: `EVENT#${event.id}` } })); }
     throw error;
   }
 }
@@ -90,34 +58,19 @@ async function loadSos(url: string, baseline: string, repo: VoterRepository): Pr
 }
 
 async function loadCertified(): Promise<AlertEvent[] | null> {
-  try {
-    const file = await readFile(join(process.cwd(), "data", "ky-certified-results.json"), "utf8");
-    return certifiedEvents(JSON.parse(file));
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
-    throw error;
+  try { const file = await readFile(join(process.cwd(), "data", "ky-certified-results.json"), "utf8"); return certifiedEvents(JSON.parse(file)); } catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return null; throw error;
   }
 }
 
 export async function dispatchAlerts(topic: string): Promise<{ published: number; failed: boolean; sources: { certified: "available" | "unavailable" } }> {
   const repo = createDynamoRepository();
-  const [certified, ...otherSources] = await Promise.allSettled([
-    loadCertified().then((events) => events === null ? null : afterBaseline("certified", events)),
-    ...cyclesFromEnv().map(async (cycle) => afterBaseline(`fec:${cycle}`, fecReportEvents((await repo.listFinance(cycle)).direct))),
-    loadSos(SOS_SENATE, "sos:senate", repo),
-    loadSos(SOS_HOUSE, "sos:house", repo),
-    reconcileEmailSubscriptions(topic).then(() => []),
-  ]);
+  const [certified, ...otherSources] = await Promise.allSettled([ loadCertified().then((events) => events === null ? null : afterBaseline("certified", events)),
+    ...cyclesFromEnv().map(async (cycle) => afterBaseline(`fec:${cycle}`, fecReportEvents((await repo.listFinance(cycle)).direct))), loadSos(SOS_SENATE, "sos:senate", repo), loadSos(SOS_HOUSE, "sos:house", repo),
+    reconcileEmailSubscriptions(topic).then(() => []), ]);
   let failed = false;
-  const events = [certified, ...otherSources].flatMap((source) => {
-    if (source.status === "fulfilled") return source.value ?? [];
-    failed = true;
-    console.error("alert source failed", source.reason instanceof Error ? source.reason.name : "Error");
-    return [];
-  });
-  const published = await sendNewEvents(events, (event) => putOnce(`EVENT#${event.id}`, {
-    claimedAt: new Date().toISOString(), sourceUrl: event.source,
-  }), (event) => publishEvent(topic, event));
+  const events = [certified, ...otherSources].flatMap((source) => { if (source.status === "fulfilled") return source.value ?? []; failed = true; console.error("alert source failed", source.reason instanceof Error ? source.reason.name : "Error");
+    return []; });
+  const published = await sendNewEvents(events, (event) => putOnce(`EVENT#${event.id}`, { claimedAt: new Date().toISOString(), sourceUrl: event.source }), (event) => publishEvent(topic, event));
   const available = certified.status === "fulfilled" && certified.value !== null;
   return { published, failed, sources: { certified: available ? "available" : "unavailable" } };
 }

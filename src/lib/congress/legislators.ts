@@ -9,57 +9,18 @@ export const LEGISLATORS_PROJECT_URL = "https://github.com/unitedstates/congress
 
 export type CongressOffice = "senate" | "house";
 
-export type CongressMember = {
-  name: string;
-  bioguide: string;
-  state: StateCode;
-  office: CongressOffice;
-  district: number | null;
-  senateClass: number | null;
-  party: string;
-  termStart: string;
-  termEnd: string;
-  url: string | null;
-  fecIds: string[];
-  social: { twitter?: string; facebook?: string; youtube?: string; youtubeId?: string; instagram?: string };
-};
+export type CongressMember = { name: string; bioguide: string; state: StateCode; office: CongressOffice; district: number | null; senateClass: number | null; party: string; termStart: string; termEnd: string; url: string | null;
+  fecIds: string[]; social: { twitter?: string; facebook?: string; youtube?: string; youtubeId?: string; instagram?: string }; };
 
-export type CongressDataset = {
-  source: string;
-  sourceUrl: string;
-  socialSourceUrl: string;
-  projectUrl: string;
-  license: string;
-  retrievedAt: string;
-  members: CongressMember[];
-};
+export type CongressDataset = { source: string; sourceUrl: string; socialSourceUrl: string; projectUrl: string; license: string; retrievedAt: string; members: CongressMember[]; };
 
-type RawTerm = {
-  type?: unknown;
-  start?: unknown;
-  end?: unknown;
-  state?: unknown;
-  district?: unknown;
-  class?: unknown;
-  party?: unknown;
-  url?: unknown;
-};
+type RawTerm = { type?: unknown; start?: unknown; end?: unknown; state?: unknown; district?: unknown; class?: unknown; party?: unknown; url?: unknown; };
 
-type RawLegislator = {
-  id?: { bioguide?: unknown; fec?: unknown };
-  name?: { first?: unknown; last?: unknown; official_full?: unknown; nickname?: unknown; suffix?: unknown };
-  terms?: unknown;
-};
+type RawLegislator = { id?: { bioguide?: unknown; fec?: unknown }; name?: { first?: unknown; last?: unknown; official_full?: unknown; nickname?: unknown; suffix?: unknown }; terms?: unknown; };
 
 type RawSocial = { id?: { bioguide?: unknown }; social?: Record<string, unknown> };
 
-const PARTY_NAMES: Record<string, string> = {
-  Democrat: "Democratic",
-  Democratic: "Democratic",
-  Republican: "Republican",
-  Independent: "Independent",
-  Libertarian: "Libertarian",
-};
+const PARTY_NAMES: Record<string, string> = { Democrat: "Democratic", Democratic: "Democratic", Republican: "Republican", Independent: "Independent", Libertarian: "Libertarian" };
 
 function memberName(name: RawLegislator["name"]): string | null {
   const full = text(name?.official_full);
@@ -71,11 +32,7 @@ function memberName(name: RawLegislator["name"]): string | null {
   return `${first} ${last}${suffix ? ` ${suffix}` : ""}`;
 }
 
-function partyName(value: unknown): string {
-  const raw = text(value);
-  if (!raw) return "Party not listed";
-  return PARTY_NAMES[raw] ?? raw;
-}
+function partyName(value: unknown): string { const raw = text(value); if (!raw) return "Party not listed"; return PARTY_NAMES[raw] ?? raw; }
 
 function socialHandles(row: RawSocial | undefined): CongressMember["social"] {
   const social = row?.social ?? {};
@@ -97,10 +54,7 @@ export function buildCongressDataset(input: { current: unknown; social?: unknown
   const current = Array.isArray(input.current) ? (input.current as RawLegislator[]) : [];
   const socialRows = Array.isArray(input.social) ? (input.social as RawSocial[]) : [];
   const socialById = new Map<string, RawSocial>();
-  for (const row of socialRows) {
-    const id = text(row?.id?.bioguide);
-    if (id) socialById.set(id, row);
-  }
+  for (const row of socialRows) { const id = text(row?.id?.bioguide); if (id) socialById.set(id, row); }
 
   const members: CongressMember[] = [];
   for (const row of current) {
@@ -120,44 +74,18 @@ export function buildCongressDataset(input: { current: unknown; social?: unknown
     if (office === "house" && district == null) continue;
     const senateClass = office === "senate" && typeof term.class === "number" ? term.class : null;
     const fecIds = Array.isArray(row.id?.fec) ? row.id.fec.filter((id): id is string => typeof id === "string") : [];
-    members.push({
-      name,
-      bioguide,
-      state,
-      office,
-      district,
-      senateClass,
-      party: partyName(term.party),
-      termStart: start,
-      termEnd: end,
-      url: httpsUrl(term.url),
-      fecIds,
-      social: socialHandles(socialById.get(bioguide)),
-    });
+    members.push({ name, bioguide, state, office, district, senateClass, party: partyName(term.party), termStart: start, termEnd: end, url: httpsUrl(term.url), fecIds, social: socialHandles(socialById.get(bioguide)) });
   }
 
   members.sort(compareMembers);
-  return {
-    source: LEGISLATORS_SOURCE_NAME,
-    sourceUrl: LEGISLATORS_CURRENT_URL,
-    socialSourceUrl: LEGISLATORS_SOCIAL_URL,
-    projectUrl: LEGISLATORS_PROJECT_URL,
-    license: "CC0-1.0",
-    retrievedAt: input.retrievedAt,
-    members,
-  };
+  return { source: LEGISLATORS_SOURCE_NAME, sourceUrl: LEGISLATORS_CURRENT_URL, socialSourceUrl: LEGISLATORS_SOCIAL_URL, projectUrl: LEGISLATORS_PROJECT_URL, license: "CC0-1.0", retrievedAt: input.retrievedAt, members };
 }
 
 const STATE_ORDER = new Map<string, number>(STATE_CODES.map((code, index) => [code, index]));
 
 function compareMembers(a: CongressMember, b: CongressMember): number {
-  return (
-    (STATE_ORDER.get(a.state) ?? 99) - (STATE_ORDER.get(b.state) ?? 99) ||
-    Number(a.office === "house") - Number(b.office === "house") ||
-    (a.district ?? 0) - (b.district ?? 0) ||
-    (a.senateClass ?? 0) - (b.senateClass ?? 0) ||
-    a.name.localeCompare(b.name, "en")
-  );
+  return ((STATE_ORDER.get(a.state) ?? 99) - (STATE_ORDER.get(b.state) ?? 99) || Number(a.office === "house") - Number(b.office === "house") || (a.district ?? 0) - (b.district ?? 0) || (a.senateClass ?? 0) - (b.senateClass ?? 0) ||
+    a.name.localeCompare(b.name, "en"));
 }
 
 export function datasetProblems(dataset: CongressDataset): string[] {
@@ -166,9 +94,6 @@ export function datasetProblems(dataset: CongressDataset): string[] {
   const representatives = dataset.members.filter((member) => member.office === "house");
   if (senators.length < 90 || senators.length > 100) problems.push(`expected about 100 senators, found ${senators.length}`);
   if (representatives.length < 400 || representatives.length > 435) problems.push(`expected about 435 representatives, found ${representatives.length}`);
-  for (const code of STATE_CODES) {
-    const count = senators.filter((member) => member.state === code).length;
-    if (count > 2) problems.push(`${code} has ${count} senators`);
-  }
+  for (const code of STATE_CODES) { const count = senators.filter((member) => member.state === code).length; if (count > 2) problems.push(`${code} has ${count} senators`); }
   return problems;
 }

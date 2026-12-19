@@ -11,18 +11,10 @@ const BUDGET_MS = 15_000;
 
 export type CompareResult = { status: number; body: CompareSummary & { error?: "rate_limited"; message?: string }; headers?: Record<string, string> };
 
-export type CompareService = {
-  handle(raceId: string, clientKey: string, personIds?: readonly string[], topic?: string): Promise<CompareResult | null>;
-};
+export type CompareService = { handle(raceId: string, clientKey: string, personIds?: readonly string[], topic?: string): Promise<CompareResult | null>; };
 
-export function createCompareService(deps: {
-  summarize: (basis: CompareBasis, budgetMs: number) => Promise<CompareSummary>;
-  limiter: RateLimiter;
-  globalLimiter: RateLimiter;
-  dailyLimiter?: RateLimiter;
-  usesModel?: (basis: CompareBasis) => boolean;
-  now?: () => number;
-}): CompareService {
+export function createCompareService(deps: { summarize: (basis: CompareBasis, budgetMs: number) => Promise<CompareSummary>; limiter: RateLimiter; globalLimiter: RateLimiter; dailyLimiter?: RateLimiter;
+  usesModel?: (basis: CompareBasis) => boolean; now?: () => number; }): CompareService {
   const now = deps.now ?? Date.now;
   const cache = new Map<string, { until: number; body: CompareSummary }>();
   const pending = new Map<string, Promise<CompareResult>>();
@@ -43,15 +35,7 @@ export function createCompareService(deps: {
       if (deps.dailyLimiter && deps.usesModel?.(basis)) {
         const decision = await deps.dailyLimiter.take("daily", now());
         if (!decision.ok) {
-          return {
-            status: 429,
-            body: {
-              ...recordsOnlySummary(basis, DAILY_LIMIT_MESSAGE),
-              error: "rate_limited",
-              message: DAILY_LIMIT_MESSAGE,
-            },
-            headers: { "retry-after": String(decision.retryAfterSeconds) },
-          };
+          return { status: 429, body: { ...recordsOnlySummary(basis, DAILY_LIMIT_MESSAGE), error: "rate_limited", message: DAILY_LIMIT_MESSAGE }, headers: { "retry-after": String(decision.retryAfterSeconds) } };
         }
       }
       const remaining = deadline - now();
@@ -62,8 +46,7 @@ export function createCompareService(deps: {
     });
   }
 
-  return {
-    async handle(raceId, clientKey, personIds, topic) {
+  return { async handle(raceId, clientKey, personIds, topic) {
       const deadline = now() + BUDGET_MS;
       const full = compareBasis(raceId);
       if (!full) return null;
@@ -73,22 +56,12 @@ export function createCompareService(deps: {
       if (!normalized) return compare(basis, clientKey, deadline);
 
       const focused = comparisonOnTopic(basis, normalized);
-      if (candidatesWithEvidence(focused) >= 2) {
-        const result = await compare(focused, clientKey, deadline);
-        if (result.status !== 200 || result.body.mode === "records" || result.body.differ.length || result.body.agree.length) {
-          return result;
-        }
-      }
+      if (candidatesWithEvidence(focused) >= 2) { const result = await compare(focused, clientKey, deadline); if (result.status !== 200 || result.body.mode === "records" || result.body.differ.length || result.body.agree.length) { return result;
+        } }
       const general = await compare(basis, clientKey, deadline);
       return general.status === 200 ? { ...general, body: { ...general.body, notice: REFUSALS.topic } } : general;
-    },
-  };
+    } };
 }
 
-function tooManyRequests(basis: CompareBasis, retryAfterSeconds: number): CompareResult {
-  return {
-    status: 429,
-    body: recordsOnlySummary(basis, "Too many requests. Try again in a minute."),
-    headers: { "retry-after": String(retryAfterSeconds) },
-  };
-}
+function tooManyRequests(basis: CompareBasis, retryAfterSeconds: number): CompareResult { return { status: 429, body: recordsOnlySummary(basis, "Too many requests. Try again in a minute."), headers: { "retry-after": String(retryAfterSeconds) },
+  }; }

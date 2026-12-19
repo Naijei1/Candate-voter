@@ -2,33 +2,8 @@ import { correctionFields, correctionLimit, correctionHistory } from "./correcti
 import { AsyncLocalStorage } from "node:async_hooks";
 import { documentClient } from "../aws/clients";
 import { DynamoDBDocumentClient, GetCommand, QueryCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
-import {
-  CORRECTION_PK_PREFIX,
-  CORRECTIONS_GSI_PK,
-  ENTITY_META_SK,
-  FILING_SK_PREFIX,
-  GSI1,
-  INGEST_PK,
-  INGEST_SK,
-  TABLE_KEYS,
-  TOTALS_INGEST_PK,
-  candidatePk,
-  entityKeys,
-  correctionGsiSk,
-  cycleGsiPk,
-  racePk,
-} from "./keys";
-import {
-  buildSetExpression,
-  fromCandidateItem,
-  fromFilingItem,
-  fromRaceItem,
-  fromWatermarkItem,
-  toCandidateItem,
-  toFilingItem,
-  toRaceItem,
-  toWatermarkItem,
-} from "./mappers";
+import { CORRECTION_PK_PREFIX, CORRECTIONS_GSI_PK, ENTITY_META_SK, FILING_SK_PREFIX, GSI1, INGEST_PK, INGEST_SK, TABLE_KEYS, TOTALS_INGEST_PK, candidatePk, entityKeys, correctionGsiSk, cycleGsiPk, racePk } from "./keys";
+import { buildSetExpression, fromCandidateItem, fromFilingItem, fromRaceItem, fromWatermarkItem, toCandidateItem, toFilingItem, toRaceItem, toWatermarkItem } from "./mappers";
 import { toDirectItem, toOutsideItem } from "../finance/keys";
 import type { FinanceDirect, FinanceOutside, TotalsWatermark } from "../finance/model";
 import { fromDirectItem, fromOutsideItem, fromTotalsWatermark } from "../finance/read";
@@ -38,54 +13,17 @@ import { dropRosterRead, primeRosterRead, rosterCacheKey } from "./roster-cache"
 
 export type CandidateUpsertResult = "applied" | "kept-newer";
 
-export type VoterRepository = {
-  upsertRace(race: Race): Promise<void>;
-  upsertCandidate(candidate: Candidate): Promise<CandidateUpsertResult>;
-  upsertFiling(filing: Filing): Promise<void>;
-  getRace(raceId: string): Promise<Race | null>;
-  listRacesByCycle(cycle: number): Promise<Race[]>;
-  getCandidate(candidateId: string): Promise<Candidate | null>;
-  listCandidatesForRace(raceId: string): Promise<Candidate[]>;
-  listFilingsForCandidate(candidateId: string): Promise<Filing[]>;
-  getWatermark(): Promise<IngestWatermark | null>;
-  saveWatermark(watermark: IngestWatermark): Promise<void>;
-  markCandidateSuperseded(candidateId: string, supersededBy: string): Promise<void>;
-  saveCorrection(correction: StoredCorrection): Promise<void>;
-  listCorrections(limit?: number): Promise<StoredCorrection[]>;
-  updateCorrectionStatus(
-    correctionId: string,
-    status: CorrectionStatus,
-    actor: string,
-    at: string,
-  ): Promise<StoredCorrection | null>;
-  upsertFinanceDirect(row: FinanceDirect): Promise<void>;
-  upsertFinanceOutside(row: FinanceOutside): Promise<void>;
-  listFinance(cycle: number): Promise<{ direct: FinanceDirect[]; outside: FinanceOutside[] }>;
-  getTotalsWatermark(): Promise<TotalsWatermark | null>;
-  saveTotalsWatermark(watermark: TotalsWatermark): Promise<void>;
-};
+export type VoterRepository = Omit<DynamoVoterRepository, "liveReads">;
 
 export type CorrectionStatus = "new" | "reviewing" | "fixed" | "rejected";
 
 export type CorrectionEvent = { at: string; by: string; status: CorrectionStatus; };
 
-export type StoredCorrection = {
-  correctionId: string;
-  raceId: string | null;
-  candidateId: string | null;
-  note: string;
-  createdAt: string;
-  status: CorrectionStatus;
-  statusLog: CorrectionEvent[];
-};
+export type StoredCorrection = { correctionId: string; raceId: string | null; candidateId: string | null; note: string; createdAt: string; status: CorrectionStatus; statusLog: CorrectionEvent[]; };
 
-export function parseCorrectionStatus(value: unknown): CorrectionStatus {
-  if (value === "new" || value === "reviewing" || value === "fixed" || value === "rejected") return value;
-  return "new";
-}
+export function parseCorrectionStatus(value: unknown): CorrectionStatus { if (value === "new" || value === "reviewing" || value === "fixed" || value === "rejected") return value; return "new"; }
 
-const CANDIDATE_MONOTONIC =
-  "attribute_not_exists(#sourceLoadedAt) OR #sourceLoadedAt <= :sourceLoadedAt";
+const CANDIDATE_MONOTONIC = "attribute_not_exists(#sourceLoadedAt) OR #sourceLoadedAt <= :sourceLoadedAt";
 
 type DocumentClient = DynamoDBDocumentClient;
 
@@ -93,358 +31,140 @@ let cached: { client: DocumentClient; tableName: string } | null = null;
 
 const readAbort = new AsyncLocalStorage<AbortSignal>();
 
-export function runWithReadAbort<T>(signal: AbortSignal, work: () => Promise<T>): Promise<T> {
-  return readAbort.run(signal, work);
-}
+export function runWithReadAbort<T>(signal: AbortSignal, work: () => Promise<T>): Promise<T> { return readAbort.run(signal, work); }
 
-export function warmTableReads(): void {
-  if (process.env.NEXT_PHASE === "phase-production-build") return;
-  if (!process.env.AWS_LAMBDA_FUNCTION_NAME && !process.env.AWS_EXECUTION_ENV) return;
-  try {
-    void createDynamoRepository().getWatermark()
-      .catch(() => {});
-  } catch {
-  }
-}
+export function warmTableReads(): void { if (process.env.NEXT_PHASE === "phase-production-build") return; if (!process.env.AWS_LAMBDA_FUNCTION_NAME && !process.env.AWS_EXECUTION_ENV) return; try { void createDynamoRepository().getWatermark().catch(() => {}); } catch { } }
 
 export const DEFAULT_TABLE_NAME = "candate-voter";
 
-export function tableNameFromEnv(
-  env: Record<string, string | undefined> = process.env,
-): string {
-  const name = env.CANDATE_TABLE_NAME?.trim();
-  return name || DEFAULT_TABLE_NAME;
-}
+export function tableNameFromEnv(env: Record<string, string | undefined> = process.env): string { const name = env.CANDATE_TABLE_NAME?.trim(); return name || DEFAULT_TABLE_NAME; }
 
-export function createDynamoRepository(
-  options: { tableName?: string; client?: DocumentClient } = {},
-): VoterRepository {
-  const tableName = options.tableName ?? tableNameFromEnv();
-  const client = options.client ?? getSharedClient();
-  return new DynamoVoterRepository(client, tableName);
-}
+export function createDynamoRepository(options: { tableName?: string; client?: DocumentClient } = {}): VoterRepository { const tableName = options.tableName ?? tableNameFromEnv(); const client = options.client ?? getSharedClient(); return new DynamoVoterRepository(client, tableName); }
 
-function getSharedClient(): DocumentClient {
-  const tableName = tableNameFromEnv();
-  if (cached && cached.tableName === tableName) return cached.client;
-  const client = documentClient(5);
-  cached = { client, tableName };
-  return client;
-}
+function getSharedClient(): DocumentClient { const tableName = tableNameFromEnv(); if (cached && cached.tableName === tableName) return cached.client; const client = documentClient(5); cached = { client, tableName }; return client; }
 
-class DynamoVoterRepository implements VoterRepository {
+class DynamoVoterRepository {
   readonly liveReads = true;
 
-  constructor(
-    private readonly client: DocumentClient,
-    private readonly tableName: string,
-  ) {}
+  constructor(private readonly client: DocumentClient, private readonly tableName: string) {}
 
-  async upsertRace(race: Race): Promise<void> {
-    dropRosterRead(rosterCacheKey("race", race.raceId));
-    await this.update(toRaceItem(race));
-  }
+  async upsertRace(race: Race): Promise<void> { dropRosterRead(rosterCacheKey("race", race.raceId)); await this.update(toRaceItem(race)); }
 
-  async upsertCandidate(candidate: Candidate): Promise<CandidateUpsertResult> {
-    dropRosterRead(rosterCacheKey("candidates", candidate.raceId));
-    try {
-      await this.update(toCandidateItem(candidate), CANDIDATE_MONOTONIC);
-      return "applied";
-    } catch (error) {
-      if (isConditionFailure(error)) return "kept-newer";
-      throw error;
-    }
-  }
+  async upsertCandidate(candidate: Candidate): Promise<CandidateUpsertResult> { dropRosterRead(rosterCacheKey("candidates", candidate.raceId)); try { await this.update(toCandidateItem(candidate), CANDIDATE_MONOTONIC); return "applied"; } catch (error) {
+      if (isConditionFailure(error)) return "kept-newer"; throw error; } }
 
-  async upsertFiling(filing: Filing): Promise<void> {
-    await this.update(toFilingItem(filing));
-  }
+  async upsertFiling(filing: Filing): Promise<void> { await this.update(toFilingItem(filing)); }
 
-  async getRace(raceId: string): Promise<Race | null> {
-    const item = await this.get(entityKeys.race(raceId));
-    const race = item ? fromRaceItem(item) : null;
-    primeRosterRead(rosterCacheKey("race", raceId), race);
-    return race;
-  }
+  async getRace(raceId: string): Promise<Race | null> { const race = await this.get(entityKeys.race(raceId), fromRaceItem); primeRosterRead(rosterCacheKey("race", raceId), race); return race; }
 
-  async listRacesByCycle(cycle: number): Promise<Race[]> {
-    const items = await this.queryIndex(cycleGsiPk(cycle));
-    return decodeRows(items, fromRaceItem).filter(race => raceMatchesCycle(race, cycle));
-  }
+  async listRacesByCycle(cycle: number): Promise<Race[]> { const items = await this.queryIndex(cycleGsiPk(cycle)); return decodeRows(items, fromRaceItem).filter(race => raceMatchesCycle(race, cycle)); }
 
-  async getCandidate(candidateId: string): Promise<Candidate | null> {
-    const item = await this.get(entityKeys.candidate(candidateId));
-    return item ? fromCandidateItem(item) : null;
-  }
+  async getCandidate(candidateId: string): Promise<Candidate | null> { return await this.get(entityKeys.candidate(candidateId), fromCandidateItem); }
 
-  async listCandidatesForRace(raceId: string): Promise<Candidate[]> {
-    const items = await this.queryIndex(racePk(raceId));
-    const candidates = decodeRows(items, fromCandidateItem);
-    primeRosterRead(rosterCacheKey("candidates", raceId), candidates);
-    return candidates;
-  }
+  async listCandidatesForRace(raceId: string): Promise<Candidate[]> { const items = await this.queryIndex(racePk(raceId)); const candidates = decodeRows(items, fromCandidateItem); primeRosterRead(rosterCacheKey("candidates", raceId), candidates); return candidates; }
 
   async listFilingsForCandidate(candidateId: string): Promise<Filing[]> {
-    const items = await this.queryAll({
-      KeyConditionExpression: "#pk = :pk AND begins_with(#sk, :prefix)",
-      ExpressionAttributeNames: { "#pk": TABLE_KEYS.partition, "#sk": TABLE_KEYS.sort },
-      ExpressionAttributeValues: { ":pk": candidatePk(candidateId), ":prefix": FILING_SK_PREFIX },
-    });
+    const items = await this.queryAll({ KeyConditionExpression: "#pk = :pk AND begins_with(#sk, :prefix)", ExpressionAttributeNames: { "#pk": TABLE_KEYS.partition, "#sk": TABLE_KEYS.sort }, ExpressionAttributeValues: { ":pk": candidatePk(candidateId), ":prefix": FILING_SK_PREFIX } });
     return decodeRows(items, fromFilingItem);
   }
 
-  async getWatermark(): Promise<IngestWatermark | null> {
-    const item = await this.get({ pk: INGEST_PK, sk: INGEST_SK }, { consistent: true });
-    const watermark = item ? fromWatermarkItem(item) : null;
-    primeRosterRead(rosterCacheKey("watermark"), watermark);
-    return watermark;
-  }
+  async getWatermark(): Promise<IngestWatermark | null> { const watermark = await this.get({ pk: INGEST_PK, sk: INGEST_SK }, fromWatermarkItem, true); primeRosterRead(rosterCacheKey("watermark"), watermark); return watermark; }
 
-  async saveWatermark(watermark: IngestWatermark): Promise<void> {
-    dropRosterRead(rosterCacheKey("watermark"));
-    await this.update(toWatermarkItem(watermark));
-  }
+  async saveWatermark(watermark: IngestWatermark): Promise<void> { dropRosterRead(rosterCacheKey("watermark")); await this.update(toWatermarkItem(watermark)); }
 
   async saveCorrection(correction: StoredCorrection): Promise<void> {
-    await this.update({
-      pk: `${CORRECTION_PK_PREFIX}${correction.correctionId}`,
-      sk: ENTITY_META_SK,
-      entityType: "correction",
-      correctionId: correction.correctionId,
-      ...(correction.raceId ? { raceId: correction.raceId } : {}),
-      ...(correction.candidateId ? { candidateId: correction.candidateId } : {}),
-      note: correction.note,
-      ...correctionFields(correction),
-      [GSI1.partition]: CORRECTIONS_GSI_PK,
-      [GSI1.sort]: correctionGsiSk(correction.createdAt, correction.correctionId),
-      updatedAt: correction.createdAt,
-    });
+    await this.update({ pk: `${CORRECTION_PK_PREFIX}${correction.correctionId}`, sk: ENTITY_META_SK, entityType: "correction", correctionId: correction.correctionId, ...(correction.raceId ? { raceId: correction.raceId } : {}),
+      ...(correction.candidateId ? { candidateId: correction.candidateId } : {}), note: correction.note, ...correctionFields(correction), [GSI1.partition]: CORRECTIONS_GSI_PK, [GSI1.sort]: correctionGsiSk(correction.createdAt, correction.correctionId), updatedAt: correction.createdAt });
   }
 
   async listCorrections(limit = 50): Promise<StoredCorrection[]> {
     const cap = correctionLimit(limit);
     const signal = readAbort.getStore();
     throwIfAborted(signal);
-    const result = await this.client.send(
-      new QueryCommand({
-        TableName: this.tableName,
-        IndexName: GSI1.name,
-        KeyConditionExpression: "#pk = :pk",
-        ExpressionAttributeNames: { "#pk": GSI1.partition },
-        ExpressionAttributeValues: { ":pk": CORRECTIONS_GSI_PK },
-        ScanIndexForward: false,
-        Limit: cap,
-      }),
-      signal ? { abortSignal: signal } : {},
-    );
-    return (result.Items ?? []).flatMap((item) => {
-      const record = asRecord(item);
-      const correction = record ? correctionFromItem(record) : null;
-      return correction ? [correction] : [];
-    });
+    const result = await this.client.send(new QueryCommand({ TableName: this.tableName, IndexName: GSI1.name, KeyConditionExpression: "#pk = :pk", ExpressionAttributeNames: { "#pk": GSI1.partition }, ExpressionAttributeValues: { ":pk": CORRECTIONS_GSI_PK }, ScanIndexForward: false,
+        Limit: cap }), signal ? { abortSignal: signal } : {});
+    return (result.Items ?? []).flatMap((item) => { const record = asRecord(item); const correction = record ? correctionFromItem(record) : null; return correction ? [correction] : []; });
   }
 
-  async updateCorrectionStatus(
-    correctionId: string,
-    status: CorrectionStatus,
-    actor: string,
-    at: string,
-  ): Promise<StoredCorrection | null> {
-    const item = await this.get(
-      { pk: `${CORRECTION_PK_PREFIX}${correctionId}`, sk: ENTITY_META_SK },
-      { consistent: true },
-    );
-    const current = item ? correctionFromItem(item) : null;
+  async updateCorrectionStatus(correctionId: string, status: CorrectionStatus, actor: string, at: string): Promise<StoredCorrection | null> {
+    const current = await this.get({ pk: `${CORRECTION_PK_PREFIX}${correctionId}`, sk: ENTITY_META_SK }, correctionFromItem, true);
     if (!current) return null;
     const statusLog = correctionHistory(current, { at, by: actor, status });
-    await this.update({
-      pk: `${CORRECTION_PK_PREFIX}${correctionId}`,
-      sk: ENTITY_META_SK,
-      status,
-      statusLog,
-      updatedAt: at,
-    });
+    await this.update({ pk: `${CORRECTION_PK_PREFIX}${correctionId}`, sk: ENTITY_META_SK, status, statusLog, updatedAt: at });
     return { ...current, status, statusLog };
   }
 
-  async upsertFinanceDirect(row: FinanceDirect): Promise<void> {
-    await this.update(toDirectItem(row));
-  }
+  async upsertFinanceDirect(row: FinanceDirect): Promise<void> { await this.update(toDirectItem(row)); }
 
-  async upsertFinanceOutside(row: FinanceOutside): Promise<void> {
-    await this.update(toOutsideItem(row));
-  }
+  async upsertFinanceOutside(row: FinanceOutside): Promise<void> { await this.update(toOutsideItem(row)); }
 
-  async listFinance(cycle: number): Promise<{ direct: FinanceDirect[]; outside: FinanceOutside[] }> {
-    const items = await this.queryIndex(`FINANCE#${cycle}`);
-    return { direct: decodeRows(items, fromDirectItem), outside: decodeRows(items, fromOutsideItem) };
-  }
+  async listFinance(cycle: number): Promise<{ direct: FinanceDirect[]; outside: FinanceOutside[] }> { const items = await this.queryIndex(`FINANCE#${cycle}`); return { direct: decodeRows(items, fromDirectItem), outside: decodeRows(items, fromOutsideItem) }; }
 
-  async getTotalsWatermark(): Promise<TotalsWatermark | null> {
-    const item = await this.get({ pk: TOTALS_INGEST_PK, sk: INGEST_SK }, { consistent: true });
-    return item ? fromTotalsWatermark(item) : null;
-  }
+  async getTotalsWatermark(): Promise<TotalsWatermark | null> { return await this.get({ pk: TOTALS_INGEST_PK, sk: INGEST_SK }, fromTotalsWatermark, true); }
 
   async saveTotalsWatermark(watermark: TotalsWatermark): Promise<void> {
-    await this.update({
-      pk: TOTALS_INGEST_PK,
-      sk: INGEST_SK,
-      entityType: "totalsWatermark",
-      source: watermark.source,
-      lastRunAt: watermark.lastRunAt,
-      lastStatus: watermark.lastStatus,
-      lastError: watermark.lastError,
-      httpStatus: watermark.httpStatus,
-      retryAfterMs: watermark.retryAfterMs,
-      candidatesSeen: watermark.candidatesSeen,
-      directUpserted: watermark.directUpserted,
-      periodsUpserted: watermark.periodsUpserted,
-      outsideUpserted: watermark.outsideUpserted,
-      cursorCycle: watermark.cursorCycle,
-      cursorCandidateId: watermark.cursorCandidateId,
-      updatedAt: watermark.updatedAt,
+    await this.update({ pk: TOTALS_INGEST_PK, sk: INGEST_SK, entityType: "totalsWatermark", source: watermark.source, lastRunAt: watermark.lastRunAt, lastStatus: watermark.lastStatus, lastError: watermark.lastError, httpStatus: watermark.httpStatus, retryAfterMs: watermark.retryAfterMs,
+      candidatesSeen: watermark.candidatesSeen, directUpserted: watermark.directUpserted, periodsUpserted: watermark.periodsUpserted, outsideUpserted: watermark.outsideUpserted, cursorCycle: watermark.cursorCycle, cursorCandidateId: watermark.cursorCandidateId, updatedAt: watermark.updatedAt,
     });
   }
 
-  async markCandidateSuperseded(
-    candidateId: string,
-    supersededBy: string,
-  ): Promise<void> {
-    await this.client.send(
-      new UpdateCommand({
-        TableName: this.tableName,
-        Key: entityKeys.candidate(candidateId),
-        UpdateExpression: "SET #supersededBy = :supersededBy",
-        ExpressionAttributeNames: { "#supersededBy": "supersededBy", "#pk": "pk" },
-        ExpressionAttributeValues: { ":supersededBy": supersededBy },
-        ConditionExpression: "attribute_exists(#pk)",
-      }),
-    );
+  async markCandidateSuperseded(candidateId: string, supersededBy: string): Promise<void> {
+    await this.client.send(new UpdateCommand({ TableName: this.tableName, Key: entityKeys.candidate(candidateId), UpdateExpression: "SET #supersededBy = :supersededBy", ExpressionAttributeNames: { "#supersededBy": "supersededBy", "#pk": "pk" },
+        ExpressionAttributeValues: { ":supersededBy": supersededBy }, ConditionExpression: "attribute_exists(#pk)" }));
   }
 
-  private async update(
-    item: Record<string, unknown>,
-    conditionExpression?: string,
-  ): Promise<void> {
+  private async update(item: Record<string, unknown>, conditionExpression?: string): Promise<void> {
     const { pk, sk, ...attributes } = item;
-    if (typeof pk !== "string" || typeof sk !== "string") {
-      throw new Error("Item is missing pk or sk");
-    }
+    if (typeof pk !== "string" || typeof sk !== "string") { throw new Error("Item is missing pk or sk"); }
     const expression = buildSetExpression(attributes);
-    await this.client.send(
-      new UpdateCommand({
-        TableName: this.tableName,
-        Key: { pk, sk },
-        ...expression,
-        ...(conditionExpression ? { ConditionExpression: conditionExpression } : {}),
-      }),
-    );
+    await this.client.send(new UpdateCommand({ TableName: this.tableName, Key: { pk, sk }, ...expression, ...(conditionExpression ? { ConditionExpression: conditionExpression } : {}) }));
   }
 
-  private async get(
-    key: { pk: string; sk: string },
-    options: { consistent?: boolean } = {},
-  ): Promise<Record<string, unknown> | null> {
+  private async get<T>(key: { pk: string; sk: string }, decode: (row: Record<string, unknown>) => T | null, consistent = false): Promise<T | null> {
     const signal = readAbort.getStore();
     throwIfAborted(signal);
-    const result = await this.client.send(
-      new GetCommand({ TableName: this.tableName, Key: key, ConsistentRead: options.consistent ?? false }),
-      signal ? { abortSignal: signal } : {},
-    );
-    return asRecord(result.Item);
+    const result = await this.client.send(new GetCommand({ TableName: this.tableName, Key: key, ConsistentRead: consistent }), signal ? { abortSignal: signal } : {});
+    const item = asRecord(result.Item);
+    return item ? decode(item) : null;
   }
 
-  private queryIndex(partition: string) {
-    return this.queryAll({
-      IndexName: GSI1.name,
-      KeyConditionExpression: "#gsi1pk = :gsi1pk",
-      ExpressionAttributeNames: { "#gsi1pk": GSI1.partition },
-      ExpressionAttributeValues: { ":gsi1pk": partition },
-    });
-  }
+  private queryIndex(partition: string) { return this.queryAll({ IndexName: GSI1.name, KeyConditionExpression: "#gsi1pk = :gsi1pk", ExpressionAttributeNames: { "#gsi1pk": GSI1.partition }, ExpressionAttributeValues: { ":gsi1pk": partition } }); }
 
-  private async queryAll(input: {
-    IndexName?: string;
-    KeyConditionExpression: string;
-    ExpressionAttributeNames: Record<string, string>;
-    ExpressionAttributeValues: Record<string, unknown>;
-  }): Promise<Record<string, unknown>[]> {
+  private async queryAll(input: { IndexName?: string; KeyConditionExpression: string; ExpressionAttributeNames: Record<string, string>; ExpressionAttributeValues: Record<string, unknown>; }): Promise<Record<string, unknown>[]> {
     const items: Record<string, unknown>[] = [];
     let startKey: Record<string, unknown> | undefined;
     const signal = readAbort.getStore();
     do {
       throwIfAborted(signal);
-      const result = await this.client.send(
-        new QueryCommand({
-          TableName: this.tableName,
-          ...input,
-          ExclusiveStartKey: startKey,
-        }),
-        signal ? { abortSignal: signal } : {},
-      );
-      for (const item of result.Items ?? []) {
-        const record = asRecord(item);
-        if (record) items.push(record);
-      }
+      const result = await this.client.send(new QueryCommand({ TableName: this.tableName, ...input, ExclusiveStartKey: startKey }), signal ? { abortSignal: signal } : {});
+      for (const item of result.Items ?? []) { const record = asRecord(item); if (record) items.push(record); }
       startKey = result.LastEvaluatedKey;
     } while (startKey);
     return items;
   }
 }
 
-function decodeRows<T>(items: Record<string, unknown>[], decode: (item: Record<string, unknown>) => T | null): T[] {
-  return items.map(decode).filter((row): row is T => row !== null);
-}
+function decodeRows<T>(items: Record<string, unknown>[], decode: (item: Record<string, unknown>) => T | null): T[] { return items.map(decode).filter((row): row is T => row !== null); }
 
-export function isLiveRepository(repo: object): boolean {
-  return "liveReads" in repo && (repo as { liveReads?: boolean }).liveReads === true;
-}
+export function isLiveRepository(repo: object): boolean { return "liveReads" in repo && (repo as { liveReads?: boolean }).liveReads === true; }
 
-function throwIfAborted(signal: AbortSignal | undefined): void {
-  if (!signal?.aborted) return;
-  const error = new Error("The operation was aborted");
-  error.name = "AbortError";
-  throw error;
-}
+function throwIfAborted(signal: AbortSignal | undefined): void { if (!signal?.aborted) return; const error = new Error("The operation was aborted"); error.name = "AbortError"; throw error; }
 
 function correctionFromItem(item: Record<string, unknown>): StoredCorrection | null {
   if (typeof item.correctionId !== "string" || typeof item.note !== "string") return null;
-  const createdAt =
-    typeof item.createdAt === "string"
-      ? item.createdAt
-      : typeof item.updatedAt === "string"
-        ? item.updatedAt
-        : null;
+  const createdAt = typeof item.createdAt === "string" ? item.createdAt : typeof item.updatedAt === "string" ? item.updatedAt : null;
   if (!createdAt) return null;
-  return {
-    correctionId: item.correctionId,
-    raceId: typeof item.raceId === "string" ? item.raceId : null,
-    candidateId: typeof item.candidateId === "string" ? item.candidateId : null,
-    note: item.note,
-    createdAt,
-    status: parseCorrectionStatus(item.status),
-    statusLog: readStatusLog(item.statusLog, createdAt),
-  };
+  return { correctionId: item.correctionId, raceId: typeof item.raceId === "string" ? item.raceId : null, candidateId: typeof item.candidateId === "string" ? item.candidateId : null, note: item.note, createdAt, status: parseCorrectionStatus(item.status),
+    statusLog: readStatusLog(item.statusLog, createdAt) };
 }
 
 function readStatusLog(value: unknown, createdAt: string): CorrectionEvent[] {
   if (!Array.isArray(value)) return [{ at: createdAt, by: "public", status: "new" }];
-  const events = value.flatMap((entry) => {
-    if (!entry || typeof entry !== "object") return [];
-    const record = entry as Record<string, unknown>;
-    if (typeof record.at !== "string") return [];
-    return [{ at: record.at, by: typeof record.by === "string" ? record.by : "public", status: parseCorrectionStatus(record.status) }];
-  });
+  const events = value.flatMap((entry) => { if (!entry || typeof entry !== "object") return []; const record = entry as Record<string, unknown>; if (typeof record.at !== "string") return [];
+    return [{ at: record.at, by: typeof record.by === "string" ? record.by : "public", status: parseCorrectionStatus(record.status) }]; });
   return events.length > 0 ? events : [{ at: createdAt, by: "public", status: "new" }];
 }
 
-function asRecord(value: unknown): Record<string, unknown> | null {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  return value as Record<string, unknown>;
-}
+function asRecord(value: unknown): Record<string, unknown> | null { if (!value || typeof value !== "object" || Array.isArray(value)) return null; return value as Record<string, unknown>; }
 
-function isConditionFailure(error: unknown): boolean {
-  return (
-    typeof error === "object" && error !== null && "name" in error && error.name === "ConditionalCheckFailedException"
-  );
-}
+function isConditionFailure(error: unknown): boolean { return (typeof error === "object" && error !== null && "name" in error && error.name === "ConditionalCheckFailedException"); }

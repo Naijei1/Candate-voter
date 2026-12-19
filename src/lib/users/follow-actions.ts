@@ -13,10 +13,7 @@ export async function changeFollow(userId: string, body: Record<string, unknown>
       const alreadyFollows = follows.some((follow) => follow.targetType === targetType && follow.targetId === targetId);
       if (!alreadyFollows && follows.length >= FOLLOW_LIMIT) return "follow_limit";
     }
-    await changeAlertFollows(userId, async () => {
-      if (remove) await deleteFollow(userId, targetType, targetId);
-      else await saveFollow({ userId, targetType, targetId, createdAt: new Date().toISOString() });
-    });
+    await changeAlertFollows(userId, async () => { if (remove) await deleteFollow(userId, targetType, targetId); else await saveFollow({ userId, targetType, targetId, createdAt: new Date().toISOString() }); });
     return "ok";
   });
 }

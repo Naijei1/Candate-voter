@@ -11,16 +11,8 @@ export async function districtMapFor(code: string) {
   const map = outlineMap(code);
   if (!map.districts.length) return null;
   const records = await federalRecordsFor(state);
-  return {
-    viewBox: map.viewBox,
-    districts: map.districts.map(({ district, d, labelX, labelY, bboxW, bboxH, viewWidth, viewHeight }) => {
+  return { viewBox: map.viewBox, districts: map.districts.map(({ district, d, labelX, labelY, bboxW, bboxH, viewWidth, viewHeight }) => {
       const race = records.status === "ok" ? records.races.find((row) => row.office === "house" && row.district === district) : undefined;
-      return {
-        district, d, labelX, labelY,
-        labeled: map.count <= 8 || (bboxW >= viewWidth * 0.05 && bboxH >= viewHeight * 0.05),
-        raceId: race?.raceId,
-        candidates: race?.candidates.map(({ id, name, party }) => ({ id, name, party })) ?? [],
-      };
-    }),
-  };
+      return { district, d, labelX, labelY, labeled: map.count <= 8 || (bboxW >= viewWidth * 0.05 && bboxH >= viewHeight * 0.05), raceId: race?.raceId, candidates: race?.candidates.map(({ id, name, party }) => ({ id, name, party })) ?? [] };
+    }) };
 }

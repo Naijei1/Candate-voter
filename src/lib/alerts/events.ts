@@ -17,32 +17,18 @@ export type SosFiling = { id: string; raceId: string; name: string; filed: strin
 
 function officialUrl(value: unknown, domain: string): string | null {
   if (typeof value !== "string") return null;
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" && (url.hostname === domain || url.hostname.endsWith(`.${domain}`)) ? url.href : null;
-  } catch {
-    return null;
-  }
+  try { const url = new URL(value); return url.protocol === "https:" && (url.hostname === domain || url.hostname.endsWith(`.${domain}`)) ? url.href : null; } catch { return null; }
 }
 
-function candidateTargets(id: string): string[] {
-  const person = kyPerson(id)?.person;
-  return [...new Set([id, ...(person ? [person.id, ...person.alsoFecIds] : [])])].map((value) => `candidate:${value}`);
-}
+function candidateTargets(id: string): string[] { const person = kyPerson(id)?.person; return [...new Set([id, ...(person ? [person.id, ...person.alsoFecIds] : [])])].map((value) => `candidate:${value}`); }
 
 export function fecReportEvents(rows: FinanceDirect[]): AlertEvent[] {
   return rows.flatMap((row) => {
     const { candidateId, raceId, fileNumber, committeeId } = row;
     const name = kyPerson(candidateId)?.person.name ?? row.name;
     const source = officialUrl(row.sourceUrl, "fec.gov");
-    if (row.scope !== "period" || !raceId || !isFederalRaceIdFor(state, raceId) || !name || !source ||
-        !/^C\d{8}$/.test(committeeId ?? "") || !/^\d+$/.test(fileNumber ?? "") || !federalCandidateId.test(candidateId)) return [];
-    return [{
-      id: `fec:${committeeId}:${fileNumber}`,
-      subject: `New FEC report: ${name}`,
-      source,
-      page: withBasePath(`/candidates/${kyPerson(candidateId)?.person.id ?? candidateId}`),
-      follow: [`race:${raceId}`, ...candidateTargets(candidateId)],
+    if (row.scope !== "period" || !raceId || !isFederalRaceIdFor(state, raceId) || !name || !source || !/^C\d{8}$/.test(committeeId ?? "") || !/^\d+$/.test(fileNumber ?? "") || !federalCandidateId.test(candidateId)) return [];
+    return [{ id: `fec:${committeeId}:${fileNumber}`, subject: `New FEC report: ${name}`, source, page: withBasePath(`/candidates/${kyPerson(candidateId)?.person.id ?? candidateId}`), follow: [`race:${raceId}`, ...candidateTargets(candidateId)],
     }];
   });
 }
@@ -77,13 +63,8 @@ export function sosEvents(rows: SosFiling[], roster: PublicCandidate[] = []): Al
     const profile = person?.id ?? candidate?.candidateId;
     const candidateIds = candidate?.alternateFilings.map(({ candidateId }) => candidateId) ?? [];
     if (profile) candidateIds.unshift(profile);
-    return {
-      id: `sos:${row.id}`,
-      subject: `New candidate filing: ${row.name}`,
-      source: row.sourceUrl,
-      page: withBasePath(profile ? `/candidates/${encodeURIComponent(profile)}` : `/races/${row.raceId}`),
-      follow: [...new Set([`race:${row.raceId}`, ...candidateIds.flatMap(candidateTargets)])],
-    };
+    return { id: `sos:${row.id}`, subject: `New candidate filing: ${row.name}`, source: row.sourceUrl, page: withBasePath(profile ? `/candidates/${encodeURIComponent(profile)}` : `/races/${row.raceId}`),
+      follow: [...new Set([`race:${row.raceId}`, ...candidateIds.flatMap(candidateTargets)])] };
   });
 }
 
@@ -101,27 +82,15 @@ export function certifiedEvents(value: unknown): AlertEvent[] {
     const primary = row.election === "primary";
     if (primary && (typeof row.party !== "string" || !row.party)) return [];
     if (row.election != null && row.election !== "general" && !primary) return [];
-    const candidateIds = Array.isArray(row.candidates) ? row.candidates.flatMap((candidate) => {
-      const id = candidate?.candidateId;
-      return typeof id === "string" && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(id) ? [id] : [];
-    }) : [];
+    const candidateIds = Array.isArray(row.candidates) ? row.candidates.flatMap((candidate) => { const id = candidate?.candidateId; return typeof id === "string" && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(id) ? [id] : []; }) : [];
     if (!primary) candidateIds.push(...(kyBallot(raceId)?.people.map(({ id }) => id) ?? []));
-    return [{
-      id: primary ? `certified:${raceId}:primary:${row.party}` : `certified:${raceId}`,
-      subject: "Certified results posted",
-      source,
-      page: withBasePath(`/races/${raceId}`),
-      follow: [...new Set([`race:${raceId}`, ...candidateIds.flatMap(candidateTargets)])],
-    }];
+    return [{ id: primary ? `certified:${raceId}:primary:${row.party}` : `certified:${raceId}`, subject: "Certified results posted", source, page: withBasePath(`/races/${raceId}`),
+      follow: [...new Set([`race:${raceId}`, ...candidateIds.flatMap(candidateTargets)])] }];
   });
 }
 
 export function mergeEvents(events: AlertEvent[]): AlertEvent[] {
   const byId = new Map<string, AlertEvent>();
-  for (const event of events) {
-    const current = byId.get(event.id);
-    if (current) current.follow = [...new Set([...current.follow, ...event.follow])];
-    else byId.set(event.id, { ...event });
-  }
+  for (const event of events) { const current = byId.get(event.id); if (current) current.follow = [...new Set([...current.follow, ...event.follow])]; else byId.set(event.id, { ...event }); }
   return [...byId.values()];
 }

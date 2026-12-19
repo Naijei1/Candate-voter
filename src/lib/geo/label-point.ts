@@ -1,11 +1,6 @@
 export type Point = [number, number];
 
-export function ringArea(ring: Point[]): number {
-  return ring.reduce((area, [x, y], i) => {
-    const [nextX, nextY] = ring[(i + 1) % ring.length];
-    return area + x * nextY - nextX * y;
-  }, 0) / 2;
-}
+export function ringArea(ring: Point[]): number { return ring.reduce((area, [x, y], i) => { const [nextX, nextY] = ring[(i + 1) % ring.length]; return area + x * nextY - nextX * y; }, 0) / 2; }
 
 export function signedDistance([x, y]: Point, polygon: Point[][]): number {
   let inside = false;
@@ -38,16 +33,11 @@ export function labelPoint(polygon: Point[][]): Point {
   while (cells.length) {
     const { x, y, half } = cells.pop()!;
     const distance = signedDistance([x, y], polygon);
-    if (distance > clearance) {
-      best = [x, y];
-      clearance = distance;
-    }
+    if (distance > clearance) { best = [x, y]; clearance = distance; }
     const upper = distance + half * Math.SQRT2;
     if (upper <= (clearance > 0 ? clearance + tolerance : 0) || half <= Number.EPSILON * Math.max(1, Math.abs(x), Math.abs(y))) continue;
     const step = half / 2;
-    for (const dx of [-step, step]) {
-      for (const dy of [-step, step]) cells.push({ x: x + dx, y: y + dy, half: step });
-    }
+    for (const dx of [-step, step]) { for (const dy of [-step, step]) cells.push({ x: x + dx, y: y + dy, half: step }); }
   }
   return best;
 }

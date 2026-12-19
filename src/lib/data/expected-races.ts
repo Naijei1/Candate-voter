@@ -1,34 +1,25 @@
 import type { FederalOffice, Race } from "../types";
-import { buildRaceId, fecContestSearchUrl } from "../fec/map-form2";
-import {
-  HOUSE_SEATS,
-  canonicalRaceId,
-  houseContestJurisdiction,
-  houseContestTitle,
-  houseDistrictCodes,
-  isListedHouseDistrict,
-} from "./at-large";
+import { buildRaceId, fecContestSearchUrl } from "../finance/map-form2";
+import { HOUSE_SEATS, canonicalRaceId, contestFields, houseDistrictCodes, isListedHouseDistrict } from "./at-large";
 import { parseCycle, senateSeatUp } from "./cycles";
-import { stateName } from "./states";
 
 const HOUSE_ID = /^(\d{4})-house-([A-Z]{2})-(\d{2})$/;
 const SENATE_ID = /^(\d{4})-senate-([A-Z]{2})$/;
 
 export type ExpectedRaceFilter = { state?: string | null; office?: FederalOffice | null; };
 
-export function appendExpectedRaces(
-  races: readonly Race[],
-  cycles: readonly number[],
-  filter: ExpectedRaceFilter = {},
-): Race[] {
+export function appendExpectedRaces(races: readonly Race[], cycles: readonly number[], filter: ExpectedRaceFilter = {}): Race[] {
   const byId = new Map<string, Race>();
   for (const race of races) {
     const raceId = canonicalRaceId(race.raceId);
     if (!listedHouseId(raceId)) continue;
     const current = byId.get(raceId);
-    if (!current || (current.empty === true && race.empty !== true)) {
-      byId.set(raceId, race);
-    }
+    if (!current || (current.empty === true && race.empty !== true)) byId.set(raceId, race);
+  }
+
+  function add(cycle: number, state: string, district: string | null) {
+    const raceId = buildRaceId({ cycle, state, district, office: district === null ? "senate" : "house" });
+    if (!byId.has(raceId)) byId.set(raceId, contestStub(cycle, state, district));
   }
 
   const office = filter.office ?? null;
@@ -39,15 +30,9 @@ export function appendExpectedRaces(
       for (const state of states) {
         if (HOUSE_SEATS[state] == null) continue;
         if (office == null || office === "house") {
-          for (const district of houseDistrictCodes(state)) {
-            const raceId = buildRaceId({ office: "house", cycle, state, district });
-            if (!byId.has(raceId)) byId.set(raceId, houseStub(cycle, state, district));
-          }
+          for (const district of houseDistrictCodes(state)) add(cycle, state, district);
         }
-        if ((office == null || office === "senate") && senateSeatUp(state, cycle)) {
-          const raceId = buildRaceId({ office: "senate", cycle, state, district: null });
-          if (!byId.has(raceId)) byId.set(raceId, senateStub(cycle, state));
-        }
+        if ((office == null || office === "senate") && senateSeatUp(state, cycle)) add(cycle, state, null);
       }
     }
   }
@@ -58,62 +43,21 @@ export function appendExpectedRaces(
 export function expectedRaceById(raceId: string): Race | null {
   const canonical = canonicalRaceId(raceId);
   const house = HOUSE_ID.exec(canonical);
-  if (house?.[1] && house[2] && house[3]) {
-    const cycle = Number(house[1]);
-    const state = house[2];
-    const district = house[3];
-    if (!onHouseBallot(cycle)) return null;
-    if (!houseDistrictCodes(state).includes(district)) return null;
-    return houseStub(cycle, state, district);
+  if (house) {
+    const [, year, state, district] = house;
+    if (!onHouseBallot(Number(year)) || !houseDistrictCodes(state).includes(district)) return null;
+    return contestStub(Number(year), state, district);
   }
   const senate = SENATE_ID.exec(canonical);
-  if (senate?.[1] && senate[2]) {
-    const cycle = Number(senate[1]);
-    const state = senate[2];
-    const specialElection = state === "OH" && cycle === 2026;
-    if (!specialElection && !senateSeatUp(state, cycle)) return null;
-    return senateStub(cycle, state);
-  }
-  return null;
+  if (!senate) return null;
+  const [, year, state] = senate;
+  const cycle = Number(year);
+  const specialElection = state === "OH" && cycle === 2026;
+  return specialElection || senateSeatUp(state, cycle) ? contestStub(cycle, state) : null;
 }
 
-function listedHouseId(raceId: string): boolean {
-  const house = HOUSE_ID.exec(raceId);
-  if (!house?.[2] || !house[3]) return true;
-  return isListedHouseDistrict(house[2], house[3]);
-}
+function listedHouseId(raceId: string): boolean { const house = HOUSE_ID.exec(raceId); if (!house?.[2] || !house[3]) return true; return isListedHouseDistrict(house[2], house[3]); }
 
-function onHouseBallot(cycle: number): boolean {
-  return parseCycle(String(cycle)) != null && cycle % 2 === 0;
-}
+function onHouseBallot(cycle: number): boolean { return parseCycle(String(cycle)) != null && cycle % 2 === 0; }
 
-function houseStub(cycle: number, state: string, district: string): Race {
-  return {
-    raceId: buildRaceId({ office: "house", cycle, state, district }),
-    office: "house",
-    cycle,
-    state,
-    district,
-    title: houseContestTitle(state, district),
-    jurisdiction: houseContestJurisdiction(state, district),
-    sourceUrl: fecContestSearchUrl({ office: "house", cycle, state, district }),
-    updatedAt: null,
-    empty: true,
-  };
-}
-
-function senateStub(cycle: number, state: string): Race {
-  const name = stateName(state);
-  return {
-    raceId: buildRaceId({ office: "senate", cycle, state, district: null }),
-    office: "senate",
-    cycle,
-    state,
-    district: null,
-    title: `U.S. Senate, ${name}`,
-    jurisdiction: name,
-    sourceUrl: fecContestSearchUrl({ office: "senate", cycle, state, district: null }),
-    updatedAt: null,
-    empty: true,
-  };
-}
+function contestStub(cycle: number, state: string, district: string | null = null): Race { const contest = { cycle, ...contestFields(state, district) }; return { raceId: buildRaceId(contest), ...contest, sourceUrl: fecContestSearchUrl(contest), updatedAt: null, empty: true }; }

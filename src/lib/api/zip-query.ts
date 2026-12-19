@@ -2,14 +2,9 @@ import { normalizeZip } from "../lookup/zip-view";
 import { queryFields, queryYear } from "./query";
 
 
-export type ZipLookupQuery = {
-  zip: string;
-  year: number;
-};
+export type ZipLookupQuery = { zip: string; year: number; };
 
-export type ZipQueryResult =
-  | { ok: true; query: ZipLookupQuery }
-  | { ok: false; message: string };
+export type ZipQueryResult = { ok: true; query: ZipLookupQuery } | { ok: false; message: string };
 
 export function parseZipLookupQuery(url: URL): ZipQueryResult {
   const parsed = queryFields(url, ["zip", "year", "cycle"], true);

@@ -15,14 +15,10 @@ export function periodLong(start: string, end: string): string {
 
 export { committeeTitle } from "@/lib/core/text";
 
-export function fecId(person: PersonView): string {
-  return person.funding?.candidateId ?? person.id;
-}
+export function fecId(person: PersonView): string { return person.funding?.candidateId ?? person.id; }
 
-export function campaignCommittee(person: PersonView): { committeeId: string; name: string; sourceUrl: string } | null {
-  const row = feed.committees.find((item) => item.candidateId === fecId(person));
-  return row ? { committeeId: row.committeeId, name: committeeTitle(row.name), sourceUrl: row.sourceUrl } : null;
-}
+export function campaignCommittee(person: PersonView): { committeeId: string; name: string; sourceUrl: string } | null { const row = feed.committees.find((item) => item.candidateId === fecId(person));
+  return row ? { committeeId: row.committeeId, name: committeeTitle(row.name), sourceUrl: row.sourceUrl } : null; }
 
 export type ReportRow = { start: string; end: string; receipts: number; fileNumber: string; sourceUrl: string; receiptDate: string | null };
 
@@ -33,14 +29,7 @@ export function reportsFor(person: PersonView): ReportRow[] {
     const key = `${report.start}:${report.end}`;
     const previous = periods.get(key);
     if (previous && (previous.receiptDate ?? "") > (report.receiptDate ?? "")) continue;
-    periods.set(key, {
-      start: report.start,
-      end: report.end,
-      receipts: report.receipts,
-      fileNumber: report.fileNumber,
-      sourceUrl: report.sourceUrl,
-      receiptDate: report.receiptDate ?? null,
-    });
+    periods.set(key, { start: report.start, end: report.end, receipts: report.receipts, fileNumber: report.fileNumber, sourceUrl: report.sourceUrl, receiptDate: report.receiptDate ?? null });
   }
   return [...periods.values()].sort((a, b) => a.end.localeCompare(b.end));
 }
@@ -48,21 +37,11 @@ export function reportsFor(person: PersonView): ReportRow[] {
 export type GiftRow = { name: string; short: string; committeeId: string | null; total: number };
 
 export function latestGifts(person: PersonView): { start: string; end: string; sourceUrl: string; fileNumber: string | null; rows: GiftRow[] } | null {
-  const report = feed.contributions.filter((row) => row.candidateId === fecId(person))
-    .sort((a, b) => b.end.localeCompare(a.end))[0];
+  const report = feed.contributions.filter((row) => row.candidateId === fecId(person)).sort((a, b) => b.end.localeCompare(a.end))[0];
   if (!report || report.committees.length === 0) return null;
   const fileNumber = /\/(\d+)\.fec$/.exec(report.dataUrl ?? "")?.[1] ?? null;
-  return {
-    start: report.start,
-    end: report.end,
-    sourceUrl: report.sourceUrl,
-    fileNumber,
-    rows: [...report.committees].sort((a, b) => b.total - a.total || a.name.localeCompare(b.name))
-      .map((row) => {
-        const name = displayName(row.name);
-        return { name, short: name.split(" (")[0].trim(), committeeId: row.committeeId, total: row.total };
-      }),
-  };
+  return { start: report.start, end: report.end, sourceUrl: report.sourceUrl, fileNumber, rows: [...report.committees].sort((a, b) => b.total - a.total || a.name.localeCompare(b.name)).map((row) => { const name = displayName(row.name);
+        return { name, short: name.split(" (")[0].trim(), committeeId: row.committeeId, total: row.total }; }) };
 }
 
 export type PacGift = { candidateId: string; start: string; end: string; total: number; sourceUrl: string };
@@ -86,14 +65,8 @@ export function pacs(): Pac[] {
   return cachedPacs;
 }
 
-export function pacFor(committeeId: string): Pac | null {
-  return pacs().find((pac) => pac.committeeId === committeeId) ?? null;
-}
+export function pacFor(committeeId: string): Pac | null { return pacs().find((pac) => pac.committeeId === committeeId) ?? null; }
 
-export function pacPath(committeeId: string | null): string | null {
-  return committeeId && pacFor(committeeId) ? `/finance/committees/${committeeId}` : null;
-}
+export function pacPath(committeeId: string | null): string | null { return committeeId && pacFor(committeeId) ? `/finance/committees/${committeeId}` : null; }
 
-export function committeeOwner(committeeId: string): string | null {
-  return feed.committees.find((row) => row.committeeId === committeeId)?.candidateId ?? null;
-}
+export function committeeOwner(committeeId: string): string | null { return feed.committees.find((row) => row.committeeId === committeeId)?.candidateId ?? null; }

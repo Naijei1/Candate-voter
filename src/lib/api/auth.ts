@@ -16,15 +16,9 @@ function warnMissingKey(): void {
   console.error("CANDATE_API_KEY is not set; refusing /api/v1 requests.");
 }
 
-export function authorizeApiRequest(
-  request: Request,
-  env: Record<string, string | undefined>,
-): boolean {
+export function authorizeApiRequest(request: Request, env: Record<string, string | undefined>): boolean {
   const expected = env.CANDATE_API_KEY?.trim() ?? "";
-  if (!expected) {
-    warnMissingKey();
-    return false;
-  }
+  if (!expected) { warnMissingKey(); return false; }
 
   const authorization = request.headers.get("authorization");
   const apiKeyHeader = request.headers.get("x-api-key");
@@ -37,16 +31,9 @@ export function authorizeApiRequest(
     if (!token) return false;
     presented.push(token);
   }
-  if (apiKeyHeader != null) {
-    const value = apiKeyHeader.trim();
-    if (!value) return false;
-    presented.push(value);
-  }
+  if (apiKeyHeader != null) { const value = apiKeyHeader.trim(); if (!value) return false; presented.push(value); }
 
   let ok = presented.length > 0;
-  for (const value of presented) {
-    const match = timingSafeStringEqual(value, expected);
-    ok = ok && match;
-  }
+  for (const value of presented) { const match = timingSafeStringEqual(value, expected); ok = ok && match; }
   return ok;
 }

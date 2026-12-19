@@ -14,7 +14,5 @@ export function outlineMap(postal: string): OutlineMap {
     const first = districts[0];
     const viewBox = first ? `0 0 ${first.viewWidth.toFixed(1)} ${first.viewHeight.toFixed(1)}` : "0 0 1000 640";
     return { viewBox, districts: districts.sort((a, b) => a.district.localeCompare(b.district)), count };
-  } catch {
-    return { viewBox: "0 0 1000 640", districts: [], count };
-  }
+  } catch { return { viewBox: "0 0 1000 640", districts: [], count }; }
 }

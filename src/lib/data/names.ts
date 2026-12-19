@@ -4,32 +4,19 @@ const ROMAN = /^(?:II|III|IV|VI|VII|VIII|IX|XI|XII)$/i;
 const SUFFIX: Record<string, string> = { JR: "Jr.", SR: "Sr." };
 const PARTICLES = new Set(["van", "von", "de", "da", "di", "del", "della", "la", "le", "du"]);
 
-export function isPlaceholderName(value: string | null | undefined): boolean {
-  const text = value?.trim() ?? "";
-  if (!text) return false;
-  const tokens = text.split(/\s+/).filter((token) => token.length > 0);
-  return tokens.length > 0 && tokens.every((token) => isPlaceholderToken(token));
-}
+export function isPlaceholderName(value: string | null | undefined): boolean { const text = value?.trim() ?? ""; if (!text) return false; const tokens = text.split(/\s+/).filter((token) => token.length > 0); return tokens.length > 0 && tokens.every((token) => isPlaceholderToken(token)); }
 
 export function normalizePersonName(value: string | null | undefined): string | null {
   const text = value?.trim() ?? "";
   if (!text) return null;
-  const tokens = text.split(/\s+/).flatMap((token, index, all) => {
-    const normalized = normalizeToken(token, index, all.length);
-    return normalized ? [normalized] : [];
-  });
+  const tokens = text.split(/\s+/).flatMap((token, index, all) => { const normalized = normalizeToken(token, index, all.length); return normalized ? [normalized] : []; });
   if (tokens.length === 0) return null;
   return tokens.join(" ");
 }
 
-export function normalizeFiledName(value: string | null | undefined): string | null {
-  return normalizePersonName(value);
-}
+export function normalizeFiledName(value: string | null | undefined): string | null { return normalizePersonName(value); }
 
-function isPlaceholderToken(token: string): boolean {
-  const core = token.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, "");
-  return PLACEHOLDER.test(core);
-}
+function isPlaceholderToken(token: string): boolean { const core = token.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, ""); return PLACEHOLDER.test(core); }
 
 function normalizeToken(token: string, index: number, count: number): string | null {
   const match = /^([^A-Za-z0-9]*)(.*?)([^A-Za-z0-9]*)$/.exec(token);
@@ -37,14 +24,7 @@ function normalizeToken(token: string, index: number, count: number): string | n
   const [, lead, core, trail] = match;
   if (!core) return null;
   if (PLACEHOLDER.test(core)) return null;
-  if (core.includes("-")) {
-    const parts = core.split("-").flatMap((part) => {
-      const normalized = normalizeCore(part, index, count);
-      return normalized ? [normalized] : [];
-    });
-    if (parts.length === 0) return null;
-    return `${lead}${parts.join("-")}${trail}`;
-  }
+  if (core.includes("-")) { const parts = core.split("-").flatMap((part) => { const normalized = normalizeCore(part, index, count); return normalized ? [normalized] : []; }); if (parts.length === 0) return null; return `${lead}${parts.join("-")}${trail}`; }
   const normalized = normalizeCore(core, index, count);
   if (!normalized) return null;
   return `${lead}${normalized}${trail}`;
@@ -54,11 +34,7 @@ function normalizeCore(core: string, index: number, count: number): string | nul
   if (!core || PLACEHOLDER.test(core)) return null;
   if (INITIALS.test(core)) return core.toUpperCase();
   if (hasMixedCase(core)) return core;
-  if (core.includes("'")) {
-    const parts = core.split("'").map((part) => normalizeCore(part, index, count) ?? "");
-    const joined = parts.join("'").replace(/^'+|'+$/g, "");
-    return joined.length > 0 ? joined : null;
-  }
+  if (core.includes("'")) { const parts = core.split("'").map((part) => normalizeCore(part, index, count) ?? ""); const joined = parts.join("'").replace(/^'+|'+$/g, ""); return joined.length > 0 ? joined : null; }
   const letters = core.replace(/[^A-Za-z]/g, "");
   if (ROMAN.test(letters) && letters.length === core.length) return letters.toUpperCase();
   const suffix = SUFFIX[letters.toUpperCase()];
@@ -66,20 +42,11 @@ function normalizeCore(core: string, index: number, count: number): string | nul
 
   const lower = core.toLowerCase();
   if (index > 0 && index < count - 1 && PARTICLES.has(lower)) return lower;
-  if (letters.length > 0 && letters.length <= 2 && letters.toUpperCase() === letters) {
-    return core.toUpperCase();
-  }
-  if (/^mc[a-z].+/i.test(lower) && lower.length > 3) {
-    return `Mc${lower.charAt(2).toUpperCase()}${lower.slice(3)}`;
-  }
+  if (letters.length > 0 && letters.length <= 2 && letters.toUpperCase() === letters) { return core.toUpperCase(); }
+  if (/^mc[a-z].+/i.test(lower) && lower.length > 3) { return `Mc${lower.charAt(2).toUpperCase()}${lower.slice(3)}`; }
   return titleCase(lower);
 }
 
-function hasMixedCase(value: string): boolean {
-  return /[A-Z]/.test(value) && /[a-z]/.test(value);
-}
+function hasMixedCase(value: string): boolean { return /[A-Z]/.test(value) && /[a-z]/.test(value); }
 
-function titleCase(lower: string): string {
-  if (!lower) return lower;
-  return lower.charAt(0).toUpperCase() + lower.slice(1);
-}
+function titleCase(lower: string): string { if (!lower) return lower; return lower.charAt(0).toUpperCase() + lower.slice(1); }

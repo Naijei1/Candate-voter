@@ -2,7 +2,7 @@ import { runCli } from "./_lib/cli";
 import { candidateStatesFromEnv } from "../src/lib/data/states";
 import { createDynamoRepository } from "../src/lib/data/repository";
 import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
-import { FecClient, fecApiKeyFromEnv, fecHourlyLimitFromEnv } from "../src/lib/fec/client";
+import { FecClient, fecApiKeyFromEnv, fecHourlyLimitFromEnv } from "../src/lib/finance/client";
 import { runIngest } from "../src/lib/ingest/run";
 import type { VoterRepository } from "../src/lib/data/repository";
 

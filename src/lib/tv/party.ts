@@ -2,15 +2,9 @@ export type PartyKey = "rep" | "dem" | "ind" | "lib" | "kp" | "wi" | "oth";
 
 export type PartyInfo = { key: PartyKey; tag: string; name: string; adjective: string; };
 
-const TABLE: Record<PartyKey, PartyInfo> = {
-  rep: { key: "rep", tag: "Republican", name: "Republican", adjective: "Republican" },
-  dem: { key: "dem", tag: "Democratic", name: "Democratic", adjective: "Democratic" },
-  ind: { key: "ind", tag: "Independent", name: "Independent", adjective: "Independent" },
-  lib: { key: "lib", tag: "Libertarian", name: "Libertarian", adjective: "Libertarian" },
-  kp: { key: "kp", tag: "Kentucky Party", name: "Kentucky Party", adjective: "Kentucky Party" },
-  wi: { key: "wi", tag: "Write-in", name: "Write-in", adjective: "Write-in" },
-  oth: { key: "oth", tag: "Other party", name: "Other party", adjective: "Other party" },
-};
+const TABLE: Record<PartyKey, PartyInfo> = { rep: { key: "rep", tag: "Republican", name: "Republican", adjective: "Republican" }, dem: { key: "dem", tag: "Democratic", name: "Democratic", adjective: "Democratic" },
+  ind: { key: "ind", tag: "Independent", name: "Independent", adjective: "Independent" }, lib: { key: "lib", tag: "Libertarian", name: "Libertarian", adjective: "Libertarian" }, kp: { key: "kp", tag: "Kentucky Party", name: "Kentucky Party", adjective: "Kentucky Party" },
+  wi: { key: "wi", tag: "Write-in", name: "Write-in", adjective: "Write-in" }, oth: { key: "oth", tag: "Other party", name: "Other party", adjective: "Other party" } };
 
 export function partyInfo(party: string | null | undefined): PartyInfo {
   const text = (party ?? "").toLowerCase();
@@ -23,22 +17,9 @@ export function partyInfo(party: string | null | undefined): PartyInfo {
   return TABLE.oth;
 }
 
-export function roleLine(party: string | null | undefined): string {
-  const info = partyInfo(party);
-  if (info.key === "wi") return "Write-in candidate";
-  if (info.key === "ind" || info.key === "oth") return `${info.adjective} candidate`;
-  return `${info.adjective} nominee`;
-}
+export function roleLine(party: string | null | undefined): string { const info = partyInfo(party); if (info.key === "wi") return "Write-in candidate"; if (info.key === "ind" || info.key === "oth") return `${info.adjective} candidate`; return `${info.adjective} nominee`; }
 
-export function initials(name: string): string {
-  const words = name.replace(/"[^"]*"/g, " ").replace(/\b[A-Z]\.\s*/g, " ").split(/\s+/).filter(Boolean);
-  if (words.length === 0) return "";
-  const first = words[0][0] ?? "";
-  const last = words.length > 1 ? words[words.length - 1][0] ?? "" : "";
-  return `${first}${last}`.toUpperCase();
-}
+export function initials(name: string): string { const words = name.replace(/"[^"]*"/g, " ").replace(/\b[A-Z]\.\s*/g, " ").split(/\s+/).filter(Boolean); if (words.length === 0) return ""; const first = words[0][0] ?? ""; const last = words.length > 1 ? words[words.length - 1][0] ?? "" : "";
+  return `${first}${last}`.toUpperCase(); }
 
-export function lastName(name: string): string {
-  const words = name.replace(/"[^"]*"/g, " ").split(/\s+/).filter((word) => word && !/^(jr|sr|ii|iii|iv)\.?$/i.test(word));
-  return words[words.length - 1] ?? name;
-}
+export function lastName(name: string): string { const words = name.replace(/"[^"]*"/g, " ").split(/\s+/).filter((word) => word && !/^(jr|sr|ii|iii|iv)\.?$/i.test(word)); return words[words.length - 1] ?? name; }

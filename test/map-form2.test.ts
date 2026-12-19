@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildRaceId, mapForm2Filing } from "../src/lib/fec/map-form2";
-import type { FecForm2Filing } from "../src/lib/fec/types";
+import { buildRaceId, mapForm2Filing } from "../src/lib/finance/map-form2";
+import type { FecForm2Filing } from "../src/lib/finance/types";
 
 const retrievedAt = "2026-10-26T05:00:00.000Z";
 

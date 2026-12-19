@@ -1,7 +1,7 @@
 import { cases, makeCandidate, makeRace, withRepo, memoryRepo } from "./harness";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { FecApiError, FecClient } from "../src/lib/fec/client";
+import { FecApiError, FecClient } from "../src/lib/finance/client";
 import { mapCandidateCycleTotal, mapCommitteeReport, mapScheduleEByCandidate } from "../src/lib/finance/map";
 import { fecImagePdf } from "../src/lib/finance/model";
 import { candidateStatesFromEnv } from "../src/lib/data/states";

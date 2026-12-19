@@ -13,50 +13,17 @@ export type Photo = { src: string; small: string | null; credit: string; sourceU
 
 export type Filing = { date: string; label: string; url: string; listUrl: string };
 
-export type PersonView = {
-  id: string;
-  name: string;
-  party: PartyInfo;
-  role: string;
-  writeIn: boolean;
-  holdsOffice: boolean;
-  raceId: string;
-  photo: Photo | null;
-  oneLine: string | null;
-  website: { url: string; label: string } | null;
-  filing: Filing | null;
-  funding: FundingBreakdown | null;
-};
+export type PersonView = { id: string; name: string; party: PartyInfo; role: string; writeIn: boolean; holdsOffice: boolean; raceId: string; photo: Photo | null; oneLine: string | null; website: { url: string; label: string } | null; filing: Filing | null; funding: FundingBreakdown | null; };
 
-export type RaceView = {
-  raceId: string;
-  office: "senate" | "house";
-  district: string | null;
-  title: string;
-  runningFor: string;
-  short: string;
-  subtitle: string | null;
-  note: string | null;
-  people: PersonView[];
-};
+export type RaceView = { raceId: string; office: "senate" | "house"; district: string | null; title: string; runningFor: string; short: string; subtitle: string | null; note: string | null; people: PersonView[]; };
 
 export { raceTitle } from "@/lib/core/format";
 
-export function raceShort(raceId: string): string {
-  if (raceId.includes("-senate-")) return "Senate";
-  const district = raceId.slice(-2);
-  return district === "00" ? "At-large" : `District ${Number(district)}`;
-}
+export function raceShort(raceId: string): string { if (raceId.includes("-senate-")) return "Senate"; const district = raceId.slice(-2); return district === "00" ? "At-large" : `District ${Number(district)}`; }
 
-function runningFor(raceId: string): string {
-  if (raceId.includes("-senate-")) return "U.S. Senate";
-  const district = raceId.slice(-2);
-  return district === "00" ? "U.S. House, at-large seat" : `U.S. House, District ${Number(district)}`;
-}
+function runningFor(raceId: string): string { if (raceId.includes("-senate-")) return "U.S. Senate"; const district = raceId.slice(-2); return district === "00" ? "U.S. House, at-large seat" : `U.S. House, District ${Number(district)}`; }
 
-function pastTense(note: string): string {
-  return note.replace(/\bis not a candidate\./, "did not run again.").replace(/\bis running for\b/, "ran for");
-}
+function pastTense(note: string): string { return note.replace(/\bis not a candidate\./, "did not run again.").replace(/\bis running for\b/, "ran for"); }
 
 function subtitle(raceId: string, people: readonly KyPerson[], note: string | null): string | null {
   const holder = people.find((person) => person.holdsOffice);
@@ -67,12 +34,7 @@ function subtitle(raceId: string, people: readonly KyPerson[], note: string | nu
   return `Open seat. ${past}`;
 }
 
-function personOrder(a: KyPerson, b: KyPerson): number {
-  const aw = a.role === "write-in" ? 1 : 0;
-  const bw = b.role === "write-in" ? 1 : 0;
-  if (aw !== bw) return aw - bw;
-  return lastName(a.name).localeCompare(lastName(b.name)) || a.name.localeCompare(b.name);
-}
+function personOrder(a: KyPerson, b: KyPerson): number { const aw = a.role === "write-in" ? 1 : 0; const bw = b.role === "write-in" ? 1 : 0; if (aw !== bw) return aw - bw; return lastName(a.name).localeCompare(lastName(b.name)) || a.name.localeCompare(b.name); }
 
 function filingFor(raceId: string, name: string): Filing | null {
   const row = filings.find((item) => item.raceId === raceId && nameKey(item.name) === nameKey(name));
@@ -83,25 +45,9 @@ function filingFor(raceId: string, name: string): Filing | null {
   return { date, label: dayLabel(date), url: row.sourceUrl, listUrl: row.listUrl };
 }
 
-function photoFor(id: string): Photo | null {
-  const row = portraitFor(id);
-  if (!row) return null;
-  return {
-    src: row.src,
-    small: row.src.replace(/\/([^/]+)\.jpg$/, "/sm/$1.webp"),
-    credit: row.credit,
-    sourceUrl: row.sourceUrl,
-    license: row.license,
-  };
-}
+function photoFor(id: string): Photo | null { const row = portraitFor(id); if (!row) return null; return { src: row.src, small: row.src.replace(/\/([^/]+)\.jpg$/, "/sm/$1.webp"), credit: row.credit, sourceUrl: row.sourceUrl, license: row.license }; }
 
-function hostLabel(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return url;
-  }
-}
+function hostLabel(url: string): string { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; } }
 
 const FEDERAL = /^U\.S\. (representative|senator)\b/i;
 
@@ -125,129 +71,57 @@ function view(raceId: string, person: KyPerson): PersonView {
   const profile = profileFor(person.id);
   const filing = filingFor(raceId, person.name);
   const party = partyInfo(person.role === "write-in" ? "Write-in" : person.party);
-  return {
-    id: person.id,
-    name: person.name,
-    party,
-    role: roleLine(person.role === "write-in" ? "Write-in" : person.party),
-    writeIn: person.role === "write-in",
-    holdsOffice: person.holdsOffice,
-    raceId,
-    photo: photoFor(person.id),
-    oneLine: cardLine(raceId, person, profile, filing),
-    website: profile.website ? { url: profile.website.url, label: hostLabel(profile.website.url) } : null,
-    filing,
-    funding: fundingFor(person.fecCandidateId),
-  };
+  return { id: person.id, name: person.name, party, role: roleLine(person.role === "write-in" ? "Write-in" : person.party), writeIn: person.role === "write-in", holdsOffice: person.holdsOffice, raceId, photo: photoFor(person.id), oneLine: cardLine(raceId, person, profile, filing),
+    website: profile.website ? { url: profile.website.url, label: hostLabel(profile.website.url) } : null, filing, funding: fundingFor(person.fecCandidateId) };
 }
 
-function raceIdsFor(state: StateConfig = stateConfig()): string[] {
-  return federalRaceIds(state);
-}
+function raceIdsFor(state: StateConfig = stateConfig()): string[] { return federalRaceIds(state); }
 
 export function raceView(raceId: string): RaceView | null {
   const race = kyBallot(raceId);
   if (!race) return null;
   const sorted = [...race.people].sort(personOrder);
   const senate = raceId.includes("-senate-");
-  return {
-    raceId,
-    office: senate ? "senate" : "house",
-    district: senate ? null : raceId.slice(-2),
-    title: raceTitle(raceId),
-    runningFor: runningFor(raceId),
-    short: raceShort(raceId),
-    subtitle: subtitle(raceId, race.people, race.note),
-    note: race.note ? pastTense(race.note) : null,
-    people: sorted.map((person) => view(raceId, person)),
-  };
+  return { raceId, office: senate ? "senate" : "house", district: senate ? null : raceId.slice(-2), title: raceTitle(raceId), runningFor: runningFor(raceId), short: raceShort(raceId), subtitle: subtitle(raceId, race.people, race.note), note: race.note ? pastTense(race.note) : null,
+    people: sorted.map((person) => view(raceId, person)) };
 }
 
-export function allRaces(state: StateConfig = stateConfig()): RaceView[] {
-  return raceIdsFor(state).flatMap((raceId) => {
-    const race = raceView(raceId);
-    return race ? [race] : [];
-  });
-}
+export function allRaces(state: StateConfig = stateConfig()): RaceView[] { return raceIdsFor(state).flatMap((raceId) => { const race = raceView(raceId); return race ? [race] : []; }); }
 
-export function personView(id: string): (PersonView & { race: RaceView }) | null {
-  const hit = kyPerson(id);
-  if (!hit) return null;
-  const race = raceView(hit.race.raceId);
-  const person = race?.people.find((row) => row.id === hit.person.id);
-  if (!race || !person) return null;
-  return { ...person, race };
-}
+export function personView(id: string): (PersonView & { race: RaceView }) | null { const hit = kyPerson(id); if (!hit) return null; const race = raceView(hit.race.raceId); const person = race?.people.find((row) => row.id === hit.person.id); if (!race || !person) return null;
+  return { ...person, race }; }
 
-export function allPeople(): PersonView[] {
-  return allRaces().flatMap((race) => race.people);
-}
+export function allPeople(): PersonView[] { return allRaces().flatMap((race) => race.people); }
 
-export function mainRival(race: RaceView, id: string): PersonView | null {
-  const others = race.people.filter((person) => person.id !== id);
-  if (others.length === 0) return null;
-  return [...others].sort((a, b) => (b.funding?.receipts ?? -1) - (a.funding?.receipts ?? -1))[0] ?? null;
-}
+export function mainRival(race: RaceView, id: string): PersonView | null { const others = race.people.filter((person) => person.id !== id); if (others.length === 0) return null; return [...others].sort((a, b) => (b.funding?.receipts ?? -1) - (a.funding?.receipts ?? -1))[0] ?? null; }
 
-export function defaultPair(race: RaceView): [PersonView, PersonView] | null {
-  const ranked = [...race.people].sort((a, b) => (b.funding?.receipts ?? -1) - (a.funding?.receipts ?? -1));
-  if (ranked.length < 2) return null;
-  const pair = [ranked[0], ranked[1]];
-  pair.sort((a, b) => race.people.indexOf(a) - race.people.indexOf(b));
-  return [pair[0], pair[1]];
-}
+export function defaultPair(race: RaceView): [PersonView, PersonView] | null { const ranked = [...race.people].sort((a, b) => (b.funding?.receipts ?? -1) - (a.funding?.receipts ?? -1)); if (ranked.length < 2) return null; const pair = [ranked[0], ranked[1]];
+  pair.sort((a, b) => race.people.indexOf(a) - race.people.indexOf(b)); return [pair[0], pair[1]]; }
 
-const OFFICIAL_SOURCE =
-  /\b(clerk|congress legislators|house biography|official house website|house oversight|legislative research|secretary of state|federal election commission|fec\b|state board of elections|membership resolution)/i;
+const OFFICIAL_SOURCE = /\b(clerk|congress legislators|house biography|official house website|house oversight|legislative research|secretary of state|federal election commission|fec\b|state board of elections|membership resolution)/i;
 const CAMPAIGN_SOURCE = /\bcampaign\b/i;
 
-function isOfficialSource(name: string, url?: string): boolean {
-  if (OFFICIAL_SOURCE.test(name)) return true;
-  return Boolean(url && /(\.house\.gov|\.senate\.gov|legislature\.ky\.gov|sos\.ky\.gov|elect\.ky\.gov|fec\.gov)(\/|$)/.test(url));
-}
+function isOfficialSource(name: string, url?: string): boolean { if (OFFICIAL_SOURCE.test(name)) return true; return Boolean(url && /(\.house\.gov|\.senate\.gov|legislature\.ky\.gov|sos\.ky\.gov|elect\.ky\.gov|fec\.gov)(\/|$)/.test(url)); }
 
-function yearsLabel(entry: Pick<CareerEntry, "startYear" | "endYear">): string {
-  return entry.endYear ? `${entry.startYear}–${entry.endYear}` : `since ${entry.startYear}`;
-}
+function yearsLabel(entry: Pick<CareerEntry, "startYear" | "endYear">): string { return entry.endYear ? `${entry.startYear}–${entry.endYear}` : `since ${entry.startYear}`; }
 
 export type FactSource = { label: string; url: string };
 export type Fact = { term: string; text: string; muted?: string; hint?: string; sources: FactSource[] };
 
-export type ClaimGroup = {
-  source: FactSource & { date: string | null };
-  items: Array<{ heading: string; tag?: string; text: string; parts?: Array<{ text: string; muted?: string }> }>;
-};
+export type ClaimGroup = { source: FactSource & { date: string | null }; items: Array<{ heading: string; tag?: string; text: string; parts?: Array<{ text: string; muted?: string }> }>; };
 
-function isCandidacy(entry: CareerEntry): boolean {
-  return /^(write-in )?candidate for\b/i.test(entry.text);
-}
+function isCandidacy(entry: CareerEntry): boolean { return /^(write-in )?candidate for\b/i.test(entry.text); }
 
-function sourcesOf(note: ProfileNote & { secondarySourceName?: string; secondarySourceUrl?: string }): FactSource[] {
-  const list: FactSource[] = [{ label: note.sourceName, url: note.sourceUrl }];
-  if (note.secondarySourceName && note.secondarySourceUrl) list.push({ label: note.secondarySourceName, url: note.secondarySourceUrl });
-  return list;
-}
+function sourcesOf(note: ProfileNote & { secondarySourceName?: string; secondarySourceUrl?: string }): FactSource[] { const list: FactSource[] = [{ label: note.sourceName, url: note.sourceUrl }];
+  if (note.secondarySourceName && note.secondarySourceUrl) list.push({ label: note.secondarySourceName, url: note.secondarySourceUrl }); return list; }
 
-function issueLabel(issueId: string): string {
-  return stanceIssues().find((issue) => issue.id === issueId)?.label ?? issueId;
-}
+function issueLabel(issueId: string): string { return stanceIssues().find((issue) => issue.id === issueId)?.label ?? issueId; }
 
-export function isHouseVote(stance: Stance): boolean {
-  return /roll call/i.test(stance.sourceName) || /clerk\.house\.gov\/Votes/i.test(stance.sourceUrl);
-}
+export function isHouseVote(stance: Stance): boolean { return /roll call/i.test(stance.sourceName) || /clerk\.house\.gov\/Votes/i.test(stance.sourceUrl); }
 
-export function voteChoice(text: string): string | null {
-  const match = /\bvoted (yes|no|present)\b/i.exec(text);
-  return match ? match[1].charAt(0).toUpperCase() + match[1].slice(1).toLowerCase() : null;
-}
+export function voteChoice(text: string): string | null { const match = /\bvoted (yes|no|present)\b/i.exec(text); return match ? match[1].charAt(0).toUpperCase() + match[1].slice(1).toLowerCase() : null; }
 
-export type PersonRecord = {
-  profile: KyProfile;
-  facts: Fact[];
-  claims: ClaimGroup[];
-  missingIssues: string[];
-  stances: Stance[];
-};
+export type PersonRecord = { profile: KyProfile; facts: Fact[]; claims: ClaimGroup[]; missingIssues: string[]; stances: Stance[]; };
 
 export function personRecord(person: PersonView): PersonRecord {
   const profile = profileFor(person.id);
@@ -256,22 +130,10 @@ export function personRecord(person: PersonView): PersonRecord {
   const claimItems: Array<{ source: FactSource & { date: string | null }; item: ClaimGroup["items"][number] }> = [];
 
   const bio = profile.bio;
-  if (bio) {
-    if (/^says\b/i.test(bio.text)) {
-      claimItems.push({ source: { label: bio.sourceName, url: bio.sourceUrl, date: bio.sourceDate }, item: { heading: "About", text: bio.text } });
-    } else {
-      facts.push({ term: "Biography", text: bio.text, sources: sourcesOf(bio) });
-    }
-  }
+  if (bio) { if (/^says\b/i.test(bio.text)) { claimItems.push({ source: { label: bio.sourceName, url: bio.sourceUrl, date: bio.sourceDate }, item: { heading: "About", text: bio.text } }); } else { facts.push({ term: "Biography", text: bio.text, sources: sourcesOf(bio) }); } }
 
-  for (const stance of stances.filter(isHouseVote)) {
-    facts.push({
-      term: `House vote: ${issueLabel(stance.issueId).toLowerCase()}`,
-      text: stance.text,
-      hint: voteChoice(stance.text) ? `Vote: ${voteChoice(stance.text)}` : undefined,
-      sources: [{ label: stance.sourceName, url: stance.sourceUrl }],
-    });
-  }
+  for (const stance of stances.filter(isHouseVote)) { facts.push({ term: `House vote: ${issueLabel(stance.issueId).toLowerCase()}`, text: stance.text, hint: voteChoice(stance.text) ? `Vote: ${voteChoice(stance.text)}` : undefined, sources: [{ label: stance.sourceName, url: stance.sourceUrl }],
+    }); }
 
   const career = profile.career.filter((entry) => !isCandidacy(entry));
   const campaignCareer = career.filter((entry) => CAMPAIGN_SOURCE.test(entry.sourceName) && !isOfficialSource(entry.sourceName, entry.sourceUrl));
@@ -282,39 +144,21 @@ export function personRecord(person: PersonView): PersonRecord {
   for (const entry of serviceFacts) facts.push({ term: "Public service", text: entry.text, muted: `(${yearsLabel(entry)})`, sources: sourcesOf(entry) });
 
   const campaignEducation = profile.education.filter((entry) => CAMPAIGN_SOURCE.test(entry.sourceName) && !isOfficialSource(entry.sourceName, entry.sourceUrl));
-  for (const entry of profile.education.filter((row) => !campaignEducation.includes(row))) {
-    facts.push({ term: "Education", text: entry.text, sources: sourcesOf(entry) });
-  }
+  for (const entry of profile.education.filter((row) => !campaignEducation.includes(row))) { facts.push({ term: "Education", text: entry.text, sources: sourcesOf(entry) }); }
 
   const campaignRows = [...campaignCareer.sort((a, b) => b.startYear - a.startYear), ...campaignEducation];
   if (campaignRows.length > 0) {
     const first = campaignRows[0];
-    claimItems.push({
-      source: { label: first.sourceName, url: first.sourceUrl, date: first.sourceDate },
-      item: {
-        heading: campaignEducation.length > 0 || campaignCareer.length > 0 ? "Career and education" : "Career",
-        tag: "Campaign says",
-        text: "",
-        parts: campaignRows.map((row) => ({ text: row.text, muted: "startYear" in row ? `(${yearsLabel(row as CareerEntry)})` : undefined })),
-      },
-    });
+    claimItems.push({ source: { label: first.sourceName, url: first.sourceUrl, date: first.sourceDate }, item: { heading: campaignEducation.length > 0 || campaignCareer.length > 0 ? "Career and education" : "Career", tag: "Campaign says", text: "",
+        parts: campaignRows.map((row) => ({ text: row.text, muted: "startYear" in row ? `(${yearsLabel(row as CareerEntry)})` : undefined })) } });
   }
 
   const issueOrder = stanceIssues().map((issue) => issue.id);
   const said = stances.filter((stance) => !isHouseVote(stance)).sort((a, b) => issueOrder.indexOf(a.issueId) - issueOrder.indexOf(b.issueId));
-  for (const stance of said) {
-    claimItems.push({
-      source: { label: stance.sourceName, url: stance.sourceUrl, date: stance.sourceDate },
-      item: { heading: issueLabel(stance.issueId), text: stance.text },
-    });
-  }
+  for (const stance of said) { claimItems.push({ source: { label: stance.sourceName, url: stance.sourceUrl, date: stance.sourceDate }, item: { heading: issueLabel(stance.issueId), text: stance.text } }); }
 
   const claims: ClaimGroup[] = [];
-  for (const { source, item } of claimItems) {
-    const last = claims.at(-1);
-    if (last && last.source.url === source.url) last.items.push(item);
-    else claims.push({ source, items: [item] });
-  }
+  for (const { source, item } of claimItems) { const last = claims.at(-1); if (last && last.source.url === source.url) last.items.push(item); else claims.push({ source, items: [item] }); }
 
   const covered = new Set(stances.map((stance) => stance.issueId));
   const missingIssues = stanceIssues().filter((issue) => !covered.has(issue.id)).map((issue) => issue.label);
@@ -326,18 +170,11 @@ export function backgroundParts(person: PersonView): Array<{ says: boolean; text
   const federal = (entry: CareerEntry) => (/^U\.S\. (representative|senator)\b/i.test(entry.text) ? 0 : 1);
   const career = profile.career.filter((entry) => !isCandidacy(entry)).sort((a, b) => federal(a) - federal(b) || b.startYear - a.startYear);
   const checked = career.filter((entry) => !CAMPAIGN_SOURCE.test(entry.sourceName) || isOfficialSource(entry.sourceName, entry.sourceUrl));
-  if (checked.length > 0) {
-    return checked.slice(0, 2).map((entry) => ({ says: false, text: entry.text, muted: `(${yearsLabel(entry)})` }));
-  }
+  if (checked.length > 0) { return checked.slice(0, 2).map((entry) => ({ says: false, text: entry.text, muted: `(${yearsLabel(entry)})` })); }
   const campaign = career.filter((entry) => !checked.includes(entry));
-  if (campaign.length > 0) {
-    return [...campaign].sort((a, b) => a.startYear - b.startYear).slice(0, 2)
-      .map((entry) => ({ says: true, text: entry.text, muted: `(${yearsLabel(entry)})` }));
-  }
+  if (campaign.length > 0) { return [...campaign].sort((a, b) => a.startYear - b.startYear).slice(0, 2).map((entry) => ({ says: true, text: entry.text, muted: `(${yearsLabel(entry)})` })); }
   if (profile.bio) return [{ says: false, text: profile.bio.text }];
   return [];
 }
 
-export function stanceFor(id: string, issueId: string): Stance | null {
-  return stancesFor(id).find((stance) => stance.issueId === issueId) ?? null;
-}
+export function stanceFor(id: string, issueId: string): Stance | null { return stancesFor(id).find((stance) => stance.issueId === issueId) ?? null; }

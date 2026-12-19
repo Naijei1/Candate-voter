@@ -6,7 +6,7 @@ import { buildSetExpression, toWatermarkItem } from "../src/lib/data/mappers";
 import { createDynamoRepository } from "../src/lib/data/repository";
 import { runIngest } from "../src/lib/ingest/run";
 import type { IngestWatermark } from "../src/lib/types";
-import type { FetchedForm2Page } from "../src/lib/fec/client";
+import type { FetchedForm2Page } from "../src/lib/finance/client";
 
 const writtenAt = "2026-10-26T05:00:00.000Z";
 

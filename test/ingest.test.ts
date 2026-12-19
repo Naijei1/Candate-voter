@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { MemoryVoterRepository } from "../src/lib/data/memory-repository";
 import { runIngest } from "../src/lib/ingest/run";
-import type { FetchedForm2Page } from "../src/lib/fec/client";
-import type { FecForm2Filing } from "../src/lib/fec/types";
+import type { FetchedForm2Page } from "../src/lib/finance/client";
+import type { FecForm2Filing } from "../src/lib/finance/types";
 
 const older: FecForm2Filing = { candidate_id: "H4CA12019", candidate_first_name: "Jane", candidate_last_name: "Doe", candidate_office: "H", candidate_party: "DEM", candidate_district: "12", election_state: "CA", election_year: "2026", file_number: 1, load_timestamp: "2026-01-01 00:00:00", pdf_url: "https://docquery.fec.gov/pdf/1.pdf" };
 

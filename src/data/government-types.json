@@ -1,0 +1,43 @@
+[
+  {
+    "id": "county",
+    "label": "County",
+    "plural": "Counties",
+    "categories": [
+      "county"
+    ]
+  },
+  {
+    "id": "municipal",
+    "label": "Municipal",
+    "plural": "Municipal governments",
+    "categories": [
+      "municipal"
+    ]
+  },
+  {
+    "id": "township",
+    "label": "Township",
+    "plural": "Towns and townships",
+    "categories": [
+      "township"
+    ]
+  },
+  {
+    "id": "special",
+    "label": "Special district",
+    "plural": "Special districts",
+    "categories": [
+      "special"
+    ]
+  },
+  {
+    "id": "school",
+    "label": "School district",
+    "plural": "School districts",
+    "categories": [
+      "school",
+      "dependent-school"
+    ]
+  }
+]

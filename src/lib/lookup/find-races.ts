@@ -12,39 +12,22 @@ import type { Race } from "@/lib/types";
 
 async function bestEffortCycleRaces(year: number): Promise<Race[]> {
   let timer: ReturnType<typeof setTimeout> | undefined;
-  try {
-    return await Promise.race([
-      loadStoredRaces(createDynamoRepository(), [year]),
-      new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new Error("ZIP race read timed out")), 1500);
-      }),
-    ]);
-  } catch {
-    return [];
-  } finally {
-    clearTimeout(timer);
-  }
+  try { return await Promise.race([ loadStoredRaces(createDynamoRepository(), [year]), new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("ZIP race read timed out")), 1500); }), ]); } catch { return []; } finally {
+    clearTimeout(timer); }
 }
 
 export async function findRacesByZip(zip: string, year: number): Promise<ZipLookupResult> {
   if (!process.env.CANDATE_API_KEY?.trim()) {
     const code = typeof zip === "string" && normalizeZip(zip);
-    if (!code || !Number.isInteger(year) || year < 1980 || year > 2100) {
-      return { ok: false, reason: "bad_request", message: null };
-    }
+    if (!code || !Number.isInteger(year) || year < 1980 || year > 2100) { return { ok: false, reason: "bad_request", message: null }; }
     try {
       const hit = await censusZipDistricts(code);
       if (!hit) return { ok: false, reason: "not_found", message: null };
       const races = await bestEffortCycleRaces(year);
       return { ok: true, payload: zipLookupBody({ zip: code, year, hit, races }) };
-    } catch {
-      return { ok: false, reason: "unavailable", message: null };
-    }
+    } catch { return { ok: false, reason: "unavailable", message: null }; }
   }
   const incoming = await headers();
-  const origin = originFromHost({
-    host: incoming.get("x-forwarded-host") ?? incoming.get("host"),
-    proto: incoming.get("x-forwarded-proto"),
-  });
+  const origin = originFromHost({ host: incoming.get("x-forwarded-host") ?? incoming.get("host"), proto: incoming.get("x-forwarded-proto") });
   return requestZipLookup({ zip, year, origin });
 }

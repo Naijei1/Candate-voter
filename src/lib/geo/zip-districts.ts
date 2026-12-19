@@ -1,9 +1,8 @@
-import metadata from "../../content/fips.json";
+import metadata from "../../data/fips.json";
 import { HOUSE_SEATS, canonicalDistrict, isSingleSeat } from "../data/at-large";
 import { isPostalState } from "../data/states";
 
-const TIGER =
-  "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Current/MapServer";
+const TIGER = "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Current/MapServer";
 const ZCTA_LAYER = 2;
 const CD_LAYER = 54;
 const STATE_LAYER = 80;
@@ -15,24 +14,14 @@ const MAX_CACHE = 5_000;
 
 const FIPS_TO_POSTAL: Record<string, string> = metadata;
 
-export type ZipDistrictHit = {
-  state: string;
-  districts: string[];
-};
+export type ZipDistrictHit = { state: string; districts: string[]; };
 
-export class ZipLookupError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "ZipLookupError";
-  }
-}
+export class ZipLookupError extends Error { constructor(message: string) { super(message); this.name = "ZipLookupError"; } }
 
 type CacheEntry = { expires: number; hit: ZipDistrictHit | null };
 const cache = new Map<string, CacheEntry>();
 
-export function clearZipDistrictCache(): void {
-  cache.clear();
-}
+export function clearZipDistrictCache(): void { cache.clear(); }
 
 type Feature = { attributes?: Record<string, unknown>; geometry?: unknown };
 
@@ -40,80 +29,30 @@ type StateHit = { postal: string; fips: string };
 
 type CdHit = { fips: string; district: string };
 
-export async function censusZipDistricts(
-  zip: string,
-  fetchImpl: typeof fetch = fetch,
-  now: number = Date.now(),
-  budgetMs: number = LOOKUP_BUDGET_MS,
-): Promise<ZipDistrictHit | null> {
+export async function censusZipDistricts(zip: string, fetchImpl: typeof fetch = fetch, now: number = Date.now(), budgetMs: number = LOOKUP_BUDGET_MS): Promise<ZipDistrictHit | null> {
   const cached = cache.get(zip);
-  if (cached) {
-    if (cached.expires > now) return cached.hit;
-    cache.delete(zip);
-  }
+  if (cached) { if (cached.expires > now) return cached.hit; cache.delete(zip); }
 
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const deadline = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => {
-      controller.abort();
-      reject(new ZipLookupError("Census district lookup timed out"));
-    }, budgetMs);
-  });
+  const deadline = new Promise<never>((_, reject) => { timer = setTimeout(() => { controller.abort(); reject(new ZipLookupError("Census district lookup timed out")); }, budgetMs); });
   const work = lookupDistricts(zip, fetchImpl, controller.signal, now);
-  try {
-    return await Promise.race([work, deadline]);
-  } catch (error) {
-    if (isLookupTimeout(error)) {
-      throw new ZipLookupError("Census district lookup timed out");
-    }
-    throw error;
-  } finally {
-    if (timer) clearTimeout(timer);
-    void work.catch(() => {});
-    void deadline.catch(() => {});
-  }
+  try { return await Promise.race([work, deadline]); } catch (error) { if (isLookupTimeout(error)) { throw new ZipLookupError("Census district lookup timed out"); } throw error; } finally { if (timer) clearTimeout(timer);
+    void work.catch(() => {}); void deadline.catch(() => {}); }
 }
 
-async function lookupDistricts(
-  zip: string,
-  fetchImpl: typeof fetch,
-  signal: AbortSignal,
-  now: number,
-): Promise<ZipDistrictHit | null> {
-  const zcta = await readJson(
-    await fetchImpl(zctaUrl(zip), { signal, headers: jsonHeaders(), cache: "no-store" }),
-  );
+async function lookupDistricts(zip: string, fetchImpl: typeof fetch, signal: AbortSignal, now: number): Promise<ZipDistrictHit | null> {
+  const zcta = await readJson(await fetchImpl(zctaUrl(zip), { signal, headers: jsonHeaders(), cache: "no-store" }));
   const feature = featuresOf(zcta)[0];
-  if (!feature) {
-    remember(zip, null, now + MISS_TTL_MS);
-    return null;
-  }
+  if (!feature) { remember(zip, null, now + MISS_TTL_MS); return null; }
   const geometry = feature.geometry;
-  if (!geometry || typeof geometry !== "object") {
-    throw new ZipLookupError("Census ZCTA response did not include a boundary");
-  }
+  if (!geometry || typeof geometry !== "object") { throw new ZipLookupError("Census ZCTA response did not include a boundary"); }
 
   const point = pointOf(feature);
   const headers = jsonHeaders();
-  const statePromise = point
-    ? fetchImpl(stateUrl(point), { signal, headers, cache: "no-store" }).then(readJson)
-    : Promise.resolve(null);
-  const cdPromise = fetchImpl(cdUrl(), {
-    method: "POST",
-    signal,
-    cache: "no-store",
-    headers: { ...headers, "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      geometry: JSON.stringify(geometry),
-      geometryType: "esriGeometryPolygon",
-      inSR: "4326",
-      spatialRel: "esriSpatialRelIntersects",
-      outFields: "STATE,CD120,GEOID",
-      returnGeometry: "false",
-      f: "json",
-    }),
-  }).then(readJson);
+  const statePromise = point ? fetchImpl(stateUrl(point), { signal, headers, cache: "no-store" }).then(readJson) : Promise.resolve(null);
+  const cdPromise = fetchImpl(layerUrl(CD_LAYER), { method: "POST", signal, cache: "no-store", headers: { ...headers, "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ geometry: JSON.stringify(geometry),
+      geometryType: "esriGeometryPolygon", inSR: "4326", spatialRel: "esriSpatialRelIntersects", outFields: "STATE,CD120,GEOID", returnGeometry: "false", f: "json" }) }).then(readJson);
   const [stateBody, cdBody] = await Promise.all([statePromise, cdPromise]);
 
   const hit = resolveDistricts(stateOf(stateBody), cdsOf(cdBody));
@@ -121,35 +60,14 @@ async function lookupDistricts(
   return hit;
 }
 
-function isLookupTimeout(error: unknown): boolean {
-  if (!(error instanceof Error)) return false;
-  return (
-    error.name === "AbortError" ||
-    error.name === "TimeoutError" ||
-    error.message === "Census district lookup timed out"
-  );
-}
+function isLookupTimeout(error: unknown): boolean { if (!(error instanceof Error)) return false; return (error.name === "AbortError" || error.name === "TimeoutError" || error.message === "Census district lookup timed out"); }
 
-export function resolveDistricts(
-  state: StateHit | "conflict" | "unresolved" | null,
-  cds: readonly CdHit[],
-): ZipDistrictHit | null {
+export function resolveDistricts(state: StateHit | "conflict" | "unresolved" | null, cds: readonly CdHit[]): ZipDistrictHit | null {
   if (state === "conflict" || state === "unresolved") return null;
-  if (state) {
-    return hitFor(
-      state.postal,
-      cds.filter((cd) => cd.fips === state.fips),
-    );
-  }
+  if (state) { return hitFor(state.postal, cds.filter((cd) => cd.fips === state.fips)); }
 
   const byPostal = new Map<string, CdHit[]>();
-  for (const cd of cds) {
-    const postal = FIPS_TO_POSTAL[cd.fips];
-    if (!postal) continue;
-    const group = byPostal.get(postal);
-    if (group) group.push(cd);
-    else byPostal.set(postal, [cd]);
-  }
+  for (const cd of cds) { const postal = FIPS_TO_POSTAL[cd.fips]; if (!postal) continue; const group = byPostal.get(postal); if (group) group.push(cd); else byPostal.set(postal, [cd]); }
   if (byPostal.size !== 1) return null;
   const [postal, group] = [...byPostal.entries()][0] ?? [];
   if (!postal || !group) return null;
@@ -159,10 +77,7 @@ export function resolveDistricts(
 function hitFor(postal: string, cds: readonly CdHit[]): ZipDistrictHit | null {
   if (!isPostalState(postal)) return null;
   const districts = new Set<string>();
-  for (const cd of cds) {
-    const district = houseDistrict(postal, cd.district);
-    if (district) districts.add(district);
-  }
+  for (const cd of cds) { const district = houseDistrict(postal, cd.district); if (district) districts.add(district); }
   if (districts.size === 0) return null;
   return { state: postal, districts: [...districts].sort() };
 }
@@ -196,31 +111,16 @@ function stateOf(body: unknown): StateHit | "conflict" | "unresolved" | null {
 
 function cdsOf(body: unknown): CdHit[] {
   const cds: CdHit[] = [];
-  for (const feature of featuresOf(body)) {
-    const fips = fipsOf(attr(feature, "STATE"));
-    const district = attr(feature, "CD120") ?? geoidDistrict(attr(feature, "GEOID"));
-    if (!fips || !district) continue;
-    cds.push({ fips, district });
-  }
+  for (const feature of featuresOf(body)) { const fips = fipsOf(attr(feature, "STATE")); const district = attr(feature, "CD120") ?? geoidDistrict(attr(feature, "GEOID")); if (!fips || !district) continue; cds.push({ fips, district }); }
   return cds;
 }
 
-function geoidDistrict(geoid: string | null): string | null {
-  if (!geoid || geoid.length < 2) return null;
-  return geoid.slice(-2);
-}
+function geoidDistrict(geoid: string | null): string | null { if (!geoid || geoid.length < 2) return null; return geoid.slice(-2); }
 
-function fipsOf(value: string | null): string | null {
-  if (!value || !/^\d{1,2}$/.test(value)) return null;
-  return value.padStart(2, "0");
-}
+function fipsOf(value: string | null): string | null { if (!value || !/^\d{1,2}$/.test(value)) return null; return value.padStart(2, "0"); }
 
-function pointOf(feature: Feature): { lat: number; lon: number } | null {
-  const lat = Number(attr(feature, "INTPTLAT"));
-  const lon = Number(attr(feature, "INTPTLON"));
-  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
-  return { lat, lon };
-}
+function pointOf(feature: Feature): { lat: number; lon: number } | null { const lat = Number(attr(feature, "INTPTLAT")); const lon = Number(attr(feature, "INTPTLON")); if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  return { lat, lon }; }
 
 function featuresOf(body: unknown): Feature[] {
   if (!body || typeof body !== "object") return [];
@@ -238,62 +138,22 @@ function attr(feature: Feature, name: string): string | null {
 }
 
 async function readJson(response: Response): Promise<unknown> {
-  if (!response.ok) {
-    throw new ZipLookupError(`Census district lookup returned HTTP ${response.status}`);
-  }
+  if (!response.ok) { throw new ZipLookupError(`Census district lookup returned HTTP ${response.status}`); }
   let body: unknown;
-  try {
-    body = await response.json();
-  } catch {
-    throw new ZipLookupError("Census district lookup returned invalid JSON");
-  }
-  if (body && typeof body === "object" && "error" in body) {
-    throw new ZipLookupError("Census district lookup rejected the query");
-  }
+  try { body = await response.json(); } catch { throw new ZipLookupError("Census district lookup returned invalid JSON"); }
+  if (body && typeof body === "object" && "error" in body) { throw new ZipLookupError("Census district lookup rejected the query"); }
   return body;
 }
 
-function zctaUrl(zip: string): string {
-  return layerUrl(ZCTA_LAYER, {
-    where: `ZCTA5='${zip}'`,
-    outFields: "ZCTA5,INTPTLAT,INTPTLON",
-    returnGeometry: "true",
-    outSR: "4326",
-    geometryPrecision: "4",
-    f: "json",
-  });
-}
+function zctaUrl(zip: string): string { return layerUrl(ZCTA_LAYER, { where: `ZCTA5='${zip}'`, outFields: "ZCTA5,INTPTLAT,INTPTLON", returnGeometry: "true", outSR: "4326", geometryPrecision: "4", f: "json" }); }
 
 function stateUrl(point: { lat: number; lon: number }): string {
-  return layerUrl(STATE_LAYER, {
-    geometry: JSON.stringify({ x: point.lon, y: point.lat }),
-    geometryType: "esriGeometryPoint",
-    inSR: "4326",
-    spatialRel: "esriSpatialRelIntersects",
-    outFields: "STATE,STUSAB",
-    returnGeometry: "false",
-    f: "json",
+  return layerUrl(STATE_LAYER, { geometry: JSON.stringify({ x: point.lon, y: point.lat }), geometryType: "esriGeometryPoint", inSR: "4326", spatialRel: "esriSpatialRelIntersects", outFields: "STATE,STUSAB", returnGeometry: "false", f: "json",
   });
 }
 
-function cdUrl(): string {
-  return `${TIGER}/${CD_LAYER}/query`;
-}
+function layerUrl(layer: number, params: Record<string, string> = {}): string { const url = new URL(`${TIGER}/${layer}/query`); url.search = new URLSearchParams(params).toString(); return url.toString(); }
 
-function layerUrl(layer: number, params: Record<string, string>): string {
-  const url = new URL(`${TIGER}/${layer}/query`);
-  for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
-  return url.toString();
-}
+function jsonHeaders(): HeadersInit { return { accept: "application/json", "user-agent": "candate-voter" }; }
 
-function jsonHeaders(): HeadersInit {
-  return { accept: "application/json", "user-agent": "candate-voter" };
-}
-
-function remember(zip: string, hit: ZipDistrictHit | null, expires: number): void {
-  if (cache.size >= MAX_CACHE) {
-    const oldest = cache.keys().next().value;
-    if (oldest) cache.delete(oldest);
-  }
-  cache.set(zip, { expires, hit });
-}
+function remember(zip: string, hit: ZipDistrictHit | null, expires: number): void { if (cache.size >= MAX_CACHE) { const oldest = cache.keys().next().value; if (oldest) cache.delete(oldest); } cache.set(zip, { expires, hit }); }

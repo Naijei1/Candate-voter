@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { FecApiError, FecClient } from "../src/lib/fec/client";
+import { FecApiError, FecClient } from "../src/lib/finance/client";
 
 const API_KEY = "super-secret-key";
 

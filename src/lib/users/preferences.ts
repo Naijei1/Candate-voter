@@ -4,9 +4,7 @@ import { stanceIssues } from "../site/stances";
 
 const issueIds = new Set(stanceIssues().map(({ id }) => id));
 
-export function validIssues(input: unknown): string[] {
-  return Array.isArray(input) ? [...new Set(input.filter((id): id is string => typeof id === "string" && issueIds.has(id)))] : [];
-}
+export function validIssues(input: unknown): string[] { return Array.isArray(input) ? [...new Set(input.filter((id): id is string => typeof id === "string" && issueIds.has(id)))] : []; }
 
 export function kyPlace(input: unknown): Preferences["geography"] {
   const place = sanitizePlace(input);

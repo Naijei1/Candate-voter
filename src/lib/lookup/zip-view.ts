@@ -12,59 +12,30 @@ const RACE_ID = /^(\d{4})-(president|senate-[A-Z]{2}|house-[A-Z]{2}-\d{2})$/;
 
 export type ZipLookupPayload = ZipLookupResponse;
 
-export type ZipLookupFailureReason =
-  | "timeout"
-  | "unavailable"
-  | "not_found"
-  | "bad_request"
-  | "bad_response";
+export type ZipLookupFailureReason = "timeout" | "unavailable" | "not_found" | "bad_request" | "bad_response";
 
-export type ZipLookupResult =
-  | { ok: true; payload: ZipLookupPayload }
-  | { ok: false; reason: ZipLookupFailureReason; message: string | null };
+export type ZipLookupResult = { ok: true; payload: ZipLookupPayload } | { ok: false; reason: ZipLookupFailureReason; message: string | null };
 
 export type ZipRaceSlot = { raceId: string; office: "senate" | "house"; district: string | null; race: Race | null; };
 
-export function settleZipLookup(
-  lookup: Promise<ZipLookupResult>,
-  timeoutMs = ZIP_LOOKUP_TIMEOUT_MS,
-): Promise<ZipLookupResult> {
+export function settleZipLookup(lookup: Promise<ZipLookupResult>, timeoutMs = ZIP_LOOKUP_TIMEOUT_MS): Promise<ZipLookupResult> {
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const timedOut = new Promise<ZipLookupResult>((resolve) => {
-    timer = setTimeout(() => {
-      resolve({ ok: false, reason: "timeout", message: null });
-    }, timeoutMs);
-  });
-  const guarded = lookup.then(
-    (result) => result,
-    () => ({ ok: false as const, reason: "unavailable" as const, message: null }),
-  );
-  return Promise.race([guarded, timedOut]).finally(() => {
-    if (timer) clearTimeout(timer);
-  });
+  const timedOut = new Promise<ZipLookupResult>((resolve) => { timer = setTimeout(() => { resolve({ ok: false, reason: "timeout", message: null }); }, timeoutMs); });
+  const guarded = lookup.then((result) => result, () => ({ ok: false as const, reason: "unavailable" as const, message: null }));
+  return Promise.race([guarded, timedOut]).finally(() => { if (timer) clearTimeout(timer); });
 }
 
-export function normalizeZip(input: string): string | null {
-  const match = ZIP.exec(input.trim());
-  return match?.[1] ?? null;
-}
+export function normalizeZip(input: string): string | null { const match = ZIP.exec(input.trim()); return match?.[1] ?? null; }
 
 export function zipLookupErrorCopy(result: Extract<ZipLookupResult, { ok: false }>): string {
-  if (result.reason === "not_found") {
-    return withZipNextStep(result.message ?? "No House district is published for that ZIP.");
-  }
-  if (result.reason === "bad_request") {
-    return withZipNextStep(result.message ?? "Enter a 5-digit ZIP code.");
-  }
+  if (result.reason === "not_found") { return withZipNextStep(result.message ?? "No House district is published for that ZIP."); }
+  if (result.reason === "bad_request") { return withZipNextStep(result.message ?? "Enter a 5-digit ZIP code."); }
   if (result.reason === "timeout") return "That lookup took too long.";
   if (result.reason === "bad_response") return "The lookup didn't return races we can show.";
   return "ZIP lookup isn't available right now.";
 }
 
-function withZipNextStep(message: string): string {
-  const text = message.trim().replace(/[.]+$/, "");
-  return `${text}. Check the ZIP or pick a state below.`;
-}
+function withZipNextStep(message: string): string { const text = message.trim().replace(/[.]+$/, ""); return `${text}. Check the ZIP or pick a state below.`; }
 
 export function parseZipLookup(value: unknown): ZipLookupPayload | null {
   if (!value || typeof value !== "object") return null;
@@ -77,13 +48,7 @@ export function parseZipLookup(value: unknown): ZipLookupPayload | null {
   if (row.year < 1980 || row.year > 2100) return null;
 
   let state: string | null = null;
-  if (typeof row.state === "string") {
-    const postal = row.state.trim().toUpperCase();
-    if (!isPostalState(postal)) return null;
-    state = postal;
-  } else if (row.state != null) {
-    return null;
-  }
+  if (typeof row.state === "string") { const postal = row.state.trim().toUpperCase(); if (!isPostalState(postal)) return null; state = postal; } else if (row.state != null) { return null; }
 
   if (!Array.isArray(row.districts)) return null;
   const districts: ZipLookupResponse["districts"] = [];
@@ -97,46 +62,25 @@ export function parseZipLookup(value: unknown): ZipLookupPayload | null {
   }
 
   let senateRaceId: string | null = null;
-  if (typeof row.senateRaceId === "string") {
-    if (!SENATE_ID.test(row.senateRaceId)) return null;
-    senateRaceId = row.senateRaceId;
-  } else if (row.senateRaceId != null) {
-    return null;
-  }
+  if (typeof row.senateRaceId === "string") { if (!SENATE_ID.test(row.senateRaceId)) return null; senateRaceId = row.senateRaceId; } else if (row.senateRaceId != null) { return null; }
 
   if (!Array.isArray(row.raceIds)) return null;
   const raceIds: string[] = [];
-  for (const id of row.raceIds) {
-    if (typeof id !== "string" || !RACE_ID.test(id)) continue;
-    raceIds.push(id);
-  }
+  for (const id of row.raceIds) { if (typeof id !== "string" || !RACE_ID.test(id)) continue; raceIds.push(id); }
 
   if (row.races != null && !Array.isArray(row.races)) return null;
   const races: Race[] = [];
-  if (Array.isArray(row.races)) {
-    for (const item of row.races) {
-      const race = parseRace(item);
-      if (race) races.push(race);
-    }
-  }
+  if (Array.isArray(row.races)) { for (const item of row.races) { const race = parseRace(item); if (race) races.push(race); } }
 
   return versioned({ zip, year: row.year, state, districts, senateRaceId, raceIds, races });
 }
 
-export function zipRaceSlots(
-  loaded: readonly Race[],
-  payload: ZipLookupPayload,
-): ZipRaceSlot[] {
+export function zipRaceSlots(loaded: readonly Race[], payload: ZipLookupPayload): ZipRaceSlot[] {
   const stored = new Map<string, Race>();
   for (const race of loaded) stored.set(race.raceId, race);
-  for (const race of payload.races) {
-    if (!stored.has(race.raceId)) stored.set(race.raceId, race);
-  }
+  for (const race of payload.races) { if (!stored.has(race.raceId)) stored.set(race.raceId, race); }
   const districtByRace = new Map(payload.districts.map((item) => [item.raceId, item.district]));
-  const ids =
-    payload.raceIds.length > 0
-      ? payload.raceIds
-      : [...(payload.senateRaceId ? [payload.senateRaceId] : []), ...payload.districts.map((item) => item.raceId)];
+  const ids = payload.raceIds.length > 0 ? payload.raceIds : [...(payload.senateRaceId ? [payload.senateRaceId] : []), ...payload.districts.map((item) => item.raceId)];
 
   const slots: ZipRaceSlot[] = [];
   const seen = new Set<string>();
@@ -146,14 +90,9 @@ export function zipRaceSlots(
     const office = slotOffice(raceId, known);
     if (!office) continue;
     seen.add(raceId);
-    const district =
-      office === "house" ? (districtByRace.get(raceId) ?? known?.district ?? districtFromId(raceId)) : null;
+    const district = office === "house" ? (districtByRace.get(raceId) ?? known?.district ?? districtFromId(raceId)) : null;
     if (office === "house" && !district) continue;
-    if (
-      isBogusAtLargeContest({ raceId, office, state: payload.state, district })
-    ) {
-      continue;
-    }
+    if (isBogusAtLargeContest({ raceId, office, state: payload.state, district })) { continue; }
     slots.push({ raceId, office, district, race: known });
   }
   return slots;
@@ -161,9 +100,7 @@ export function zipRaceSlots(
 
 export function zipSlotTitle(slot: ZipRaceSlot, state: string | null): string {
   if (slot.race?.title) return slot.race.title;
-  if (slot.office === "senate") {
-    return state ? `U.S. Senate, ${stateName(state)}` : "U.S. Senate";
-  }
+  if (slot.office === "senate") { return state ? `U.S. Senate, ${stateName(state)}` : "U.S. Senate"; }
   if (slot.district && state) return houseContestTitle(state, slot.district);
   return "U.S. House";
 }
@@ -176,9 +113,7 @@ function slotOffice(raceId: string, known: Race | null): "senate" | "house" | nu
   return null;
 }
 
-function districtFromId(raceId: string): string | null {
-  return HOUSE_ID.exec(raceId)?.[3] ?? null;
-}
+function districtFromId(raceId: string): string | null { return HOUSE_ID.exec(raceId)?.[3] ?? null; }
 
 function parseRace(value: unknown): Race | null {
   if (!value || typeof value !== "object") return null;
@@ -187,20 +122,9 @@ function parseRace(value: unknown): Race | null {
   if (!isOffice(row.office)) return null;
   if (typeof row.title !== "string" || row.title.trim().length === 0) return null;
   const state = typeof row.state === "string" && isPostalState(row.state) ? row.state : null;
-  return {
-    raceId: row.raceId,
-    office: row.office,
-    cycle: typeof row.cycle === "number" ? row.cycle : null,
-    state,
-    district: typeof row.district === "string" ? row.district : null,
-    title: row.title.trim(),
-    jurisdiction: typeof row.jurisdiction === "string" ? row.jurisdiction : "",
-    sourceUrl: typeof row.sourceUrl === "string" ? row.sourceUrl : null,
-    updatedAt: typeof row.updatedAt === "string" ? row.updatedAt : null,
-    ...(row.empty === true ? { empty: true as const } : {}),
-  };
+  return { raceId: row.raceId, office: row.office, cycle: typeof row.cycle === "number" ? row.cycle : null, state, district: typeof row.district === "string" ? row.district : null, title: row.title.trim(),
+    jurisdiction: typeof row.jurisdiction === "string" ? row.jurisdiction : "", sourceUrl: typeof row.sourceUrl === "string" ? row.sourceUrl : null, updatedAt: typeof row.updatedAt === "string" ? row.updatedAt : null,
+    ...(row.empty === true ? { empty: true as const } : {}) };
 }
 
-function isOffice(value: unknown): value is FederalOffice {
-  return value === "president" || value === "senate" || value === "house";
-}
+function isOffice(value: unknown): value is FederalOffice { return value === "president" || value === "senate" || value === "house"; }

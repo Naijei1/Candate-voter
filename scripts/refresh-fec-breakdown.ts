@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import feed from "../data/ky-fec-feed-finance.json";
 import { breakdownFromTotals, type FundingBreakdown } from "../src/lib/finance/breakdown";
-import { FecClient, fecApiKeyFromEnv } from "../src/lib/fec/client";
+import { FecClient, fecApiKeyFromEnv } from "../src/lib/finance/client";
 import { stateConfig } from "../src/lib/states";
 
 const OUT = path.join(__dirname, "..", "data", "ky-fec-breakdown.json");

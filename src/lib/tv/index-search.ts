@@ -1,11 +1,4 @@
-export type IndexEntry = {
-  g: "Pages" | "Races" | "Candidates" | "Committees";
-  t: string;
-  s: string;
-  h: string;
-  i?: "home" | "ballot" | "news" | "money" | "ask" | "building" | "pin" | "info";
-  img?: string | null;
-};
+export type IndexEntry = { g: "Pages" | "Races" | "Candidates" | "Committees"; t: string; s: string; h: string; i?: "home" | "ballot" | "news" | "money" | "ask" | "building" | "pin" | "info"; img?: string | null; };
 
 function scoreEntry(entry: IndexEntry, query: string): number {
   const q = query.trim().toLowerCase();
@@ -20,13 +13,6 @@ function scoreEntry(entry: IndexEntry, query: string): number {
   return 0;
 }
 
-export function searchIndex(entries: readonly IndexEntry[], query: string, limit = 20): IndexEntry[] {
-  return entries.map((entry) => [entry, scoreEntry(entry, query)] as const).filter(([, score]) => score > 0)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, limit)
-    .map(([entry]) => entry);
-}
+export function searchIndex(entries: readonly IndexEntry[], query: string, limit = 20): IndexEntry[] { return entries.map((entry) => [entry, scoreEntry(entry, query)] as const).filter(([, score]) => score > 0).sort((a, b) => b[1] - a[1]).slice(0, limit).map(([entry]) => entry); }
 
-export function looksLikeQuestion(text: string): boolean {
-  return /\?$/.test(text) || /^(who|what|how|where|when|why|which|is|are|does|did|can|will)\b/i.test(text) || text.trim().split(/\s+/).length >= 4;
-}
+export function looksLikeQuestion(text: string): boolean { return /\?$/.test(text) || /^(who|what|how|where|when|why|which|is|are|does|did|can|will)\b/i.test(text) || text.trim().split(/\s+/).length >= 4; }
