@@ -1,5 +1,3 @@
-"use client";
-
 import type { ReactNode } from "react";
 import { Button, Chip, Input, Select, type SelectProps } from "@/components/ui";
 

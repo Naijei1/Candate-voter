@@ -27,16 +27,16 @@ export function DataTable<T>({ rows, cols, keyOf, empty, caption, searchText, ro
       {caption && <caption className="sr">{caption}</caption>}
       <thead>
         <tr>
-          {cols.map(col => <th key={col.label} scope="col" className={col.headerClassName}>{col.label}</th>)}
+          {cols.map((col, index) => <th key={`${col.label}-${index}`} scope="col" className={col.headerClassName}>{col.label}</th>)}
         </tr>
       </thead>
       <tbody>
         {rows.map(row => (
           <tr key={keyOf(row)} id={rowId?.(row)} data-s={searchText?.(row)}>
-            {cols.map(col => col.rowHeader ? (
-              <th key={col.label} scope="row" className={col.className}>{col.render(row)}</th>
+            {cols.map((col, index) => col.rowHeader ? (
+              <th key={`${col.label}-${index}`} scope="row" className={col.className}>{col.render(row)}</th>
             ) : (
-              <td key={col.label} data-label={col.hideLabel ? undefined : col.label} className={col.className}>{col.render(row)}</td>
+              <td key={`${col.label}-${index}`} data-label={col.hideLabel ? undefined : col.label} className={col.className}>{col.render(row)}</td>
             ))}
           </tr>
         ))}

@@ -5,7 +5,7 @@ export const srcdClasses = "srcd [&_>_summary]:cursor-pointer [&_>_summary]:inli
 type Props = { open?: boolean; id?: string; children: ReactNode; summary?: string; className?: string };
 
 export function SourceFooter({ children, summary, className, id, open }: Props) {
-  if (!summary) return <p id={id} className={className ?? "src text-[16px] text-(--ink-2) mt-[16px] [&_a]:text-(--ink-2) [&_.ck]:text-(--ink) [&_.ck]:font-semibold [@media(max-width:760px)]:text-[16px] max-w-[none]"}>{children}</p>;
+  if (!summary) return <div id={id} className={className ?? "src text-[16px] text-(--ink-2) mt-[16px] [&_a]:text-(--ink-2) [&_.ck]:text-(--ink) [&_.ck]:font-semibold [@media(max-width:760px)]:text-[16px] max-w-[none]"}>{children}</div>;
   return (
     <details open={open} className={className ?? srcdClasses}>
       <summary>{summary}</summary>

@@ -32,7 +32,7 @@ async function lookupZip(input: Record<string, unknown>, ctx: ToolContext): Prom
   } catch { return toolError("ZIP lookup unavailable."); }
 }
 
-function defineTool(name: keyof typeof schemas, run: ToolSpec["run"], source: "static" | "filings" = "filings"): ToolSpec {
+export function defineTool(name: keyof typeof schemas, run: ToolSpec["run"], source: "static" | "filings" = "filings"): ToolSpec {
   if (source === "static") return { ...schemas[name], run };
   return { ...schemas[name], async run(input, ctx) {
     const refresh = readIngestRefreshedAt(ctx.repo);
@@ -42,7 +42,7 @@ function defineTool(name: keyof typeof schemas, run: ToolSpec["run"], source: "s
       const stamp = await refresh;
       const sources = result.sources.map(row => ({ ...row, as_of: pageRefreshAsOf(stamp, row.as_of, ctx.now) }));
       return { ...result, sources, content: transformRecords(result.content, row => {
-        if (typeof row.as_of === "string") row.as_of = pageRefreshAsOf(stamp, row.as_of, ctx.now);
+        return typeof row.as_of === "string" ? { ...row, as_of: pageRefreshAsOf(stamp, row.as_of, ctx.now) } : row;
       }) as Record<string, unknown> };
     } catch (error) { return unavailable(name, error); }
   } };
@@ -77,22 +77,22 @@ export async function executeChatTool(name: string, input: unknown, ctx: ToolCon
 
 type Fields = Record<string, unknown>;
 
-function transformRecords(value: unknown, apply: (row: Fields) => void): unknown {
+function transformRecords(value: unknown, apply: (row: Fields) => Fields): unknown {
   if (Array.isArray(value)) return value.map(item => transformRecords(item, apply));
   if (!value || typeof value !== "object") return value;
   const row: Fields = {};
   for (const [key, child] of Object.entries(value)) row[key] = transformRecords(child, apply);
-  apply(row);
-  return row;
+  return apply(row);
 }
 
 export function modelToolContent(content: Fields): Fields {
   return transformRecords(content, row => {
     if (typeof row.scopeNote === "string") row.scopeNote = "Based on public FEC records. Filings so far are not a full ballot.";
-    if (typeof row.partyLabel !== "string") return;
+    if (typeof row.partyLabel !== "string") return row;
     row.party = partyPhrase(row);
     delete row.partyLabel;
     delete row.partyCode;
     delete row.partyAffiliation;
+    return row;
   }) as Fields;
 }

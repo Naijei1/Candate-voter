@@ -46,7 +46,7 @@ export function defineRoute<Q>(route: Route<Q>) {
       if (result instanceof Response) return result;
       return json(result, 200, route.cache ? { "Cache-Control": route.cache } : {});
     } catch (error) {
-      if (route.auth === "apiKey") logReadError(route.operation, error);
+      if (route.auth === "apiKey" || route.auth === "user") logReadError(route.operation, error);
       return json({ error: "unavailable" }, 503);
     }
   };
