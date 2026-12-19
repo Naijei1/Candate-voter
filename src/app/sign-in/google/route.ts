@@ -19,9 +19,7 @@ export async function GET(request: NextRequest): Promise<Response> {
   const cookiePath = withBasePath("/sign-in/google");
   function redirect(url: URL) {
     const response = NextResponse.redirect(url, 302);
-    for (const name of ["candate_oauth_state", "candate_oauth_return"]) {
-      response.cookies.set(name, "", { path: cookiePath, maxAge: 0 });
-    }
+    for (const name of ["candate_oauth_state", "candate_oauth_return"]) { response.cookies.set(name, "", { path: cookiePath, maxAge: 0 }); }
     return response;
   }
 
@@ -39,24 +37,13 @@ export async function GET(request: NextRequest): Promise<Response> {
   const expected = Buffer.from(request.cookies.get("candate_oauth_state")?.value ?? "");
   if (!state.length || state.length !== expected.length || !timingSafeEqual(state, expected)) return fail("invalid_state");
   const redirectUri = `${origin.replace(/\/$/, "")}${cookiePath}`;
-  const body = new URLSearchParams({
-    grant_type: "authorization_code",
-    client_id: settings.clientId,
-    code,
-    redirect_uri: redirectUri,
-  });
+  const body = new URLSearchParams({ grant_type: "authorization_code", client_id: settings.clientId, code, redirect_uri: redirectUri, });
   try {
-    const tokenResponse = await fetch(`https://${domain}/oauth2/token`, {
-      method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded" },
-      body,
-    });
+    const tokenResponse = await fetch(`https://${domain}/oauth2/token`, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body, });
     if (!tokenResponse.ok) return fail(`token_exchange_http_${tokenResponse.status}`);
     const payload = (await tokenResponse.json()) as { id_token?: unknown; refresh_token?: unknown };
     if (!payload?.id_token || !payload.refresh_token || typeof payload.id_token !== "string" || typeof payload.refresh_token !== "string") return fail("missing_tokens");
     await setSessionCookies(payload.id_token, payload.refresh_token);
     return redirect(new URL(withBasePath(returnTo ?? "/account"), origin));
-  } catch {
-    return fail("token_exchange_exception");
-  }
+  } catch { return fail("token_exchange_exception"); }
 }

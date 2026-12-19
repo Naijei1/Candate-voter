@@ -1,18 +1,12 @@
 "use client";
 
-import Link from "next/link";
+import { NavigationLink as Link } from "@/components/ui/TextLink";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { HOME_NAV, MOBILE_TAB_IDS, SECTIONS, sectionOf } from "@/lib/tv/nav";
 
-export const MOBILE_TABS = [
-  { id: "home", href: HOME_NAV.href, label: HOME_NAV.short, icon: HOME_NAV.icon },
-  ...MOBILE_TAB_IDS.map((id) => {
-    const item = SECTIONS.find((row) => row.id === id)!;
-    return { id: item.id, href: item.href, label: item.short, icon: item.icon };
-  }),
-] as const satisfies ReadonlyArray<{ id: string; href: string; label: string; icon: IconName }>;
+export const MOBILE_TABS = [ { id: "home", href: HOME_NAV.href, label: HOME_NAV.short, icon: HOME_NAV.icon }, ...MOBILE_TAB_IDS.map((id) => { const item = SECTIONS.find((row) => row.id === id)!; return { id: item.id, href: item.href, label: item.short, icon: item.icon }; }), ] as const satisfies ReadonlyArray<{ id: string; href: string; label: string; icon: IconName }>;
 
 export function currentTab(path: string | null, tab: { id: string; href: string }) {
   if (path === tab.href) return "page";
@@ -39,15 +33,7 @@ function useKeyboardFlag() {
   useEffect(() => {
     const root = document.documentElement;
     const viewport = window.visualViewport ?? null;
-    const update = () => {
-      const open = keyboardOpen({
-        focusedField: raisesKeyboard(document.activeElement),
-        layoutHeight: window.innerHeight,
-        visualHeight: viewport ? viewport.height : null,
-      });
-      if (open) root.dataset.keyboard = "open";
-      else delete root.dataset.keyboard;
-    };
+    const update = () => { const open = keyboardOpen({ focusedField: raisesKeyboard(document.activeElement), layoutHeight: window.innerHeight, visualHeight: viewport ? viewport.height : null, }); if (open) root.dataset.keyboard = "open"; else delete root.dataset.keyboard; };
     const later = () => window.setTimeout(update, 0);
     document.addEventListener("focusin", update);
     document.addEventListener("focusout", later);
@@ -65,14 +51,5 @@ function useKeyboardFlag() {
 export function MobileNavigation() {
   const path = usePathname();
   useKeyboardFlag();
-  return (
-    <nav className="tabbar hidden" aria-label="Sections">
-      {MOBILE_TABS.map((tab) => (
-        <Link key={tab.id} href={tab.href} aria-current={currentTab(path, tab)}>
-          <Icon name={tab.icon} />
-          <span>{tab.label}</span>
-        </Link>
-      ))}
-    </nav>
-  );
+  return (<nav className="tabbar hidden" aria-label="Sections">{MOBILE_TABS.map((tab) => (<Link key={tab.id} href={tab.href} aria-current={currentTab(path, tab)}><Icon name={tab.icon} /><span>{tab.label}</span></Link>))}</nav>);
 }

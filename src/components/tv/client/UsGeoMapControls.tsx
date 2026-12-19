@@ -10,9 +10,7 @@ const ARROW: Record<string, readonly [number, number]> = { ArrowRight: [1, 0], A
 const ZOOM_MS = 650;
 const ZOOM_MARGIN = 0.004;
 
-function reducedMotion(): boolean {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
+function reducedMotion(): boolean { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
 
 function zoomFrame(svg: SVGSVGElement, el: HTMLElement, aspect?: number): string | null {
   const path = el.querySelector("path");
@@ -27,14 +25,9 @@ function zoomFrame(svg: SVGSVGElement, el: HTMLElement, aspect?: number): string
   return `translate(${tx}px, ${ty}px) scale(${scale})`;
 }
 
-function stateOf(target: EventTarget | null): HTMLElement | null {
-  return target instanceof Element ? (target.closest("[data-code]") as HTMLElement | null) : null;
-}
+function stateOf(target: EventTarget | null): HTMLElement | null { return target instanceof Element ? (target.closest("[data-code]") as HTMLElement | null) : null; }
 
-function mark(el: HTMLElement | null): Mark | null {
-  const d = el?.querySelector("path")?.getAttribute("d");
-  return el && d ? { code: el.dataset.code ?? "", d } : null;
-}
+function mark(el: HTMLElement | null): Mark | null { const d = el?.querySelector("path")?.getAttribute("d"); return el && d ? { code: el.dataset.code ?? "", d } : null; }
 
 function neighbor(all: HTMLElement[], here: HTMLElement, [dx, dy]: readonly [number, number]): HTMLElement | null {
   const x = Number(here.dataset.x);
@@ -48,29 +41,12 @@ function neighbor(all: HTMLElement[], here: HTMLElement, [dx, dy]: readonly [num
     const along = vx * dx + vy * dy;
     if (along <= 0) continue;
     const score = (vx * vx + vy * vy) / along;
-    if (score < bestScore) {
-      bestScore = score;
-      best = el;
-    }
+    if (score < bestScore) { bestScore = score; best = el; }
   }
   return best;
 }
 
-export function UsGeoMapControls({
-  children,
-  onHot,
-  onZoom,
-  zoomedFrom,
-  zoomAspect,
-  className,
-}: {
-  children: ReactNode;
-  onHot?: (code: string | null) => void;
-  onZoom?: (code: string) => void;
-  zoomedFrom?: string;
-  zoomAspect?: number;
-  className?: string;
-}) {
+export function UsGeoMapControls({ children, onHot, onZoom, zoomedFrom, zoomAspect, className, }: { children: ReactNode; onHot?: (code: string | null) => void; onZoom?: (code: string) => void; zoomedFrom?: string; zoomAspect?: number; className?: string; }) {
   const box = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<Mark | null>(null);
   const [focus, setFocus] = useState<Mark | null>(null);
@@ -80,10 +56,7 @@ export function UsGeoMapControls({
   const timer = useRef<number | undefined>(undefined);
   const [layer, setLayer] = useState<SVGGElement | null>(null);
 
-  useEffect(() => {
-    setLayer(box.current?.querySelector<SVGGElement>(".geo-ovl") ?? null);
-    return () => window.clearTimeout(timer.current);
-  }, []);
+  useEffect(() => { setLayer(box.current?.querySelector<SVGGElement>(".geo-ovl") ?? null); return () => window.clearTimeout(timer.current); }, []);
 
   useLayoutEffect(() => {
     if (!zoomedFrom) return;
@@ -97,15 +70,9 @@ export function UsGeoMapControls({
       setClipped(false);
       setZooming(false);
       el?.classList.remove("target");
-      if (el) {
-        for (const other of Array.from(box.current?.querySelectorAll<HTMLElement>("[data-code]") ?? [])) other.tabIndex = other === el ? 0 : -1;
-        el.focus({ preventScroll: true });
-      }
+      if (el) { for (const other of Array.from(box.current?.querySelectorAll<HTMLElement>("[data-code]") ?? [])) other.tabIndex = other === el ? 0 : -1; el.focus({ preventScroll: true }); }
     };
-    if (!group || !el || !frame || reducedMotion()) {
-      land();
-      return;
-    }
+    if (!group || !el || !frame || reducedMotion()) { land(); return; }
     el.classList.add("target");
     group.style.transition = "none";
     group.style.transform = frame;
@@ -121,9 +88,7 @@ export function UsGeoMapControls({
 
   const states = () => Array.from(box.current?.querySelectorAll<HTMLElement>("[data-code]") ?? []);
 
-  const takeStop = (el: HTMLElement) => {
-    for (const other of states()) other.tabIndex = other === el ? 0 : -1;
-  };
+  const takeStop = (el: HTMLElement) => { for (const other of states()) other.tabIndex = other === el ? 0 : -1; };
 
   const zoom = (el: HTMLElement) => {
     if (!onZoom || moving.current) return;
@@ -131,10 +96,7 @@ export function UsGeoMapControls({
     const svg = box.current?.querySelector<SVGSVGElement>("svg.geo");
     const group = svg?.querySelector<SVGGElement>(".geo-g");
     const frame = svg ? zoomFrame(svg, el, el.classList.contains("live") ? zoomAspect : undefined) : null;
-    if (!group || !frame || reducedMotion()) {
-      onZoom(code);
-      return;
-    }
+    if (!group || !frame || reducedMotion()) { onZoom(code); return; }
     moving.current = true;
     setClipped(true);
     setHover(null);
@@ -154,10 +116,7 @@ export function UsGeoMapControls({
     onHot?.(next?.code ?? focus?.code ?? null);
   };
 
-  const onPointerLeave = () => {
-    setHover(null);
-    onHot?.(focus?.code ?? null);
-  };
+  const onPointerLeave = () => { setHover(null); onHot?.(focus?.code ?? null); };
 
   const onFocus = (event: FocusEvent<HTMLDivElement>) => {
     const el = stateOf(event.target);
@@ -184,10 +143,7 @@ export function UsGeoMapControls({
     }
     const all = states();
     let next: HTMLElement | null = null;
-    if (event.key === "Home") next = all[0] ?? null;
-    else if (event.key === "End") next = all[all.length - 1] ?? null;
-    else if (ARROW[event.key]) next = neighbor(all, el, ARROW[event.key]);
-    else return;
+    if (event.key === "Home") next = all[0] ?? null; else if (event.key === "End") next = all[all.length - 1] ?? null; else if (ARROW[event.key]) next = neighbor(all, el, ARROW[event.key]); else return;
     event.preventDefault();
     if (!next) return;
     takeStop(next);
@@ -202,26 +158,7 @@ export function UsGeoMapControls({
     zoom(el);
   };
 
-  return (
-    <div
-      ref={box}
-      className={`geo-box relative ${zooming ? "zooming" : ""}${clipped ? " moving" : ""}${className ? ` ${className}` : ""}`}
-      onPointerOver={onPointerOver}
-      onPointerUp={(event) => {
-        if (event.pointerType === "touch") onPointerLeave();
-      }}
-      onPointerCancel={onPointerLeave}
-      onPointerLeave={onPointerLeave}
-      onFocus={onFocus}
-      onBlur={onBlur}
-      onKeyDown={onKeyDown}
-      onClick={onClick}
-    >
+  return (<div ref={box} className={`geo-box relative ${zooming ? "zooming" : ""}${clipped ? " moving" : ""}${className ? ` ${className}` : ""}`} onPointerOver={onPointerOver} onPointerUp={(event) => { if (event.pointerType === "touch") onPointerLeave(); }} onPointerCancel={onPointerLeave} onPointerLeave={onPointerLeave} onFocus={onFocus} onBlur={onBlur} onKeyDown={onKeyDown} onClick={onClick}>
       {children}
-      {layer && createPortal(<g aria-hidden="true">
-        {hover && hover.code !== focus?.code ? <path className="geo-hov" d={hover.d} /> : null}
-        {focus ? <path className="geo-foc" d={focus.d} /> : null}
-      </g>, layer)}
-    </div>
-  );
+      {layer && createPortal(<g aria-hidden="true">{hover && hover.code !== focus?.code ? <path className="geo-hov" d={hover.d} /> : null}{focus ? <path className="geo-foc" d={focus.d} /> : null}</g>, layer)}</div>);
 }

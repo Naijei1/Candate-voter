@@ -17,14 +17,6 @@ export async function GET(_request: Request, { params }: RouteParams): Promise<R
   try {
     const object = await readBrandObject(bucket, key);
     if (!object) return new Response(null, { status: 404 });
-    return new Response(Buffer.from(object.body), {
-      headers: {
-        "content-type": object.contentType,
-        "cache-control": "private, max-age=60",
-      },
-    });
-  } catch (error) {
-    console.error("media read failed:", error instanceof Error ? error.name : "Error");
-    return new Response(null, { status: 404 });
-  }
+    return new Response(Buffer.from(object.body), { headers: { "content-type": object.contentType, "cache-control": "private, max-age=60", }, });
+  } catch (error) { console.error("media read failed:", error instanceof Error ? error.name : "Error"); return new Response(null, { status: 404 }); }
 }

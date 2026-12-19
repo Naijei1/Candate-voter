@@ -1,10 +1,9 @@
-import { TextLink } from "@/components/ui/TextLink";
-import Link from "next/link";
+import { TextLink, NavigationLink as Link } from "@/components/ui/TextLink";
 import { Fragment, type ReactNode } from "react";
 import type { PartyInfo } from "@/lib/tv/party";
 import { initials } from "@/lib/tv/party";
 import type { PersonView } from "@/lib/tv/people";
-import { YoursLink } from "@/components/tv/client/Yours";
+import { YoursLink } from "@/components/tv/client/Follow";
 import { Icon } from "@/components/ui/Icon";
 
 export function PartyTag({ party, size, corner }: { party: PartyInfo; size?: "sm"; corner?: boolean }) {
@@ -57,9 +56,9 @@ export function Crumbs({ items }: { items: Crumb[] }) {
 
 export function SectionHead({ id, title, more }: { id: string; title: string; more?: { href: string; label: string } }) {
   return (
-    <div className="sec-head flex [align-items:flex-end] justify-between gap-[16px] mb-[24px]">
+    <div className="sec-head">
       <div>
-        <h2 id={id} className="sec-t [font:700_var(--fs-3)/1.2_var(--serif)] tracking-[-.01em]">
+        <h2 id={id} className="sec-t">
           {title}
         </h2>
       </div>
@@ -76,7 +75,7 @@ export function SectionHead({ id, title, more }: { id: string; title: string; mo
 export function Empty({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
   return (
     <div className="empty">
-      <p className="empty-t [font:700_22px/1.2_var(--serif)]">{title}</p>
+      <p className="empty-t">{title}</p>
       {children}
       {action}
     </div>

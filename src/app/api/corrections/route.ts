@@ -7,9 +7,4 @@ export const runtime = "nodejs";
 
 const limits = createCorrectionLimits();
 
-export function POST(request: Request): Promise<Response> {
-  return postCorrection(request, {
-    ...limits,
-    save: (correction) => createDynamoRepository().saveCorrection(correction),
-  });
-}
+export function POST(request: Request): Promise<Response> { return postCorrection(request, { ...limits, save: (correction) => createDynamoRepository().saveCorrection(correction), }); }

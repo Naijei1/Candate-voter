@@ -9,13 +9,7 @@ import { isGoatCounterHostname, normalizeGoatCounterPath, sendCityPageview } fro
 type Pageview = { path: string; title: string; event: false; referrer: string };
 
 declare global {
-  interface Window {
-    goatcounter?: {
-      no_onload: boolean;
-      allow_local: boolean;
-      count?: (pageview: Pageview) => void;
-    };
-  }
+  interface Window { goatcounter?: { no_onload: boolean; allow_local: boolean; count?: (pageview: Pageview) => void; }; }
 }
 
 const basePath = normalizeBasePath(process.env.NEXT_PUBLIC_BASE_PATH);
@@ -45,19 +39,9 @@ export function GoatCounter() {
 
     const counter = window.goatcounter;
     if (!ready || !counter?.count) return;
-    for (const queuedPath of pending.current.splice(0)) {
-      counter.count({ path: queuedPath, title: "THE VOTE", event: false, referrer: "" });
-    }
+    for (const queuedPath of pending.current.splice(0)) { counter.count({ path: queuedPath, title: "THE VOTE", event: false, referrer: "" }); }
   }, [enabled, pathname, ready]);
 
   if (!enabled) return null;
-  return (
-    <Script
-      src="https://gc.zgo.at/count.js"
-      strategy="afterInteractive"
-      data-goatcounter="https://naijei-voter.goatcounter.com/count"
-      referrerPolicy="no-referrer"
-      onReady={() => setReady(true)}
-    />
-  );
+  return (<Script src="https://gc.zgo.at/count.js" strategy="afterInteractive" data-goatcounter="https://naijei-voter.goatcounter.com/count" referrerPolicy="no-referrer" onReady={() => setReady(true)} />);
 }

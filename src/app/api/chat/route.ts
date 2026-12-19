@@ -6,7 +6,4 @@ export const runtime = "nodejs";
 
 warmTableReads();
 
-export function POST(request: Request): Promise<Response> {
-  warmTableReads();
-  return postChat(request, liveChatDeps());
-}
+export function POST(request: Request): Promise<Response> { warmTableReads(); return postChat(request, liveChatDeps()); }

@@ -7,7 +7,7 @@ import calendar from "../../../data/ky-election-calendar.json";
 import film from "../../../data/ky-hero-film.json";
 import stanceData from "../../../data/ky-stances.json";
 import { ReportButton } from "@/components/tv/client/Report";
-import { SourceFilter } from "@/components/tv/client/SourceFilter";
+import { SourceFilter } from "@/components/tv/client/NewsFeed";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { Icon } from "@/components/ui/Icon";
 import { dayLabel } from "@/lib/format";
@@ -26,10 +26,7 @@ const STATUS_LABEL: Record<Status, string> = { working: "Working", demonstration
 export default async function SourcesPage() {
   const state = stateConfig();
   const news = await newsFeed();
-  const newsChecked = news
-    .map((item) => item.retrievedAt)
-    .sort()
-    .at(-1);
+  const newsChecked = news.map((item) => item.retrievedAt).sort() .at(-1);
   const newsSources = [...new Map(news.map((item) => [item.source, item])).values()];
   const coverage: Array<[string, Status, string, string]> = [
     [`${state.name} federal candidates (Senate, House)`, "working", `${state.filings.name}; Clerk of the House`, `Checked by hand, last ${dayLabel(KY_BALLOT_CHECKED)}`],
@@ -60,19 +57,9 @@ export default async function SourcesPage() {
     },
     {
       title: "Congress",
-      links: [
-        { label: `Clerk of the House, ${state.cycle} nominations`, url: KY_BALLOT_SOURCES[1].url },
-        { label: "House Clerk roll-call votes", url: "https://clerk.house.gov/Votes" },
-        { label: "Congress legislators, current members", url: KY_CONGRESSIONAL_ROSTER_SOURCE },
-      ],
+      links: [ { label: `Clerk of the House, ${state.cycle} nominations`, url: KY_BALLOT_SOURCES[1].url }, { label: "House Clerk roll-call votes", url: "https://clerk.house.gov/Votes" }, { label: "Congress legislators, current members", url: KY_CONGRESSIONAL_ROSTER_SOURCE }, ],
     },
-    {
-      title: "History",
-      links: [
-        { label: "U.S. Senate, party division", url: "https://www.senate.gov/about/parties-leadership/party-division.htm" },
-        { label: "U.S. House History, party divisions", url: "https://history.house.gov/Institution/Party-Divisions/Party-Divisions/" },
-      ],
-    },
+    { title: "History", links: [ { label: "U.S. Senate, party division", url: "https://www.senate.gov/about/parties-leadership/party-division.htm" }, { label: "U.S. House History, party divisions", url: "https://history.house.gov/Institution/Party-Divisions/Party-Divisions/" }, ], },
     {
       title: "Campaign money",
       links: [
@@ -89,35 +76,19 @@ export default async function SourcesPage() {
         { label: "Census Bureau, 119th Congress boundaries", url: "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html" },
       ],
     },
-    {
-      title: "Local governments",
-      links: [
-        ...DIRECTORY_SOURCES.map((source) => ({ label: `${source.name} (${source.license})`, url: source.url })),
-      ],
-    },
+    { title: "Local governments", links: [ ...DIRECTORY_SOURCES.map((source) => ({ label: `${source.name} (${source.license})`, url: source.url })), ], },
     { title: "News", links: newsSources.map((item) => ({ label: item.source, url: item.sourceUrl })) },
   ];
   const { senators, officers } = kyStatewide();
   const officials = [...senators, ...officers];
   const portraits = allPortraits();
   const credits = [
-    ...portraits.map(([id, photo]) => {
-      const official = officials.find((person) => person.id === id);
-      return { key: id, name: kyPerson(id)?.person.name ?? (official ? `${official.name}, ${official.office}` : id), author: photo.author, license: photo.license, url: photo.sourceUrl };
-    }),
-    ...officials
-      .filter((person) => !portraits.some(([id]) => id === person.id))
-      .flatMap((person) =>
-        person.photo ? [{ key: person.id, name: `${person.name}, ${person.office}`, author: person.photo.credit, license: person.photo.license, url: person.photo.sourceUrl }] : [],
-      ),
+    ...portraits.map(([id, photo]) => { const official = officials.find((person) => person.id === id); return { key: id, name: kyPerson(id)?.person.name ?? (official ? `${official.name}, ${official.office}` : id), author: photo.author, license: photo.license, url: photo.sourceUrl }; }),
+    ...officials.filter((person) => !portraits.some(([id]) => id === person.id)) .flatMap((person) => person.photo ? [{ key: person.id, name: `${person.name}, ${person.office}`, author: person.photo.credit, license: person.photo.license, url: person.photo.sourceUrl }] : [], ),
     ...film.map((clip) => ({ key: clip.sourceUrl, name: `Home film, “${clip.title}”`, author: clip.author, license: clip.license, url: clip.sourceUrl })),
   ];
-  return (
-    <PageShell nested
-      crumbs={[{ href: "/", label: "Home" }, { label: "Sources and methodology" }]}
-      title="Sources and methodology"
-    >
-      <p className="lede text-[18px] text-(--text-muted) mt-[12px] max-w-[62ch]">Where every fact and photo on THE VOTE comes from, and what is live.</p>
+  return (<PageShell nested crumbs={[{ href: "/", label: "Home" }, { label: "Sources and methodology" }]} title="Sources and methodology" >
+      <p className="lede">Where every fact and photo on THE VOTE comes from, and what is live.</p>
       <nav className="jump flex gap-3 flex-wrap mt-[40px] [padding:8px_0] [border-top:1px_solid_var(--line)] [border-bottom:1px_solid_var(--line)] rounded-card" aria-label="On this page">
         <TextLink href="#coverage">Coverage status</TextLink>
         <TextLink href="#method">How we check</TextLink>
@@ -125,37 +96,16 @@ export default async function SourcesPage() {
         <TextLink href="#credits">Photo credits</TextLink>
         <TextLink href="#independence">Independence</TextLink>
       </nav>
-      <Section
-        grouped
-        id="coverage"
-        headingId="h-cov"
-        title="Coverage status"
-      >
+      <Section grouped id="coverage" headingId="h-cov" title="Coverage status" >
         <div className={tableScrollClasses} role="region" aria-label="Coverage status table" tabIndex={0}>
-          <DataTable
-            className={tableClasses}
-            rows={coverage}
-            keyOf={([feature]) => feature}
-            cols={[
+          <DataTable className={tableClasses} rows={coverage} keyOf={([feature]) => feature} cols={[
               { label: "Feature", rowHeader: true, render: ([feature]) => feature },
-              {
-                label: "Status",
-                render: ([, status]) => (
-                  <span className={`cov inline-block text-[14px] font-bold [padding:3px_10px] rounded-ui whitespace-nowrap [border:1px_solid_var(--line-2)] ${status}`}>{STATUS_LABEL[status]}</span>
-                ),
-              },
+              { label: "Status", render: ([, status]) => (<span className={`cov inline-block text-[14px] font-bold [padding:3px_10px] rounded-ui whitespace-nowrap [border:1px_solid_var(--line-2)] ${status}`}>{STATUS_LABEL[status]}</span>), },
               { label: "Source", render: ([,, source]) => source },
               { label: "Refresh", ...desktopColumn, render: ([,,, refresh]) => refresh },
-            ]}
-          />
-        </div>
+            ]}/></div>
       </Section>
-      <Section
-        grouped
-        id="method"
-        headingId="h-m"
-        title="How we check"
-      >
+      <Section grouped id="method" headingId="h-m" title="How we check" >
         <ul className="checks flex flex-col gap-[10px] mb-[24px]">
           {[
             "Every fact links to its official record or to the candidate’s own words.",
@@ -163,94 +113,26 @@ export default async function SourcesPage() {
             "Each data block shows when it was last checked. If a source fails, we say so.",
             "Federal filings, state filings, ballot status and photos are checked separately.",
             "We show no race ratings, margins or vote counts.",
-          ].map((line) => (
-            <li key={line}>
-              <Icon name="check" size="sm" />
-              {line}
-            </li>
-          ))}
-        </ul>
+          ].map((line) => (<li key={line}><Icon name="check" size="sm" />{line}</li>))}</ul>
       </Section>
       <SourceFilter>
-        <Section
-          grouped
-          id="list"
-          headingId="h-l"
-          title="Sources"
-        >
-          <div className="field flex flex-col gap-[6px] sf max-w-[480px]">
-            <Input hideLabel label="Filter sources"  id="sfilter" type="search" placeholder="Filter sources and credits…" />
-          </div>
+        <Section grouped id="list" headingId="h-l" title="Sources" >
+          <div className="field sf max-w-[480px]"><Input hideLabel label="Filter sources"  id="sfilter" type="search" placeholder="Filter sources and credits…" /></div>
           <div className="sgrid grid grid-cols-[repeat(auto-fill,_minmax(min(320px,_100%),_1fr))] gap-[32px] mt-[24px]">
-            {groups
-              .filter((group) => group.links.length)
-              .map((group, index) => (
-                <section className="sgroup" data-sgroup key={group.title} aria-labelledby={`sg-${index}`}>
+            {groups.filter((group) => group.links.length).map((group, index) => (<section className="sgroup [&_h3]:[font:700_18px/1.2_var(--serif)] [&_h3]:[margin-bottom:8px]" data-sgroup key={group.title} aria-labelledby={`sg-${index}`}>
                   <h3 id={`sg-${index}`}>{group.title}</h3>
-                  <ul className="srclist">
-                    {group.links.map((link) => (
-                      <li key={link.url} data-s={link.label.toLowerCase()}>
-                        <ExtLink href={link.url} icon>
-                          {link.label}
-                        </ExtLink>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              ))}
-          </div>
+                  <ul className="srclist [&_li]:[padding:10px_0] [&_li]:[border-bottom:1px_solid_var(--line)]">{group.links.map((link) => (<li key={link.url} data-s={link.label.toLowerCase()}><ExtLink href={link.url} icon>{link.label}</ExtLink></li>))}</ul></section>))}</div>
         </Section>
-        <Section
-          grouped
-          id="credits"
-          headingId="h-med"
-          title="Photo credits"
-        >
+        <Section grouped id="credits" headingId="h-med" title="Photo credits" >
           <div className={tableScrollClasses} role="region" aria-label="Photo credits table" tabIndex={0}>
-            <DataTable
-              className={tableClasses}
-              rows={credits}
-              keyOf={row => row.key}
-              searchText={row => `${row.name} ${row.author}`.toLowerCase()}
-              cols={[
-                { label: "Image", render: row => row.name },
-                { label: "Author", ...desktopColumn, render: row => row.author },
-                { label: "License", render: row => row.license },
-                {
-                  label: "Link",
-                  render: row => <ExtLink href={row.url} icon label={`Source for ${row.name}`}>Source</ExtLink>,
-                },
-              ]}
-            />
-          </div>
-        </Section>
+            <DataTable className={tableClasses} rows={credits} keyOf={row => row.key} searchText={row => `${row.name} ${row.author}`.toLowerCase()} cols={[ { label: "Image", render: row => row.name }, { label: "Author", ...desktopColumn, render: row => row.author }, { label: "License", render: row => row.license }, { label: "Link", render: row => <ExtLink href={row.url} icon label={`Source for ${row.name}`}>Source</ExtLink>, }, ]}/></div></Section>
       </SourceFilter>
-      <Section
-        grouped
-        id="independence"
-        headingId="h-ind"
-        title="Independence and affiliations"
-      >
-        <div className="empty sm">
-          <p className="empty-t [font:700_22px/1.2_var(--serif)]">Awaiting approved text.</p>
-          <p>THE VOTE’s statement on ownership, funding and affiliations will appear here.</p>
-        </div>
-      </Section>
-      <p className="page-f flex flex-wrap [gap:8px_24px] items-center mt-[48px] pt-[24px] [border-top:1px_solid_var(--line)]">
-        <ReportButton>
-          <Icon name="flag" size="sm" />
-          Report an error
-        </ReportButton>
-      </p>
-    </PageShell>
-  );
+      <Section grouped id="independence" headingId="h-ind" title="Independence and affiliations" ><div className="empty sm"><p className="empty-t">Awaiting approved text.</p><p>THE VOTE’s statement on ownership, funding and affiliations will appear here.</p></div></Section>
+      <p className="page-f"><ReportButton><Icon name="flag" size="sm" />Report an error</ReportButton></p></PageShell>);
 }
 
 const tableScrollClasses = "tscroll overflow-x-auto";
 
 const tableClasses = "tbl w-full [border-collapse:collapse] text-[16px]";
 
-const desktopColumn = {
-  className: "hide-m",
-  headerClassName: "hide-m",
-};
+const desktopColumn = { className: "hide-m", headerClassName: "hide-m", };

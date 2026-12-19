@@ -6,29 +6,12 @@ import { withBasePath } from "@/lib/base-path";
 import { deviceKey, loadFollows, matches, writeFollow, type Target } from "@/lib/users/follow-keys";
 import { clearSavedKey, savedTargets, toast } from "../tv/client/device";
 
-export type ClientSession = {
-  signedIn: boolean;
-  email: string | null;
-  admin: boolean;
-};
+export type ClientSession = { signedIn: boolean; email: string | null; admin: boolean; };
 
-type SessionValue = ClientSession & {
-  clearSession: () => void;
-  refreshSession: () => Promise<void>;
-  follows: Target[] | null;
-  pending: boolean;
-  updateFollow: (target: Target, name: string, on: boolean) => Promise<string | null>;
-};
+type SessionValue = ClientSession & { clearSession: () => void; refreshSession: () => Promise<void>; follows: Target[] | null; pending: boolean; updateFollow: (target: Target, name: string, on: boolean) => Promise<string | null>; };
 
 const EMPTY: ClientSession = { signedIn: false, email: null, admin: false };
-const SessionContext = createContext<SessionValue>({
-  ...EMPTY,
-  clearSession: () => {},
-  refreshSession: async () => {},
-  follows: null,
-  pending: false,
-  updateFollow: async () => "Watchlist unavailable.",
-});
+const SessionContext = createContext<SessionValue>({ ...EMPTY, clearSession: () => {}, refreshSession: async () => {}, follows: null, pending: false, updateFollow: async () => "Watchlist unavailable.", });
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<ClientSession>(EMPTY);
@@ -37,30 +20,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const pendingRef = useRef(false);
   const generation = useRef(0);
   const lastCheck = useRef(0);
-  const clearSession = useCallback(() => {
-    generation.current += 1;
-    setSession(EMPTY);
-  }, []);
+  const clearSession = useCallback(() => { generation.current += 1; setSession(EMPTY); }, []);
   const refreshSession = useCallback(async () => {
     lastCheck.current = Date.now();
     const mine = ++generation.current;
     try {
       const response = await fetch(withBasePath("/api/auth/session"), { cache: "no-store" });
-      if (response.status === 401 || response.status === 403) {
-        if (mine === generation.current) setSession(EMPTY);
-        return;
-      }
+      if (response.status === 401 || response.status === 403) { if (mine === generation.current) setSession(EMPTY); return; }
       if (!response.ok) return;
       const body: ClientSession = await response.json();
       if (mine === generation.current) setSession(body.signedIn ? body : EMPTY);
-    } catch {
-    }
+    } catch { }
   }, []);
 
   useEffect(() => {
-    const check = () => {
-      if (document.visibilityState === "visible" && Date.now() - lastCheck.current >= 30000) void refreshSession();
-    };
+    const check = () => { if (document.visibilityState === "visible" && Date.now() - lastCheck.current >= 30000) void refreshSession(); };
     void refreshSession();
     window.addEventListener("focus", check);
     document.addEventListener("visibilitychange", check);
@@ -86,14 +60,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       if (signal.aborted) return;
       setFollows(follows);
       if (error) toast(error);
-    }).catch(() => {
-      if (!signal.aborted) toast("Could not load your watchlist.");
-    }).finally(() => {
-      if (!signal.aborted) {
-        pendingRef.current = false;
-        setPending(false);
-      }
-    });
+    }).catch(() => { if (!signal.aborted) toast("Could not load your watchlist."); }).finally(() => { if (!signal.aborted) { pendingRef.current = false; setPending(false); } });
     return () => controller.abort();
   }, [session.signedIn, session.email]);
 
@@ -106,14 +73,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setFollows((current) => {
       previous = current;
       if (!current) return current;
-      return on
-        ? (current.some(matches(target)) ? current : [...current, target])
-        : current.filter((item) => !matches(target)(item));
+      return on ? (current.some(matches(target)) ? current : [...current, target]) : current.filter((item) => !matches(target)(item));
     });
     const error = await writeFollow(target, on);
     if (signal.aborted) return "Your session changed.";
-    if (error) setFollows(previous);
-    else if (!on) clearSavedKey(deviceKey(target));
+    if (error) setFollows(previous); else if (!on) clearSavedKey(deviceKey(target));
     pendingRef.current = false;
     setPending(false);
     return error;
@@ -122,6 +86,4 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   return <SessionContext.Provider value={{ ...session, clearSession, refreshSession, follows, pending, updateFollow }}>{children}</SessionContext.Provider>;
 }
 
-export function useSession(): SessionValue {
-  return useContext(SessionContext);
-}
+export function useSession(): SessionValue { return useContext(SessionContext); }

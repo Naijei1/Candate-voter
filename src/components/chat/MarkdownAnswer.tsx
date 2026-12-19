@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, type ReactNode } from "react";
 import { ExtLink } from "../tv/ExtLink";
-import Link from "next/link";
+import { NavigationLink as Link } from "@/components/ui/TextLink";
 import { basePathFromEnv } from "@/lib/base-path";
 import { displayText, parseMarkdown, type InlineNode } from "@/lib/chat/browser";
 

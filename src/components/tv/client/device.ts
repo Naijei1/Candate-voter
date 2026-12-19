@@ -9,17 +9,10 @@ export function readJson<T>(key: string, fallback: T): T {
     if (raw == null) return fallback;
     const value = JSON.parse(raw) as T;
     return value == null ? fallback : value;
-  } catch {
-    return fallback;
-  }
+  } catch { return fallback; }
 }
 
-function writeJson(key: string, value: unknown) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-  }
-}
+function writeJson(key: string, value: unknown) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { } }
 
 export type Place = { c: string; d: number[]; t: number };
 
@@ -32,35 +25,19 @@ export function readPlace(): Place | null {
   return place;
 }
 
-export function savePlace(county: string, districts: number[]) {
-  writeJson("tv-place", { c: county, d: districts, t: Date.now() });
-  window.dispatchEvent(new Event(PLACE_EVENT));
-}
+export function savePlace(county: string, districts: number[]) { writeJson("tv-place", { c: county, d: districts, t: Date.now() }); window.dispatchEvent(new Event(PLACE_EVENT)); }
 
-export function placeName(place: Place): string {
-  const label = place.d.length > 1 ? `Districts ${place.d.join(" and ")}` : `District ${place.d[0]}`;
-  return `${place.c} County, ${label}`;
-}
+export function placeName(place: Place): string { const label = place.d.length > 1 ? `Districts ${place.d.join(" and ")}` : `District ${place.d[0]}`; return `${place.c} County, ${label}`; }
 
-export function placeHref(place: Place | null): string {
-  return place ? `/ballot?county=${encodeURIComponent(place.c)}` : "/ballot";
-}
+export function placeHref(place: Place | null): string { return place ? `/ballot?county=${encodeURIComponent(place.c)}` : "/ballot"; }
 
 export const SAVED_EVENT = "tv:saved";
 
-export function savedKeys(): string[] {
-  const keys = readJson<unknown>("tv-saved", []);
-  return Array.isArray(keys) ? keys.filter((key): key is string => typeof key === "string") : [];
-}
+export function savedKeys(): string[] { const keys = readJson<unknown>("tv-saved", []); return Array.isArray(keys) ? keys.filter((key): key is string => typeof key === "string") : []; }
 
-export function savedNames(): Record<string, string> {
-  return readJson<Record<string, string>>("tv-saved-names", {});
-}
+export function savedNames(): Record<string, string> { return readJson<Record<string, string>>("tv-saved-names", {}); }
 
-export function savedTargets() {
-  const types = readJson<Record<string, FollowType>>("tv-saved-types", {});
-  return savedKeys().map((key) => followTarget(key, types[key]));
-}
+export function savedTargets() { const types = readJson<Record<string, FollowType>>("tv-saved-types", {}); return savedKeys().map((key) => followTarget(key, types[key])); }
 
 export function setSaved(key: string, label: string, type: FollowType, on: boolean) {
   const keys = savedKeys().filter((item) => item !== key);
@@ -70,10 +47,7 @@ export function setSaved(key: string, label: string, type: FollowType, on: boole
     keys.push(key);
     names[key] = label;
     types[key] = type;
-  } else {
-    delete names[key];
-    delete types[key];
-  }
+  } else { delete names[key]; delete types[key]; }
   writeJson("tv-saved-types", types);
   writeJson("tv-saved-names", names);
   writeJson("tv-saved", keys);
@@ -89,12 +63,8 @@ export function clearSavedKey(key: string) {
   window.dispatchEvent(new Event(SAVED_EVENT));
 }
 
-export function toast(message: string) {
-  window.dispatchEvent(new CustomEvent("tv:toast", { detail: message }));
-}
+export function toast(message: string) { window.dispatchEvent(new CustomEvent("tv:toast", { detail: message })); }
 
 export type ReportTarget = { candidateId?: string; page?: string };
 
-export function openReport(target: ReportTarget = {}) {
-  window.dispatchEvent(new CustomEvent("tv:report", { detail: target }));
-}
+export function openReport(target: ReportTarget = {}) { window.dispatchEvent(new CustomEvent("tv:report", { detail: target })); }

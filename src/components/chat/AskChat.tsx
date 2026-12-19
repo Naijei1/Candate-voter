@@ -65,7 +65,7 @@ export function AskChat({ question = "", prompts, state, raceId, cycle, compact,
 
   function chips(items: string[]) {
     return (
-      <div className="flex flex-wrap gap-2">
+      <div className="mt-4 flex flex-wrap gap-3">
         {items.map(text => (
           <Chip key={text} disabled={chat.pending} onClick={() => send(text)}>
             {text}
@@ -76,9 +76,9 @@ export function AskChat({ question = "", prompts, state, raceId, cycle, compact,
   }
 
   return (
-    <div className="grid min-w-0 max-w-[860px] gap-3 rounded-[14px] border border-solid border-[var(--border)] bg-[var(--surface-raised)] p-4 [overflow-wrap:anywhere]">
+    <div className="grid min-w-0 max-w-[860px] rounded-card border border-solid border-[var(--border)] bg-[var(--surface-raised)] p-4 [overflow-wrap:anywhere]">
       {raceId && <h2 className="text-lg">Ask about this race</h2>}
-      <div aria-live="polite" className="grid min-w-0 gap-3 empty:hidden">
+      <div aria-live="polite" className="my-3 grid min-w-0 gap-3 empty:hidden">
         {chat.turns.map((turn, index) => {
           if (turn.role === "user") return <p key={turn.id} className="ab-q [font:700_18px/1.2_var(--serif)] mb-[10px]">{turn.text}</p>;
           if (turn.status === "loading") return <p key={turn.id}>Looking up records…</p>;
@@ -103,19 +103,8 @@ export function AskChat({ question = "", prompts, state, raceId, cycle, compact,
         })}
       </div>
       <form className="flex min-w-0 flex-wrap gap-3 sm:flex-nowrap" onSubmit={event => { event.preventDefault(); send(chat.draft); }} aria-label="Ask THE VOTE">
-        <div className="min-w-0 basis-full sm:flex-1">
-          <Input
-            hideLabel
-            label={place ? `Your question about ${place}` : "Your question"}
-            ref={input}
-            placeholder={turns.length ? "Ask a follow-up…" : "Ask about a race..."}
-            maxLength={compact || raceId ? 300 : 2000}
-            value={chat.draft}
-            onChange={e => setDraft(e.target.value)}
-          />
-        </div>
         {!compact && !raceId && (
-          <div className="w-[120px] sm:w-[130px]">
+          <div className="w-[120px] shrink-0">
             <Input
               hideLabel
               label="ZIP code (optional)"
@@ -130,6 +119,17 @@ export function AskChat({ question = "", prompts, state, raceId, cycle, compact,
             />
           </div>
         )}
+        <div className="min-w-0 basis-full sm:flex-1">
+          <Input
+            hideLabel
+            label={place ? `Your question about ${place}` : "Your question"}
+            ref={input}
+            placeholder={turns.length ? "Ask a follow-up…" : "Ask about a race..."}
+            maxLength={compact || raceId ? 300 : 2000}
+            value={chat.draft}
+            onChange={e => setDraft(e.target.value)}
+          />
+        </div>
         {pending
           ? <Button className="flex-1 sm:flex-none" variant="primary" onClick={chat.cancel}>Cancel</Button>
           : <Button className="flex-1 sm:flex-none" variant="primary" type="submit">Ask</Button>}

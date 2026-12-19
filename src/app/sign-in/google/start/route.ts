@@ -19,13 +19,7 @@ export function GET(request: Request) {
     return NextResponse.redirect(back, 302);
   }
   const response = NextResponse.redirect(url, 302);
-  const options = {
-    path: withBasePath("/sign-in/google"),
-    httpOnly: true,
-    sameSite: "lax" as const,
-    secure: origin.startsWith("https://") || process.env.NODE_ENV === "production",
-    maxAge: 600,
-  };
+  const options = { path: withBasePath("/sign-in/google"), httpOnly: true, sameSite: "lax" as const, secure: origin.startsWith("https://") || process.env.NODE_ENV === "production", maxAge: 600, };
   response.cookies.set("candate_oauth_state", state, options);
   response.cookies.set("candate_oauth_return", returnTo ?? "", { ...options, maxAge: returnTo ? 600 : 0 });
   return response;

@@ -11,13 +11,9 @@ export const runtime = "nodejs";
 
 type PageProps = { params: Promise<{ state: string }> };
 
-function covered(code: string): StateConfig | null {
-  return isStateCode(code) && stateConfig(code).enabled ? stateConfig(code) : null;
-}
+function covered(code: string): StateConfig | null { return isStateCode(code) && stateConfig(code).enabled ? stateConfig(code) : null; }
 
-export function generateStaticParams() {
-  return fullGuideStates().map((state) => ({ state: state.slug }));
-}
+export function generateStaticParams() { return fullGuideStates().map((state) => ({ state: state.slug })); }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const code = (await params).state.toUpperCase();
@@ -26,11 +22,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return pageMeta({
     path: `/states/${code.toLowerCase()}`,
     title: state ? `${state.name} federal races` : stateName(code),
-    description: state
-      ? hasFullGuide(state)
-        ? `U.S. Senate and House races in ${state.name}, with maps by district and county.`
-        : `${state.name}'s members of Congress, FEC filings for its U.S. Senate and House races, and its local offices.`
-      : undefined,
+    description: state ? hasFullGuide(state) ? `U.S. Senate and House races in ${state.name}, with maps by district and county.` : `${state.name}'s members of Congress, FEC filings for its U.S. Senate and House races, and its local offices.` : undefined,
     robots: state ? undefined : { index: false },
   });
 }

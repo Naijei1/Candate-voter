@@ -26,10 +26,7 @@ function ownerOf(committeeId: string) {
 }
 
 export function generateStaticParams() {
-  const campaign = allPeople().flatMap((person) => {
-    const committee = person.funding ? campaignCommittee(person) : null;
-    return committee ? [committee.committeeId] : [];
-  });
+  const campaign = allPeople().flatMap((person) => { const committee = person.funding ? campaignCommittee(person) : null; return committee ? [committee.committeeId] : []; });
   return [...new Set([...campaign, ...pacs().map((pac) => pac.committeeId)])].map((committeeId) => ({ committeeId }));
 }
 
@@ -42,10 +39,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 function periodWords(start: string, end: string): string {
-  const fmt = (value: string) => {
-    const [y, m, d] = value.split("-").map(Number);
-    return { label: `${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1]} ${d}`, y };
-  };
+  const fmt = (value: string) => { const [y, m, d] = value.split("-").map(Number); return { label: `${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1]} ${d}`, y }; };
   const a = fmt(start);
   const b = fmt(end);
   return a.y === b.y ? `${a.label} to ${b.label}, ${b.y}` : `${a.label}, ${a.y} to ${b.label}, ${b.y}`;
@@ -58,55 +52,24 @@ export default async function CommitteePage({ params }: PageProps) {
   const pac = pacFor(committeeId);
   if (!pac) notFound();
 
-  return (
-    <PageShell nested
-      crumbs={[{ href: "/", label: "Home" }, { href: "/finance", label: "Finances" }, { label: pac.name }]}
-      title={pac.name}
-    >
-      <p className="lede text-[18px] text-(--text-muted) mt-[12px] max-w-[62ch]">
-        A political action committee (PAC). It gave <b className="num tabular-nums">{dollars(pac.total)}</b> to {stateConfig().name} campaigns.
-      </p>
+  return (<PageShell nested crumbs={[{ href: "/", label: "Home" }, { href: "/finance", label: "Finances" }, { label: pac.name }]} title={pac.name} >
+      <p className="lede">A political action committee (PAC). It gave <b className="num tabular-nums">{dollars(pac.total)}</b> to {stateConfig().name} campaigns.</p>
 
-      <section className="sec [margin-top:var(--sec-gap)]" aria-labelledby="h-g">
+      <section className="sec" aria-labelledby="h-g">
         <SectionHead id="h-g" title="Who it gave to" />
         <ul className="glist [list-style:none] p-0 [margin:12px_0_0] [border-top:1px_solid_var(--line)]">
           {pac.gifts.map((gift, index) => {
             const person = allPeople().find((row) => row.id === gift.candidateId || row.funding?.candidateId === gift.candidateId);
             const race = person ? personView(person.id)?.race : null;
-            return (
-              <li key={`${gift.candidateId}-${index}`}>
-                <span className="gn">
-                  {person ? <TextLink href={`/candidates/${person.id}`}>{person.name}</TextLink> : gift.candidateId}
-                  <span className="muted text-(--ink-2)">
-                    {race ? `${race.title}. ` : null}
-                    {periodWords(gift.start, gift.end)}
-                  </span>
-                </span>
-                <b className="num tabular-nums">{dollars(gift.total)}</b>
-              </li>
-            );
+            return (<li key={`${gift.candidateId}-${index}`}>
+                <span className="gn">{person ? <TextLink href={`/candidates/${person.id}`}>{person.name}</TextLink> : gift.candidateId}<span className="muted text-(--ink-2)">{race ? `${race.title}. ` : null}{periodWords(gift.start, gift.end)}</span></span>
+                <b className="num tabular-nums">{dollars(gift.total)}</b></li>);
           })}
         </ul>
         <SourceFooter summary="Sources">
           <ul className="srcl-list [list-style:none] p-[0] [margin:4px_0_0] grid gap-[0]">
-            <li>
-              <ExtLink className="xl" href={`https://www.fec.gov/data/committee/${pac.committeeId}/`} icon>
-                FEC committee page
-              </ExtLink>
-            </li>
-            {pac.gifts.map((gift, index) => (
-              <li key={`${gift.sourceUrl}-${index}`}>
-                <ExtLink className="xl" href={gift.sourceUrl} icon>
-                  FEC filing, {periodWords(gift.start, gift.end)}
-                </ExtLink>
-              </li>
-            ))}
-          </ul>
-        </SourceFooter>
+            <li><ExtLink className="xl" href={`https://www.fec.gov/data/committee/${pac.committeeId}/`} icon>FEC committee page</ExtLink></li>
+            {pac.gifts.map((gift, index) => (<li key={`${gift.sourceUrl}-${index}`}><ExtLink className="xl" href={gift.sourceUrl} icon>FEC filing, {periodWords(gift.start, gift.end)}</ExtLink></li>))}</ul></SourceFooter>
       </section>
-      <p className="page-f flex flex-wrap [gap:8px_24px] items-center mt-[48px] pt-[24px] [border-top:1px_solid_var(--line)]">
-        <ReportButton />
-      </p>
-    </PageShell>
-  );
+      <p className="page-f"><ReportButton /></p></PageShell>);
 }
