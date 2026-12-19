@@ -1,3 +1,4 @@
+import { applyAskQuestion } from "../src/components/chat/AskChat";
 import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
@@ -677,3 +678,17 @@ function collectHrefs(nodes: InlineNode[]): string[] {
   }
   return hrefs;
 }
+
+test("AskChat preserves the restored draft without q and submits q only on an empty thread", () => {
+  let draft = "restored draft";
+  const sent: string[] = [];
+  const open = (q: string, count: number) => applyAskQuestion(q, count, value => { draft = value; }, value => sent.push(value));
+  open("", 0);
+  open("", 2);
+  assert.equal(draft, "restored draft");
+  assert.deepEqual(sent, []);
+  open("What is a primary?", 0);
+  open("Follow up", 2);
+  assert.deepEqual(sent, ["What is a primary?"]);
+  assert.equal(draft, "Follow up");
+});

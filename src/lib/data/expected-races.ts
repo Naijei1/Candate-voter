@@ -79,7 +79,8 @@ export function expectedRaceById(raceId: string): Race | null {
   if (senate?.[1] && senate[2]) {
     const cycle = Number(senate[1]);
     const state = senate[2];
-    if (!senateSeatUp(state, cycle)) return null;
+    const specialElection = state === "OH" && cycle === 2026;
+    if (!specialElection && !senateSeatUp(state, cycle)) return null;
     return senateStub(cycle, state);
   }
   return null;

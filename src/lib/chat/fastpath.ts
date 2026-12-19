@@ -10,7 +10,7 @@ import type { ChatAnswer, ChatRequest, ChatSource } from "./types";
 
 const ballotSource = KY_BALLOT_SOURCES[0];
 const rosterQuestion = /\b(?:running|on (?:my|the|our) ballot|who are the candidates|who ran|who was on the ballot)\b/i;
-const otherIntent = /\b(?:compare|primary|won|results|polls|why|policy|positions?|support|versus|against|how many|state senate|state house)\b/i;
+const otherIntent = /\b(?:compare|primary|won|results|polls|why|policy|positions?|support|versus|against|how many|state senate|state house|mayor|council|school board|judge|sheriff|county|city|amendment|measure|referendum|ballot question)\b/i;
 
 function raceIds(q: ChatRequest, year: number) {
   if (q.raceId) return [q.raceId];

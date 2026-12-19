@@ -60,7 +60,6 @@ export function AskBox({ prompts, cycle, state: postal }: { prompts: string[]; c
     }
   }
 
-  const records = (question: string) => `/ask?q=${encodeURIComponent(question)}`;
 
   return (
     <div className="ab" ref={boxRef}>
@@ -136,7 +135,7 @@ export function AskBox({ prompts, cycle, state: postal }: { prompts: string[]; c
               </p>
             )}
             <p className="ab-more">
-              <Link href={records(state.question)}>Open in the AI Tool</Link>
+              <Link href={`/ask?q=${encodeURIComponent(state.question)}`}>Open in the AI Tool</Link>
             </p>
           </article>
         ) : null}

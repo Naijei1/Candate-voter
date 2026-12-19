@@ -28,6 +28,18 @@ export type ChatRunResult = ChatAnswer & {
   guardrail?: boolean;
 };
 
+export function normalizeHistory(history: ChatRequest["history"] = []) {
+  const turns: NonNullable<ChatRequest["history"]> = [];
+  for (const { role, text } of history) {
+    const last = turns.at(-1);
+    if (!text.trim() || (!last && role === "assistant")) continue;
+    if (last?.role === role) last.text += "\n\n" + text;
+    else turns.push({ role, text });
+  }
+  if (turns.at(-1)?.role === "user") turns.pop();
+  return turns;
+}
+
 export async function runGroundedChat(input: {
   request: ChatRequest;
   ctx: ToolContext;
@@ -39,7 +51,7 @@ export async function runGroundedChat(input: {
   const modelId = chatModelId(input.env);
   const prompt = userPrompt(input.request);
   const messages: ChatMessage[] = [
-    ...(input.request.history ?? []).map(({ role, text }) => ({ role, content: [{ text }] })),
+    ...normalizeHistory(input.request.history).map(({ role, text }) => ({ role, content: [{ text }] })),
     { role: "user", content: [{ text: prompt }] },
   ];
   const grounded = idsIn(prompt);

@@ -57,14 +57,10 @@ export function buildConverseInput(
   guardrail: GuardrailSettings | null,
 ): ConverseCommandInput {
   const cache = isAnthropicModel(input.modelId) ? [{ cachePoint: { type: "default" as const } }] : [];
-  let lastUserIndex = -1;
-  input.messages.forEach((message, index) => {
-    if (message.role === "user" && message.content.some(block => "text" in block)) lastUserIndex = index;
-  });
   return {
     modelId: input.modelId,
     system: [{ text: input.system }, ...cache],
-    messages: input.messages.map((message, index) => toSdkMessage(message, guardrail != null && index === lastUserIndex)),
+    messages: input.messages.map(message => toSdkMessage(message, guardrail != null)),
     ...(input.noTools ? {} : { toolConfig: { tools: [...bedrockTools, ...cache] } }),
     inferenceConfig: inferenceConfigFor(input.modelId, input.maxTokens),
     ...(isNovaModel(input.modelId)
@@ -102,7 +98,7 @@ function toSdkMessage(message: ChatMessage, guardVisitorText = false): Message {
   const content = message.content
     .filter((block) => !("text" in block) || block.text.trim().length > 0)
     .map((block) =>
-      guardVisitorText && message.role === "user" && "text" in block
+      guardVisitorText && "text" in block
         ? ({ guardContent: { text: { text: block.text } } } as ContentBlock)
         : toSdkBlock(block),
     );

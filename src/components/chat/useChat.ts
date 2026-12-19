@@ -229,10 +229,15 @@ export function useChat() {
           return;
         }
 
-        built.body.history = turnsRef.current.slice(-6).map(turn => ({
-          role: turn.role,
-          text: (turn.role === "user" ? turn.text : "markdown" in turn ? turn.markdown : "").slice(0, 600),
-        })).filter(t => t.text);
+        built.body.history = turnsRef.current.flatMap((turn, index, turns) => {
+          const user = turns[index - 1];
+          if (user?.role !== "user" || turn.role !== "assistant" || !("markdown" in turn)) return [];
+          const text = turn.markdown.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").trim();
+          return text ? [
+            { role: user.role, text: user.text.slice(0, 600) },
+            { role: turn.role, text: text.slice(0, 600) },
+          ] : [];
+        }).slice(-6);
         const result = await postChatMessage({ body: built.body, signal: controller.signal });
         if (flightRef.current !== flight) return;
         if (result.ok && result.context) resolved.current = result.context;

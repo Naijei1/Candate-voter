@@ -6,6 +6,7 @@ import { errorCopy } from "@/lib/chat/ui";
 import type { ChatSource } from "@/lib/chat/types";
 import { ExtLink } from "../tv/ExtLink";
 import { MarkdownAnswer } from "./MarkdownAnswer";
+import { askHistoryKey } from "@/lib/chat/scope";
 import { useChat } from "./useChat";
 
 function Sources({ sources }: { sources: ChatSource[] }) {
@@ -28,16 +29,28 @@ function Sources({ sources }: { sources: ChatSource[] }) {
 
 type Props = { question: string; prompts: string[]; state?: string };
 
+export function applyAskQuestion(question: string, turnCount: number, setDraft: (text: string) => void, submit: (text: string) => void) {
+  if (!question.trim()) return;
+  if (turnCount) setDraft(question);
+  else submit(question);
+}
+
 export function AskChat({ question, prompts, state }: Props) {
   const chat = useChat();
   const [zip, setZip] = useState("");
   const input = useRef<HTMLInputElement>(null);
-  const { setDraft } = chat;
-  useEffect(() => setDraft(question), [question, setDraft]);
+  const handled = useRef("");
+  const { syncBinding, ready, setDraft, send: submit, pending, turns } = chat;
+  useEffect(() => syncBinding(askHistoryKey({ state })), [syncBinding, state]);
+  useEffect(() => {
+    if (!ready || pending || handled.current === question) return;
+    handled.current = question;
+    applyAskQuestion(question, turns.length, setDraft, text => void submit(text, { state }));
+  }, [ready, pending, question, turns.length, setDraft, submit, state]);
   const context = { state: zip ? undefined : state, zip };
 
   function send(text: string) {
-    if (!text.trim() || !input.current?.form?.reportValidity()) return;
+    if (chat.pending || !text.trim() || !input.current?.form?.reportValidity()) return;
     void chat.send(text, context);
     input.current.focus();
   }
@@ -71,6 +84,7 @@ export function AskChat({ question, prompts, state }: Props) {
               </div>
             );
           }
+          if (!turn.markdown) return null;
           return (
             <article className="ab-a" key={turn.id}>
               <MarkdownAnswer markdown={turn.markdown} />

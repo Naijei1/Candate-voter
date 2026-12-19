@@ -335,7 +335,7 @@ test("Ask never reads news text into the model", () => {
   }
 });
 
-test("Anthropic cache points and guardrails apply only to the latest visitor text",()=>{
+test("Anthropic cache points and guardrails cover all history text and exclude tools",()=>{
   const input = buildConverseInput({
     modelId:chatModelId({CANDATE_CHAT_MODEL:"haiku"}),system:"s",maxTokens:2048,
     messages:[
@@ -346,7 +346,41 @@ test("Anthropic cache points and guardrails apply only to the latest visitor tex
       {role:"user",content:[{toolResult:{toolUseId:"t",status:"success",content:{}}}]}
     ]
   },guardrailSettings({BEDROCK_GUARDRAIL_ID:"83l9f3nyud40",BEDROCK_GUARDRAIL_VERSION:"2"}));
-  assert.deepEqual(input.messages?.map(m=>m.content?.some(b=>"guardContent" in b)),[false,false,true,false,false]);
+  assert.deepEqual(input.messages?.map(m=>m.content?.some(b=>"guardContent" in b)),[true,true,true,false,false]);
   assert.deepEqual(input.system?.at(-1),{cachePoint:{type:"default"}});
   assert.deepEqual(input.toolConfig?.tools?.at(-1),{cachePoint:{type:"default"}});
+});
+
+test("Claude 4.5 uses only temperature and guards both history roles", () => {
+  const modelId = "us.anthropic.claude-sonnet-4-5-20250929-v1:0";
+  assert.deepEqual(inferenceConfigFor(modelId, 512), { maxTokens: 512, temperature: 0 });
+  const input = buildConverseInput({
+    modelId, system: "s", maxTokens: 512,
+    messages: [
+      { role: "user", content: [{ text: "X" }] },
+      { role: "assistant", content: [{ text: "Y" }] },
+      { role: "user", content: [{ text: "Z" }] },
+    ],
+  }, { guardrailIdentifier: "abc", guardrailVersion: "1", trace: "disabled" });
+  assert.deepEqual(input.messages?.map(m => m.content), ["X", "Y", "Z"].map(text => [{ guardContent: { text: { text } } }]));
+});
+
+test("Bedrock receives alternating turns even with incomplete history", async () => {
+  for (const roles of [["assistant", "user"], ["user", "user"], ["user", "user", "assistant"]]) {
+    const converse = model([answer("A primary chooses nominees.")]);
+    const history = roles.map((role, i) => ({ role, text: String(i) }));
+    await postChat(post({ message: "What is a primary election?", history }), deps(converse));
+    const messages = converse.seen[0].messages;
+    assert.deepEqual(messages.map(m => m.role), roles.length === 2 ? ["user"] : ["user", "assistant", "user"]);
+    if (roles.length === 3) assert.deepEqual(messages[0].content, [{ text: "0\n\n1" }]);
+  }
+});
+
+test("a ZIP in the question replaces the Kentucky page context", async () => {
+  const response = await postChat(post({ message: "Who represents 90210?", state: "KY" }), {
+    ...deps(model([])), lookupZip: async zip => zip === "90210" ? { state: "CA", districts: ["36"] } : null,
+  });
+  const body = await response.json();
+  assert.equal(body.context.state, "CA");
+  assert.match(body.answer_markdown, /36/);
 });

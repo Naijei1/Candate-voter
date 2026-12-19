@@ -26,8 +26,8 @@ export function finalizeAnswer(input: {
   toolRecords: number;
   toolSources: readonly ChatSource[];
   recordUrls?: readonly string[];
-  snippets: readonly string[];
-  groundedText: string;
+  snippets?: readonly string[];
+  groundedText?: string;
   toolsCalled: number;
   summaryLead?: string;
   acceptProse?: boolean;
@@ -37,15 +37,15 @@ export function finalizeAnswer(input: {
     ...allowed.map((source) => source.url),
     ...(input.recordUrls ?? []),
   ]);
-  const grounded = idsIn(input.groundedText);
+  const grounded = idsIn(input.groundedText ?? "");
   const parsed = input.modelText ? parseModelAnswer(input.modelText) : null;
 
   if (input.toolRecords > 0) {
     const proseAnswer = !parsed && input.acceptProse ? proseFromModelText(input.modelText) : null;
     let prose =
-      parsed?.answer_markdown.trim() || proseAnswer || summaryFromSnippets(input.snippets, input.summaryLead);
+      parsed?.answer_markdown.trim() || proseAnswer || summaryFromSnippets(input.snippets ?? [], input.summaryLead);
     if (proseAnswer && (hasUngroundedId(prose, grounded) || hasUngroundedUrl(prose, allowedUrls))) {
-      prose = summaryFromSnippets(input.snippets, input.summaryLead);
+      prose = summaryFromSnippets(input.snippets ?? [], input.summaryLead);
     }
     if (hasUngroundedId(prose, grounded) || hasUngroundedUrl(prose, allowedUrls)) {
       return noMatch();
@@ -66,13 +66,13 @@ export function finalizeAnswer(input: {
   }
 
   const text = parsed?.answer_markdown.trim() || input.modelText?.trim();
-  if (text === GOVERNMENT_ONLY_MARKDOWN) {
+  if (text?.replace(/^[“"'‘]|[”"'’]$/g, "").replace(/\s+/g, " ").trim() === GOVERNMENT_ONLY_MARKDOWN) {
     return { outcome: "out_of_scope", answer_markdown: text, refused: true, sources: [] };
   }
-  if (input.toolsCalled || !parsed || !text || hasUngroundedId(text, grounded) || hasUngroundedUrl(text, allowedUrls)) {
+  if (input.toolsCalled || !text || hasUngroundedId(text, grounded) || hasUngroundedUrl(text, allowedUrls)) {
     return noMatch();
   }
-  return { answer_markdown: cap(text), sources: [], refused: parsed.refused };
+  return { answer_markdown: cap(text), sources: [], refused: parsed?.refused ?? false, outcome: "answered" };
 }
 
 export function parseModelAnswer(text: string): ModelAnswer | null {

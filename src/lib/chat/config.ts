@@ -8,7 +8,7 @@ export const DEFAULT_SONNET_MODEL_ID = "us.anthropic.claude-sonnet-5-5";
 
 export const CHAT_MAX_TOKENS = 2048;
 
-export const CHAT_PROMPT_VERSION = "2026-12-02.1";
+export const CHAT_PROMPT_VERSION = "2026-12-18.1";
 
 export const DEFAULT_CHAT_BUDGET_MS = 20_000;
 

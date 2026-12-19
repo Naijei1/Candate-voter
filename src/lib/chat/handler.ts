@@ -311,7 +311,7 @@ function answerScope(asked: ChatRequest): AnswerScope | undefined {
 
 async function withZipDistricts(asked: ChatRequest, deps: ChatDeps): Promise<ChatRequest> {
   if (!asked.zip || (asked.state && asked.districts?.length)) return asked;
-  if (stateFromRaceId(asked.raceId)) return asked;
+  if (asked.candidateId || stateFromRaceId(asked.raceId)) return asked;
   const lookup = deps.lookupZip ?? censusZipDistricts;
   try {
     const hit = await lookup(asked.zip);

@@ -25,7 +25,7 @@ export async function comparisonAnswer(
 ): Promise<{ answer: ChatAnswer; headers?: Record<string, string>; status?: number } | null> {
   const question = visitorQuestion(request.message);
   if (!/\b(?:compar(?:e|ed|ing|ison)|differ(?:s|ed|ences?|ent)?|agree(?:s|d|ment)?|common ground|in common|similarities|versus|vs\.?)\b/i.test(question)) return null;
-  const state = request.state ?? stateMentionedIn(question) ?? stateFromRaceId(request.raceId);
+  const state = stateMentionedIn(question) ?? request.state ?? stateFromRaceId(request.raceId);
   const cycle = request.cycle ?? cycleMentionedIn(question) ?? yearFromRaceId(request.raceId);
   const topic = requestedTopic(question);
   const suffix = topic ? " on " + topic.slice(0, 80) : "";

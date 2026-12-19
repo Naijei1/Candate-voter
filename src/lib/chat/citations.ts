@@ -13,11 +13,13 @@ export function resolveCitations(text: string, sources: readonly ChatSource[], r
     ...source,
     url: root && source.url.startsWith(root + "/") ? source.url.slice(root.length) : source.url,
   }));
+  const cited = new Set<number>();
   const markdown = text.replace(/\[S(\d+)\]/g, (_, n) => {
+    cited.add(Number(n) - 1);
     const source = links[Number(n) - 1];
     return source ? `[${source.title.replace(/[\[\]]/g, "")}](${source.url})` : "";
   });
-  const unique = [...new Map(links.map(s => [s.url, s])).values()];
+  const unique = [...new Map(links.filter((_, i) => !cited.size || cited.has(i)).map(s => [s.url, s])).values()];
   unique.sort((a, b) => Number(b.url.startsWith("/")) - Number(a.url.startsWith("/")));
   return { markdown: markdown.trim(), sources: unique };
 }

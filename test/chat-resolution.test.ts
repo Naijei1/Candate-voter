@@ -1,7 +1,8 @@
+import { fastAnswer } from "../src/lib/chat/fastpath";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { finalizeAnswer } from "../src/lib/chat/answer";
-import { citationIds, completeLines } from "../src/lib/chat/citations";
+import { citationIds, completeLines, resolveCitations } from "../src/lib/chat/citations";
 import { parseChatRequest } from "../src/lib/chat/request";
 import { resolveEntities } from "../src/lib/chat/resolve";
 import { indexedPerson } from "../src/lib/chat/roster";
@@ -29,7 +30,7 @@ test("entities respect state boundaries, explicit fields, cycles, districts and 
   const history = [{ role: "user" as const, text: "Kentucky Senate in 2026" }];
   assert.equal(resolveEntities("Compare them", { history }).raceId, "2026-senate-KY");
   assert.equal(resolveEntities("Texas Senate", { history }).raceId, "2026-senate-TX");
-  assert.equal(resolveEntities("Texas Senate", { history, state: "OH", cycle: 2028 }).raceId, "2028-senate-OH");
+  assert.equal(resolveEntities("California Senate", { history, state: "OH", cycle: 2028 }).raceId, "2028-senate-CA");
 });
 
 test("history is bounded and rejects untrusted roles", () => {
@@ -91,4 +92,33 @@ test("citation markers use tool sources, retain internal fragments, deduplicate 
   assert.doesNotMatch(answer.answer_markdown, /S99/);
   assert.match(JSON.stringify(parseMarkdown(answer.answer_markdown)), /"external":false/);
   assert.equal(completeLines("One sentence.\n[Details](https://www.fec.gov/da"), "One sentence.");
+});
+
+test("plain civics prose needs no tool records", () => {
+  const modelText = "A primary is an election where voters pick party nominees.";
+  assert.deepEqual(finalizeAnswer({ modelText, toolsCalled: 0, toolRecords: 0, toolSources: [] }),
+    { answer_markdown: modelText, outcome: "answered", refused: false, sources: [] });
+});
+
+test("the named state overrides page defaults and only existing contests get IDs", () => {
+  const ohio = resolveEntities("Who is running for Senate in Ohio?", { state: "KY" });
+  assert.equal(ohio.state, "OH");
+  assert.equal(ohio.raceId, "2026-senate-OH");
+  assert.equal(resolveEntities("who are the senators from California").raceId, undefined);
+  assert.equal(resolveEntities("California Senate").raceId, undefined);
+});
+
+test("local offices, measures and amounts do not select federal districts", async () => {
+  for (const subject of ["mayor", "school board", "ballot measure"]) {
+    assert.equal(await fastAnswer({ message: "who is running for " + subject, zip: "40502", state: "KY", districts: ["06"] }, ctx), null);
+  }
+  for (const amount of ["$50000", "50,000"]) assert.equal(resolveEntities(amount).zip, undefined);
+  assert.equal(resolveEntities("Kentucky school district 5").office, undefined);
+});
+
+test("markers restrict the source list even when all indices are invalid", () => {
+  const sources = ["a", "b"].map(title => ({ title, url: "/" + title, as_of: "unknown" }));
+  assert.deepEqual(resolveCitations("[S2]", sources).sources, sources.slice(1));
+  assert.deepEqual(resolveCitations("[S3]", sources).sources, []);
+  assert.deepEqual(resolveCitations("plain", sources).sources, sources);
 });
