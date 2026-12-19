@@ -25,6 +25,8 @@ export type CdFeatureCollection = {
 export type ProjectedDistrict = {
   district: string;
   d: string;
+  bboxW: number;
+  bboxH: number;
   viewWidth: number;
   viewHeight: number;
   labelX: number;
@@ -115,11 +117,18 @@ export function projectCollection(
 
   return prepared.map((item) => {
     const commands: string[] = [];
+    let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
     const projected = item.polygons.map((polygon) => polygon.map((ring) => {
       const points = ring.filter((pair) => pair.length >= 2).map(([lon, lat]): Point => [
         Number(((tight ? pad : offsetX) + (lon - minX) * longitudeScale * scale).toFixed(1)),
         Number(((tight ? pad : offsetY) + (maxY - lat) * scale).toFixed(1)),
       ]);
+      for (const [x, y] of points) {
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+        top = Math.min(top, y);
+        bottom = Math.max(bottom, y);
+      }
       if (points.length) commands.push(`M${points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}Z`);
       return points;
     }));
@@ -131,6 +140,8 @@ export function projectCollection(
       d: commands.join(""),
       labelX,
       labelY,
+      bboxW: right - left,
+      bboxH: bottom - top,
       viewWidth: tight ? usedW + pad * 2 : width,
       viewHeight: tight ? usedH + pad * 2 : height,
     };

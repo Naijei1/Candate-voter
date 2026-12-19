@@ -52,10 +52,39 @@ test("state alias redirects keep the query string", async () => {
   assert.equal(unknown.headers.get("location"), null);
 });
 
-test("text-only news cards size to their content instead of stretching into an empty gap", () => {
+test("text-only news cards stretch and pin metadata below the headline", () => {
   const block = /\.nf-card:not\(\.has-img\)[^{]*\{([^}]*)\}/.exec(css);
   assert.ok(block);
-  assert.match(block[1], /align-self: start/);
-  assert.match(block[1], /height: auto/);
+  assert.match(block[1], /border-left: 4px solid #3C5AA6/);
+  assert.match(block[1], /height: 100%/);
+  assert.match(css, /\.nf-card:not\(\.has-img\) \.nf-m \{ margin-top: auto; \}/);
   assert.match(css, /\.nf-card:not\(\.has-img\) \.nf-f \{ margin-top: 0; \}/);
+});
+
+test("FederalMap offers a working retry after a failed load", (t) => {
+  const updates: unknown[] = [];
+  const values = [null, "", 0];
+  t.mock.method(React, "useRef", () => ({ current: null }));
+  t.mock.method(React, "useEffect", () => {});
+  t.mock.method(React, "useState", () => [values.shift(), (value: unknown) => {
+    updates.push(typeof value === "function" ? value(0) : value);
+  }]);
+  const tree = FederalMap({ state: { code: "OH", name: "Ohio", href: "/states/oh", covered: false }, back: () => {} });
+  function clickRetry(node: React.ReactNode): boolean {
+    return React.Children.toArray(node).some((child) => {
+      if (!React.isValidElement<{ children?: React.ReactNode; onClick?: () => void }>(child)) return false;
+      if (child.type === "button" && child.props.children === "Try again") {
+        child.props.onClick?.();
+        return true;
+      }
+      return clickRetry(child.props.children);
+    });
+  }
+  assert.ok(clickRetry(tree));
+  assert.deepEqual(updates, [undefined, 1]);
+});
+
+test("the More menu hides its decorative triangle from screen readers", () => {
+  const nav = readFileSync("src/components/tv/client/PrimaryNav.tsx", "utf8");
+  assert.match(nav, /<PopMenu label="More" button=\{<>More <span aria-hidden="true">▾<\/span><\/>\}/);
 });

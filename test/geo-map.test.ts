@@ -75,6 +75,11 @@ test("the district action rejects unknown states and returns ordered Census shap
     const map = await districtMapFor(row.code);
     assert.ok(map);
     assert.ok(map.districts.length);
+    if (map.districts.length <= 8) assert.ok(map.districts.every((item) => item.labeled));
+    if (row.code === "TX") {
+      assert.ok(map.districts.some((item) => item.labeled));
+      assert.ok(map.districts.some((item) => !item.labeled));
+    }
     for (const [index, item] of map.districts.entries()) {
       assert.equal(item.district, map.districts.length === 1 ? "00" : String(index + 1).padStart(2, "0"));
       assert.match(item.d, /^M/);

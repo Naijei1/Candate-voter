@@ -175,7 +175,7 @@ export function ElectionMap({ data, states, usMap }: { data: ElectionMapData; st
                 <p className="em-f">
                   {data.state.houseDistricts} U.S. House districts · 1 Senate race · {data.state.counties} counties
                 </p>
-                <button className="btn red sm" type="button" onClick={() => zoomIn(data.state.code)}>
+                <button className="btn primary sm" type="button" onClick={() => zoomIn(data.state.code)}>
                   Zoom into {data.state.name}
                   <Icon name="arrow" size="sm" />
                 </button>

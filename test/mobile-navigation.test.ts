@@ -41,7 +41,7 @@ test("ZIP entry uses the existing lookup and mockup election claims stay out of 
 });
 
 test("tab names match the page titles they open", () => {
-  assert.deepEqual(MOBILE_TABS.map(({ label }) => label), ["Home", "Map", "AI Tool", "News", "Money"]);
+  assert.deepEqual(MOBILE_TABS.map(({ label }) => label), ["Home", "Map", "AI Tool", "News", "Finances"]);
   assert.match(readFileSync("src/app/ask/page.tsx", "utf8"), />AI Tool<\/h1>/);
   assert.match(readFileSync("src/app/news/page.tsx", "utf8"), />News<\/h1>/);
   assert.match(readFileSync("src/app/finance/page.tsx", "utf8"), />Finances<\/h1>/);

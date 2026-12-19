@@ -48,7 +48,7 @@ export function PrimaryNav() {
           {item.label}
         </Link>
       ))}
-      <PopMenu label="More" button="More ▾" buttonClass={MORE.some(({ id }) => id === (current ?? inView)) ? "nav-b cur" : "nav-b"}>
+      <PopMenu label="More" button={<>More <span aria-hidden="true">▾</span></>} buttonClass={MORE.some(({ id }) => id === (current ?? inView)) ? "nav-b cur" : "nav-b"}>
         {MORE.map((item) => (
           <Link role="menuitem" key={item.id} href={item.href} aria-current={current === item.id ? "page" : undefined}>{menuLabel(item)}</Link>
         ))}

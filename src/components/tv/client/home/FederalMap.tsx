@@ -14,14 +14,15 @@ export function FederalMap({ state, back }: { state: GeoState; back: () => void 
   const heading = useRef<HTMLHeadingElement>(null);
   const [map, setMap] = useState<Awaited<ReturnType<typeof districtMapFor>>>();
   const [active, setActive] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => { heading.current?.focus(); }, [state.code]);
   useEffect(() => {
-    heading.current?.focus();
     let current = true;
     districtMapFor(state.code).catch(() => null).then((result) => {
       if (current) setMap(result);
     });
     return () => { current = false; };
-  }, [state.code]);
+  }, [state.code, attempt]);
   const picked = map?.districts.find((row) => row.district === active) ?? map?.districts[0];
   return (
     <div className="em zoomed">
@@ -46,7 +47,12 @@ export function FederalMap({ state, back }: { state: GeoState; back: () => void 
                   </ul>
                 ) : <p className="em-f">Candidates for {label(picked.district)} are not in our records yet.</p>}
               </>
-            ) : <p>{map === undefined ? "Loading districts…" : "We couldn’t load this map. Try again or open the state page."}</p>}
+            ) : map === undefined ? <p>Loading districts…</p> : (
+              <>
+                <p>We couldn’t load this district map.</p>
+                <button className="btn outline sm" type="button" onClick={() => { setMap(undefined); setAttempt((n) => n + 1); }}>Try again</button>
+              </>
+            )}
           </div>
           <p className="em-soon">County ballots are coming next.</p>
           <Link className="btn primary sm" href={state.href}>Open {state.name}</Link>
@@ -69,7 +75,7 @@ export function FederalMap({ state, back }: { state: GeoState; back: () => void 
               </a>
             ))}
             <g aria-hidden="true">
-              {map.districts.map((row) => (
+              {map.districts.filter((row) => row.labeled || row === picked).map((row) => (
                 <text className="em-l sm" key={row.district} x={row.labelX} y={row.labelY}>{Number(row.district) || "AL"}</text>
               ))}
             </g>

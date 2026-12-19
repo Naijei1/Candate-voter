@@ -12,7 +12,7 @@ export const SECTIONS = [
   { id: "map", label: "Election Map", short: "Map", href: "/states", icon: "map" },
   { id: "ask", label: "AI Tool", short: "AI Tool", href: "/ask", icon: "ask" },
   { id: "news", label: "News", short: "News", href: "/news", icon: "news" },
-  { id: "money", label: "Finances", short: "Money", href: "/finance", icon: "money" },
+  { id: "money", label: "Finances", short: "Finances", href: "/finance", icon: "money" },
   { id: "races", label: "Races to Watch", short: "Races", href: "/races", icon: "star" },
   { id: "compare", label: "Compare", short: "Compare", href: "/compare", icon: "swap" },
   { id: "affects", label: "Affects Me", short: "Affects Me", href: "/affects-me", icon: "pin" },
