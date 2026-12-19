@@ -8,7 +8,7 @@ const LEVELS: Array<{ id: FeedLevel; label: string; }> = [ { id: "federal", labe
 const LEANS = [ { id: "liberal", label: "Liberal" }, { id: "conservative", label: "Conservative" }, ] as const;
 function Card({ item }: { item: FeedCard; }) { const levelLabel = LEVELS.find((level) => level.id === item.level)?.label; return (<li className="story min-w-0 self-start">
       <ExtLink className="flex flex-col items-stretch justify-start gap-3 w-full min-h-11 text-left no-underline" href={item.url}>
-        {item.image ? <img className="w-full aspect-video object-cover" src={item.image.url} alt="" loading="lazy" decoding="async" width={640} height={360} /> : null}
+        {item.image?.url ? <NewsImg key={item.image.url} src={item.image.url} wide /> : null}
         <span className="block px-4 py-3 text-lg font-semibold">{item.title}</span> </ExtLink>
       <p className="px-4 muted"><time className="num tabular-nums" dateTime={item.date}>{dayLabel(item.date)}</time> · {item.source} · {item.kindLabel}{levelLabel ? ` · ${levelLabel}` : ""}</p>
       <p className="p-3 flex flex-wrap items-center gap-3"> <span className="ui-badge">{item.lean.label}</span>
@@ -46,8 +46,8 @@ export function NewsFeed({ items, topics, races }: { items: FeedCard[]; topics: 
           <p>These House office pages are named only for a county. The link stays here, under the headlines.</p>
           <ul className="ruled-l">{pages.map((item) => (<li key={item.url}><ExtLink href={item.url}>{item.title}</ExtLink><span className="block muted"><time className="num tabular-nums" dateTime={item.date}>{dayLabel(item.date)}</time> · {item.source}</span></li>))}</ul>
         </section>) : null}</div>); }
-export function NewsImg({ src }: { src: string }) { const [failed, setFailed] = useState(false); if (failed) return null;
-  return (<img className="w-40 h-27 object-cover flex-none ml-auto rounded-card" src={src} alt="" loading="lazy" decoding="async" width={160} height={107} ref={(img) => { if (img?.complete && img.naturalWidth === 0) setFailed(true); }} onError={() => setFailed(true)}
+export function NewsImg({ src, wide }: { src: string; wide?: boolean }) { const [failed, setFailed] = useState(false); if (failed) return null;
+  return (<img className={wide ? "w-full aspect-video object-cover" : "w-40 h-27 object-cover flex-none ml-auto rounded-card"} src={src} alt="" loading="lazy" decoding="async" width={wide ? 640 : 160} height={wide ? 360 : 107} ref={(img) => { if (img?.complete && img.naturalWidth === 0) setFailed(true); }} onError={() => setFailed(true)}
     />); }
 export function SourceFilter({ children }: { children: ReactNode }) { return <div onInput={({ currentTarget: root, target }) => { if (!(target instanceof HTMLInputElement) || target.type !== "search") return;
     const q = target.value.trim().toLowerCase(); root.querySelectorAll<HTMLElement>("[data-s]").forEach(row => { row.hidden = !(row.dataset.s ?? "").includes(q); });

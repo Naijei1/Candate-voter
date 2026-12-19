@@ -3,7 +3,7 @@ import Link from "next/link";
 import { cx } from "./cx";
 export function TextLink({ external, className, children, href, ...props }: ComponentProps<"a"> & { href: string; external?: boolean }) {
   const style = cx("text-link", className); return external
-    ? <a {...props} className={style} href={href} target="_blank" rel="noopener noreferrer">{children} <span aria-hidden="true">↗</span><span className="sr"> (opens in new tab)</span></a>
+    ? <a {...props} className={style} href={href} target="_blank" rel="noopener noreferrer">{children}{"\u00a0"}<span aria-hidden="true">↗</span><span className="sr"> (opens in new tab)</span></a>
     : <Link {...props} className={style} href={href}>{children}</Link>; }
 export function NavigationLink(props: ComponentProps<typeof Link>) {
   return <Link {...props} />; }

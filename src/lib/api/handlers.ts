@@ -18,7 +18,13 @@ import { randomUUID } from "node:crypto";
 import { trustedClientAddress, type RateLimiter } from "../limits/dynamo-limit";
 import { type StoredCorrection } from "../data/repository";
 
-async function adminForm(request: Request) { const admin = await adminActor(); if (!admin) return Response.json({ message: "Sign in with an admin account." }, { status: 401 }); let body: unknown; try {
+function sameOrigin(request: Request, json = true) {
+  if (request.headers.get("origin") !== originFromRequest(request)) return Response.json({ error: "forbidden" }, { status: 403 });
+  if (json && request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json")
+    return Response.json({ error: "unsupported_media_type" }, { status: 415 });
+}
+async function adminForm(request: Request) { const denied = sameOrigin(request); if (denied) return denied;
+  const admin = await adminActor(); if (!admin) return Response.json({ message: "Sign in with an admin account." }, { status: 401 }); let body: unknown; try {
     body = await request.json(); } catch { return Response.json({ message: "Could not read that form." }, { status: 400 }); } return { admin, body }; }
 
 export async function postAdminChecks(request: Request): Promise<Response> { const form = await adminForm(request); if (form instanceof Response) return form; const { admin, body } = form;
@@ -45,14 +51,16 @@ export async function postAdminCorrections(request: Request): Promise<Response> 
     if (!saved) return Response.json({ message: "That report was not found." }, { status: 404 }); } catch (error) { console.error("correction status failed:", error instanceof Error ? error.name : "Error");
     return Response.json({ message: "Status was not saved." }, { status: 503 }); } return Response.json({ ok: true }); }
 
-export async function postAdminMedia(request: Request): Promise<Response> { const admin = await adminActor(); if (!admin) return Response.json({ message: "Sign in with an admin account." }, { status: 401 });
+export async function postAdminMedia(request: Request): Promise<Response> { const denied = sameOrigin(request); if (denied) return denied;
+  const admin = await adminActor(); if (!admin) return Response.json({ message: "Sign in with an admin account." }, { status: 401 });
   const bucket = mediaBucketName(); if (!bucket) return Response.json({ message: "Image storage is not set up." }, { status: 503 }); const body = await readBody(request); const slot = parseMediaSlot(body?.slot);
   const contentType = body?.contentType === "image/jpeg" ? "image/jpeg" : null; const bytes = typeof body?.bytes === "number" ? body.bytes : 0; if (!slot || !contentType || bytes < 1 || bytes > MAX_MEDIA_BYTES) {
     return Response.json({ message: "Use a JPEG under 2 MB." }, { status: 400 }); } const key = brandObjectKey(slot, contentType);
   if (!key) return Response.json({ message: "Use a JPEG under 2 MB." }, { status: 400 }); try { const uploadUrl = await presignBrandUpload({ bucket, key, contentType }); return Response.json({ uploadUrl, key });
   } catch (error) { console.error("presign failed:", error instanceof Error ? error.name : "Error"); return Response.json({ message: "Image storage is not set up." }, { status: 503 }); } }
 
-export async function putAdminMedia(request: Request): Promise<Response> { const admin = await adminActor(); if (!admin) return Response.json({ message: "Sign in with an admin account." }, { status: 401 });
+export async function putAdminMedia(request: Request): Promise<Response> { const denied = sameOrigin(request); if (denied) return denied;
+  const admin = await adminActor(); if (!admin) return Response.json({ message: "Sign in with an admin account." }, { status: 401 });
   const body = await readBody(request); const slot = parseMediaSlot(body?.slot); const key = typeof body?.key === "string" ? body.key : "";
   if (!slot || !isBrandKey(slot, key)) return Response.json({ message: "That image key is not allowed." }, { status: 400 }); try { const copy = await getSiteCopy(); if (slot === "logo") copy.logoKey = key;
     if (slot === "hero") copy.heroKey = key; if (slot === "founder") copy.founderKey = key; copy.updatedAt = new Date().toISOString(); copy.updatedBy = admin.email; await saveSiteCopy(copy); } catch (error) {
@@ -62,20 +70,23 @@ export async function postAlertsDispatch(request: Request): Promise<Response> { 
   try { const { published, failed, sources } = await dispatchAlerts(topic); return json({ published, sources }, failed ? 503 : 200); } catch (error) {
     console.error("alert dispatch failed", error instanceof Error ? error.name : "Error"); return json({ error: "unavailable" }, 503); } }
 
-export async function putAlertsEmail(request: Request): Promise<Response> { if (request.headers.get("origin") !== originFromRequest(request)) return unauthorized(); const user = await currentUser();
+export async function putAlertsEmail(request: Request): Promise<Response> { const denied = sameOrigin(request); if (denied) return denied;
+  const user = await currentUser();
   if (!user) return unauthorized(); const body = await readObject(request); if (typeof body?.enabled !== "boolean") return json({ error: "bad_request" }, 400);
   if (body.enabled && !user.emailVerified) return json({ error: "verify_email" }, 403); const topic = alertsTopic(); if (!topic) return json({ error: "unavailable" }, 503); try {
     await setEmailAlerts(user, body.enabled, topic); return json({ enabled: body.enabled }); } catch (error) { console.error("email alert update failed", error instanceof Error ? error.name : "Error");
     return json({ error: "unavailable" }, 503); } }
 
-export async function postAuthSignIn(request: Request): Promise<Response> { const settings = cognitoSettings(); if (!settings) return notConfigured(); let body: unknown; try { body = await request.json(); } catch {
+export async function postAuthSignIn(request: Request): Promise<Response> { const denied = sameOrigin(request); if (denied) return denied;
+  const settings = cognitoSettings(); if (!settings) return notConfigured(); let body: unknown; try { body = await request.json(); } catch {
     return Response.json({ ok: false, reason: "bad_request" }, { status: 400 }); } const record = body && typeof body === "object" ? (body as Record<string, unknown>) : null;
   const email = normalizeEmail(record?.email); const password = typeof record?.password === "string" ? record.password : ""; if (!email || !password) {
     return Response.json({ ok: false, reason: "bad_request", message: "Enter email and password." }, { status: 400 }); } try { const tokens = await signIn(settings, email, password);
     await setSessionCookies(tokens.idToken, tokens.refreshToken); return Response.json({ ok: true }); } catch (error) { console.error("sign-in failed:", error instanceof Error ? error.name : "Error");
     const failure = cognitoFailure(error); return Response.json({ ok: false, message: failure.message }, { status: failure.status }); } }
 
-export async function postAuthSignUp(request: Request): Promise<Response> { const settings = cognitoSettings(); if (!settings) return notConfigured(); const body = await readBody(request);
+export async function postAuthSignUp(request: Request): Promise<Response> { const denied = sameOrigin(request); if (denied) return denied;
+  const settings = cognitoSettings(); if (!settings) return notConfigured(); const body = await readBody(request);
   if (!body) return Response.json({ ok: false, reason: "bad_request" }, { status: 400 }); const email = normalizeEmail(body.email); const password = typeof body.password === "string" ? body.password : "";
   const code = typeof body.code === "string" ? body.code.trim() : ""; if (!email) return Response.json({ ok: false, reason: "bad_request", message: "Enter a valid email." }, { status: 400 }); try { if (code) {
       if (!/^[0-9A-Za-z]{4,12}$/.test(code)) { return Response.json({ ok: false, reason: "bad_request", message: "Enter the code from your email." }, { status: 400 }); } await confirmSignUp(settings, email, code);
@@ -88,7 +99,8 @@ export async function getFollows(): Promise<Response> { const user = await curre
 export async function postFollows(request: Request): Promise<Response> { return writeFollow(request, "save"); }
 export async function deleteFollows(request: Request): Promise<Response> { return writeFollow(request, "delete"); }
 
-async function writeFollow(request: Request, mode: "save" | "delete"): Promise<Response> { const user = await currentUser(); if (!user) return Response.json({ reason: "sign_in" }, { status: 401 });
+async function writeFollow(request: Request, mode: "save" | "delete"): Promise<Response> { const denied = sameOrigin(request); if (denied) return denied;
+  const user = await currentUser(); if (!user) return Response.json({ reason: "sign_in" }, { status: 401 });
   const body = await readBody(request); try { const result = await changeFollow(user.sub, body, mode === "delete");
     if (result === "follow_limit") return Response.json({ reason: result, message: FOLLOW_LIMIT_MESSAGE }, { status: 409 }); if (result === "bad_request") {
       return Response.json({ reason: "bad_request" }, { status: 400 }); } } catch (error) { console.error("follow write failed:", error instanceof Error ? error.name : "Error");
@@ -147,7 +159,8 @@ const ALLOWED = new Set<string>(NEWS_CATEGORIES);
 export async function getNewsFeed(): Promise<Response> { const user = await currentUser(); if (!user) return Response.json({ reason: "sign_in" }, { status: 401 }); try { const feed = await readNewsFeed(user.sub);
     return Response.json({ feed }); } catch (error) { console.error("news feed read failed:", error instanceof Error ? error.name : "Error"); return Response.json({ reason: "unavailable" }, { status: 503 }); } }
 
-export async function putNewsFeed(request: Request): Promise<Response> { const user = await currentUser(); if (!user) return Response.json({ reason: "sign_in" }, { status: 401 }); let body: unknown; try {
+export async function putNewsFeed(request: Request): Promise<Response> { const denied = sameOrigin(request); if (denied) return denied;
+  const user = await currentUser(); if (!user) return Response.json({ reason: "sign_in" }, { status: 401 }); let body: unknown; try {
     body = await request.json(); } catch { return Response.json({ reason: "bad_request" }, { status: 400 }); } const record = body && typeof body === "object" ? (body as Record<string, unknown>) : null;
   const feed = parseFeed(record); if (!feed) return Response.json({ reason: "bad_request" }, { status: 400 }); try { await saveNewsFeed(user.sub, feed); } catch (error) {
     console.error("news feed write failed:", error instanceof Error ? error.name : "Error"); return Response.json({ message: "Feed choices were not saved." }, { status: 503 }); } return Response.json({ ok: true }); }
@@ -198,8 +211,10 @@ const MAX_NOTE = 2000;
 export async function postCorrection(request: Request, deps: { perIp: RateLimiter; daily: RateLimiter; save: (correction: StoredCorrection) => Promise<void>; now?: () => number; }): Promise<Response> {
   let body: unknown; try { body = await request.json(); } catch { return Response.json({ stored: false, reason: "bad_request" }, { status: 400 }); }
   const record = body && typeof body === "object" ? body as Record<string, unknown> : {}; if (typeof record.website === "string" && record.website.length > 0) return success(); const note = readNote(record.note);
-  if (!note) return Response.json({ stored: false, reason: "bad_request" }, { status: 400 }); const now = deps.now?.() ?? Date.now(); const ip = await deps.perIp.take(trustedClientAddress(request), now);
-  const decision = ip.ok ? await deps.daily.take("", now) : ip;
+  if (!note) return Response.json({ stored: false, reason: "bad_request" }, { status: 400 }); const now = deps.now?.() ?? Date.now(); let decision;
+  try { const ip = await deps.perIp.take(trustedClientAddress(request), now);
+    decision = ip.ok ? await deps.daily.take("corrections-daily", now) : ip;
+  } catch { return Response.json({ error: "unavailable" }, { status: 503 }); }
   if (!decision.ok) { return Response.json({ stored: false, message: "Too many notes. Try again later." }, { status: 429, headers: { "Retry-After": String(decision.retryAfterSeconds) } }); }
   const correction: StoredCorrection = { correctionId: randomUUID(), raceId: shortId(record.raceId), candidateId: shortId(record.candidateId), note, createdAt: new Date(now).toISOString(), status: "new", statusLog: [] };
   try { await deps.save(correction); } catch (error) { console.error("correction write failed:", error instanceof Error ? error.name : "Error"); return Response.json({ stored: false, reason: "not_permitted", message: "Couldn't send. Try again." }, { status: 503 }); }

@@ -22,7 +22,7 @@ export function Select({ options, value, defaultValue, onChange, label, hideLabe
     const form = root.current?.closest("form");
     function reset() { setLocal(defaultValue); close(); }
     form?.addEventListener("reset", reset); return () => form?.removeEventListener("reset", reset); }, [defaultValue]);
-  function toggle(last = false) { highlight(open ? null : index >= 0 ? index : moveIndex(last ? "End" : "Home", -1, options.length, "vertical", flags) ?? -1); }
+  function toggle(last = false) { highlight(open || flags.every(Boolean) ? null : index >= 0 ? index : moveIndex(last ? "End" : "Home", -1, options.length, "vertical", flags)); }
   useEffect(() => {
     if (!open) return;
     function outside(e: PointerEvent) { if (isOutside(e.target as Node, root.current)) close(); }
@@ -40,7 +40,7 @@ export function Select({ options, value, defaultValue, onChange, label, hideLabe
     <label id={uid + "label"} htmlFor={base} className={hideLabel ? "sr" : undefined}>{label}</label>
     <div className="ui-select-wrap">
       <button type="button" role="combobox" className="ui-select" id={base} value={current ?? ""} disabled={disabled}
-        aria-invalid={error ? true : undefined} aria-describedby={describedBy(base, hint, error)} aria-haspopup="listbox" aria-expanded={open} aria-controls={uid + "list"} aria-labelledby={uid + "label " + base} aria-activedescendant={open && active >= 0 ? uid + active : undefined} onClick={() => toggle()} onBlur={close}
+        aria-invalid={error ? true : undefined} aria-describedby={describedBy(base, hint, error)} aria-haspopup="listbox" aria-expanded={open} aria-controls={uid + "list"} aria-labelledby={uid + "label " + base} aria-activedescendant={open && active != null && active >= 0 ? uid + active : undefined} onClick={() => toggle()} onBlur={close}
         onKeyDown={e => {
           const key = e.key;
           if (e.ctrlKey || e.metaKey || e.altKey) return;

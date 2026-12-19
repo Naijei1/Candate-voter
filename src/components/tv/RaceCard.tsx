@@ -5,9 +5,9 @@ import { ExtLink } from "@/components/tv/ExtLink"; import { Section } from "@/co
 import { EntityCard } from "@/components/page/EntityCard"; import { CommitteeRoles, CommitteeSourceLine, SocialLinks, SocialSourceLine } from "@/components/tv/Congress";
 import { CONGRESS_SOURCE, seatLabel, type Delegation, type CongressMember } from "@/lib/congress/index"; import { buttonClass } from "@/components/ui/Button"; import { stateConfig } from "@/lib/states";
 function winnerFirst(race: Pick<RaceView, "raceId" | "people">): PersonView[] { return [...race.people].sort((a, b) => Number(isWinner(race.raceId, b.name)) - Number(isWinner(race.raceId, a.name))); }
-export function RaceCard({ person, race }: { person: PersonView; race: Pick<RaceView, "raceId"> }) { return <li><Link className="card flex items-center gap-4" href={`/candidates/${person.id}`}>
-    <Face person={person} size="lg" eager /><span className="grid gap-2 justify-items-start grow"> <b>{person.name}</b><PartyTag party={person.party} size="sm" /></span>
-    {isWinner(race.raceId, person.name) && <WonTag />}<Icon name="right" size="sm" /></Link></li>; }
+export function RaceCard({ person, race }: { person: PersonView; race: Pick<RaceView, "raceId"> }) { return <li><Link className="card flex items-center gap-2 sm:gap-4" href={`/candidates/${person.id}`}>
+    <Face person={person} size="lg" eager /><span className="grid gap-2 justify-items-start grow"> <span className="flex flex-wrap items-center gap-2"><b>{person.name}</b>
+    {isWinner(race.raceId, person.name) && <WonTag />}</span><PartyTag party={person.party} size="sm" /></span><Icon name="right" size="sm" /></Link></li>; }
 export function RaceCards({ race }: { race: RaceView }) { return (<ul className="p-0 my-4 grid gap-2 md:grid-cols-2" role="list" aria-label={`Candidates for ${race.title}`}>{winnerFirst(race).map((person) => (<RaceCard key={person.id} person={person} race={race} />))}</ul>); }
 function count(n: number): string { return n === 1 ? "1 candidate" : `${n} candidates`; }
 export function RaceRow({ race, yours }: { race: RaceView; yours?: boolean }) { return <Link className="flex flex-wrap gap-4 items-center py-4" href={`/races/${race.raceId}`}>
