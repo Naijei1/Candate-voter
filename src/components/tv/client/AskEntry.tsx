@@ -12,5 +12,5 @@ export function AskEntry({ prompts }: { prompts: Record<string, string[]> }) {
   const params = useSearchParams();
   const state = stateFromParam(params?.get("state"));
   const question = params?.get("q")?.trim().slice(0, 300) ?? "";
-  return <AskChat question={question} prompts={prompts[state ?? DEFAULT_STATE]} state={state ?? undefined} />;
+  return <AskChat question={question} prompts={prompts[state ?? DEFAULT_STATE] ?? prompts[DEFAULT_STATE] ?? []} state={state ?? undefined} />;
 }

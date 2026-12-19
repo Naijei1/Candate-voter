@@ -1,6 +1,6 @@
-import { ElectionClock } from "@/components/tv/client/home/ElectionClock";
+import { ElectionClock } from "@/components/tv/client/ElectionClock";
 import { preload } from "react-dom";
-import { smallHeroPoster, heroPosterSet } from "@/lib/client";
+import { heroPoster, heroPosterSet } from "@/lib/client";
 import { Button } from "@/components/ui"; import { RESULTS_VISIBLE, heroTelemetry, filingUpdates, zipRaceIndex, racesToWatch, type WatchCard, compareRaces, electionMapData, feedLean, newsFeed } from "@/lib/view";
  import { stateConfig, dayLabel } from "@/lib/model";
 import { HeroFilm, ElectionMap } from "@/components/tv/client/home/ElectionMap"; import { ElectionStatus } from "@/components/tv/RaceCard";
@@ -8,18 +8,15 @@ import { TextLink, NavigationLink as Link } from "@/components/ui"; import { Zip
 import { AskChat } from "@/components/chat"; import { ComparePreview } from "@/components/tv/client/home/ComparePreview";
 import { ExtLink } from "@/components/tv/ExtLink"; import { stateRows } from "@/components/tv/StateExplorer"; import {stateRegions} from "@/lib/geo"; import { type ReactNode } from "react";
 export function HomeHero() {
-  preload(smallHeroPoster, { as: "image", imageSrcSet: heroPosterSet, imageSizes: "100vw", fetchPriority: "high" });
+  preload(heroPoster, { as: "image", imageSrcSet: heroPosterSet, imageSizes: "100vw", fetchPriority: "high" });
   const state = stateConfig();
   const metrics = heroTelemetry();
-  const states = metrics.find(item => item.label === "States");
-  const latest = metrics.find(item => item.label === "Latest filing");
   return <>
     <section className="hero text-center px-5" id="hero">
       <HeroFilm targetId="hero" />
       <div className="wrap">
-        <p className="eyebrow">Senate &amp; House{states && ` · all ${states.value} states`}</p>
         <h1 className="display-hero" translate="no">THE VOTE</h1>
-        <p className="lede mx-auto">Explore Senate and House races in all 50 states. Find {state.name}’s full ballot guide{RESULTS_VISIBLE && `, including ${state.cycle} winners`}.</p>
+        <p className="lede mx-auto">Explore U.S. Senate and House races. Find {state.name}’s full ballot guide{RESULTS_VISIBLE && `, including ${state.cycle} winners`}.</p>
         <div className="flex flex-wrap justify-center gap-3 mt-7">
           <Button href="#start-here" variant="primary" size="lg" trailingIcon="arrow">Find my races</Button>
           <Button href={section("ask").href} variant="secondary" size="lg">Ask about a candidate</Button>
@@ -30,7 +27,6 @@ export function HomeHero() {
             <b>{value}</b> {label === "States" || label === "Latest filing" ? label : `${state.name} ${label}`}
           </li>)}
         </ul>
-        {latest && <small className="ui-badge mt-3">Data as of {latest.value}</small>}
       </div>
     </section>
     <div className="wrap py-4"><ElectionStatus where /></div>

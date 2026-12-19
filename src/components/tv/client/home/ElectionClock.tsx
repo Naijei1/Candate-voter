@@ -1,1 +1,0 @@
-export { ElectionClock } from "../ElectionClock";

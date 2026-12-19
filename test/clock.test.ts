@@ -15,7 +15,7 @@ const december = Date.parse("2026-12-19T05:00:00Z");
 for (const [phase, now, target, next, label] of [
   ["pre", start - 1000, start, 2026, "Countdown to Election Day · Nov 3, 2026"],
   ["day", start, end, 2026, "Election Day Live"],
-  ["post", december, nextElection, 2028, "2026 General Certified · Next federal election Nov 7, 2028"],
+  ["post", december, nextElection, 2028, "2026 General · Certified · Next federal election Nov 7, 2028"],
 ] as const) {
   test(`ElectionClock renders the ${phase} phase and target`, context => {
     const state = clockState(now);
@@ -46,4 +46,10 @@ test("countdown clamps, truncates fractions and carries whole units", () => {
   ]) {
     deepEqual(countdownParts(ms), { days, hours, minutes, seconds });
   }
+});
+
+test("the 2029 clock shows the 2028 election and counts down to 2030", () => {
+  const state = clockState(Date.parse("2029-01-01T12:00:00Z"));
+  deepEqual(state, { phase: "post", cycle: 2028, next: 2030, target: Date.parse("2030-11-05T05:00:00Z") });
+  equal(phaseLabel(state, false), "2028 General · Results pending certification · Next federal election Nov 5, 2030");
 });

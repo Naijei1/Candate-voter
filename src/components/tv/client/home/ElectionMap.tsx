@@ -59,6 +59,6 @@ export function HeroFilm({ targetId }: { targetId: string; }) {
   const { videoRef, load, playing, setPlaying, toggle } = useFilm(targetId);
   const [ready, setReady] = useState(false);
   return (<> <div className="hero-film absolute inset-0 -z-10" data-ready={load && ready || undefined} aria-hidden="true"><img className="hero-poster absolute w-full h-full object-cover" src={heroPoster} srcSet={heroPosterSet} sizes="100vw" width={1600} height={900} decoding="async" alt="" fetchPriority="high" />
-    {load ? (<video ref={videoRef} className="absolute w-full h-full object-cover" autoPlay onCanPlay={() => setReady(true)} onLoadStart={() => setReady(false)} muted loop playsInline preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}>
+    {load ? (<video ref={videoRef} className="absolute w-full h-full object-cover" onCanPlay={() => setReady(true)} onLoadStart={() => setReady(false)} muted loop playsInline preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}>
       <source src={withBasePath("/video/vote-hero.webm")} type="video/webm" /> <source src={withBasePath("/video/vote-hero.mp4")} type="video/mp4" /> </video>) : null} <div className="absolute inset-0 bg-bg/75" /> </div>
     {load && <Button className="absolute bottom-4 left-4" type="button" onClick={toggle}> <Icon name={playing ? "pause" : "play"} size="sm" />{playing ? "Pause film" : "Play film"}</Button>} </>); }

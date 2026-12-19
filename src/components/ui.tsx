@@ -1,5 +1,6 @@
 "use client";
-import { useRouter } from "next/navigation";
+import { formatUrl } from "next/dist/shared/lib/router/utils/format-url";
+import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { useCorrection } from "@/lib/hooks";
 import { YoursLink } from "@/components/tv/client/Follow"; import type { PartyInfo } from "@/lib/client"; import { initials, withBasePath } from "@/lib/client";
 import { lockScroll, moveIndex, typeahead, useMenu, useSheet } from "@/lib/hooks"; import type { PersonView } from "@/lib/view"; import Link from "next/link";
@@ -134,15 +135,14 @@ export function __resetPrefetchCache() {
 }
 
 export function NavigationLink(props: ComponentProps<typeof Link>) {
-  if (typeof window === "undefined") return <Link {...props} prefetch={props.prefetch === true} />;
   return <IntentLink {...props} />;
 }
 
 function IntentLink({ href, prefetch, onMouseEnter, onFocus, onTouchStart, ...rest }: ComponentProps<typeof Link>) {
-  const router = useRouter();
+  const router = React.useContext(AppRouterContext);
   function warm() {
-    const path = typeof href === "string" ? href : href.pathname ?? "";
-    if (shouldPrefetch(path) && !prefetched.has(path)) {
+    const path = typeof href === "string" ? href : formatUrl(href);
+    if (router && shouldPrefetch(path) && !prefetched.has(path)) {
       prefetched.add(path);
       router.prefetch(path);
     }

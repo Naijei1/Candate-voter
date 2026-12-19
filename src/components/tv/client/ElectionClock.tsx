@@ -27,7 +27,7 @@ export function ElectionClock({ cycle, certified }: { cycle: number; certified: 
   const now = useSyncExternalStore(subscribe, snapshot, () => null);
   const state = now === null ? null : clockState(now, cycle);
   const parts = state && now !== null ? countdownParts(state.target - now) : null;
-  const label = state ? phaseLabel(state, certified) : "Election clock";
+  const label = state ? phaseLabel(state, certified && state.cycle === cycle) : "Election clock";
   const caption = state?.phase === "day" ? "until midnight ET" : "";
 
   return <div className="clock">
@@ -39,6 +39,6 @@ export function ElectionClock({ cycle, certified }: { cycle: number; certified: 
       </div>)}
     </div>
     <small>{caption}</small>
-    <p className="sr" aria-live="polite">{parts && `${label}. ${parts.days} days, ${parts.hours} hours, ${parts.minutes} minutes ${caption}`}</p>
+    <p className="sr">{parts && `${label}. ${parts.days} days, ${parts.hours} hours, ${parts.minutes} minutes${caption ? ` ${caption}` : ""}`}</p>
   </div>;
 }

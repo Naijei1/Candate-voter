@@ -27,7 +27,7 @@ export function clockState(now: number, cycle = 2026): ClockState {
     window = electionDayWindow(next);
   }
   if (now >= window.start) return { phase: "day", cycle: next, next, target: window.end };
-  return { phase: next === cycle ? "pre" : "post", cycle, next, target: window.start };
+  return { phase: next === cycle ? "pre" : "post", cycle: next === cycle ? cycle : next - 2, next, target: window.start };
 }
 
 export function countdownParts(ms: number) {
@@ -44,6 +44,6 @@ export function phaseLabel(s: ClockState, certified: boolean) {
   if (s.phase === "day") return "Election Day Live";
   const date = `Nov ${federalElectionDate(s.next).getUTCDate()}, ${s.next}`;
   if (s.phase === "pre") return `Countdown to Election Day · ${date}`;
-  const status = certified ? "Certified" : "· Results pending certification";
-  return `${s.cycle} General ${status} · Next federal election ${date}`;
+  const status = certified ? "Certified" : "Results pending certification";
+  return `${s.cycle} General · ${status} · Next federal election ${date}`;
 }

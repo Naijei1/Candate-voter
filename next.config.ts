@@ -53,18 +53,10 @@ const nextConfig: NextConfig = {
           { key: "Content-Security-Policy", value: csp },
         ],
       },
-      ...["photos", "video", "geo"].map((directory) => ({
+      ...["photos", "video", "geo", "icons"].map((directory) => ({
         source: `/${directory}/:path*`,
         headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
       })),
-      {
-        source: "/:path*.(svg|png|jpg|jpeg|webp|avif|woff2)",
-        headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=31536000" }],
-      },
-      {
-        source: "/video/:path*",
-        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
-      },
     ];
   },
 

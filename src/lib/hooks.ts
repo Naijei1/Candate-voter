@@ -87,13 +87,14 @@ export function useSheet(open: boolean, onClose: () => void, closeOnNavigate: bo
 export function useOffscreen(ref: RefObject<HTMLDivElement | null>) { const [away, setAway] = useState(false); useEffect(() => { const node = ref.current; if (!node) return; let onScreen = true; const sync = () => setAway(document.hidden || !onScreen);
     const observer = "IntersectionObserver" in window ? new IntersectionObserver(([entry]) => ((onScreen = Boolean(entry?.isIntersecting)), sync())) : null; observer?.observe(node); document.addEventListener("visibilitychange", sync); return () => { observer?.disconnect(); document.removeEventListener("visibilitychange", sync); }; }, [ref]); return away; }
 function saveData(): boolean { const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string; }; }).connection; return Boolean(connection?.saveData) || connection?.effectiveType === "2g" || connection?.effectiveType === "slow-2g"; }
-export function useFilm(targetId: string) { const videoRef = useRef<HTMLVideoElement>(null); const [load, setLoad] = useState(false); const [wanted, setWanted] = useState(false); const [playing, setPlaying] = useState(false); const wantedRef = useRef(false); wantedRef.current = wanted; useEffect(() => {
+export function useFilm(targetId: string) { const videoRef = useRef<HTMLVideoElement>(null); const [load, setLoad] = useState(false); const [wanted, setWanted] = useState(false); const [playing, setPlaying] = useState(false); const userChose = useRef(false); const wantedRef = useRef(false); wantedRef.current = wanted; useEffect(() => {
     const desktop = window.matchMedia("(min-width: 1024px)");
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let cancel = () => {};
     const eligible = () => desktop.matches && !motion.matches && !saveData();
     function schedule() {
       cancel();
+      if (userChose.current) return;
       if (!eligible()) {
         setLoad(false);
         setWanted(false);
@@ -101,7 +102,7 @@ export function useFilm(targetId: string) { const videoRef = useRef<HTMLVideoEle
       }
       if (document.readyState !== "complete" || document.visibilityState !== "visible" || videoRef.current) return;
       const start = () => {
-        if (!eligible() || document.hidden || videoRef.current) return;
+        if (userChose.current || !eligible() || document.hidden || videoRef.current) return;
         setLoad(true);
         setWanted(true);
       };
@@ -127,7 +128,7 @@ export function useFilm(targetId: string) { const videoRef = useRef<HTMLVideoEle
     };
   }, []); useEffect(() => { const video = videoRef.current; const stage = document.getElementById(targetId);
     if (!video || !stage) return; video.muted = true; let onScreen = stage.getBoundingClientRect().bottom > 0; const sync = () => { if (wantedRef.current && shouldPlayFilm({ tabHidden: document.hidden, heroOnScreen: onScreen })) void video.play().catch(() => setPlaying(false)); else video.pause(); }; const observer = new IntersectionObserver(([entry]) => { onScreen = Boolean(entry?.isIntersecting);
-    sync(); }, { threshold: 0.2 },); observer.observe(stage); document.addEventListener("visibilitychange", sync); sync(); return () => { observer.disconnect(); document.removeEventListener("visibilitychange", sync); }; }, [load, wanted, targetId]); return { videoRef, load, playing, setPlaying, toggle() { setLoad(true); setWanted(!playing); if (playing) videoRef.current?.pause(); } }; }
+    sync(); }, { threshold: 0.2 },); observer.observe(stage); document.addEventListener("visibilitychange", sync); sync(); return () => { observer.disconnect(); document.removeEventListener("visibilitychange", sync); }; }, [load, wanted, targetId]); return { videoRef, load, playing, setPlaying, toggle() { userChose.current = true; setLoad(true); setWanted(!playing); if (playing) videoRef.current?.pause(); } }; }
 export type FeedRace = { raceId: string; title: string; district: number | null; }; export type FeedCard = FeedItem & { lean: FeedLean; level: FeedLevel; districtPage: boolean; }; const emptyFilters = { mine: false, level: "", lean: "", source: "", topic: "", race: "", query: "", more: false };
 export function useNews(items: FeedCard[], races: FeedRace[], topics: ReadonlyArray<{ id: string; label: string }>, place: Place | null) { const [filters, setFilters] = useState(emptyFilters); const { mine, level, lean, source, topic, race, query, more } = filters; const update = (values: Partial<typeof filters>) => setFilters(current => ({ ...current, ...values })); useEffect(() => {
   const race = new URLSearchParams(location.search).get("race"); if (race && races.some(row => row.raceId === race)) setFilters(current => ({ ...current, race, more: true })); }, [races]); const myRaces = useMemo(() => { if (!place?.d.length) return null; return races.filter((row) => row.district == null || place.d.includes(row.district)).map((row) => row.raceId); }, [place, races]);
