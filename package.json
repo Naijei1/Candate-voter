@@ -11,12 +11,12 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --import tsx --test test/*.ts",
-    "ingest": "tsx scripts/ingest.ts",
-    "seed:ky": "tsx scripts/seed-ky-ballot.ts",
+    "ingest": "node --import tsx scripts/ingest.ts fec",
+    "seed:ky": "node --import tsx scripts/ingest.ts seed-ky",
     "smoke": "node scripts/smoke.mjs",
-    "refresh:fec-breakdown": "tsx scripts/refresh-fec-breakdown.ts",
-    "sync:congress": "tsx scripts/sync-congress-legislators.ts",
-    "test:ui": "node --import tsx --test test/ui-components.test.ts"
+    "refresh:fec-breakdown": "node --import tsx scripts/ingest.ts fec-breakdown",
+    "sync:congress": "node --import tsx scripts/ingest.ts congress",
+    "test:ui": "node --import tsx --test test/ui.test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-bedrock-runtime": "^3.1171.0",

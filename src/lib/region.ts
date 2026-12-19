@@ -35,3 +35,22 @@ export function normalizeRegionId(kind: RegionKind, raw: string | number | null 
 export const districtNumber = (id: string) => Number(id.slice(3));
 export const districtLabel = (id: string) => districtNumber(id) ? "District " + districtNumber(id) : "At-large";
 export const regionState = (id: string) => id.slice(0, 2);
+
+export function nearestRegion(regions: GeoRegion[], id: string, [dx, dy]: [number, number]) {
+  const origin = regions.find(row => row.id === id);
+  if (!origin) return;
+  let best = Infinity;
+  let next: string | undefined;
+  for (const row of regions) {
+    const vx = row.x - origin.x;
+    const vy = row.y - origin.y;
+    const along = vx * dx + vy * dy;
+    if (along <= 0) continue;
+    const score = (vx * vx + vy * vy) / along;
+    if (score < best) {
+      best = score;
+      next = row.id;
+    }
+  }
+  return next;
+}

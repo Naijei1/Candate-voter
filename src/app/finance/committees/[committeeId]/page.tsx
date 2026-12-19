@@ -1,9 +1,8 @@
-import { PageShell, SourceFooter } from "@/components/page"; import { TextLink } from "@/components/ui/TextLink"; import { pageMeta } from "@/lib/site"; import type { Metadata } from "next";
-import { notFound } from "next/navigation"; import { ReportButton } from "@/components/tv/client/Report"; import { SectionHead } from "@/components/ui/Guide"; import { ExtLink } from "@/components/tv/ExtLink";
+import { PageShell, SourceFooter } from "@/components/layout"; import { TextLink } from "@/components/ui"; import { pageMeta } from "@/lib/site"; import type { Metadata } from "next";
+import { notFound } from "next/navigation"; import { ReportButton } from "@/components/tv/client/Report"; import { SectionHead } from "@/components/ui"; import { ExtLink } from "@/components/tv/ExtLink";
 import { MoneyView, dollars } from "@/components/tv/MoneyView"; import { allPeople, personView, campaignCommittee, committeeOwner, pacFor, pacs } from "@/lib/view";
 import { stateConfig } from "@/lib/model";
 export const revalidate = 3600;
-export const runtime = "nodejs";
 type PageProps = { params: Promise<{ committeeId: string }> };
 function ownerOf(committeeId: string) { const fecId = committeeOwner(committeeId); if (!fecId) return null; const person = allPeople().find((row) => row.id === fecId || row.funding?.candidateId === fecId); const view = person ? personView(person.id) : null;
   return view?.funding ? { ...view, funding: view.funding } : null; }

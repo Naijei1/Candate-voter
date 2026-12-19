@@ -1,4 +1,4 @@
-import { PageShell } from "@/components/page/PageShell"; import { Button, Input, Chip, Icon } from "@/components/ui"; import { TextLink, NavigationLink as Link } from "@/components/ui/TextLink"; import { Fragment } from "react";
+import { PageShell } from "@/components/layout"; import { Button, Input, Chip, Icon } from "@/components/ui"; import { TextLink, NavigationLink as Link } from "@/components/ui"; import { Fragment } from "react";
 import { ExtLink } from "@/components/tv/ExtLink"; import { withBasePath, searchIndex, type IndexEntry } from "@/lib/site"; import { dayLabel, stateConfig } from "@/lib/model";
  import { newsFeed, allRaces, siteIndex } from "@/lib/view";
 type PageProps = { searchParams: Promise<{ q?: string | string[] }> };
@@ -16,9 +16,8 @@ export default async function SearchPage({ searchParams }: PageProps) { const st
             </div>) : (<div className="empty"><p className="empty-t">No results for “{query}”.</p><p>THE VOTE has U.S. Senate and House races. Try a name or “District 4”.</p></div>)} <p className="mt-4"><TextLink href={`/ask?q=${encodeURIComponent(query)}`}>Ask about “{query}”</TextLink></p>
           {news.length ? (<> <h2 className="sub-h">News that mentions “{query}”</h2> <ul> {news.map((item) => (<li className="flex gap-5 p-3 items-start" key={item.url}> <div className="min-w-0 flex-col items-start grid gap-4">
                       <ExtLink className="font-semibold no-underline" href={item.url}>{item.title}</ExtLink> <p className="flex flex-wrap gap-3 muted"><span>{item.source}</span><span>{dayLabel(item.date)}</span></p></div></li>))}</ul> </>) : null} </>) : (<>
-          <section className={sSugClasses} aria-labelledby="s-cty"> <h2 id="s-cty" className="sub-h">Counties</h2> <ul className="flex flex-wrap gap-3 p-0 my-4" role="list" aria-labelledby="s-cty">
+          <section className="mt-8" aria-labelledby="s-cty"> <h2 id="s-cty" className="sub-h">Counties</h2> <ul className="flex flex-wrap gap-3 p-0 my-4" role="list" aria-labelledby="s-cty">
               {state.quickCounties.map((county) => (<li key={county}><Chip  href={`/ballot?county=${encodeURIComponent(county)}`}>{county}</Chip></li>))} <li><Chip href="/ballot">Another county<Icon name="right" size="sm" /></Chip></li></ul> </section>
-          <section className={sSugClasses} aria-labelledby="s-rc"> <h2 id="s-rc" className="sub-h">Races</h2>
+          <section className="mt-8" aria-labelledby="s-rc"> <h2 id="s-rc" className="sub-h">Races</h2>
             <ul className="flex flex-wrap gap-3 p-0 my-4" role="list" aria-labelledby="s-rc">{allRaces(state).map((race) => (<li key={race.raceId}><Chip  href={`/races/${race.raceId}`}>{race.office === "senate" ? "U.S. Senate" : race.short}</Chip></li>))}</ul> </section>
           <p className="mt-4"><TextLink href="/ask">Or ask a question</TextLink></p> </>)}</PageShell>); }
-const sSugClasses = "mt-8";

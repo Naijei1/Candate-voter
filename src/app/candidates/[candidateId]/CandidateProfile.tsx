@@ -1,6 +1,6 @@
-import { Button, Icon } from "@/components/ui"; import { PageHeader, Section, SourceFooter } from "@/components/page"; import { TextLink, NavigationLink as Link } from "@/components/ui/TextLink";
+import { Button, Icon } from "@/components/ui"; import { PageHeader, Section, SourceFooter } from "@/components/layout"; import { TextLink, NavigationLink as Link } from "@/components/ui";
 import { isWinner, loadPerson, newsForPerson, mainRival, personRecord, splitSentence, KY_BALLOT_SOURCES } from "@/lib/view";  import { FollowButton } from "@/components/tv/client/Follow";
-import { More, ReportButton } from "@/components/tv/client/Report"; import { Crumbs, Face, PartyTag, WonTag } from "@/components/ui/Guide"; import { ExtLink } from "@/components/tv/ExtLink";
+import { More, ReportButton } from "@/components/tv/client/Report"; import { Crumbs, Face, PartyTag, WonTag } from "@/components/ui"; import { ExtLink } from "@/components/tv/ExtLink";
 import { FundingBlock } from "@/components/tv/MoneyView"; import { VoteRecord } from "@/components/tv/RaceCard"; import { dayLabel, stateConfig } from "@/lib/model";
  import { MY_RACES_CRUMB, initials, lastName } from "@/lib/site";
 type Fact = ReturnType<typeof personRecord>["facts"][number];
@@ -19,8 +19,8 @@ export async function CandidateProfile({ person }: { person: NonNullable<ReturnT
             {rival ? (<Button variant="primary" href={`/races/${race.raceId}/compare?a=${person.id}&b=${rival.id}`}>Compare with {lastName(rival.name)}<Icon name="right" size="sm" /></Button>) : null} <FollowButton type="candidate" id={person.id} name={person.name} />
             <ReportButton candidateId={person.id} /></div></div> </div> <nav className="jump flex gap-3 flex-wrap mt-10 p-3 rounded-card" aria-labelledby="jump-l"> <span id="jump-l">On this page</span> <TextLink href="#facts">Key facts</TextLink> <TextLink href="#own">In their own words</TextLink>
         <TextLink href="#money">Campaign money</TextLink> {news.length > 0 ? <TextLink href="#updates">News ({news.length})</TextLink> : null} </nav> <Section id="facts" headingId="h-vf" title="Key facts">
-        {keyFact ? (<dl className={factsClasses}><FactRow fact={keyFact} /></dl>) : (<p className="missing-record">No other facts in our records.</p>)}
-        {moreFacts.length > 0 ? (<details className="srcd"><summary>More about {surname}</summary><dl className={factsClasses}>{moreFacts.map((fact, index) => (<FactRow key={`${fact.term}-${index}`} fact={fact} />))}</dl></details>) : null}
+        {keyFact ? (<dl className="facts my-4"><FactRow fact={keyFact} /></dl>) : (<p className="missing-record">No other facts in our records.</p>)}
+        {moreFacts.length > 0 ? (<details className="srcd"><summary>More about {surname}</summary><dl className="facts my-4">{moreFacts.map((fact, index) => (<FactRow key={`${fact.term}-${index}`} fact={fact} />))}</dl></details>) : null}
         <SourceFooter summary="Sources"><ul className="my-4 grid">{factSources.map((source) => (<li key={source.url}><ExtLink href={source.url} icon>{source.label}</ExtLink></li>))}</ul></SourceFooter> </Section>
       <Section id="own" headingId="h-own" title="In their own words" className="sec rounded-none p-0"> <p className="sec-sub">What {surname} or the campaign has said.</p> {record.claims.length === 0 ? <p className="missing-record">No sourced statements in our records.</p> : null}
         <div className="grid md:grid-cols-2 gap-4 mt-4"> {record.claims.map((group, index) => (<div className="rounded-none p-0 mt-7" key={`${group.source.url}-${index}`}> {group.items.map((item, itemIndex) => { const [first, rest] = splitSentence(item.text);
@@ -34,15 +34,12 @@ export async function CandidateProfile({ person }: { person: NonNullable<ReturnT
             {officeLinks.length > 0 ? (<div className="mt-5"><h3>Official office</h3><div className={chipsClasses}>{officeLinks.map((row) => (<ExtLink key={row.url} className="ui-btn ui-btn--sm ui-chip" href={row.url}>{row.platform}<Icon name="ext" size="xs" /></ExtLink>))}</div></div>) : null}
           </>) : null} </Section> <Section id="money" headingId="h-mo" title="Campaign money"> <FundingBlock name={person.name} row={person.funding} />
         {person.funding?.status === "ok" ? (<p className="mt-3 flex flex-wrap gap-3"><Button variant="primary" href={`/finance/candidates/${person.id}`}><Icon name="money" size="sm" />See who funds {person.name}</Button></p>) : null} </Section> <div className="mt-8 grid gap-2">
-        {news.length > 0 ? (<details className={disclosureClasses} id="updates"> <summary><span className="sec-t sm">News ({news.length})</span></summary>
-            <div className="p-3"><ul className={nliteClasses}>{news.map((item) => (<li key={item.url}><ExtLink href={item.url}>{item.title}</ExtLink><span className={nameClasses}>{item.source} · {dayLabel(item.date)}</span></li>))}</ul></div> </details>) : null}
-        {record.profile.votes.length > 0 ? (<details className={disclosureClasses} id="record"><summary><span className="sec-t sm">Voting record ({record.profile.votes.length})</span></summary><div className="p-3"><VoteRecord votes={record.profile.votes} /></div></details>) : null}
-        {record.profile.endorsements.length > 0 ? (<details className={disclosureClasses} id="endorsements"> <summary><span className="sec-t sm">Endorsements ({record.profile.endorsements.length})</span></summary>
-            <div className="p-3"><ul className={nliteClasses}>{record.profile.endorsements.map((row) => (<li key={`${row.text}-${row.sourceUrl}`}>{row.text}<span className={nameClasses}><ExtLink href={row.sourceUrl}>{row.sourceName}</ExtLink></span></li>))}</ul></div> </details>) : null}
-        {others.length > 0 ? (<details className={disclosureClasses} id="also"> <summary><span className="sec-t sm">Also running ({others.length})</span></summary>
+        {news.length > 0 ? (<details className="disc rounded-card" id="updates"> <summary><span className="sec-t sm">News ({news.length})</span></summary>
+            <div className="p-3"><ul className={nliteClasses}>{news.map((item) => (<li key={item.url}><ExtLink href={item.url}>{item.title}</ExtLink><span className="flex flex-wrap gap-3 muted">{item.source} · {dayLabel(item.date)}</span></li>))}</ul></div> </details>) : null}
+        {record.profile.votes.length > 0 ? (<details className="disc rounded-card" id="record"><summary><span className="sec-t sm">Voting record ({record.profile.votes.length})</span></summary><div className="p-3"><VoteRecord votes={record.profile.votes} /></div></details>) : null}
+        {record.profile.endorsements.length > 0 ? (<details className="disc rounded-card" id="endorsements"> <summary><span className="sec-t sm">Endorsements ({record.profile.endorsements.length})</span></summary>
+            <div className="p-3"><ul className={nliteClasses}>{record.profile.endorsements.map((row) => (<li key={`${row.text}-${row.sourceUrl}`}>{row.text}<span className="flex flex-wrap gap-3 muted"><ExtLink href={row.sourceUrl}>{row.sourceName}</ExtLink></span></li>))}</ul></div> </details>) : null}
+        {others.length > 0 ? (<details className="disc rounded-card" id="also"> <summary><span className="sec-t sm">Also running ({others.length})</span></summary>
             <div className="p-3"><ul className="grid md:grid-cols-2 gap-3">{others.map((row) => (<li key={row.id}><Link href={`/candidates/${row.id}`}><Face person={row} /><span><b>{row.name}</b></span></Link></li>))}</ul></div> </details>) : null}</div></div>); }
-const factsClasses = "facts my-4";
-const chipsClasses = "flex flex-wrap gap-3";
-const disclosureClasses = "disc rounded-card";
-const nliteClasses = "nlite m-0 p-0";
-const nameClasses = "flex flex-wrap gap-3 muted";
+ const chipsClasses = "flex flex-wrap gap-3";
+ const nliteClasses = "nlite m-0 p-0";

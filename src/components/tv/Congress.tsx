@@ -1,7 +1,7 @@
-import { Section } from "@/components/page/Section"; import { SourceFooter } from "@/components/page/SourceFooter"; import { ExtLink } from "@/components/tv/ExtLink";
+import { Section } from "@/components/layout"; import { SourceFooter } from "@/components/layout"; import { ExtLink } from "@/components/tv/ExtLink";
 import { assignmentsFor, COMMITTEE_SOURCE, type MemberAssignment, INCOMING, INCOMING_HEADING, MEMBERS_ELECT_HEADING, incomingCounts, incomingPhase, incomingSeatLabel, incomingSource, incomingStatusLabel, type IncomingDelegation, type IncomingSeat, type CongressMember, socialLabel, socialLinks, CONGRESS_SOURCE } from "@/lib/officials";
 import { StatePick } from "@/components/tv/StateExplorer"; import { dayLabel } from "@/lib/model"; import { type NewsSource, StateNewsDirectory, usageLine } from "@/lib/site";
-import { type FeedItem } from "@/lib/view"; import { NewsImg } from "@/components/tv/client/NewsFeed";
+import { feedLean, type FeedItem } from "@/lib/view";
 function partyClass(party: string | null): string { if (party && /^democrat/i.test(party)) return " dem"; if (party && /^republican/i.test(party)) return " rep"; return ""; }
 export function SocialLinks({ name, social }: { name: string; social: CongressMember["social"] | undefined }) { const links = socialLinks(social); if (links.length === 0) return null;
   return (<ul className="flex flex-wrap mt-2 gap-3" role="list" aria-label={`Official social media accounts for ${name}`}> {links.map((link) => (<li key={link.platform}>
@@ -47,24 +47,13 @@ function SourceCard({ item }: { item: NewsSource }) { return (<li className={`gr
       <p className={`inline-flex items-center min-h-6 p-0 rounded-none font-semibold muted ${item.side}`}>{rating(item)}</p> <p>{item.beat}</p> <p className="muted">
         <span className={`inline-flex items-center min-h-6 p-3 mr-2 font-semibold ${item.feed ? "live" : ""}`}>{item.feed ? "Live headlines" : item.rights.kind === "commercial-prohibited" ? "Link only" : "Link out"}</span>
         {usageLine(item)} </p> <p className="muted">Reuse terms: {item.rights.label}{item.termsUrl ? (<>{" · "}<ExtLink href={item.termsUrl}>Read the terms</ExtLink></>) : null}</p></li>); }
-export function NewsSources({ directory }: { directory: StateNewsDirectory }) { const liberal = directory.sources.filter((item) => item.side === "liberal");
-  const conservative = directory.sources.filter((item) => item.side === "conservative"); return (<section className="sec mt-16" id="sources" aria-labelledby="h-ns">
-      <div className="sec-head"><div><h2 id="h-ns" className="sec-t">{directory.name} news sources</h2><p className="sec-sub">{directory.mix.liberal} liberal and {directory.mix.conservative} conservative outlets, side by side. We show headlines and links, never their articles.</p></div></div>
-      <div className="flex gap-1 h-2 mb-5" aria-hidden="true"><i style={{ flexGrow: directory.mix.liberal }} /><i style={{ flexGrow: directory.mix.conservative }} /></div> <div className="grid gap-5">
-        <div><h3 className="flex items-center gap-2 mb-3 muted"><span className={leanClasses}>Liberal</span> {liberal.length} outlets</h3><ul role="list">{liberal.map((item) => (<SourceCard key={item.id} item={item} />))}</ul></div>
-        <div> <h3 className="flex items-center gap-2 mb-3 muted"> <span className="inline-flex items-center min-h-6 p-0 rounded-none font-semibold muted">Conservative</span> {conservative.length} outlets </h3>
-          <ul role="list">{conservative.map((item) => (<SourceCard key={item.id} item={item} />))}</ul></div> </div> <SourceFooter open summary="Lean key" className="srcd mt-5"> <dl> <div>
-            <dt><span className={leanClasses}>Liberal</span> <span className="inline-flex items-center min-h-6 p-0 rounded-none font-semibold muted">Conservative</span></dt> <dd>The outlet’s political lean. </dd>
-          </div> <div><dt>MBFC</dt><dd>Rated by Media Bias/Fact Check.</dd></div> <div><dt>AllSides</dt><dd>Rated by AllSides Media Bias Ratings.</dd></div>
-          <div><dt>“Perspective”</dt><dd>Not rated by either. The label comes from the outlet’s own stated mission.</dd></div> <div>
-            <dt><span className="inline-flex items-center min-h-6 p-0 rounded-none font-semibold muted">Official statement</span></dt>
-            <dd>From a candidate’s or officeholder’s own office. No lean label.</dd></div></dl></SourceFooter></section>); }
-const leanClasses = "inline-flex items-center min-h-6 p-0 rounded-none font-semibold muted";
-function NewsRow({ item, images = false }: { item: FeedItem; images?: boolean }) {
-  return (<li className="flex flex-col gap-3 py-4 items-start" data-cats={item.cats.join(" ")} data-races={item.races.map((race) => race.raceId).join(" ")} data-kind={item.kind}>
-      <time dateTime={item.date}>{dayLabel(item.date)}</time> <div className="grid gap-3"> <span className="flex flex-wrap gap-3 items-center">
-          <span className={`inline-block font-bold rounded-ui p-3 ${item.kind}`}>{item.kindLabel}</span>
-          {item.races.length > 0 ? <span className="muted">{item.races.map((race) => race.short).join(", ")}</span> : null} </span>
-        <ExtLink className="font-semibold no-underline" href={item.url} icon>{item.title}</ExtLink> <p className="flex flex-wrap gap-3 muted"><span>{item.source}</span></p> </div>
-      {images && item.image ? <NewsImg src={item.image.url} /> : null}</li>); }
-export function NewsList({ items, big, images }: { items: FeedItem[]; big?: boolean; images?: boolean }) { return (<ul className={big ? "grid gap-5 md:grid-cols-2" : "ruled-l"}>{items.map((item) => (<NewsRow key={item.url} item={item} images={images} />))}</ul>); }
+export function NewsSources({ directory }: { directory: StateNewsDirectory }) { return (
+  <Section id="sources" title={directory.name + " news sources"} sub={`${directory.mix.liberal} liberal and ${directory.mix.conservative} conservative outlets.`}>
+    {(["liberal", "conservative"] as const).map(side => <div key={side}>
+      <h3 className="capitalize">{side}</h3><ul>{directory.sources.filter(item => item.side === side).map(item => <SourceCard key={item.id} item={item} />)}</ul>
+    </div>)}
+    <SourceFooter summary="Lean key">Ratings come from Media Bias/Fact Check (MBFC) and AllSides. “Perspective” uses the outlet’s stated mission.</SourceFooter>
+  </Section>); }
+export function NewsList({ items, big }: { items: FeedItem[]; big?: boolean; images?: boolean }) {
+  return <ul className={big ? "grid gap-5 md:grid-cols-2" : "ruled-l"}>{items.map(item =>
+    <li key={item.url}><ExtLink href={item.url} icon>{item.title}</ExtLink><p className="muted">{item.source} · {feedLean(item).label}</p></li>)}</ul>; }

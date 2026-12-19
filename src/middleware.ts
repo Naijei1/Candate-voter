@@ -1,8 +1,32 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { enabledStates } from "./lib/model";
+import { stateFromParam, enabledStates } from "./lib/model";
 import { cognitoSettings, InvalidRefreshTokenError, refreshIdToken, ID_COOKIE, ID_MAX_AGE, REFRESH_COOKIE, sessionCookie, shouldRefresh } from "./lib/session";
 
+const redirects = new Map(Object.entries({ "/admin": "/", "/polls": "/news", "/measures": "/states/ky", "/media": "/news", "/history": "/officeholders" }));
 export async function middleware(request: NextRequest) {
+  const url = request.nextUrl.clone();
+  const path = url.pathname.replace(/\/$/, "");
+  const local = /^\/states\/([a-z]{2})\/local-governments$/i.exec(path);
+  if (local) {
+    url.pathname = "/states/" + local[1].toLowerCase();
+    url.hash = "local";
+    if (local[1].toLowerCase() === "ky") url.searchParams.set("view", "local");
+    return NextResponse.redirect(url, 308);
+  }
+  const destination = redirects.get(path);
+  if (destination) {
+    url.pathname = destination;
+    return NextResponse.redirect(url, 308);
+  }
+  if (path === "/states/go") {
+    const code = stateFromParam(url.searchParams.get("state"));
+    const section = url.searchParams.get("to") ?? "";
+    url.pathname = code ? "/states/" + code.toLowerCase() : "/states";
+    url.search = "";
+    if (code === "KY" && section === "local") url.searchParams.set("view", "local");
+    url.hash = code && /^(races|delegation|incoming|local|news)$/.test(section) ? section : "";
+    return NextResponse.redirect(url, 308);
+  }
   const moved = legacyRedirect(request);
   if (moved) return moved;
   const alias = stateAliasRedirect(request);
@@ -73,7 +97,7 @@ function stateAliasRedirect(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/states/:state",
+    "/admin", "/media", "/measures", "/history", "/polls", "/states/:state", "/states/:state/local-governments",
     "/map",
     "/updates",
     "/finance/example",

@@ -1,5 +1,5 @@
 import { type Metadata } from "next";
-import { type IconName } from "@/components/ui/Icon";
+import { type IconName } from "@/components/ui";
 import { default as inventory } from "../../data/state-news-sources.json";
 import stateFacts from "../data/state-facts.json";
 

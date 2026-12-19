@@ -1,7 +1,7 @@
 "use client";
-import { useSummary } from "@/components/useSummary"; import { TextLink } from "@/components/ui/TextLink"; import { FilterBar, FilterSelect } from "@/components/page/FilterBar";
+import { RaceReport } from "../Report"; import { TextLink } from "@/components/ui"; import { FilterBar, FilterSelect } from "@/components/layout";
 import { Sheet } from "@/components/ui"; import { useId, useState } from "react"; import { type CompareRace, type CompareSide, type HomePerson } from "@/lib/view"; import { initials } from "@/lib/site";
-import { ExtLink } from "@/components/tv/ExtLink"; import { Icon } from "@/components/ui/Icon";
+import { ExtLink } from "@/components/tv/ExtLink"; import { Icon } from "@/components/ui";
 function Face({ person }: { person: HomePerson; }) { return (<div className="text-center">
       <span className={`portrait grid place-items-center w-28 h-28 mx-auto my-4 rounded-ui overflow-hidden ${person.party}`}>{person.photo ? <img src={person.photo} alt="" loading="lazy" width={112} height={112} /> : <span className="ini">{initials(person.name)}</span>}</span>
       <p className="font-semibold"><TextLink href={person.href}>{person.name}</TextLink></p> <p className={`pt font-semibold ${person.party}`}> {person.partyTag}
@@ -10,11 +10,10 @@ function Said({ who, side }: { who: string; side: CompareSide; }) { if (!side) r
   return (<p><span className="font-bold">{who}: </span>{side.text}.{" "}<ExtLink href={side.source.url}>Source</ExtLink></p>); }
 function status(a: CompareSide, b: CompareSide, aLast: string, bLast: string) {
   if (a && b) return "Both on record";
-  return a || b ? `Only ${a ? aLast : bLast} on record` : "Not on record";
-}
+  return a || b ? `Only ${a ? aLast : bLast} on record` : "Not on record"; }
 export function ComparePreview({ issues, races, initial }: { issues: Array<{ id: string; label: string; }>; races: CompareRace[]; initial: string; }) { const base = useId().replace(/:/g, "");
   const [raceId, setRaceId] = useState(initial); const race = races.find((row) => row.raceId === raceId) ?? races[0]; const [aId, setA] = useState(race.people[0].id); const [bId, setB] = useState(race.people[1].id);
-  const summary = useSummary(raceId); const [contact, setContact] = useState(false); const a = race.people.find((person) => person.id === aId) ?? race.people[0];
+  const [contact, setContact] = useState(false); const a = race.people.find((person) => person.id === aId) ?? race.people[0];
   const b = race.people.find((person) => person.id === bId && person.id !== a.id) ?? race.people.find((person) => person.id !== a.id)!;
   const rows = issues.map((issue) => ({ issue, a: race.stances[a.id]?.[issue.id] ?? null, b: race.stances[b.id]?.[issue.id] ?? null })); const both = rows.filter((row) => row.a && row.b).length; return (<div>
       <FilterBar className="compare-fields flex flex-wrap justify-center gap-3 mb-8"> <FilterSelect label="Race" id={`${base}-race`} value={race.raceId} onChange={(value) => {
@@ -28,12 +27,8 @@ export function ComparePreview({ issues, races, initial }: { issues: Array<{ id:
               return (<li key={row.issue.id} className="grid md:grid-cols-3 gap-5 py-5">
                   <div className="text-center flex flex-col items-center gap-2"><h4>{row.issue.label}</h4><span className="ui-badge">{chip}</span></div>
                   <div><Said who={a.last} side={row.a} /></div> <div><Said who={b.last} side={row.b} /></div></li>); })} </ul>
-          <p className="text-center p-3 muted">Both on record on {both} of {rows.length} issues.</p> </div> <Face person={b} /> </div> {summary && race.people.slice(0, 2).every(person => person === a || person === b) ? (<div className="mt-6 p-3 rounded-card">
-          <p className="flex items-center gap-2 muted"><Icon name="ask" size="sm" />From the AI comparison of this race’s records, checked against each cited source</p> <div className="grid gap-5 mt-3">
-            {(["differ", "agree"] as const).map(kind => summary[kind].length > 0 && <div key={kind}>
-              <h4>{kind === "agree" ? "Agree" : "Differ"}</h4><ul className="ruled-l">{summary[kind].slice(0, 3).map(claim => <li key={claim.text}>{claim.text}</li>)}</ul>
-            </div>)}</div>
-        </div>) : null} <div className="flex flex-wrap justify-center gap-3 mt-8">
+          <p className="text-center p-3 muted">Both on record on {both} of {rows.length} issues.</p> </div> <Face person={b} /> </div> {race.people.slice(0, 2).every(person => person === a || person === b) && <RaceReport raceId={raceId} compareHref={null} />}
+      <div className="flex flex-wrap justify-center gap-3 mt-8">
         <FilterBar.Button variant="ghost" href={`/races/${race.raceId}/compare?a=${a.id}&b=${b.id}`}>Full comparison<Icon name="arrow" size="sm" /></FilterBar.Button>
         <FilterBar.Button variant="primary" type="button" aria-haspopup="dialog" onClick={() => setContact(true)}><Icon name="send" size="sm" />Contact a candidate</FilterBar.Button> </div>
       <Sheet title="Contact a candidate" open={contact} onClose={() => setContact(false)}> <div> <p>Reach them through their own websites:</p>

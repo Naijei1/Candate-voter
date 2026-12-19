@@ -1,5 +1,5 @@
-import {ExtLink} from "@/components/tv/ExtLink"; import { Section, PageShell, SourceFooter } from "@/components/page"; import { TextLink } from "@/components/ui/TextLink"; import { pageMeta, countySlug } from "@/lib/site";
-import { NextNote } from "@/components/ui/Guide"; import { LocalMap, LocalOffices } from "@/components/tv/client/Maps"; import { LocalGovernmentsSection } from "@/components/tv/LocalGovernments";
+import {ExtLink} from "@/components/tv/ExtLink"; import { Section, PageShell, SourceFooter } from "@/components/layout"; import { TextLink } from "@/components/ui"; import { pageMeta, countySlug } from "@/lib/site";
+import { NextNote } from "@/components/ui"; import { LocalMap, LocalOffices } from "@/components/tv/client/Maps"; import { LocalGovernmentsSection } from "@/components/tv/LocalGovernments";
 import { StatePick } from "@/components/tv/StateExplorer"; import { countyRegions, stateMap } from "@/lib/geo"; import { LOCAL_CATEGORIES, localOffices } from "@/lib/local";
  import { stateConfig, statePath } from "@/lib/model";
 export const metadata = pageMeta({ title: "Local races", path: "/local" });

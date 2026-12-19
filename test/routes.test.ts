@@ -1,15 +1,8 @@
-import assert, { deepEqual, equal, match } from "node:assert/strict";
-import { PassThrough } from "node:stream";
-import { text } from "node:stream/consumers";
-import test from "node:test";
-import React from "react";
-import { renderToPipeableStream } from "react-dom/server";
-import nextConfig from "../next.config";
-import robots from "../src/app/robots";
-import sitemap from "../src/app/sitemap";
-import { unstable_getResponseFromNextConfig } from "next/experimental/testing/server";
-import { SECTIONS } from "../src/lib/site";
-import { AppRouterContext, type AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
+import { unstable_getResponseFromNextConfig } from "next/experimental/testing/server"; import assert, { deepEqual, equal, match } from "node:assert/strict";
+import { PassThrough } from "node:stream"; import { text } from "node:stream/consumers"; import test from "node:test"; import React from "react";
+import { renderToPipeableStream } from "react-dom/server"; import nextConfig from "../next.config"; import robots from "../src/app/robots";
+import sitemap from "../src/app/sitemap"; import { SECTIONS } from "../src/lib/site"; import { NextRequest } from "next/server";
+import { middleware } from "../src/middleware";
 
 test("sitewide security headers coexist with asset caching", async () => {
   const rules = await nextConfig.headers!(); const keys = rules.find(({ source }) => source === "/(.*)")?.headers.map(({ key }) => key);
@@ -32,24 +25,29 @@ test("the eight homepage sections keep their order and destinations", () => { de
 Object.assign(globalThis, { React });
 const headings = {
   "": "THE VOTE", accessibility: "Accessibility", "affects-me": "What affects you", ask: "AI Tool", ballot: "My races",
-  candidates: "Candidates", compare: "Compare", contact: "Contact", finance: "Finances", history: "History", local: "Local races",
-  measures: "Ballot measures", news: "News", officeholders: "Officeholders", polls: "Polls", privacy: "Privacy", races: "Races to Watch",
+  candidates: "Candidates", compare: "Compare", contact: "Contact", finance: "Finances", local: "Local races",
+  news: "News", officeholders: "Officeholders", privacy: "Privacy", races: "Races to Watch",
   search: "Search", sources: "Sources", states: "Explore by state", terms: "Terms", videos: "Podcast", "sign-in": "Sign in",
   "candidates/[candidateId]": "Andy Barr", "finance/candidates/[candidateId]": "Who gives to", "finance/committees/[committeeId]": "Who gives to",
   "local/[county]": "County, Kentucky", "races/[raceId]": "U.S. Senate", "races/[raceId]/compare": "Compare Barr and Booker",
-  "states/[state]": "All Kentucky races", "states/[state]/local-governments": "Local governments in Kentucky"
+  "states/[state]": "All Kentucky races"
 };
-for (const [route, expected] of Object.entries(headings)) {
-  test(`public page /${route} renders`, async () => {
+for (const [route, expected] of Object.entries(headings)) test(`public page /${route} renders`, async () => {
     const { default: Page, generateStaticParams } = await import(`../src/app/${route ? route + "/" : ""}page.tsx`);
     const params = generateStaticParams?.()[0] ?? { state: "ky", raceId: "2026-senate-KY" };
     const tree = await Page({ params: Promise.resolve(params), searchParams: Promise.resolve({}) });
     const output = new PassThrough();
-    const stream = renderToPipeableStream(React.createElement(AppRouterContext.Provider, { value: {} as AppRouterInstance }, tree), {
+    const stream = renderToPipeableStream(tree, {
       onAllReady() { stream.pipe(output); }, onError(error) { output.destroy(error as Error); }
     });
     const markup = await text(output);
     const heading = markup.match(/<h[12]\b[^>]*>(.*?)<\/h[12]>/)?.[1].replace(/<[^>]+>/g, "");
     assert.ok(heading?.includes(expected), `Expected ${expected} in ${heading}`);
   });
-}
+
+for (const [from, to] of Object.entries({"/polls":"/news","/measures":"/states/ky","/media":"/news","/states/ky/local-governments":"/states/ky?view=local#local","/admin":"/","/history":"/officeholders","/states/go?state=OH&to=local":"/states/oh#local"}))
+  test("permanent redirect " + from, async () => {
+    const response = await middleware(new NextRequest("https://example.org" + from));
+    equal(response.status, 308);
+    equal(response.headers.get("location"), "https://example.org" + to);
+  });

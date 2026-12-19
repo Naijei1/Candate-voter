@@ -1,0 +1,44 @@
+import assert, { deepEqual, equal, match } from "node:assert/strict"; import test from "node:test"; import React, { createElement as h } from "react";
+import { renderToStaticMarkup as html } from "react-dom/server";
+import { Button, buttonClass, Chip, ChipGroup, cx, describedBy, DropdownMenu, focusableIndexes, Input, lockScroll, moveIndex, resolveSelected, Select, Sheet, Tabs, Textarea, TextLink } from "../src/components/ui";
+
+Object.assign(globalThis, { React });
+
+test("moveIndex wraps vertically", () => { equal(moveIndex("ArrowDown", 2, 3), 0); equal(moveIndex("ArrowUp", 0, 3), 2); equal(moveIndex("Home", 1, 3), 0); equal(moveIndex("End", 0, 3), 2); equal(moveIndex("Enter", 0, 3), null); });
+test("horizontal navigation respects axis, wrap and disabled choices", () => {
+  equal(moveIndex("ArrowLeft", 0, 3, "horizontal"), 2); equal(moveIndex("ArrowRight", 2, 3, "horizontal"), 0); equal(moveIndex("ArrowLeft", 0, 3), null); equal(moveIndex("ArrowDown", 0, 3, "vertical", [false, true, false]), 2); equal(moveIndex("ArrowDown", 0, 1, "vertical", [true]), null); equal(moveIndex("Home", 0, 0), null);
+  equal(moveIndex("ArrowUp", -1, 3), 2); equal(moveIndex("ArrowDown", -1, 3), 0);
+});
+test("button variants handle links, accessible icon labels and busy states", () => {
+  equal(cx("a", false, null, undefined, "b"), "a b"); equal(buttonClass({}), "ui-btn ui-btn--secondary ui-btn--md"); match(buttonClass({ fullWidth: true, loading: true }), /ui-btn--full is-loading/); match(html(h(Button, {})), /type="button"/); const link = html(h(Button, { href: "/ask" })); match(link, /<a .*href="\/ask"/);
+  assert.doesNotMatch(link, /type=/); const external = html(h(Button, { href: "https://example.org", external: true })); match(external, /target="_blank" rel="noopener noreferrer"/); match(external, /<svg/); const disabled = html(h(Button, { href: "/ask", disabled: true })); match(disabled, /aria-disabled="true" tabindex="-1"/);
+  assert.doesNotMatch(disabled, /href=/); const busy = html(h(Button, { loading: true }, "Save")); for (const check of [/aria-busy="true"/, /disabled=""/, /ui-spinner/, /Save/]) match(busy, check); match(html(h(Button, { variant: "icon", "aria-label": "Close", leadingIcon: "close" })), /aria-label="Close"/);
+});
+test("dropdown exposes only enabled actions for navigation", () => {
+  const props = { label: "Menu", trigger: "Menu" }; const items: import("../src/components/ui").MenuItem[] = [{ kind: "heading", label: "Actions" }, { kind: "link", label: "Home", href: "/", current: true, badge: 3 }, { kind: "divider" }, { kind: "button", label: "Delete", danger: true, onSelect() { }, disabled: true }];
+  deepEqual(focusableIndexes(items), [1]); const closed = html(h(DropdownMenu, props)); for (const check of [/aria-haspopup="menu"/, /aria-expanded="false"/, /aria-controls=/]) match(closed, check); match(html(h(DropdownMenu, { ...props, panel: "Details" })), /aria-haspopup="dialog"/);
+  const menu = html(h(DropdownMenu, { ...props, items, defaultOpen: true })); equal(menu.match(/role="menuitem"/g)?.length, 2); for (const check of [/role="menu"/, /role="separator"/, /aria-current="page"/, /is-danger/, /ui-badge">3/]) match(menu, check);
+});
+test("select preserves GET values and exposes error text", () => {
+  const options = [{ value: "KY", label: "Kentucky" }]; equal(resolveSelected(options, "KY"), options[0]); equal(resolveSelected(options, "OH"), undefined); const props = { label: "State", options, id: "st", name: "state" }; const markup = html(h(Select, { ...props, defaultValue: "KY", error: "Missing" }));
+  for (const check of [/<select .*name="state"/, /<option value="KY" selected=""/, /aria-invalid="true"/, /aria-describedby="st-error"/, /Kentucky/]) match(markup, check); match(html(h(Select, { ...props, disabled: true })), /<select .*disabled=""/);
+});
+test("field ids, feedback and clear affordance", () => {
+  equal(describedBy("q"), undefined); equal(describedBy("q", "Hint", "Error"), "q-hint q-error"); const props = { label: "Search", id: "q", clearable: true }; const field = html(h(Input, { ...props, defaultValue: "KY", hint: "Hint", error: "Error", trailingSlot: "Slot" }));
+  for (const check of [/for="q"/, /id="q"/, /aria-invalid="true"/, /aria-describedby="q-hint q-error"/, /role="alert"/, /aria-label="Clear"/, /Slot/]) match(field, check); assert.doesNotMatch(html(h(Input, props)), /aria-label="Clear"/); match(html(h(Textarea, { label: "Note" })), /ui-textarea/);
+});
+test("segmented tabs use roving focus and linked panels", () => {
+  const tabs = ["a", "b"].map(id => ({ id, label: id, panel: id })); const markup = html(h(Tabs, { tabs, label: "Views", variant: "segmented", idBase: "v", value: "b" })); match(markup, /role="tablist" aria-label="Views"/); equal(markup.match(/aria-selected="true"/g)?.length, 1); match(markup, /aria-selected="true" tabindex="0"/);
+  match(markup, /aria-selected="false" tabindex="-1"/); match(markup, /aria-controls="v-b"/); equal(markup.match(/hidden=""/g)?.length, 1); match(markup, /ui-tabs-ind/);
+});
+test("chip actions and toggles have distinct semantics", () => {
+  const props = { children: "County" }; assert.doesNotMatch(html(h(Chip, props)), /aria-pressed/); const chip = html(h(Chip, { ...props, active: false, count: 0, onRemove() { } })); match(chip, /aria-pressed="false"/); match(chip, /ui-chip-n">0/); match(chip, /aria-label="Remove County"/);
+  match(html(h(Chip, { ...props, href: "/", active: true })), /aria-current="page"/); match(html(h(ChipGroup, { label: "Filters", children: "All" })), /role="group"/);
+});
+test("sheet starts closed on server and restores scroll styles", () => {
+  const markup = html(h(Sheet, { title: "Navigation", open: true, onClose() { }, children: "Body" })); match(markup, /<dialog class="ui-sheet" data-side="right" aria-labelledby=/); match(markup, /<h2 .*Navigation/); match(markup, /aria-label="Close"/); assert.doesNotMatch(markup, / open=/);
+  const style = { overflow: "auto", paddingRight: "4px" }; const restore = lockScroll({ documentElement: { style, clientWidth: 500 } } as unknown as Document); equal(style.overflow, "hidden"); restore(); deepEqual(style, { overflow: "auto", paddingRight: "4px" });
+});
+test("TextLink distinguishes inline navigation from external links", () => {
+  const local = html(h(TextLink, { href: "/states" }, "States")); match(local, /text-link/); assert.doesNotMatch(local, /target=/); const external = html(h(TextLink, { external: true, href: "https://www.fec.gov/" }, "FEC")); match(external, /target="_blank"/); match(external, /rel="noopener noreferrer"/);
+});

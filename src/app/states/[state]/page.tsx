@@ -1,8 +1,6 @@
 import { pageMeta } from "@/lib/site"; import type { Metadata } from "next"; import { notFound, permanentRedirect } from "next/navigation"; import { stateName, enabledStates, fullGuideStates, hasFullGuide, isStateCode, stateConfig, type StateConfig } from "@/lib/model";
-import { normalizeRegionId } from "@/lib/region";
-import { CoveredState, FederalState } from "./StateGuide";
+import { normalizeRegionId } from "@/lib/region"; import { CoveredState, FederalState } from "./StateViews";
 export const revalidate = 3600;
-export const runtime = "nodejs";
 type PageProps = { params: Promise<{ state: string }> };
 function covered(code: string): StateConfig | null { return isStateCode(code) && stateConfig(code).enabled ? stateConfig(code) : null; }
 export function generateStaticParams() { return fullGuideStates().map((state) => ({ state: state.slug })); }

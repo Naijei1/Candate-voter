@@ -1,7 +1,6 @@
 import { pageMeta } from "@/lib/site"; import { loadPerson, allPeople } from "@/lib/view"; import type { Metadata } from "next"; import { notFound } from "next/navigation";
 import { CandidateProfile } from "./CandidateProfile";
 export const revalidate = 3600;
-export const runtime = "nodejs";
 type PageProps = { params: Promise<{ candidateId: string }> };
 export function generateStaticParams() { return allPeople().map((person) => ({ candidateId: person.id })); }
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> { const id = (await params).candidateId; const person = loadPerson(id); if (!person) return { title: "Candidate not found" };

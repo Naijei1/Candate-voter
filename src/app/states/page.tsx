@@ -1,4 +1,4 @@
-import { PageShell, SourceFooter } from "@/components/page"; import { pageMeta } from "@/lib/site"; import { ExtLink } from "@/components/tv/ExtLink";
+import { PageShell, SourceFooter } from "@/components/layout"; import { pageMeta } from "@/lib/site"; import { ExtLink } from "@/components/tv/ExtLink";
 import { StateExplorer } from "@/components/tv/StateExplorer"; import { fullGuideStates } from "@/lib/model";
 export const metadata = pageMeta({ title: "Explore by state", path: "/states" });
 export default function StatesPage() { const covered = fullGuideStates().map((state) => state.name); return (<> <PageShell nested crumbs={[{ href: "/", label: "Home" }, { label: "Explore by state" }]} title="Explore by state" >

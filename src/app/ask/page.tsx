@@ -1,5 +1,5 @@
-import { pageMeta } from "@/lib/site"; import { Button } from "@/components/ui"; import { AskChat } from "@/components/chat/AskChat"; import { PageShell } from "@/components/page/PageShell";
-import { SAMPLE_QUESTIONS } from "@/components/tv/home/HomeHero"; import { federalAskQuestions, DEFAULT_STATE, hasFullGuide, stateConfig, stateFromParam } from "@/lib/model";
+import { pageMeta } from "@/lib/site"; import { Button } from "@/components/ui"; import { AskChat } from "@/components/chat"; import { PageShell } from "@/components/layout";
+import { SAMPLE_QUESTIONS } from "@/components/tv/home/HomeView"; import { federalAskQuestions, DEFAULT_STATE, hasFullGuide, stateConfig, stateFromParam } from "@/lib/model";
 
 export const metadata = pageMeta({ title: "AI Tool", path: "/ask" });
 type PageProps = { searchParams: Promise<{ q?: string | string[]; state?: string | string[] }> };

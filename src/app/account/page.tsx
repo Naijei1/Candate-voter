@@ -1,5 +1,5 @@
-import { PageShell } from "@/components/page/PageShell"; import { Button } from "@/components/ui"; import { buildMetadata, Follow } from "@/lib/site";
-import { AccountPanel } from "@/components/site/AccountPanel"; import { alertsTopic, getEmailSubscription, currentUser, listFollows } from "@/lib/auth"; import { readCandidate, readRace } from "@/lib/store";
+import { PageShell } from "@/components/layout"; import { Button } from "@/components/ui"; import { buildMetadata, Follow } from "@/lib/site";
+import { AccountPanel } from "@/components/auth"; import { alertsTopic, getEmailSubscription, currentUser, listFollows } from "@/lib/auth"; import { readCandidate, readRace } from "@/lib/store";
 import { kyPerson } from "@/lib/view";   import { enabledStates } from "@/lib/model";
 
 const states = Object.fromEntries(enabledStates().map(({ code, name }) => [code, name]));

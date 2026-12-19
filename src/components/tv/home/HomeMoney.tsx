@@ -1,6 +1,6 @@
-import { StatGrid } from "@/components/page/StatGrid"; import { shortMoney, section } from "@/lib/site"; import { dayLabel, stateConfig } from "@/lib/model";
+import { StatGrid } from "@/components/layout"; import { shortMoney, section } from "@/lib/site"; import { dayLabel, stateConfig } from "@/lib/model";
 import { moneyTicker, moneyTotals, type TickerItem } from "@/lib/view";  import { MotionGroup } from "@/components/tv/client/home/ElectionMap";
-import { SectionLead } from "@/components/tv/home/HomeHero";
+import { SectionLead } from "@/components/tv/home/HomeView";
 const PARTY_LETTER: Record<string, string> = { rep: "R", dem: "D", ind: "I", lib: "L", kp: "KP", wi: "W", oth: "O" };
 function moneyParts(text: string) { const [amount, unit] = text.split(" "); return unit ? (<>{amount} <span>{unit}</span></>) : ( amount ); }
 function Tick({ item }: { item: TickerItem }) { return (<li className="inline-flex items-baseline gap-2 whitespace-nowrap"> <b>{item.name}</b> <span className={`font-semibold p-3 ${item.party}`}>

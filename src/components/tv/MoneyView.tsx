@@ -1,8 +1,8 @@
-import { TextLink } from "@/components/ui/TextLink"; import { sectionClasses } from "@/components/page/Section"; import { PageShell } from "@/components/page/PageShell";
-import { SourceFooter } from "@/components/page/SourceFooter"; import { Button } from "@/components/ui"; import { FUNDING_PARTS, type FundingBreakdown, type FundingPart } from "@/lib/finance";
+import { TextLink } from "@/components/ui"; import { sectionClasses } from "@/components/layout"; import { PageShell } from "@/components/layout";
+import { SourceFooter } from "@/components/layout"; import { Button } from "@/components/ui"; import { type FundingBreakdown } from "@/lib/finance";
 import { money as formatMoney, shortMoney, lastName } from "@/lib/site";
 import { type PersonView, type RaceView, campaignCommittee, latestGifts, pacPath, periodLong, reportsFor, type GiftRow, outsideFor, outsideSpending } from "@/lib/view";
-import { ReportButton } from "@/components/tv/client/Report"; import { SectionHead, PartyTag } from "@/components/ui/Guide"; import { ExtLink } from "@/components/tv/ExtLink";
+import { ReportButton } from "@/components/tv/client/Report"; import { SectionHead, PartyTag } from "@/components/ui"; import { ExtLink } from "@/components/tv/ExtLink";
 import { dayLabel } from "@/lib/model";
 export function dollars(value: number): string { return formatMoney(Math.round(value)).replace(/\.00$/, ""); }
 function GiftName({ row }: { row: GiftRow }) { const path = pacPath(row.committeeId); const text = <span title={row.short === row.name ? undefined : row.name}>{row.short}</span>;
@@ -41,14 +41,10 @@ export function MoneyList({ race, level = 3 }: { race: RaceView; level?: 3 | 4 }
             {outside.map((row) => (<li key={row.person.id}><p>For {row.person.name}: <b className="num tabular-nums">{shortMoney(row.support)}</b></p><p>Against {row.person.name}: <b className="num tabular-nums">{shortMoney(row.oppose)}</b></p></li>))}
           </ul> <details className="srcd"> <summary>Sources</summary>
             <ul className="my-4 grid">{outside.map((row) => (<li key={row.person.id}><ExtLink href={row.sourceUrl} icon>FEC outside spending, {row.person.name}</ExtLink></li>))}</ul></details> </>) : null} </>); }
-const PLAIN_SOURCE: Record<FundingPart, string> = { individuals: "Individual people", committees: "Political action committees (PACs) and other groups", self: "The candidate’s own money", other: "Loans, transfers and refunds", };
-function wholeDollars(value: number): string { return formatMoney(Math.round(value)).replace(/\.00$/, ""); }
-export function largestFirst(row: FundingBreakdown): Array<{ key: FundingPart; label: string; className: string; amount: number }> { return FUNDING_PARTS.map((part) => ({ key: part.key, label: PLAIN_SOURCE[part.key], className: part.className, amount: row[part.key] ?? 0 })).filter((part) => part.amount > 0).sort((a, b) => b.amount - a.amount); }
-export function lowerFirst(text: string): string { return text.charAt(0).toLowerCase() + text.slice(1); }
-function fundingLabel(name: string, row: FundingBreakdown): string { const parts = largestFirst(row).map((part) => `${lowerFirst(part.label)} ${shortMoney(part.amount)}`); return `${name} raised ${shortMoney(row.receipts ?? 0)}: ${parts.join(", ")}.`; }
+import { largestFirst, lowerFirst, fundingLabel } from "@/lib/funding";
 export function FundingBar({ name, row }: { name: string; row: FundingBreakdown; compact?: boolean }) { const parts = largestFirst(row); if (parts.length === 0 || !row.receipts || row.receipts <= 0) return null;
   return (<div className="flex h-8 overflow-hidden gap-1" role="img" aria-label={fundingLabel(name, row)}>
-      {parts.map((part) => (<span key={part.key} className={`flex items-center overflow-hidden ${part.className}`} style={{ flexGrow: Number(((part.amount / (row.receipts || 1)) * 1000).toFixed(1)) }} title={`${part.label} ${wholeDollars(part.amount)}`} />))}</div>); }
+      {parts.map((part) => (<span key={part.key} className={`flex items-center overflow-hidden ${part.className}`} style={{ flexGrow: Number(((part.amount / (row.receipts || 1)) * 1000).toFixed(1)) }} title={`${part.label} ${dollars(part.amount)}`} />))}</div>); }
 export function FundingKey({ row, compact }: { row: FundingBreakdown; compact?: boolean }) { const parts = largestFirst(row); if (parts.length === 0) return null;
   return (<ul className={compact ? "grid gap-2 mt-3" : "flex flex-wrap gap-5 mt-4"} aria-label="Where the money came from, largest first">
       {parts.map((part) => (<li key={part.key}><i className={`inline-block w-6 h-4 ${part.className}`} aria-hidden="true" /><span>{part.label}</span><b className="num tabular-nums">{shortMoney(part.amount)}</b></li>))}</ul>); }

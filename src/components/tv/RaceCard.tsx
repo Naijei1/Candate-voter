@@ -1,9 +1,9 @@
-import { NavigationLink as Link } from "@/components/ui/TextLink"; import { Face, PartyTag, WonTag } from "@/components/ui/Guide"; import { Icon } from "@/components/ui/Icon";
-import { WHERE_TO_VOTE } from "@/lib/site"; import { isWinner, RESULTS_VISIBLE, winnerName, type PersonView, RaceView, type FederalRace, FederalRecords, electionStatus, type ProfileVote } from "@/lib/view";
+import { NavigationLink as Link } from "@/components/ui"; import { Face, PartyTag, WonTag } from "@/components/ui"; import { Icon } from "@/components/ui";
+ import { isWinner, RESULTS_VISIBLE, winnerName, type PersonView, RaceView, type FederalRace, FederalRecords, electionStatus, type ProfileVote } from "@/lib/view";
  import { dayLabel, stateConfig } from "@/lib/model";
-import { ExtLink } from "@/components/tv/ExtLink"; import { Section } from "@/components/page/Section"; import { SourceFooter } from "@/components/page/SourceFooter";
-import { EntityCard } from "@/components/page/EntityCard"; import { CommitteeRoles, CommitteeSourceLine, SocialLinks, SocialSourceLine } from "@/components/tv/Congress";
-import { CONGRESS_SOURCE, seatLabel, type Delegation, type CongressMember } from "@/lib/officials"; import { buttonClass } from "@/components/ui/Button";
+import { ExtLink } from "@/components/tv/ExtLink"; import { Section } from "@/components/layout"; import { SourceFooter } from "@/components/layout";
+import { EntityCard } from "@/components/layout"; import { CommitteeRoles, CommitteeSourceLine, SocialLinks, SocialSourceLine } from "@/components/tv/Congress";
+import { CONGRESS_SOURCE, seatLabel, type Delegation, type CongressMember } from "@/lib/officials";
 function winnerFirst(race: Pick<RaceView, "raceId" | "people">): PersonView[] { return [...race.people].sort((a, b) => Number(isWinner(race.raceId, b.name)) - Number(isWinner(race.raceId, a.name))); }
 export function RaceCard({ person, race }: { person: PersonView; race: Pick<RaceView, "raceId"> }) { return <li><Link className="card flex items-center gap-2 sm:gap-4" href={`/candidates/${person.id}`}>
     <Face person={person} size="lg" eager /><span className="grid gap-2 justify-items-start grow"> <span className="flex flex-wrap items-center gap-2"><b>{person.name}</b>
@@ -45,7 +45,7 @@ export function FederalRaces({ records, stateName, cycle }: { records: FederalRe
       {records.status === "ok" ? (<> <ul className="flex flex-col" role="list">{records.races.map((race) => (<FederalRaceRow key={race.raceId} race={race} />))}</ul>
           <SourceFooter>Source:{" "}<ExtLink href="https://www.fec.gov/data/" icon>Federal Election Commission (FEC)</ExtLink>{" "}Form 2 filings{records.refreshedAt ? `, refreshed ${dayLabel(records.refreshedAt.slice(0, 10))}` : ""}.</SourceFooter>
         </>) : (<p>The FEC filing records for {stateName} did not load. Try again shortly.</p>)}</Section>); }
-export function WhereToVote({ className = buttonClass({}) }: { className?: string }) { const info = stateConfig().voterInfo; return (<ExtLink className={className} href={info.href} label={info.label} icon><Icon name="pin" size="sm" />{WHERE_TO_VOTE}</ExtLink>); }
+import { WhereToVote } from "@/components/layout"; export { WhereToVote };
 export function ElectionStatus({ raceId, where = false }: { raceId?: string; where?: boolean }) { const state = stateConfig(); const status = electionStatus(state); const winner = raceId ? winnerName(raceId) : null;
   return (<div className="grid gap-1 p-3 card rounded-card my-4"> <p><b>{status.text}</b>{winner ? ` Won: ${winner}.` : status.over && RESULTS_VISIBLE && !raceId ? " Winners are marked “Won.”" : null}</p>
       <p className="flex flex-wrap gap-3">{status.over ? (<ExtLink href={state.results.official.href} icon>See official results</ExtLink>) : null}{where ? <WhereToVote /> : null}</p></div>); }

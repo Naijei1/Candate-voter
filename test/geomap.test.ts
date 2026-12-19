@@ -1,14 +1,8 @@
-import { deepEqual, equal, match, doesNotMatch } from "node:assert/strict";
-import test, { type TestContext } from "node:test";
-import React from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { deepEqual, doesNotMatch, equal, match } from "node:assert/strict"; import test, { type TestContext } from "node:test"; import React from "react";
+import { renderToStaticMarkup } from "react-dom/server"; import { GeoExplorer } from "../src/components/GeoExplorer";
 import { GeoMap, nearestRegion, type GeoMapProps } from "../src/components/GeoMap";
-import { GeoExplorer } from "../src/components/GeoExplorer";
-import { electionMapData } from "../src/lib/view";
-import { stateRegions } from "../src/lib/geo";
-import { ElectionMap, zipSelection } from "../src/components/tv/client/home/ElectionMap";
-import { zipLookupBody } from "../src/lib/api";
-import { normalizeRegionId } from "../src/lib/region";
+import { ElectionMap, zipSelection } from "../src/components/tv/client/home/ElectionMap"; import { zipLookupBody } from "../src/lib/api";
+import { stateRegions } from "../src/lib/geo"; import { normalizeRegionId } from "../src/lib/region"; import { electionMapData } from "../src/lib/view";
 
 const regions = [
   { id: "KY-01", d: "M0 0h10v10Z", label: "District 1", x: 5, y: 5, featured: true },
@@ -20,9 +14,12 @@ const props: GeoMapProps = {
 
 test("canonical map IDs and directional navigation", () => {
   equal(normalizeRegionId("state", " tx "), "TX");
-  equal(normalizeRegionId("district", "2026-house-ky-6"), "KY-06");
+  for (const id of ["2026-house-ky-6", "KY06", "ky-6", "KY-06"]) equal(normalizeRegionId("district", id), "KY-06");
+  for (const id of [0, "00", "AL", "at-large"]) equal(normalizeRegionId("district", id, "AK"), "AK-00");
+  for (const id of ["XX-01", "KY07", "AK-01", "KY-AL", null]) equal(normalizeRegionId("district", id), null);
+  for (const id of ["067", 21067, "67"]) equal(normalizeRegionId("county", id, "KY"), "21067");
   equal(normalizeRegionId("district", "7", "KY"), null);
-  equal(normalizeRegionId("county", 67, "KY"), "21067");
+  equal(normalizeRegionId("county", "12abc"), null);
   equal(nearestRegion(regions, "KY-01", [1, 0]), "KY-06");
   equal(nearestRegion(regions, "KY-06", [1, 0]), undefined);
 });
@@ -106,11 +103,9 @@ test("Home receives ZIP results after a different state was selected", context =
   const reset = hooks(context, true);
   context.mock.method(React, "useId", () => "home");
   const events = new EventTarget();
+  const previous = Object.getOwnPropertyDescriptors(globalThis);
   Object.assign(globalThis, { window: events, React });
-  context.after(() => {
-    Reflect.deleteProperty(globalThis, "window");
-    Reflect.deleteProperty(globalThis, "React");
-  });
+  context.after(() => { for (const key of ["window", "React"]) previous[key] ? Object.defineProperty(globalThis, key, previous[key]) : Reflect.deleteProperty(globalThis, key); });
   const usMap = stateRegions();
   const states = usMap.regions.map(row => ({ code: row.id, name: row.label, covered: !!row.featured, href: row.href! }));
   const data = electionMapData();

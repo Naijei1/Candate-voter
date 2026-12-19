@@ -15,7 +15,7 @@ import {
   loadCycleRaces,
   loadPublicCandidate,
   loadStoredRaces,
-  mediaBucketName,
+  loadSiteCopy, readBrandObject, createCorrectionLimits, mediaBucketName,
   parseCheckId,
   parseCheckNote,
   parseCheckTarget,
@@ -69,7 +69,7 @@ import {
   cognitoFailure,
   cognitoSettings,
   confirmSignUp,
-  currentUser,
+  isAdmin, endSession, currentUser,
   dispatchAlerts,
   getNewsFeed as readNewsFeed,
   getPreferences,
@@ -1112,4 +1112,39 @@ export async function routeV1(method: string, segments: string[], request: Reque
     if (segments.length === 3 && child === "filings") return getCandidateFilings(request, id, liveApiDeps());
   }
   return notFound();
+}
+
+export async function getSession(): Promise<Response> {
+  const user = await currentUser();
+  const body = user ? { signedIn: true, email: user.email, admin: isAdmin(user) } : { signedIn: false, email: null, admin: false };
+  return Response.json(body, { headers: { "cache-control": "private, no-store" }, });
+}
+
+export async function signOut(): Promise<Response> { await endSession(); return Response.json({ ok: true }); }
+
+const correctionLimits = createCorrectionLimits();
+
+export function saveCorrectionRequest(request: Request): Promise<Response> { return postCorrection(request, { ...correctionLimits, save: (correction) => createDynamoRepository().saveCorrection(correction), }); }
+export const serveRaces = liveRoute(getRaces);
+export const serveFreshness = liveRoute(getFreshness);
+export const serveCandidate = liveResource("candidateId", getCandidate);
+export const serveCandidateFilings = liveResource("candidateId", getCandidateFilings);
+export const serveZipLookup = liveRoute(getZipLookup);
+export const serveRace = liveResource("raceId", getRace);
+
+type MediaParams = { params: Promise<{ slot: string }> };
+
+export async function getMedia(_request: Request, { params }: MediaParams): Promise<Response> {
+  const slot = parseMediaSlot((await params).slot);
+  if (!slot) return new Response(null, { status: 404 });
+  const bucket = mediaBucketName();
+  if (!bucket) return new Response(null, { status: 404 });
+  const copy = await loadSiteCopy();
+  const key = slot === "logo" ? copy.logoKey : slot === "hero" ? copy.heroKey : copy.founderKey;
+  if (!key) return new Response(null, { status: 404 });
+  try {
+    const object = await readBrandObject(bucket, key);
+    if (!object) return new Response(null, { status: 404 });
+    return new Response(Buffer.from(object.body), { headers: { "content-type": object.contentType, "cache-control": "private, max-age=60", }, });
+  } catch (error) { console.error("media read failed:", error instanceof Error ? error.name : "Error"); return new Response(null, { status: 404 }); }
 }

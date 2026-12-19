@@ -1,4 +1,4 @@
-import { PageShell, EmptyState, SourceFooter } from "@/components/page"; import { TextLink } from "@/components/ui/TextLink"; import { pageMeta, newsDirectory } from "@/lib/site";
+import { PageShell, EmptyState, SourceFooter } from "@/components/layout"; import { TextLink } from "@/components/ui"; import { pageMeta, newsDirectory } from "@/lib/site";
 import { NewsFeed, type FeedCard } from "@/components/tv/client/NewsFeed"; import { NewsSources } from "@/components/tv/Congress"; import { StatePick } from "@/components/tv/StateExplorer";
  import { stateConfig } from "@/lib/model"; import { NEWS_TOPICS, feedLean, feedLevel, isDistrictPage, newsFeed, allRaces } from "@/lib/view";
 export const metadata = pageMeta({ title: "News", path: "/news" });

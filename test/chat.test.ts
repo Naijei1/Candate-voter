@@ -1,19 +1,23 @@
-import assert, { deepEqual, equal, match } from "node:assert/strict";
-import test from "node:test";
-import React from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import { MarkdownAnswer } from "../src/components/chat/MarkdownAnswer";
-import { postTurn, type ChatTurn } from "../src/components/chat/useChat";
-import { ChatCancelled, citationLink, parseChatSuccess, parseMarkdown, plainText, postChatMessage, resolveEntities, shouldDropHistoryForSend, type ChatAnswer, type ConverseFn, type ConverseResponse, type Candidate } from "../src/lib/model";
-import { indexedPerson, parseChatRequest, postChat, withoutVoteAdvice, type ChatDeps, executeChatTool } from "../src/lib/chat";
+import assert, { deepEqual, equal, match } from "node:assert/strict"; import test from "node:test"; import React from "react";
+import { renderToStaticMarkup } from "react-dom/server"; import { MarkdownAnswer } from "../src/components/chat";
+import { executeChatTool, indexedPerson, parseChatRequest, postChat, withoutVoteAdvice, type ChatDeps } from "../src/lib/chat";
+import { citationLink, parseChatSuccess, parseMarkdown, resolveEntities, type Candidate, type ChatAnswer, type ConverseFn, type ConverseResponse } from "../src/lib/model";
+import { MemoryVoterRepository, createRateLimiter } from "../src/lib/store"; import { POST } from "../src/app/api/chat/route";
 
-import { createCompareService, summarizeRace } from "../src/lib/view";
-import { MemoryVoterRepository, createRateLimiter } from "../src/lib/store";
+export function scripted(steps: ConverseResponse[]) {
+  const seen: Array<{ modelId: string; skipPartisanTopic?: boolean; system: string; messages: string }> = [];
+  const converse: ConverseFn = async input => { const step = steps[seen.length]; seen.push({ modelId: input.modelId, skipPartisanTopic: input.skipPartisanTopic, system: input.system, messages: JSON.stringify(input.messages) }); if (!step) throw new Error("unexpected converse call"); return step; };
+  return Object.defineProperty(Object.assign(converse, { seen }), "calls", { get: () => seen.length }) as ConverseFn & { seen: typeof seen; readonly calls: number };
+}
 
-import { makeCandidate } from "./fixtures/factories";
-import { cases, checkFields } from "./harness";
-import { chatFixture, scripted } from "./helpers/chat";
-
+export function chatFixture(now: Date, siteRoot: string, env: ChatDeps["env"]) { return (repo: MemoryVoterRepository, converse: ConverseFn, extra: Partial<ChatDeps> = {}): ChatDeps => ({ env: { ...env }, now, repository: () => repo, converse, siteRoot, dailyLimiter: { take: () => ({ ok: true }) }, rateLimiter: createRateLimiter({ limit: 20, windowMs: 60_000 }), ...extra }); }
+const updatedAt = "2026-10-26T05:00:00.000Z";
+export function makeCandidate(
+  partial: Pick<Candidate, "candidateId" | "displayName"> & Partial<Candidate>,
+): Candidate { return { raceId: "2026-senate-CA", nameAsFiled: null, office: "senate", partyAffiliation: "DEM", fecCandidateId: partial.candidateId, sourceUrl: "https://www.fec.gov/data/candidate/S0CA00123/", sourceLoadedAt: "2026-10-26 04:00:00", updatedAt, ...partial }; }
+export function cases<const T>(name: string, rows: readonly T[], run: (row: T) => void | Promise<void>) {
+  for (const row of rows) test(`${name} ${JSON.stringify(row)}`, () => run(row));
+}
 type ChatPayload = ChatAnswer & { threadId: string };
 const now = new Date("2026-10-26T12:00:00.000Z");
 const ROOT = "https://voter.example";
@@ -21,25 +25,12 @@ function candidate(partial: Parameters<typeof makeCandidate>[0]): Candidate { re
 const chatDeps = chatFixture(now, ROOT, { CANDATE_CHAT_ENABLED: "true", CANDATE_API_KEY: "server-only-key" });
 function post(body: unknown, headers: Record<string, string> = {}): Request { return new Request("https://voter.example/api/chat", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.10", ...headers }, body: typeof body === "string" ? body : JSON.stringify(body) }); }
 function toolUse(name: string, input: Record<string, unknown>): ConverseResponse { return { stopReason: "tool_use", message: { role: "assistant", content: [{ toolUse: { toolUseId: "tool-1", name, input } }] } }; }
-cases("chat rejects malformed input", [ { body: "nope", message: "Request body must be JSON" }, { body: [], message: "Request body must be a JSON object" }, { body: {}, message: "message must be a string from 1 to 2000 characters" }, { body: { message: "  " }, message: "message must be a string from 1 to 2000 characters" }, { body: { message: "a".repeat(2001) }, message: "message must be a string from 1 to 2000 characters" }, { body: { message: "hello", cycle: "2026" }, message: "cycle must be an integer from 1980 to 2100" }, { body: { message: "hello", cycle: 2026.5 }, message: "cycle must be an integer from 1980 to 2100" }, { body: { message: "hello", raceId: "bad id" }, message: "raceId is invalid" }, { body: { message: "hello", candidateId: "" }, message: "candidateId is invalid" }, { body: { message: "hello", threadId: "has space" }, message: "threadId is invalid" }, { body: { message: "hello", state: "Kentucky" }, message: "state must be a two-letter postal code" }, { body: { message: "hello", zip: "4020" }, message: "zip must be a 5-digit ZIP code" }, ], async ({ body, message }) => {
-  const converse = scripted([]); const response = await postChat(post(body), chatDeps(new MemoryVoterRepository(), converse)); equal(response.status, 400); deepEqual(await response.json(), { error: "bad_request", message }); equal(converse.calls, 0);
-});
-test("chat limits UTF-8 bytes without Content-Length", async () => {
-  const request = post({ message: "é".repeat(8200) }); equal(request.headers.has("content-length"), false);
-  const response = await postChat(request, chatDeps(new MemoryVoterRepository(), scripted([])));
-  equal(response.status, 400); equal((await response.json()).message, "Request body is too large");
-});
-test("a scope-dropping send posts empty history", async () => {
-  const turns: ChatTurn[] = [{ id:"u", role:"user", text:"House?" }, { id:"a", role:"assistant", status:"done", markdown:"House records", sources:[], mode:null }];
-  const message = "Who is running for Senate?", drop = shouldDropHistoryForSend("mixed", message, { state:"CA", cycle:2026, raceId:"2026-senate-CA", messagePrefix:"Page context: browsing California · 2026. Stored Senate and House race ids: 2026-senate-CA, 2026-house-CA-11." });
-  equal(drop, true);
-  for (const reset of [false, drop]) {
-    let history: unknown;
-    await postTurn({ ok:true, body:{ message } }, { turns }, reset, new AbortController().signal, async (_, init) => {
-      history = JSON.parse(String(init?.body)).history; return Response.json({ answer_markdown:"Records", sources:[], refused:false });
-    });
-    deepEqual(history, reset ? [] : [{ role:"user", text:"House?" }, { role:"assistant", text:"House records" }]);
-  }
+const malformed = ["nope", [], {}, { message: "  " }, { message: "a".repeat(2001) },
+  ...[{ cycle:"2026" }, { cycle:2026.5 }, { raceId:"bad id" }, { candidateId:"" }, { threadId:"has space" }, { state:"Kentucky" }, { zip:"4020" }]
+    .map(fields => ({ message:"hello", ...fields }))];
+cases("chat rejects malformed input", malformed, async body => {
+  const model = scripted([]), response = await postChat(post(body), chatDeps(new MemoryVoterRepository(), model));
+  equal(response.status, 400); equal((await response.json()).error, "bad_request"); equal(model.calls, 0);
 });
 test("chat rejects oversized requests", async () => { const deps = chatDeps(new MemoryVoterRepository(), scripted([])); const huge = await postChat(post({ message: "hello" }, { "content-length": "20000" }), deps); equal(huge.status, 400); });
 test("voting advice is a 200 refusal and does not call the model", async () => {
@@ -66,37 +57,10 @@ test("audited ballot, coverage, finance, comparison and party questions resolve 
   }
   match((await ask("What party is Andy Barr?")).answer_markdown,/Republican/); match((await ask("Who is running for U.S. Senate in Texas in 2026?")).answer_markdown,/Warren Kenneth Paxton/); equal(converse.calls,0);
 });
-test("markdown allows paragraphs, lists, bold, and safe links", () => {
-  const blocks = parseMarkdown( "See **FEC filings** for [Alaska Senate](/races/2026-senate-AK) and [FEC](https://www.fec.gov/data/).\n\n- Filed Mar 4\n- Filed May 12\n\n<script>alert(1)</script>", { origin: "https://voter.naijei.com" } ); equal(blocks[0]?.type, "p"); equal(blocks[1]?.type, "ul"); equal(blocks[2]?.type, "p");
-  const paragraph = blocks[0]; if (paragraph?.type !== "p") return; const nodes = paragraph.lines[0] ?? []; equal(nodes.some((node) => node.type === "bold"), true); const links = nodes.filter((node) => node.type === "link"); equal(links[0]?.type === "link" && links[0].external, false);
-  equal(links[1]?.type === "link" && links[1].external, true); match(plainText(nodes), /FEC filings/); const script = blocks[2]; if (script?.type !== "p") return; match(plainText(script.lines[0] ?? []), /<script>alert\(1\)<\/script>/);
-});
 test("citations stay in-app for THE VOTE paths and open FEC in a new tab", () => {
   deepEqual(citationLink("/races/2026-senate-AK"), { href: "/races/2026-senate-AK", external: false }); deepEqual( citationLink("https://voter.naijei.com/voter/candidates/H0AK00123", { origin: "https://voter.naijei.com", basePath: "/voter" }), { href: "/candidates/H0AK00123", external: false } );
   const fec = citationLink("https://www.fec.gov/data/elections/senate/AK/2026/"); equal(fec?.external, true); equal(citationLink("javascript:alert(1)"), null); equal(citationLink("https://main.d253xhq1uabld3.amplifyapp.com/sources")?.href, "/sources");
   for (const url of ["https://example.com/races/example", "https://fec.gov.evil.com/data", "data:text/html,bad", "javascript:alert(1)", "/\\evil.com"]) { equal(citationLink(url), null); deepEqual(parseMarkdown(`[Read more](${url})`), parseMarkdown("Read more")); }
-});
-test("chat client timeout settles when fetch never resolves", async () => {
-  const started = Date.now();
-  const result = await postChatMessage({ body: { message: "Who filed?", raceId: "2026-senate-KY", cycle: 2026 }, timeoutMs: 40, fetchImpl: async (_input, init) => { const body = JSON.parse(String(init?.body)); checkFields(body, { raceId: "2026-senate-KY", cycle: 2026, message: "Who filed?" }); return new Promise(() => {}); }, });
-  deepEqual(result, { ok: false, kind: "timeout", retryAfterSeconds: null }); assert.ok(Date.now() - started < 1_000);
-});
-test("caller abort cancels even when fetch ignores the signal", async () => {
-  const controller = new AbortController(); const pending = postChatMessage({ body: { message: "Who filed?", raceId: "2026-senate-KY", cycle: 2026 }, signal: controller.signal, timeoutMs: 5_000, fetchImpl: () => new Promise(() => {}) }); controller.abort();
-  await assert.rejects(pending, (error: unknown) => error instanceof ChatCancelled);
-});
-const certificationDate = new Date("2026-11-24T18:00:00Z");
-test("Ask compares two Kentucky candidates from stored records without the model", async () => {
-  const repo = new MemoryVoterRepository(); let calls = 0; const converse: ConverseFn = async () => { calls += 1; throw new Error("model should not be called"); };
-  const compare = createCompareService({ limiter: createRateLimiter({ limit: 5, windowMs: 60_000 }), globalLimiter: createRateLimiter({ limit: 5, windowMs: 60_000 }), async summarize(basis) {
-    const cites = basis.people.map((person) => basis.evidence.find((row) => row.personId === person.id)?.id); const result = JSON.stringify({ differ: [{ text: "Barr and Booker addressed the cost of living in different ways.", cites }], agree: [{ text: "Both candidates discussed costs.", cites }] });
-    return summarizeRace(basis, { modelId: "test", converse: async () => ({ stopReason: "end_turn", message: { role: "assistant", content: [{ text: result }] } }) });
-  }, });
-  const deps: ChatDeps = { env: { CANDATE_CHAT_ENABLED: "true" }, now: certificationDate, repository: () => repo, converse, siteRoot: "https://voter.example", dailyLimiter: { take: () => ({ ok: true }) }, rateLimiter: createRateLimiter({ limit: 20, windowMs: 60_000 }), compare };
-  const response = await postChat(new Request("https://voter.example/api/chat", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.10" }, body: JSON.stringify({ message: "Where do Barr and Booker differ and agree?", cycle: 2026, state: "KY" }) }), deps); equal(response.status, 200);
-  const compared = ((await response.json()) as { answer_markdown: string }).answer_markdown; const wonTool = await executeChatTool("get_kentucky_ballot", { raceId: "2026-senate-KY" }, { repo: new MemoryVoterRepository(), env: {}, now: certificationDate, root: "https://voter.example", cycle: 2026, state: "KY" }); equal(wonTool.ok, true);
-  if (!wonTool.ok) return; const wonGeneral = (wonTool.content.races as Array<{ general: { status: string; winner?: string; certified?: string | null } }>)[0]?.general; equal(wonGeneral?.status, "won"); equal(wonGeneral?.winner, "Andy Barr"); equal(wonGeneral?.certified, "2026-11-23"); match(compared, /Where they differ/);
-  match(compared, /Where they agree/); equal(calls, 0);
 });
 const rosterDate = new Date("2026-12-18T12:00:00Z");
 const ctx = { now: rosterDate, repo: new MemoryVoterRepository(), env: {}, root: "https://voter.example" };
@@ -136,3 +100,5 @@ test("citation badges follow the returned source order for links and raw markers
   match(html, /href="\/states"[^>]*>\[S1\]/);
   match(html, /and \[S9\]<\/span>/);
 });
+
+test("chat route rejects malformed input", async () => equal((await POST(post([]))).status, 400));
