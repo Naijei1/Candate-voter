@@ -320,12 +320,12 @@ const schemas = {
     ok: { type: "boolean", enum: [true] },
   }),
   Geography: {
-    type: ["object", "null"],
+    type: "object", nullable: true,
     properties: {
       state: { type: "string", enum: ["KY"] },
-      year: { type: ["integer", "null"] },
-      zip: { type: ["string", "null"] },
-      district: { type: ["string", "null"] },
+      year: { type: "integer", nullable: true },
+      zip: { type: "string", nullable: true },
+      district: { type: "string", nullable: true },
     },
   },
   PreferenceInput: {
@@ -339,7 +339,7 @@ const schemas = {
   },
   PreferenceResult: objectSchema(["version", "preferences"], {
     version: schema("ApiVersion"),
-    preferences: { type: "object", required: ["geography", "issues"], properties: { geography: schema("Geography"), issues: { type: ["array", "null"], items: { type: "string" } } } },
+    preferences: { type: "object", required: ["geography", "issues"], properties: { geography: schema("Geography"), issues: { type: "array", nullable: true, items: { type: "string" } } } },
   }),
   Error: objectSchema(["error"], {
     error: { type: "string", enum: ["unauthorized", "not_found", "unavailable"] },
@@ -353,9 +353,9 @@ const schemas = {
   Race: objectSchema(["raceId", "office", "cycle", "state", "district", "title", "jurisdiction", "sourceUrl", "updatedAt"], {
     raceId: { type: "string" },
     office: schema("FederalOffice"),
-    cycle: { type: ["integer", "null"], description: "Election year as reported on the filing." },
-    state: { type: ["string", "null"], description: "Postal state for Senate and House. Null for President." },
-    district: { type: ["string", "null"], description: `House district, two digits, zero-padded (\`01\` through \`NN\`).
+    cycle: { type: "integer", nullable: true, description: "Election year as reported on the filing." },
+    state: { type: "string", nullable: true, description: "Postal state for Senate and House. Null for President." },
+    district: { type: "string", nullable: true, description: `House district, two digits, zero-padded (\`01\` through \`NN\`).
 \`00\` is at-large for a single-seat state (not \`AL\`, not \`01\`).
 Null for President and Senate. The race list uses these codes for
 the 50 states (435 seats). See Frontend map join on
@@ -363,8 +363,8 @@ the 50 states (435 seats). See Frontend map join on
 ` },
     title: { type: "string" },
     jurisdiction: { type: "string" },
-    sourceUrl: { type: ["string", "null"], format: "uri" },
-    updatedAt: { type: ["string", "null"], description: "ISO-8601 time this system last wrote the row. Null on a ballot stub." },
+    sourceUrl: { type: "string", nullable: true, format: "uri" },
+    updatedAt: { type: "string", nullable: true, description: "ISO-8601 time this system last wrote the row. Null on a ballot stub." },
     empty: { type: "boolean", description: "True when this contest is on the cycle ballot and no Form 2 race\nis stored. Omitted on stored races. The candidate list for that\n`raceId` is empty. Coverage does not count the row in\n`districtsWithFilings`.\n" },
     hasCandidates: { type: "boolean", description: "False for an empty stub or a joined candidate list of length 0.\nTrue for a stored Form 2 race row. Map fill uses the same rule\nas `districtsWithFilings`. Not written to DynamoDB.\n" },
   }),
@@ -372,40 +372,40 @@ the 50 states (435 seats). See Frontend map join on
     candidateId: { type: "string" },
     raceId: { type: "string" },
     displayName: { type: "string" },
-    nameAsFiled: { type: ["string", "null"] },
+    nameAsFiled: { type: "string", nullable: true },
     office: schema("FederalOffice"),
-    partyAffiliation: { type: ["string", "null"], description: "Party code as reported on the filing. Same value as partyCode. Not an endorsement." },
-    partyCode: { type: ["string", "null"], description: "Uppercase FEC party code. Null when the filing left affiliation blank." },
+    partyAffiliation: { type: "string", nullable: true, description: "Party code as reported on the filing. Same value as partyCode. Not an endorsement." },
+    partyCode: { type: "string", nullable: true, description: "Uppercase FEC party code. Null when the filing left affiliation blank." },
     partyLabel: { type: "string", description: "Readable label for partyCode, such as Democratic or Write-in. Unknown codes stay as stored. Not an endorsement." },
-    fecCandidateId: { type: ["string", "null"] },
-    sourceUrl: { type: ["string", "null"], format: "uri" },
-    sourceLoadedAt: { type: ["string", "null"], description: "Normalized FEC load timestamp of the filing that last updated this row." },
-    updatedAt: { type: ["string", "null"] },
-    alternateFilings: { type: "array", description: "Other FEC candidate ids for the same normalized name on this race. Empty when this row is the only filing. Race lists include them. A direct candidate lookup is the stored row and leaves this empty.", items: { type: "object", required: ["candidateId", "fecCandidateId", "partyAffiliation", "partyCode", "partyLabel", "sourceUrl"], properties: { candidateId: { type: "string" }, fecCandidateId: { type: ["string", "null"] }, partyAffiliation: { type: ["string", "null"] }, partyCode: { type: ["string", "null"] }, partyLabel: { type: "string" }, sourceUrl: { type: ["string", "null"], format: "uri" } } } },
-    filings: { type: "array", description: "Every FEC filing for this person in the state and year, including\nthis row and other offices. The row stays in the response when\nthis list covers more than one contest.\n", items: { type: "object", required: ["fecId", "office", "state", "raceId", "writeIn", "candidateId"], properties: { fecId: { type: "string" }, office: { type: "string", enum: ["senate", "house", "president"] }, state: { type: ["string", "null"] }, district: { type: ["string", "null"] }, raceId: { type: "string" }, writeIn: { type: "boolean" }, candidateId: { type: "string" } } } },
+    fecCandidateId: { type: "string", nullable: true },
+    sourceUrl: { type: "string", nullable: true, format: "uri" },
+    sourceLoadedAt: { type: "string", nullable: true, description: "Normalized FEC load timestamp of the filing that last updated this row." },
+    updatedAt: { type: "string", nullable: true },
+    alternateFilings: { type: "array", description: "Other FEC candidate ids for the same normalized name on this race. Empty when this row is the only filing. Race lists include them. A direct candidate lookup is the stored row and leaves this empty.", items: { type: "object", required: ["candidateId", "fecCandidateId", "partyAffiliation", "partyCode", "partyLabel", "sourceUrl"], properties: { candidateId: { type: "string" }, fecCandidateId: { type: "string", nullable: true }, partyAffiliation: { type: "string", nullable: true }, partyCode: { type: "string", nullable: true }, partyLabel: { type: "string" }, sourceUrl: { type: "string", nullable: true, format: "uri" } } } },
+    filings: { type: "array", description: "Every FEC filing for this person in the state and year, including\nthis row and other offices. The row stays in the response when\nthis list covers more than one contest.\n", items: { type: "object", required: ["fecId", "office", "state", "raceId", "writeIn", "candidateId"], properties: { fecId: { type: "string" }, office: { type: "string", enum: ["senate", "house", "president"] }, state: { type: "string", nullable: true }, district: { type: "string", nullable: true }, raceId: { type: "string" }, writeIn: { type: "boolean" }, candidateId: { type: "string" } } } },
     writeIn: { type: "boolean", description: "True when any filing in `filings` is a write-in (W or WRI)." },
     multiFiling: { type: "boolean", description: "True when `filings` lists more than one FEC id or contest." },
-    multiFilingNote: { type: ["string", "null"], description: "Short note when the same person has more than one FEC id on this race. Each party is named once, with the FEC ids that reported it. Null for a single filing." },
+    multiFilingNote: { type: "string", nullable: true, description: "Short note when the same person has more than one FEC id on this race. Each party is named once, with the FEC ids that reported it. Null for a single filing." },
   }),
   Filing: objectSchema(["filingId", "candidateId", "raceId", "formType", "fecFilingId", "imageNumber", "filedAt", "fecLoadTimestamp", "sourceUrl", "retrievedAt", "updatedAt"], {
     filingId: { type: "string" },
     candidateId: { type: "string" },
     raceId: { type: "string" },
     formType: { type: "string", enum: ["F2"] },
-    fecFilingId: { type: ["string", "null"] },
-    imageNumber: { type: ["string", "null"] },
-    filedAt: { type: ["string", "null"], description: "Submission time when a source provides one. The efile Form 2 feed leaves this null." },
-    fecLoadTimestamp: { type: ["string", "null"], description: "Normalized FEC load timestamp, YYYY-MM-DD HH:MM:SS." },
-    sourceUrl: { type: ["string", "null"], format: "uri" },
-    retrievedAt: { type: ["string", "null"] },
-    updatedAt: { type: ["string", "null"] },
+    fecFilingId: { type: "string", nullable: true },
+    imageNumber: { type: "string", nullable: true },
+    filedAt: { type: "string", nullable: true, description: "Submission time when a source provides one. The efile Form 2 feed leaves this null." },
+    fecLoadTimestamp: { type: "string", nullable: true, description: "Normalized FEC load timestamp, YYYY-MM-DD HH:MM:SS." },
+    sourceUrl: { type: "string", nullable: true, format: "uri" },
+    retrievedAt: { type: "string", nullable: true },
+    updatedAt: { type: "string", nullable: true },
   }),
   IngestWatermark: objectSchema(["source", "lastLoadTimestamp", "lastRunAt", "lastStatus", "lastError", "pagesFetched", "filingsUpserted", "skipped", "updatedAt"], {
     source: { type: "string", enum: ["fec-efile-form2"] },
-    lastLoadTimestamp: { type: ["string", "null"], description: "Inclusive lower bound already safe to re-read on the FEC API." },
-    lastRunAt: { type: ["string", "null"] },
+    lastLoadTimestamp: { type: "string", nullable: true, description: "Inclusive lower bound already safe to re-read on the FEC API." },
+    lastRunAt: { type: "string", nullable: true },
     lastStatus: { type: "string", enum: ["running", "success", "error"] },
-    lastError: { type: ["string", "null"] },
+    lastError: { type: "string", nullable: true },
     pagesFetched: { type: "integer" },
     filingsUpserted: { type: "integer" },
     skipped: { type: "integer" },
@@ -419,22 +419,22 @@ the 50 states (435 seats). See Frontend map join on
       version: schema("ApiVersion"),
       cycles: { type: "array", items: { type: "integer" } },
       races: { type: "array", items: schema("Race") },
-      nextCursor: { type: ["string", "null"] },
-      refreshedAt: { type: ["string", "null"], format: "date-time", description: "ISO-8601 ingest cursor write time (`watermark.updatedAt`), or null.\nPage-level data-refreshed banner for the race index and for a state\nfilter on this route. Same value as `coverage.refreshedAt`.\n" },
+      nextCursor: { type: "string", nullable: true },
+      refreshedAt: { type: "string", nullable: true, format: "date-time", description: "ISO-8601 ingest cursor write time (`watermark.updatedAt`), or null.\nPage-level data-refreshed banner for the race index and for a state\nfilter on this route. Same value as `coverage.refreshedAt`.\n" },
       coverage: schema("Coverage"),
     },
   },
   RaceDetail: objectSchema(["version", "race", "candidates", "refreshedAt"], {
     version: schema("ApiVersion"),
     race: schema("Race"),
-    refreshedAt: { type: ["string", "null"], format: "date-time", description: "ISO-8601 ingest cursor write time (`watermark.updatedAt`), or null.\nPage-level data-refreshed banner for this race. Same value as\n`coverage.refreshedAt`.\n" },
+    refreshedAt: { type: "string", nullable: true, format: "date-time", description: "ISO-8601 ingest cursor write time (`watermark.updatedAt`), or null.\nPage-level data-refreshed banner for this race. Same value as\n`coverage.refreshedAt`.\n" },
     candidates: { type: "array", description: "Alphabetical by display name. Party is not a sort key. Placeholder n/a names are omitted. Rows that share a normalized name on this race collapse to one display row. multiFilingNote names each party once and lists the other FEC ids. alternateFilings keeps those source links.", items: schema("Candidate") },
     coverage: schema("Coverage"),
   }),
   CandidateDetail: objectSchema(["version", "candidate", "race"], {
     version: schema("ApiVersion"),
     candidate: schema("Candidate"),
-    race: { anyOf: [schema("Race"), { type: "null" }] },
+    race: { allOf: [schema("Race")], nullable: true },
   }),
   FilingList: objectSchema(["version", "candidate", "filings"], {
     version: schema("ApiVersion"),
@@ -443,11 +443,11 @@ the 50 states (435 seats). See Frontend map join on
   }),
   Freshness: objectSchema(["version", "watermark"], {
     version: schema("ApiVersion"),
-    watermark: { anyOf: [schema("IngestWatermark"), { type: "null" }] },
+    watermark: { allOf: [schema("IngestWatermark")], nullable: true },
     scope: { type: "string", enum: ["fec-efile-form2"] },
     filingsSoFarOnly: { type: "boolean", description: "True. The product stores electronic Form 2 filings, not a full ballot." },
     scopeNote: { type: "string" },
-    refreshedAt: { type: ["string", "null"], format: "date-time", description: "ISO-8601 time the ingest cursor was last written. Null when watermark\nis null. Same field the race index, state filter, and race detail\nexpose at the top level.\n" },
+    refreshedAt: { type: "string", nullable: true, format: "date-time", description: "ISO-8601 time the ingest cursor was last written. Null when watermark\nis null. Same field the race index, state filter, and race detail\nexpose at the top level.\n" },
   }),
   Coverage: {
     type: "object",
@@ -457,7 +457,7 @@ the 50 states (435 seats). See Frontend map join on
       scope: { type: "string", enum: ["fec-efile-form2"] },
       filingsSoFarOnly: { type: "boolean" },
       scopeNote: { type: "string" },
-      refreshedAt: { type: ["string", "null"], format: "date-time", description: "Same ISO-8601 ingest cursor time as the parent payload's top-level\n`refreshedAt`. Null when no cursor is stored.\n" },
+      refreshedAt: { type: "string", nullable: true, format: "date-time", description: "Same ISO-8601 ingest cursor time as the parent payload's top-level\n`refreshedAt`. Null when no cursor is stored.\n" },
       house: { type: "array", description: `House districts with at least one stored Form 2 filing.
 An empty stub (\`empty: true\`) is not counted in
 districtsWithFilings. districtsTotal uses the 2020 census
@@ -469,7 +469,7 @@ districtsWithFilings is 0. That filtered response is the
 per-state scoreboard. Empty ballot stubs in \`races\` are not
 counted in districtsWithFilings. districtsTotal matches the
 apportioned House rows for that state, filled plus empty.
-`, items: { type: "object", required: ["cycle", "state", "districtsWithFilings", "districtsTotal"], properties: { cycle: { type: "integer" }, state: { type: ["string", "null"] }, districtsWithFilings: { type: "integer" }, districtsTotal: { type: "integer" } } } },
+`, items: { type: "object", required: ["cycle", "state", "districtsWithFilings", "districtsTotal"], properties: { cycle: { type: "integer" }, state: { type: "string", nullable: true }, districtsWithFilings: { type: "integer" }, districtsTotal: { type: "integer" } } } },
     },
   },
   ChatRequest: objectSchema(["message"], {
@@ -492,7 +492,7 @@ apportioned House rows for that state, filled plus empty.
     sources: { type: "array", items: schema("ChatSource") },
     refused: { type: "boolean", description: "Soft refusal. The HTTP status stays 200." },
     mode: { type: "string", enum: ["factual", "alignment"], description: "factual is filings and races. alignment is an explicit viewpoint\nquestion. The page can show a disclaimer when mode is alignment.\nAlignment does not recommend a vote. If the table has no position\nor vote fields, the answer says so.\n" },
-    refreshedAt: { type: ["string", "null"], format: "date-time", description: "ISO-8601 ingest cursor write time when this answer read it.\nSame value as race, state, and index `refreshedAt`. Null when no\ncursor is stored. Omitted for refusals that do not read the table.\n" },
+    refreshedAt: { type: "string", nullable: true, format: "date-time", description: "ISO-8601 ingest cursor write time when this answer read it.\nSame value as race, state, and index `refreshedAt`. Null when no\ncursor is stored. Omitted for refusals that do not read the table.\n" },
     threadId: { type: "string" },
   }),
   ZipLookup: objectSchema(["version", "zip", "year", "state", "districts", "senateRaceId", "raceIds", "races"], {
@@ -501,7 +501,7 @@ apportioned House rows for that state, filled plus empty.
     year: { type: "integer", description: "Election year from `year` or its `cycle` alias.", example: 2026 },
     state: { type: "string", description: "Postal state or territory that contains the ZCTA.", example: "KY" },
     districts: { type: "array", description: "Every House district the ZCTA overlaps in that state, district\ncode ascending. `00` is at-large, including delegate districts.\nCodes are zero-padded, the same convention as the Frontend map\njoin on the race list.\n", items: { type: "object", required: ["district", "raceId"], properties: { district: { type: "string", example: "06" }, raceId: { type: "string", example: "2026-house-KY-06" } } } },
-    senateRaceId: { type: ["string", "null"], description: "`{year}-senate-{state}` for the 50 states. Null for the\nDistrict of Columbia and territories, which have no Senate seat.\nThe id is returned even when no Form 2 row is stored.\n", example: "2026-senate-KY" },
+    senateRaceId: { type: "string", nullable: true, description: "`{year}-senate-{state}` for the 50 states. Null for the\nDistrict of Columbia and territories, which have no Senate seat.\nThe id is returned even when no Form 2 row is stored.\n", example: "2026-senate-KY" },
     raceIds: { type: "array", description: "Senate id first when the state has a Senate seat, then House\nids in district order. Listed even when DynamoDB has no row.\n", items: { type: "string" } },
     races: { type: "array", description: "Stored race rows for `raceIds`, same objects as the race index,\nin the same order. Ids with no stored row are omitted.\n", items: schema("Race") },
   }),
@@ -547,7 +547,7 @@ const contract = entries({
 
 export function openApiDocument(serverUrl: string): string {
   return [
-    "openapi: 3.1.0",
+    "openapi: 3.0.3",
     "info: " + JSON.stringify(info),
     "servers:",
     "  - url: " + serverUrl,

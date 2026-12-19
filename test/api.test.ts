@@ -784,3 +784,11 @@ test("Texas does not expose a stored at-large House race", async () => {
   assert.equal(detail.status, 404);
   assert.deepEqual(await detail.json(), { error: "not_found" });
 });
+
+test("OpenAPI document stays on OpenAPI 3.0.3 without 3.1-only null syntax", () => {
+  const doc = openApiDocument("https://voter.naijei.com");
+  assert.match(doc, /^openapi: 3\.0\.3$/m);
+  assert.doesNotMatch(doc, /type:\s*\n\s*-\s*null/m);
+  assert.doesNotMatch(doc, /type:\s*null\b/m);
+  assert.match(doc, /nullable: true/);
+});
