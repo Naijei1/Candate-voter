@@ -9,8 +9,8 @@ export function MatchView({ match, races, onClear }: { match: Match; races: Reco
       <li key={row.raceId}><TextLink href={`/races/${row.raceId}`}>{row.title}</TextLink></li>)}</ul>
     {"outside" in match ? <TextLink href={`/states/${match.outside.toLowerCase()}`}>{stateName(match.outside)} federal records</TextLink>
       : <Button href="/ballot">Kentucky ballot guide</Button>}</div>); }
-export function ZipFinder({ cycle, races, id = "zip" }: { cycle: number; races: Record<string, ZipRace>; id?: string; }) {
-  const { value, setValue, match, setMatch, pending, setPending, error, setError, flight, inputRef, submit } = useZip(cycle, races);
+export function ZipFinder({ cycle, races, onMatch, id = "zip" }: { onMatch?: (state:string,district:string|null)=>void; cycle: number; races: Record<string, ZipRace>; id?: string; }) {
+  const { value, setValue, match, setMatch, pending, setPending, error, setError, flight, inputRef, submit } = useZip(cycle, races, onMatch);
   return (<div className="max-w-xl my-6"> <form className="zip-fields flex gap-3 flex-wrap items-end" onSubmit={(event) => { event.preventDefault(); if (!pending) void submit(); }} >
     <Input ref={inputRef} leadingIcon="pin" clearable
       hideLabel label="ZIP code" id={`${id}-in`} name="zip" value={value} inputMode="numeric" autoComplete="postal-code" enterKeyHint="go" maxLength={10} placeholder="ZIP code, e.g. 42025" aria-invalid={error ? true : undefined} aria-describedby={`${id}-out`} onChange={(event) => {

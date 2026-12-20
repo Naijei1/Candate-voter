@@ -5,6 +5,7 @@ export const GEO_TOKENS = { base: { fill: "#171E2E", stroke: "#2A364F", strokeWi
   hover: { fill: "#243456", stroke: "#6B8CE0", strokeWidth: 1.3 }, selected: { fill: "#3C5AA6", stroke: "#9BB6F7", strokeWidth: 1.8 },
   focus: { fill: "none", stroke: "#9BB6F7", strokeWidth: 2.4 }, label: { fill: "#C9D4EE", stroke: "#0E1320", strokeWidth: 3 }, };
 export type GeoMapProps = {
+  svgRef?: React.Ref<SVGSVGElement>; viewBoxOverride?: string; className?: string;
   kind: RegionKind; idBase: string; label: string; viewBox: string; regions: GeoRegion[];
   selected: string | null; onSelect: (id: string) => void; onZoom?: (id: string) => void; labels?: boolean;
 };
@@ -49,7 +50,7 @@ const BaseLayer = React.memo(function BaseLayer({ ordered, regions, byId, active
     const id = event.currentTarget.dataset.id!;
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      onSelect(id);
+      (onZoom ?? onSelect)(id);
     } else if (Object.hasOwn(directions, event.key)) {
       event.preventDefault();
       const next = nearestRegion(regions, id, directions[event.key]);
@@ -60,14 +61,14 @@ const BaseLayer = React.memo(function BaseLayer({ ordered, regions, byId, active
       {ordered.map(row => {
         const { id } = row; const pressed = id === active;
         const token = row.featured ? GEO_TOKENS.featured : GEO_TOKENS.base;
-        return <g key={id} id={idBase + "-" + id} data-region-id={id} data-selected={pressed || undefined} data-id={id}
-          role="button" tabIndex={tab === row ? 0 : -1} aria-pressed={pressed} aria-label={row.label} cursor="pointer"
+        return <g key={id} id={idBase + "-" + id} data-region-id={id} data-focus-state={pressed || undefined} data-selected={pressed || undefined} data-id={id}
+          role="button" tabIndex={tab === row ? 0 : -1} aria-pressed={pressed} aria-label={onZoom ? "Zoom into "+row.label : row.label} cursor="pointer"
           onPointerDown={down} onPointerEnter={onHover} onPointerLeave={leave} onMouseLeave={leave}
           onFocus={focus} onBlur={blur} onClick={onPick} onDoubleClick={zoom} onKeyDown={keyDown}><path d={row.d} {...token} style={{ ...token, filter: "none", transition: "fill 120ms, stroke 120ms" }}
             fillRule="evenodd" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />{row.hit ? <circle cx={row.x} cy={row.y} r={row.hit} fill="transparent" /> : null}</g>; })}</g>;
 });
 
-export function GeoMap({ kind, idBase, label, viewBox, regions, selected, onSelect, onZoom, labels = true }: GeoMapProps) {
+export function GeoMap({ svgRef, viewBoxOverride, className, kind, idBase, label, viewBox, regions, selected, onSelect, onZoom, labels = true }: GeoMapProps) {
   const [hover, setHover] = useState<string | null>(null); const [focused, setFocused] = useState<string | null>(null);
   const ordered = React.useMemo(() => [...regions].sort((left, right) => Number(!!left.hit) - Number(!!right.hit)), [regions]);
   const byId = React.useMemo(() => new Map(regions.map(row => [row.id, row])), [regions]);
@@ -91,8 +92,8 @@ export function GeoMap({ kind, idBase, label, viewBox, regions, selected, onSele
     return <g data-layer={layer} pointerEvents="none" aria-hidden="true">
       {row && <path data-region-id={id} className={layer === "selected" ? "geo-sel" : "geo-" + layer} aria-hidden="true" pointerEvents="none" d={row.d} fillRule="evenodd" vectorEffect="non-scaling-stroke" strokeLinejoin="round"
         {...token} />}</g>; };
-  return <svg data-hovered={hot ? true : undefined} data-geo={kind} viewBox={viewBox} role="group" aria-label={label + ". Arrow keys move between regions."}
-    className="block w-full h-auto overflow-visible" style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent" }}
+  return <svg ref={svgRef} data-hovered={hot ? true : undefined} data-geo={kind} viewBox={viewBoxOverride ?? viewBox} role="group" aria-label={label + ". Arrow keys move between regions."}
+    className={className ?? "block w-full h-auto overflow-visible"} style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent" }}
     onPointerLeave={clear} onMouseLeave={clear} onPointerCancel={clear} onTouchStart={clear}>
     <BaseLayer {...{ ordered, regions, byId, active, tab, idBase, onSelect, onZoom, setHover, setFocused }} />
     {overlay("hover", hot)}

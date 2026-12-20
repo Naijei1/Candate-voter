@@ -60,5 +60,5 @@ export async function HomeNews() { const items = (await newsFeed()).slice(0,3); 
     {!items.length && <p>No headlines in our records.</p>}</section>; }
 export function HomeMap() { const state = stateConfig(); const states = stateRows();
   return (<section className="py-14" id="start-here" aria-labelledby="h-map"> <div className="wrap" id="map">
-        <SectionLead id="h-map" title="Start here">Enter your ZIP code, or pick any state on the map.</SectionLead> <ZipFinder cycle={state.cycle} races={zipRaceIndex(state)} />
-        <ElectionMap data={electionMapData(state)} states={states} usMap={stateRegions()} /></div></section>); }
+        <SectionLead id="h-map" title="Start here">Enter your ZIP code, or pick any state on the map.</SectionLead>
+        <ElectionMap races={zipRaceIndex(state)} data={electionMapData(state)} states={states} usMap={stateRegions()} /></div></section>); }
