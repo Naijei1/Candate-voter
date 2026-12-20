@@ -33,7 +33,7 @@ export function SiteHeader() {
 export function SiteFooter() {
   const state = stateConfig();
   return (<><footer className="foot"><div className="wrap"><div className="intro"><Brand /><p>U.S. Senate and House races in all 50 states. Full ballot guide for {state.name}.</p></div>
-          <nav className="directory" aria-label="Footer sections">{SECTIONS.map((item) => (<Link data-block key={item.id} href={item.href}>{menuLabel(item)}</Link>))}</nav><ul className="directory">
+          <nav className="directory" aria-label="Footer sections">{SECTIONS.map((item) => (<Link data-block key={item.id} href={item.href}>{item.label}{menuLabel(item) !== item.label && <span className="soon">· Coming next</span>}</Link>))}</nav><ul className="directory">
             <li><WhereToVote /></li>{["Sources", "Report an error", "Accessibility", "Privacy", "Terms", "Contact"].map(label => (
               <li key={label}>{label === "Report an error" ? <ReportButton>{label}</ReportButton> : <TextLink href={`/${label.toLowerCase()}`}>{label}</TextLink>}</li>))}</ul>
           <p className="credit">THE VOTE, {state.cycle} elections. Data last checked {dayLabel(DATA_CHECKED)}.</p></div></footer><ReportDialog /><Toast /></>); }

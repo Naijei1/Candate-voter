@@ -16,11 +16,11 @@ export function ComparePreview({ issues, races, initial }: { issues: Array<{ id:
   const [contact, setContact] = useState(false); const a = race.people.find((person) => person.id === aId) ?? race.people[0];
   const b = race.people.find((person) => person.id === bId && person.id !== a.id) ?? race.people.find((person) => person.id !== a.id)!;
   const rows = issues.map((issue) => ({ issue, a: race.stances[a.id]?.[issue.id] ?? null, b: race.stances[b.id]?.[issue.id] ?? null })); const both = rows.filter((row) => row.a && row.b).length; return (<div>
-      <div className="compare-fields flex flex-wrap justify-center gap-3 mb-8"> <FilterSelect label="Race" id={`${base}-race`} value={race.raceId} onChange={(value) => {
+      <div className="compare-fields mb-8"> <FilterSelect label="Race" id={`${base}-race`} value={race.raceId} onChange={(value) => {
             const next = races.find((row) => row.raceId === value)!; setRaceId(next.raceId); setA(next.people[0].id); setB(next.people[1].id);
           }} options={races.map((row) => ({ value: row.raceId, label: row.title }))}/>
         <FilterSelect label="First candidate" id={`${base}-a`} value={a.id} onChange={setA} options={race.people.map((person) => ({ value: person.id, label: person.name, disabled: person.id === b.id }))} />
-        <span className="font-semibold pb-4" aria-hidden="true">VS</span>
+        <span className="vs font-semibold sm:pb-3" aria-hidden="true">VS</span>
         <FilterSelect label="Second candidate" id={`${base}-b`} value={b.id} onChange={setB} options={race.people.map((person) => ({ value: person.id, label: person.name, disabled: person.id === a.id }))} />
       </div> <div className="grid sm:grid-cols-2 gap-7" aria-live="polite"> <Face person={a} /> <div className="comparison card order-last sm:col-span-2">
           <h3 className="sr">{a.name} and {b.name}, issue by issue</h3> <ul role="list"> {rows.map((row) => { const chip = status(row.a, row.b, a.last, b.last);

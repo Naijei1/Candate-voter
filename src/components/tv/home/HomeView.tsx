@@ -51,7 +51,7 @@ export function HomeRaces() { const cards = racesToWatch().slice(0, 3); return (
         <ul className="grid gap-5 md:grid-cols-3" role="list">{cards.map((card) => (<WatchCardView key={card.raceId} card={card} />))}</ul></div></section>); }
 export function HomeCompare({ lead = true }: { lead?: boolean }) { const state = stateConfig(); const data = compareRaces(state);
   const initial = data.races.find((race) => race.raceId === `${state.cycle}-house-${state.code}-01`)?.raceId ?? data.races[0]?.raceId ?? ""; if (data.races.length === 0) return null;
-  return (<section className="py-14 bg-band" id="compare" aria-labelledby="h-compare"> <div className="wrap">
+  return (<section className={lead ? "py-14 bg-band" : "mt-6"} id="compare" aria-labelledby="h-compare"> <div className="wrap">
         {lead ? (<SectionLead id="h-compare" title="Compare two candidates" more={{ href: section("compare").href, label: "Compare any two" }}>What each candidate said on the same five issues, side by side, with the source for every line.</SectionLead>) : (<h2 id="h-compare" className="sr">Compare two candidates</h2>)}
         <ComparePreview issues={data.issues} races={data.races} initial={initial} /></div></section>); }
 export async function HomeNews() { const items = (await newsFeed()).slice(0,3); return <section id="news" className="wrap py-14"><SectionLead id="h-news" title="News" more={{href:"/news", label:"All headlines"}} />

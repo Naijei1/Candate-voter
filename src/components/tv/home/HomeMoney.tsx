@@ -5,7 +5,7 @@ import { moneyTicker, moneyTotals, type TickerItem } from "@/lib/view";
 import { MotionGroup } from "@/components/tv/client/home/ElectionMap";
 const PARTY_LETTER: Record<string, string> = { rep: "R", dem: "D", ind: "I", lib: "L", kp: "KP", wi: "W", oth: "O" };
 function moneyParts(text: string) { const [amount, unit] = text.split(" "); return unit ? (<>{amount} <span>{unit}</span></>) : ( amount ); }
-function Tick({ item }: { item: TickerItem }) { return (<li className="inline-flex items-baseline gap-2 whitespace-nowrap"> <b>{item.name}</b> <span className={`font-semibold p-3 ${item.party}`}>
+function Tick({ item }: { item: TickerItem }) { return (<li className="inline-flex items-baseline gap-2 whitespace-nowrap"> <b>{item.name}</b> <span className={`font-semibold px-1 ${item.party}`}>
         <span aria-hidden="true">{PARTY_LETTER[item.party]}</span> <span className="sr">{item.party === "rep" ? "Republican" : item.party === "dem" ? "Democrat" : ""}</span> </span>
       <span className="muted">{item.race}</span> <span className="font-semibold">{item.text}</span></li>); }
 export function HomeMoney() { const state = stateConfig(); const totals = moneyTotals(); const ticker = moneyTicker(); const through = totals.through ? dayLabel(totals.through) : null; const stats = [
