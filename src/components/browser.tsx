@@ -25,5 +25,3 @@ export function PrimaryNav() { const pathname = usePathname() ?? "/"; const curr
       {PRIMARY.map((item) => (<Link data-block className="nav-link" key={item.id} href={item.href} aria-current={current === item.id ? "page" : undefined} data-inview={inView === item.id ? "" : undefined}>
           {item.label}</Link>))}
       <DropdownMenu label="More" trigger={<>More <span aria-hidden="true">▾</span></>} triggerClassName="nav-b whitespace-nowrap" current={MORE.some(({id})=>id===(current??inView))} items={MORE.map(item=>({kind:"link",label:menuLabel(item),href:item.href,current:item.id===current}))}/></nav>); }
-export function SearchButton() {
-  return <Button variant="icon" aria-label="Search" href="/search" leadingIcon="search" />; }

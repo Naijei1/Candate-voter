@@ -1,0 +1,69 @@
+import {useContext,useEffect,useMemo,useState,type KeyboardEvent} from "react"
+import {AppRouterContext} from "next/dist/shared/lib/app-router-context.shared-runtime"
+import {loadIndex,optionsFor,searchAll} from "@/lib/search/client"
+import {searchIndex} from "@/lib/search/score"
+import type {IndexEntry} from "@/lib/model"
+
+export function nextActive(key:string,active:number,count:number) {
+  if(!count) return -1
+  if(key==="ArrowUp") return active<=0 ? count-1 : active-1
+  return key==="ArrowDown" ? (active+1)%count : active
+}
+export function keyIntent(key:string,active:number,open:boolean) {
+  if(key==="Escape") return open ? "close" : "blur"
+  if(key==="Enter") return open && active>=0 ? "select" : "submit"
+  if(key==="Tab") return "close"
+  if(key==="ArrowDown" || key==="ArrowUp") return "move"
+  return "native"
+}
+export type Props={id:string;mode:"header"|"page";initialQuery?:string;autoFocus?:boolean;onNavigate?:()=>void}
+export function useSearchBox({id,mode,initialQuery="",onNavigate}:Props) {
+  const router=useContext(AppRouterContext)
+  const [query,setQuery]=useState(initialQuery)
+  const [open,setOpen]=useState(false)
+  const [active,setActive]=useState(-1)
+  const [index,setIndex]=useState<IndexEntry[]>([])
+  const [status,setStatus]=useState<"idle"|"loading"|"ready"|"error">("idle")
+  const [term,setTerm]=useState("")
+  const q=query.trim()
+  useEffect(()=>{
+    const timer=setTimeout(()=>setTerm(q),60)
+    return ()=>clearTimeout(timer)
+  },[q])
+  const rows=useMemo(()=>term && term===q ? searchIndex(index,term,16) : [],[index,term,q])
+  const options=optionsFor(rows,q)
+  const expanded=!!q && open && status==="ready" && term===q
+  function load(){
+    if(status==="ready" || status==="loading") return
+    setStatus("loading")
+    loadIndex().then(entries=>{setIndex(entries);setStatus("ready")},()=>setStatus("error"))
+  }
+  function close(){setOpen(false);setActive(-1)}
+  function select(entry=searchAll(q)){
+    close()
+    if(mode==="page" && entry.h.startsWith("/search?")) router?.replace(entry.h)
+    else router?.push(entry.h)
+    onNavigate?.()
+  }
+  function onKeyDown(event:KeyboardEvent<HTMLInputElement>){
+    if(event.nativeEvent.isComposing) return
+    const intent=keyIntent(event.key,active,expanded)
+    if(intent==="native") return
+    if(event.key!=="Tab") event.preventDefault()
+    if(event.key==="Escape") event.stopPropagation()
+    if(intent==="blur"){event.currentTarget.blur();onNavigate?.()}
+    if(intent==="close") close()
+    if(intent==="select") select(options[active])
+    if(intent==="submit") select()
+    if(intent==="move" && q && status==="ready"){
+      setOpen(true)
+      setTerm(q)
+      const next=nextActive(event.key,active,optionsFor(searchIndex(index,q,16),q).length)
+      setActive(next)
+      requestAnimationFrame(()=>document.getElementById(id+"-opt-"+next)?.scrollIntoView({block:"nearest"}))
+    }
+  }
+  return {query,status,active,expanded,open,rows,options,setActive,onKeyDown,select,close,
+    onFocus(){load();setOpen(true)},onPointerEnter:load,
+    change(value:string){setQuery(value);setOpen(true);setActive(-1)}}
+}

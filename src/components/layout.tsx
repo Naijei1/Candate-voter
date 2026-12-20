@@ -1,5 +1,5 @@
 import { AccountMenu } from "@/components/auth"; import { Toast, YoursLink } from "@/components/tv/client/Follow";
-import { MobileNavigation, NavigationDrawer, PrimaryNav, SearchButton } from "./browser"; import { ReportButton, ReportDialog } from "@/components/tv/client/Report";
+import { MobileNavigation, NavigationDrawer, PrimaryNav } from "./browser"; import { HeaderSearch } from "./search/HeaderSearch"; import { ReportButton, ReportDialog } from "@/components/tv/client/Report";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { Button, Crumb, Crumbs, DropdownMenu, Icon, NavigationLink as Link, TextLink } from "@/components/ui";
 import { dayLabel, stateConfig, statePath, HOME_NAV, MORE, MY_RACES, PRIMARY, SECTIONS, WHERE_TO_VOTE, menuLabel } from "@/lib/model";
@@ -19,7 +19,7 @@ function AlertsButton() {
 
 export function SiteHeader() {
   const state = stateConfig();
-  return (<><header className="mast"><div className="wrap bar"><Brand /><PrimaryNav /><div className="actions"><SearchButton /><AlertsButton /><AccountMenu /><NavigationDrawer>
+  return (<><header className="mast"><div className="wrap bar"><Brand /><PrimaryNav /><div className="actions"><HeaderSearch /><AlertsButton /><AccountMenu /><NavigationDrawer>
         <nav className="drawer" aria-label="All sections">
           {[HOME_NAV, ...PRIMARY].map((item) => (<Link data-block key={item.href} className="flex gap-2 items-center" href={item.href}><Icon name={item.icon} size="sm" />{item.label}</Link>))}
           <h3>Your races</h3><YoursLink>{MY_RACES.label}</YoursLink><WhereToVote className="inline-flex items-center gap-1.5 font-semibold" /><AccountMenu drawer /><h3>More</h3>
