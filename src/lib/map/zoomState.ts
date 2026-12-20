@@ -30,6 +30,6 @@ export function zoomReducer(state: ZoomState, action: Action): ZoomState {
     case "PICK_DISTRICT":
       if (state.phase !== "state") return state;
       const district = normalizeRegionId("district", action.id, state.code);
-      return district ? { ...state, district } : state;
+      return { ...state, district };
   }
 }

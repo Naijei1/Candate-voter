@@ -43,10 +43,10 @@ export function SearchResults({ id, box }: { id: string; box: ReturnType<typeof 
       {box.expanded &&
         groupResults(box.rows).map((group) => (
           <li role="presentation" key={group.label}>
-            <div className="sr-group-label" id={id + group.label}>
+            <div className="sr-group-label" aria-hidden="true">
               {group.label}
             </div>
-            <ul role="group" aria-labelledby={id + group.label}>
+            <ul role="group" aria-label={group.label}>
               {group.rows.map((row) => option(box.options.indexOf(row)))}
             </ul>
           </li>

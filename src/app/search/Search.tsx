@@ -16,6 +16,6 @@ export default async function SearchPage({ searchParams }: PageProps) { const st
                       <ExtLink className="font-semibold no-underline" href={item.url}>{item.title}</ExtLink> <p className="flex flex-wrap gap-3 muted"><span>{item.source}</span><span>{dayLabel(item.date)}</span></p></li>))}</ul> </>) : null} </>) : (<>
           <section className="mt-8" aria-labelledby="s-rc"> <h2 id="s-rc" className="sub-h">Races</h2>
             <ul className="flex flex-wrap gap-3 p-0 my-4" role="list" aria-labelledby="s-rc">{allRaces(state).map((race) => (<li key={race.raceId}><Chip  href={`/races/${race.raceId}`}>{race.office === "senate" ? "U.S. Senate" : race.short}</Chip></li>))}</ul> </section>
-          <section className="mt-8" aria-labelledby="s-cty"> <h2 id="s-cty" className="sub-h">Kentucky counties</h2> <ul className="flex flex-wrap gap-3 p-0 my-4" role="list" aria-labelledby="s-cty">
+          <section className="mt-8" aria-labelledby="s-cty"> <h2 id="s-cty" className="sub-h">{state.name} counties</h2> <ul className="flex flex-wrap gap-3 p-0 my-4" role="list" aria-labelledby="s-cty">
               {state.quickCounties.map((county) => (<li key={county}><Chip  href={`/ballot?county=${encodeURIComponent(county)}`}>{county}</Chip></li>))} <li><Chip href="/ballot">Another county<Icon name="right" size="sm" /></Chip></li></ul> </section>
           <p className="mt-4"><TextLink href="/ask">Or ask a question</TextLink></p> </>)}</PageShell>); }

@@ -18,10 +18,10 @@ export function useZoom(id: string, rows: StateRow[], map: ShapeMap, initial: st
   const restore = useRef<string | null>(null);
   const dispatch = useCallback((action: Action) => setState((prev) => zoomReducer(prev, action)), []);
   const zoom = useCallback(
-    (code: string, district?: string | null, snap = false) => {
+    (code: string, district?: string | null, { snap = false, focusPanel = !snap }: { snap?: boolean; focusPanel?: boolean } = {}) => {
       if (!rows.some((row) => row.code === code)) return;
       setSelected(code);
-      restore.current = snap ? null : code;
+      restore.current = focusPanel ? code : null;
       dispatch({
         type: "ZOOM",
         code,
@@ -52,7 +52,7 @@ export function useZoom(id: string, rows: StateRow[], map: ShapeMap, initial: st
     if (initialized.current) return;
     initialized.current = true;
     const target = readStateParam(location.search);
-    if (target) zoom(target, new URLSearchParams(location.search).get("district") ?? undefined, true);
+    if (target) zoom(target, new URLSearchParams(location.search).get("district") ?? undefined, { snap: true });
   }, [zoom]);
   useEffect(() => {
     if (phase === "state" && code) {
@@ -64,8 +64,10 @@ export function useZoom(id: string, rows: StateRow[], map: ShapeMap, initial: st
     }
   }, [phase, code, district, id]);
   useEffect(() => {
-    if (phase === "state" && restore.current)
-      document.getElementById(id + "-heading")?.focus({ preventScroll: true });
+    if (phase !== "state" || !restore.current) return;
+    const heading = document.getElementById(id + "-heading");
+    heading?.focus({ preventScroll: true });
+    heading?.scrollIntoView({ block: "nearest" });
   }, [phase, code, id]);
   const base = {
     ...map,

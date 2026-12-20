@@ -29,6 +29,7 @@ export function SearchBox(props: Props) {
       <form
         className="search-form"
         role="search"
+        aria-label={mode === "header" ? "Site search" : "Search results"}
         action={withBasePath("/search")}
         method="get"
         onSubmit={(event) => {

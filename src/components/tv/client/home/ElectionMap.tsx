@@ -34,7 +34,7 @@ export function ElectionMap({ data, states, usMap, races }: { races?:React.Compo
   const match=useCallback((postal:string,district:string|null)=>{
     chooseLevel("federal")
     setFed("house")
-    zoom(postal,district)
+    zoom(postal,district,{ focusPanel: false })
   },[zoom])
   useEffect(()=>{
     function receive(event:Event){

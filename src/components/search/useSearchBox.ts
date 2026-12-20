@@ -1,3 +1,4 @@
+import { withBasePath } from "@/lib/client-core";
 import { useCallback, useContext, useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { loadIndex, optionsFor, searchAll } from "@/lib/search/client";
@@ -9,8 +10,8 @@ export function nextActive(key: string, active: number, count: number) {
   if (key === "ArrowUp") return active <= 0 ? count - 1 : active - 1;
   return key === "ArrowDown" ? (active + 1) % count : active;
 }
-export function keyIntent(key: string, active: number, open: boolean) {
-  if (key === "Escape") return open ? "close" : "blur";
+export function keyIntent(key: string, active: number, open: boolean, mode: Props["mode"] = "header") {
+  if (key === "Escape") return open ? "close" : mode === "header" ? "blur" : "native";
   if (key === "Enter") return open && active >= 0 ? "select" : "submit";
   if (key === "Tab") return "close";
   if (key === "ArrowDown" || key === "ArrowUp") return "move";
@@ -57,13 +58,14 @@ export function useSearchBox({ id, mode, initialQuery = "", onNavigate }: Props)
   }, []);
   function select(entry = searchAll(q)) {
     close();
-    if (mode === "page" && entry.h.startsWith("/search?")) router?.replace(entry.h);
-    else router?.push(entry.h);
+    if (!router) location.assign(withBasePath(entry.h));
+    else if (mode === "page" && entry.h.startsWith("/search?")) router.replace(entry.h);
+    else router.push(entry.h);
     onNavigate?.();
   }
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.nativeEvent.isComposing) return;
-    const intent = keyIntent(event.key, active, expanded);
+    const intent = keyIntent(event.key, active, expanded, mode);
     if (intent === "native") return;
     if (event.key !== "Tab") event.preventDefault();
     if (event.key === "Escape") event.stopPropagation();

@@ -211,3 +211,9 @@ a,button,input,select,textarea,[role=button],summary,.ui-tab,.ui-chip{touch-acti
 
 @media(max-width:359px){.actions .signin{display:none}.oh-card .ptag.sm{white-space:normal;height:auto;min-height:24px}}
 @media(max-width:760px){.zip-fields .ui-input-wrap,.search-form .ui-input-wrap{min-height:48px}.zip-fields .ui-btn{min-height:48px}}
+
+.zm h2[tabindex="-1"]:focus{outline:none;box-shadow:none}
+@media(prefers-reduced-motion:reduce){
+  .pane-in,.hs-pop,.sb-list:not([hidden]),.zm-stage [data-layer=districts]{animation:none}
+  .ui-tabs-bar,.zm-stage>div,.zm-base [data-layer=base]>g{transition:none}
+}
