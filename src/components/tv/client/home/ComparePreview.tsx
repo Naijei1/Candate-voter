@@ -22,7 +22,7 @@ export function ComparePreview({ issues, races, initial }: { issues: Array<{ id:
         <FilterSelect label="First candidate" id={`${base}-a`} value={a.id} onChange={setA} options={race.people.map((person) => ({ value: person.id, label: person.name, disabled: person.id === b.id }))} />
         <span className="vs font-semibold sm:pb-3" aria-hidden="true">VS</span>
         <FilterSelect label="Second candidate" id={`${base}-b`} value={b.id} onChange={setB} options={race.people.map((person) => ({ value: person.id, label: person.name, disabled: person.id === a.id }))} />
-      </div> <div className="grid sm:grid-cols-2 gap-7" aria-live="polite"> <Face person={a} /> <div className="comparison card order-last sm:col-span-2">
+      </div> <div key={[raceId,a.id,b.id].join(":")} className="pane-in grid sm:grid-cols-2 gap-7" aria-live="polite"> <Face person={a} /> <div className="comparison card order-last sm:col-span-2">
           <h3 className="sr">{a.name} and {b.name}, issue by issue</h3> <ul role="list"> {rows.map((row) => { const chip = status(row.a, row.b, a.last, b.last);
               return (<li key={row.issue.id} className="grid md:grid-cols-3 gap-5 py-5">
                   <div className="text-center flex flex-col items-center gap-2"><h4>{row.issue.label}</h4><span className="ui-badge">{chip}</span></div>

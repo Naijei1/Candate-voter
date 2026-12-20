@@ -51,6 +51,22 @@ export type TabsProps = { panelId?: string; label: string; tabs: TabItem[]; valu
 export function Tabs({ panelId, label, tabs, value, defaultValue, onChange, variant = "underline", size, idBase, fullWidth }: TabsProps) {
   const uid = useId(); const base = idBase ?? uid; const [local, setLocal] = useState(defaultValue);
   const selected = tabs.find(t => t.id === (value ?? local) && !t.disabled) ?? tabs.find(t => !t.disabled);
+  const bar = React.useRef<HTMLSpanElement>(null)
+  React.useLayoutEffect(() => {
+    const indicator = bar.current
+    const list = indicator?.parentElement
+    const tab = list?.querySelector<HTMLElement>('[aria-selected="true"]')
+    if (!indicator || !tab || !list) return
+    function measure() {
+      if (!indicator || !tab) return
+      indicator.style.width = tab.offsetWidth + "px"
+      indicator.style.transform = "translateX(" + tab.offsetLeft + "px)"
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    list.querySelectorAll('[role="tab"]').forEach(node => observer.observe(node))
+    return () => observer.disconnect()
+  }, [selected?.id, tabs.length])
   function choose(id: string) { setLocal(id); onChange?.(id); }
   return <><div role="tablist" aria-label={label} className={cx("ui-tabs", "ui-tabs--" + variant, fullWidth && "w-full")} data-size={size} >
     {tabs.map((t, i) => <button type="button" key={t.id} className={cx("ui-tab", variant === "segmented" && selected === t && "ui-tabs-ind")} role="tab" id={base + "-tab-" + t.id}
@@ -60,8 +76,9 @@ export function Tabs({ panelId, label, tabs, value, defaultValue, onChange, vari
       onKeyDown={e => {
         const next = moveIndex(e.key, i, tabs.length, "horizontal", tabs.map(t => !!t.disabled));
         if (next === null) return;
-        e.preventDefault(); choose(tabs[next].id); document.getElementById(base + "-tab-" + tabs[next].id)?.focus(); }} >{t.label}{t.count != null && <span className="ui-badge">{t.count}</span>}</button>)}</div>
-    {tabs.map(t => t.panel != null && <section key={t.id} role="tabpanel" tabIndex={0} id={base + "-" + t.id} aria-labelledby={base + "-tab-" + t.id} hidden={selected !== t} >{t.panel}</section>)}</>; }
+        e.preventDefault(); choose(tabs[next].id); document.getElementById(base + "-tab-" + tabs[next].id)?.focus(); }} >{t.label}{t.count != null && <span className="ui-badge">{t.count}</span>}</button>)}
+    <span className="ui-tabs-bar" aria-hidden="true" ref={bar}/></div>
+    {tabs.map(t => t.panel != null && <section className={selected === t ? "pane-in" : undefined} key={t.id} role="tabpanel" tabIndex={0} id={base + "-" + t.id} aria-labelledby={base + "-tab-" + t.id} hidden={selected !== t} >{t.panel}</section>)}</>; }
 
 export type SelectOption = { value: string; label: string; disabled?: boolean; hint?: string; };
 export type SelectProps = { options: SelectOption[]; value?: string; defaultValue?: string; onChange?: (value: string) => void; label: string; hideLabel?: boolean; placeholder?: string;

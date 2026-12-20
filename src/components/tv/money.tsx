@@ -1,3 +1,4 @@
+import { CampaignList } from "./client/MoneyFilter";
 import { Disclosure, SectionHead } from "@/components/blocks";
 import { TextLink, Button, PartyTag } from "@/components/ui";
 import { sectionClasses, PageShell, SourceFooter } from "@/components/layout";
@@ -34,11 +35,11 @@ export function MoneyView({ person }: { person: PersonView & { funding: FundingB
         {committee ? (<ExtLink href={`https://www.fec.gov/data/receipts/?committee_id=${committee.committeeId}`} icon>People who gave over $200, on the FEC website</ExtLink>) : null}
         <ReportButton candidateId={person.id} /></p></PageShell>); }
 export function MoneyList({ race }: { race: RaceView }) { const outside = outsideSpending(race); return (<>
-      <ul className="p-0 my-4 grid md:grid-cols-2 gap-5"> {race.people.map((person) => { const row = person.funding; const ok = row?.status === "ok" && row.receipts != null;
-          const top = ok && row ? largestFirst(row)[0] : null; return (<li className="card space-y-3" key={person.id}>
+      <CampaignList title={race.title} rows={race.people.map((person) => { const row = person.funding; const ok = row?.status === "ok" && row.receipts != null;
+          const top = ok && row ? largestFirst(row)[0] : null; return {id:person.id,name:person.name,raised:ok ? row.receipts : null,content:(<>
               <p className="flex flex-wrap gap-3 items-center"><TextLink href={`/candidates/${person.id}`}>{person.name}</TextLink> <PartyTag party={person.party} size="sm" /></p>
               {ok && row ? (<><p className="mt-3">Raised <b className="num tabular-nums">{shortMoney(row.receipts ?? 0)}</b>.</p>{top ? <p className="muted">{`${top.amount * 2 > (row.receipts ?? 0) ? "Most" : "The largest share"} came from ${lowerFirst(top.label)}.`}</p> : null}</>) : (<p className="muted">No totals reported to the Federal Election Commission.</p>)}
-              {ok && (row?.receipts ?? 0) > 0 ? (<Button variant="secondary" size="sm" href={`/finance/candidates/${person.id}`}>Who gives to {lastName(person.name)}</Button>) : null}</li>); })} </ul>
+              {ok && (row?.receipts ?? 0) > 0 ? (<Button variant="secondary" size="sm" href={`/finance/candidates/${person.id}`}>Who gives to {lastName(person.name)}</Button>) : null}</>)}; })}/>
       {outside.length > 0 ? (<> <h3 className="sub-h">Outside groups</h3> <p className="sec-sub">Groups that spent on their own, not money the campaigns received.</p> <ul className="m-0 p-0 grid gap-3">
             {outside.map((row) => (<li key={row.person.id}><OutsideMoney name={row.person.name} amounts={row} format={shortMoney} /></li>))}
           </ul> <Disclosure className="srcd" label={<>Sources</>}>

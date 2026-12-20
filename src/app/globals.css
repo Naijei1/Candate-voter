@@ -70,7 +70,7 @@ body .face{display:inline-grid;place-items:center;width:40px;height:40px;border-
 .motion[data-paused] .belt-track,.motion:hover .belt-track,.motion:focus-within .belt-track{animation-play-state:paused}
 .zip-fields .ui-field,.compare-fields>.field{flex:1}.search-result>:first-child{grid-row:1/3}.news-filters{align-items:end}.news-filters>.ui-field:first-child{flex:1}.news-filters>.ui-field{flex:0 1 200px}
 [data-geo]{touch-action:manipulation;-webkit-tap-highlight-color:transparent} [data-geo] [role="button"]:focus{outline:none;box-shadow:none}
-@media(max-width:1100px){  .bar .nav{display:none}.actions .only-m{display:inline-flex}.foot .wrap{grid-template-columns:1fr 1fr}.intro{grid-column:1/-1} }
+@media(max-width:1200px){  .bar .nav{display:none}.actions .only-m{display:inline-flex}.foot .wrap{grid-template-columns:1fr 1fr}.intro{grid-column:1/-1} }
 @media(max-width:760px){  .foot .wrap{grid-template-columns:1fr;gap:20px}.foot{padding-bottom:96px}.bar,.actions{gap:0}.bar{padding-inline:8px}
  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;inset:auto 0 0;z-index:41;background:var(--band);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
  .tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;color:var(--ink-2);font-size:11px;text-align:center}  .tabbar a[aria-current]{color:var(--link);box-shadow:inset 0 2px var(--accent-ink)}[data-keyboard=open] .tabbar{display:none} }
@@ -172,6 +172,7 @@ a,button,input,select,textarea,[role=button],summary,.ui-tab,.ui-chip{touch-acti
 .hs-pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 12px;font-size:14px;background:var(--ctl);border:1px solid var(--line-2);border-radius:999px;color:var(--ink-2);white-space:nowrap}
 .hs-pill:hover{border-color:var(--line-ctl-h)}
 .hs kbd{font:600 12px var(--sans);padding:1px 6px;border:1px solid var(--line-2);border-radius:6px}
+.hs-pop{max-height:70dvh;overflow:auto}
 .hs-pop,.sb-page .sb-list{position:absolute;top:calc(100% + 6px);right:0;width:min(520px,90vw);padding:12px;background:var(--pop);border:1px solid var(--line-2);border-radius:12px;box-shadow:var(--lift);z-index:20}
 .sb-page{margin-top:24px}.sb-page .sb-list{left:0;width:100%}
 .sb-list{overflow:auto;max-height:min(56dvh,430px);overscroll-behavior:contain}
@@ -183,6 +184,7 @@ a,button,input,select,textarea,[role=button],summary,.ui-tab,.ui-chip{touch-acti
 @media(max-width:1100px){.hs-pill span,.hs-pill kbd{display:none}.hs-pill{width:44px;padding:0;background:none;border-color:transparent}}
 @media(min-width:1101px) and (max-width:1320px){.bar{gap:10px}.nav-link,.nav-b{padding-inline:6px}}
 .zm-stage{display:grid;isolation:isolate;align-items:center;overflow:hidden}
+.zm-stage [data-layer=districts] svg{max-height:65svh}
 .zm-stage>div{grid-area:1/1;min-width:0;transition:opacity 250ms}
 .zm-stage[data-detail]>:first-child{opacity:0}
 .zm-stage [data-layer=districts]{animation:district-in 250ms;position:relative}
@@ -193,3 +195,19 @@ a,button,input,select,textarea,[role=button],summary,.ui-tab,.ui-chip{touch-acti
 .zm:not([data-zoom=us]) .zm-base [data-layer=hover]{display:none}
 .zm h2{scroll-margin-top:90px}
 @media(max-width:1023px){.zm-stage{grid-row:1}}
+:root{--t-pane:220ms cubic-bezier(.2,0,0,1)}
+@keyframes pane-in{from{opacity:0;transform:translateY(4px)}}
+.pane-in,.hs-pop,.sb-list:not([hidden]){animation:pane-in var(--t-pane)}
+.ui-tabs{position:relative;isolation:isolate}
+.ui-tabs-bar{position:absolute;left:0;bottom:0;height:2px;background:var(--accent-ink);pointer-events:none;transition:transform 200ms,width 200ms;z-index:-1}
+.ui-tabs--segmented .ui-tabs-bar{height:100%;border-radius:var(--r);background:var(--map-1)}
+.ui-tabs--segmented .ui-tab[aria-selected=true]{background:none}
+.ui-tabs--underline .ui-tab[aria-selected=true]:not(:focus-visible){box-shadow:none}
+.ui-tabs--underline .ui-tab[aria-selected=true]{color:var(--link)}
+@media(prefers-reduced-motion:no-preference){
+.ui-chip:active,[data-block]:active,.hs-pill:active{transform:scale(.99)}
+}
+@media(prefers-reduced-motion:reduce){.tk .belt{mask-image:none}.tk .belt-set{padding:0}}
+
+@media(max-width:359px){.actions .signin{display:none}.oh-card .ptag.sm{white-space:normal;height:auto;min-height:24px}}
+@media(max-width:760px){.zip-fields .ui-input-wrap,.search-form .ui-input-wrap{min-height:48px}.zip-fields .ui-btn{min-height:48px}}
