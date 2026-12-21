@@ -5,7 +5,7 @@ import { SessionProvider } from "@/components/auth"; import { OfflineNotice } fr
 import { PRODUCTION_ORIGIN } from "@/lib/api"; import "./globals.css";
 const serif = Source_Serif_4({ subsets: ["latin"], weight: ["600", "700"], variable: "--tv-serif", display: "swap", });
 const sans = Public_Sans({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--tv-sans", display: "swap", });
-export const viewport: Viewport = { colorScheme: "dark", themeColor: "#090C12", width: "device-width", initialScale: 1, viewportFit: "cover", };
+export const viewport: Viewport = { colorScheme: "dark", themeColor: "#0B0C0F", width: "device-width", initialScale: 1, viewportFit: "cover", };
 export const metadata: Metadata = pageMeta({ metadataBase: new URL(withBasePath("/"), PRODUCTION_ORIGIN), path: "./", title: { default: "THE VOTE: Your U.S. Senate and House races", template: `%s · ${brand.name}`, }, description: brand.description, applicationName: brand.name,
   appleWebApp: { title: brand.name }, icons: { apple: [{ url: withBasePath("/icons/apple-touch-icon.png"), sizes: "180x180" }] },
   openGraph: { type: "website", siteName: brand.name, title: brand.name, description: brand.description, locale: "en_US", images: [{ url: "/video/vote-hero.jpg", alt: "Voters marking ballots." }], },

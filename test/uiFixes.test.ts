@@ -8,6 +8,7 @@ Object.assign(globalThis, { React });
 const read = (file: string) => readFileSync("src/" + file, "utf8");
 test("layout regressions", () => {
   const css = read("app/globals.css");
+  const theme = read("app/theme.css");
   const people = read("app/officeholders/Officeholders.tsx");
   assert.match(people, /oh-card flex/);
   assert.doesNotMatch(people, /md:grid-cols-2/);
@@ -19,9 +20,10 @@ test("layout regressions", () => {
     /\.compare-fields\{display:grid;grid-template-columns:1fr auto 1fr/,
     /\.compare-fields\{grid-template-columns:1fr\}/,
     /\.soon\{white-space:nowrap/,
-    /--cta:#3C5AA6/,
   ])
     assert.match(css, rule);
+  assert.match(theme, /--red:#C93B3F/);
+  assert.match(theme, /--cta:var\(--red\)/);
   assert.match(
     renderToStaticMarkup(React.createElement(Input, { id: "zip", label: "ZIP", leadingIcon: "pin" })),
     /class="ic[^]*<input/,

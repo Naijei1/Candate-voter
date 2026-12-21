@@ -25,7 +25,7 @@ test("ZIP matches opt out of panel focus", () => {
 });
 
 test("reduced motion disables pane and district animations and map and tab transitions", () => {
-  match(css, /prefers-reduced-motion:reduce\)\{\s*\.pane-in,\.hs-pop,\.sb-list:not\(\[hidden\]\),\.zm-stage \[data-layer=districts\]\{animation:none\}\s*\.ui-tabs-bar,\.zm-stage>div,\.zm-base \[data-layer=base\]>g\{transition:none\}/);
+  match(css, /prefers-reduced-motion:reduce\)\{\s*\.pane-in,\.sb-list:not\(\[hidden\]\),\.zm-stage \[data-layer=districts\]\{animation:none\}\s*\.ui-tabs-bar,\.zm-stage>div,\.zm-base \[data-layer=base\]>g\{transition:none\}/);
 });
 
 test("page Escape closes suggestions and keeps focus", () => {
@@ -53,7 +53,7 @@ test("listbox groups carry their own accessible names", () => {
 
 test("search landmarks have distinct names", () => {
   match(html(h(SearchBox, { id: "s-q", mode: "page" })), /role="search" aria-label="Search results"/);
-  match(html(h(SearchBox, { id: "header", mode: "header" })), /role="search" aria-label="Site search"/);
+  match(html(h(SearchBox, { id: "header", mode: "header" })), /role="search" aria-label="Search candidates, offices and stances"/);
 });
 
 test("submit without an app router uses browser navigation", () => {

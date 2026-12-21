@@ -1,0 +1,24 @@
+:root{color-scheme:dark;
+--obsidian:#0B0C0F;--band:#0F1014;--card:#13151B;--pop:#161820;--ctl:#1B1E26;--ctl-h:#232732;--sel:#2A2E3A;
+--ink:#F7F8FA;--ink-2:#A1A8B8;--ink-3:#8B93A5;--ink-4:#6E7687;--ink-chip:#D4D8E0;--ink-crumb-h:#E6E8EC;
+--line:rgba(255,255,255,.08);--line-hdr:rgba(255,255,255,.08);--line-2:rgba(255,255,255,.14);
+--line-ctl:#7A808C;--line-ctl-h:rgba(255,255,255,.2);
+--red:#C93B3F;--red-h:#D23F44;--red-2:#DC4448;--red-hi:#F07175;--red-ink:#FF8F93;
+--blue:#5B82D6;--blue-2:#8FAEEB;--err:#F87171;--ok:#4ADE80;
+--bg:var(--obsidian);--accent:var(--red);--accent-ink:var(--red-hi);--cta:var(--red);--cta-h:var(--red-h);
+--focus:var(--red-hi);--link:var(--blue-2);--ice:var(--blue-2);--peri:var(--red-hi);
+--map-1:#1F2A42;--map-h:var(--blue);
+--ring:0 0 0 3px rgba(240,113,117,.4);
+--lift:0 1px 0 rgba(255,255,255,.05) inset,0 18px 40px -18px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.08);
+--accent-a:rgba(240,113,117,.45);--blue-a:rgba(143,174,235,.18);
+--mast-bg:color-mix(in srgb,var(--bg) 90%,transparent);--mast-bg-s:color-mix(in srgb,var(--bg) 97%,transparent);
+--fs-hero:clamp(48px,16vw,200px);--fs-h1:clamp(30px,4.2vw,48px);--fs-h2:clamp(20px,2.4vw,26px);
+--t-fast:120ms cubic-bezier(.2,0,0,1);--t-pane:220ms cubic-bezier(.2,0,0,1);
+--cta-sh:inset 0 1px 0 rgba(255,255,255,.18),0 1px 2px rgba(0,0,0,.4);--spec:inset 0 1px 0 rgba(255,255,255,.05);
+--pop-sh:0 1px 0 rgba(255,255,255,.05) inset,0 16px 40px -12px rgba(0,0,0,.7);
+--r:10px;--r-lg:14px;--r-pill:999px;--h:40px;--t:150ms cubic-bezier(.2,0,0,1);
+--wrap:1200px;--gutter:clamp(16px,4vw,40px);--hdr-h:60px;
+--sans:var(--tv-sans),"Inter",system-ui,sans-serif;--serif:var(--tv-serif),Georgia,serif;
+--surface:var(--card);--text:var(--ink);
+--chip-bg:var(--ctl);--chip-text:var(--ink-chip);--chip-border:var(--line);
+--ui-r:var(--r);--page-top:clamp(24px,4vw,40px);--sec-gap:clamp(40px,6vw,72px)}

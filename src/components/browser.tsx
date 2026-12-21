@@ -51,7 +51,7 @@ export function DrawerNav({ stateHref, stateName, whereToVote }: { stateHref: st
   const cur = (href: string, id?: string) => (path === href ? "page" : id && current === id && path !== "/" ? "location" : undefined);
   return (
     <nav className="drawer" aria-label="All sections">
-      <button type="button" className="dr-search" onClick={() => { closeDrawer?.(); openHeaderSearch(); }}><Icon name="search" size="sm" /><span>Search candidates, races, states</span></button>
+      <button type="button" className="dr-search" onClick={() => { closeDrawer?.(); openHeaderSearch(); }}><Icon name="search" size="sm" /><span>Search candidates, offices, stances</span></button>
       <h3 id="dr-sec">Sections</h3>
       <ul aria-labelledby="dr-sec">{[HOME_NAV, ...PRIMARY].map((item) => <li key={item.href}><Link data-block className="dr-link" href={item.href} aria-current={path === item.href ? "page" : undefined}><Icon name={item.icon} size="sm" />{item.label}</Link></li>)}</ul>
       <h3 id="dr-yours">Your races</h3>

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next"; import { withBasePath, brand } from "@/lib/model";
 
 export default function manifest(): MetadataRoute.Manifest { return { name: brand.name, short_name: brand.shortName, description: brand.description,
-    start_url: withBasePath("/"), scope: withBasePath("/"), display: "standalone", background_color: "#14171A", theme_color: "#14171A",
+    start_url: withBasePath("/"), scope: withBasePath("/"), display: "standalone", background_color: "#0B0C0F", theme_color: "#0B0C0F",
     icons: [ { src: withBasePath("/icons/icon-192.png"), sizes: "192x192", type: "image/png" }, { src: withBasePath("/icons/icon-512.png"), sizes: "512x512", type: "image/png" }, { src: withBasePath("/icons/maskable-512.png"), sizes: "512x512", type: "image/png", purpose: "maskable" }, ], }; }

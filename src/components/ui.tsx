@@ -32,7 +32,7 @@ export function NextNote({ children, className }: { children: ReactNode; classNa
       <span className="eyebrow">Coming next</span><span>{children}</span></p> ); }
 export function WonTag() { return <span className="won">Won</span>; }
 
-export type SheetProps = { open: boolean; onClose: () => void; title: string; children: ReactNode; side?: "right" | "top"; };
+export type SheetProps = { open: boolean; onClose: () => void; title: string; children: ReactNode; side?: "right" | "top" | "center"; className?: string; };
 export function Chevron() { return <svg className="chev" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>; }
 export function usePresence(open: boolean, ms = 120) { const [mounted, setMounted] = useState(open); useEffect(() => { if (open) { setMounted(true); return; } if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setMounted(false); return; } const timer = setTimeout(() => setMounted(false), ms); return () => clearTimeout(timer); }, [open, ms]); return { mounted: open || mounted, state: open ? "open" : "closed" } as const; }
 export { lockScroll, moveIndex };
@@ -41,9 +41,9 @@ export function SheetTrigger({ label, icon, className, children }: {
   const [open, setOpen] = useState(false);
   return <><Button className={className} variant={icon ? "icon" : "secondary"} aria-label={label} aria-haspopup="dialog" aria-expanded={open} leadingIcon={icon}
     onClick={() => setOpen(true)} >{label}</Button>{children({ open, setOpen })}</>; }
-export function Sheet({ open, onClose, title, children, side = "right" }: SheetProps) {
+export function Sheet({ open, onClose, title, children, side = "right", className }: SheetProps) {
   const { id, dialog } = useSheet(open, onClose);
-  return <dialog className="ui-sheet" ref={dialog} data-side={side} aria-labelledby={id} onClose={() => { if (open) onClose(); }} onCancel={e => { e.preventDefault(); onClose(); }} onSubmit={e => { if (!e.defaultPrevented) onClose(); }}
+  return <dialog className={cx("ui-sheet", className)} ref={dialog} data-side={side} aria-labelledby={id} onClose={() => { if (open) onClose(); }} onCancel={e => { e.preventDefault(); onClose(); }} onSubmit={e => { if (!e.defaultPrevented) onClose(); }}
     onClick={e => { if (e.target === e.currentTarget || (e.target as HTMLElement).closest("a[href]")) onClose(); }} ><div className="ui-sheet-h"><h2 id={id}>{title}</h2>
       <Button variant="icon" aria-label="Close" leadingIcon="close" onClick={onClose} /></div>
     <div className="ui-sheet-b">{children}</div></dialog>; }

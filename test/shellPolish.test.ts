@@ -12,7 +12,8 @@ import { PRIMARY, stateConfig, statePath } from "../src/lib/model";
 Object.assign(globalThis, { React });
 const source = (file: string) => readFileSync("src/" + file, "utf8");
 const css = source("app/globals.css");
-const touched = ["components/layout.tsx", "components/browser.tsx", "components/auth.tsx", "components/ui.tsx", "components/search/HeaderSearch.tsx", "components/search/SearchBox.tsx", "components/search/SearchResults.tsx", "components/search/useSearchBox.ts", "components/tv/WhereToVote.tsx", "lib/search/jumps.ts", "app/globals.css"];
+const theme = source("app/theme.css");
+const touched = ["components/layout.tsx", "components/browser.tsx", "components/auth.tsx", "components/ui.tsx", "components/search/HeaderSearch.tsx", "components/search/SearchBox.tsx", "components/search/SearchResults.tsx", "components/search/useSearchBox.ts", "components/search/useSearchHotkeys.ts", "components/tv/WhereToVote.tsx", "lib/search/jumps.ts", "app/globals.css", "app/theme.css"];
 
 test("shell menus use a chevron icon instead of the text caret glyph", () => {
   for (const file of ["components/browser.tsx", "components/auth.tsx", "components/layout.tsx"]) doesNotMatch(source(file), /▾/);
@@ -40,9 +41,9 @@ test("nav indicator animates in and marks the current section", () => {
 test("header search shows one input by hiding the pill while the field is open", () => {
   const header = source("components/search/HeaderSearch.tsx");
   equal(header.match(/<SearchBox/g)?.length, 1);
-  match(header, /data-open=\{open \?\? undefined\}/);
-  match(css, /\.hs\[data-open=desktop\] \.hs-pill\{visibility:hidden\}/);
-  match(css, /\.hs-pop\.hs-field\{top:0;/);
+  match(header, /<Sheet open side="center" title="Search"/);
+  doesNotMatch(header, /hs-pop|data-open=/);
+  doesNotMatch(css, /\.hs\[data-open=desktop\]|\.hs-pop/);
   match(header, /aria-keyshortcuts="\/ Control\+K Meta\+K"/);
 });
 
@@ -136,9 +137,10 @@ test("menus animate open and closed and respect reduced motion", () => {
 });
 
 test("mobile search opens as a top sheet sized to its content", () => {
-  match(source("components/search/HeaderSearch.tsx"), /<Sheet open side="top" title="Search"/);
+  match(source("components/search/HeaderSearch.tsx"), /<Sheet open side="center" title="Search"/);
   match(source("components/ui.tsx"), /data-side=\{side\}/);
   match(css, /\.ui-sheet\[data-side=top\]\{margin:0;inset:0 0 auto;/);
+  match(css, /@media\(max-width:760px\)\{\.ui-sheet\[data-side=center\]\{margin:0;inset:0 0 auto;/);
 });
 
 test("drawer is grouped, marks the current page and offers search", () => {
@@ -175,24 +177,23 @@ test("shell files contain no code comments and no gold", () => {
     const text = source(file).replace(/https?:\/\/[^\s"'`)]+/g, "");
     doesNotMatch(text, /\/\/|\/\*|\{\s*\/\*|eslint-disable|@ts-ignore|@ts-expect-error/, file);
   }
-  doesNotMatch(css, /gold|#d4af37|#c9a227|#ffd700|#e0b84c/i);
+  doesNotMatch(css + theme, /gold|#d4af37|#c9a227|#ffd700|#e0b84c/i);
 });
 
 test("where to vote stays exported from the layout module", () => {
   match(source("components/layout.tsx"), /export \{ WhereToVote \}/);
   match(source("components/tv/WhereToVote.tsx"), /export function WhereToVote/);
-  deepEqual(quickJumps(stateConfig())[0].h, statePath(stateConfig()));
+  deepEqual(quickJumps(stateConfig())[0].h, "/candidates");
 });
 
 test("closing desktop search restores focus to the pill after it becomes visible", () => {
   const header = source("components/search/HeaderSearch.tsx");
-  match(header, /restore\.current = true;\s*setOpen\(null\);/);
-  match(header, /useLayoutEffect\(\(\) => \{\s*if \(open === null && restore\.current\) \{\s*restore\.current = false;\s*pill\.current\?\.focus\(\);/);
-  doesNotMatch(header, /setOpen\(null\);\s*pill\.current\?\.focus\(\);/);
+  match(header, /function close\(\) \{\s*setOpen\(false\);\s*pill\.current\?\.focus\(\);/);
+  match(header, /onClose=\{close\}/);
 });
 
 test("the open search field is never narrower than a usable input and arrow keys reopen quick links", () => {
-  match(css, /\.hs-pop\.hs-field\{top:0;right:0;width:max\(100%,min\(520px,calc\(100vw - 32px\)\)\)/);
+  match(css, /\.ui-sheet\[data-side=center\]\{margin:auto;inset:0;width:min\(640px,calc\(100vw - 32px\)\)/);
   match(source("components/search/useSearchBox.ts"), /intent === "move" && \(q \? status === "ready" : jumpList\.length > 0\)/);
 });
 
