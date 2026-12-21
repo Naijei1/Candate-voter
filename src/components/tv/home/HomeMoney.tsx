@@ -12,7 +12,7 @@ export function HomeMoney() { const state = stateConfig(); const totals = moneyT
     { label: "Raised", value: totals.raised, note: `${totals.campaigns} campaigns` },
     { label: "Spent", value: totals.spent, note: `${Math.round((totals.spent / Math.max(1, totals.raised)) * 100)}% of what they raised` },
     { label: "Cash on hand", value: totals.cash, note: through ? `as of ${through}` : "latest reports" }, { label: "Outside money", value: totals.outside, note: `for or against ${totals.outsideCandidates} candidates`, },
-  ]; return (<section className="py-14 bg-band" id="money" aria-labelledby="h-money"> <div className="wrap"> <MotionGroup className="tk flex flex-wrap items-center gap-4 mb-8 card">
+  ]; return (<section className="home-sec" id="money" aria-labelledby="h-money"> <div className="wrap"> <MotionGroup className="tk flex flex-wrap items-center gap-4 mb-8 card">
         <p className="inline-flex items-center gap-2 flex-none p-3 font-semibold">FEC money</p>
         <div className="belt overflow-hidden min-w-0 flex-1" style={{ ["--n" as string]: ticker.length }} tabIndex={0} role="region" aria-label="Campaign money by candidate"> <div className="belt-track flex w-max">
             {[false, true].map((copy) => (<ul key={String(copy)} className="belt-set flex gap-8 pr-8" role="list" aria-hidden={copy || undefined} inert={copy || undefined}>{ticker.map((item) => (<Tick key={item.key} item={item} />))}</ul>))}</div></div>
