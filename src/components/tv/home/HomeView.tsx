@@ -2,12 +2,13 @@ import copy from "../../../../data/copy.json";
 import { SectionLead } from "@/components/blocks";
 import { preload } from "react-dom";
 import { heroPoster, heroPosterSet } from "@/lib/client";
-import { Button, TextLink, NavigationLink as Link } from "@/components/ui"; import { RESULTS_VISIBLE, heroTelemetry, filingUpdates, zipRaceIndex, racesToWatch, type WatchCard, compareRaces, electionMapData, feedLean, newsFeed } from "@/lib/view";
-import { stateConfig, dayLabel, section } from "@/lib/model";
-import { HeroFilm, ElectionMap } from "@/components/tv/client/home/ElectionMap"; import { ElectionStatus, stateRows } from "@/components/tv/RaceCard";
+import { Button, TextLink, NavigationLink as Link } from "@/components/ui"; import { RESULTS_VISIBLE, heroTelemetry, filingUpdates, zipRaceIndex, racesToWatch, type WatchCard, compareRaces, electionMapData, newsFeed } from "@/lib/view";
+import { stateConfig, section } from "@/lib/model";
+import { HeroFilm, ElectionMap, MotionGroup } from "@/components/tv/client/home/ElectionMap"; import { ElectionStatus, stateRows } from "@/components/tv/RaceCard";
 import { ZipFinder } from "@/components/tv/client/ZipFinder";
 import { AskChat } from "@/components/chat"; import { ComparePreview } from "@/components/tv/client/home/ComparePreview";
-import { ExtLink } from "@/components/tv/ExtLink";  import {stateRegions} from "@/lib/geo";
+import { NewsBelt, BigCard, SmallCard } from "@/components/tv/home/NewsBelt";
+import {stateRegions} from "@/lib/geo";
 export function HomeHero() {
   preload(heroPoster, { as: "image", imageSrcSet: heroPosterSet, imageSizes: "100vw", fetchPriority: "high" });
   const state = stateConfig();
@@ -52,10 +53,10 @@ export function HomeCompare({ lead = true }: { lead?: boolean }) { const state =
   return (<section className={lead ? "home-sec" : "mt-6"} id="compare" aria-labelledby="h-compare"> <div className="wrap">
         {lead ? (<SectionLead id="h-compare" title="Compare two candidates" more={{ href: section("compare").href, label: "Compare any two" }}>Five issues, two candidates, side by side, with a source on every line.</SectionLead>) : (<h2 id="h-compare" className="sr">Compare two candidates</h2>)}
         <ComparePreview issues={data.issues} races={data.races} initial={initial} /></div></section>); }
-export async function HomeNews() { const items = (await newsFeed()).slice(0,3); return <section id="news" className="home-sec bg-band"><div className="wrap"><SectionLead id="h-news" title="News" more={{href:"/news", label:"All headlines"}} />
-    <div className="grid gap-5 md:grid-cols-3">{items.map(item => <article key={item.url} className="card flex flex-col gap-3 home-card">
-      <h3><ExtLink className="home-card-t no-underline" href={item.url}>{item.title}</ExtLink></h3><p className="muted mt-auto">{item.source} · {dayLabel(item.date)} · {feedLean(item).label}</p></article>)}</div>
-    {!items.length && <p className="muted">No headlines in our records.</p>}</div></section>; }
+export async function HomeNews() { const items = await newsFeed(); const top = items.slice(0, 10); const rest = items.slice(10, 20); const low = rest.length >= 4 ? rest : [...items].reverse().slice(0, 10);
+  return <section id="news" className="home-sec bg-band" aria-labelledby="h-news"><div className="wrap"><SectionLead id="h-news" title="News" more={{ href: "/news", label: "All headlines" }}>Statements from the candidates’ offices and reporting on the races. Each card opens the original.</SectionLead></div>
+    {items.length ? <MotionGroup className="nb"><NewsBelt items={top} dir="l" label="Latest headlines" render={item => <BigCard item={item} />} /><NewsBelt items={low} dir="r" label="More headlines" render={item => <SmallCard item={item} />} /></MotionGroup>
+      : <div className="wrap"><p className="muted">No headlines in our records.</p></div>}</section>; }
 export function HomeMap() { const state = stateConfig(); const states = stateRows();
   return (<section className="home-sec" id="start-here" aria-labelledby="h-map"> <div className="wrap" id="map">
         <SectionLead id="h-map" title="Find your races">Enter your ZIP, or tap a state to see who’s running.</SectionLead>

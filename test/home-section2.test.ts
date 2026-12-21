@@ -29,7 +29,8 @@ test("reduced motion keeps the hero poster visible", () => {
 });
 
 test("hero video still fades in when ready", () => {
-  match(css, /\.hero-film\[data-ready\] video\{opacity:\.72\}/);
+  match(css, /\.hero-film video\{opacity:0;transition:opacity 600ms\}/);
+  match(css, /\.hero-film\[data-ready\] video\{opacity:1\}/);
 });
 
 test("theme and globals have no color blobs or gold", () => {
