@@ -54,7 +54,7 @@ export function HomeCompare({ lead = true }: { lead?: boolean }) { const state =
         <ComparePreview issues={data.issues} races={data.races} initial={initial} /></div></section>); }
 export async function HomeNews() { const items = (await newsFeed()).slice(0,3); return <section id="news" className="home-sec bg-band"><div className="wrap"><SectionLead id="h-news" title="News" more={{href:"/news", label:"All headlines"}} />
     <div className="grid gap-5 md:grid-cols-3">{items.map(item => <article key={item.url} className="card flex flex-col gap-3 home-card">
-      <h3><ExtLink className="home-card-t" href={item.url}>{item.title}</ExtLink></h3><p className="muted mt-auto">{item.source} · {dayLabel(item.date)} · {feedLean(item).label}</p></article>)}</div>
+      <h3><ExtLink className="home-card-t no-underline" href={item.url}>{item.title}</ExtLink></h3><p className="muted mt-auto">{item.source} · {dayLabel(item.date)} · {feedLean(item).label}</p></article>)}</div>
     {!items.length && <p className="muted">No headlines in our records.</p>}</div></section>; }
 export function HomeMap() { const state = stateConfig(); const states = stateRows();
   return (<section className="home-sec" id="start-here" aria-labelledby="h-map"> <div className="wrap" id="map">
