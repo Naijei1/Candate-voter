@@ -39,7 +39,7 @@ export function SearchBox(props: Props) {
       <form
         className="search-form"
         role="search"
-        aria-label={mode === "header" ? "Search candidates, offices and stances" : "Search results"}
+        aria-label={mode === "header" ? "Search candidates, offices and races" : "Search results"}
         action={withBasePath("/search")}
         method="get"
         onSubmit={(event) => {
@@ -51,7 +51,7 @@ export function SearchBox(props: Props) {
         <div className="sb-field">
           <Input
             leadingIcon="search"
-            label="Search candidates, offices and stances"
+            label="Search candidates, offices and races"
             hideLabel
             id={id}
             name="q"
@@ -61,7 +61,7 @@ export function SearchBox(props: Props) {
             autoFocus={autoFocus}
             data-autofocus={autoFocus}
             maxLength={120}
-            placeholder="Candidate, office or stance"
+            placeholder="Candidate, office or race"
             onFocus={box.onFocus}
             onKeyDown={box.onKeyDown}
             onChange={(e) => box.change(e.target.value)}

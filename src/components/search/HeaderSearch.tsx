@@ -40,7 +40,7 @@ export function HeaderSearch({ jumps }: { jumps?: Jump[] }) {
         ref={pill}
         type="button"
         className="hs-pill"
-        aria-label="Search candidates, offices, stances"
+        aria-label="Search candidates, offices, races"
         aria-expanded={open}
         aria-keyshortcuts="/ Control+K Meta+K"
         onFocus={warm}
@@ -48,7 +48,7 @@ export function HeaderSearch({ jumps }: { jumps?: Jump[] }) {
         onClick={() => (open ? close() : show())}
       >
         <Icon name="search" />
-        <span className="hs-l">Search candidates, offices, stances</span>
+        <span className="hs-l">Search candidates, offices, races</span>
         <span className="hs-s">Search</span>
         <kbd>{mac ? "⌘K" : "/"}</kbd>
       </button>

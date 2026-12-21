@@ -79,17 +79,18 @@ test("useSearchHotkeys owns slash and command K and reports the Mac hint", () =>
   ok(hook.split("\n").length <= 35);
 });
 
-test("quick jumps and search copy lead with candidates offices and stances", () => {
+test("quick jumps and search copy lead with candidates offices and races", () => {
   const jumps = quickJumps(stateConfig());
   equal(jumps[0].t, "Candidates");
   equal(jumps[0].h, "/candidates");
   equal(jumps[1].h, "/officeholders");
   ok(jumps.some((jump) => jump.h === "/compare"));
   deepEqual(new Set(jumps.map((jump) => jump.h)).size, jumps.length);
-  match(source("components/search/HeaderSearch.tsx"), /Search candidates, offices, stances/);
-  match(source("components/search/SearchBox.tsx"), /placeholder="Candidate, office or stance"/);
-  match(source("components/search/SearchBox.tsx"), /label="Search candidates, offices and stances"/);
+  match(source("components/search/HeaderSearch.tsx"), /Search candidates, offices, races/);
+  match(source("components/search/SearchBox.tsx"), /placeholder="Candidate, office or race"/);
+  match(source("components/search/SearchBox.tsx"), /label="Search candidates, offices and races"/);
   match(source("components/layout.tsx"), /Look up candidates, offices and stances/);
-  match(source("components/browser.tsx"), /Search candidates, offices, stances/);
-  doesNotMatch(source("components/search/SearchBox.tsx"), /Name, district or state/);
+  match(source("components/browser.tsx"), /Search candidates, offices, races/);
+  doesNotMatch(source("components/search/SearchBox.tsx"), /Name, district or state|stance/);
+  doesNotMatch(source("components/search/HeaderSearch.tsx"), /stances/);
 });

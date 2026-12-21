@@ -53,7 +53,7 @@ test("listbox groups carry their own accessible names", () => {
 
 test("search landmarks have distinct names", () => {
   match(html(h(SearchBox, { id: "s-q", mode: "page" })), /role="search" aria-label="Search results"/);
-  match(html(h(SearchBox, { id: "header", mode: "header" })), /role="search" aria-label="Search candidates, offices and stances"/);
+  match(html(h(SearchBox, { id: "header", mode: "header" })), /role="search" aria-label="Search candidates, offices and races"/);
 });
 
 test("submit without an app router uses browser navigation", () => {
