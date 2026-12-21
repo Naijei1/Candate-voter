@@ -25,13 +25,13 @@ export function SelectMenu({ label, value, options, onChange, id, name }: Props)
   }
   return <div className="field ui-field sm-wrap" ref={root}>
     <label id={`${base}-l`} htmlFor={base}>{label}</label>
-    <button id={base} type="button" role="combobox" className="ui-select sm-btn" aria-labelledby={`${base}-l ${base}-v`} aria-haspopup="listbox" aria-expanded={open} aria-controls={`${base}-list`}
+    <button id={base} type="button" role="combobox" className="ui-select sm-btn" aria-labelledby={`${base}-l`} aria-haspopup="listbox" aria-expanded={open} aria-controls={`${base}-list`}
       aria-activedescendant={open && active >= 0 ? `${base}-o${active}` : undefined} onClick={() => open ? setOpen(false) : show()} onKeyDown={onKey}
       onBlur={e => { if (!root.current?.contains(e.relatedTarget as Node)) setOpen(false); }}>
-      <span id={`${base}-v`} className="sm-val">{current?.label}</span><Chevron /></button>
-    <ul id={`${base}-list`} role="listbox" aria-labelledby={`${base}-l`} className="sm-list" hidden={!open}>
+      <span className="sm-val">{current?.label}</span><Chevron /></button>
+    <ul id={`${base}-list`} role="listbox" aria-labelledby={`${base}-l`} className="sm-list" hidden={!open} onPointerDown={e => e.preventDefault()}>
       {options.map((o, i) => <li key={o.value} id={`${base}-o${i}`} role="option" aria-selected={i === selected} aria-disabled={o.disabled || undefined} data-active={i === active || undefined}
-        className="sm-opt" onPointerDown={e => e.preventDefault()} onPointerMove={() => setActive(i)} onClick={() => pick(i)}>
+        className="sm-opt" onPointerMove={() => setActive(i)} onClick={() => pick(i)}>
         <svg className="sm-check" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m3 8 3 3 7-7" fill="none" stroke="currentColor" strokeWidth="1.8" /></svg>
         <span className="sm-lab">{o.label}</span>{o.hint && <small className={o.tone}>{o.hint}</small>}</li>)}</ul>
     {name && <input type="hidden" name={name} value={value} />}

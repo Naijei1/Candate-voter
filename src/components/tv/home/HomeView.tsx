@@ -18,7 +18,7 @@ export function HomeHero() {
       <HeroFilm targetId="hero" />
       <div className="wrap">
         <h1 className="display-hero" translate="no">THE VOTE</h1>
-        <p className="lede mx-auto">Know who’s on your ballot. Records, positions, and money for every U.S. Senate and House candidate in {state.name}{RESULTS_VISIBLE && `, plus ${state.cycle} winners`}, with a source on every line.</p>
+        <p className="lede hero-lede mx-auto">Know who’s on your ballot. Records, positions, and money for every U.S. Senate and House candidate in {state.name}{RESULTS_VISIBLE && `, plus ${state.cycle} winners`}, with a source on every line.</p>
         <div className="hero-cta">
           <Button href="#start-here" variant="primary" size="lg" trailingIcon="arrow">Find my races</Button>
           <Button href={section("ask").href} variant="secondary" size="lg">Ask about a candidate</Button>

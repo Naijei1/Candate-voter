@@ -97,7 +97,7 @@ a,button,input,select,textarea,[role=button],summary,.ui-tab,.ui-chip{touch-acti
 .hero-film video{opacity:0;transition:opacity 600ms}.hero-film[data-ready] video{opacity:1}
 .hero-poster{opacity:.72;transition:opacity 600ms}
 .hero-film[data-ready] .hero-poster{opacity:0}
-.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(11,12,15,.64),rgba(11,12,15,.70) 42%,rgba(11,12,15,.70) 64%,var(--bg) 96%)}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(11,12,15,.52),rgba(11,12,15,.36) 45%,rgba(11,12,15,.58) 78%,var(--bg) 96%)}
 .hero::after{content:none}
 .clock{width:100%;grid-template-columns:minmax(0,1fr);display:inline-grid;gap:10px;justify-items:center;margin-top:28px}
 .clock-phase{min-height:50px;text-wrap:balance;display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border:1px solid var(--line-2);border-radius:var(--r-pill);background:var(--card);font:600 12px/1.6 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--red-hi)}
@@ -117,9 +117,10 @@ a,button,input,select,textarea,[role=button],summary,.ui-tab,.ui-chip{touch-acti
 .display-hero{font:800 var(--fs-hero)/.88 var(--serif);letter-spacing:-.04em;white-space:nowrap;margin-top:0;text-shadow:0 2px 24px rgba(0,0,0,.45)}
 .hero .wrap{width:100%;padding-inline:0;display:grid;justify-items:center}
 .hero .eyebrow{color:var(--red-hi)}
-.hero .lede{margin:20px auto 0;max-width:42ch;text-wrap:balance;font-size:clamp(18px,1.6vw,22px);color:var(--ink-chip);text-shadow:0 1px 12px rgba(0,0,0,.6)}
+.hero .lede{margin:20px auto 0;max-width:42ch;text-wrap:balance;font-size:clamp(18px,1.6vw,22px);color:var(--ink-chip);text-shadow:0 1px 14px rgba(11,12,15,.85)}
 .hero-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:32px}
-.hero .telemetry{margin-top:clamp(32px,6vh,56px);padding-top:16px;border-top:1px solid var(--line)}
+.hero .telemetry{margin-top:clamp(32px,6vh,56px);padding-top:16px;border-top:1px solid var(--line);text-shadow:0 1px 14px rgba(11,12,15,.85)}
+.hero-lede{text-shadow:0 1px 14px rgba(11,12,15,.85)}
 .cand{display:flex;flex:1;align-items:center;gap:16px;min-height:96px}
 .cand-b{display:grid;flex:1;min-width:0;gap:8px;justify-items:start}
 .cand-n{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -363,7 +364,10 @@ dialog[open]::backdrop{opacity:1}
 .sm-wrap:has([aria-expanded=true]){z-index:70}
 .sm-btn{cursor:pointer;justify-content:space-between}
 .sm-btn:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
+.sm-btn .chev{transition:transform 180ms cubic-bezier(.2,0,0,1)}
 .sm-btn[aria-expanded=true]{border-color:var(--line-ctl-h)}
+.sm-btn[aria-expanded=true] .chev{transform:rotate(180deg)}
+@media(prefers-reduced-motion:reduce){.sm-btn .chev{transition:none}}
 .sm-val{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sm-list{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:60;max-height:min(320px,60dvh);overflow:auto;overscroll-behavior:contain;padding:6px;background:var(--pop);border:1px solid var(--line-2);border-radius:12px;box-shadow:var(--pop-sh);animation:menu-in 140ms cubic-bezier(.2,0,0,1)}
 .sm-list[hidden]{display:none}
