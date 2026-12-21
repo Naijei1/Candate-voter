@@ -4,7 +4,7 @@ import { ExtLink } from "@/components/tv/ExtLink"; import film from "../../data/
 import { CountyGuide } from "@/components/tv/client/CountyGuide"; import { FollowButton } from "@/components/tv/client/Follow"; import { RaceSection, ElectionNote, WhereToVote } from "@/components/tv/RaceCard";
 import { stateMap } from "@/lib/geo";
 function VideosPage() { return (<PageShell title={<>Podcast &amp; Videos</>} lede={<>No episodes have been published yet. When they are, they will be listed here first. Until then, the <TextLink href="/news">News Feed</TextLink> has the latest statements and reporting.</>} >
-      <NextNote>THE VOTE podcast and video updates.</NextNote> <Section headingId="h-film" title="Footage in our opening film"> <p className="sec-sub">Public domain and Creative Commons clips, credited to their makers.</p>
+      <NextNote>THE VOTE podcast and video updates.</NextNote> <Section headingId="h-film" title="Footage in our opening film"> <p className="sec-sub">Pexels License clips, credited to their makers.</p>
         <DataTable rows={film} keyOf={clip => clip.sourceUrl} cols={[ { label: "Clip", rowHeader: true, render: clip => <ExtLink href={clip.sourceUrl} icon>{clip.title}</ExtLink> }, { label: "Made by", render: clip => clip.author }, { label: "License", render: clip => clip.license }, ]} /></Section></PageShell>); }
 function AffectsMePage() { return (<div className="page-root"><HomeAffects headingLevel={1} /></div>); }
 function RaceSet({ race }: { race: RaceView }) { const pair = defaultPair(race); return (<RaceSection race={race}> <p className="flex flex-wrap gap-3 items-center mt-4">

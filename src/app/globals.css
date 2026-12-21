@@ -92,12 +92,12 @@ a,button,input,select,textarea,[role=button],summary,.ui-tab,.ui-chip{touch-acti
 .route-progress{position:fixed;inset:0 0 auto;height:2px;z-index:200;transform-origin:0 50%;transform:scaleX(0);background:var(--red-2);opacity:0;transition:transform 400ms cubic-bezier(.2,.8,.2,1),opacity 200ms}
 .route-progress[data-state=loading]{opacity:1;transform:scaleX(.72);transition-duration:2400ms,140ms}
 .route-progress[data-state=done]{opacity:0;transform:scaleX(1);transition:transform 180ms,opacity 260ms 140ms}
-.hero{grid-template-columns:minmax(0,1fr);position:relative;isolation:isolate;display:grid;place-items:center;min-height:calc(100vh - var(--hdr-h));min-height:calc(100svh - var(--hdr-h));padding:clamp(40px,8vh,96px) var(--gutter);text-align:center}
+.hero{grid-template-columns:minmax(0,1fr);position:relative;isolation:isolate;display:grid;place-items:center;min-height:calc(100vh - var(--hdr-h));min-height:calc(100svh - var(--hdr-h));padding:clamp(32px,6vh,72px) var(--gutter);text-align:center}
 .hero-film,.hero-film :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
-.hero-film video{opacity:0;transition:opacity 600ms}.hero-film[data-ready] video{opacity:.6}
-.hero-poster{opacity:.6}
-.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 50% at 50% 0%,rgba(60,90,166,.42),transparent 70%),radial-gradient(40% 40% at 85% 90%,rgba(107,140,224,.16),transparent 70%),linear-gradient(180deg,rgba(9,12,18,.35),var(--bg) 92%)}
-.hero::after{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(rgba(155,182,247,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(155,182,247,.06) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(70% 60% at 50% 40%,#000,transparent 80%)}
+.hero-film video{opacity:0;transition:opacity 600ms}.hero-film[data-ready] video{opacity:.72}
+.hero-poster{opacity:.72}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(11,12,15,.52),rgba(11,12,15,.30) 45%,var(--bg) 96%)}
+.hero::after{content:none}
 .clock{width:100%;grid-template-columns:minmax(0,1fr);display:inline-grid;gap:10px;justify-items:center;margin-top:28px}
 .clock-phase{min-height:50px;text-wrap:balance;display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border:1px solid var(--line-2);border-radius:var(--r-pill);background:rgba(17,22,34,.7);font:600 12px/1.6 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ice)}
 .pulse{flex:none;width:8px;height:8px;border-radius:50%;background:var(--ice);box-shadow:0 0 0 0 rgba(155,182,247,.6);animation:pulse 2s infinite}
@@ -112,10 +112,12 @@ a,button,input,select,textarea,[role=button],summary,.ui-tab,.ui-chip{touch-acti
   .hero-film video { display: none; }
   .pulse{animation:none}.card:hover,.story:hover,.ui-btn--primary:hover,.ui-btn:active{transform:none}.route-progress{display:none}}
 
-.display-hero{font:800 var(--fs-hero)/.88 var(--serif);letter-spacing:-.04em;white-space:nowrap;margin-top:0}
-.hero .wrap{width:100%;padding-inline:0}
-.hero .eyebrow{color:var(--ice)}
-.hero .lede{margin:24px auto 0;font-size:clamp(18px,1.6vw,22px);color:var(--ink-chip)}
+.display-hero{font:800 var(--fs-hero)/.88 var(--serif);letter-spacing:-.04em;white-space:nowrap;margin-top:0;text-shadow:0 2px 24px rgba(0,0,0,.45)}
+.hero .wrap{width:100%;padding-inline:0;display:grid;justify-items:center}
+.hero .eyebrow{color:var(--red-hi)}
+.hero .lede{margin:20px auto 0;max-width:42ch;text-wrap:balance;font-size:clamp(18px,1.6vw,22px);color:var(--ink-chip);text-shadow:0 1px 12px rgba(0,0,0,.6)}
+.hero-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:32px}
+.hero .telemetry{margin-top:clamp(32px,6vh,56px);padding-top:16px;border-top:1px solid var(--line)}
 .cand{display:flex;flex:1;align-items:center;gap:16px;min-height:96px}
 .cand-b{display:grid;flex:1;min-width:0;gap:8px;justify-items:start}
 .cand-n{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -128,7 +130,8 @@ a,button,input,select,textarea,[role=button],summary,.ui-tab,.ui-chip{touch-acti
 @media(max-width:760px){
  :is(.ui-tabs,.jump,.quick,.ui-chips.flex-nowrap):not(:focus-within){mask-image:linear-gradient(90deg,transparent,#000 8px,#000 calc(100% - 8px),transparent)}
  .hero{min-height:calc(100svh - var(--hdr-h) - 64px);padding-block:24px}
- .hero .lede,.hero .clock,.hero .mt-7{margin-top:16px}
+ .hero .lede,.hero .hero-cta{margin-top:16px}
+ .hero .telemetry{margin-top:24px}
  .clock-phase{min-height:70px;font-size:11px}
  button,input:not([type=checkbox],[type=radio]),select{min-height:44px}
 }

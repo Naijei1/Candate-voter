@@ -1,6 +1,5 @@
 import copy from "../../../../data/copy.json";
 import { SectionLead } from "@/components/blocks";
-import { ElectionClock } from "@/components/tv/client/ElectionClock";
 import { preload } from "react-dom";
 import { heroPoster, heroPosterSet } from "@/lib/client";
 import { Button, TextLink, NavigationLink as Link } from "@/components/ui"; import { RESULTS_VISIBLE, heroTelemetry, filingUpdates, zipRaceIndex, racesToWatch, type WatchCard, compareRaces, electionMapData, feedLean, newsFeed } from "@/lib/view";
@@ -18,12 +17,11 @@ export function HomeHero() {
       <HeroFilm targetId="hero" />
       <div className="wrap">
         <h1 className="display-hero" translate="no">THE VOTE</h1>
-        <p className="lede mx-auto">Explore U.S. Senate and House races. Find {state.name}’s full ballot guide{RESULTS_VISIBLE && `, including ${state.cycle} winners`}.</p>
-        <div className="flex flex-wrap justify-center gap-3 mt-7">
+        <p className="lede mx-auto">Know who’s on your ballot. Records, positions, and money for every U.S. Senate and House candidate in {state.name}{RESULTS_VISIBLE && `, plus ${state.cycle} winners`}, with a source on every line.</p>
+        <div className="hero-cta">
           <Button href="#start-here" variant="primary" size="lg" trailingIcon="arrow">Find my races</Button>
           <Button href={section("ask").href} variant="secondary" size="lg">Ask about a candidate</Button>
         </div>
-        <ElectionClock cycle={Number(state.cycle)} certified={RESULTS_VISIBLE} />
         <ul className="telemetry" role="list">
           {metrics.map(({ label, value }) => <li key={label}>
             <b>{value}</b> {label === "States" || label === "Latest filing" ? label : `${state.name} ${label}`}

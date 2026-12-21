@@ -8,7 +8,7 @@ const sans = Public_Sans({ subsets: ["latin"], weight: ["400", "600", "700"], va
 export const viewport: Viewport = { colorScheme: "dark", themeColor: "#0B0C0F", width: "device-width", initialScale: 1, viewportFit: "cover", };
 export const metadata: Metadata = pageMeta({ metadataBase: new URL(withBasePath("/"), PRODUCTION_ORIGIN), path: "./", title: { default: "THE VOTE: Your U.S. Senate and House races", template: `%s · ${brand.name}`, }, description: brand.description, applicationName: brand.name,
   appleWebApp: { title: brand.name }, icons: { apple: [{ url: withBasePath("/icons/apple-touch-icon.png"), sizes: "180x180" }] },
-  openGraph: { type: "website", siteName: brand.name, title: brand.name, description: brand.description, locale: "en_US", images: [{ url: "/video/vote-hero.jpg", alt: "Voters marking ballots." }], },
+  openGraph: { type: "website", siteName: brand.name, title: brand.name, description: brand.description, locale: "en_US", images: [{ url: "/video/vote-hero.jpg", alt: "The U.S. Capitol and National Mall at night, seen from the air." }], },
   twitter: { card: "summary_large_image", title: brand.name, description: brand.description, images: ["/video/vote-hero.jpg"], }, });
 export default function RootLayout({ children, }: Readonly<{ children: React.ReactNode; }>) { return (<html lang="en" data-theme="dark" className={`${serif.variable} ${sans.variable}`}><body><Suspense fallback={null}><NavigationProgress /></Suspense><ServiceWorker /> <Suspense fallback={null}><GoatCounter /></Suspense>
         <DocumentLink className="skip absolute p-3 rounded-ui" href="#main">Skip to content</DocumentLink> <SessionProvider><Chrome><OfflineNotice />{children}</Chrome></SessionProvider></body></html>); }

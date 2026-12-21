@@ -15,21 +15,16 @@ THE VOTE's own code and design are not derived from the projects below. No sourc
 
 ## Homepage film
 
-The homepage film is a muted montage of short excerpts. Each row is one source. Credits required by the license are in the author column and on the Sources page.
+The homepage film is a muted montage of six Pexels clips. Each row is one source. Credits are on the Sources page.
 
 | Clip | Source | License |
 | --- | --- | --- |
-| Night aerial, Las Vegas | [Downtown Vegas Night Drone video](https://commons.wikimedia.org/wiki/File:Downtown_Vegas_Night_Drone_video_by_Don_Ramey_Logan.webm) by Don Ramey Logan | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit Don Ramey Logan. |
-| Times Square at night | [TimesSquare-NewYork-may25-2017](https://commons.wikimedia.org/wiki/File:TimesSquare-NewYork-may25-2017.webm) by Nesnad | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The adapted excerpt stays CC BY-SA 4.0. Credit Nesnad. |
-| Voters at the door, and a voting machine | [Tuesday in November](https://archive.org/details/Tuesdayi1945) (1945), U.S. Office of War Information | Public domain. Archive license mark: http://creativecommons.org/licenses/publicdomain/ |
-| Flag raising | [Raising the Flag on Iwo Jima](https://commons.wikimedia.org/wiki/File:Raising_the_Flag_on_Iwo_Jima.ogv), from the public-domain newsreel [1945-03-19 Carriers Hit Tokyo](https://archive.org/details/1945-03-19_Carriers_Hit_Tokyo) | Public domain. |
-| President Eisenhower speaking | [President Eisenhower's Second Inauguration](https://commons.wikimedia.org/wiki/File:President_Eisenhower%27s_Second_Inauguration.webm), U.S. Information Service | Public domain, [PD-USGov-USIA](https://commons.wikimedia.org/wiki/Template:PD-USGov-USIA). |
-| President Obama speaking | [Address Before a Joint Session of Congress, February 24, 2009](https://commons.wikimedia.org/wiki/File:Address_Before_a_Joint_Session_of_Congress_(February_24,_2009)_-_Barack_Obama_(WhiteHouse.gov).ogv), White House | Public domain, [PD-USGov-POTUS](https://commons.wikimedia.org/wiki/Template:PD-USGov-POTUS). |
-| Airman, voting assistance | [Ramstein Voting Assistance Spot](https://commons.wikimedia.org/wiki/File:Ramstein_Voting_Assistance_Spot_(1012717).webm), Airman 1st Class Reese Page, U.S. Air Force. DVIDS [1012717](https://www.dvidshub.net/video/1012717) | Public domain, [PD-USGov-Military-Air Force](https://commons.wikimedia.org/wiki/Template:PD-USGov-Military-Air_Force). |
-| President Johnson speaking | [Remarks on the Signing of the Voting Rights Act, August 6, 1965](https://commons.wikimedia.org/wiki/File:Remarks_on_the_Signing_of_the_Voting_Rights_Act_(August_6,_1965)_Lyndon_Baines_Johnson.ogv) | Public domain, [PD-USGov](https://commons.wikimedia.org/wiki/Template:PD-USGov). |
-| President Reagan speaking | [The 50th Presidential Inauguration Ceremony](https://commons.wikimedia.org/wiki/File:The_50th_Presidential_Inauguration_Ceremony.webm), Joint Congressional Committee on Inaugural Ceremonies | Public domain, [PD-USGov-Congress](https://commons.wikimedia.org/wiki/Template:PD-USGov-Congress). |
-
-Presidents in the film: Eisenhower and Reagan, then Obama and Johnson. The shots are official addresses and ceremonies.
+| Illuminated U.S. Capitol Dome at Night | [Pexels video 35120907](https://www.pexels.com/video/35120907/) | [Pexels License](https://www.pexels.com/license/) |
+| Night Aerial of the Illuminated U.S. Capitol Avenue | [Pexels video 34289504](https://www.pexels.com/video/34289504/) | [Pexels License](https://www.pexels.com/license/) |
+| American Flags at the Washington Monument | [Pexels video 32225676](https://www.pexels.com/video/32225676/) | [Pexels License](https://www.pexels.com/license/) |
+| U.S. City Skyline at Night with Red and White Lights | [Pexels video 37165566](https://www.pexels.com/video/37165566/) | [Pexels License](https://www.pexels.com/license/) |
+| Sunrise over the United States Capitol | [Pexels video 6133588](https://www.pexels.com/video/6133588/) | [Pexels License](https://www.pexels.com/license/) |
+| Dark Waterfront Skyline at Night | [Pexels video 27635320](https://www.pexels.com/video/27635320/) | [Pexels License](https://www.pexels.com/license/) |
 
 ## Checklists
 

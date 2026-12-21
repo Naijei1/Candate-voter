@@ -96,7 +96,7 @@ export function HeroFilm({ targetId }: { targetId: string }) {
   const [ready, setReady] = useState(false);
   return <div className="hero-film" data-ready={(load && ready) || undefined} aria-hidden="true">
     <img className="hero-poster" src={heroPoster} srcSet={heroPosterSet} sizes="100vw" width={1600} height={900} decoding="async" alt="" fetchPriority="high" />
-    {load && <video ref={videoRef} onCanPlay={() => setReady(true)} onLoadStart={() => setReady(false)} muted loop playsInline preload="none">
+    {load && <video ref={videoRef} onCanPlay={() => setReady(true)} onLoadStart={() => setReady(false)} muted loop playsInline preload="none" disablePictureInPicture disableRemotePlayback>
       <source src={withBasePath("/video/vote-hero.webm")} type="video/webm" />
       <source src={withBasePath("/video/vote-hero.mp4")} type="video/mp4" />
     </video>}
