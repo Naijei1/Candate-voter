@@ -5,7 +5,7 @@ import { useCorrection, lockScroll, moveIndex, typeahead, useMenu, useSheet } fr
 import { YoursLink } from "@/components/tv/client/Follow"; import { type PartyInfo, initials, withBasePath } from "@/lib/client";
 import type { PersonView } from "@/lib/view"; import Link from "next/link";
 
-import React, { type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ComponentProps, Fragment, type InputHTMLAttributes, type ReactNode, type Ref, type TextareaHTMLAttributes, useId, useState } from "react";
+import React, { type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ComponentProps, Fragment, type InputHTMLAttributes, type ReactNode, type Ref, type TextareaHTMLAttributes, useEffect, useId, useState } from "react";
 export function PartyTag({ party, size }: { party: PartyInfo; size?: "sm" }) {
   const classes = cx("ptag", party.key, size);
   return <span className={classes}>{party.tag}</span>; }
@@ -32,16 +32,18 @@ export function NextNote({ children, className }: { children: ReactNode; classNa
       <span className="eyebrow">Coming next</span><span>{children}</span></p> ); }
 export function WonTag() { return <span className="won">Won</span>; }
 
-export type SheetProps = { open: boolean; onClose: () => void; title: string; children: ReactNode; };
+export type SheetProps = { open: boolean; onClose: () => void; title: string; children: ReactNode; side?: "right" | "top"; };
+export function Chevron() { return <svg className="chev" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>; }
+export function usePresence(open: boolean, ms = 120) { const [mounted, setMounted] = useState(open); useEffect(() => { if (open) { setMounted(true); return; } if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setMounted(false); return; } const timer = setTimeout(() => setMounted(false), ms); return () => clearTimeout(timer); }, [open, ms]); return { mounted: open || mounted, state: open ? "open" : "closed" } as const; }
 export { lockScroll, moveIndex };
 export function SheetTrigger({ label, icon, className, children }: {
   label: string; icon?: IconName; className?: string; children: (api: { open: boolean; setOpen: (v: boolean) => void; }) => ReactNode; }) {
   const [open, setOpen] = useState(false);
   return <><Button className={className} variant={icon ? "icon" : "secondary"} aria-label={label} aria-haspopup="dialog" aria-expanded={open} leadingIcon={icon}
     onClick={() => setOpen(true)} >{label}</Button>{children({ open, setOpen })}</>; }
-export function Sheet({ open, onClose, title, children }: SheetProps) {
+export function Sheet({ open, onClose, title, children, side = "right" }: SheetProps) {
   const { id, dialog } = useSheet(open, onClose);
-  return <dialog className="ui-sheet" ref={dialog} data-side="right" aria-labelledby={id} onClose={() => { if (open) onClose(); }} onCancel={e => { e.preventDefault(); onClose(); }} onSubmit={e => { if (!e.defaultPrevented) onClose(); }}
+  return <dialog className="ui-sheet" ref={dialog} data-side={side} aria-labelledby={id} onClose={() => { if (open) onClose(); }} onCancel={e => { e.preventDefault(); onClose(); }} onSubmit={e => { if (!e.defaultPrevented) onClose(); }}
     onClick={e => { if (e.target === e.currentTarget || (e.target as HTMLElement).closest("a[href]")) onClose(); }} ><div className="ui-sheet-h"><h2 id={id}>{title}</h2>
       <Button variant="icon" aria-label="Close" leadingIcon="close" onClick={onClose} /></div>
     <div className="ui-sheet-b">{children}</div></dialog>; }
@@ -99,7 +101,7 @@ export type MenuItem = { kind: "link"; label: string; href: string; icon?: IconN
 export type DropdownMenuProps = { label: string; trigger: ReactNode; triggerVariant?: ButtonVariant; size?: "sm" | "md"; triggerClassName?: string; triggerLabel?: string; items?: MenuItem[]; header?: ReactNode; panel?: ReactNode; align?: "start" | "end"; width?: number; current?: boolean; defaultOpen?: boolean; };
 export function focusableIndexes(items: MenuItem[]) { return items.flatMap((item, i) => item.kind === "link" || item.kind === "button" && !item.disabled ? [i] : []); }
 export function DropdownMenu({ label, trigger, size, triggerLabel, triggerVariant = "ghost", triggerClassName, items = [], header, panel, align = "start", width, current, defaultOpen = false }: DropdownMenuProps) {
-  const { id, open, setOpen, root, menu, button, last, close } = useMenu(defaultOpen, !!panel);
+  const { id, open, setOpen, root, menu, button, last, close } = useMenu(defaultOpen, !!panel); const presence = usePresence(open);
   const enabled = focusableIndexes(items);
   return <div className="ui-menu-wrap" ref={root} onKeyDown={e => {
       if (e.key === "Escape" && open) { e.preventDefault(); e.stopPropagation(); close(); }
@@ -108,7 +110,7 @@ export function DropdownMenu({ label, trigger, size, triggerLabel, triggerVarian
     <Button ref={button} variant={triggerVariant} size={size} aria-label={triggerLabel ?? label} className={triggerClassName}
       aria-current={current ? "page" : undefined} aria-expanded={open} aria-controls={id} aria-haspopup={panel ? "dialog" : "menu"} onClick={() => { last.current = false; setOpen(!open); }} onKeyDown={e => {
         if (["ArrowUp", "ArrowDown"].includes(e.key)) { e.preventDefault(); last.current = e.key === "ArrowUp"; setOpen(true); } }} >{trigger}</Button>
-    {open && <div role={panel ? "dialog" : "menu"} aria-label={label} onClick={e => { if (panel && (e.target as HTMLElement).closest("a[href]")) close(); }} id={id} ref={menu} tabIndex={-1} data-align={align} style={{ width }} className="ui-menu"
+    {presence.mounted && <div role={panel ? "dialog" : "menu"} data-state={presence.state} inert={!open} aria-label={label} onClick={e => { if (panel && (e.target as HTMLElement).closest("a[href]")) close(); }} id={id} ref={menu} tabIndex={-1} data-align={align} style={{ width }} className="ui-menu"
       onKeyDown={e => {
         if (panel) return;
         const target = e.target as HTMLElement;

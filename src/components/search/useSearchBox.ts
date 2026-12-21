@@ -4,6 +4,7 @@ import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared
 import { loadIndex, optionsFor, searchAll } from "@/lib/search/client";
 import { searchIndex } from "@/lib/search/score";
 import type { IndexEntry } from "@/lib/model";
+import type { Jump } from "@/lib/search/jumps";
 
 export function nextActive(key: string, active: number, count: number) {
   if (!count) return -1;
@@ -17,14 +18,19 @@ export function keyIntent(key: string, active: number, open: boolean, mode: Prop
   if (key === "ArrowDown" || key === "ArrowUp") return "move";
   return "native";
 }
+export function initialActive(mode: Props["mode"], expanded: boolean, q: string) {
+  return mode === "header" && expanded && q ? 0 : -1;
+}
+export type Option = IndexEntry | Jump;
 export type Props = {
   id: string;
   mode: "header" | "page";
   initialQuery?: string;
   autoFocus?: boolean;
+  jumps?: Jump[];
   onNavigate?: () => void;
 };
-export function useSearchBox({ id, mode, initialQuery = "", onNavigate }: Props) {
+export function useSearchBox({ id, mode, initialQuery = "", jumps, onNavigate }: Props) {
   const router = useContext(AppRouterContext);
   const [query, setQuery] = useState(initialQuery);
   const [open, setOpen] = useState(false);
@@ -39,8 +45,11 @@ export function useSearchBox({ id, mode, initialQuery = "", onNavigate }: Props)
     return () => clearTimeout(timer);
   }, [q]);
   const rows = useMemo(() => (term && term === q ? searchIndex(index, term, 16) : []), [index, term, q]);
-  const options = optionsFor(rows, q);
-  const expanded = !!q && open && status === "ready" && term === q;
+  const jumpList = mode === "header" ? jumps ?? [] : [];
+  const idle = !q && open && jumpList.length > 0;
+  const options: Option[] = q ? optionsFor(rows, q) : jumpList;
+  const expanded = idle || (!!q && open && status === "ready" && term === q);
+  const current = active >= 0 ? active : initialActive(mode, expanded, q);
   function load() {
     if (status === "ready" || status === "loading") return;
     setStatus("loading");
@@ -56,7 +65,7 @@ export function useSearchBox({ id, mode, initialQuery = "", onNavigate }: Props)
     setOpen(false);
     setActive(-1);
   }, []);
-  function select(entry = searchAll(q)) {
+  function select(entry: Option = searchAll(q)) {
     close();
     if (!router) location.assign(withBasePath(entry.h));
     else if (mode === "page" && entry.h.startsWith("/search?")) router.replace(entry.h);
@@ -65,7 +74,7 @@ export function useSearchBox({ id, mode, initialQuery = "", onNavigate }: Props)
   }
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.nativeEvent.isComposing) return;
-    const intent = keyIntent(event.key, active, expanded, mode);
+    const intent = keyIntent(event.key, current, expanded, mode);
     if (intent === "native") return;
     if (event.key !== "Tab") event.preventDefault();
     if (event.key === "Escape") event.stopPropagation();
@@ -74,13 +83,13 @@ export function useSearchBox({ id, mode, initialQuery = "", onNavigate }: Props)
       onNavigate?.();
     }
     if (intent === "close") close();
-    if (intent === "select") select(options[active]);
+    if (intent === "select") select(options[current]);
     if (intent === "submit") select();
-    if (intent === "move" && q && status === "ready") {
+    if (intent === "move" && (q ? status === "ready" : idle)) {
       setOpen(true);
-      setTerm(q);
-      const count = term === q ? options.length : optionsFor(searchIndex(index, q, 16), q).length;
-      const next = nextActive(event.key, active, count);
+      if (q) setTerm(q);
+      const count = !q ? jumpList.length : term === q ? options.length : optionsFor(searchIndex(index, q, 16), q).length;
+      const next = nextActive(event.key, current, count);
       setActive(next);
       requestAnimationFrame(() =>
         document.getElementById(id + "-opt-" + next)?.scrollIntoView({ block: "nearest" }),
@@ -90,8 +99,9 @@ export function useSearchBox({ id, mode, initialQuery = "", onNavigate }: Props)
   return {
     query,
     status,
-    active,
+    active: current,
     expanded,
+    idle,
     open,
     rows,
     options,

@@ -1,10 +1,9 @@
-import { AccountMenu } from "@/components/auth"; import { Toast, YoursLink } from "@/components/tv/client/Follow";
-import { MobileNavigation, NavigationDrawer, PrimaryNav } from "./browser"; import { HeaderSearch } from "./search/HeaderSearch"; import { ReportButton, ReportDialog } from "@/components/tv/client/Report";
-import { ExtLink } from "@/components/tv/ExtLink";
-import { Button, Crumb, Crumbs, DropdownMenu, Icon, NavigationLink as Link, TextLink } from "@/components/ui";
-import { dayLabel, stateConfig, statePath, HOME_NAV, MORE, MY_RACES, PRIMARY, SECTIONS, WHERE_TO_VOTE, menuLabel } from "@/lib/model";
+import { AccountMenu } from "@/components/auth"; import { Toast } from "@/components/tv/client/Follow";
+import { AlertsButton, DrawerNav, MobileNavigation, NavigationDrawer, PrimaryNav, ScrollFlag } from "./browser"; import { HeaderSearch } from "./search/HeaderSearch"; import { ReportButton, ReportDialog } from "@/components/tv/client/Report";
+import { WhereToVote } from "@/components/tv/WhereToVote"; export { WhereToVote };
+import { Crumb, Crumbs, NavigationLink as Link, TextLink } from "@/components/ui";
+import { dayLabel, stateConfig, statePath, SECTIONS, menuLabel } from "@/lib/model"; import { quickJumps } from "@/lib/search/jumps";
 import { Key, ReactNode } from "react"; export { MobileNavigation }; export { GoatCounter, ServiceWorker } from "./browser";
-export function WhereToVote({ className = "ui-btn ui-btn--secondary ui-btn--md" }: { className?: string }) { const info = stateConfig().voterInfo; return (<ExtLink className={className} href={info.href} label={info.label} icon><Icon name="pin" size="sm" />{WHERE_TO_VOTE}</ExtLink>); }
 const DATA_CHECKED = "2026-11-22";
 
 function Brand() { return (<Link data-block className="brand" href="/" aria-label="THE VOTE, home">
@@ -12,31 +11,20 @@ function Brand() { return (<Link data-block className="brand" href="/" aria-labe
       <span className="flex flex-col items-center leading-none">
         <span className="brand-stars" aria-hidden="true">★ ★ ★</span><span className="brand-name" translate="no">THE VOTE</span></span></Link>); }
 
-function AlertsButton() {
-  return (<DropdownMenu label="Alerts" align="end" width={320} triggerVariant="icon" triggerClassName="bell" trigger={<Icon name="bell"/>} panel={<><h2>Alerts</h2>
-      <p className="muted">Follow a race or candidate. We email you when a new Federal Election Commission report, a new candidate filing or certified results are posted.</p>
-      <p className="muted">Alerts on bills and new laws are coming next.</p><p className="mt-3"><Button variant="primary" size="sm" href="/account">My watchlist</Button></p></>}/>); }
-
 export function SiteHeader() {
   const state = stateConfig();
-  return (<><header className="mast"><div className="wrap bar"><Brand /><PrimaryNav /><div className="actions"><HeaderSearch /><AlertsButton /><AccountMenu /><NavigationDrawer>
-        <nav className="drawer" aria-label="All sections">
-          {[HOME_NAV, ...PRIMARY].map((item) => (<Link data-block key={item.href} className="flex gap-2 items-center" href={item.href}><Icon name={item.icon} size="sm" />{item.label}</Link>))}
-          <h3>Your races</h3><YoursLink>{MY_RACES.label}</YoursLink><WhereToVote className="inline-flex items-center gap-1.5 font-semibold" /><AccountMenu drawer /><h3>More</h3>
-          {MORE.map((item) => <Link data-block key={item.id} href={item.href}>{menuLabel(item)}</Link>)}
-          <TextLink href={statePath(state)}>All {state.name} races</TextLink><TextLink href="/officeholders">Who holds office now</TextLink>
-
-          <TextLink href="/sources">Where our facts come from</TextLink></nav></NavigationDrawer></div></div></header>
+  return (<><header className="mast"><ScrollFlag /><div className="wrap bar"><Brand /><PrimaryNav /><div className="actions"><HeaderSearch jumps={quickJumps(state)} /><AlertsButton /><AccountMenu /><NavigationDrawer>
+        <DrawerNav stateHref={statePath(state)} stateName={state.name} whereToVote={<WhereToVote className="dr-link" />} /></NavigationDrawer></div></div></header>
 
   </>); }
 
 export function SiteFooter() {
   const state = stateConfig();
-  return (<><footer className="foot"><div className="wrap"><div className="intro"><Brand /><p>U.S. Senate and House races in all 50 states. Full ballot guide for {state.name}.</p></div>
-          <nav className="directory" aria-label="Footer sections">{SECTIONS.map((item) => (<Link data-block key={item.id} href={item.href}>{item.label}{menuLabel(item) !== item.label && <span className="soon">· Coming next</span>}</Link>))}</nav><ul className="directory">
-            <li><WhereToVote /></li>{["Sources", "Report an error", "Accessibility", "Privacy", "Terms", "Contact"].map(label => (
-              <li key={label}>{label === "Report an error" ? <ReportButton>{label}</ReportButton> : <TextLink href={`/${label.toLowerCase()}`}>{label}</TextLink>}</li>))}</ul>
-          <p className="credit">THE VOTE, {state.cycle} elections. Data last checked {dayLabel(DATA_CHECKED)}.</p></div></footer><ReportDialog /><Toast /></>); }
+  return (<><footer className="foot"><div className="wrap"><div className="intro"><Brand /><p>U.S. Senate and House races in all 50 states. Full ballot guide for {state.name}.</p><WhereToVote /></div>
+          <nav className="foot-col" aria-label="Footer sections" aria-labelledby="ft-sec"><h2 id="ft-sec" className="foot-h">Sections</h2><div className="directory">{SECTIONS.map((item) => (<Link data-block key={item.id} href={item.href}>{item.label}{menuLabel(item) !== item.label && <span className="soon">· Coming next</span>}</Link>))}</div></nav><div className="foot-col"><h2 id="ft-help" className="foot-h">Trust &amp; help</h2><ul className="directory" aria-labelledby="ft-help">
+            {["Sources", "Report an error", "Accessibility", "Privacy", "Terms", "Contact"].map(label => (
+              <li key={label}>{label === "Report an error" ? <ReportButton>{label}</ReportButton> : <TextLink href={`/${label.toLowerCase()}`}>{label}</TextLink>}</li>))}</ul></div>
+          <p className="credit"><span>THE VOTE, {state.cycle} elections.</span> <span>Data last checked <time dateTime={DATA_CHECKED}>{dayLabel(DATA_CHECKED)}</time>.</span></p></div></footer><ReportDialog /><Toast /></>); }
 
 export const sectionClasses = "sec";
 

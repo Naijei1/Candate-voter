@@ -1,0 +1,2 @@
+import { ExtLink } from "@/components/tv/ExtLink"; import { Icon } from "@/components/ui"; import { stateConfig, WHERE_TO_VOTE } from "@/lib/model";
+export function WhereToVote({ className = "ui-btn ui-btn--secondary ui-btn--md" }: { className?: string }) { const info = stateConfig().voterInfo; return (<ExtLink className={className} href={info.href} label={info.label} icon><Icon name="pin" size="sm" />{WHERE_TO_VOTE}</ExtLink>); }
