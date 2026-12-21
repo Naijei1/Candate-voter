@@ -275,7 +275,11 @@ dialog[open]::backdrop{opacity:1}
 .ui-sheet-h h2{font:700 17px/1 var(--serif)}
 .ui-sheet[data-side=top]{margin:0;inset:0 0 auto;width:100%;max-width:100%;height:auto;max-height:min(88dvh,680px);border-radius:0 0 16px 16px;border-bottom:1px solid var(--line-2)}
 .ui-sheet:is([data-side=top],[data-side=center]) .sb-list{position:static;max-height:none;padding:8px 0 4px;border:0;box-shadow:none;background:none}
-.ui-sheet:is([data-side=top],[data-side=center]) .sb-all{bottom:0;margin:6px 0 0;border-radius:0}
+.ui-sheet:is([data-side=top],[data-side=center]) .sb-all{bottom:-4px;margin:6px 0 -4px;border-radius:0}
+.ui-sheet[open]:is([data-side=top],[data-side=center]){display:flex;flex-direction:column;overflow:hidden}
+.ui-sheet:is([data-side=top],[data-side=center]) .ui-sheet-b{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+.ui-sheet:is([data-side=top],[data-side=center]) .sb{display:flex;flex-direction:column;flex:1;min-height:0}
+.ui-sheet:is([data-side=top],[data-side=center]) .sb-list{flex:1;min-height:0;overflow:auto}
 @media(max-width:760px){.ui-sheet[data-side=center]{margin:0;inset:0 0 auto;width:100%;max-width:100%;height:auto;max-height:min(88dvh,680px);border-radius:0 0 16px 16px;border-bottom:1px solid var(--line-2)}}
 .drawer{display:grid;gap:4px;padding-bottom:24px}
 .drawer h3{margin:18px 0 4px;padding-inline:10px;font:700 11px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}

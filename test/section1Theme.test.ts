@@ -94,3 +94,11 @@ test("quick jumps and search copy lead with candidates offices and races", () =>
   doesNotMatch(source("components/search/SearchBox.tsx"), /Name, district or state|stance/);
   doesNotMatch(source("components/search/HeaderSearch.tsx"), /stances/);
 });
+
+test("search palette keeps its input fixed and scrolls only the results list", () => {
+  match(css, /\.ui-sheet\[open\]:is\(\[data-side=top\],\[data-side=center\]\)\{display:flex;flex-direction:column;overflow:hidden\}/);
+  match(css, /\.ui-sheet:is\(\[data-side=top\],\[data-side=center\]\) \.ui-sheet-b\{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden\}/);
+  match(css, /\.ui-sheet:is\(\[data-side=top\],\[data-side=center\]\) \.sb\{display:flex;flex-direction:column;flex:1;min-height:0\}/);
+  match(css, /\.ui-sheet:is\(\[data-side=top\],\[data-side=center\]\) \.sb-list\{flex:1;min-height:0;overflow:auto\}/);
+  match(css, /\.ui-sheet:is\(\[data-side=top\],\[data-side=center\]\) \.sb-all\{bottom:-4px/);
+});
