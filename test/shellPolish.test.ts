@@ -4,6 +4,7 @@ import { readFileSync, existsSync } from "node:fs";
 import React, { createElement as h } from "react";
 import { renderToStaticMarkup as html } from "react-dom/server";
 import { SearchBox } from "../src/components/search/SearchBox";
+import { SearchResults } from "../src/components/search/SearchResults";
 import { initialActive, keyIntent, nextActive } from "../src/components/search/useSearchBox";
 import { quickJumps } from "../src/lib/search/jumps";
 import { PRIMARY, stateConfig, statePath } from "../src/lib/model";
@@ -111,6 +112,13 @@ test("empty header search lists quick jumps and the page search keeps its submit
   const jumps = quickJumps(stateConfig());
   const markup = html(h(SearchBox, { id: "hs-q", mode: "header", jumps }));
   doesNotMatch(markup, /Jump to/);
+  const idleBox = { expanded: true, idle: true, options: jumps, active: -1, rows: [], query: "", setActive() {}, select() {} } as unknown as Parameters<typeof SearchResults>[0]["box"];
+  const idle = html(h(SearchResults, { id: "hs-q", box: idleBox }));
+  match(idle, /Jump to/);
+  match(idle, /class="sb-hint"/);
+  doesNotMatch(idle, /sb-all/);
+  equal((idle.match(/role="option"/g) ?? []).length, jumps.length);
+  match(source("components/search/SearchBox.tsx"), /box\.query\.trim\(\) \|\| box\.idle/);
   const page = html(h(SearchBox, { id: "s-q", mode: "page", jumps }));
   match(page, /type="submit"/);
   match(page, />Search<\/button>/);
@@ -174,4 +182,20 @@ test("where to vote stays exported from the layout module", () => {
   match(source("components/layout.tsx"), /export \{ WhereToVote \}/);
   match(source("components/tv/WhereToVote.tsx"), /export function WhereToVote/);
   deepEqual(quickJumps(stateConfig())[0].h, statePath(stateConfig()));
+});
+
+test("closing desktop search restores focus to the pill after it becomes visible", () => {
+  const header = source("components/search/HeaderSearch.tsx");
+  match(header, /restore\.current = true;\s*setOpen\(null\);/);
+  match(header, /useLayoutEffect\(\(\) => \{\s*if \(open === null && restore\.current\) \{\s*restore\.current = false;\s*pill\.current\?\.focus\(\);/);
+  doesNotMatch(header, /setOpen\(null\);\s*pill\.current\?\.focus\(\);/);
+});
+
+test("the open search field is never narrower than a usable input and arrow keys reopen quick links", () => {
+  match(css, /\.hs-pop\.hs-field\{top:0;right:0;width:max\(100%,min\(520px,calc\(100vw - 32px\)\)\)/);
+  match(source("components/search/useSearchBox.ts"), /intent === "move" && \(q \? status === "ready" : jumpList\.length > 0\)/);
+});
+
+test("drawer marks section matches as location rather than the current page", () => {
+  match(source("components/browser.tsx"), /path === href \? "page" : id && current === id && path !== "\/" \? "location" : undefined/);
 });

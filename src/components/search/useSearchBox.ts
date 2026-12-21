@@ -85,7 +85,7 @@ export function useSearchBox({ id, mode, initialQuery = "", jumps, onNavigate }:
     if (intent === "close") close();
     if (intent === "select") select(options[current]);
     if (intent === "submit") select();
-    if (intent === "move" && (q ? status === "ready" : idle)) {
+    if (intent === "move" && (q ? status === "ready" : jumpList.length > 0)) {
       setOpen(true);
       if (q) setTerm(q);
       const count = !q ? jumpList.length : term === q ? options.length : optionsFor(searchIndex(index, q, 16), q).length;

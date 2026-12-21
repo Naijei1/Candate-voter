@@ -93,7 +93,7 @@ export function SearchBox(props: Props) {
         )}
       </form>
       <p role="status" className={"sb-status" + (box.expanded ? " sr" : "")}>
-        {box.open && box.query.trim() ? statusText : ""}
+        {box.open && (box.query.trim() || box.idle) ? statusText : ""}
       </p>
       <SearchResults id={id} box={box} />
     </div>

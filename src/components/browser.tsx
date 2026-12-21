@@ -1,11 +1,11 @@
 "use client";
 import { Button, DropdownMenu, Icon, NavigationLink as Link, Sheet, SheetTrigger, Chevron } from "@/components/ui"; import { type SectionId, HOME_NAV, MOBILE_TAB_IDS, SECTIONS, sectionOf, PRIMARY, MORE, menuLabel } from "@/lib/client";
+import { MY_RACES } from "@/lib/model";
 import { usePathname } from "next/navigation"; import Script from "next/script";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { AccountMenu, useSession } from "@/components/auth"; import { YoursLink } from "@/components/tv/client/Follow"; import { openHeaderSearch } from "./search/HeaderSearch";
 const MOBILE_TABS = [{ ...HOME_NAV, id: "home" }, ...MOBILE_TAB_IDS.map(id => SECTIONS.find(item => item.id === id)!)];
 import { useKeyboardFlag, usePageviews, useVisits } from "@/lib/hooks";
-const MY_RACES = { label: "My races" };
 export function MobileNavigation() { const path = usePathname(); useKeyboardFlag();
   return (<nav className="tabbar hidden" aria-label="Sections">{MOBILE_TABS.map((tab) => (<Link data-block key={tab.id} href={tab.href} aria-current={path === tab.href ? "page" : path && sectionOf(path) === tab.id ? "location" : undefined}><Icon name={tab.icon} /><span>{tab.short}</span></Link>))}</nav>); }
 
@@ -33,8 +33,7 @@ export function AlertsButton() { const { signedIn } = useSession();
       <p className="al-lead">Follow a race or candidate. We email you when something new is posted:</p>
       <ul className="al-list"><li>New Federal Election Commission reports</li><li>New candidate filings</li><li>Certified results</li></ul>
       <p className="al-soon">Alerts on bills and new laws are coming next.</p>
-      <p><Button2 signedIn={signedIn} /></p></div>}/>); }
-function Button2({ signedIn }: { signedIn: boolean }) { return <Button variant="primary" size="sm" href={signedIn ? "/account" : "/sign-in"} fullWidth>{signedIn ? "My watchlist" : "Sign in to follow"}</Button>; }
+      <Button variant="primary" size="sm" href={signedIn ? "/account" : "/sign-in"} fullWidth>{signedIn ? "My watchlist" : "Sign in to follow"}</Button></div>}/>); }
 
 function useSectionInView(active: boolean): SectionId | null { const [inView, setInView] = useState<SectionId | null>(null); useEffect(() => {
     if (!active || !("IntersectionObserver" in window)) { setInView(null); return; } const nodes = SECTIONS.map((item) => document.getElementById(item.id)).filter((node): node is HTMLElement => Boolean(node));
@@ -49,7 +48,7 @@ export function PrimaryNav() { const pathname = usePathname() ?? "/"; const curr
 
 export function DrawerNav({ stateHref, stateName, whereToVote }: { stateHref: string; stateName: string; whereToVote: ReactNode }) {
   const path = usePathname() ?? "/"; const closeDrawer = useContext(DrawerClose); const current = sectionOf(path);
-  const cur = (href: string, id?: string) => (path === href || (id && current === id && path !== "/") ? "page" : undefined);
+  const cur = (href: string, id?: string) => (path === href ? "page" : id && current === id && path !== "/" ? "location" : undefined);
   return (
     <nav className="drawer" aria-label="All sections">
       <button type="button" className="dr-search" onClick={() => { closeDrawer?.(); openHeaderSearch(); }}><Icon name="search" size="sm" /><span>Search candidates, races, states</span></button>

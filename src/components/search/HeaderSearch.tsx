@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Icon, Sheet } from "@/components/ui";
 import { isSearchShortcut } from "@/lib/search/shortcut";
 import { loadIndex } from "@/lib/search/client";
@@ -18,6 +18,7 @@ export function HeaderSearch({ jumps }: { jumps?: Jump[] }) {
   const pill = useRef<HTMLButtonElement>(null);
   const showRef = useRef<() => void>(() => undefined);
   const closeRef = useRef<() => void>(() => undefined);
+  const restore = useRef(false);
   function show() {
     if (document.querySelector("dialog[open]:not(:has(#hs-q))")) return;
     setOpen(matchMedia("(max-width:760px)").matches ? "mobile" : "desktop");
@@ -25,9 +26,15 @@ export function HeaderSearch({ jumps }: { jumps?: Jump[] }) {
   }
   showRef.current = show;
   function close() {
+    restore.current = true;
     setOpen(null);
-    pill.current?.focus();
   }
+  useLayoutEffect(() => {
+    if (open === null && restore.current) {
+      restore.current = false;
+      pill.current?.focus();
+    }
+  }, [open]);
   closeRef.current = close;
   useEffect(() => {
     setMac(/Mac/.test(navigator.platform));
