@@ -1,8 +1,8 @@
-import { Section, PageShell, SourceFooter } from "@/components/layout"; import { Portrait, TextLink, NavigationLink as Link, PartyTag, WonTag, Icon } from "@/components/ui"; import { ReportButton } from "@/components/tv/client/Report";
-import { CommitteeRoles, CommitteeSourceLine, IncomingElsewhere, IncomingList, SocialLinks, SocialSourceLine, StatePick } from "@/components/tv/RaceCard";
+import { Section, PageShell, SourceFooter } from "@/components/layout"; import { Portrait, TextLink, PartyTag, Icon } from "@/components/ui"; import { ReportButton } from "@/components/tv/client/Report";
+import { CommitteeRoles, CommitteeSourceLine, SocialLinks, SocialSourceLine, StatePick } from "@/components/tv/RaceCard";
 import { ExtLink } from "@/components/tv/ExtLink";
-import { incomingFor, memberByBioguide } from "@/lib/officials"; import { dayLabel, stateConfig, statePath, initials, partyInfo } from "@/lib/model";
-import { currentKentuckyOfficeholders, KY_CONGRESSIONAL_ROSTER_SOURCE, kyStatewide, type StatewideOfficial, portraitFor, RESULTS_SOURCE, RESULTS_VISIBLE, winnerName, allRaces } from "@/lib/view";
+import { memberByBioguide } from "@/lib/officials"; import { dayLabel, stateConfig, statePath, initials, partyInfo } from "@/lib/model";
+import { currentKentuckyOfficeholders, KY_CONGRESSIONAL_ROSTER_SOURCE, kyStatewide, type StatewideOfficial, portraitFor, allRaces } from "@/lib/view";
 
 type Row = { key: string; bioguide: string; name: string; url: string; party: string; line: string; photo: string | null; race?: { href: string; title: string } | null };
 function Person({ row }: { row: Row }) { return (<li className="oh-card flex gap-4 items-start p-4 card">
@@ -14,13 +14,10 @@ export default function OfficeholdersPage() { const state = stateConfig(); const
   const raceFor = (fecIds: readonly string[]) => { const race = races.find((item) => item.people.some((person) => fecIds.includes(person.id))); return race ? { href: `/races/${race.raceId}`, title: race.title } : null; }; const members = currentKentuckyOfficeholders();
   const { senators, officers } = kyStatewide(); const senateRows: Row[] = senators.map(statewideRow); const houseRows: Row[] = members.filter((member) => member.office === "house").sort((a, b) => (a.district ?? 0) - (b.district ?? 0)).map((member) => ({ key: member.bioguide, bioguide: member.bioguide,
       name: member.name, url: member.url, party: member.party, line: `District ${member.district}. Term ends ${dayLabel(member.termEnd)}.`, photo: member.fecIds.map((id) => portraitFor(id)?.src).find(Boolean) ?? null, race: raceFor(member.fecIds), }));
-  const incoming = RESULTS_VISIBLE ? races.flatMap((race) => (winnerName(race.raceId) ? [{ race, name: winnerName(race.raceId) as string }] : [])) : []; return (<> <PageShell nested crumbs={[{ label: "Officeholders" }]} title="Officeholders" >
+  return (<> <PageShell nested crumbs={[{ label: "Officeholders" }]} title="Officeholders" >
         <p className="lede">Who holds office now. <TextLink href={statePath(state)}>Who is running</TextLink></p> <Section grouped headingId="o-s" title="U.S. Senate" ><ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{senateRows.map((row) => (<Person key={row.key} row={row} />))}</ul></Section>
         <Section grouped headingId="o-h" title="U.S. House" > <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{houseRows.map((row) => (<Person key={row.key} row={row} />))}</ul> <SourceFooter source><ExtLink href={KY_CONGRESSIONAL_ROSTER_SOURCE} icon>Congress legislators, current members</ExtLink></SourceFooter>
-          <SocialSourceLine /> <CommitteeSourceLine /> </Section> {incoming.length ? (<Section grouped headingId="o-i" title={<>Elected in {state.cycle}</>} > <ul className="flex flex-col rounded-none overflow-hidden"> {incoming.map(({ race, name }) => (<li key={race.raceId}>
-                  <Link data-block className="flex gap-4 items-center p-3 no-underline min-h-18" href={`/races/${race.raceId}`}> <span className="w-10 h-10 rounded-card grid place-items-center"><Icon name="ballot" size="sm" /></span>
-                    <span className="grow grid"><b>{name} <WonTag /></b><span>{race.title}</span></span> <Icon name="right" size="sm" /></Link></li>))} </ul> <SourceFooter source><ExtLink href={RESULTS_SOURCE.url} icon>{RESULTS_SOURCE.label}</ExtLink></SourceFooter> </Section>) : null}
-        <IncomingList delegation={incomingFor(state.code)} stateName={state.name} headingId="o-inc" /> <IncomingElsewhere /> <Section grouped headingId="o-w" title="Statewide offices" >
+          <SocialSourceLine /> <CommitteeSourceLine /> </Section> <Section grouped headingId="o-w" title="Statewide offices" >
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{officers.map((person) => (<Person key={person.id} row={statewideRow(person)} />))}</ul> <SourceFooter> Source:{" "}
             {[...new Map(officers.flatMap((person) => person.sources).map((source) => [source.url, source])).values()].map((source, index) => (<span key={source.url}>{index ? "; " : ""}<ExtLink href={source.url} icon>{source.name}</ExtLink></span>))}</SourceFooter> </Section>
         <Section grouped headingId="h-us" title="Members of Congress in every state" sub="Each state’s current U.S. Senators and Representatives." ><StatePick to="delegation" label="State" /></Section>

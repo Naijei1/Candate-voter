@@ -4,8 +4,8 @@ import { KY_ELECTION_CALENDAR as calendar, KY_BALLOT_SOURCES, federalRecordsFor,
 import { CountyPicker, DistrictPicker, SenateMap, CountyJump } from "@/components/tv/client/StatePickers"; import { ReportButton } from "@/components/tv/client/Report";
 import { Tabs } from "@/components/tv/client/Tabs";
 import { ExtLink } from "@/components/tv/ExtLink";
-import { RaceCards, RaceRow, candidateCount, ElectionStatus, DelegationList, FederalRaces, IncomingList, NewsSources, LocalGovernmentsSection } from "@/components/tv/RaceCard";
-import { dayLabel, longDayLabel, ELECTION_OFFICE_SOURCE, type FederalStateConfig, type FullStateConfig, countySlug, newsDirectory, MY_RACES_CRUMB } from "@/lib/model"; import { countyRegions, stateMap, outlineMap } from "@/lib/geo"; import { LOCAL_CATEGORIES, localOffices, incomingFor, delegationFor, governorOf, GOVERNORS_AS_OF, hasGovernorRecord } from "@/lib/officials";
+import { RaceCards, RaceRow, candidateCount, DelegationList, FederalRaces, NewsSources, LocalGovernmentsSection } from "@/components/tv/RaceCard";
+import { dayLabel, longDayLabel, ELECTION_OFFICE_SOURCE, type FederalStateConfig, type FullStateConfig, countySlug, newsDirectory, MY_RACES_CRUMB } from "@/lib/model"; import { countyRegions, stateMap, outlineMap } from "@/lib/geo"; import { LOCAL_CATEGORIES, localOffices, delegationFor, governorOf, GOVERNORS_AS_OF, hasGovernorRecord } from "@/lib/officials";
 
 type CalendarRow = { label: string; date: string; sourceUrl: string; sourceName: string; };
 function StateTitle({ code, name, title = name }: { code: string; name: string; title?: string; }) { return (<div className="flex flex-wrap items-center justify-between gap-4 mt-4"><div className="flex items-center gap-4 min-w-0"><PageHeader title={title} /></div><FollowButton type="jurisdiction" id={`state-${code}`} name={name} /></div>); }
@@ -30,9 +30,9 @@ export function CoveredState({ state }: { state: FullStateConfig; }) {
         return (<li key={category.id}><h3>{category.label}</h3><p>{offices.map((office) => office.name).join(" · ")}</p></li>);
       })} </ul> <NextNote>Official county clerk ballots, with everyone running.</NextNote>
     <LocalGovernmentsSection code={state.code} stateName={state.name} headingId="h-lg-ky" headingLevel={3} /></div>); return (<> <div className={`${wrapperClasses} page-root`}> <Crumbs items={[{ href: "/", label: "Home" }, MY_RACES_CRUMB, { label: `All ${state.name} races` }]} />
-      <StateTitle code={state.code} name={state.name} title={`All ${state.name} races`} /> <ElectionStatus />
+      <StateTitle code={state.code} name={state.name} title={`All ${state.name} races`} />
       <Tabs label="Map level" param="view" listClass="seg" tabs={[{ id: "statewide", label: "Statewide", panel: statewidePanel }, { id: "congressional", label: "Congressional", panel: congressional }, { id: "county", label: "County", panel: county }, { id: "local", label: "Local", panel: localPanel },]} />
-      <section className={sectionClasses} id="dates" aria-labelledby="h-dates"> <SectionHead id="h-dates" title={<>Key dates</>} action={<ExtLink className="viewall" href={state.results.official.href}>See official results</ExtLink>} />
+      <section className={sectionClasses} id="dates" aria-labelledby="h-dates"> <SectionHead id="h-dates" title={<>Key dates</>} />
         <ol>{rows.map((row) => (<li key={row.label} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-2.5 border-b border-white/[0.06]"><time className="font-medium text-(--ink)" dateTime={row.date}>{longDayLabel(row.date)}</time><span className="text-(--ink-2)">{row.label}</span></li>))}</ol> <SourceFooter> Source:{" "}
           {[...new Map(rows.map((row) => [row.sourceUrl, row])).values()].map((row, index) => (<span key={row.sourceUrl}>{index ? "; " : ""}<ExtLink href={row.sourceUrl} icon>{row.sourceName === "KY State Board of Elections" ? `${row.sourceName} calendar` : row.sourceName}</ExtLink></span>))}</SourceFooter>
       </section> <p className={pageFClasses}><ReportButton><Icon name="flag" size="sm" />Report an error</ReportButton><TextLink href="/sources#coverage">Coverage status</TextLink></p></div> </>); }
@@ -49,7 +49,7 @@ export async function FederalState({ state }: { state: FederalStateConfig; }) {
         {hasGovernorRecord(governor) ? (<SourceFooter id="governor"> Governor: <b>{governor.name}</b> ({governor.party}), in office since {dayLabel(governor.inOfficeSince ?? governor.termStart ?? GOVERNORS_AS_OF)}. Source:{" "}
           <ExtLink href={governor.sources[0]?.url ?? "https://www.nga.org/governors/"} icon>National Governors Association</ExtLink> , checked {dayLabel(GOVERNORS_AS_OF)}. </SourceFooter>) : null}
         <SourceFooter>District lines:{" "}<ExtLink href="https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html" icon>U.S. Census Bureau</ExtLink></SourceFooter>
-        <p><ExtLink className={"ui-btn ui-btn--ghost ui-btn--sm"} href={state.voterInfo.href} icon>Where to vote: {state.voterInfo.label}</ExtLink></p></div> </div> <DelegationList delegation={delegation} stateName={name} /> <IncomingList delegation={incomingFor(code)} stateName={name} />
+        <p><ExtLink className={"ui-btn ui-btn--ghost ui-btn--sm"} href={state.voterInfo.href} icon>Where to vote: {state.voterInfo.label}</ExtLink></p></div> </div> <DelegationList delegation={delegation} stateName={name} />
     <FederalRaces records={records} stateName={name} cycle={state.cycle} /> <section className="sec" aria-labelledby="h-local" id="local">
       <SectionHead id="h-local" title={<>Local offices</>} sub={<>The offices {name} voters elect close to home.</>} action={<ViewAll href="#local">All local offices</ViewAll>} />
       {offices.length ? (<ul className="grid md:grid-cols-2 gap-3 mt-5" role="list"> {LOCAL_CATEGORIES.map((category) => {

@@ -30,8 +30,6 @@ export function Empty({ title, children, action }: { title: string; children?: R
       {action}</div> ); }
 export function NextNote({ children, className }: { children: ReactNode; className?: string }) { return (<p className={`next-note${className ? ` ${className}` : ""}`}>
       <span className="eyebrow">Coming next</span><span>{children}</span></p> ); }
-export function WonTag() { return <span className="won">Won</span>; }
-
 export type SheetProps = { open: boolean; onClose: () => void; title: string; children: ReactNode; side?: "right" | "top" | "center"; className?: string; };
 export function Chevron() { return <svg className="chev" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>; }
 export function usePresence(open: boolean, ms = 120) { const [mounted, setMounted] = useState(open); useEffect(() => { if (open) { setMounted(true); return; } if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setMounted(false); return; } const timer = setTimeout(() => setMounted(false), ms); return () => clearTimeout(timer); }, [open, ms]); return { mounted: open || mounted, state: open ? "open" : "closed" } as const; }

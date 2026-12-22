@@ -1,8 +1,8 @@
 import { Disclosure } from "@/components/blocks";
-import { PageHeader, SourceFooter } from "@/components/layout"; import { Button, DropdownMenu, Icon, TextLink, NavigationLink as Link, Crumbs, Face, PartyTag, WonTag } from "@/components/ui";
+import { PageHeader, SourceFooter } from "@/components/layout"; import { Button, DropdownMenu, Icon, TextLink, NavigationLink as Link, Crumbs, Face, PartyTag } from "@/components/ui";
 import { ReactNode } from "react"; import { ReportButton } from "@/components/tv/client/Report";
 import { ExtLink } from "@/components/tv/ExtLink"; import { FundingBar, fundingCoverage, FundingKey } from "@/components/tv/money"; import { money as formatMoney, shortMoney, MY_RACES_CRUMB, lastName, dayLabel, stateConfig } from "@/lib/model";
-import { profileFor, pairedStances, type Stance, isWinner, newsForRace, backgroundParts, isHouseVote, voteChoice, type PersonView, type RaceView, outsideFor, recordNote } from "@/lib/view";
+import { profileFor, pairedStances, type Stance, newsForRace, backgroundParts, isHouseVote, voteChoice, type PersonView, type RaceView, outsideFor, recordNote } from "@/lib/view";
 
 function compareHref(race: RaceView, a: string, b: string): string { return `/races/${race.raceId}/compare?a=${a}&b=${b}`; }
 function StanceCell({ stance }: { stance: Stance }) { const vote = isHouseVote(stance) ? voteChoice(stance.text) : null; return (<> <p className="pt font-semibold"> {isHouseVote(stance) ? (<><span className="inline-block font-bold p-3 rounded-card mb-1">House vote</span>{" "}</>) : null} {stance.text} </p>
@@ -22,7 +22,7 @@ export async function Comparison({ race, pair }: { race: RaceView; pair: [Person
       <Crumbs items={[{ href: "/", label: "Home" }, MY_RACES_CRUMB, { href: `/races/${race.raceId}`, label: race.title }, { label: "Compare" }]} /> <PageHeader title={`Compare ${lastName(a.name)} and ${lastName(b.name)}`} />
       {race.people.length > 2 ? (<div className="flex flex-wrap gap-3 my-4"><Swap race={race} person={a} other={b} side="a" /><Swap race={race} person={b} other={a} side="b" /></div>) : null} <div className="card mt-8"> <div className={crowClasses}>
           <div className="font-bold muted" aria-hidden="true" /> {pair.map((person) => (<div className="flex items-center justify-between gap-2" key={person.id}> <Link data-block href={`/candidates/${person.id}`}> <Face person={person} size="lg" eager />
-                <span><b>{person.name}</b><span className="muted flex gap-2 items-center flex-wrap"><PartyTag party={person.party} size="sm" /> {person.role}{isWinner(race.raceId, person.name) ? <WonTag /> : null}</span></span></Link></div>))}</div> </div> <Block id="c-overview" title="Background">
+                <span><b>{person.name}</b><span className="muted flex gap-2 items-center flex-wrap"><PartyTag party={person.party} size="sm" /> {person.role}</span></span></Link></div>))}</div> </div> <Block id="c-overview" title="Background">
         <Row label="Filed to run" pair={pair} cell={(person) => person.filing ? (<>{person.filing.label} ·{" "}<ExtLink href={person.filing.url} icon label={`filing for ${person.name}`}>{state.filings.name}</ExtLink></>) : (<span className="missing-record">Not in our records</span>) } />
         <Row label="Experience" pair={pair} cell={(person) => <Background person={person} />} /> </Block> {both.length + onlyA.length + onlyB.length > 0 ? (<Block id="c-issues" title="Issues">
           {both.map((row) => (<Row key={row.issue.id} label={row.issue.label} pair={pair} cell={(person) => <StanceCell stance={(person.id === a.id ? row.a : row.b)!} />} />))} {( [ [a, onlyA, "a"], [b, onlyB, "b"], ] as const ).map(([person, rows, side]) =>

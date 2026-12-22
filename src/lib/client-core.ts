@@ -1,5 +1,6 @@
 import directory from "../../data/client-directory.json";
 import { STATE_NAMES } from "./state-names";
+import { versioned } from "./hero-version";
 import type { PostalCode } from "./region";
 import { normalizeRegionId, seatCounts, senateClasses, displayZone } from "./region";
 import type { IconName } from "@/components/ui";
@@ -111,7 +112,9 @@ export async function loadFollows(device: () => Target[], signal: AbortSignal, o
   for (const item of device()) { if (signal.aborted) break; if (!parseFollowId(item.targetId) || follows.some(matches(item))) { onMerged?.(item); continue; } const failure = await writeFollow(item, true); if (!failure) { follows.push(item); onMerged?.(item); } else { error = failure; break; } } return { follows, error }; }
 export function countySlug(name: string): string { return name.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
 
-export const heroPoster = withBasePath("/video/vote-hero-poster.webp");
-export const smallHeroPoster = withBasePath("/video/vote-hero-poster-800.webp");
+export const heroPoster = versioned(withBasePath("/video/vote-hero-poster.webp"));
+export const smallHeroPoster = versioned(withBasePath("/video/vote-hero-poster-800.webp"));
 export const heroPosterSet = `${smallHeroPoster} 800w, ${heroPoster} 1600w`;
+export const heroWebm = versioned(withBasePath("/video/vote-hero.webm"));
+export const heroMp4 = versioned(withBasePath("/video/vote-hero.mp4"));
 

@@ -5,7 +5,7 @@ import type {ZipLookupPayload} from "@/lib/client-core";
 import {ZipFinder} from "../ZipFinder";
 import { type StateRow as GeoState } from "@/components/tv/client/StatesMap";
 import { ExtLink } from "@/components/tv/ExtLink"; import { Portrait, Chip, NavigationLink as Link, Select, TextLink, Tabs as UiTabs } from "@/components/ui";
-import { type GeoRegion } from "@/lib/region"; import { mapLevels, countySlug, withBasePath, heroPoster, heroPosterSet } from "@/lib/client"; import type { HomePerson, MapOfficer, ElectionMapData } from "@/lib/view";
+import { type GeoRegion } from "@/lib/region"; import { mapLevels, countySlug, heroPoster, heroPosterSet, heroWebm, heroMp4 } from "@/lib/client"; import type { HomePerson, MapOfficer, ElectionMapData } from "@/lib/view";
 import { useRef, useState, useEffect, useId, useCallback, type ReactNode } from "react";
 
 import { type Level, useFilm, useOffscreen } from "@/lib/hooks";
@@ -15,7 +15,7 @@ function People({ rows, columns }: { rows: readonly (HomePerson | MapOfficer)[];
 function Person({ person }: { person: HomePerson | MapOfficer }) {
   const info = <>{person.photo && <Portrait className="portrait w-10 h-10 rounded-ui" src={person.photo} alt="" width={40} />}
     <span>{"office" in person && <span className="muted block">{person.office}</span>}<b>{person.name}</b>
-      <span className={`pt font-semibold ${person.party}`}>{person.partyTag}</span></span>{"won" in person && person.won && <span className="won">Won</span>}</>;
+      <span className={`pt font-semibold ${person.party}`}>{person.partyTag}</span></span></>;
   return <li className="flex items-center gap-3 p-3">{"href" in person ? <Link data-block className="flex items-center gap-3" href={person.href}>{info}</Link> : info}</li>;
 }
 export { zipSelection } from "@/lib/hooks";
@@ -97,8 +97,8 @@ export function HeroFilm({ targetId }: { targetId: string }) {
   return <div className="hero-film" data-ready={(load && ready) || undefined} aria-hidden="true">
     <img className="hero-poster" src={heroPoster} srcSet={heroPosterSet} sizes="100vw" width={1600} height={900} decoding="async" alt="" fetchPriority="high" />
     {load && <video ref={videoRef} onCanPlay={() => setReady(true)} onLoadStart={() => setReady(false)} muted loop playsInline preload="none" disablePictureInPicture disableRemotePlayback>
-      <source src={withBasePath("/video/vote-hero.webm")} type="video/webm" />
-      <source src={withBasePath("/video/vote-hero.mp4")} type="video/mp4" />
+      <source src={heroWebm} type="video/webm" />
+      <source src={heroMp4} type="video/mp4" />
     </video>}
   </div>;
 }

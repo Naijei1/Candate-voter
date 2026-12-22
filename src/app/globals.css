@@ -14,8 +14,8 @@ a:hover{color:var(--ink);text-decoration-color:currentColor} .muted,.sec-sub,.le
 .entity,.ruled-l>li,.plain-list>li,.disc,.nlite li{padding-block:16px;border-bottom:1px solid var(--line-hdr)} .entity-title a,.viewall,.drawer a,.directory :is(a,button){display:inline-flex;align-items:center;gap:6px;min-height:44px}
 .mstats dt,.stats dt{font-size:14px;color:var(--ink-2)}.mstats .num,.stats dd{font-size:clamp(20px,3vw,30px);font-weight:600;letter-spacing:-.025em} .card,.empty,.composer,.map-panel,.comparison,dialog{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--spec);color:var(--ink)}
 .card,.empty{padding:clamp(16px,2vw,24px)}.empty-t,.question{font-size:18px;font-weight:600} .composer{max-width:860px;min-width:0}.composer article{padding-bottom:16px}.composer form{align-items:center}
-.citation,.won,.ptag,.ui-badge,.ui-chip-n{display:inline-flex;align-items:center;gap:6px;border-radius:var(--r);padding:3px 8px;background:var(--ctl);font-size:14px;font-weight:600}
-.citation{font-variant-numeric:tabular-nums;color:var(--link)}.citation:hover{background:var(--ctl-h)}.won{flex-shrink:0;white-space:nowrap;color:var(--ok)}
+.citation,.ptag,.ui-badge,.ui-chip-n{display:inline-flex;align-items:center;gap:6px;border-radius:var(--r);padding:3px 8px;background:var(--ctl);font-size:14px;font-weight:600}
+.citation{font-variant-numeric:tabular-nums;color:var(--link)}.citation:hover{background:var(--ctl-h)}
 .ui-btn,.ui-select,.ui-input-wrap,.ui-tab,.ui-menu-item{display:inline-flex;align-items:center;gap:8px;min-height:44px;min-width:0;max-width:100%;border-radius:var(--r);padding:8px 14px;transition:background-color var(--t),border-color var(--t),color var(--t),box-shadow var(--t)}
 .ui-btn,.ui-tab{justify-content:center;font-size:15px;font-weight:600;line-height:1.3}.ui-btn--sm{font-size:14px}.ui-btn--lg{min-height:48px;padding-inline:20px}
 .ui-btn--secondary,.ui-select,.ui-input-wrap{background:var(--ctl);border:1px solid var(--line-ctl);color:var(--ink)} :is(.ui-btn--secondary,.ui-select,.ui-input-wrap):hover{background:var(--ctl-h);border-color:var(--line-ctl-h)}

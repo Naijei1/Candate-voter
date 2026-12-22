@@ -9,7 +9,7 @@ import { ExtLink } from "@/components/tv/ExtLink";
 
 function Face({ person }: { person: HomePerson }) {
   return <div className="cmp-face"><span className={`portrait grid place-items-center w-16 h-16 rounded-ui overflow-hidden ${person.party}`}>{person.photo ? <Portrait src={person.photo} alt="" width={64} /> : <span className="ini">{initials(person.name)}</span>}</span>
-    <div className="min-w-0"><p className="font-semibold"><TextLink href={person.href}>{person.name}</TextLink></p><p className={`pt sm font-semibold ${person.party}`}>{person.partyTag}{person.won ? <span className="won">Won</span> : null}</p></div></div>;
+    <div className="min-w-0"><p className="font-semibold"><TextLink href={person.href}>{person.name}</TextLink></p><p className={`pt sm font-semibold ${person.party}`}>{person.partyTag}</p></div></div>;
 }
 function Said({ who, side }: { who: string; side: CompareSide }) {
   return <div className="cmp-said"><span className="cmp-who">{who}</span>{side ? <p>{side.text}. <ExtLink href={side.source.url}>Source</ExtLink></p> : <p className="cmp-none">No statement from {who} in our records.</p>}</div>;
@@ -34,9 +34,9 @@ export function ComparePreview({ issues, races, initial }: { issues: Array<{ id:
       <SelectMenu label="Race" id={`${base}-race`} value={race.raceId} onChange={value => {
         const next = races.find(row => row.raceId === value)!; setRaceId(next.raceId); setA(next.people[0].id); setB(next.people[1].id);
       }} options={races.map(row => ({ value: row.raceId, label: row.title }))} />
-      <SelectMenu label="First candidate" id={`${base}-a`} value={a.id} onChange={setA} options={race.people.map(p => ({ value: p.id, label: p.name, hint: p.won ? `${p.partyTag} · Won` : p.partyTag, tone: `pt ${p.party}`, disabled: p.id === b.id }))} />
+      <SelectMenu label="First candidate" id={`${base}-a`} value={a.id} onChange={setA} options={race.people.map(p => ({ value: p.id, label: p.name, hint: p.partyTag, tone: `pt ${p.party}`, disabled: p.id === b.id }))} />
       <span className="vs font-semibold sm:pb-3" aria-hidden="true">VS</span>
-      <SelectMenu label="Second candidate" id={`${base}-b`} value={b.id} onChange={setB} options={race.people.map(p => ({ value: p.id, label: p.name, hint: p.won ? `${p.partyTag} · Won` : p.partyTag, tone: `pt ${p.party}`, disabled: p.id === a.id }))} />
+      <SelectMenu label="Second candidate" id={`${base}-b`} value={b.id} onChange={setB} options={race.people.map(p => ({ value: p.id, label: p.name, hint: p.partyTag, tone: `pt ${p.party}`, disabled: p.id === a.id }))} />
     </div>
     <div key={[raceId, a.id, b.id].join(":")} className="pane-in" aria-live="polite">
       <div className="comparison card cmp">
