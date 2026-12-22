@@ -53,7 +53,8 @@ const banned: RegExp[] = [
   /class="won"/,
   />Won</,
   /· Won/,
-  /\bwinners?\b/i,
+  /\b(?:2026|election|primary|race|general|senate|house|projected|certified)\s+winners?\b/i,
+  /\bwinners?\s+(?:of|in)\s+(?:the\s+)?(?:2026\s+)?(?:election|primary|race|general|senate|house)\b/i,
   /Election over/,
   /It is over\./,
   /See official results/,
@@ -112,6 +113,14 @@ describe("no election results in the UI", () => {
       for (const pattern of banned) assert.doesNotMatch(out, pattern, `${path} matched ${pattern}`);
     });
   }
+
+  it("bans election-result winner phrases and allows award headlines", () => {
+    const hits = (text: string) => banned.some(pattern => pattern.test(text));
+    assert.equal(hits("Guthrie Announces Winners of 2026 Congressional App Challenge"), false);
+    for (const phrase of ["plus 2026 winners", "election winner", "winner of the 2026 Senate race"]) {
+      assert.equal(hits(phrase), true, phrase);
+    }
+  });
 
   it("races to watch reasons are neutral seat facts", () => {
     const cards = racesToWatch();
