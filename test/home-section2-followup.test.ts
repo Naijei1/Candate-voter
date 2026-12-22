@@ -74,7 +74,7 @@ test("hero fix is CSS-only", () => {
 });
 
 test("news uses real feed and motion group", () => {
-  match(news, /await newsFeed\(\)/);
+  match(news, /await newsFeed\(\{ visible: false \}\)/);
   match(news, /<MotionGroup/);
   match(news, /dir="l"/);
   match(news, /dir="r"/);

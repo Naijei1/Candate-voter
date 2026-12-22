@@ -8,7 +8,9 @@ Object.assign(globalThis, { React });
 import { renderToPipeableStream } from "react-dom/server";
 import { HERO_VIDEO_VERSION, HERO_OG_IMAGE, versioned } from "@/lib/hero-version";
 import { heroPoster, smallHeroPoster, heroPosterSet, heroWebm, heroMp4 } from "@/lib/client-core";
-import { racesToWatch, zipRaceIndex } from "@/lib/view";
+import { racesToWatch, zipRaceIndex, visibleNews } from "@/lib/view";
+import snapshot from "../data/ky-news-snapshot.json";
+import resultHeadlines from "../data/ky-result-headlines.json";
 
 type PageProps = { params: Promise<object>; searchParams: Promise<object> };
 type PageModule = { default: (props: PageProps) => ReactNode | Promise<ReactNode> };
@@ -22,12 +24,12 @@ function html(node: ReactNode): Promise<string> {
   });
 }
 
-async function page(load: () => Promise<unknown>, params: object = {}): Promise<string> {
+async function page(load: () => Promise<unknown>, params: object = {}, searchParams: object = {}): Promise<string> {
   const { default: Page } = (await load()) as PageModule;
-  return html(await Page({ params: Promise.resolve(params), searchParams: Promise.resolve({}) }));
+  return html(await Page({ params: Promise.resolve(params), searchParams: Promise.resolve(searchParams) }));
 }
 
-const pages: Array<[string, () => Promise<unknown>, object?]> = [
+const pages: Array<[string, () => Promise<unknown>, object?, object?]> = [
   ["/", () => import("@/app/page")],
   ["/races", () => import("@/app/races/page")],
   ["/candidates", () => import("@/app/candidates/page")],
@@ -42,6 +44,9 @@ const pages: Array<[string, () => Promise<unknown>, object?]> = [
   ["/states/oh", () => import("@/app/states/[state]/page"), { state: "oh" }],
   ["/officeholders", () => import("@/app/officeholders/page")],
   ["/ask", () => import("@/app/ask/page")],
+  ["/news", () => import("@/app/news/page")],
+  ["/races/2026-house-KY-06?tab=news", () => import("@/app/races/[raceId]/page"), { raceId: "2026-house-KY-06" }, { tab: "news" }],
+  ["/candidates/H6KY06184", () => import("@/app/candidates/[candidateId]/page"), { candidateId: "H6KY06184" }],
 ];
 
 const banned: RegExp[] = [
@@ -101,9 +106,9 @@ describe("hero video cache-bust", () => {
 });
 
 describe("no election results in the UI", () => {
-  for (const [path, load, params] of pages) {
+  for (const [path, load, params, searchParams] of pages) {
     it(`${path} shows no result copy`, async () => {
-      const out = await page(load, params);
+      const out = await page(load, params, searchParams);
       for (const pattern of banned) assert.doesNotMatch(out, pattern, `${path} matched ${pattern}`);
     });
   }
@@ -131,5 +136,27 @@ describe("no election results in the UI", () => {
     const senate = await page(() => import("@/app/races/[raceId]/page"), { raceId: "2026-senate-KY" });
     assert.match(senate, /No incumbent on the ballot\./);
     assert.match(senate, /Andy Barr/);
+  });
+
+  it("filters election-result headlines from the snapshot and news UI", async () => {
+    const resultCopy = /\bwins?\b|\bdefeat|\bvictory\b|re-elected|concede/i;
+    const titles = resultHeadlines.items.map(item => item.title);
+    assert.equal(titles.length, 5);
+    for (const title of titles) assert.ok(snapshot.some(item => item.title === title), title);
+    const shown = visibleNews(snapshot, { visible: false });
+    for (const title of titles) assert.equal(shown.some(item => item.title === title), false, title);
+    const surfaces = await Promise.all([
+      page(() => import("@/app/page")),
+      page(() => import("@/app/news/page")),
+      page(() => import("@/app/races/[raceId]/page"), { raceId: "2026-house-KY-06" }, { tab: "news" }),
+      page(() => import("@/app/candidates/[candidateId]/page"), { candidateId: "H6KY06184" }),
+    ]);
+    for (const out of surfaces) {
+      assert.doesNotMatch(out, resultCopy);
+      for (const title of titles) {
+        assert.equal(out.includes(title), false, title);
+        assert.equal(out.includes(title.replace(/^Commentary:\s*/i, "")), false, title);
+      }
+    }
   });
 });

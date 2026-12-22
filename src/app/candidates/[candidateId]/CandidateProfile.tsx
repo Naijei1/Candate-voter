@@ -7,7 +7,7 @@ import { FundingBlock } from "@/components/tv/money"; import { VoteRecord } from
 
 type Fact = ReturnType<typeof personRecord>["facts"][number];
 function FactRow({ fact }: { fact: Fact }) { return (<div><dt>{fact.term}</dt><dd>{fact.text}{fact.muted ? (<>{" "}<span className="muted">{fact.muted}</span></>) : null}{fact.hint ? <span className="block mt-2 muted">{fact.hint}</span> : null}</dd></div>); }
-export async function CandidateProfile({ person }: { person: NonNullable<ReturnType<typeof loadPerson>> }) { const state = stateConfig(); const race = person.race; const record = personRecord(person); const rival = mainRival(race, person.id); const news = await newsForPerson(person.id);
+export async function CandidateProfile({ person }: { person: NonNullable<ReturnType<typeof loadPerson>> }) { const state = stateConfig(); const race = person.race; const record = personRecord(person); const rival = mainRival(race, person.id); const news = await newsForPerson(person.id, { visible: false });
   const others = race.people.filter((row) => row.id !== person.id); const social = record.profile.social; const campaignLinks = social.filter((row) => row.kind === "campaign"); const officeLinks = social.filter((row) => row.kind === "office"); const website = record.profile.website;
   const hasLinks = Boolean(website) || social.length > 0; const surname = lastName(person.name); const facts = record.facts.filter((fact) => !/^House vote/.test(fact.term));
   const keyFact = facts.find((fact) => fact.term === "Public service") ?? facts.find((fact) => fact.term === "Career") ?? facts[0] ?? null; const moreFacts = facts.filter((fact) => fact !== keyFact); const factSources = [ ...new Map( [

@@ -54,7 +54,7 @@ export function HomeCompare({ lead = true }: { lead?: boolean }) { const state =
   return (<section className={lead ? "home-sec" : "mt-6"} id="compare" aria-labelledby="h-compare"> <div className="wrap">
         {lead ? (<SectionLead id="h-compare" title="Compare two candidates" more={{ href: section("compare").href, label: "Compare any two" }}>Five issues, two candidates, side by side, with a source on every line.</SectionLead>) : (<h2 id="h-compare" className="sr">Compare two candidates</h2>)}
         <ComparePreview issues={data.issues} races={data.races} initial={initial} /></div></section>); }
-export async function HomeNews() { const items = await newsFeed(); const top = items.slice(0, 10); const rest = items.slice(10, 20); const low = rest.length >= 4 ? rest : [...items].reverse().slice(0, 10);
+export async function HomeNews() { const items = await newsFeed({ visible: false }); const top = items.slice(0, 10); const rest = items.slice(10, 20); const low = rest.length >= 4 ? rest : [...items].reverse().slice(0, 10);
   return <section id="news" className="home-sec bg-band" aria-labelledby="h-news"><div className="wrap"><SectionLead id="h-news" title="News" more={{ href: "/news", label: "All headlines" }}>Statements from the candidates’ offices and reporting on the races. Each card opens the original.</SectionLead></div>
     {items.length ? <MotionGroup className="nb"><NewsBelt items={top} dir="l" label="Latest headlines" render={item => <BigCard item={item} />} /><NewsBelt items={low} dir="r" label="More headlines" render={item => <SmallCard item={item} />} /></MotionGroup>
       : <div className="wrap"><p className="muted">No headlines in our records.</p></div>}</section>; }
