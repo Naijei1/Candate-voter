@@ -53,8 +53,14 @@ const banned: RegExp[] = [
   /class="won"/,
   />Won</,
   /· Won/,
-  /\b(?:2026|election|primary|race|general|senate|house|projected|certified)\s+winners?\b/i,
-  /\bwinners?\s+(?:of|in)\s+(?:the\s+)?(?:2026\s+)?(?:election|primary|race|general|senate|house)\b/i,
+  />\s*Winners?\s*</,
+  /\bWinners?:/,
+  /class="[^"]*\bwinner/,
+  /\bdeclared\s+(?:the\s+)?winners?\b/i,
+  /\bthe\s+winner\s+is\b/i,
+  /\b(?:election|primary|race|general|senate|house|projected|certified|democrat(?:ic)?|republican|gop|kentucky|ky-\d+)\s+winners?\b/i,
+  /\b2026\s+winners?\b(?!\s+of\s+(?:the\s+)?Congressional App Challenge)/i,
+  /\bwinners?\s+(?:of|in)\s+[^.!?\n]{0,40}\b(?:election|primary|race|general|senate|house|district)\b/i,
   /Election over/,
   /It is over\./,
   /See official results/,
@@ -116,8 +122,10 @@ describe("no election results in the UI", () => {
 
   it("bans election-result winner phrases and allows award headlines", () => {
     const hits = (text: string) => banned.some(pattern => pattern.test(text));
-    assert.equal(hits("Guthrie Announces Winners of 2026 Congressional App Challenge"), false);
-    for (const phrase of ["plus 2026 winners", "election winner", "winner of the 2026 Senate race"]) {
+    for (const phrase of ["Guthrie Announces Winners of 2026 Congressional App Challenge", "2026 winners of the Congressional App Challenge"]) {
+      assert.equal(hits(phrase), false, phrase);
+    }
+    for (const phrase of ["plus 2026 winners", "election winner", "winner of the 2026 Senate race", "Winner: Jane Doe", "declared the winner", ">Winner<", 'class="winner"', "winner of Kentucky's Senate race", "winner in the KY-06 race", "Republican winner", "Kentucky winners"]) {
       assert.equal(hits(phrase), true, phrase);
     }
   });
