@@ -1,4 +1,5 @@
-import { Button, Select, TextLink } from "@/components/ui";
+import { Button, TextLink } from "@/components/ui";
+import { SelectMenu } from "@/components/select-menu";
 import type { StateRow } from "@/components/tv/client/StatesMap";
 import type { useDistricts } from "@/lib/hooks";
 import type { ReactNode } from "react";
@@ -51,7 +52,7 @@ export function DistrictPanel({
   const selected = map.regions.find((region) => region.id === district);
   return (
     <>
-      <Select
+      <SelectMenu
         label="U.S. House district"
         value={district ?? ""}
         onChange={pick}
@@ -64,10 +65,11 @@ export function DistrictPanel({
         <div key={selected.id} className="pane-in space-y-3" aria-live="polite">
           {selected.href && <TextLink href={selected.href}>{selected.label} race</TextLink>}
           {selected.candidates.length ? (
-            <ul>
+            <ul className="zm-people" role="list">
               {selected.candidates.map((person) => (
                 <li key={person.id}>
-                  {person.name} · {person.party}
+                  <b>{person.name}</b>
+                  <span className="muted">{person.party}</span>
                 </li>
               ))}
             </ul>

@@ -1,7 +1,8 @@
 "use client";
 import { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback, type ReactNode } from "react";
 import { GeoMap } from "@/components/GeoMap";
-import { Button, Select, TextLink } from "@/components/ui";
+import { Button, TextLink } from "@/components/ui";
+import { SelectMenu } from "@/components/select-menu";
 import type { ShapeMap, StateRow } from "@/components/tv/client/StatesMap";
 import { useDistricts } from "@/lib/hooks";
 import { seatCounts } from "@/lib/region";
@@ -84,8 +85,8 @@ export function useZoom(id: string, rows: StateRow[], map: ShapeMap, initial: st
   return { id, rows, map, phase, selected, code, zoom, pick, district, back, dispatch, base, svg };
 }
 
-type Props = { model: ReturnType<typeof useZoom>; children: ReactNode; panel?: ReactNode; local?: boolean };
-export function ZoomMap({ model, children, panel, local }: Props) {
+type Props = { model: ReturnType<typeof useZoom>; children: ReactNode; panel?: ReactNode; local?: boolean; aside?: ReactNode };
+export function ZoomMap({ model, children, panel, local, aside }: Props) {
   const { id, rows, map, phase, selected, code, zoom, pick, district, back, dispatch, svg } = model;
   const row = rows.find((item) => item.code === selected);
   const arrived = phase === "state";
@@ -115,7 +116,7 @@ export function ZoomMap({ model, children, panel, local }: Props) {
       }}
     >
       <div className="min-w-0 lg:sticky lg:top-[84px] space-y-4">
-        <Select
+        <SelectMenu
           label="State"
           value={selected ?? ""}
           onChange={(code) => zoom(code)}
@@ -149,6 +150,7 @@ export function ZoomMap({ model, children, panel, local }: Props) {
             <p>Choose a state to explore its U.S. House districts.</p>
           )}
         </div>
+        {aside}
         <span className="sr" aria-live="polite">
           {arrived ? "Zoomed into " + row?.name : phase === "us" ? "Showing all 50 states" : ""}
         </span>

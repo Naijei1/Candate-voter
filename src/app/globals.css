@@ -379,4 +379,22 @@ dialog[open]::backdrop{opacity:1}
 .sm-opt small{margin-left:auto;flex:none;font-size:13px}
 .sm-check{flex:none;color:var(--accent-ink);visibility:hidden}.sm-opt[aria-selected=true] .sm-check{visibility:visible}
 @media(forced-colors:active){.sm-opt[data-active]{outline:2px solid Highlight}}
+.geo-key{display:grid;gap:10px;padding:16px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card)}
+.geo-key p,.geo-key ul{font-size:14px;color:var(--ink-2)}
+.geo-key ul{display:flex;flex-wrap:wrap;gap:8px 16px}
+.geo-key li{display:inline-flex;align-items:center;gap:8px}
+.geo-key i{flex:none;width:16px;height:16px;border:1px solid;border-radius:4px}
+.zm-people li{display:flex;flex-wrap:wrap;gap:4px 8px;padding-block:8px;border-bottom:1px solid var(--line)}
+.pick-w{max-width:360px}
+.race-row{display:flex;align-items:center;gap:16px;padding-block:16px}
+.race-row>.grow{min-width:0}
+.race-faces{display:flex;flex:none}
+.race-faces .face{width:32px;height:32px}
+.race-faces .face+.face{margin-left:-8px}
+@media(max-width:640px){.race-faces .face:nth-child(n+4){display:none}}
+.office-cats>li{padding:16px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card)}
+.office-cats h3{font-size:15px;margin-bottom:6px}
+.office-cats p{font-size:15px;color:var(--ink-2)}
+.geo-x svg[data-geo=district]{max-height:min(70svh,640px)}
+@media(min-width:1024px){.dlg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}.dlg>li{grid-template-columns:minmax(0,1fr)}}
 

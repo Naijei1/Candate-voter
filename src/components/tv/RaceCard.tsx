@@ -18,11 +18,11 @@ export function RaceCard({ person }: { person: PersonView }) {
     </Link>
   </li>;
 }
-export function RaceCards({ race }: { race: RaceView }) { return (<ul className="p-0 my-4 grid gap-3 md:grid-cols-2" role="list" aria-label={`Candidates for ${race.title}`}>{race.people.map((person) => (<RaceCard key={person.id} person={person} />))}</ul>); }
+export function RaceCards({ race }: { race: RaceView }) { return (<ul className="p-0 my-4 grid gap-3 md:grid-cols-2 md:auto-rows-fr" role="list" aria-label={`Candidates for ${race.title}`}>{race.people.map((person) => (<RaceCard key={person.id} person={person} />))}</ul>); }
 function count(n: number): string { return n === 1 ? "1 candidate" : `${n} candidates`; }
-export function RaceRow({ race, yours }: { race: RaceView; yours?: boolean }) { return <Link data-block className="flex flex-wrap gap-4 items-center py-4" href={`/races/${race.raceId}`}>
+export function RaceRow({ race, yours }: { race: RaceView; yours?: boolean }) { return <Link data-block className="race-row" href={`/races/${race.raceId}`}>
     <span className="grow"><b>{race.title}</b><span className="block muted">{count(race.people.length)}</span></span>
-    <span className="flex flex-wrap gap-1" aria-hidden="true">{race.people.map(person => <Face key={person.id} person={person} />)}</span> {yours && <b>Your district</b>}<Icon name="right" size="sm" /></Link>; }
+    <span className="race-faces" aria-hidden="true">{race.people.map(person => <Face key={person.id} person={person} />)}</span>{yours && <b>Your district</b>}<Icon name="right" size="sm" /></Link>; }
 export { count as candidateCount };
 export function FederalRaceRow({ race }: { race: FederalRace }) {
   return (<EntityCard as="li" href={`/races/${race.raceId}`} title={race.title} badge={<span className="sm">{race.empty ? "No FEC Form 2 filing in our records yet" : `${race.candidates.length} filed with the FEC`}</span>} >

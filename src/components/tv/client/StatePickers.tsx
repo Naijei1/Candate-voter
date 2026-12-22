@@ -1,7 +1,8 @@
 "use client";
 import { GeoMap } from "@/components/GeoMap";
 import { GeoExplorer, countyRegion, districtRegion, useGeoSelection } from "@/components/GeoExplorer";
-import { TextLink, Button, Select, Icon } from "@/components/ui";
+import { TextLink, Button, Icon } from "@/components/ui";
+import { SelectMenu } from "@/components/select-menu";
 import { countySlug, withBasePath } from "@/lib/client";
 import { useState, type ReactNode } from "react";
 import { ExtLink } from "@/components/tv/ExtLink";
@@ -16,12 +17,12 @@ export function ZoomBox({ children }: { children: ReactNode; }) {
       <Button variant="icon" type="button" aria-label="Zoom in" disabled={level === ZOOMS.length - 1} onClick={() => setLevel((n) => Math.min(n + 1, ZOOMS.length - 1))} ><Icon name="plus" /></Button>
       <Button variant="icon" type="button" aria-label="Zoom out" disabled={level === 0} onClick={() => setLevel((n) => Math.max(n - 1, 0))} ><Icon name="minus" /></Button></div></div>); }
 export type DistrictItem = { code: string; number: number; d: string; labelX: number; labelY: number; href: string; label: string; featured?: boolean; small?: boolean; };
-export function DistrictPicker({ postal, viewBox, title, districts, sets, after }: { postal: string; viewBox: string; title: string; districts: DistrictItem[]; sets: Record<string, ReactNode>; after?: ReactNode; }) {
-
+export function DistrictPicker({ postal, viewBox, title, districts, sets, after, headed, empty = <p>Candidates not in our records yet.</p> }: { postal: string; viewBox: string; title: string; districts: DistrictItem[]; sets: Record<string, ReactNode>; after?: ReactNode; headed?: boolean; empty?: ReactNode; }) {
   const regions = districts.map(row => ({ ...districtRegion(postal, row.code, row), href: row.href, featured: !!row.featured }));
   return <><GeoExplorer kind="district" idBase="house" label={title} viewBox={viewBox} regions={regions} initial={regions[0]?.id} param="district" selectLabel="U.S. House district" panel={id => {
     const region = regions.find(row => row.id === id);
-    return region && <><h3>{region.label}</h3>{sets[region.id.slice(3)] ?? <p>Candidates not in our records yet.</p>}</>; }} />{after}</>; }
+    const set = region && sets[region.id.slice(3)];
+    return region && <>{headed && set ? null : <h3>{region.label}</h3>}{set ?? empty}</>; }} />{after}</>; }
 export type CountyItem = { fips: string; name: string; d: string; x: number; y: number; districts: number[]; clerk: string | null; clerkUrl: string | null; };
 
 export function CountyPicker({ viewBox, counties, initial, statewide, rows, after, }: { viewBox: string; counties: CountyItem[]; initial: string; statewide: ReactNode; rows: Record<string, ReactNode>; after?: ReactNode; }) {
@@ -30,7 +31,7 @@ export function CountyPicker({ viewBox, counties, initial, statewide, rows, afte
   if (!county) return null;
   return (<><ZoomBox><GeoMap kind="county" idBase="counties" label="Counties" viewBox={viewBox} regions={counties.map(countyRegion)} selected={county.fips} onSelect={setFips} /></ZoomBox>{after}
     <div className="sec grid gap-12">
-      <div className="field"><Select label="County" id="cpick" value={county.fips} onChange={(value) => setFips(value)} options={[...counties.map((item) => ({ value: item.fips, label: item.name }))]} /></div>
+      <div className="pick-w"><SelectMenu label="County" id="cpick" value={county.fips} onChange={setFips} options={counties.map((item) => ({ value: item.fips, label: item.name }))} /></div>
       <div aria-live="polite"> <h2 className="sec-t">{county.name} County</h2>
         {county.clerk ? (<p className="mt-2">County clerk: {county.clerk}.{" "}{county.clerkUrl ? (<ExtLink href={county.clerkUrl} icon>Clerk’s website</ExtLink>) : null}</p>) : null}
         <p className="mt-2">{districtLine(county.districts)}</p>
@@ -40,7 +41,7 @@ export function CountyPicker({ viewBox, counties, initial, statewide, rows, afte
         <p className="mt-2"><TextLink href={`/local/${countySlug(county.name)}`}>Local offices in {county.name} County</TextLink></p></div></div> </>); }
 export function CountyJump({ counties, initial, label = "County" }: { counties: Array<{ name: string; slug: string; }>; initial?: string; label?: string; }) {
   const [slug, setSlug] = useState(initial ?? counties[0]?.slug ?? ""); return (<form className="flex flex-wrap items-end gap-3" onSubmit={(event) => { event.preventDefault(); if (slug) openCounty(slug); }} >
-    <div className="field"><Select label={label} value={slug} onChange={(value) => setSlug(value)} options={[...counties.map((county) => ({ value: county.slug, label: `${county.name} County` }))]} /></div>
+    <div className="pick-w"><SelectMenu label={label} value={slug} onChange={setSlug} options={counties.map((county) => ({ value: county.slug, label: `${county.name} County` }))} /></div>
     <Button variant="primary" type="submit">Open county</Button></form>); }
 export function SenateMap({ map }: { map: ShapeMap; }) {
   const [selected, select] = useGeoSelection("county", null); const county = map.regions.find(row => row.id === selected);

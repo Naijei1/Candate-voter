@@ -19,9 +19,10 @@ export function VoteRecord({ votes, first = 4, more = true }: { votes: readonly 
 function Member({ member }: { member: CongressMember }) { return (<li className={`grid gap-2 sm:grid-cols-2${partyClass(member.party)}`}> <b>{member.name}</b> <span>{seatLabel(member)} · {member.party}</span>
       <span className="sm">Term ends {dayLabel(member.termEnd)}</span> {member.url ? (<ExtLink href={member.url} icon>Official website</ExtLink>) : null} <SocialLinks name={member.name} social={member.social} />
       <CommitteeRoles bioguide={member.bioguide} name={member.name} /></li>); }
+export function counted(n: number, one: string, many: string): string { return n === 1 ? one : many; }
 export function DelegationList({ delegation, stateName, headingId = "h-dg" }: { delegation: Delegation; stateName: string; headingId?: string }) {
-  return (<Section grouped id="delegation" headingId={headingId} title={<>{stateName} in Congress now</>} sub={<>{delegation.senators.length} U.S. Senators and {delegation.representatives.length} U.S. Representatives serving today.</>} >
-      <ul className="ruled-l" role="list"> {delegation.senators.map((member) => (<Member key={member.bioguide} member={member} />))}
+  return (<Section grouped id="delegation" headingId={headingId} title={<>{stateName} in Congress now</>} sub={<>{delegation.senators.length} {counted(delegation.senators.length, "U.S. Senator", "U.S. Senators")} and {delegation.representatives.length} {counted(delegation.representatives.length, "U.S. Representative", "U.S. Representatives")} serving today.</>} >
+      <ul className="ruled-l dlg" role="list"> {delegation.senators.map((member) => (<Member key={member.bioguide} member={member} />))}
         {delegation.representatives.map((member) => (<Member key={member.bioguide} member={member} />))} {delegation.vacantDistricts.map((code) => (<li key={code} className="grid gap-2 sm:grid-cols-2">
             <b>{code === "00" ? "At-large seat" : `District ${Number(code)}`}</b> <span>No current member in our records.</span></li>))} </ul>
       <SourceFooter source><ExtLink href={CONGRESS_SOURCE.href} icon>{CONGRESS_SOURCE.name}</ExtLink>{" "}(public domain), checked {dayLabel(CONGRESS_SOURCE.retrievedAt.slice(0, 10))}.</SourceFooter>
