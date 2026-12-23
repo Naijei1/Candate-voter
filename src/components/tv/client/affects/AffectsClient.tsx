@@ -10,7 +10,7 @@ import type { Action, DetailKey, Household, Level, PlaceResult } from "@/lib/aff
 import { ActionCard } from "./ActionCard";
 import { Coverage } from "./Coverage";
 import { HouseholdForm } from "./HouseholdForm";
-import { LocationForm, locationMessage } from "./LocationForm";
+import { LocationForm, keptLookupMessage } from "./LocationForm";
 
 export function AffectsClient({ actions, checkedOn }: { actions: Action[]; checkedOn: string }) {
   const [zip, setZip] = useState("");
@@ -20,6 +20,7 @@ export function AffectsClient({ actions, checkedOn }: { actions: Action[]; check
   const [pending, setPending] = useState(false);
   const [level, setLevel] = useState<"all" | Level>("all");
   const [live, setLive] = useState("");
+  const [keptError, setKeptError] = useState<string | null>(null);
   const [stored, setStored] = useState(false);
   const ticket = useRef(0);
   const householdRef = useRef(household);
@@ -61,15 +62,17 @@ export function AffectsClient({ actions, checkedOn }: { actions: Action[]; check
   async function lookup() {
     const mine = ++ticket.current;
     setPending(true);
+    setKeptError(null);
     const next = await resolveAffectsPlace({ zip, street: street.trim() || undefined }).catch(() => ({ ok: false as const, reason: "unavailable" as const }));
     if (mine !== ticket.current) return;
     setPending(false);
     const prev = resultRef.current;
     if (!next.ok && prev?.ok) {
-      setLive(locationMessage(next, false));
+      setKeptError(keptLookupMessage(next, prev.place.zip));
       persist(prev, householdRef.current);
       return;
     }
+    setKeptError(null);
     setResult(next);
     persist(next, householdRef.current);
   }
@@ -95,13 +98,14 @@ export function AffectsClient({ actions, checkedOn }: { actions: Action[]; check
     setPending(false);
     setLevel("all");
     setStored(false);
+    setKeptError(null);
     setLive("Your details were deleted.");
     document.getElementById("aff-zip")?.focus();
   }
 
   return (
     <div className="wrap page-root detail-page aff">
-      <LocationForm zip={zip} street={street} pending={pending} result={result} onZip={setZip} onStreet={setStreet} onSubmit={() => void lookup()} />
+      <LocationForm zip={zip} street={street} pending={pending} result={result} keptError={keptError} onZip={setZip} onStreet={setStreet} onSubmit={() => void lookup()} />
       <HouseholdForm household={household} used={used} savedCount={savedCount} canDelete={canDelete} onChange={changeDetail} onDelete={wipe} />
       <section className="aff-results" aria-labelledby="aff-results-h">
         <div className="frame">

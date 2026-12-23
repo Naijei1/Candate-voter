@@ -6,14 +6,14 @@ import React, { type ReactNode } from "react";
 import { renderToPipeableStream } from "react-dom/server";
 import { ActionCard, StageBadge } from "../src/components/tv/client/affects/ActionCard";
 import { Coverage } from "../src/components/tv/client/affects/Coverage";
-import { locationMessage } from "../src/components/tv/client/affects/LocationForm";
+import { keptLookupMessage, LocationForm, locationMessage } from "../src/components/tv/client/affects/LocationForm";
 import { censusAddressPlaces, censusZipPlaces, clearAffectsZipCache } from "../src/lib/affects/census";
 import { resolveAffectsPlace } from "../src/lib/affects/actions";
 import { linkAffectsPlace } from "../src/lib/affects/links";
 import { buildAffectsActions, houseVoters, stageOf } from "../src/lib/affects/laws";
 import { rankActions } from "../src/lib/affects/rank";
 import { clearAffects, readAffects, writeAffects } from "../src/lib/affects/storage";
-import type { Action, AffectsPlace, NotesFile } from "../src/lib/affects/types";
+import type { Action, AffectsPlace, Household, NotesFile } from "../src/lib/affects/types";
 import notesFile from "../data/affects-me-notes.json";
 import profiles from "../data/ky-profiles.json";
 
@@ -454,6 +454,8 @@ test("S. 1071 stays narrow and agency duties stay off reader rows", () => {
   equal(note!.todo, undefined);
   equal(notes.notes.find((row) => row.bill === "S. 307")?.todo, undefined);
   equal(notes.notes.find((row) => row.bill === "S. 356")?.todo, undefined);
+  match(notes.notes.find((row) => row.bill === "S. 2")?.answer.text ?? "", /other than immigration enforcement and customs functions/);
+  match(notes.notes.find((row) => row.bill === "S. 2")?.who?.text ?? "", /other than immigration enforcement and customs functions/);
   match(notes.notes.find((row) => row.bill === "S. 2")?.effects?.[0]?.text ?? "", /other than immigration enforcement and customs functions/);
   match(notes.notes.find((row) => row.bill === "S. 307")?.why?.text ?? "", /Inspector General report found/);
   doesNotMatch(JSON.stringify(notes), /tracks and responds/);
@@ -478,4 +480,102 @@ test("zero House districts do not claim a split ZIP", async () => {
   const markup = await html(React.createElement(ActionCard, { action, household: {}, place }));
   match(markup, /Could not confirm/);
   doesNotMatch(markup, /more than one House district/);
+});
+
+const keptPlace: AffectsPlace = {
+  zip: "42025",
+  state: "KY",
+  precision: "address",
+  missing: [],
+  areas: {
+    county: [{ id: "21157", name: "Marshall County" }],
+    city: [{ id: "2105824", name: "Benton city" }],
+    school: [{ id: "2103810", name: "Marshall County School District" }],
+    stateSenate: [{ id: "21002", name: "State Senate District 2", number: "2" }],
+    stateHouse: [{ id: "21006", name: "State House District 6", number: "6" }],
+    congress: [{ id: "2101", name: "Congressional District 1", number: "1" }],
+  },
+};
+
+test("failed lookup after a successful one shows the error and keeps the earlier result", async () => {
+  const failed = { ok: false as const, reason: "invalid" as const };
+  const markup = await html(
+    React.createElement(LocationForm, {
+      zip: "42",
+      street: "",
+      pending: false,
+      result: { ok: true, place: keptPlace },
+      keptError: keptLookupMessage(failed, "42025"),
+      onZip() {},
+      onStreet() {},
+      onSubmit() {},
+    }),
+  );
+  match(markup, /Enter a 5-digit ZIP code/);
+  match(markup, /The results shown below are still for ZIP 42025/);
+  match(markup, /Marshall County/);
+  match(markup, /Benton city/);
+  doesNotMatch(markup, /Confirmed by street address/);
+  const client = readFileSync("src/components/tv/client/affects/AffectsClient.tsx", "utf8");
+  match(client, /setKeptError\(keptLookupMessage\(next, prev\.place\.zip\)\)/);
+  match(client, /keptError=\{keptError\}/);
+});
+
+test("a household edit made while a lookup is in flight is preserved", () => {
+  const memory = new Map<string, string>();
+  const store = {
+    getItem: (key: string) => memory.get(key) ?? null,
+    setItem: (key: string, value: string) => void memory.set(key, value),
+    removeItem: (key: string) => void memory.delete(key),
+  };
+  const householdRef: { current: Household } = { current: { work: "farming" } };
+  writeAffects({ place: keptPlace, household: householdRef.current }, store);
+  const captured = householdRef.current;
+  householdRef.current = { work: "farming", age: "65+" };
+  writeAffects({ place: keptPlace, household: householdRef.current }, store);
+  equal(readAffects(Date.now(), store)?.household.age, "65+");
+  equal(readAffects(Date.now(), store)?.household.work, "farming");
+  equal(captured.age, undefined);
+  const client = readFileSync("src/components/tv/client/affects/AffectsClient.tsx", "utf8");
+  match(client, /persist\(prev, householdRef\.current\)/);
+  match(client, /persist\(next, householdRef\.current\)/);
+});
+
+test("empty saves are dropped and blocked storage does not throw", () => {
+  const memory = new Map<string, string>([["tv-affects", "keep-me"]]);
+  const store = {
+    getItem: (key: string) => memory.get(key) ?? null,
+    setItem: (key: string, value: string) => void memory.set(key, value),
+    removeItem: (key: string) => void memory.delete(key),
+  };
+  writeAffects({ place: keptPlace, household: { work: "farming" } }, store);
+  writeAffects({ place: null, household: {} }, store);
+  equal(store.getItem("tv-affects"), null);
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    get() {
+      throw new Error("blocked");
+    },
+  });
+  try {
+    equal(readAffects(), null);
+    writeAffects({ place: keptPlace, household: {} });
+    clearAffects();
+  } finally {
+    if (previous) Object.defineProperty(globalThis, "localStorage", previous);
+    else delete (globalThis as { localStorage?: Storage }).localStorage;
+  }
+});
+
+test("privacy and location footer say ZIP and street go to Census", async () => {
+  const privacy = await page(() => import("../src/app/privacy/page"));
+  match(privacy, /optional Affects Me household details stay in this browser/);
+  match(privacy, /your ZIP code and any street address go through our server to the U.S. Census Bureau to match your districts/);
+  match(privacy, /We never save them on our server/);
+  match(privacy, /stored only in your browser for 90 days/);
+  doesNotMatch(privacy, /tv-affects/);
+  const affects = await page(() => import("../src/app/affects-me/page"));
+  match(affects, /Your ZIP code and any street address go through our server to the U.S. Census Bureau to match your districts/);
+  match(affects, /stored only in your browser for 90 days/);
 });

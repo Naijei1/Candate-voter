@@ -38,7 +38,20 @@ function dropAffects(store: Pick<Storage, "removeItem">) {
   }
 }
 
-export function readAffects(now = Date.now(), store: Pick<Storage, "getItem" | "removeItem"> | null = typeof localStorage === "undefined" ? null : localStorage): AffectsSaved | null {
+function browserStore(): Storage | null {
+  try {
+    if (typeof localStorage === "undefined") return null;
+    return localStorage;
+  } catch {
+    return null;
+  }
+}
+
+function isEmptySave(place: AffectsPlace | null, household: Household): boolean {
+  return place == null && !Object.values(household).some(Boolean);
+}
+
+export function readAffects(now = Date.now(), store: Pick<Storage, "getItem" | "removeItem"> | null = browserStore()): AffectsSaved | null {
   if (!store) return null;
   try {
     const raw = store.getItem(AFFECTS_KEY);
@@ -63,8 +76,12 @@ export function readAffects(now = Date.now(), store: Pick<Storage, "getItem" | "
   }
 }
 
-export function writeAffects(saved: Omit<AffectsSaved, "v" | "t"> & { t?: number }, store: Pick<Storage, "setItem"> | null = typeof localStorage === "undefined" ? null : localStorage): void {
+export function writeAffects(saved: Omit<AffectsSaved, "v" | "t"> & { t?: number }, store: Pick<Storage, "setItem" | "removeItem"> | null = browserStore()): void {
   if (!store) return;
+  if (isEmptySave(saved.place, saved.household)) {
+    dropAffects(store);
+    return;
+  }
   const payload: AffectsSaved = { v: 1, t: saved.t ?? Date.now(), place: saved.place, household: saved.household };
   try {
     store.setItem(AFFECTS_KEY, JSON.stringify(payload));
@@ -72,7 +89,7 @@ export function writeAffects(saved: Omit<AffectsSaved, "v" | "t"> & { t?: number
   }
 }
 
-export function clearAffects(store: Pick<Storage, "removeItem"> | null = typeof localStorage === "undefined" ? null : localStorage): void {
+export function clearAffects(store: Pick<Storage, "removeItem"> | null = browserStore()): void {
   if (!store) return;
   try {
     store.removeItem(AFFECTS_KEY);

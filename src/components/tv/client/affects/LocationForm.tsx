@@ -34,11 +34,16 @@ export function locationMessage(result: PlaceResult | null, pending: boolean): s
   return `Results for ZIP ${result.place.zip}.`;
 }
 
+export function keptLookupMessage(result: PlaceResult, zip: string): string {
+  return `${locationMessage(result, false)} The results shown below are still for ZIP ${zip}.`;
+}
+
 export function LocationForm({
   zip,
   street,
   pending,
   result,
+  keptError,
   onZip,
   onStreet,
   onSubmit,
@@ -47,12 +52,13 @@ export function LocationForm({
   street: string;
   pending: boolean;
   result: PlaceResult | null;
+  keptError?: string | null;
   onZip: (value: string) => void;
   onStreet: (value: string) => void;
   onSubmit: () => void;
 }) {
   const place = result?.ok ? result.place : null;
-  const message = locationMessage(result, pending);
+  const message = keptError || locationMessage(result, pending);
   return (
     <section className="frame aff-form">
       <div className="frame-b grid gap-4">
@@ -71,7 +77,7 @@ export function LocationForm({
             {pending ? "Looking…" : "Show my results"}
           </Button>
         </form>
-        {message && !pending ? <p aria-live="polite">{message}</p> : pending ? <p className="sr" aria-live="polite">{message}</p> : null}
+        {message && !pending ? <p aria-live="polite">{message}</p> : pending ? <p className="sr" aria-live="polite">{locationMessage(result, pending)}</p> : null}
       </div>
       {place ? (
         <div className="cells aff-areas">
@@ -90,7 +96,7 @@ export function LocationForm({
           <TextLink href={place.state === "KY" ? "/ballot" : `/states/${place.state.toLowerCase()}`}>See who is on your ballot</TextLink>
         </p>
       ) : null}
-      <p className="frame-f">Your street address goes through our server to the U.S. Census Bureau for matching. We do not save it.</p>
+      <p className="frame-f">Your ZIP code and any street address go through our server to the U.S. Census Bureau to match your districts. We never save them on our server. Your ZIP, matched district and area names, and optional household details are stored only in your browser for 90 days.</p>
     </section>
   );
 }
