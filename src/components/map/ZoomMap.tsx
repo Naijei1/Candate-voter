@@ -49,6 +49,8 @@ export function useZoom(id: string, rows: StateRow[], map: ShapeMap, initial: st
   }, [back, code]);
   const pick = (next: string) => {
     dispatch({ type: "PICK_DISTRICT", id: next });
+    const active = document.activeElement;
+    if (active instanceof Element && active.matches(":focus-visible") && active.closest("[data-geo]")) return;
     document.getElementById(id + "-heading")?.scrollIntoView({ block: "nearest" });
   };
   const initialized = useRef(false);
