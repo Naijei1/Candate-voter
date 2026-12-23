@@ -1,51 +1,53 @@
 import { Disclosure } from "@/components/blocks";
-import { PartyTag } from "@/components/ui";
+import { PartyTag, Portrait, TextLink } from "@/components/ui";
 import { DelegationFilter, type SeatItem } from "@/components/tv/client/DelegationFilter";
-import { CommitteeItems, CommitteeSourceLine, SocialSourceLine, counted, leadershipRoles, roleText } from "@/components/tv/Congress";
+import { CommitteeItems, CommitteeSourceLine, SocialLinks, SocialSourceLine, counted, leadershipRoles, roleText } from "@/components/tv/Congress";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { Section, SourceFooter } from "@/components/layout";
-import { dayLabel, partyInfo } from "@/lib/model";
-import { CONGRESS_SOURCE, assignmentsFor, socialLabel, socialLinks, type CongressMember, type Delegation } from "@/lib/officials";
+import { dayLabel, initials, partyInfo } from "@/lib/model";
+import { CONGRESS_SOURCE, assignmentsFor, type CongressMember, type Delegation } from "@/lib/officials";
 
 const FILTER_MIN = 10;
 const linkClass = "frame-btn dm-link no-underline";
+
+export type MemberDecor = {
+  photo?: string | null;
+  race?: { href: string; title: string } | null;
+  term?: string;
+};
 
 function seatName(district: number | null): string {
   return district ? `District ${district}` : "At-large seat";
 }
 
 function MemberLinks({ member }: { member: CongressMember }) {
-  const social = socialLinks(member.social);
-  if (!member.url && social.length === 0) return null;
+  if (!member.url) return null;
   return (
-    <ul className="dm-links" role="list" aria-label={`Official website and social media for ${member.name}`}>
-      {member.url ? (
-        <li><ExtLink className={linkClass} href={member.url} label={member.name} icon>Official website</ExtLink></li>
-      ) : null}
-      {social.map((link) => (
-        <li key={link.platform}>
-          <ExtLink className={linkClass} href={link.href} label={socialLabel(member.name, link)}>{link.network}</ExtLink>
-        </li>
-      ))}
+    <ul className="dm-links" role="list" aria-label={`Official website for ${member.name}`}>
+      <li><ExtLink className={linkClass} href={member.url} label={member.name} icon>Official website</ExtLink></li>
     </ul>
   );
 }
 
-function MemberCard({ member }: { member: CongressMember }) {
+function MemberCard({ member, decor }: { member: CongressMember; decor?: MemberDecor }) {
   const items = assignmentsFor(member.bioguide);
   const leads = leadershipRoles(items);
+  const photo = decor?.photo ?? null;
   return (
     <div className="frame dm">
       <div className="frame-b dm-body">
         <div className="dm-head">
+          {photo ? <span className="oph w-16 h-20 rounded-card overflow-hidden flex-none grid place-items-center"><Portrait src={photo} alt="" width={64} height={80} /></span> : member.office === "house" && decor ? <span className="oph noimg w-16 h-20 rounded-card overflow-hidden flex-none grid place-items-center"><span className="ini">{initials(member.name)}</span></span> : null}
           <h4 className="dm-name">{member.name}</h4>
           <PartyTag party={partyInfo(member.party)} size="sm" />
         </div>
         <p className="dm-meta">
           <b>{member.office === "senate" ? "U.S. Senator" : seatName(member.district)}</b>
-          {" · "}Term ends {dayLabel(member.termEnd)}
+          {" · "}{decor?.term ?? `Term ends ${dayLabel(member.termEnd)}`}
         </p>
+        {decor?.race ? <p><span className="muted">2026 race: </span><TextLink href={decor.race.href}>{decor.race.title}</TextLink></p> : null}
         <MemberLinks member={member} />
+        <SocialLinks name={member.name} social={member.social} />
       </div>
       {leads.length ? (
         <ul className="dm-roles" role="list" aria-label={`Leadership roles for ${member.name}`}>
@@ -74,12 +76,12 @@ function VacantCard({ district }: { district: number }) {
   );
 }
 
-function houseSeats(delegation: Delegation): SeatItem[] {
+function houseSeats(delegation: Delegation, decorate?: (member: CongressMember) => MemberDecor): SeatItem[] {
   const filled = delegation.representatives.map((member) => ({
     key: member.bioguide,
     label: `${member.name} ${seatName(member.district)}`,
     district: member.district ?? 0,
-    card: <MemberCard member={member} />,
+    card: <MemberCard member={member} decor={decorate?.(member)} />,
   }));
   const vacant = delegation.vacantDistricts.map((code) => ({
     key: `vacant-${code}`,
@@ -90,14 +92,14 @@ function houseSeats(delegation: Delegation): SeatItem[] {
   return [...filled, ...vacant].sort((a, b) => a.district - b.district);
 }
 
-export function DelegationList({ delegation, stateName, headingId = "h-dg" }: { delegation: Delegation; stateName: string; headingId?: string }) {
-  const seats = houseSeats(delegation);
+export function DelegationList({ delegation, stateName, headingId = "h-dg", decorate }: { delegation: Delegation; stateName: string; headingId?: string; decorate?: (member: CongressMember) => MemberDecor }) {
+  const seats = houseSeats(delegation, decorate);
   return (<Section grouped id="delegation" headingId={headingId} title={<>{stateName} in Congress now</>} sub={<>{delegation.senators.length} {counted(delegation.senators.length, "U.S. Senator", "U.S. Senators")} and {delegation.representatives.length} {counted(delegation.representatives.length, "U.S. Representative", "U.S. Representatives")} serving today.</>} >
       {delegation.senators.length ? (
         <div className="dm-group">
           <h3 id={`${headingId}-s`}>{counted(delegation.senators.length, "U.S. Senator", "U.S. Senators")}</h3>
           <ul className="dm-grid" role="list" aria-labelledby={`${headingId}-s`}>
-            {delegation.senators.map((member) => <li key={member.bioguide}><MemberCard member={member} /></li>)}
+            {delegation.senators.map((member) => <li key={member.bioguide}><MemberCard member={member} decor={decorate?.(member)} /></li>)}
           </ul>
         </div>
       ) : null}

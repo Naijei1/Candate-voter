@@ -1,12 +1,15 @@
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { inflateRawSync } from "node:zlib";
 
 const STATES = new Set(["AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA", "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY"]);
 const SOURCE = "bulk";
 const BULK = "https://www.fec.gov/files/bulk-downloads/2026/weball26.zip";
+const CCL = "https://www.fec.gov/files/bulk-downloads/2026/ccl26.zip";
 const OUT = resolve(import.meta.dirname, "..", "data", "us-fec-totals.json");
 const BARR = "S6KY00286";
+const CLASS_STATES = JSON.parse(readFileSync(resolve(import.meta.dirname, "..", "data", "states.json"), "utf8")).CLASS_STATES;
+const SENATE_2026 = new Set([...(CLASS_STATES["2"] ?? []), "FL", "OH"]);
 
 function money(value) {
   const n = Number(value);
@@ -54,7 +57,9 @@ function fromBulk(line) {
 }
 
 function keep(row) {
-  return STATES.has(row.state) && (row.office === "S" || row.office === "H") && row.receipts > 0 && row.candidateId;
+  if (!STATES.has(row.state) || (row.office !== "S" && row.office !== "H") || row.receipts <= 0 || !row.candidateId) return false;
+  if (row.office === "S" && !SENATE_2026.has(row.state)) return false;
+  return true;
 }
 
 function unique(rows) {
@@ -66,11 +71,51 @@ function unique(rows) {
   return [...byId.values()];
 }
 
-async function loadBulk() {
-  const response = await fetch(BULK, { headers: { "user-agent": "candate-voter" }, redirect: "follow" });
+function principalLinks(text) {
+  const byCand = new Map();
+  for (const line of text.split(/\n/).filter(Boolean)) {
+    const [candidateId, year, , committeeId, , designation] = line.split("|");
+    if (designation !== "P" || !candidateId || !committeeId) continue;
+    if (candidateId[0] !== "H" && candidateId[0] !== "S") continue;
+    byCand.set(candidateId, { committeeId, electionYear: Number(year) });
+  }
+  return byCand;
+}
+
+function rank(row) {
+  return (row.electionYear === 2026 ? 2 : 0) + (row.office === "H" || row.office === "S" ? 1 : 0);
+}
+
+function dedupeCommittees(rows, links) {
+  const groups = new Map();
+  const kept = [];
+  for (const row of rows) {
+    const link = links.get(row.candidateId);
+    const next = { ...row, committeeId: link?.committeeId ?? null, electionYear: link?.electionYear ?? null };
+    if (!next.committeeId) {
+      kept.push(next);
+      continue;
+    }
+    const list = groups.get(next.committeeId) ?? [];
+    list.push(next);
+    groups.set(next.committeeId, list);
+  }
+  for (const list of groups.values()) {
+    list.sort((a, b) => rank(b) - rank(a) || b.receipts - a.receipts || a.candidateId.localeCompare(b.candidateId));
+    kept.push(list[0]);
+  }
+  return kept;
+}
+
+async function loadZip(url) {
+  const response = await fetch(url, { headers: { "user-agent": "candate-voter" }, redirect: "follow" });
   if (!response.ok) throw new Error(`FEC bulk download returned HTTP ${response.status}`);
-  const text = unzipFirst(Buffer.from(await response.arrayBuffer()));
-  return { rows: text.split(/\n/).filter(Boolean).map(fromBulk), sourceUrl: BULK };
+  return unzipFirst(Buffer.from(await response.arrayBuffer()));
+}
+
+async function loadBulk() {
+  const [weball, ccl] = await Promise.all([loadZip(BULK), loadZip(CCL)]);
+  return { rows: weball.split(/\n/).filter(Boolean).map(fromBulk), links: principalLinks(ccl), sourceUrl: BULK };
 }
 
 function top(rows, office) {
@@ -90,7 +135,7 @@ function top(rows, office) {
 
 if (SOURCE !== "bulk") throw new Error("National finance sync uses the official FEC 2026 all-candidates bulk file.");
 const loaded = await loadBulk();
-const kept = unique(loaded.rows.filter(keep));
+const kept = dedupeCommittees(unique(loaded.rows.filter(keep)), loaded.links);
 if (kept.length === 0) throw new Error("No FEC campaign totals remained after filtering.");
 const barr = kept.find((row) => row.candidateId === BARR) ?? loaded.rows.find((row) => row.candidateId === BARR);
 if (!barr) throw new Error("Andy Barr totals are missing from the FEC source.");
@@ -111,7 +156,7 @@ const payload = {
     campaigns: kept.length,
   },
   top: { senate: top(kept, "S"), house: top(kept, "H") },
-  campaigns: kept.map((row) => ({ candidateId: row.candidateId, state: row.state, office: row.office, receipts: row.receipts })),
+  campaigns: kept.map((row) => ({ candidateId: row.candidateId, committeeId: row.committeeId, state: row.state, office: row.office, receipts: row.receipts })),
 };
 
 writeFileSync(OUT, `${JSON.stringify(payload)}\n`);

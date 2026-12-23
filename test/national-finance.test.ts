@@ -1,6 +1,7 @@
 import { deepEqual, equal, match, ok } from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { senateContestUp } from "../src/lib/model";
 import { nationalMoney, nationalTicker, nationalTop } from "../src/lib/nationalFinance";
 
 const STATES = new Set(["AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA", "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY"]);
@@ -11,7 +12,7 @@ const data = JSON.parse(readFileSync("data/us-fec-totals.json", "utf8")) as {
   through: string | null;
   barrThrough: string | null;
   totals: { receipts: number; disbursements: number; cash: number; campaigns: number };
-  campaigns: Array<{ candidateId: string; state: string; office: string; receipts: number }>;
+  campaigns: Array<{ candidateId: string; committeeId: string | null; state: string; office: string; receipts: number }>;
   top: { senate: Array<{ candidateId: string; receipts: number; state: string }>; house: Array<{ candidateId: string; receipts: number; state: string }> };
 };
 
@@ -29,6 +30,24 @@ test("national finance rows use valid states, unique ids and no negative receipt
     ok(row.receipts > 0);
   }
   equal(data.campaigns.filter((row) => row.receipts < 0).length, 0);
+});
+
+test("national finance keeps Senate rows only in 2026 Senate states", () => {
+  equal(data.campaigns.filter((row) => row.state === "NY" && row.office === "S").length, 0);
+  for (const row of data.campaigns.filter((item) => item.office === "S")) {
+    ok(senateContestUp(row.state, 2026), row.state);
+  }
+});
+
+test("national finance counts each principal committee once", () => {
+  const seen = new Map<string, string>();
+  for (const row of data.campaigns) {
+    ok(row.committeeId === null || /^C\d{8}$/.test(row.committeeId), row.candidateId);
+    if (!row.committeeId) continue;
+    equal(seen.has(row.committeeId), false, `${row.committeeId} ${seen.get(row.committeeId)} ${row.candidateId}`);
+    seen.set(row.committeeId, row.candidateId);
+  }
+  ok(seen.size > 0);
 });
 
 test("national finance helpers expose the stored totals and top lists", () => {
