@@ -68,7 +68,7 @@ export function HomeNews() {
   return <section id="news" className="home-sec bg-band" aria-labelledby="h-news"><div className="wrap">
     <SectionLead id="h-news" title="News" more={{ href: "/news", label: "All headlines" }}>Pick a state to see its news sites.</SectionLead>
     <StatePick to="news" label="News sources in a state" id="state-pick-home-news" />
-    <StateDirectory />
+    <StateDirectory to="news" />
   </div></section>;
 }
 export function HomeMap() {

@@ -151,7 +151,7 @@ test("Contact links are visibly grouped", async () => {
 test("/candidates keeps its contract", async () => {
   const out = await page(pages[2][1]);
   match(out, /Pick a state to see who filed with the FEC/);
-  match(out, /href="\/states\/ky"/);
+  match(out, /href="\/states\/ky#races"/);
   match(out, /Federal Election Commission/);
 });
 

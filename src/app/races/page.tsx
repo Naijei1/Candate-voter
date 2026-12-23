@@ -12,7 +12,7 @@ export default function RacesPage() {
         <SenateRaces />
       </Section>
       <Section grouped headingId="h-st" title="House races by state">
-        <StateDirectory />
+        <StateDirectory to="races" />
       </Section>
     </PageShell>
   );

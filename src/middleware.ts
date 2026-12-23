@@ -8,7 +8,7 @@ const redirects = new Map(rules.map(rule => [rule.path, rule]));
 export async function middleware(request: NextRequest) {
   const url = request.nextUrl.clone();
   const path = url.pathname.replace(/\/$/, "");
-  if (path === "/ballot" && url.searchParams.get("county")) {
+  if (path === "/ballot" && (url.searchParams.get("county") || url.searchParams.has("change"))) {
     url.pathname = "/states/ky/ballot";
     return NextResponse.redirect(url, 308);
   }

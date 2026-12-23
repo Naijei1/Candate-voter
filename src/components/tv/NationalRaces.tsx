@@ -1,4 +1,5 @@
 import { Chip, TextLink } from "@/components/ui";
+import { type StateSection } from "@/components/tv/StateExplorer";
 import { enabledStates } from "@/lib/model";
 import { expectedContests } from "@/lib/stateContests";
 
@@ -21,13 +22,19 @@ export function SenateRaces() {
   );
 }
 
-export function StateDirectory() {
+function directoryHref(slug: string, code: string, to?: StateSection) {
+  if (!to) return `/states/${slug}`;
+  if (code === "KY" && to === "local") return `/states/${slug}?view=local#local`;
+  return `/states/${slug}#${to}`;
+}
+
+export function StateDirectory({ to }: { to?: StateSection }) {
   const states = enabledStates().slice().sort((a, b) => a.name.localeCompare(b.name, "en"));
   return (
     <ul className="flex flex-wrap gap-3 p-0 my-4" role="list">
       {states.map((state) => (
         <li key={state.code}>
-          <TextLink href={`/states/${state.slug}`}>
+          <TextLink href={directoryHref(state.slug, state.code, to)}>
             {state.name} · {state.houseDistricts} House {state.houseDistricts === 1 ? "seat" : "seats"}
           </TextLink>
         </li>

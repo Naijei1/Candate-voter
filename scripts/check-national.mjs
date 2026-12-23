@@ -17,6 +17,11 @@ function allowed(page, text) {
 let failed = 0;
 for (const path of pages) {
   const response = await fetch(new URL(path, origin), { headers: { "user-agent": "candate-voter-check" } });
+  if (!response.ok) {
+    process.stderr.write(`${path}: HTTP ${response.status}\n`);
+    failed += 1;
+    continue;
+  }
   const html = visible(await response.text());
   const hits = [...html.matchAll(/Kentucky/g)];
   for (const hit of hits) {
