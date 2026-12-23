@@ -1,6 +1,7 @@
 "use client";
 import { usePlace } from "@/components/tv/client/Follow";
-import { Chip, Select, TextLink } from "@/components/ui";
+import { Chip, TextLink } from "@/components/ui";
+import { SelectMenu } from "@/components/select-menu";
 import { placeHref, placeName } from "@/lib/hooks";
 import { startTransition, useEffect, useState, type ReactNode } from "react";
 export type MoneyRace = { key: string; label: string };
@@ -62,17 +63,18 @@ export function CampaignList({ title, rows }: { title: string; rows: Campaign[] 
     );
   return (
     <>
-      <Select
-        className="max-w-xs"
-        label={"Sort candidates for " + title}
-        value={sort}
-        onChange={(value) => startTransition(() => setSort(value))}
-        options={[
-          { value: "default", label: "Default order" },
-          { value: "raised", label: "Most raised" },
-          { value: "name", label: "Name (A–Z)" },
-        ]}
-      />
+      <div className="pick-w">
+        <SelectMenu
+          label={"Sort candidates for " + title}
+          value={sort}
+          onChange={(value) => startTransition(() => setSort(value))}
+          options={[
+            { value: "default", label: "Default order" },
+            { value: "raised", label: "Most raised" },
+            { value: "name", label: "Name (A–Z)" },
+          ]}
+        />
+      </div>
       <ul key={sort} className="pane-in my-4 grid md:grid-cols-2 gap-5">
         {ordered.map((row) => (
           <li className="card space-y-3" key={row.id}>

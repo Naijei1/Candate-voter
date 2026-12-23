@@ -397,4 +397,6 @@ dialog[open]::backdrop{opacity:1}
 .office-cats p{font-size:15px;color:var(--ink-2)}
 .geo-x svg[data-geo=district]{max-height:min(70svh,640px)}
 @media(min-width:1024px){.dlg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}.dlg>li{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:767px){.h2h>*+*{padding-top:24px;border-top:1px solid var(--line)}}
+@media(max-width:1199px){.pline>span+span::before{content:none}}
 
