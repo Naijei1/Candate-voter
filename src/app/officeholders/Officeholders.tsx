@@ -28,10 +28,10 @@ export default function OfficeholdersPage() {
             <li key={row.state} className="oh-card flex gap-4 items-start p-4 card">
               {hasGovernorRecord(row) ? <PersonPortrait name={row.name} photo={photoForOffice(`gov-${row.state}`, row.name)} credit /> : null}
               <div className="flex flex-col gap-1 items-start min-w-0">
-              <b>{hasGovernorRecord(row) ? row.name : "Governor record missing"}</b>
-              {hasGovernorRecord(row) ? <PartyTag party={partyInfo(row.party)} size="sm" /> : null}
-              <p>{row.stateName}</p>
-              {row.sources[0] ? <ExtLink href={row.sources[0].url} icon>{row.sources[0].title}</ExtLink> : <TextLink href={GOVERNORS_SOURCE.url}>{GOVERNORS_SOURCE.name}</TextLink>}
+                <b>{hasGovernorRecord(row) ? row.name : "Governor record missing"}</b>
+                {hasGovernorRecord(row) ? <PartyTag party={partyInfo(row.party)} size="sm" /> : null}
+                <p>{row.stateName}</p>
+                {row.sources[0] ? <ExtLink href={row.sources[0].url} icon>{row.sources[0].title}</ExtLink> : <TextLink href={GOVERNORS_SOURCE.url}>{GOVERNORS_SOURCE.name}</TextLink>}
               </div>
             </li>
           ))}

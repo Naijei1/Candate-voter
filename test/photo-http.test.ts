@@ -53,4 +53,51 @@ test("photo HTTP helper caches, honors Retry-After, and stops after backoff", as
   equal(stopped, true);
   equal(fails, 5);
   deepEqual(waits.filter((ms) => ms === 1000).length > 0, true);
+
+  let hinted = 0;
+  const capped = createHttp({
+    fetch: async () => {
+      hinted += 1;
+      return new Response("slow", { status: 429, headers: { "retry-after": "1" } });
+    },
+    cacheDir: mkdtempSync(join(tmpdir(), "photo-http-")),
+    contact: "test",
+    sleep: async () => {},
+    now: () => 0,
+  });
+  let cappedStop = false;
+  try {
+    await capped.text("https://example.test/c");
+  } catch (error) {
+    cappedStop = String(error).includes("stopped");
+  }
+  equal(cappedStop, true);
+  equal(hinted, 5);
+
+  const lagDir = mkdtempSync(join(tmpdir(), "photo-http-"));
+  let lagCalls = 0;
+  const lag = createHttp({
+    fetch: async () => {
+      lagCalls += 1;
+      return new Response(JSON.stringify({ error: { code: "maxlag" } }), { status: 200 });
+    },
+    cacheDir: lagDir,
+    contact: "test",
+    sleep: async () => {},
+    now: () => 0,
+  });
+  let lagFailed = false;
+  try {
+    await lag.text("https://en.wikipedia.org/w/api.php?maxlag=5");
+  } catch (error) {
+    lagFailed = String(error).includes("maxlag");
+  }
+  equal(lagFailed, true);
+  try {
+    await lag.text("https://en.wikipedia.org/w/api.php?maxlag=5");
+  } catch {
+    lagFailed = true;
+  }
+  equal(lagCalls, 2);
 });
+

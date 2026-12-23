@@ -36,7 +36,6 @@ function memberDecor(member: CongressMember, races: ReturnType<typeof allRaces>,
   const race = races.find((item) => kyBallot(item.raceId)?.people.some((person) => member.fecIds.some((id) => id === person.id || id === person.fecCandidateId || person.alsoFecIds.includes(id))));
   const senator = senators.find((person) => person.id === member.bioguide);
   return {
-    photo: member.fecIds.map((id) => portraitFor(id)?.src).find(Boolean) ?? senator?.photo?.src ?? null,
     race: race ? { href: `/races/${race.raceId}`, title: race.title } : null,
     term: senator ? termLine(senator.term) : undefined,
   };
@@ -60,6 +59,7 @@ export function CoveredRecords({ state }: { state: FullStateConfig }) {
           {[...new Map(officers.flatMap((person) => person.sources).map((source) => [source.url, source])).values()].map((source, index) => (
             <span key={source.url}>{index ? "; " : ""}<ExtLink href={source.url} icon>{source.name}</ExtLink></span>
           ))}
+          {" "}<TextLink href="/sources#credits">Photo credits</TextLink>
         </SourceFooter>
         <SocialSourceLine />
         <CommitteeSourceLine />

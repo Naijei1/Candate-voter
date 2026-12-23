@@ -36,7 +36,7 @@ export function classifyLicense(shortName, extras = {}) {
   const license = normalizeLicense(shortName || extras.license || extras.usageTerms);
   const blob = `${shortName ?? ""} ${extras.license ?? ""} ${extras.usageTerms ?? ""} ${extras.copyrighted ?? ""}`;
   if (/deletion|missing permission|fair use/i.test(blob)) return { ok: false, reason: "rejected-flag" };
-  if (/\bnc\b|noncommercial|\bnd\b|noderiv|gfdl/i.test(blob) && !/^CC BY/i.test(license)) return { ok: false, reason: "restricted" };
+  if (/cc[\s-]*by[\s-]*nc|cc[\s-]*by[\s-]*nd|\bnc\b|noncommercial|\bnd\b|noderiv|gfdl/i.test(`${blob} ${license}`)) return { ok: false, reason: "restricted" };
   if (/copyrighted free use/i.test(blob)) return { ok: false, queue: true, reason: "copyrighted-free-use" };
   if (/public domain mark|pdm-owner/i.test(blob)) return { ok: false, queue: true, reason: "pdm-owner" };
   if (license === "Public domain" || license === "CC0") return { ok: true, license, licenseUrl: license === "CC0" ? LICENSE_URL.CC0 : extras.licenseUrl ?? null };

@@ -1,7 +1,7 @@
-import { deepEqual, equal, ok } from "node:assert/strict";
+import { deepStrictEqual, equal, ok } from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { photoReviews } from "../src/lib/photos";
+import { photoReviews, sameOfficeName } from "../src/lib/photos";
 
 const STATES = new Set(["AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA", "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY"]);
 const store = JSON.parse(readFileSync("data/candidate-photos.json", "utf8")) as {
@@ -10,8 +10,12 @@ const store = JSON.parse(readFileSync("data/candidate-photos.json", "utf8")) as 
 const holders = JSON.parse(readFileSync("data/us-congressional-officeholders.json", "utf8")) as Array<{ bioguide: string; state: string; fecIds: string[] }> | { members: Array<{ bioguide: string; state: string; fecIds: string[] }> };
 const members = Array.isArray(holders) ? holders : holders.members;
 const governors = JSON.parse(readFileSync("data/us-governors.json", "utf8")) as { governors: Array<{ state: string; name: string | null }> };
+const campaigns = JSON.parse(readFileSync("data/us-fec-totals.json", "utf8")) as { campaigns: Array<{ candidateId: string }> };
+const campaignIds = new Set(campaigns.campaigns.map((row) => row.candidateId));
+const currentIds = new Set(members.map((row) => row.bioguide));
 
 test("photo identity evidence matches the recorded method", () => {
+  const former: string[] = [];
   for (const [key, photo] of Object.entries(store.photos)) {
     const identity = photo.identity;
     ok(identity.evidence.length > 0, key);
@@ -22,10 +26,16 @@ test("photo identity evidence matches the recorded method", () => {
       if (member) {
         equal(member.state, photo.state);
         for (const fec of identity.fecIds ?? []) ok(member.fecIds.includes(fec), `${key} ${fec}`);
+      } else {
+        former.push(key);
+        ok(identity.evidence.includes(`bioguide:${key}`), key);
+        const fecIds = identity.fecIds ?? [];
+        ok(fecIds.some((id) => campaignIds.has(id)), `${key} fec`);
+        equal(currentIds.has(key), false, key);
       }
     }
-    if (identity.method === "office") {
-      if (key.startsWith("ky-")) deepEqual(identity.officeIds, [key]);
+    if (identity.method === "office" || identity.method === "reviewed") {
+      if (key.startsWith("ky-") || key.startsWith("gov-")) deepStrictEqual(identity.officeIds, [key]);
       else ok((identity.officeIds ?? []).includes(key), key);
       if (key.startsWith("gov-") || (identity.officeIds ?? []).some((id) => id.startsWith("gov-"))) {
         const code = photo.state;
@@ -34,6 +44,11 @@ test("photo identity evidence matches the recorded method", () => {
       }
     }
     if (identity.method === "curated") ok((identity.fecIds ?? []).includes(key) || identity.evidence.length > 0, key);
+  }
+  equal(former.length, 29);
+  for (const key of Object.keys(store.photos)) {
+    const photo = store.photos[key];
+    if (photo.identity.method === "bioguide") ok(currentIds.has(key) || former.includes(key), key);
   }
 });
 
@@ -45,4 +60,13 @@ test("rejected photo matches are absent from the store", () => {
     if (!photo) continue;
     equal(photo.identity.wikidata === wikidata || photo.identity.wikidata === review.wikidata, false);
   }
+});
+
+test("governor name comparison uses stored and current names", () => {
+  const fixtures = [
+    { stored: "Jordan Hale", current: "Jordan Hale", match: true },
+    { stored: "Jordan Hale", current: "Casey Quinn", match: false },
+    { stored: "  Jordan   Hale ", current: "jordan hale", match: true },
+  ];
+  for (const row of fixtures) equal(sameOfficeName(row.stored, row.current), row.match);
 });

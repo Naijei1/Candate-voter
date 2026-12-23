@@ -7,6 +7,10 @@ export function sourceHash(buffer) {
   return createHash("sha256").update(buffer).digest("hex");
 }
 
+export function isWide(width, height) {
+  return width > height;
+}
+
 function cropBox(width, height) {
   const target = 4 / 5;
   if (width / height > target) {
@@ -21,7 +25,7 @@ async function encode(pipeline, width, height, quality) {
   return pipeline.clone().resize(width, height, { fit: "fill" }).webp({ quality, effort: 4 }).toBuffer();
 }
 
-export async function renderPortrait(buffer, key, quality = 72) {
+export async function renderPortrait(buffer, key, quality = 72, cropOverride = null, cropWide = false) {
   const hash = sourceHash(buffer);
   const hash8 = hash.slice(0, 8);
   const rotated = sharp(buffer, { failOn: "none" }).rotate();
@@ -29,7 +33,8 @@ export async function renderPortrait(buffer, key, quality = 72) {
   const width = meta.width ?? 0;
   const height = meta.height ?? 0;
   if (width < 160 || height < 200) return null;
-  const crop = cropBox(width, height);
+  if (!cropOverride && !cropWide && isWide(width, height)) return { wide: true, hash, hash8 };
+  const crop = cropOverride ?? cropBox(width, height);
   if (crop.width < 160 || crop.height < 200) return null;
   const cropped = rotated.extract(crop);
   const smallBuf = await encode(cropped, 160, 200, quality);

@@ -13,7 +13,6 @@ const FILTER_MIN = 10;
 const linkClass = "frame-btn dm-link no-underline";
 
 export type MemberDecor = {
-  photo?: string | null;
   race?: { href: string; title: string } | null;
   term?: string;
 };

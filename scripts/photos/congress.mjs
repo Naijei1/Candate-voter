@@ -14,7 +14,8 @@ async function download(http, url) {
     const buf = await http.buffer(url);
     if (buf.length < 1000 || buf[0] !== 0xff) return null;
     return buf;
-  } catch {
+  } catch (error) {
+    if (String(error).includes("stopped")) throw error;
     return null;
   }
 }
@@ -65,7 +66,7 @@ export async function syncCongress(root, http, store, people, options = {}) {
       gaps.push({ key: person.bioguide, name: person.name, state: person.state, reason: "no official portrait" });
       continue;
     }
-    const rendered = await renderPortrait(buf, person.bioguide, options.quality ?? 72);
+    const rendered = await renderPortrait(buf, person.bioguide, options.quality ?? 72, null, true);
     if (!rendered) {
       gaps.push({ key: person.bioguide, name: person.name, state: person.state, reason: "portrait too small" });
       continue;

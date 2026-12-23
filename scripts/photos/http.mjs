@@ -26,6 +26,18 @@ function cacheKey(url) {
   return createHash("sha256").update(url).digest("hex");
 }
 
+function mediawikiError(url, buf) {
+  if (!/(^|\.)wikidata\.org$|(^|\.)wikimedia\.org$|(^|\.)wikipedia\.org$/.test(new URL(url).hostname)) return null;
+  const text = buf.toString("utf8").trim();
+  if (!text.startsWith("{")) return null;
+  try {
+    const data = JSON.parse(text);
+    return data?.error ? data.error.code ?? "error" : null;
+  } catch {
+    return null;
+  }
+}
+
 export function createHttp(options = {}) {
   const fetchFn = options.fetch ?? fetch;
   const sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
@@ -65,18 +77,16 @@ export function createHttp(options = {}) {
       const headers = { "user-agent": agent, accept: "*/*" };
       const response = await fetchFn(url, { headers, redirect: "follow" });
       if (response.status === 429 || response.status === 503) {
-        const hinted = retryAfterMs(response.headers.get("retry-after"), now());
-        if (hinted != null) {
-          await sleep(hinted);
-          continue;
-        }
         if (attempt >= BACKOFF.length) throw new Error(`stopped ${url} after backoff`);
-        await sleep(BACKOFF[attempt]);
+        const hinted = retryAfterMs(response.headers.get("retry-after"), now());
+        await sleep(hinted ?? BACKOFF[attempt]);
         attempt += 1;
         continue;
       }
       if (!response.ok) throw new Error(`${response.status} ${url}`);
       const buf = Buffer.from(await response.arrayBuffer());
+      const wikiError = mediawikiError(url, buf);
+      if (wikiError) throw new Error(`${wikiError} ${url}`);
       remember(url, buf);
       return asBuffer ? buf : buf.toString("utf8");
     }

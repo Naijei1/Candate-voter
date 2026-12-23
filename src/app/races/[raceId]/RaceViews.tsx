@@ -3,7 +3,7 @@ import { Button, Icon, TextLink, NavigationLink as Link, Crumbs, Empty, Face } f
 import { notFound } from "next/navigation"; import { FollowButton } from "@/components/tv/client/Follow"; import { AskChat } from "@/components/chat";
 import { RaceReport } from "@/components/tv/client/RaceReport";
 import { Tabs } from "@/components/tv/client/Tabs";
-import { ExtLink } from "@/components/tv/ExtLink"; import { NewsList, RaceCards, VoteRecord, FederalRaceRow, WhereToVote } from "@/components/tv/RaceCard"; import { MoneyList } from "@/components/tv/money"; import { PersonPortrait } from "@/components/tv/PersonPortrait";
+import { ExtLink } from "@/components/tv/ExtLink"; import { NewsList, RaceCards, VoteRecord, FederalRaceRow, WhereToVote } from "@/components/tv/RaceCard"; import { MoneyList } from "@/components/tv/money"; import { PersonPortrait, PortraitCredit } from "@/components/tv/PersonPortrait";
 import { shortMoney, lastName, dayLabel, stateConfig, statePath, type FederalStateConfig } from "@/lib/model";
 import { KY_BALLOT_SOURCES, profileFor, type SocialAccount, pairedStances, federalRaceFor, federalRaceTitle, raceQuestions, newsForRace, splitSentence, defaultPair, isHouseVote, type Stance, voteChoice, type PersonView, type RaceView, raceTimeline, recordNote } from "@/lib/view"; import { CONGRESS_SOURCE, memberForRace } from "@/lib/officials";
 
@@ -11,8 +11,8 @@ const OLD_TABS = { overview: "record", issues: "record", finance: "money", state
 function Stat({ term, value }: { term: string; value: number | null | undefined }) { return (<div className="row-span-2 grid grid-rows-subgrid"><dt>{term}</dt><dd className="num tabular-nums">{value == null ? "No FEC report" : shortMoney(value)}</dd></div>); }
 function Side({ person }: { person: PersonView }) { const endorsements = profileFor(person.id).endorsements.length; const funding = person.funding?.status === "ok" ? person.funding : null;
   return (<div className={`flex flex-col items-center text-center gap-2 min-w-0 ${person.party.key}`}> <Link data-block className="flex flex-col items-center gap-3 no-underline rounded-card" href={`/candidates/${person.id}`}>
-        <PersonPortrait name={person.name} photo={person.photo} width={148} height={185} eager credit />
-        <span className="text-xl font-semibold">{person.name}</span> </Link> <p className="flex flex-wrap items-center justify-center gap-2 min-h-8"><span className={`pt font-semibold ${person.party.key}`}>{person.party.tag}</span></p>
+        <PersonPortrait name={person.name} photo={person.photo} width={148} height={185} eager preferFull />
+        <span className="text-xl font-semibold">{person.name}</span> </Link> <PortraitCredit photo={person.photo} /> <p className="flex flex-wrap items-center justify-center gap-2 min-h-8"><span className={`pt font-semibold ${person.party.key}`}>{person.party.tag}</span></p>
       <dl className="grid grid-cols-3 gap-2 tabular-nums w-full mt-1 text-sm"> <Stat term="Raised" value={funding?.receipts} /> <Stat term="Spent" value={funding?.disbursements} /> <Stat term="Cash on hand" value={funding?.cash} />
         {endorsements > 0 ? (<div className="col-span-3"><dt>Endorsements</dt><dd className="num tabular-nums">{endorsements}</dd></div>) : null} </dl> {person.oneLine ? <p className="muted">{person.oneLine}</p> : null}</div>); }
 function IssueRows({ pair }: { pair: [PersonView, PersonView] }) { const [a, b] = pair; const cell = (person: PersonView, stance: Stance | null) => { if (!stance) return <p className="muted">No statement from {lastName(person.name)} in our records.</p>;

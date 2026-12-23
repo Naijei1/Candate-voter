@@ -26,6 +26,16 @@ function lastState(row) {
   return term?.state ?? row.state ?? null;
 }
 
+export function loadLocalPeople(root) {
+  const members = load(root, "us-congressional-officeholders.json").members;
+  const governors = load(root, "us-governors.json").governors;
+  return {
+    members: members.map((row) => ({ name: row.name, bioguide: row.bioguide, state: row.state, fecIds: [...row.fecIds].sort(), office: row.office })),
+    former: [],
+    governors,
+  };
+}
+
 export async function loadPeople(root, http) {
   const members = load(root, "us-congressional-officeholders.json").members;
   const governors = load(root, "us-governors.json").governors;

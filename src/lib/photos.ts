@@ -3,21 +3,26 @@ import reviewData from "../../data/photo-reviews.json";
 import statewide from "../data/ky-statewide.json";
 import governorsData from "../../data/us-governors.json";
 
-export type LicenseId = "Public domain" | "CC0" | "CC BY 3.0" | "CC BY-SA 3.0" | "CC BY-SA 4.0";
+export type LicenseId = "Public domain" | "CC0" | "CC BY 2.0" | "CC BY 2.5" | "CC BY 3.0" | "CC BY 4.0" | "CC BY-SA 2.0" | "CC BY-SA 2.5" | "CC BY-SA 3.0" | "CC BY-SA 4.0";
 export type PhotoIdentity = { method: "bioguide" | "fec-id" | "name-state-role" | "office" | "reviewed" | "curated"; bioguide?: string; fecIds?: string[]; fecName?: string; wikidata?: string; officeIds?: string[]; evidence: string[]; };
-export type PhotoRecord = { name: string; state: string; src: string | null; small: string; credit: string; author: string; license: string; licenseUrl: string | null; sourceUrl: string; imageSourceUrl: string | null; sourceHash: string | null; sourceDate: string; changes: string | null; locked?: true; permission?: { grantedBy: string; grantedOn: string; evidence: string }; identity: PhotoIdentity; crop?: string; };
-export type PhotoRow = { src: string; small: string; name: string; credit: string; sourceUrl: string; license: string; author: string; crop?: string; };
+export type PhotoRecord = { name: string; state: string; src: string | null; small: string; credit: string; author: string; license: LicenseId; licenseUrl: string | null; sourceUrl: string; imageSourceUrl: string | null; sourceHash: string | null; sourceDate: string; changes: string | null; locked?: true; permission?: { grantedBy: string; grantedOn: string; evidence: string }; identity: PhotoIdentity; crop?: string; };
+export type PhotoRow = { src: string; small: string; name: string; credit: string; sourceUrl: string; license: string; licenseUrl: string | null; changes: string | null; author: string; crop?: string; };
+export type PhotoCredit = { key: string; name: string; author: string; license: string; licenseUrl: string | null; changes: string | null; url: string; extraUrl?: string };
 export type PhotoReview = { decision: "approve" | "reject"; wikidata?: string; file?: string; reason: string; evidence: string[]; reviewedBy: string; reviewedOn: string; crop?: { left: number; top: number; width: number; height: number }; };
 type PhotoStore = { version: 1; photos: Record<string, PhotoRecord>; aliases: Record<string, string>; };
 
 const store = storeData as PhotoStore;
 const reviews = reviewData as Record<string, PhotoReview>;
-const officers = statewide.officers as Array<{ id: string; name: string }>;
-const senators = statewide.senators as Array<{ id: string; name: string }>;
+const officers = statewide.officers as Array<{ id: string; name: string; office: string }>;
+const senators = statewide.senators as Array<{ id: string; name: string; office: string }>;
 const governors = governorsData.governors as Array<{ state: string; name: string }>;
 
-function sameName(left: string, right: string): boolean {
+export function sameOfficeName(left: string, right: string): boolean {
   return left.trim().replace(/\s+/g, " ").toLowerCase() === right.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+function sameName(left: string, right: string): boolean {
+  return sameOfficeName(left, right);
 }
 
 function keyFor(id: string): string {
@@ -48,7 +53,7 @@ function officeOk(id: string, row: PhotoRecord, name?: string): boolean {
 function asRow(row: PhotoRecord): PhotoRow | null {
   const src = row.src ?? row.small;
   if (!src) return null;
-  return { src, small: row.small, name: row.name, credit: row.credit, sourceUrl: row.sourceUrl, license: row.license, author: row.author, ...(row.crop ? { crop: row.crop } : {}) };
+  return { src, small: row.small, name: row.name, credit: row.credit, sourceUrl: row.sourceUrl, license: row.license, licenseUrl: row.licenseUrl, changes: row.changes, author: row.author, ...(row.crop ? { crop: row.crop } : {}) };
 }
 
 export function photoForId(id: string): PhotoRecord | null {
@@ -67,8 +72,17 @@ export function photoForOffice(id: string, name: string): PhotoRecord | null {
   return row;
 }
 
-export function photoCredits(): Array<{ key: string; name: string; author: string; license: string; url: string }> {
-  const rows: Array<{ key: string; name: string; author: string; license: string; url: string }> = [];
+function creditName(key: string, photo: PhotoRecord): string {
+  const officer = officers.find((row) => row.id === key);
+  if (officer) return `${photo.name}, ${officer.office}`;
+  const senator = senators.find((row) => row.id === key);
+  if (senator) return `${photo.name}, ${senator.office}`;
+  if (key.startsWith("gov-") || key === "ky-governor") return `${photo.name}, Governor`;
+  return photo.name;
+}
+
+export function photoCredits(): PhotoCredit[] {
+  const rows: PhotoCredit[] = [];
   let official = 0;
   for (const [key, photo] of Object.entries(store.photos).sort(([a], [b]) => a.localeCompare(b))) {
     const grouped = photo.identity.method === "bioguide" && !photo.locked && photo.license === "Public domain";
@@ -76,11 +90,10 @@ export function photoCredits(): Array<{ key: string; name: string; author: strin
       official += 1;
       continue;
     }
-    rows.push({ key, name: photo.name, author: photo.author, license: photo.license, url: photo.sourceUrl });
+    rows.push({ key, name: creditName(key, photo), author: photo.author, license: photo.license, licenseUrl: photo.licenseUrl, changes: photo.changes, url: photo.sourceUrl });
   }
   if (official) {
-    rows.push({ key: "congress-portraits", name: "Official portraits of members of Congress", author: "Biographical Directory of the U.S. Congress", license: "Public domain", url: "https://unitedstates.github.io/images/" });
-    rows.push({ key: "bioguide-portraits", name: "Biographical Directory of the U.S. Congress portraits", author: "Biographical Directory of the U.S. Congress", license: "Public domain", url: "https://bioguide.congress.gov/" });
+    rows.push({ key: "congress-portraits", name: "Official portraits of members of Congress", author: "Biographical Directory of the U.S. Congress", license: "Public domain", licenseUrl: null, changes: "Cropped and resized", url: "https://unitedstates.github.io/images/", extraUrl: "https://bioguide.congress.gov/" });
   }
   return rows;
 }
