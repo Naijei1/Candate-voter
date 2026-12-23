@@ -1,0 +1,679 @@
+{
+  "version": 1,
+  "photos": {
+    "B001282": {
+      "name": "Andy Barr",
+      "state": "KY",
+      "src": "/photos/ky/S6KY00286.jpg",
+      "small": "/photos/ky/sm/S6KY00286.webp",
+      "credit": "Official U.S. House photograph",
+      "author": "Office of the Clerk, U.S. House of Representatives",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "sourceUrl": "https://clerk.house.gov/members/B001282",
+      "imageSourceUrl": null,
+      "sourceHash": "9d05181e41efc25d77386b157891d132b8a6c1f29c34732f560ff3b094092968",
+      "sourceDate": "2026-11-04",
+      "changes": null,
+      "locked": true,
+      "identity": {
+        "method": "bioguide",
+        "bioguide": "B001282",
+        "fecIds": [
+          "H0KY06104",
+          "S6KY00286"
+        ],
+        "evidence": [
+          "https://clerk.house.gov/members/B001282",
+          "bioguide:B001282"
+        ]
+      }
+    },
+    "C001108": {
+      "name": "James R. Comer",
+      "state": "KY",
+      "src": "/photos/ky/H6KY01110.jpg",
+      "small": "/photos/ky/sm/H6KY01110.webp",
+      "credit": "Official U.S. House photograph",
+      "author": "Office of the Clerk, U.S. House of Representatives",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "sourceUrl": "https://clerk.house.gov/members/C001108",
+      "imageSourceUrl": null,
+      "sourceHash": "b46330bab078c102e91c5bd7e5512e92c320e3cec2d47d87033985785388ba90",
+      "sourceDate": "2026-11-04",
+      "changes": null,
+      "locked": true,
+      "identity": {
+        "method": "bioguide",
+        "bioguide": "C001108",
+        "fecIds": [
+          "H6KY01110"
+        ],
+        "evidence": [
+          "https://clerk.house.gov/members/C001108",
+          "bioguide:C001108"
+        ]
+      }
+    },
+    "G000558": {
+      "name": "S. Brett Guthrie",
+      "state": "KY",
+      "src": "/photos/ky/H8KY02031.jpg",
+      "small": "/photos/ky/sm/H8KY02031.webp",
+      "credit": "Official U.S. House photograph",
+      "author": "Office of the Clerk, U.S. House of Representatives",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "sourceUrl": "https://clerk.house.gov/members/G000558",
+      "imageSourceUrl": null,
+      "sourceHash": "6553f725f9558bee4706182b1d587abc516d545ac7583c917bebd01a0f25719d",
+      "sourceDate": "2026-11-04",
+      "changes": null,
+      "locked": true,
+      "identity": {
+        "method": "bioguide",
+        "bioguide": "G000558",
+        "fecIds": [
+          "H8KY02031"
+        ],
+        "evidence": [
+          "https://clerk.house.gov/members/G000558",
+          "bioguide:G000558"
+        ]
+      }
+    },
+    "H6KY01169": {
+      "name": "John \"Drew\" Williams",
+      "state": "KY",
+      "src": "/photos/ky/H6KY01169.jpg",
+      "small": "/photos/ky/sm/H6KY01169.webp",
+      "credit": "EPalmer221 \u00b7 CC0 \u00b7 4:5 crop",
+      "author": "EPalmer221",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:John_Drew_Williams_Headshot.jpg",
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/6/66/John_Drew_Williams_Headshot.jpg",
+      "sourceHash": "c513dad06840baa5dcfa0efee8990b0ae4092055494289e8b27c33088f2dab24",
+      "sourceDate": "2026-11-22",
+      "changes": "Cropped and resized",
+      "locked": true,
+      "identity": {
+        "method": "curated",
+        "fecIds": [
+          "H6KY01169"
+        ],
+        "evidence": [
+          "https://commons.wikimedia.org/wiki/File:John_Drew_Williams_Headshot.jpg"
+        ]
+      },
+      "crop": "4:5 crop"
+    },
+    "H6KY02068": {
+      "name": "Megan Wingfield",
+      "state": "KY",
+      "src": "/photos/ky/H6KY02068.jpg",
+      "small": "/photos/ky/sm/H6KY02068.webp",
+      "credit": "Photo: campaign website",
+      "author": "wingfieldforcongress.com",
+      "license": "Campaign website",
+      "licenseUrl": null,
+      "sourceUrl": "https://wingfieldforcongress.com",
+      "imageSourceUrl": null,
+      "sourceHash": "c18aca6256c680576ed8adec6f1a75a70c714d21006c44aaafc6484e188f378a",
+      "sourceDate": "2026-11-04",
+      "changes": null,
+      "locked": true,
+      "identity": {
+        "method": "curated",
+        "fecIds": [
+          "H6KY02068"
+        ],
+        "evidence": [
+          "https://wingfieldforcongress.com"
+        ]
+      }
+    },
+    "H6KY03223": {
+      "name": "Maria Teresa Rodriguez",
+      "state": "KY",
+      "src": "/photos/ky/H6KY03223.jpg",
+      "small": "/photos/ky/sm/H6KY03223.webp",
+      "credit": "Photo: campaign website",
+      "author": "mariaforuscongress.com",
+      "license": "Campaign website",
+      "licenseUrl": null,
+      "sourceUrl": "https://mariaforuscongress.com",
+      "imageSourceUrl": null,
+      "sourceHash": "0ccc8dd036a4be3837d08ed608dde55e459ba9ee9b5507802f855bd0cde021d2",
+      "sourceDate": "2026-11-04",
+      "changes": null,
+      "locked": true,
+      "identity": {
+        "method": "curated",
+        "fecIds": [
+          "H6KY03223"
+        ],
+        "evidence": [
+          "https://mariaforuscongress.com"
+        ]
+      }
+    },
+    "H6KY04171": {
+      "name": "Ed Gallrein",
+      "state": "KY",
+      "src": "/photos/ky/H6KY04171.jpg",
+      "small": "/photos/ky/sm/H6KY04171.webp",
+      "credit": "Gage Skidmore, CC BY-SA 4.0, via Wikimedia Commons",
+      "author": "Gage Skidmore",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ed_Gallrein_(55505179851)_(cropped).jpg",
+      "imageSourceUrl": null,
+      "sourceHash": "0e52487920f5e2b063d3a5938beb0e57c936a4d4e1018b14792be4420bfa34bc",
+      "sourceDate": "2026-11-04",
+      "changes": "Cropped and resized",
+      "locked": true,
+      "identity": {
+        "method": "curated",
+        "fecIds": [
+          "H6KY04171"
+        ],
+        "evidence": [
+          "https://commons.wikimedia.org/wiki/File:Ed_Gallrein_(55505179851)_(cropped).jpg"
+        ]
+      }
+    },
+    "H6KY04189": {
+      "name": "Melissa Claire Strange",
+      "state": "KY",
+      "src": "/photos/ky/H6KY04189.jpg",
+      "small": "/photos/ky/sm/H6KY04189.webp",
+      "credit": "Photo: campaign website",
+      "author": "strangeforky.com",
+      "license": "Campaign website",
+      "licenseUrl": null,
+      "sourceUrl": "https://strangeforky.com",
+      "imageSourceUrl": null,
+      "sourceHash": "6b1cb615471174392464a53fe56bed75ef4bb8369f8a52476a87da64d98af49d",
+      "sourceDate": "2026-11-04",
+      "changes": null,
+      "locked": true,
+      "identity": {
+        "method": "curated",
+        "fecIds": [
+          "H6KY04189"
+        ],
+        "evidence": [
+          "https://strangeforky.com"
+        ]
+      }
+    },
+    "H6KY05202": {
+      "name": "Mikel Wein",
+      "state": "KY",
+      "src": "/photos/ky/H6KY05202.jpg",
+      "small": "/photos/ky/sm/H6KY05202.webp",
+      "credit": "Photo: campaign website",
+      "author": "weinforky5.com",
+      "license": "Campaign website",
+      "licenseUrl": null,
+      "sourceUrl": "https://weinforky5.com",
+      "imageSourceUrl": null,
+      "sourceHash": "681a8acf1869d62689e0a3c22ffc4da14cbb69e90caf59c0f61788b26c33c852",
+      "sourceDate": "2026-11-04",
+      "changes": null,
+      "locked": true,
+      "identity": {
+        "method": "curated",
+        "fecIds": [
+          "H6KY05202"
+        ],
+        "evidence": [
+          "https://weinforky5.com"
+        ]
+      }
+    },
+    "H6KY06184": {
+      "name": "Zach Dembo",
+      "state": "KY",
+      "src": "/photos/ky/H6KY06184.jpg",
+      "small": "/photos/ky/sm/H6KY06184.webp",
+      "credit": "U.S. Navy, public domain, via Wikimedia Commons",
+      "author": "U.S. Navy",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Zach_Dembo_(cropped).jpg",
+      "imageSourceUrl": null,
+      "sourceHash": "20c511288e6c47208663c227c77733540e74d2b4d79af2f67479899bf2b584bd",
+      "sourceDate": "2026-11-04",
+      "changes": null,
+      "locked": true,
+      "identity": {
+        "method": "curated",
+        "fecIds": [
+          "H6KY06184"
+        ],
+        "evidence": [
+          "https://commons.wikimedia.org/wiki/File:Zach_Dembo_(cropped).jpg"
+        ]
+      }
+    },
+    "H6KY06192": {
+      "name": "Ralph Alvarado",
+      "state": "KY",
+      "src": "/photos/ky/H6KY06192.jpg",
+      "small": "/photos/ky/sm/H6KY06192.webp",
+      "credit": "Gage Skidmore, CC BY-SA 3.0, via Wikimedia Commons",
+      "author": "Gage Skidmore",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ralph_Alvarado_by_Gage_Skidmore.jpg",
+      "imageSourceUrl": null,
+      "sourceHash": "d86e99ae5a65c71cfa625459a7691dae9cb783aeff833d697f61e69ab372fe0e",
+      "sourceDate": "2026-11-04",
+      "changes": null,
+      "locked": true,
+      "identity": {
+        "method": "curated",
+        "fecIds": [
+          "H6KY06192"
+        ],
+        "evidence": [
+          "https://commons.wikimedia.org/wiki/File:Ralph_Alvarado_by_Gage_Skidmore.jpg"
+        ]
+      }
+    },
+    "H6KY06234": {
+      "name": "Jay J Bowman",
+      "state": "KY",
+      "src": "/photos/ky/H6KY06234.jpg",
+      "small": "/photos/ky/sm/H6KY06234.webp",
+      "credit": "Photo: campaign website",
+      "author": "bowman2026.com",
+      "license": "Campaign website",
+      "licenseUrl": null,
+      "sourceUrl": "https://bowman2026.com",
+      "imageSourceUrl": null,
+      "sourceHash": "6e7409f13c69fc537c41f054fdea005e739548279818edf90dddd838bcabf66a",
+      "sourceDate": "2026-11-04",
+      "changes": null,
+      "locked": true,
+      "identity": {
+        "method": "curated",
+        "fecIds": [
+          "H6KY06234"
+        ],
+        "evidence": [
+          "https://bowman2026.com"
+        ]
+      }
+    },
+    "H6KY06283": {
+      "name": "Robert Quigley",
+      "state": "KY",
+      "src": "/photos/ky/H6KY06283.jpg",
+      "small": "/photos/ky/sm/H6KY06283.webp",
+      "credit": "RobertQuigleyForPresident \u00b7 CC BY-SA 4.0 \u00b7 4:5 crop",
+      "author": "RobertQuigleyForPresident",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Robert_Quigley_For_President.jpg",
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Robert_Quigley_For_President.jpg",
+      "sourceHash": "d373be14e2c41175110146f8bf00f59cfa3d9551929d1ba24c48819be0770b60",
+      "sourceDate": "2026-11-22",
+      "changes": "Cropped and resized",
+      "locked": true,
+      "identity": {
+        "method": "curated",
+        "fecIds": [
+          "H6KY06283"
+        ],
+        "evidence": [
+          "https://docquery.fec.gov/pdf/153/202311019598920153/202311019598920153.pdf",
+          "https://docquery.fec.gov/pdf/962/202603189853626962/202603189853626962.pdf"
+        ]
+      },
+      "crop": "4:5 crop"
+    },
+    "M000355": {
+      "name": "Mitch McConnell",
+      "state": "KY",
+      "src": "/photos/ky/statewide/M000355.jpg",
+      "small": "/photos/ky/statewide/sm/M000355.webp",
+      "credit": "Official portrait, Biographical Directory of the U.S. Congress",
+      "author": "Biographical Directory of the U.S. Congress",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "sourceUrl": "https://bioguide.congress.gov/bioguide/photo/M/M000355.jpg",
+      "imageSourceUrl": "https://bioguide.congress.gov/bioguide/photo/M/M000355.jpg",
+      "sourceHash": "0c9b164019cb82010d58199b93b865dc09f5835f3db01e3a268056ab3a38e7cf",
+      "sourceDate": "2026-11-19",
+      "changes": null,
+      "locked": true,
+      "identity": {
+        "method": "bioguide",
+        "bioguide": "M000355",
+        "fecIds": [
+          "S2KY00012"
+        ],
+        "evidence": [
+          "https://bioguide.congress.gov/bioguide/photo/M/M000355.jpg",
+          "bioguide:M000355"
+        ]
+      }
+    },
+    "M001220": {
+      "name": "Morgan McGarvey",
+      "state": "KY",
+      "src": "/photos/ky/H2KY03206.jpg",
+      "small": "/photos/ky/sm/H2KY03206.webp",
+      "credit": "Official U.S. House photograph",
+      "author": "Office of the Clerk, U.S. House of Representatives",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "sourceUrl": "https://clerk.house.gov/members/M001220",
+      "imageSourceUrl": null,
+      "sourceHash": "385a27e03f020ef82dd4b1ada76e756c659fde4069e5cd39decb363f37d22e26",
+      "sourceDate": "2026-11-04",
+      "changes": null,
+      "locked": true,
+      "identity": {
+        "method": "bioguide",
+        "bioguide": "M001220",
+        "fecIds": [
+          "H2KY03206"
+        ],
+        "evidence": [
+          "https://clerk.house.gov/members/M001220",
+          "bioguide:M001220"
+        ]
+      }
+    },
+    "P000603": {
+      "name": "Rand Paul",
+      "state": "KY",
+      "src": "/photos/ky/statewide/P000603.jpg",
+      "small": "/photos/ky/statewide/sm/P000603.webp",
+      "credit": "Official portrait, Biographical Directory of the U.S. Congress",
+      "author": "Biographical Directory of the U.S. Congress",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "sourceUrl": "https://bioguide.congress.gov/bioguide/photo/P/P000603.jpg",
+      "imageSourceUrl": "https://bioguide.congress.gov/bioguide/photo/P/P000603.jpg",
+      "sourceHash": "ec4ae847605ee95be4aa8cbacc6707151868b40fc02e341bb8b3f7227a8db9f4",
+      "sourceDate": "2026-11-19",
+      "changes": null,
+      "locked": true,
+      "identity": {
+        "method": "bioguide",
+        "bioguide": "P000603",
+        "fecIds": [
+          "S0KY00156"
+        ],
+        "evidence": [
+          "https://bioguide.congress.gov/bioguide/photo/P/P000603.jpg",
+          "bioguide:P000603"
+        ]
+      }
+    },
+    "R000395": {
+      "name": "Hal Rogers",
+      "state": "KY",
+      "src": "/photos/ky/H0KY05015.jpg",
+      "small": "/photos/ky/sm/H0KY05015.webp",
+      "credit": "Official U.S. House photograph",
+      "author": "Office of the Clerk, U.S. House of Representatives",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "sourceUrl": "https://clerk.house.gov/members/R000395",
+      "imageSourceUrl": null,
+      "sourceHash": "0dd585b41703848c0a7218a1f3d1c910a2cc71a488142faa758effade0742f92",
+      "sourceDate": "2026-11-04",
+      "changes": null,
+      "locked": true,
+      "identity": {
+        "method": "bioguide",
+        "bioguide": "R000395",
+        "fecIds": [
+          "H0KY05015"
+        ],
+        "evidence": [
+          "https://clerk.house.gov/members/R000395",
+          "bioguide:R000395"
+        ]
+      }
+    },
+    "S6KY00385": {
+      "name": "Charles Booker",
+      "state": "KY",
+      "src": "/photos/ky/S6KY00385.jpg",
+      "small": "/photos/ky/sm/S6KY00385.webp",
+      "credit": "Breadwin, CC BY-SA 4.0, via Wikimedia Commons",
+      "author": "Breadwin",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Charles_solar_panels_(cropped).jpg",
+      "imageSourceUrl": null,
+      "sourceHash": "609c195ac92f490d7ea335bfb6b49f640403026d70e3416a3b149a974563027f",
+      "sourceDate": "2026-11-04",
+      "changes": "Cropped and resized",
+      "locked": true,
+      "identity": {
+        "method": "curated",
+        "fecIds": [
+          "S6KY00385"
+        ],
+        "evidence": [
+          "https://commons.wikimedia.org/wiki/File:Charles_solar_panels_(cropped).jpg"
+        ]
+      }
+    },
+    "ky-agriculture": {
+      "name": "Jonathan Shell",
+      "state": "KY",
+      "src": "/photos/ky/ky-agriculture.jpg",
+      "small": "/photos/ky/sm/ky-agriculture.webp",
+      "credit": "William R. Wilks II \u00b7 CC0 \u00b7 4:5 crop",
+      "author": "William R. Wilks II",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jonathan_Shell.jpg",
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/3/37/Jonathan_Shell.jpg",
+      "sourceHash": "51993add43aac2d15da3779f2a17c6634f76ddae7357f2536c616c5383c85bcf",
+      "sourceDate": "2026-11-22",
+      "changes": "Cropped and resized",
+      "locked": true,
+      "identity": {
+        "method": "office",
+        "officeIds": [
+          "ky-agriculture"
+        ],
+        "evidence": [
+          "https://commons.wikimedia.org/wiki/File:Jonathan_Shell.jpg",
+          "Jonathan Shell",
+          "ky-agriculture"
+        ]
+      },
+      "crop": "4:5 crop"
+    },
+    "ky-attorney-general": {
+      "name": "Russell Coleman",
+      "state": "KY",
+      "src": "/photos/ky/ky-attorney-general.jpg",
+      "small": "/photos/ky/sm/ky-attorney-general.webp",
+      "credit": "United States Department of Justice \u00b7 Public domain",
+      "author": "United States Department of Justice",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Russell_Coleman_official_photo.jpg",
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Russell_Coleman_official_photo.jpg",
+      "sourceHash": "b2558d5d2e6c7e223e4d6940ca72e231c2144b80f2e3222ce5bdd8d10ded17b2",
+      "sourceDate": "2026-11-22",
+      "changes": "4:5 crop",
+      "locked": true,
+      "identity": {
+        "method": "office",
+        "officeIds": [
+          "ky-attorney-general"
+        ],
+        "evidence": [
+          "https://commons.wikimedia.org/wiki/File:Russell_Coleman_official_photo.jpg",
+          "Russell Coleman",
+          "ky-attorney-general"
+        ]
+      },
+      "crop": "4:5 crop"
+    },
+    "ky-auditor": {
+      "name": "Allison Ball",
+      "state": "KY",
+      "src": "/photos/ky/ky-auditor.jpg",
+      "small": "/photos/ky/sm/ky-auditor.webp",
+      "credit": "UK College of Agriculture, Food and Environment \u00b7 CC BY 3.0 \u00b7 4:5 crop",
+      "author": "UK College of Agriculture, Food and Environment",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Allison_Ball.jpg",
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Allison_Ball.jpg",
+      "sourceHash": "1dc3c9f3960dd4bf59dcbf867221217f30baf4bfd1590f6d16e97b1be0e6432e",
+      "sourceDate": "2026-11-22",
+      "changes": "Cropped and resized",
+      "locked": true,
+      "identity": {
+        "method": "office",
+        "officeIds": [
+          "ky-auditor"
+        ],
+        "evidence": [
+          "https://commons.wikimedia.org/wiki/File:Allison_Ball.jpg",
+          "Allison Ball",
+          "ky-auditor"
+        ]
+      },
+      "crop": "4:5 crop"
+    },
+    "ky-governor": {
+      "name": "Andy Beshear",
+      "state": "KY",
+      "src": "/photos/ky/ky-governor.jpg",
+      "small": "/photos/ky/sm/ky-governor.webp",
+      "credit": "Dale Greer \u00b7 Public domain",
+      "author": "Dale Greer",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kentucky_Air_Guard_supports_governor%27s_inauguration_(1)_(cropped).jpg",
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Kentucky_Air_Guard_supports_governor%27s_inauguration_%281%29_%28cropped%29.jpg",
+      "sourceHash": "312b201f6f178b5c237d9be30369d055f5cfeff8574703ac8945d5d250fa2e2a",
+      "sourceDate": "2026-11-22",
+      "changes": "4:5 crop",
+      "locked": true,
+      "identity": {
+        "method": "office",
+        "officeIds": [
+          "ky-governor"
+        ],
+        "evidence": [
+          "https://commons.wikimedia.org/wiki/File:Kentucky_Air_Guard_supports_governor%27s_inauguration_(1)_(cropped).jpg",
+          "Andy Beshear",
+          "ky-governor"
+        ]
+      },
+      "crop": "4:5 crop"
+    },
+    "ky-lt-governor": {
+      "name": "Jacqueline Coleman",
+      "state": "KY",
+      "src": "/photos/ky/ky-lt-governor.jpg",
+      "small": "/photos/ky/sm/ky-lt-governor.webp",
+      "credit": "Dale Greer, U.S. Air National Guard \u00b7 Public domain",
+      "author": "Dale Greer, U.S. Air National Guard",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jacqueline_Coleman_speaks_to_an_audience_from_the_Capitol_steps_in_Frankfort_(cropped).jpg",
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Jacqueline_Coleman_speaks_to_an_audience_from_the_Capitol_steps_in_Frankfort_%28cropped%29.jpg",
+      "sourceHash": "e361f7cda26ecd788d76b43d4ad0ab0b8e0663f3947fd7212dcf5b008626e35f",
+      "sourceDate": "2026-11-22",
+      "changes": "4:5 crop",
+      "locked": true,
+      "identity": {
+        "method": "office",
+        "officeIds": [
+          "ky-lt-governor"
+        ],
+        "evidence": [
+          "https://commons.wikimedia.org/wiki/File:Jacqueline_Coleman_speaks_to_an_audience_from_the_Capitol_steps_in_Frankfort_(cropped).jpg",
+          "Jacqueline Coleman",
+          "ky-lt-governor"
+        ]
+      },
+      "crop": "4:5 crop"
+    },
+    "ky-secretary-of-state": {
+      "name": "Michael G. Adams",
+      "state": "KY",
+      "src": "/photos/ky/ky-secretary-of-state.jpg",
+      "small": "/photos/ky/sm/ky-secretary-of-state.webp",
+      "credit": "UK College of Agriculture, Food and Environment \u00b7 CC BY 3.0 \u00b7 4:5 crop",
+      "author": "UK College of Agriculture, Food and Environment",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Michael_Adams.jpg",
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/b/bd/Michael_Adams.jpg",
+      "sourceHash": "fbf45c99f28294ac8910d748582a596a4afe4e1f965f72891379259d6fc721ca",
+      "sourceDate": "2026-11-22",
+      "changes": "Cropped and resized",
+      "locked": true,
+      "identity": {
+        "method": "office",
+        "officeIds": [
+          "ky-secretary-of-state"
+        ],
+        "evidence": [
+          "https://commons.wikimedia.org/wiki/File:Michael_Adams.jpg",
+          "Michael G. Adams",
+          "ky-secretary-of-state"
+        ]
+      },
+      "crop": "4:5 crop"
+    },
+    "ky-treasurer": {
+      "name": "Mark H. Metcalf",
+      "state": "KY",
+      "src": "/photos/ky/ky-treasurer.jpg",
+      "small": "/photos/ky/sm/ky-treasurer.webp",
+      "credit": "William R. Wilks II \u00b7 CC0 \u00b7 4:5 crop",
+      "author": "William R. Wilks II",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mark_Metcalf,_(Kentucky_Politician).jpg",
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/3/30/Mark_Metcalf%2C_%28Kentucky_Politician%29.jpg",
+      "sourceHash": "7a92fc38773086bace7a89bb4e027b2594b9c28cefd5e7b891c3f904a3a6a55d",
+      "sourceDate": "2026-11-22",
+      "changes": "Cropped and resized",
+      "locked": true,
+      "identity": {
+        "method": "office",
+        "officeIds": [
+          "ky-treasurer"
+        ],
+        "evidence": [
+          "https://commons.wikimedia.org/wiki/File:Mark_Metcalf,_(Kentucky_Politician).jpg",
+          "Mark H. Metcalf",
+          "ky-treasurer"
+        ]
+      },
+      "crop": "4:5 crop"
+    }
+  },
+  "aliases": {
+    "H0KY05015": "R000395",
+    "H0KY06104": "B001282",
+    "H2KY03206": "M001220",
+    "H6KY01110": "C001108",
+    "H8KY02031": "G000558",
+    "S0KY00156": "P000603",
+    "S2KY00012": "M000355",
+    "S6KY00286": "B001282"
+  }
+}

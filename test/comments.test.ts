@@ -4,26 +4,33 @@ import { join } from "node:path";
 import test from "node:test";
 import ts from "typescript";
 
-test("application and test TypeScript contain no code comments", () => {
-  const locations = new Set<string>();
-  for (const root of ["src", "test"]) {
-    for (const file of readdirSync(root, { recursive: true, encoding: "utf8" })) {
-      if (!/\.tsx?$/.test(file)) continue;
-      const path = join(root, file);
-      const text = readFileSync(path, "utf8");
-      const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest);
-      function visit(node: ts.Node) {
-        if (node.kind !== ts.SyntaxKind.JsxText && node.getFullWidth() > node.getWidth(source)) {
-          const trivia = text.slice(node.pos, node.getStart(source));
-          if (trivia.includes("/")) {
-            const line = source.getLineAndCharacterOfPosition(node.pos + trivia.indexOf("/")).line;
-            locations.add(`${path}:${line + 1}`);
-          }
+function commentLocations(root: string, pattern: RegExp, kind: ts.ScriptKind): string[] {
+  const locations: string[] = [];
+  for (const file of readdirSync(root, { recursive: true, encoding: "utf8" })) {
+    if (!pattern.test(file)) continue;
+    const path = join(root, file);
+    const text = readFileSync(path, "utf8");
+    const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, kind);
+    function visit(node: ts.Node) {
+      if (node.kind !== ts.SyntaxKind.JsxText && node.getFullWidth() > node.getWidth(source)) {
+        const trivia = text.slice(node.pos, node.getStart(source));
+        if (trivia.includes("/")) {
+          const line = source.getLineAndCharacterOfPosition(node.pos + trivia.indexOf("/")).line;
+          locations.push(`${path}:${line + 1}`);
         }
-        for (const child of node.getChildren(source)) visit(child);
       }
-      visit(source);
+      for (const child of node.getChildren(source)) visit(child);
     }
+    visit(source);
   }
-  deepEqual([...locations], []);
+  return locations;
+}
+
+test("application and test TypeScript contain no code comments", () => {
+  const locations = [
+    ...commentLocations("src", /\.tsx?$/, ts.ScriptKind.TSX),
+    ...commentLocations("test", /\.tsx?$/, ts.ScriptKind.TSX),
+    ...commentLocations("scripts", /\.m?js$/, ts.ScriptKind.JS),
+  ];
+  deepEqual(locations, []);
 });
