@@ -57,11 +57,17 @@ type AskChatProps = { question?: string; compact?: boolean; raceId?: string; cyc
 export function applyAskQuestion(question: string, turnCount: number, setDraft: (text: string) => void, submit: (text: string) => void) { if (!question.trim()) return; if (turnCount) setDraft(question); else submit(question); }
 export function AskChat({ question = "", prompts, state, raceId, cycle, compact, place, savedPlace }: AskChatProps) {
   const chat = useChat(!compact && !raceId); const input = useRef<HTMLInputElement>(null);
-  const handled = useRef(""); const { syncBinding, ready, setDraft, send: submit, pending, turns, clearResolved } = chat;
+  const handled = useRef(""); const { syncBinding, ready, setDraft, send: submit, pending, turns, clearResolved, cancel } = chat;
   const located = savedPlace !== undefined;
   useEffect(() => syncBinding(askHistoryKey({ state: located ? undefined : state, raceId, cycle })), [syncBinding, state, raceId, cycle, located]);
   const placeKey = savedPlace ? `${savedPlace.state}|${savedPlace.district ?? ""}|${savedPlace.zip ?? ""}` : "";
-  useEffect(() => { if (located) clearResolved(); }, [located, placeKey, clearResolved]);
+  const priorPlace = useRef(placeKey);
+  useEffect(() => {
+    if (!located) return;
+    if (priorPlace.current && priorPlace.current !== placeKey) cancel();
+    priorPlace.current = placeKey;
+    clearResolved();
+  }, [located, placeKey, clearResolved, cancel]);
   const contextFor = useCallback((text: string) => {
     if (located) {
       const next = chatPlaceContext({ message: text, saved: savedPlace, pageState: state, mentioned: stateMentionedIn, zipIn: value => readZip(value.replace(/\$\s*[\d,.]+/g, "").match(/\b(\d{5})(?:-\d{4})?\b/)?.[1]) });
