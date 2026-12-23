@@ -42,6 +42,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# photo sync cache
+.cache/
+
 # amplify
 .amplify/
 

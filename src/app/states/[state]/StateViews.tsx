@@ -5,6 +5,8 @@ import { CountyPicker, DistrictPicker, SenateMap, CountyJump } from "@/component
 import { Tabs } from "@/components/tv/client/Tabs";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { RaceCards, RaceRow, candidateCount, counted, DelegationList, FederalRaces, NewsSources, LocalGovernmentsSection, WhereToVote } from "@/components/tv/RaceCard";
+import { PersonPortrait } from "@/components/tv/PersonPortrait";
+import { photoForOffice } from "@/lib/photos";
 import { CoveredRecords } from "./CoveredRecords";
 import { FilingsFallback } from "@/components/tv/FilingsFallback";
 import { dayLabel, longDayLabel, ELECTION_OFFICE_SOURCE, type FederalStateConfig, type FullStateConfig, countySlug, newsDirectory } from "@/lib/model"; import { countyRegions, stateMap, outlineMap } from "@/lib/geo"; import { LOCAL_CATEGORIES, localOffices, delegationFor, governorOf, GOVERNORS_AS_OF, hasGovernorRecord } from "@/lib/officials";
@@ -22,7 +24,7 @@ function StateFacts({ state }: { state: FederalStateConfig }) {
         <div id="governor">
           <dt>Governor</dt>
           <dd>
-            <b>{known.name}</b> ({known.party})
+            <span className="inline-flex items-start gap-3"><PersonPortrait name={known.name} photo={photoForOffice(`gov-${state.code}`, known.name)} credit /><span><b>{known.name}</b> ({known.party})
             {since ? `, in office since ${dayLabel(since)}` : ""}.
             <span className="st-src">
               Source:{" "}
@@ -30,7 +32,7 @@ function StateFacts({ state }: { state: FederalStateConfig }) {
                 National Governors Association
               </ExtLink>
               , checked {dayLabel(GOVERNORS_AS_OF)}.
-            </span>
+            </span></span></span>
           </dd>
         </div>
       ) : null}
@@ -84,7 +86,7 @@ export async function FederalState({ state }: { state: FederalStateConfig; }) {
         const href = `/races/${state.cycle}-house-${code}-${row.district}`;
         if (records.status !== "ok") return [row.district, <div key={row.district}><TextLink href={href}>Open race</TextLink><p>Filings did not load.</p></div>];
         const race = records.races.find(item => item.office === "house" && item.district === row.district);
-        return [row.district, <div key={race?.raceId ?? row.district}><TextLink href={href}>Open race</TextLink>{race?.candidates.length ? race.candidates.map(person => <p key={person.id}>{person.name} · {person.party}</p>) : <p>Candidates not in our records yet.</p>}</div>];
+        return [row.district, <div key={race?.raceId ?? row.district}><TextLink href={href}>Open race</TextLink>{race?.candidates.length ? race.candidates.map(person => <p key={person.id} className="flex items-center gap-3"><PersonPortrait name={person.name} photo={person.photo} width={48} height={60} /><span>{person.name} · {person.party}</span></p>) : <p>Candidates not in our records yet.</p>}</div>];
       }))} />
     </div>) : null} <div> <Stats items={[["U.S. House districts", state.houseDistricts], [counted(delegation.senators.length, "U.S. Senator", "U.S. Senators"), delegation.senators.length], [`General election, ${state.cycle}`, dayLabel(state.generalElection).replace(/, \d{4}$/, "")],]} />
         <StateFacts state={state} /></div> </div> <div id="incoming" /> <DelegationList delegation={delegation} stateName={name} />

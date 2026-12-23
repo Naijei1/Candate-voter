@@ -28,7 +28,7 @@ export async function CandidateProfile({ person }: { person: NonNullable<ReturnT
       <Crumbs items={[{ href: "/", label: "Home" }, { href: "/candidates", label: "Candidates" }, { href: `/races/${race.raceId}`, label: race.title }, { label: person.name }]} /> <div className="frame prof mt-6">
         <div className="prof-grid">
           <div className={`pph relative rounded-card overflow-hidden ${person.party.key}`}>
-            {person.photo ? (<img src={person.photo.src} alt={`Portrait of ${person.name}`} width={400} height={500} />) : (<div className="pph-none"><span className="pph-ini" aria-hidden="true">{initials(person.name)}</span><span>No photo</span></div>)}
+            {person.photo ? (<img src={person.photo.src ?? person.photo.small ?? ""} alt={`Portrait of ${person.name}`} width={400} height={500} />) : (<div className="pph-none"><span className="pph-ini" aria-hidden="true">{initials(person.name)}</span><span>No photo</span></div>)}
           </div>
           <div>
             <PageHeader title={person.name} />

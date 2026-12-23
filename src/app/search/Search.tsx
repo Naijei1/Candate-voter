@@ -3,7 +3,7 @@ import { Portrait, Icon, TextLink, NavigationLink as Link } from "@/components/u
 import { Marked } from "@/components/search/SearchResults";
 import { SearchBox } from "@/components/search/SearchBox";
 import { ExtLink } from "@/components/tv/ExtLink";
-import { firstParam, searchIndex, type IndexEntry, dayLabel } from "@/lib/model";
+import { firstParam, searchIndex, type IndexEntry, dayLabel, initials } from "@/lib/model";
 import { newsFeed, siteIndex } from "@/lib/view";
 import { SenateRaces, StateDirectory } from "@/components/tv/NationalRaces";
 
@@ -12,7 +12,7 @@ const KIND: Record<IndexEntry["g"], string> = { Pages: "Page", Races: "Race", Ca
 
 function Lead({ entry }: { entry: IndexEntry }) {
   if (entry.img !== undefined) {
-    return <span className="face">{entry.img ? <Portrait src={entry.img} alt="" width={48} /> : null}</span>;
+    return <span className="face">{entry.img ? <Portrait src={entry.img} alt="" width={48} /> : <span className="ini" aria-hidden="true">{initials(entry.t)}</span>}</span>;
   }
   return (
     <span className="w-10 h-10 rounded-card grid place-items-center">

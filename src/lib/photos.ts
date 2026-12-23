@@ -46,8 +46,9 @@ function officeOk(id: string, row: PhotoRecord, name?: string): boolean {
 }
 
 function asRow(row: PhotoRecord): PhotoRow | null {
-  if (!row.src) return null;
-  return { src: row.src, small: row.small, name: row.name, credit: row.credit, sourceUrl: row.sourceUrl, license: row.license, author: row.author, ...(row.crop ? { crop: row.crop } : {}) };
+  const src = row.src ?? row.small;
+  if (!src) return null;
+  return { src, small: row.small, name: row.name, credit: row.credit, sourceUrl: row.sourceUrl, license: row.license, author: row.author, ...(row.crop ? { crop: row.crop } : {}) };
 }
 
 export function photoForId(id: string): PhotoRecord | null {
@@ -67,7 +68,21 @@ export function photoForOffice(id: string, name: string): PhotoRecord | null {
 }
 
 export function photoCredits(): Array<{ key: string; name: string; author: string; license: string; url: string }> {
-  return Object.entries(store.photos).map(([key, photo]) => ({ key, name: photo.name, author: photo.author, license: photo.license, url: photo.sourceUrl }));
+  const rows: Array<{ key: string; name: string; author: string; license: string; url: string }> = [];
+  let official = 0;
+  for (const [key, photo] of Object.entries(store.photos).sort(([a], [b]) => a.localeCompare(b))) {
+    const grouped = photo.identity.method === "bioguide" && !photo.locked && photo.license === "Public domain";
+    if (grouped) {
+      official += 1;
+      continue;
+    }
+    rows.push({ key, name: photo.name, author: photo.author, license: photo.license, url: photo.sourceUrl });
+  }
+  if (official) {
+    rows.push({ key: "congress-portraits", name: "Official portraits of members of Congress", author: "Biographical Directory of the U.S. Congress", license: "Public domain", url: "https://unitedstates.github.io/images/" });
+    rows.push({ key: "bioguide-portraits", name: "Biographical Directory of the U.S. Congress portraits", author: "Biographical Directory of the U.S. Congress", license: "Public domain", url: "https://bioguide.congress.gov/" });
+  }
+  return rows;
 }
 
 export function portraitFor(candidateId: string): PhotoRow | null {

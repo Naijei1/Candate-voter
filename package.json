@@ -12,7 +12,9 @@
     "lint": "eslint",
     "test": "node --import tsx --test test/*.ts",
     "smoke": "node scripts/smoke.mjs",
-    "test:ui": "node --import tsx --test test/ui.test.ts"
+    "test:ui": "node --import tsx --test test/ui.test.ts",
+    "photos:sync": "node scripts/sync-candidate-photos.mjs",
+    "photos:report": "node scripts/sync-candidate-photos.mjs --report"
   },
   "dependencies": {
     "@aws-sdk/client-bedrock-runtime": "^3.1171.0",
@@ -35,6 +37,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "15.5.29",
+    "sharp": "0.34.5",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^5"

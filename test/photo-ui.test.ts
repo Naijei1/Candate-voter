@@ -21,3 +21,13 @@ test("client files do not import the photo store", () => {
   });
   deepEqual(hits, []);
 });
+
+test("server runtime code does not read public photos from disk", () => {
+  const hits = readdirSync("src", { recursive: true, encoding: "utf8" }).flatMap((file) => {
+    if (!/\.(tsx?|jsx?)$/.test(file)) return [];
+    const path = join("src", file);
+    const text = readFileSync(path, "utf8");
+    return /public\/photos|photos\/people/.test(text) && /readFileSync|from ["']node:fs["']|from ["']fs["']/.test(text) ? [path] : [];
+  });
+  deepEqual(hits, []);
+});

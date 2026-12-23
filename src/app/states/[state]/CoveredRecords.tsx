@@ -1,21 +1,22 @@
 import { Section, SourceFooter } from "@/components/layout";
-import { Portrait, TextLink, PartyTag } from "@/components/ui";
+import { TextLink, PartyTag } from "@/components/ui";
 import { CommitteeRoles, CommitteeSourceLine, SocialLinks, SocialSourceLine, DelegationList, NewsSources } from "@/components/tv/RaceCard";
 import { ExtLink } from "@/components/tv/ExtLink";
+import { PersonPortrait } from "@/components/tv/PersonPortrait";
 import { MoneyFilter } from "@/components/tv/client/MoneyFilter";
 import { MoneyList } from "@/components/tv/money";
 import { memberByBioguide, delegationFor, type CongressMember } from "@/lib/officials";
-import { initials, partyInfo, newsDirectory, type FullStateConfig } from "@/lib/model";
+import { partyInfo, newsDirectory, type FullStateConfig } from "@/lib/model";
 import { kyStatewide, type StatewideOfficial, allRaces, kyBallot, pacs, portraitFor } from "@/lib/view";
 import { termLine } from "@/app/officeholders/Officeholders";
 import type { MemberDecor } from "@/components/tv/Delegation";
 
-type Row = { key: string; bioguide: string; name: string; url: string; party: string; line: string; photo: string | null };
+type Row = { key: string; bioguide: string; name: string; url: string; party: string; line: string; photo: ReturnType<typeof portraitFor> };
 
 function Person({ row }: { row: Row }) {
   return (
     <li className="oh-card flex gap-4 items-start p-4 card">
-      <span className={`oph w-16 h-20 rounded-card overflow-hidden flex-none grid place-items-center${row.photo ? "" : " noimg"}`}>{row.photo ? <Portrait src={row.photo} alt="" width={64} height={80} /> : <span className="ini">{initials(row.name)}</span>}</span>
+      <PersonPortrait name={row.name} photo={row.photo} credit />
       <div className="flex flex-col gap-1 items-start min-w-0">
         <b><ExtLink href={row.url} icon>{row.name}</ExtLink></b>
         <PartyTag party={partyInfo(row.party)} size="sm" />
@@ -28,7 +29,7 @@ function Person({ row }: { row: Row }) {
 }
 
 function statewideRow(person: StatewideOfficial): Row {
-  return { key: person.id, bioguide: person.id, name: person.name, url: person.officialSite, party: person.party, line: `${person.office}. ${termLine(person.term)}`, photo: person.photo?.src ?? null };
+  return { key: person.id, bioguide: person.id, name: person.name, url: person.officialSite, party: person.party, line: `${person.office}. ${termLine(person.term)}`, photo: portraitFor(person.id) };
 }
 
 function memberDecor(member: CongressMember, races: ReturnType<typeof allRaces>, senators: readonly StatewideOfficial[]): MemberDecor {

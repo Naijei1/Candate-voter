@@ -1,0 +1,133 @@
+import { commonsFile, commonsRecord } from "./commons.mjs";
+import { renderPortrait, writePortrait } from "./image.mjs";
+import { mergeRecord } from "./store.mjs";
+
+const SPARQL = `SELECT ?state ?iso ?gov ?govLabel ?image WHERE { ?state wdt:P31 wd:Q35657 . ?state wdt:P300 ?iso . ?state wdt:P6 ?gov . OPTIONAL { ?gov wdt:P18 ?image } SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } }`;
+
+function fold(value) {
+  return String(value ?? "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+function namesMatch(left, right) {
+  const a = fold(left).split(" ").filter(Boolean);
+  const b = fold(right).split(" ").filter(Boolean);
+  if (!a.length || !b.length) return false;
+  if (a.at(-1) !== b.at(-1)) return false;
+  return a[0] === b[0] || a.includes(b[0]) || b.includes(a[0]);
+}
+
+function postal(iso) {
+  const match = /^US-([A-Z]{2})$/.exec(String(iso ?? ""));
+  return match ? match[1] : null;
+}
+
+async function wikiImage(http, name, stateName) {
+  const exact = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(name)}&prop=pageprops&ppprop=wikibase_item|page_image_free&format=json&maxlag=5`;
+  const exactData = await http.json(exact);
+  for (const page of Object.values(exactData.query?.pages ?? {})) {
+    const image = page.pageprops?.page_image_free;
+    if (image && namesMatch(page.title ?? "", name)) return { image: `File:${image}`, wikidata: page.pageprops?.wikibase_item ?? null, title: page.title };
+  }
+  const search = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(`${name} governor of ${stateName}`)}&gsrlimit=5&prop=pageprops|pageterms&ppprop=wikibase_item|page_image_free&format=json&maxlag=5`;
+  const data = await http.json(search);
+  const pages = Object.values(data.query?.pages ?? {});
+  for (const page of pages) {
+    const title = page.title ?? "";
+    if (!namesMatch(title.replace(/\s*\(.*\)$/, ""), name) && !fold(title).includes(fold(name))) continue;
+    const image = page.pageprops?.page_image_free;
+    if (!image) continue;
+    return { image: `File:${image}`, wikidata: page.pageprops?.wikibase_item ?? null, title };
+  }
+  return null;
+}
+
+export async function syncGovernors(root, http, store, governors, options = {}) {
+  const today = options.today ?? new Date().toISOString().slice(0, 10);
+  const gaps = [];
+  const queued = [];
+  const url = `https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(SPARQL)}`;
+  const data = await http.json(url);
+  const rows = data.results?.bindings ?? [];
+  for (const governor of governors) {
+    const key = `gov-${governor.state}`;
+    if (options.ids && !options.ids.has(key) && !options.ids.has(governor.state)) continue;
+    const lockedKey = Object.entries(store.aliases).find(([, canon]) => canon === key)?.[0];
+    if (store.photos[key]?.locked || store.photos[`ky-governor`]?.locked && governor.state === "KY") {
+      if (governor.state === "KY" && store.photos["ky-governor"]?.locked) store.aliases[key] = "ky-governor";
+      continue;
+    }
+    if (lockedKey && store.photos[store.aliases[lockedKey]]?.locked) continue;
+    const matches = rows.filter((row) => postal(row.iso?.value) === governor.state && namesMatch(row.govLabel?.value, governor.name));
+    let image = matches.find((row) => row.image)?.image?.value ?? null;
+    let wikidata = matches[0]?.gov?.value?.split("/").pop() ?? null;
+    let evidenceName = matches[0]?.govLabel?.value ?? null;
+    if (!image) {
+      const wiki = await wikiImage(http, governor.name, governor.stateName);
+      if (wiki) {
+        image = wiki.image;
+        wikidata = wiki.wikidata ?? wikidata;
+        evidenceName = wiki.title;
+      }
+    }
+    if (!matches.length && !image) {
+      gaps.push({ key, name: governor.name, state: governor.state, reason: "no Wikidata head of government match" });
+      continue;
+    }
+    if (!image) {
+      gaps.push({ key, name: governor.name, state: governor.state, reason: "no free image on the Wikidata item" });
+      continue;
+    }
+    let file = await commonsFile(http, image);
+    if (!file || !file.license.ok || (file.license.license?.startsWith("CC") && !file.author)) {
+      const wiki = await wikiImage(http, governor.name, governor.stateName);
+      if (wiki && wiki.image !== image) {
+        image = wiki.image;
+        wikidata = wiki.wikidata ?? wikidata;
+        evidenceName = wiki.title;
+        file = await commonsFile(http, image);
+      }
+    }
+    if (!file) {
+      gaps.push({ key, name: governor.name, state: governor.state, reason: "Commons file metadata missing" });
+      continue;
+    }
+    if (!file.license.ok) {
+      queued.push({ candidateId: key, fecName: governor.name, state: governor.state, office: "Governor", wikidata, file: file.title, license: file.license.reason, reason: file.license.reason });
+      gaps.push({ key, name: governor.name, state: governor.state, reason: file.license.reason });
+      continue;
+    }
+    if (file.license.license.startsWith("CC") && !file.author) {
+      queued.push({ candidateId: key, fecName: governor.name, state: governor.state, office: "Governor", wikidata, file: file.title, license: file.license.license, reason: "missing author" });
+      gaps.push({ key, name: governor.name, state: governor.state, reason: "missing author" });
+      continue;
+    }
+    let buf;
+    try {
+      buf = await http.buffer(file.thumbUrl);
+    } catch {
+      gaps.push({ key, name: governor.name, state: governor.state, reason: "image download failed" });
+      continue;
+    }
+    const rendered = await renderPortrait(buf, key, options.quality ?? 72);
+    if (!rendered) {
+      gaps.push({ key, name: governor.name, state: governor.state, reason: "image too small" });
+      continue;
+    }
+    if (!options.dryRun) writePortrait(root, rendered);
+    const identity = {
+      method: "office",
+      officeIds: [key],
+      wikidata,
+      evidence: [
+        wikidata ? `https://www.wikidata.org/wiki/${wikidata}` : null,
+        file.pageUrl,
+        governor.sources?.[0]?.url ?? "https://www.nga.org/governors/",
+        governor.name,
+        evidenceName,
+        key,
+      ].filter(Boolean),
+    };
+    mergeRecord(store, key, commonsRecord({ name: governor.name, state: governor.state }, file, rendered, today, identity));
+  }
+  return { gaps, queued };
+}

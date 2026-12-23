@@ -8,7 +8,7 @@ function SourceCard({ item }: { item: NewsSource }) { return (<li className={`gr
       <h4 className="font-semibold">{item.site ? <ExtLink href={item.site} icon>{item.name}</ExtLink> : item.name}</h4>
       <p className={`inline-flex items-center min-h-6 p-0 rounded-none font-semibold muted ${item.side}`}>{rating(item)}</p> <p>{item.beat}</p> <p className="muted">
         <span className={`inline-flex items-center min-h-6 p-3 mr-2 font-semibold ${item.feed ? "live" : ""}`}>{item.feed ? "Live headlines" : item.rights.kind === "commercial-prohibited" ? "Link only" : "Link out"}</span>
-        {usageLine(item)} </p> <p className="muted">Reuse terms: {item.rights.label}{item.termsUrl ? (<>{" · "}<ExtLink href={item.termsUrl}>Read the terms</ExtLink></>) : null}</p></li>); }
+        {usageLine(item)} </p> <p className="muted">Reuse terms: {item.rights.label}{item.termsUrl ? (<>{" · "}<ExtLink className="text-link" href={item.termsUrl}>Read the terms</ExtLink></>) : null}</p></li>); }
 export function NewsSources({ directory }: { directory: StateNewsDirectory }) { return (
   <Section id="sources" title={directory.name + " news sources"} sub={`${directory.mix.liberal} liberal and ${directory.mix.conservative} conservative outlets.`}>
     {(["liberal", "conservative"] as const).map(side => <div key={side}>

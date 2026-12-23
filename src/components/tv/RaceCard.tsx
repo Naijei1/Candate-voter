@@ -1,7 +1,7 @@
 import { partyClass } from "./Congress";
 import { ViewAll } from "@/components/blocks";
 
-import { NavigationLink as Link, Face, PartyTag, Icon } from "@/components/ui";
+import { NavigationLink as Link, Face, PartyTag, Icon, TextLink } from "@/components/ui";
 import { type PersonView, RaceView, type FederalRace, FederalRecords } from "@/lib/view";
 import { dayLabel } from "@/lib/model";
 import { ExtLink } from "@/components/tv/ExtLink";
@@ -28,12 +28,12 @@ export { count as candidateCount };
 export function FederalRaceRow({ race }: { race: FederalRace }) {
   return (<EntityCard as="li" href={`/races/${race.raceId}`} title={race.title} badge={<span className="sm">{race.empty ? "No FEC Form 2 filing in our records yet" : `${race.candidates.length} filed with the FEC`}</span>} >
       {race.candidates.length ? (<ul className="flex flex-col gap-2 mt-2" role="list">
-          {race.candidates.map((person) => (<li key={person.id}>{person.fecUrl ? (<ExtLink href={person.fecUrl}>{person.name}</ExtLink>) : ( person.name )}{" "}<span className={`muted${partyClass(person.party)}`}>{person.party}</span>{person.writeIn ? <span className="sm"> · write-in</span> : null}</li>))}
+          {race.candidates.map((person) => (<li key={person.id} className="flex items-center gap-3"><Face person={{ name: person.name, photo: person.photo }} /><span>{person.fecUrl ? (<ExtLink href={person.fecUrl}>{person.name}</ExtLink>) : ( person.name )}{" "}<span className={`muted${partyClass(person.party)}`}>{person.party}</span>{person.writeIn ? <span className="sm"> · write-in</span> : null}</span></li>))}
         </ul>) : null}</EntityCard>); }
 export function FederalRaces({ records, stateName, cycle, fallback }: { records: FederalRecords; stateName: string; cycle: number; fallback?: ReactNode }) {
   return (<Section grouped id="races" headingId="h-fr" title={<>{stateName} federal races, {cycle}</>} sub="People who filed FEC Form 2 to run. A filing is not the same as being on the ballot." >
       {records.status === "ok" ? (<> <p>These people filed FEC Form 2. A filing does not mean they were on the ballot.</p> <ul className="flex flex-col" role="list">{records.races.map((race) => (<FederalRaceRow key={race.raceId} race={race} />))}</ul>
-          <SourceFooter source><ExtLink href="https://www.fec.gov/data/" icon>Federal Election Commission (FEC)</ExtLink>{" "}Form 2 filings{records.refreshedAt ? `, refreshed ${dayLabel(records.refreshedAt.slice(0, 10))}` : ""}.</SourceFooter>
+          <SourceFooter source><ExtLink href="https://www.fec.gov/data/" icon>Federal Election Commission (FEC)</ExtLink>{" "}Form 2 filings{records.refreshedAt ? `, refreshed ${dayLabel(records.refreshedAt.slice(0, 10))}` : ""}. <TextLink href="/sources#credits">Photo credits</TextLink>.</SourceFooter>
         </>) : (fallback ?? <p>The FEC filing records for {stateName} did not load. Try again shortly.</p>)}</Section>); }
 export { WhereToVote };
 export function RaceSection({ race, children }: { race: RaceView; children?: React.ReactNode }) { const href = `/races/${race.raceId}`;

@@ -1,17 +1,17 @@
 import { Disclosure } from "@/components/blocks";
-import { Portrait, Button, Icon, TextLink, NavigationLink as Link, Crumbs, Empty, Face } from "@/components/ui"; import { PageHeader, SourceFooter, PageShell, Section } from "@/components/layout";
+import { Button, Icon, TextLink, NavigationLink as Link, Crumbs, Empty, Face } from "@/components/ui"; import { PageHeader, SourceFooter, PageShell, Section } from "@/components/layout";
 import { notFound } from "next/navigation"; import { FollowButton } from "@/components/tv/client/Follow"; import { AskChat } from "@/components/chat";
 import { RaceReport } from "@/components/tv/client/RaceReport";
 import { Tabs } from "@/components/tv/client/Tabs";
-import { ExtLink } from "@/components/tv/ExtLink"; import { NewsList, RaceCards, VoteRecord, FederalRaceRow, WhereToVote } from "@/components/tv/RaceCard"; import { MoneyList } from "@/components/tv/money";
-import { shortMoney, initials, lastName, dayLabel, stateConfig, statePath, type FederalStateConfig } from "@/lib/model";
+import { ExtLink } from "@/components/tv/ExtLink"; import { NewsList, RaceCards, VoteRecord, FederalRaceRow, WhereToVote } from "@/components/tv/RaceCard"; import { MoneyList } from "@/components/tv/money"; import { PersonPortrait } from "@/components/tv/PersonPortrait";
+import { shortMoney, lastName, dayLabel, stateConfig, statePath, type FederalStateConfig } from "@/lib/model";
 import { KY_BALLOT_SOURCES, profileFor, type SocialAccount, pairedStances, federalRaceFor, federalRaceTitle, raceQuestions, newsForRace, splitSentence, defaultPair, isHouseVote, type Stance, voteChoice, type PersonView, type RaceView, raceTimeline, recordNote } from "@/lib/view"; import { CONGRESS_SOURCE, memberForRace } from "@/lib/officials";
 
 const OLD_TABS = { overview: "record", issues: "record", finance: "money", statements: "news", polls: "record" };
 function Stat({ term, value }: { term: string; value: number | null | undefined }) { return (<div className="row-span-2 grid grid-rows-subgrid"><dt>{term}</dt><dd className="num tabular-nums">{value == null ? "No FEC report" : shortMoney(value)}</dd></div>); }
-function Side({ person }: { person: PersonView }) { const src = person.photo?.src ?? person.photo?.small ?? null; const endorsements = profileFor(person.id).endorsements.length; const funding = person.funding?.status === "ok" ? person.funding : null;
+function Side({ person }: { person: PersonView }) { const endorsements = profileFor(person.id).endorsements.length; const funding = person.funding?.status === "ok" ? person.funding : null;
   return (<div className={`flex flex-col items-center text-center gap-2 min-w-0 ${person.party.key}`}> <Link data-block className="flex flex-col items-center gap-3 no-underline rounded-card" href={`/candidates/${person.id}`}>
-        <span className={`h2h-ph grid place-items-center w-37 h-37 rounded-ui overflow-hidden ${person.party.key}`}>{src ? <Portrait src={src} alt="" loading="eager" width={168} /> : <span className="ini">{initials(person.name)}</span>}</span>
+        <PersonPortrait name={person.name} photo={person.photo} width={148} height={185} eager credit />
         <span className="text-xl font-semibold">{person.name}</span> </Link> <p className="flex flex-wrap items-center justify-center gap-2 min-h-8"><span className={`pt font-semibold ${person.party.key}`}>{person.party.tag}</span></p>
       <dl className="grid grid-cols-3 gap-2 tabular-nums w-full mt-1 text-sm"> <Stat term="Raised" value={funding?.receipts} /> <Stat term="Spent" value={funding?.disbursements} /> <Stat term="Cash on hand" value={funding?.cash} />
         {endorsements > 0 ? (<div className="col-span-3"><dt>Endorsements</dt><dd className="num tabular-nums">{endorsements}</dd></div>) : null} </dl> {person.oneLine ? <p className="muted">{person.oneLine}</p> : null}</div>); }
@@ -53,7 +53,7 @@ export async function FederalRacePage({ raceId, state }: { raceId: string; state
       <div className="frame">
         {found === "missing" ? (<p className="frame-b">The FEC filing records for this race did not load. Try again shortly.</p>) : (<ul className="log-rows" role="list"><FederalRaceRow race={found} /></ul>)}
         <div className="frame-f"><SourceFooter className="src muted"> Source:{" "}
-        <ExtLink href={found !== "missing" && found.sourceUrl ? found.sourceUrl : "https://www.fec.gov/data/"} icon>Federal Election Commission (FEC) Form 2 filings</ExtLink> ;{" "} <ExtLink href={CONGRESS_SOURCE.href} icon>{CONGRESS_SOURCE.name}</ExtLink> </SourceFooter></div>
+        <ExtLink href={found !== "missing" && found.sourceUrl ? found.sourceUrl : "https://www.fec.gov/data/"} icon>Federal Election Commission (FEC) Form 2 filings</ExtLink> ;{" "} <ExtLink href={CONGRESS_SOURCE.href} icon>{CONGRESS_SOURCE.name}</ExtLink> ;{" "} <TextLink href="/sources#credits">Photo credits</TextLink> </SourceFooter></div>
         <div className="frame-b frame-acts"><Button className="frame-btn" variant="ghost" size="sm" href={statePath(state)}>All {state.name} races</Button></div>
       </div></PageShell>); }
 export function raceShape(raceId: string): { office: "senate" | "house"; district: string | null } { return raceId.includes("-senate-") ? { office: "senate", district: null } : { office: "house", district: raceId.slice(-2) }; }
@@ -66,7 +66,7 @@ export async function RaceGuide({ race }: { race: RaceView }) { const state = st
           {reporting.length > 0 ? (<><h3 className="sub-h">In the news</h3><div className="frame"><div className="frame-b"><NewsList items={reporting} /></div></div></>) : null} </>), }, ]; return (<div className="wrap page-root"> <Crumbs items={[ { href: "/", label: "Home" }, { href: statePath(state), label: "Election Map" },
           { href: `${statePath(state)}${race.office === "house" ? "?view=congressional" : ""}`, label: "Federal" }, { label: race.office === "senate" ? race.title : `${state.code}-${Number(race.district)} · U.S. House` }, ]}/> <div className="race-layout grid gap-10 mt-2"> <div className="min-w-0 detail-page">
           <PageHeader title={race.title} lede={race.subtitle} /> <p className="mt-4"><WhereToVote state={state} /></p> {pair ? (<div className="frame mt-7"><div className="h2h grid md:grid-cols-2 gap-6 p-7 rounded-card card">
-              <Side person={pair[0]} /> <Side person={pair[1]} /> </div><p className="frame-f muted">Money: FEC candidate totals.{" "}<ExtLink href={KY_BALLOT_SOURCES[2].url} icon>Source</ExtLink></p></div>) : null}
+              <Side person={pair[0]} /> <Side person={pair[1]} /> </div><p className="frame-f muted">Money: FEC candidate totals.{" "}<ExtLink href={KY_BALLOT_SOURCES[2].url} icon>Source</ExtLink>{" "}<TextLink href="/sources#credits">Photo credits</TextLink></p></div>) : null}
           {others.length > 0 ? (<Section headingId="h-all" title={pair ? "Also on the ballot" : "Everyone on the ballot"} className="sec mt-6" titleClassName="sub-h"><RaceCards race={{ ...race, people: others }} /></Section>) : null}
           {pair ? (<Section headingId="h-issues" title="Side by side, issue by issue" titleClassName="sec-t sm"><div className="frame"><IssueRows pair={pair} />{compareHref ? (<div className="frame-f"><Button variant="secondary" href={compareHref}>Read the full statements side by side</Button></div>) : null}</div></Section>) : null}
           <div className="grid gap-4 my-4 items-start"> {pair ? (<section className="frame min-w-0" aria-labelledby="h-report"> <div className="frame-b"><h2 id="h-report" className="font-semibold mb-4">Report: where they stand</h2> <RaceReport raceId={race.raceId} compareHref={compareHref} /></div>

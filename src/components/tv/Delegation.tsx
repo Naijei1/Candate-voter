@@ -1,11 +1,13 @@
 import { Disclosure } from "@/components/blocks";
-import { PartyTag, Portrait, TextLink } from "@/components/ui";
+import { PartyTag, TextLink } from "@/components/ui";
 import { DelegationFilter, type SeatItem } from "@/components/tv/client/DelegationFilter";
 import { CommitteeItems, CommitteeSourceLine, SocialLinks, SocialSourceLine, counted, leadershipRoles, roleText } from "@/components/tv/Congress";
 import { ExtLink } from "@/components/tv/ExtLink";
+import { PersonPortrait } from "@/components/tv/PersonPortrait";
 import { Section, SourceFooter } from "@/components/layout";
-import { dayLabel, initials, partyInfo } from "@/lib/model";
+import { dayLabel, partyInfo } from "@/lib/model";
 import { CONGRESS_SOURCE, assignmentsFor, type CongressMember, type Delegation } from "@/lib/officials";
+import { photoForMember } from "@/lib/photos";
 
 const FILTER_MIN = 10;
 const linkClass = "frame-btn dm-link no-underline";
@@ -32,12 +34,12 @@ function MemberLinks({ member }: { member: CongressMember }) {
 function MemberCard({ member, decor }: { member: CongressMember; decor?: MemberDecor }) {
   const items = assignmentsFor(member.bioguide);
   const leads = leadershipRoles(items);
-  const photo = decor?.photo ?? null;
+  const photo = photoForMember(member);
   return (
     <div className="frame dm">
       <div className="frame-b dm-body">
         <div className="dm-head">
-          {photo ? <span className="oph w-16 h-20 rounded-card overflow-hidden flex-none grid place-items-center"><Portrait src={photo} alt="" width={64} height={80} /></span> : member.office === "house" && decor ? <span className="oph noimg w-16 h-20 rounded-card overflow-hidden flex-none grid place-items-center"><span className="ini">{initials(member.name)}</span></span> : null}
+          <PersonPortrait name={member.name} photo={photo} credit />
           <h4 className="dm-name">{member.name}</h4>
           <PartyTag party={partyInfo(member.party)} size="sm" />
         </div>
@@ -114,7 +116,7 @@ export function DelegationList({ delegation, stateName, headingId = "h-dg", deco
         )}
       </div>
       <div className="frame dm-src">
-        <SourceFooter source><ExtLink href={CONGRESS_SOURCE.href} icon>{CONGRESS_SOURCE.name}</ExtLink>{" "}(public domain), checked {dayLabel(CONGRESS_SOURCE.retrievedAt.slice(0, 10))}.</SourceFooter>
+        <SourceFooter source><ExtLink href={CONGRESS_SOURCE.href} icon>{CONGRESS_SOURCE.name}</ExtLink>{" "}(public domain), checked {dayLabel(CONGRESS_SOURCE.retrievedAt.slice(0, 10))}. <TextLink href="/sources#credits">Photo credits</TextLink>.</SourceFooter>
         <SocialSourceLine />
         <CommitteeSourceLine />
       </div>
