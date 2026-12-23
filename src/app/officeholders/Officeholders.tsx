@@ -1,4 +1,4 @@
-import { Section, PageShell, SourceFooter } from "@/components/layout"; import { Portrait, TextLink, PartyTag, Icon } from "@/components/ui"; import { ReportButton } from "@/components/tv/client/Report";
+import { Section, PageShell, SourceFooter } from "@/components/layout"; import { Portrait, TextLink, PartyTag } from "@/components/ui";
 import { CommitteeRoles, CommitteeSourceLine, SocialLinks, SocialSourceLine, StatePick } from "@/components/tv/RaceCard";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { memberByBioguide } from "@/lib/officials"; import { dayLabel, stateConfig, statePath, initials, partyInfo } from "@/lib/model";
@@ -27,4 +27,4 @@ export default function OfficeholdersPage() { const state = stateConfig(); const
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{officers.map((person) => (<Person key={person.id} row={statewideRow(person)} />))}</ul> <SourceFooter> Source:{" "}
             {[...new Map(officers.flatMap((person) => person.sources).map((source) => [source.url, source])).values()].map((source, index) => (<span key={source.url}>{index ? "; " : ""}<ExtLink href={source.url} icon>{source.name}</ExtLink></span>))}</SourceFooter> </Section>
         <Section grouped headingId="h-us" title="Members of Congress in every state" sub="Each state’s current U.S. Senators and Representatives." ><StatePick to="delegation" label="State" /></Section>
-        <p className="page-f"><ReportButton><Icon name="flag" size="sm" />Report an error</ReportButton></p></PageShell> </>); }
+        </PageShell> </>); }

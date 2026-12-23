@@ -595,6 +595,22 @@ dialog[open]::backdrop{opacity:1}
 .log-rows > li { padding: 14px 20px; }
 .log-rows > li + li { border-top: 1px solid var(--line); }
 
+.issue-head { display: none; }
+.issue-rows { margin: 0; padding: 0; list-style: none; }
+.issue-row { display: grid; }
+.issue-row + .issue-row { border-top: 2px solid var(--line-2); }
+.issue-title {
+  grid-column: 1 / -1;
+  padding: 12px 20px;
+  background: var(--ctl);
+  border-bottom: 1px solid var(--line-2);
+  box-shadow: inset 3px 0 var(--accent);
+  color: var(--ink);
+}
+.issue-cell { min-width: 0; padding: 16px 20px 20px; }
+.issue-cell + .issue-cell { border-top: 1px solid var(--line); }
+.crow + .crow { border-top: 1px solid var(--line-2); }
+
 .ptiles {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
@@ -627,6 +643,19 @@ dialog[open]::backdrop{opacity:1}
   .jump-bar > span { flex-basis: auto; }
   .jump-bar > a { flex-grow: 0; }
   .cells[class*="md:grid-cols-2"] > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .issue-head, .issue-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .issue-head {
+    display: grid;
+    background: var(--band);
+    border-bottom: 1px solid var(--line-2);
+    color: var(--ink-2);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .issue-head > span { padding: 12px 20px; }
+  .issue-head > span + span { border-left: 1px solid var(--line-2); }
+  .issue-cell { padding-block: 20px 24px; }
+  .issue-cell + .issue-cell { border-top: 0; border-left: 1px solid var(--line-2); }
 }
 @media (min-width: 1024px) {
   .prof-grid { grid-template-columns: 240px minmax(0, 1fr) 256px; }

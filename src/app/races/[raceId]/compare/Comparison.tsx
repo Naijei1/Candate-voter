@@ -1,6 +1,6 @@
 import { Disclosure } from "@/components/blocks";
 import { PageHeader, SourceFooter } from "@/components/layout"; import { Button, DropdownMenu, Icon, TextLink, NavigationLink as Link, Crumbs, Face, PartyTag } from "@/components/ui";
-import { ReactNode } from "react"; import { ReportButton } from "@/components/tv/client/Report";
+import { ReactNode } from "react";
 import { ExtLink } from "@/components/tv/ExtLink"; import { FundingBar, fundingCoverage, FundingKey } from "@/components/tv/money"; import { money as formatMoney, shortMoney, MY_RACES_CRUMB, lastName, dayLabel, stateConfig } from "@/lib/model";
 import { profileFor, pairedStances, type Stance, newsForRace, backgroundParts, isHouseVote, voteChoice, type PersonView, type RaceView, outsideFor, recordNote } from "@/lib/view";
 
@@ -10,7 +10,7 @@ function StanceCell({ stance }: { stance: Stance }) { const vote = isHouseVote(s
         <ExtLink className="inline-flex items-center rounded-ui font-semibold no-underline min-w-0 overflow-visible h-auto min-h-8 p-3 text-left" href={stance.sourceUrl} icon> <span>{stance.sourceName}</span></ExtLink> </p> {vote ? <span className="block mt-2 muted">Vote: {vote}</span> : null} </>); }
 function Background({ person }: { person: PersonView }) { const parts = backgroundParts(person); if (parts.length === 0) return <span className="missing-record">Not in our records</span>; return (<>
       {parts.map((part, index) => (<p className="pt font-semibold" key={index}>{part.says ? <span className="muted font-semibold">The campaign says:</span> : null}{part.says ? " " : null}{part.text}{part.muted ? (<>{" "}<span className="muted">{part.muted}</span></>) : null}</p>))} </>); }
-function Row({ label, pair, cell }: { label: string; pair: [PersonView, PersonView]; cell: (person: PersonView) => ReactNode }) { return (<div className={crowClasses}><div className="font-bold muted">{label}</div>{pair.map((person) => (<div className="rounded-card" key={person.id}><span className="block font-semibold md:hidden">{lastName(person.name)}</span>{cell(person)}</div>))}</div>); }
+function Row({ label, pair, cell }: { label: string; pair: [PersonView, PersonView]; cell: (person: PersonView) => ReactNode }) { return (<div className={`${crowClasses} crow`}><div className="font-bold muted">{label}</div>{pair.map((person) => (<div className="rounded-card" key={person.id}><span className="block font-semibold md:hidden">{lastName(person.name)}</span>{cell(person)}</div>))}</div>); }
 function Block({ id, title, children }: { id: string; title: string; children: ReactNode }) { return (<section className="mt-12" id={id} aria-labelledby={`${id}-h`}><h2 className="sec-t sm" id={`${id}-h`}>{title}</h2>{children}</section>); }
 function money(value: number | null | undefined): string { return value == null ? "—" : shortMoney(value); }
 function Swap({ race, person, other, side }: { race: RaceView; person: PersonView; other: PersonView; side: "a" | "b" }) { const choices = race.people.filter((row) => row.id !== person.id && row.id !== other.id); if (choices.length === 0) return null;
@@ -39,5 +39,5 @@ export async function Comparison({ race, pair }: { race: RaceView; pair: [Person
                 <p>Outside groups for {person.name}: <b className="num tabular-nums">{formatMoney(Math.round(outside.support)).replace(/\.00$/, "")}</b></p>
                 <p>Outside groups against {person.name}: <b className="num tabular-nums">{formatMoney(Math.round(outside.oppose)).replace(/\.00$/, "")}</b></p> <p className="fnote"><ExtLink href={outside.sourceUrl} icon>FEC independent expenditures</ExtLink></p> </>); }}/> </Block>
       <div className="mt-6"> <Disclosure className="mt-6" label={<>Sources and method</>}><div className="muted pb-2">Blank means we found none.{missing.length > 0 ? ` Nothing found for either candidate: ${missing.join(", ")}.` : ""}</div></Disclosure> </div>
-      <p className="page-f">{funded.map((person) => (<Button key={person.id} variant="primary" href={`/finance/candidates/${person.id}`}><Icon name="money" size="sm" />See who funds {lastName(person.name)}</Button>))}<ReportButton /></p></div>); }
+      {funded.length > 0 ? (<p className="page-f">{funded.map((person) => (<Button key={person.id} variant="primary" href={`/finance/candidates/${person.id}`}><Icon name="money" size="sm" />See who funds {lastName(person.name)}</Button>))}</p>) : null}</div>); }
  const crowClasses = "grid md:grid-cols-3 gap-5 py-5";
