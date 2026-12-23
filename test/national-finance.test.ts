@@ -12,12 +12,15 @@ const data = JSON.parse(readFileSync("data/us-fec-totals.json", "utf8")) as {
   through: string | null;
   barrThrough: string | null;
   totals: { receipts: number; disbursements: number; cash: number; campaigns: number };
-  campaigns: Array<{ candidateId: string; committeeId: string; state: string; office: string; receipts: number }>;
+  campaigns: Array<{ candidateId: string; committeeId: string; state: string; office: string; electionYear: number; receipts: number }>;
   top: { senate: Array<{ candidateId: string; receipts: number; state: string }>; house: Array<{ candidateId: string; receipts: number; state: string }> };
 };
 
 test("national finance rows use valid states, unique ids and no negative receipts", () => {
-  equal(data.source, "bulk");
+  match(data.source, /\bbulk\b/);
+  match(data.source, /weball26\.zip/);
+  match(data.source, /cn26\.zip/);
+  match(data.source, /ccl26\.zip/);
   match(data.sourceUrl, /weball26\.zip$/);
   ok(data.through);
   equal(data.barrThrough, "2026-11-23");
@@ -27,6 +30,7 @@ test("national finance rows use valid states, unique ids and no negative receipt
   for (const row of data.campaigns) {
     ok(STATES.has(row.state), row.state);
     ok(row.office === "S" || row.office === "H");
+    equal(row.electionYear, 2026);
     ok(row.receipts > 0);
   }
   equal(data.campaigns.filter((row) => row.receipts < 0).length, 0);
@@ -52,6 +56,10 @@ test("national finance counts each principal committee once", () => {
   for (const [left, right] of [["H8NH01210", "S6NH00141"], ["H6FL06266", "S6FL00756"], ["H0KY06104", "S6KY00286"]]) {
     equal(ids.has(left) && ids.has(right), false, `${left} ${right}`);
   }
+  for (const [houseId, senateId] of [["H6FL06266", "S6FL00756"], ["H0KY06104", "S6KY00286"], ["H2AR04083", "S4AR00103"]]) {
+    equal(ids.has(senateId), true, senateId);
+    equal(ids.has(houseId), false, houseId);
+  }
 });
 
 test("national finance keeps 2026 Senate nominees and drops stale House IDs", () => {
@@ -68,6 +76,13 @@ test("national finance keeps 2026 Senate nominees and drops stale House IDs", ()
   equal(houseTop.has("H8NH01210"), false);
   equal(houseTop.has("H0IA01174"), false);
   for (const id of ["H4AZ07043", "H0CA27085", "H0IN09070", "H6IN03229"]) {
+    equal(ids.has(id), false, id);
+  }
+});
+
+test("national finance drops senators whose own seat is not up in 2026", () => {
+  const ids = new Set(data.campaigns.map((row) => row.candidateId));
+  for (const id of ["S2TX00312", "S4LA00065", "S4SC00240", "S0KY00156", "S0GA00559"]) {
     equal(ids.has(id), false, id);
   }
 });

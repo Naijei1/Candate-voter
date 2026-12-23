@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { inflateRawSync } from "node:zlib";
 
 const STATES = new Set(["AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA", "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY"]);
-const SOURCE = "bulk";
+const SOURCE = "bulk weball26.zip cn26.zip ccl26.zip";
 const BULK = "https://www.fec.gov/files/bulk-downloads/2026/weball26.zip";
 const CCL = "https://www.fec.gov/files/bulk-downloads/2026/ccl26.zip";
 const CN = "https://www.fec.gov/files/bulk-downloads/2026/cn26.zip";
@@ -15,6 +15,10 @@ const SENATE_2026 = new Set([...(CLASS_STATES["2"] ?? []), "FL", "OH"]);
 function money(value) {
   const n = Number(value);
   return Number.isFinite(n) ? n : null;
+}
+
+function cents(value) {
+  return Math.round((value + Number.EPSILON) * 100) / 100;
 }
 
 function day(value) {
@@ -78,11 +82,18 @@ function principalLinks(text) {
     const [candidateId, year, , committeeId, , designation] = line.split("|");
     if (designation !== "P" || !candidateId || !committeeId) continue;
     if (candidateId[0] !== "H" && candidateId[0] !== "S") continue;
-    const electionYear = Number(year);
-    const prev = byCand.get(candidateId);
-    if (!prev || electionYear === 2026) byCand.set(candidateId, { committeeId, electionYear, status: "" });
+    const list = byCand.get(candidateId) ?? [];
+    list.push({ committeeId, electionYear: Number(year) });
+    byCand.set(candidateId, list);
   }
   return byCand;
+}
+
+function matchedPrincipal(links, committeeId) {
+  if (!links?.length) return null;
+  const pool = committeeId ? links.filter((row) => row.committeeId === committeeId) : links;
+  if (!pool.length) return null;
+  return pool.find((row) => row.electionYear === 2026) ?? pool[0];
 }
 
 function candidateMaster(text) {
@@ -101,12 +112,13 @@ function committeeLinks(master, linkage) {
   const byCand = new Map();
   for (const candidateId of new Set([...master.keys(), ...linkage.keys()])) {
     const masterRow = master.get(candidateId);
-    const linkRow = linkage.get(candidateId);
+    const masterCommittee = masterRow?.committeeId ?? null;
+    const linkRow = matchedPrincipal(linkage.get(candidateId), masterCommittee);
     byCand.set(candidateId, {
-      committeeId: masterRow?.committeeId ?? linkRow?.committeeId ?? null,
+      committeeId: masterCommittee ?? linkRow?.committeeId ?? null,
       cnYear: masterRow?.electionYear ?? null,
       cclYear: linkRow?.electionYear ?? null,
-      cclPrincipal: Boolean(linkRow),
+      cclPrincipal: Boolean(linkRow && (!masterCommittee || linkRow.committeeId === masterCommittee)),
       status: masterRow?.status || "",
     });
   }
@@ -152,6 +164,7 @@ function pickCommittee(list) {
 
 function contestUp(row) {
   if (row.receipts <= 0) return false;
+  if (!year2026(row)) return false;
   if (row.office === "S" && !SENATE_2026.has(row.state)) return false;
   return true;
 }
@@ -208,7 +221,7 @@ function top(rows, office) {
   }));
 }
 
-if (SOURCE !== "bulk") throw new Error("National finance sync uses the official FEC 2026 all-candidates bulk file.");
+if (!SOURCE.startsWith("bulk ")) throw new Error("National finance sync uses the official FEC 2026 all-candidates bulk file.");
 const loaded = await loadBulk();
 const kept = dedupeCommittees(unique(loaded.rows.filter(keep)), loaded.links);
 if (kept.length === 0) throw new Error("No FEC campaign totals remained after filtering.");
@@ -225,13 +238,13 @@ const payload = {
   barrThrough: barr.through,
   sourceRows: kept.length,
   totals: {
-    receipts: kept.reduce((sum, row) => sum + row.receipts, 0),
-    disbursements: kept.reduce((sum, row) => sum + row.disbursements, 0),
-    cash: kept.reduce((sum, row) => sum + row.cash, 0),
+    receipts: cents(kept.reduce((sum, row) => sum + row.receipts, 0)),
+    disbursements: cents(kept.reduce((sum, row) => sum + row.disbursements, 0)),
+    cash: cents(kept.reduce((sum, row) => sum + row.cash, 0)),
     campaigns: kept.length,
   },
   top: { senate: top(kept, "S"), house: top(kept, "H") },
-  campaigns: kept.map((row) => ({ candidateId: row.candidateId, committeeId: row.committeeId, state: row.state, office: row.office, receipts: row.receipts })),
+  campaigns: kept.map((row) => ({ candidateId: row.candidateId, committeeId: row.committeeId, state: row.state, office: row.office, electionYear: 2026, receipts: row.receipts })),
 };
 
 writeFileSync(OUT, `${JSON.stringify(payload)}\n`);
