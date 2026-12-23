@@ -28,7 +28,6 @@ function guide(over: Partial<Parameters<typeof GuidePanel>[0]> = {}) {
     panelId: "guide-panel",
     regions,
     active: "KY-01",
-    onDistrict: noop,
     level: "federal",
     onLevel: noop,
     fed: "house",
@@ -110,6 +109,12 @@ test("GuidePanel House with no district shows the hint and no primary button", (
   equal(primaries(html), 0);
 });
 
+test("GuidePanel House has no district dropdown", () => {
+  for (const active of ["KY-01", null]) {
+    doesNotMatch(guide({ active, fed: "house", level: "federal" }), /<select|U\.S\. House district</);
+  }
+});
+
 test("DistrictPanel uses profiles to decide candidate links", () => {
   const map = {
     viewBox: "0 0 10 10",
@@ -125,11 +130,11 @@ test("DistrictPanel uses profiles to decide candidate links", () => {
       candidates: [{ id: "ny-1", name: "Pat Example", party: "Democratic" }],
     }],
   };
-  const closed = text(renderToStaticMarkup(h(DistrictPanel, { map, retry: noop, district: "NY-01", pick: noop, profiles: false })));
+  const closed = text(renderToStaticMarkup(h(DistrictPanel, { map, retry: noop, district: "NY-01", profiles: false })));
   match(closed, /View District 1 race/);
   match(closed, /href="\/races\/2026-house-NY-01"/);
   doesNotMatch(closed, /\/candidates\//);
-  const open = text(renderToStaticMarkup(h(DistrictPanel, { map, retry: noop, district: "NY-01", pick: noop, profiles: true })));
+  const open = text(renderToStaticMarkup(h(DistrictPanel, { map, retry: noop, district: "NY-01", profiles: true })));
   match(open, /href="\/candidates\/ny-1"/);
 });
 
@@ -148,7 +153,7 @@ test("DistrictPanel without href or candidates shows no broken race button", () 
       candidates: [],
     }],
   };
-  const html = text(renderToStaticMarkup(h(DistrictPanel, { map, retry: noop, district: "NY-02", pick: noop, profiles: false })));
+  const html = text(renderToStaticMarkup(h(DistrictPanel, { map, retry: noop, district: "NY-02", profiles: false })));
   doesNotMatch(html, /ui-btn--primary/);
   doesNotMatch(html, /href="\/races\//);
   match(html, /Candidates for District 2 are not in our records yet\./);

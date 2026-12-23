@@ -12,7 +12,6 @@ export function GuidePanel({
   panelId,
   regions,
   active,
-  onDistrict,
   level,
   onLevel,
   fed,
@@ -25,7 +24,6 @@ export function GuidePanel({
   panelId: string;
   regions: readonly GeoRegion[];
   active: string | null;
-  onDistrict: (id: string) => void;
   level: Level;
   onLevel: (id: Level) => void;
   fed: "house" | "senate";
@@ -47,15 +45,6 @@ export function GuidePanel({
           </div>
           <div key={fed} className="pane-in space-y-4">
             {fed === "house" && <>
-              <Select
-                label="U.S. House district"
-                value={active ?? ""}
-                onChange={onDistrict}
-                options={[
-                  ...(!active ? [{ value: "", label: "Choose a district" }] : []),
-                  ...regions.map((row) => ({ value: row.id, label: row.label })),
-                ]}
-              />
               {picked && region
                 ? <RaceBlock
                     title={picked.title}

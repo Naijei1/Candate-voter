@@ -1,7 +1,7 @@
 "use client";
 import React, { useRef, useState } from "react"; import { normalizeRegionId, regionState, type GeoRegion, type RegionKind, nearestRegion } from "@/lib/region"; import { withBasePath } from "@/lib/client";
 
-export const GEO_TOKENS = { base: { fill: "#171E2E", stroke: "#2A364F", strokeWidth: 0.9 }, featured: { fill: "#1E2B45", stroke: "#3D5584", strokeWidth: 1 },
+export const GEO_TOKENS = { base: { fill: "#171E2E", stroke: "#2A364F", strokeWidth: 0.9 },
   hover: { fill: "#243456", stroke: "#6B8CE0", strokeWidth: 1.3 }, selected: { fill: "#3C5AA6", stroke: "#9BB6F7", strokeWidth: 1.8 },
   focus: { fill: "none", stroke: "#9BB6F7", strokeWidth: 2.4 }, label: { fill: "#C9D4EE", stroke: "#0E1320", strokeWidth: 3 }, };
 export type GeoMapProps = {
@@ -60,7 +60,7 @@ const BaseLayer = React.memo(function BaseLayer({ ordered, regions, byId, active
   return <g data-layer="base">
       {ordered.map(row => {
         const { id } = row; const pressed = id === active;
-        const token = row.featured ? GEO_TOKENS.featured : GEO_TOKENS.base;
+        const token = GEO_TOKENS.base;
         return <g key={id} id={idBase + "-" + id} data-region-id={id} data-focus-state={pressed || undefined} data-selected={pressed || undefined} data-id={id}
           role="button" tabIndex={tab === row ? 0 : -1} aria-pressed={pressed} aria-label={onZoom ? "Zoom into "+row.label : row.label} cursor="pointer"
           onPointerDown={down} onPointerEnter={onHover} onPointerLeave={leave} onMouseLeave={leave}

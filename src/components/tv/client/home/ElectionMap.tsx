@@ -37,7 +37,7 @@ export function ElectionMap({ data, states, usMap, races }: { races?:React.Compo
     if(!local){chooseLevel("federal");setFed("house")}
   },[local])
   const pickCounty = (id: string) => { setCounty(id); chooseLevel("local") }
-  const panel=<GuidePanel data={data} base={base} panelId={panelId} regions={regions} active={active} onDistrict={setDistrict} level={level} onLevel={chooseLevel} fed={fed} onFed={setFed} county={county} onCounty={setCounty} />
+  const panel=<GuidePanel data={data} base={base} panelId={panelId} regions={regions} active={active} level={level} onLevel={chooseLevel} fed={fed} onFed={setFed} county={county} onCounty={setCounty} />
   return <>
     {races && <ZipFinder cycle={data.state.cycle} races={races} onMatch={match}/>}
     <ZoomMap model={model} local={local} panel={panel}>

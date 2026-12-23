@@ -47,7 +47,10 @@ export function useZoom(id: string, rows: StateRow[], map: ShapeMap, initial: st
     window.addEventListener("keydown", escape);
     return () => window.removeEventListener("keydown", escape);
   }, [back, code]);
-  const pick = (id: string) => dispatch({ type: "PICK_DISTRICT", id });
+  const pick = (next: string) => {
+    dispatch({ type: "PICK_DISTRICT", id: next });
+    document.getElementById(id + "-heading")?.scrollIntoView({ block: "nearest" });
+  };
   const initialized = useRef(false);
   useLayoutEffect(() => {
     if (initialized.current) return;
@@ -130,7 +133,7 @@ export function ZoomMap({ model, children, panel, local, aside }: Props) {
         <div key={arrived ? code : "us"} className="pane-in map-panel p-4">
           {arrived && row ? (
             <StatePanel row={row} id={id} back={back}>
-              {local ? panel : <DistrictPanel {...remote} district={district} pick={pick} profiles={row.covered} />}
+              {local ? panel : <DistrictPanel {...remote} district={district} profiles={row.covered} />}
             </StatePanel>
           ) : row ? (
             <div className="space-y-3">

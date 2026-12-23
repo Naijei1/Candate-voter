@@ -21,6 +21,7 @@ export function usePlace() {
   const zipRef = useRef<HTMLInputElement>(null);
   const statusRef = useRef<HTMLParagraphElement>(null);
   const locateRef = useRef<HTMLButtonElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const pendingFocus = useRef<PlaceFocus | null>(null);
 
   const requestFocus = useCallback((target: PlaceFocus) => {
@@ -48,6 +49,7 @@ export function usePlace() {
       status: statusRef.current,
       zip: zipRef.current,
       locate: locateRef.current,
+      toggle: toggleRef.current,
     });
   }, [focusSeq, place, fallback, error, approximate, chosen]);
 
@@ -105,10 +107,22 @@ export function usePlace() {
     requestFocus("locate");
   }, [halt, requestFocus]);
 
-  const change = useCallback(() => {
+  const close = useCallback(() => {
+    halt();
+    setFallback(false);
+    setError(null);
+    setStatus("");
+    requestFocus("toggle");
+  }, [halt, requestFocus]);
+
+  const toggle = useCallback(() => {
+    if (fallback) {
+      close();
+      return;
+    }
     halt();
     openFallback(null);
-  }, [halt, openFallback]);
+  }, [fallback, close, halt, openFallback]);
 
   const applyZip = useCallback(async (value: string) => {
     const zip = normalizeZip(value);
@@ -158,7 +172,7 @@ export function usePlace() {
     requestFocus("status");
   }, [halt, requestFocus]);
 
-  return { place, approximate, fallback, locating, pendingZip, error, status, chosen, zipRef, statusRef, locateRef, locate, disconnect, change, applyZip, applyState, openFallback };
+  return { place, approximate, fallback, locating, pendingZip, error, status, chosen, zipRef, statusRef, locateRef, toggleRef, locate, disconnect, toggle, close, applyZip, applyState, openFallback };
 }
 
 export type PlaceController = ReturnType<typeof usePlace>;

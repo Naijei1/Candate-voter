@@ -53,9 +53,9 @@ function Sources({ sources }: { sources: ChatSource[]; }) {
             {source.url.startsWith("/")
               ? <TextLink href={source.url}>{source.title}</TextLink>
               : <ExtLink href={source.url}>{source.title}</ExtLink>}</li> ))}</ul></details> ); }
-type AskChatProps = { question?: string; compact?: boolean; raceId?: string; cycle?: number; place?: string; prompts: string[]; state?: string; savedPlace?: AskPlace | null; };
+type AskChatProps = { question?: string; compact?: boolean; raceId?: string; cycle?: number; place?: string; prompts: string[]; state?: string; savedPlace?: AskPlace | null; header?: ReactNode; };
 export function applyAskQuestion(question: string, turnCount: number, setDraft: (text: string) => void, submit: (text: string) => void) { if (!question.trim()) return; if (turnCount) setDraft(question); else submit(question); }
-export function AskChat({ question = "", prompts, state, raceId, cycle, compact, place, savedPlace }: AskChatProps) {
+export function AskChat({ question = "", prompts, state, raceId, cycle, compact, place, savedPlace, header }: AskChatProps) {
   const chat = useChat(!compact && !raceId); const input = useRef<HTMLInputElement>(null);
   const handled = useRef(""); const { syncBinding, ready, setDraft, send: submit, pending, turns, clearResolved, cancel } = chat;
   const located = savedPlace !== undefined;
@@ -86,7 +86,7 @@ export function AskChat({ question = "", prompts, state, raceId, cycle, compact,
   const previous = turns.at(-2); const lastQuestion = previous?.role === "user" ? previous.text : "";
   function chips(items: string[]) { return (<div className="mt-4 flex flex-wrap gap-2">{items.map(text => (<Chip key={text} disabled={chat.pending} onClick={() => send(text)}>
             {text}</Chip> ))}</div> ); }
-  return (<div className="card composer">{raceId && <h2 className="text-lg">Ask about this race</h2>}
+  return (<div className="card composer">{header}{raceId && <h2 className="text-lg">Ask about this race</h2>}
       <div aria-live="polite" className="my-3 grid min-w-0 gap-3 empty:hidden">{chat.turns.map((turn, index) => {
           if (turn.role === "user") return <p key={turn.id} className="question">{turn.text}</p>;
           if (turn.status === "loading") return <p key={turn.id}>Looking up records…</p>;

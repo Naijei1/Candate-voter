@@ -170,8 +170,8 @@ test("ask location UI starts with one button and no ZIP field", () => {
 test("connected location markup names the place and keeps Change and Disconnect", () => {
   const place = {
     place: { state: "OH" as const, district: "03" }, approximate: false, fallback: false, locating: false, pendingZip: false,
-    error: null, status: "Location connected", zipRef: { current: null }, statusRef: { current: null }, locateRef: { current: null },
-    locate() {}, disconnect() {}, change() {}, applyZip() {}, applyState() {}, openFallback() {},
+    error: null, status: "Location connected", zipRef: { current: null }, statusRef: { current: null }, locateRef: { current: null }, toggleRef: { current: null },
+    locate() {}, disconnect() {}, toggle() {}, close() {}, applyZip() {}, applyState() {}, openFallback() {},
   };
   const html = renderToStaticMarkup(h(LocationControl, { place: place as never }));
   match(html, /Location connected: Ohio, District 3/);
@@ -326,4 +326,38 @@ test("sendTurn forwards district with state and drops a saved district when the 
   match(zipSource, /PLACE_COPY\.zip/);
   match(zipSource, /setPendingZip\(false\)/);
   match(zipSource, /setLocating\(false\)/);
+});
+
+function areaMarkup(fallback: boolean, connected = false) {
+  const place = {
+    place: connected ? { state: "OH" as const, district: "03" } : null, approximate: false, fallback, locating: false, pendingZip: false,
+    error: null, status: "", zipRef: { current: null }, statusRef: { current: null }, locateRef: { current: null }, toggleRef: { current: null },
+    locate() {}, disconnect() {}, toggle() {}, close() {}, applyZip() {}, applyState() {}, openFallback() {},
+  };
+  return renderToStaticMarkup(h(LocationControl, { place: place as never }));
+}
+
+test("another area toggles between closed and open markup", () => {
+  for (const connected of [false, true]) {
+    const closed = areaMarkup(false, connected);
+    match(closed, /aria-expanded="false"/);
+    doesNotMatch(closed, /ZIP code|Find ZIP/);
+    const open = areaMarkup(true, connected);
+    match(open, /aria-expanded="true"/);
+    match(open, /aria-controls="/);
+    for (const text of ["ZIP code", "Find ZIP", "Pick a state", "Close"]) match(open, new RegExp(text));
+  }
+});
+
+test("closing the area returns focus to its toggle", () => {
+  let focused = 0;
+  equal(applyPlaceFocus("toggle", { toggle: { focus: () => { focused += 1; } } }), null);
+  equal(focused, 1);
+  equal(applyPlaceFocus("toggle", { toggle: null }), "toggle");
+});
+
+test("location controls render inside the chat card before the question form", () => {
+  const html = renderToStaticMarkup(h(AskChat, { header: h(LocationIdle), prompts: [], savedPlace: null }));
+  match(html, /^<div class="card composer"><div class="ask-place">/);
+  ok(html.indexOf("Use my location") < html.indexOf('aria-label="Ask THE VOTE"'));
 });

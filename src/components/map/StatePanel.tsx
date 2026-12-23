@@ -1,5 +1,4 @@
 import { Button } from "@/components/ui";
-import { SelectMenu } from "@/components/select-menu";
 import type { StateRow } from "@/components/tv/client/StatesMap";
 import type { useDistricts } from "@/lib/hooks";
 import type { ReactNode } from "react";
@@ -21,7 +20,7 @@ export function StatePanel({
       <Button className="zm-back" variant="ghost" onClick={back}>
         ← All 50 states
       </Button>
-      <h2 tabIndex={-1} id={id + "-heading"}>
+      <h2 tabIndex={-1} id={id + "-heading"} className="scroll-mt-24">
         {row.name}
       </h2>
       <p>
@@ -38,11 +37,9 @@ export function DistrictPanel({
   map,
   retry,
   district,
-  pick,
   profiles,
 }: Pick<ReturnType<typeof useDistricts>, "map" | "retry"> & {
   district: string | null;
-  pick: (id: string) => void;
   profiles: boolean;
 }) {
   if (map === undefined) return <p role="status">Loading districts…</p>;
@@ -54,18 +51,9 @@ export function DistrictPanel({
     );
   const selected = map.regions.find((region) => region.id === district);
   return (
-    <>
-      <SelectMenu
-        label="U.S. House district"
-        value={district ?? ""}
-        onChange={pick}
-        options={[
-          ...(!district ? [{ label: "Choose a district", value: "" }] : []),
-          ...map.regions.map(({ label, id }) => ({ label, value: id })),
-        ]}
-      />
+    <div aria-live="polite">
       {selected ? (
-        <div key={selected.id} className="pane-in space-y-3" aria-live="polite">
+        <div key={selected.id} className="pane-in space-y-3">
           <RaceBlock
             title={"U.S. House, " + selected.label}
             href={selected.href || null}
@@ -82,6 +70,6 @@ export function DistrictPanel({
       ) : (
         <p className="muted">Choose a district to see who’s running.</p>
       )}
-    </>
+    </div>
   );
 }

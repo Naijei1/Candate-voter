@@ -29,14 +29,12 @@ export function AskEntry({ prompts, national }: { prompts: Record<string, string
   const promptPlace = pageWins ? null : locator.place;
   const promptState = pageWins ? urlState : promptPlace?.state ?? urlState;
   return (
-    <>
-      <LocationControl place={locator} />
-      <AskChat
-        question={question}
-        prompts={promptPlace ? placePrompts(promptPlace, prompts, national) : promptState ? (prompts[promptState] ?? national) : national}
-        state={pageState}
-        savedPlace={pageWins ? null : locator.place}
-      />
-    </>
+    <AskChat
+      header={<LocationControl place={locator} />}
+      question={question}
+      prompts={promptPlace ? placePrompts(promptPlace, prompts, national) : promptState ? (prompts[promptState] ?? national) : national}
+      state={pageState}
+      savedPlace={pageWins ? null : locator.place}
+    />
   );
 }

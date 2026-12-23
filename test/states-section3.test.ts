@@ -111,12 +111,19 @@ test("URL state parses ?state=KY&district=KY-01", () => {
 });
 
 test("SelectMenu is wired with no native Select", () => {
-  for (const file of ["components/map/ZoomMap.tsx", "components/map/StatePanel.tsx", "components/GeoExplorer.tsx", "components/tv/client/StatePickers.tsx"]) {
+  for (const file of ["components/map/ZoomMap.tsx", "components/GeoExplorer.tsx", "components/tv/client/StatePickers.tsx"]) {
     const text = source(file);
     match(text, /from "@\/components\/select-menu"|from "\.\/select-menu"/);
     match(text, /<SelectMenu/);
     doesNotMatch(text, /<Select\s/);
   }
+});
+
+test("district panel and legend have no dropdown or featured swatch", () => {
+  doesNotMatch(source("components/map/StatePanel.tsx"), /SelectMenu|<Select\s|U\.S\. House district"/);
+  doesNotMatch(source("components/map/GuidePanel.tsx"), /label="U\.S\. House district"/);
+  doesNotMatch(source("components/GeoExplorer.tsx"), /featured|Candidates on file/);
+  match(source("components/map/ZoomMap.tsx"), /label="State"/);
 });
 
 test("GeoExplorer keeps value and onChange on its first child", () => {

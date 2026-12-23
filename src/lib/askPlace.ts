@@ -1,7 +1,7 @@
 import { houseDistrictCodes, isStateCode, normalizeZip, stateName, type StateCode } from "./client";
 
 export type AskPlace = { state: StateCode; district: string | null; zip?: string; approximate?: boolean };
-export type PlaceFocus = "status" | "zip" | "locate";
+export type PlaceFocus = "status" | "zip" | "locate" | "toggle";
 export type FocusNode = { focus: () => void };
 export type PlaceLookup =
   | { ok: true; state: StateCode; district: string | null }
@@ -16,7 +16,9 @@ export const PLACE_COPY = {
   locate: "Use my location",
   locating: "Finding your district…",
   another: "Check another area",
-  fallback: "Or enter ZIP / state",
+  idle: "Set your area for local answers",
+  fallback: "Enter a ZIP code or pick a state",
+  close: "Close",
   change: "Change",
   disconnect: "Disconnect",
   denied: "Location is off for this site. Enter a ZIP or pick a state.",
@@ -62,9 +64,9 @@ export function connectedCopy(place: AskPlace, approximate = false): string {
   return district ? `Location connected: ${name}, ${district}` : `Location connected: ${name}`;
 }
 
-export function applyPlaceFocus(target: PlaceFocus | null, nodes: { status?: FocusNode | null; zip?: FocusNode | null; locate?: FocusNode | null }): PlaceFocus | null {
+export function applyPlaceFocus(target: PlaceFocus | null, nodes: Partial<Record<PlaceFocus, FocusNode | null>>): PlaceFocus | null {
   if (!target) return null;
-  const node = target === "status" ? nodes.status : target === "zip" ? nodes.zip : nodes.locate;
+  const node = nodes[target];
   if (!node) return target;
   node.focus();
   return null;

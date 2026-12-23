@@ -24,10 +24,12 @@ test("canonical map IDs and directional navigation", () => {
   equal(nearestRegion(regions, "KY-06", [1, 0]), undefined);
 });
 
-test("actual paths have the featured, base and selected paints in stable layers", () => {
+test("actual paths have uniform base and selected paints in stable layers", () => {
   const html = renderToStaticMarkup(React.createElement(GeoMap, props));
   deepEqual([...html.matchAll(/data-layer="(\w+)"/g)].map(item => item[1]), ["base", "hover", "selected", "focus", "labels"]);
-  match(html, /fill="#1E2B45" stroke="#3D5584" stroke-width="1"/);
+  const base = html.slice(html.indexOf('data-layer="base"'), html.indexOf('data-layer="hover"'));
+  deepEqual([...new Set([...base.matchAll(/<path [^>]*?\sfill="([^"]+)"/g)].map(item => item[1]))], ["#171E2E"]);
+  doesNotMatch(html, /#1E2B45|#3D5584/);
   match(html, /fill="#171E2E" stroke="#2A364F" stroke-width="0.9"/);
   match(html, /data-layer="selected" pointer-events="none"[^>]*><path data-region-id="KY-06"[^>]*fill="#3C5AA6" stroke="#9BB6F7" stroke-width="1.8"/);
   equal(html.match(/aria-pressed="true"/g)?.length, 1);
