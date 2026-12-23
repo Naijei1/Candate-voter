@@ -282,6 +282,18 @@ test("sendTurn forwards district with state and drops a saved district when the 
     await sendTurn("Who is running for U.S. House in Ohio District 5?", { state: "OH", district: "03" }, {}, empty, false, new AbortController().signal);
     equal(bodies[1]?.state, "OH");
     equal(bodies[1]?.district, "05");
+    await sendTurn("Who are the U.S. House candidates in Texas?", { state: "TX" }, { state: "OH", district: "03" }, empty, false, new AbortController().signal);
+    equal(bodies[2]?.state, "TX");
+    equal(bodies[2]?.district, undefined);
+    await sendTurn("Who are Vermont's U.S. Senators?", { state: "VT" }, { state: "OH", district: "03" }, empty, false, new AbortController().signal);
+    equal(bodies[3]?.state, "VT");
+    equal(bodies[3]?.district, undefined);
+    await sendTurn("Who is my representative?", { state: "OH", district: "03" }, { state: "TX", district: "05" }, empty, false, new AbortController().signal);
+    equal(bodies[4]?.state, "OH");
+    equal(bodies[4]?.district, "03");
+    await sendTurn("What are their positions?", { state: "OH", district: "03" }, { state: "OH", district: "03" }, empty, false, new AbortController().signal);
+    equal(bodies[5]?.state, "OH");
+    equal(bodies[5]?.district, "03");
   } finally {
     globalThis.fetch = originalFetch;
   }
