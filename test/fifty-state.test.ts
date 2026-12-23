@@ -205,7 +205,7 @@ test("hub pages put a state picker first and label Kentucky-only sections", asyn
   match(finance, /id="state-pick-finance"/);
   match(finance, /Most money raised/);
   const news = await page(() => import("../src/app/news/page"));
-  match(news, /Pick a state to see its news sites/);
+  match(news, /Headlines from the sources connected so far. Pick a state to see its news sites/);
   match(news, /id="state-pick-news"/);
   ok(news.indexOf("state-pick-news") < news.indexOf("House"));
   match(news, /href="\/states\/oh"/);

@@ -116,8 +116,7 @@ describe("no election results in the UI", () => {
   for (const [path, load, params, searchParams] of pages) {
     it(`${path} shows no result copy`, async () => {
       const out = await page(load, params, searchParams);
-      const skip = path.startsWith("/states/") ? ["members-elect", "Incoming Congress", "Certified results"] : [];
-      for (const pattern of banned) if (!skip.some((source) => pattern.source.includes(source))) assert.doesNotMatch(out, pattern, `${path} matched ${pattern}`);
+      for (const pattern of banned) assert.doesNotMatch(out, pattern, `${path} matched ${pattern}`);
     });
   }
 

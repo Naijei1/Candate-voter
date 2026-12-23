@@ -2,7 +2,7 @@ import { deepEqual, doesNotMatch, equal, match } from "node:assert/strict"; impo
 import { renderToStaticMarkup } from "react-dom/server"; import { GeoExplorer } from "../src/components/GeoExplorer";
 import { GeoMap, nearestRegion, type GeoMapProps } from "../src/components/GeoMap";
 import { ElectionMap, zipSelection } from "../src/components/tv/client/home/ElectionMap"; import { zipLookupBody } from "../src/lib/api";
-import { stateRegions } from "../src/lib/geo"; import { normalizeRegionId } from "../src/lib/region"; import { electionMapData } from "../src/lib/view"; import { hasFullGuide, stateConfig } from "../src/lib/model";
+import { stateRegions } from "../src/lib/geo"; import { normalizeRegionId } from "../src/lib/region"; import { electionMapData } from "../src/lib/view"; import { hasFullGuide, isStateCode, stateConfig } from "../src/lib/model";
 
 const regions = [
   { id: "KY-01", d: "M0 0h10v10Z", label: "District 1", x: 5, y: 5, featured: true },
@@ -119,7 +119,7 @@ test("Home receives ZIP results after a different state was selected", context =
   Object.assign(globalThis, { window: events, React });
   context.after(() => { for (const key of ["window", "React"]) previous[key] ? Object.defineProperty(globalThis, key, previous[key]) : Reflect.deleteProperty(globalThis, key); });
   const usMap = stateRegions();
-  const states = usMap.regions.map(row => ({ code: row.id, name: row.label, covered: hasFullGuide(stateConfig(row.id)), href: row.href! }));
+  const states = usMap.regions.map(row => ({ code: row.id, name: row.label, covered: isStateCode(row.id) && hasFullGuide(stateConfig(row.id)), href: row.href! }));
   const data = electionMapData();
   function draw() {
     reset();
@@ -149,7 +149,7 @@ test("split ZIP highlights only the state and leaves the district unchosen", con
   Object.assign(globalThis, { window: events, React });
   context.after(() => { for (const key of ["window", "React"]) previous[key] ? Object.defineProperty(globalThis, key, previous[key]) : Reflect.deleteProperty(globalThis, key); });
   const usMap = stateRegions();
-  const states = usMap.regions.map(row => ({ code: row.id, name: row.label, covered: hasFullGuide(stateConfig(row.id)), href: row.href! }));
+  const states = usMap.regions.map(row => ({ code: row.id, name: row.label, covered: isStateCode(row.id) && hasFullGuide(stateConfig(row.id)), href: row.href! }));
   const data = electionMapData();
   function draw() {
     reset();
