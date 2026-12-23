@@ -51,7 +51,7 @@ test("audited ballot, coverage, finance, comparison and party questions resolve 
   for (const extra of [{},{state:"OH",cycle:2026}]) {
     const ohio = await ask("Who is running for Congress in Ohio district 3?",extra); equal(ohio.outcome,"coverage_gap"); match(ohio.answer_markdown,/Beatty/); match(ohio.answer_markdown,/\/states\/oh/); match(ohio.answer_markdown,/fec\.gov/); assert.doesNotMatch(ohio.answer_markdown,/No candidates have filed/i);
   }
-  const finance = await ask("Who raised the most money in the Kentucky Senate race?"); match(finance.answer_markdown,/Andy Barr.*12,476,747.89.*2026-10-14.*committee report/); const vague = await ask("Compare the candidates on healthcare"); equal(vague.outcome,"needs_clarification"); assert.ok(vague.suggestions.length);
+  const finance = await ask("Who raised the most money in the Kentucky Senate race?"); match(finance.answer_markdown,/Andy Barr.*12,476,747.89.*2026-10-14.*committee report/); const vague = await ask("Compare the candidates on healthcare"); equal(vague.outcome,"needs_clarification"); assert.ok(vague.suggestions.length); deepEqual(vague.suggestions, ["Who filed for U.S. Senate in Ohio on health care?", "Who filed for U.S. House in Texas on health care?"]);
   for (const result of [await ask("Compare Andy Barr and Charles Booker on healthcare"),await ask("Compare them on healthcare",{history:[{role:"user",text:question}]})]) {
     assert.ok(result.answer_markdown.includes("/races/2026-senate-KY/compare")); match(result.answer_markdown,/Andy Barr/); match(result.answer_markdown,/Charles Booker/); assert.doesNotMatch(result.answer_markdown,/Open seat|support a comparison on this issue/);
   }

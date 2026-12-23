@@ -183,7 +183,7 @@ test("No election-results copy on /states, /states/ky, /states/oh", async () => 
     await page(() => import("../src/app/states/[state]/page"), { state: "ky" }),
     await page(() => import("../src/app/states/[state]/page"), { state: "oh" }),
   ];
-  for (const out of pages) for (const pattern of banned) if (![/members-elect/i, /Incoming Congress/, /Certified results/].some((skip) => skip.source === pattern.source)) doesNotMatch(out, pattern);
+  for (const out of pages) for (const pattern of banned) doesNotMatch(out, pattern);
 });
 
 test("Changed files have no blobs or gold", () => {
