@@ -1,15 +1,19 @@
 import { deepEqual, doesNotMatch, equal, match, ok } from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import React, { createElement as h } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import React, { createElement as h, type ReactNode } from "react";
+import { renderToPipeableStream, renderToStaticMarkup } from "react-dom/server";
+import { Writable } from "node:stream";
 import { dynamicParams, generateStaticParams } from "../src/app/states/[state]/page";
 import { FilingsFallback } from "../src/components/tv/FilingsFallback";
+import { WhereToVote } from "../src/components/tv/WhereToVote";
 import { isCdFeatureCollection, outlineMap } from "../src/lib/geo";
-import { expectedRaceById, fullGuideStates, houseDistrictCodes, STATE_CODES, stateConfig, type FederalStateConfig } from "../src/lib/model";
+import { ELECTION_OFFICE_SOURCE, expectedRaceById, fullGuideStates, houseDistrictCodes, STATE_CODES, stateConfig, type FederalStateConfig } from "../src/lib/model";
+import { nationalQuestions, nationalTelemetry } from "../src/lib/national";
 import { expectedContests, fecStateSearchUrl } from "../src/lib/stateContests";
 import { MemoryVoterRepository } from "../src/lib/store";
-import { federalRecordsFor } from "../src/lib/view";
+import { allPeople, federalRecordsFor, sourceDirectory } from "../src/lib/view";
+import { incomingSeats } from "../src/lib/officials";
 
 Object.assign(globalThis, { React });
 
@@ -89,4 +93,115 @@ test("all 50 cd120 files match their expected district codes", () => {
     deepEqual(codes, houseDistrictCodes(code), code);
     deepEqual(outlineMap(code).districts.map((row) => row.district), houseDistrictCodes(code), code);
   }
+});
+
+function html(node: ReactNode): Promise<string> {
+  return new Promise((resolve, reject) => {
+    let out = "";
+    const sink = new Writable({ write(chunk, _enc, done) { out += chunk.toString(); done(); } });
+    sink.on("finish", () => resolve(out));
+    const stream = renderToPipeableStream(node, { onAllReady() { stream.pipe(sink); }, onError: reject });
+  });
+}
+
+async function page(load: () => Promise<unknown>): Promise<string> {
+  const { default: Page } = (await load()) as { default: (props: { params: Promise<object>; searchParams: Promise<object> }) => ReactNode | Promise<ReactNode> };
+  return html(await Page({ params: Promise.resolve({}), searchParams: Promise.resolve({}) }));
+}
+
+const source = (file: string) => readFileSync("src/" + file, "utf8");
+
+test("national Where to vote is not Kentucky, and Kentucky and Ohio keep their own voter links", () => {
+  const national = renderToStaticMarkup(h(WhereToVote, {}));
+  match(national, new RegExp(ELECTION_OFFICE_SOURCE.href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  doesNotMatch(national, /vrsws\.sos\.ky\.gov/);
+  doesNotMatch(national, /Kentucky Voter Information Center/);
+  const kentucky = renderToStaticMarkup(h(WhereToVote, { state: stateConfig("KY") }));
+  match(kentucky, /vrsws\.sos\.ky\.gov\/VIC/);
+  match(kentucky, /Kentucky Voter Information Center/);
+  const ohio = stateConfig("OH");
+  const ohioMarkup = renderToStaticMarkup(h(WhereToVote, { state: ohio }));
+  match(ohioMarkup, new RegExp(ohio.voterInfo.href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  match(ohioMarkup, new RegExp(ohio.voterInfo.label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  doesNotMatch(ohioMarkup, /vrsws\.sos\.ky\.gov/);
+});
+
+test("layout, WhereToVote and jumps contain no zero-argument stateConfig", () => {
+  for (const file of ["components/layout.tsx", "components/tv/WhereToVote.tsx", "lib/search/jumps.ts"]) {
+    doesNotMatch(source(file), /stateConfig\(\)/);
+  }
+  match(source("components/browser.tsx"), /Races in all 50 states/);
+  match(source("lib/search/jumps.ts"), /Races in all 50 states/);
+  match(source("lib/search/jumps.ts"), /h: "\/states"/);
+  doesNotMatch(source("components/layout.tsx"), /All Kentucky races/);
+  doesNotMatch(source("components/browser.tsx"), /All Kentucky races/);
+});
+
+test("national telemetry contains no unlabeled Kentucky count", () => {
+  const metrics = nationalTelemetry();
+  equal(metrics.find((row) => row.label === "States")?.value, "50");
+  equal(metrics.find((row) => row.label === "Seats in Congress")?.value, incomingSeats().length.toLocaleString("en-US"));
+  equal(metrics.find((row) => row.label === "Kentucky ballot candidates")?.value, allPeople().length.toLocaleString("en-US"));
+  ok(metrics.find((row) => row.label === "Local governments")?.value);
+  for (const row of metrics) {
+    if (!row.label.includes("Kentucky")) doesNotMatch(row.label, /Kentucky/);
+    ok(row.value.trim() && !/NaN|undefined|^0$/.test(row.value));
+  }
+  equal(metrics.filter((row) => /Kentucky/.test(row.label)).length, 1);
+});
+
+test("national questions come from real state prompts", () => {
+  deepEqual(nationalQuestions(), [
+    "Who are Ohio's U.S. Senators?",
+    "Who has filed to run for the U.S. House in Texas?",
+    "What local offices do voters elect in New York?",
+    "Where can I find Kentucky's official election website?",
+  ]);
+});
+
+test("the homepage map starts with no selected state and keeps the Kentucky guide panel", () => {
+  const map = source("components/tv/client/home/ElectionMap.tsx");
+  match(map, /useZoom\("home-map",states,usMap\)/);
+  doesNotMatch(map, /useZoom\("home-map",states,usMap,data\.state\.code\)/);
+  match(map, /GuidePanel/);
+  match(map, /local=\{local\}/);
+  match(source("components/tv/home/HomeView.tsx"), /nationalTelemetry\(\)/);
+  match(source("components/tv/home/HomeView.tsx"), /See who represents you and who filed to run for Congress in all 50 states/);
+  match(source("components/tv/home/HomeView.tsx"), /Kentucky ballot guide/);
+  match(source("components/tv/home/HomeView.tsx"), /Pick your state/);
+  match(source("components/tv/home/HomeMoney.tsx"), /Kentucky FEC money/);
+  match(source("components/tv/client/ZipFinder.tsx"), /Open \{stateName\(match\.outside\)\}/);
+  match(source("components/tv/client/ZipFinder.tsx"), /5-digit ZIP code/);
+  match(source("components/map/StatePanel.tsx"), /Members of Congress, FEC filings and local offices/);
+});
+
+test("hub pages put a state picker first and label Kentucky-only sections", async () => {
+  const races = await page(() => import("../src/app/races/page"));
+  match(races, /Pick a state to see its U.S. House and Senate races and who filed with the FEC/);
+  match(races, /Races to watch in Kentucky/);
+  match(races, /id="state-pick-races"/);
+  ok(races.indexOf("state-pick-races") < races.indexOf("Races to watch in Kentucky"));
+  const candidates = await page(() => import("../src/app/candidates/page"));
+  match(candidates, /Pick a state to see who filed with the FEC. Kentucky’s ballot candidates are listed below/);
+  match(candidates, /id="state-pick-candidates"/);
+  ok(candidates.indexOf("state-pick-candidates") < candidates.indexOf("Kentucky’s ballot candidates"));
+  const compare = await page(() => import("../src/app/compare/page"));
+  match(compare, /Compare Kentucky candidates issue by issue. For other states, see who filed. We do not have their positions yet/);
+  match(compare, /id="state-pick-compare"/);
+  const finance = await page(() => import("../src/app/finance/page"));
+  match(finance, /Who gives to Kentucky’s U.S. Senate and House campaigns, from Federal Election Commission \(FEC\) reports. For other states, see who filed/);
+  match(finance, /id="state-pick-finance"/);
+  const news = await page(() => import("../src/app/news/page"));
+  match(news, /Kentucky race reporting and statements from officials. Pick another state to see its news sources/);
+  match(news, /id="state-pick-news"/);
+  ok(news.indexOf("state-pick-news") < news.indexOf("Search headlines") || news.indexOf("state-pick-news") < news.indexOf("No news in our records yet"));
+  const ask = await page(() => import("../src/app/ask/page"));
+  match(ask, /Ask about candidates, members of Congress, local offices and elections in all 50 states/);
+});
+
+test("coverage lists working other-state records and planned ballots separately", async () => {
+  const { coverage } = await sourceDirectory();
+  ok(coverage.some((row) => row[0] === "Other states: Congress, FEC filings, local offices" && row[1] === "working"));
+  ok(coverage.some((row) => row[0] === "Other states: certified ballots and positions" && row[1] === "planned"));
+  equal(coverage.some((row) => row[0] === "Other states"), false);
 });

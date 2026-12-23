@@ -46,7 +46,7 @@ export function PrimaryNav() { const pathname = usePathname() ?? "/"; const curr
           {item.label}</Link>))}
       <DropdownMenu label="More" trigger={<>More<Chevron /></>} triggerClassName="nav-b whitespace-nowrap" current={MORE.some(({id})=>id===(current??inView))} items={MORE.map(item=>({kind:"link",label:menuLabel(item),href:item.href,current:item.id===current}))}/></nav>); }
 
-export function DrawerNav({ stateHref, stateName, whereToVote }: { stateHref: string; stateName: string; whereToVote: ReactNode }) {
+export function DrawerNav({ whereToVote }: { whereToVote: ReactNode }) {
   const path = usePathname() ?? "/"; const closeDrawer = useContext(DrawerClose); const current = sectionOf(path);
   const cur = (href: string, id?: string) => (path === href ? "page" : id && current === id && path !== "/" ? "location" : undefined);
   return (
@@ -55,7 +55,7 @@ export function DrawerNav({ stateHref, stateName, whereToVote }: { stateHref: st
       <h3 id="dr-sec">Sections</h3>
       <ul aria-labelledby="dr-sec">{[HOME_NAV, ...PRIMARY].map((item) => <li key={item.href}><Link data-block className="dr-link" href={item.href} aria-current={path === item.href ? "page" : undefined}><Icon name={item.icon} size="sm" />{item.label}</Link></li>)}</ul>
       <h3 id="dr-yours">Your races</h3>
-      <ul aria-labelledby="dr-yours"><li><YoursLink className="dr-link">{MY_RACES.label}</YoursLink></li><li>{whereToVote}</li><li><Link data-block className="dr-link" href={stateHref} aria-current={cur(stateHref, "map")}>All {stateName} races</Link></li></ul>
+      <ul aria-labelledby="dr-yours"><li><YoursLink className="dr-link">{MY_RACES.label}</YoursLink></li><li>{whereToVote}</li><li><Link data-block className="dr-link" href="/states" aria-current={cur("/states", "map")}>Races in all 50 states</Link></li></ul>
       <h3 id="dr-more">More</h3>
       <ul aria-labelledby="dr-more">{MORE.map((item) => <li key={item.id}><Link data-block className="dr-link" href={item.href} aria-current={cur(item.href, item.id)}>{menuLabel(item)}</Link></li>)}<li><Link data-block className="dr-link" href="/officeholders" aria-current={cur("/officeholders")}>Who holds office now</Link></li><li><Link data-block className="dr-link" href="/sources" aria-current={cur("/sources")}>Where our facts come from</Link></li></ul>
       <div className="dr-account"><AccountMenu drawer /></div>

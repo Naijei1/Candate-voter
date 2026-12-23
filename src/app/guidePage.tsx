@@ -12,7 +12,7 @@ function RaceSet({ race }: { race: RaceView }) { const pair = defaultPair(race);
         <Link className="inline-flex items-center gap-2 min-h-11 font-semibold" href={`/races/${race.raceId}?tab=money`}><Icon name="money" size="sm" />Campaign money</Link> <FollowButton type="race" id={race.raceId} name={race.title} label="Follow race" /></p></RaceSection>); }
 function BallotPage() { const state = stateConfig(); const map = stateMap(state.code); const races = allRaces(state); const sets = Object.fromEntries(races.map((race) => [race.office === "senate" ? "senate" : String(Number(race.district)), <RaceSet key={race.raceId} race={race} />]));
   return (<PageShell title="My races" > <CountyGuide viewBox={map.viewBox} stateName={state.name} quick={state.quickCounties} counties={map.counties.map(({ fips, name, d, x, y, districts, clerkUrl }) => ({ fips, name, d, x, y, districts, clerkUrl }))} sets={sets} />
-      <p className="sec-sub flex flex-wrap items-center gap-3 page-f">U.S. Senate and House races only. <WhereToVote /></p></PageShell>); }
+      <p className="sec-sub flex flex-wrap items-center gap-3 page-f">U.S. Senate and House races only. <WhereToVote state={state} /></p></PageShell>); }
 const pages = {
   "videos": { title: "Podcast & Videos", View: VideosPage }, "affects-me": { title: "Affects Me", View: AffectsMePage }, "ballot": { title: "My races", View: BallotPage }, };
 export function guidePage(slug: keyof typeof pages) { const { title, View } = pages[slug]; return { metadata: pageMeta({ title, path: `/${slug}` }), View }; }

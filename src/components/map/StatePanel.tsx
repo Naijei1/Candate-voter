@@ -25,7 +25,7 @@ export function StatePanel({
         {row.name}
       </h2>
       <p>
-        {row.covered ? "Full ballot guide" : "Members of Congress, federal filings and local offices"} ·{" "}
+        {row.covered ? "Full ballot guide" : "Members of Congress, FEC filings and local offices"} ·{" "}
         {row.houseDistricts} U.S. House {row.houseDistricts === 1 ? "district" : "districts"}
       </p>
       {children}

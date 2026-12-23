@@ -3,7 +3,6 @@ import { deepEqual, equal, match, doesNotMatch, ok } from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { quickJumps } from "../src/lib/search/jumps";
 import { isSearchShortcut } from "../src/lib/search/shortcut";
-import { stateConfig } from "../src/lib/model";
 
 const source = (file: string) => readFileSync("src/" + file, "utf8");
 const theme = source("app/theme.css");
@@ -80,16 +79,17 @@ test("useSearchHotkeys owns slash and command K and reports the Mac hint", () =>
 });
 
 test("quick jumps and search copy lead with candidates offices and races", () => {
-  const jumps = quickJumps(stateConfig());
+  const jumps = quickJumps();
   equal(jumps[0].t, "Candidates");
   equal(jumps[0].h, "/candidates");
   equal(jumps[1].h, "/officeholders");
   ok(jumps.some((jump) => jump.h === "/compare"));
-  deepEqual(new Set(jumps.map((jump) => jump.h)).size, jumps.length);
+  ok(jumps.some((jump) => jump.t === "Races in all 50 states" && jump.h === "/states"));
+  deepEqual(new Set(jumps.map((jump) => jump.t)).size, jumps.length);
   match(source("components/search/HeaderSearch.tsx"), /Search candidates, offices, races/);
   match(source("components/search/SearchBox.tsx"), /placeholder="Candidate, office or race"/);
   match(source("components/search/SearchBox.tsx"), /label="Search candidates, offices and races"/);
-  match(source("components/layout.tsx"), /Look up candidates, offices and stances/);
+  match(source("components/layout.tsx"), /Members of Congress, FEC filings and local offices in all 50 states/);
   match(source("components/browser.tsx"), /Search candidates, offices, races/);
   doesNotMatch(source("components/search/SearchBox.tsx"), /Name, district or state|stance/);
   doesNotMatch(source("components/search/HeaderSearch.tsx"), /stances/);

@@ -7,7 +7,7 @@ import { SearchBox } from "../src/components/search/SearchBox";
 import { SearchResults } from "../src/components/search/SearchResults";
 import { initialActive, keyIntent, nextActive } from "../src/components/search/useSearchBox";
 import { quickJumps } from "../src/lib/search/jumps";
-import { PRIMARY, stateConfig, statePath } from "../src/lib/model";
+import { PRIMARY } from "../src/lib/model";
 
 Object.assign(globalThis, { React });
 const source = (file: string) => readFileSync("src/" + file, "utf8");
@@ -56,16 +56,16 @@ test("header search keeps the lazy loaded index", () => {
 });
 
 test("quick jumps only point at real existing pages", () => {
-  const state = stateConfig();
-  const jumps = quickJumps(state);
+  const jumps = quickJumps();
   ok(jumps.length >= 6);
-  const allowed = new Set<string>([...PRIMARY.map((item) => item.href), statePath(state)]);
+  const allowed = new Set<string>(PRIMARY.map((item) => item.href));
   for (const jump of jumps) {
-    ok(!/\d/.test(jump.t), jump.t);
+    ok(!/\d/.test(jump.t) || jump.t === "Races in all 50 states", jump.t);
     if (!allowed.has(jump.h)) ok(existsSync("src/app" + jump.h + "/page.tsx"), jump.h);
   }
-  equal(new Set(jumps.map((jump) => jump.h)).size, jumps.length);
-  match(source("components/layout.tsx"), /<HeaderSearch jumps=\{quickJumps\(state\)\} \/>/);
+  equal(new Set(jumps.map((jump) => jump.t)).size, jumps.length);
+  ok(jumps.some((jump) => jump.t === "Races in all 50 states" && jump.h === "/states"));
+  match(source("components/layout.tsx"), /<HeaderSearch jumps=\{quickJumps\(\)\} \/>/);
 });
 
 test("header search highlights the top match so Enter opens it", () => {
@@ -110,7 +110,7 @@ test("the search all row stays visible while results scroll", () => {
 });
 
 test("empty header search lists quick jumps and the page search keeps its submit button", () => {
-  const jumps = quickJumps(stateConfig());
+  const jumps = quickJumps();
   const markup = html(h(SearchBox, { id: "hs-q", mode: "header", jumps }));
   doesNotMatch(markup, /Jump to/);
   const idleBox = { expanded: true, idle: true, options: jumps, active: -1, rows: [], query: "", setActive() {}, select() {} } as unknown as Parameters<typeof SearchResults>[0]["box"];
@@ -155,6 +155,9 @@ test("drawer is grouped, marks the current page and offers search", () => {
   ok(yours > 0 && more > yours);
   doesNotMatch(drawer.slice(yours, more), /Sign in|AccountMenu/);
   match(drawer, /className="dr-account"><AccountMenu drawer \/><\/div>/);
+  match(drawer, /Races in all 50 states/);
+  match(drawer, /href="\/states"/);
+  doesNotMatch(drawer, /All Kentucky races/);
   match(source("components/search/HeaderSearch.tsx"), /tv:search/);
 });
 
@@ -183,7 +186,7 @@ test("shell files contain no code comments and no gold", () => {
 test("where to vote stays exported from the layout module", () => {
   match(source("components/layout.tsx"), /export \{ WhereToVote \}/);
   match(source("components/tv/WhereToVote.tsx"), /export function WhereToVote/);
-  deepEqual(quickJumps(stateConfig())[0].h, "/candidates");
+  deepEqual(quickJumps()[0].h, "/candidates");
 });
 
 test("closing desktop search restores focus to the pill after it becomes visible", () => {

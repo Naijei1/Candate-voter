@@ -13,7 +13,7 @@ export { zipSelection } from "@/lib/hooks";
 export function ElectionMap({ data, states, usMap, races }: { races?:React.ComponentProps<typeof ZipFinder>["races"]; data: ElectionMapData; states: GeoState[]; usMap: { regions: GeoRegion[]; viewBox: string; }; }) {
   const base=useId()
   const panelId=base+"-panel"
-  const model=useZoom("home-map",states,usMap,data.state.code)
+  const model=useZoom("home-map",states,usMap)
   const {code,phase,district:active,pick:setDistrict,zoom}=model
   const [level,chooseLevel]=useState<Level>("federal")
   const [fed,setFed]=useState<"house"|"senate">("house")

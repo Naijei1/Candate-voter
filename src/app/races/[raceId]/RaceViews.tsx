@@ -3,7 +3,7 @@ import { Portrait, Button, Icon, TextLink, NavigationLink as Link, Crumbs, Empty
 import { notFound } from "next/navigation"; import { FollowButton } from "@/components/tv/client/Follow"; import { AskChat } from "@/components/chat";
 import { RaceReport } from "@/components/tv/client/RaceReport";
 import { Tabs } from "@/components/tv/client/Tabs";
-import { ExtLink } from "@/components/tv/ExtLink"; import { NewsList, RaceCards, VoteRecord, FederalRaceRow } from "@/components/tv/RaceCard"; import { MoneyList } from "@/components/tv/money";
+import { ExtLink } from "@/components/tv/ExtLink"; import { NewsList, RaceCards, VoteRecord, FederalRaceRow, WhereToVote } from "@/components/tv/RaceCard"; import { MoneyList } from "@/components/tv/money";
 import { shortMoney, initials, lastName, dayLabel, stateConfig, statePath, type FederalStateConfig } from "@/lib/model";
 import { KY_BALLOT_SOURCES, profileFor, type SocialAccount, pairedStances, federalRaceFor, federalRaceTitle, raceQuestions, newsForRace, splitSentence, defaultPair, isHouseVote, type Stance, voteChoice, type PersonView, type RaceView, raceTimeline, recordNote } from "@/lib/view"; import { CONGRESS_SOURCE, memberForRace } from "@/lib/officials";
 
@@ -49,6 +49,7 @@ function Record({ race }: { race: RaceView }) { return (<div className="frame"> 
 function Finance({ race }: { race: RaceView }) { return (<><MoneyList race={race} framed /><SourceFooter summary="Sources"><p className="fnote"><ExtLink href={KY_BALLOT_SOURCES[2].url} icon>FEC candidate totals</ExtLink></p></SourceFooter></>); }
 export async function FederalRacePage({ raceId, state }: { raceId: string; state: FederalStateConfig }) { const found = await federalRaceFor(state, raceId); if (found === null) notFound(); const title = federalRaceTitle(raceShape(raceId), state.name); const holders = memberForRace(raceId);
   return (<PageShell className="detail-page" title={title} crumbs={[{ href: statePath(state), label: state.name }, { label: title }]} lede={<>{holders.length ? `Held now by ${holders.map((member) => `${member.name} (${member.party})`).join(" and ")}.` : "No current officeholder for this seat in our records."}{" "}General election: {dayLabel(state.generalElection)}.</>}>
+      <p className="mt-4"><WhereToVote state={state} /></p>
       <div className="frame">
         {found === "missing" ? (<p className="frame-b">The FEC filing records for this race did not load. Try again shortly.</p>) : (<ul className="log-rows" role="list"><FederalRaceRow race={found} /></ul>)}
         <div className="frame-f"><SourceFooter className="src muted"> Source:{" "}
@@ -64,7 +65,7 @@ export async function RaceGuide({ race }: { race: RaceView }) { const state = st
               {timeline.map((item, index) => (<li key={`${item.date}-${index}`}><time dateTime={item.date}>{dayLabel(item.date)}</time><p>{item.text}</p><ExtLink className="block muted mt-2" href={item.sourceUrl}>{item.sourceName}</ExtLink></li>))} </ol></div>) : (<Empty title="No updates yet." />)}
           {reporting.length > 0 ? (<><h3 className="sub-h">In the news</h3><div className="frame"><div className="frame-b"><NewsList items={reporting} /></div></div></>) : null} </>), }, ]; return (<div className="wrap page-root"> <Crumbs items={[ { href: "/", label: "Home" }, { href: statePath(state), label: "Election Map" },
           { href: `${statePath(state)}${race.office === "house" ? "?view=congressional" : ""}`, label: "Federal" }, { label: race.office === "senate" ? race.title : `${state.code}-${Number(race.district)} · U.S. House` }, ]}/> <div className="race-layout grid gap-10 mt-2"> <div className="min-w-0 detail-page">
-          <PageHeader title={race.title} lede={race.subtitle} /> {pair ? (<div className="frame mt-7"><div className="h2h grid md:grid-cols-2 gap-6 p-7 rounded-card card">
+          <PageHeader title={race.title} lede={race.subtitle} /> <p className="mt-4"><WhereToVote state={state} /></p> {pair ? (<div className="frame mt-7"><div className="h2h grid md:grid-cols-2 gap-6 p-7 rounded-card card">
               <Side person={pair[0]} /> <Side person={pair[1]} /> </div><p className="frame-f muted">Money: FEC candidate totals.{" "}<ExtLink href={KY_BALLOT_SOURCES[2].url} icon>Source</ExtLink></p></div>) : null}
           {others.length > 0 ? (<Section headingId="h-all" title={pair ? "Also on the ballot" : "Everyone on the ballot"} className="sec mt-6" titleClassName="sub-h"><RaceCards race={{ ...race, people: others }} /></Section>) : null}
           {pair ? (<Section headingId="h-issues" title="Side by side, issue by issue" titleClassName="sec-t sm"><div className="frame"><IssueRows pair={pair} />{compareHref ? (<div className="frame-f"><Button variant="secondary" href={compareHref}>Read the full statements side by side</Button></div>) : null}</div></Section>) : null}

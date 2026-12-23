@@ -2,7 +2,7 @@ import { AccountMenu } from "@/components/auth"; import { Toast } from "@/compon
 import { AlertsButton, DrawerNav, MobileNavigation, NavigationDrawer, PrimaryNav, ScrollFlag } from "./browser"; import { HeaderSearch } from "./search/HeaderSearch"; import { ReportButton, ReportDialog } from "@/components/tv/client/Report";
 import { WhereToVote } from "@/components/tv/WhereToVote"; export { WhereToVote };
 import { Crumb, Crumbs, NavigationLink as Link, TextLink } from "@/components/ui";
-import { dayLabel, stateConfig, statePath, SECTIONS, menuLabel } from "@/lib/model"; import { quickJumps } from "@/lib/search/jumps";
+import { CYCLE, dayLabel, SECTIONS, menuLabel } from "@/lib/model"; import { quickJumps } from "@/lib/search/jumps";
 import { Key, ReactNode } from "react"; export { MobileNavigation }; export { GoatCounter, ServiceWorker } from "./browser";
 const DATA_CHECKED = "2026-11-22";
 
@@ -12,19 +12,17 @@ function Brand() { return (<Link data-block className="brand" href="/" aria-labe
         <span className="brand-stars" aria-hidden="true">★ ★ ★</span><span className="brand-name" translate="no">THE VOTE</span></span></Link>); }
 
 export function SiteHeader() {
-  const state = stateConfig();
-  return (<><header className="mast"><ScrollFlag /><div className="wrap bar"><Brand /><PrimaryNav /><div className="actions"><HeaderSearch jumps={quickJumps(state)} /><AlertsButton /><AccountMenu /><NavigationDrawer>
-        <DrawerNav stateHref={statePath(state)} stateName={state.name} whereToVote={<WhereToVote className="dr-link" />} /></NavigationDrawer></div></div></header>
+  return (<><header className="mast"><ScrollFlag /><div className="wrap bar"><Brand /><PrimaryNav /><div className="actions"><HeaderSearch jumps={quickJumps()} /><AlertsButton /><AccountMenu /><NavigationDrawer>
+        <DrawerNav whereToVote={<WhereToVote className="dr-link" />} /></NavigationDrawer></div></div></header>
 
   </>); }
 
 export function SiteFooter() {
-  const state = stateConfig();
-  return (<><footer className="foot"><div className="wrap"><div className="intro"><Brand /><p>Look up candidates, offices and stances in all 50 states. Full ballot guide for {state.name}.</p><WhereToVote /></div>
+  return (<><footer className="foot"><div className="wrap"><div className="intro"><Brand /><p>Members of Congress, FEC filings and local offices in all 50 states. Kentucky also has the full ballot guide.</p><WhereToVote /></div>
           <nav className="foot-col" aria-label="Footer sections" aria-labelledby="ft-sec"><h2 id="ft-sec" className="foot-h">Sections</h2><div className="directory">{SECTIONS.map((item) => (<Link data-block key={item.id} href={item.href}>{item.label}{menuLabel(item) !== item.label && <span className="soon">· Coming next</span>}</Link>))}</div></nav><div className="foot-col"><h2 id="ft-help" className="foot-h">Trust &amp; help</h2><ul className="directory" aria-labelledby="ft-help">
             {["Sources", "Report an error", "Accessibility", "Privacy", "Terms", "Contact"].map(label => (
               <li key={label}>{label === "Report an error" ? <ReportButton>{label}</ReportButton> : <TextLink href={`/${label.toLowerCase()}`}>{label}</TextLink>}</li>))}</ul></div>
-          <p className="credit"><span>THE VOTE, {state.cycle} elections.</span> <span>Data last checked <time dateTime={DATA_CHECKED}>{dayLabel(DATA_CHECKED)}</time>.</span></p></div></footer><ReportDialog /><Toast /></>); }
+          <p className="credit"><span>THE VOTE, {CYCLE} elections.</span> <span>Data last checked <time dateTime={DATA_CHECKED}>{dayLabel(DATA_CHECKED)}</time>.</span></p></div></footer><ReportDialog /><Toast /></>); }
 
 export const sectionClasses = "sec";
 

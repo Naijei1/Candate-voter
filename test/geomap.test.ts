@@ -166,8 +166,10 @@ test("split ZIP highlights only the state and leaves the district unchosen", con
   }
   const split = zipLookupBody({ zip: "40241", year: 2026, hit: { state: "KY", districts: ["3", "4"] }, races: [] });
   deepEqual(zipSelection(split), { postal: "KY", district: null });
+  equal(draw()[0].selected, null);
   events.dispatchEvent(new CustomEvent("vote:zip", { detail: split }));
-  deepEqual(draw().map(row => [row.kind, row.selected]), [["state", "KY"]]);
+  equal(draw()[0].selected, "KY");
+  equal(draw().some(row => row.kind === "district" && row.selected), false);
   const single = zipLookupBody({ zip: "40507", year: 2026, hit: { state: "KY", districts: ["6"] }, races: [] });
   events.dispatchEvent(new CustomEvent("vote:zip", { detail: single }));
   deepEqual(draw().map(row => row.selected), ["KY", "KY-06"]);
