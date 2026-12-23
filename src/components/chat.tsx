@@ -60,7 +60,8 @@ export function AskChat({ question = "", prompts, state, raceId, cycle, compact,
   const handled = useRef(""); const { syncBinding, ready, setDraft, send: submit, pending, turns, clearResolved } = chat;
   const located = savedPlace !== undefined;
   useEffect(() => syncBinding(askHistoryKey({ state: located ? undefined : state, raceId, cycle })), [syncBinding, state, raceId, cycle, located]);
-  useEffect(() => { if (located && !savedPlace) clearResolved(); }, [located, savedPlace, clearResolved]);
+  const placeKey = savedPlace ? `${savedPlace.state}|${savedPlace.district ?? ""}|${savedPlace.zip ?? ""}` : "";
+  useEffect(() => { if (located) clearResolved(); }, [located, placeKey, clearResolved]);
   const contextFor = useCallback((text: string) => {
     if (located) {
       const next = chatPlaceContext({ message: text, saved: savedPlace, pageState: state, mentioned: stateMentionedIn, zipIn: value => readZip(value.replace(/\$\s*[\d,.]+/g, "").match(/\b(\d{5})(?:-\d{4})?\b/)?.[1]) });

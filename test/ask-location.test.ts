@@ -1,4 +1,5 @@
 import { deepEqual, doesNotMatch, equal, match, ok } from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import React, { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -6,10 +7,12 @@ import { AskChat } from "../src/components/chat";
 import { LocationControl, LocationIdle } from "../src/components/tv/client/LocationControl";
 import { districtFromPoint } from "../src/lib/actions";
 import {
-  ASK_PLACE_KEY, applyAccuracy, canShareLocation, chatPlaceContext, connectedCopy, failCopy, locatePlace,
-  parseAskPlace, placeFromState, placeFromZip, readAskPlace, requestHasCoords, roundCoord, roundedPoint, writeAskPlace,
+  ASK_PLACE_KEY, applyAccuracy, applyPlaceFocus, canShareLocation, chatPlaceContext, connectedCopy, districtMentionedIn,
+  failCopy, locatePlace, parseAskPlace, PLACE_COPY, placeFromState, placeFromZip, readAskPlace, requestHasCoords, roundCoord, roundedPoint, writeAskPlace,
 } from "../src/lib/askPlace";
 import { buildChatRequestBody, resolveEntities, stateMentionedIn } from "../src/lib/chat-client";
+import { empty, sendTurn } from "../src/lib/chat-hooks";
+import copy from "../data/copy.json";
 import { parseChatRequest, postChat, type ChatDeps } from "../src/lib/chat";
 import { pointPlace } from "../src/lib/point";
 import { readZip } from "../src/lib/client";
@@ -105,7 +108,7 @@ test("location helpers round, store, label and keep split ZIP values", () => {
   equal(connectedCopy({ state: "OH", district: "03" }), "Location connected: Ohio, District 3");
   equal(connectedCopy({ state: "VT", district: "00" }), "Location connected: Vermont, at-large");
   equal(connectedCopy({ state: "OH", district: null }, true), "Ohio (approximate)");
-  deepEqual(applyAccuracy({ state: "OH", district: "03" }, 5001), { place: { state: "OH", district: null }, approximate: true });
+  deepEqual(applyAccuracy({ state: "OH", district: "03" }, 5001), { place: { state: "OH", district: null, approximate: true }, approximate: true });
   deepEqual(applyAccuracy({ state: "OH", district: "03" }, 20), { place: { state: "OH", district: "03" }, approximate: false });
   deepEqual(placeFromZip("43215", { state: "OH", districts: [{ district: "3" }] }), { state: "OH", district: "03", zip: "43215" });
   deepEqual(placeFromZip("40202", { state: "KY", districts: [{ district: "03" }, { district: "06" }] }), { state: "KY", district: null, zip: "40202" });
@@ -117,6 +120,9 @@ test("location helpers round, store, label and keep split ZIP values", () => {
   const store = memoryStorage();
   writeAskPlace({ state: "OH", district: "03" }, store);
   deepEqual(readAskPlace(store), { state: "OH", district: "03" });
+  writeAskPlace({ state: "OH", district: null, approximate: true }, store);
+  deepEqual(readAskPlace(store), { state: "OH", district: null, approximate: true });
+  equal(connectedCopy({ state: "OH", district: null, approximate: true }), "Ohio (approximate)");
   equal(store.data[ASK_PLACE_KEY]?.includes("latitude"), false);
   writeAskPlace(null, store);
   equal(readAskPlace(store), null);
@@ -140,7 +146,7 @@ test("locatePlace covers success, denial, timeout, low accuracy and a stale disc
   deepEqual(await locatePlace({ ticket: 1, current: () => ticket, geo: geo({ code: 3 }), lookup }), { ok: false, reason: "timeout" });
   deepEqual(await locatePlace({
     ticket: 1, current: () => ticket, geo: geo({ latitude: 39.96123, longitude: -82.99881, accuracy: 8000 }), lookup,
-  }), { ok: true, place: { state: "OH", district: null }, approximate: true });
+  }), { ok: true, place: { state: "OH", district: null, approximate: true }, approximate: true });
   const slow = {
     getCurrentPosition(success: (position: { coords: { latitude: number; longitude: number; accuracy?: number } }) => void) {
       ticket = 2;
@@ -187,6 +193,10 @@ test("chat accepts a matching district, rejects a lone or mismatched district, a
   const kept = resolveEntities("Who is my representative?", { state: "OH", districts: ["03"] });
   equal(kept.state, "OH");
   deepEqual(kept.districts, ["03"]);
+  const namedDistrict = resolveEntities("Who is running for U.S. House in Ohio District 5?", { state: "OH", districts: ["03"] });
+  equal(namedDistrict.state, "OH");
+  deepEqual(namedDistrict.districts, ["05"]);
+  equal(namedDistrict.raceId, "2026-house-OH-05");
   const built = buildChatRequestBody({ message: "Who is my representative?", state: "OH", district: "03" });
   ok(built.ok);
   if (built.ok) {
@@ -205,6 +215,20 @@ test("chat accepts a matching district, rejects a lone or mismatched district, a
     mentioned: stateMentionedIn,
     zipIn: text => readZip(text.match(/\b(\d{5})\b/)?.[1]),
   }), { state: "TX" });
+  deepEqual(chatPlaceContext({
+    message: "Who is running for U.S. House in Ohio District 5?",
+    saved: { state: "OH", district: "03" },
+    mentioned: stateMentionedIn,
+    zipIn: text => readZip(text.match(/\b(\d{5})\b/)?.[1]),
+  }), { state: "OH", district: "05" });
+  deepEqual(chatPlaceContext({
+    message: "Who is my representative?",
+    saved: { state: "OH", district: "03" },
+    pageState: "TX",
+    mentioned: stateMentionedIn,
+    zipIn: text => readZip(text.match(/\b(\d{5})\b/)?.[1]),
+  }), { state: "TX" });
+  equal(districtMentionedIn("Who is running for U.S. House in Ohio District 5?", "OH"), "05");
   const repo = new MemoryVoterRepository();
   const mismatch = await postChat(new Request("https://voter.example/api/chat", {
     method: "POST",
@@ -218,4 +242,49 @@ test("chat accepts a matching district, rejects a lone or mismatched district, a
     body: JSON.stringify({ message: "Who is my representative?", district: "03" }),
   }), chatDeps(repo));
   equal(lone.status, 400);
+});
+
+test("privacy copy explains Use my location and session-only storage", () => {
+  ok(copy.privacy.includes("If you choose Use my location, your browser sends your approximate location through our server to the U.S. Census Bureau to find your state and district. We do not store it. Your state and district stay in this browser tab until you disconnect or close it."));
+});
+
+test("focus waits for the rendered target and retries when the node is missing", () => {
+  const hits: string[] = [];
+  equal(applyPlaceFocus("status", { status: null, zip: { focus() { hits.push("zip"); } } }), "status");
+  equal(applyPlaceFocus("status", { status: { focus() { hits.push("status"); } } }), null);
+  equal(applyPlaceFocus("zip", { zip: { focus() { hits.push("zip"); } } }), null);
+  equal(applyPlaceFocus("locate", { locate: { focus() { hits.push("locate"); } } }), null);
+  deepEqual(hits, ["status", "zip", "locate"]);
+  const source = readFileSync(new URL("../src/lib/usePlace.ts", import.meta.url), "utf8");
+  match(source, /applyPlaceFocus/);
+  match(source, /useEffect/);
+  doesNotMatch(source, /queueMicrotask/);
+  const entry = readFileSync(new URL("../src/components/tv/client/AskEntry.tsx", import.meta.url), "utf8");
+  match(entry, /locator\.chosen/);
+  match(entry, /pageWins/);
+});
+
+test("sendTurn forwards district with state and drops a saved district when the prior place differs", async () => {
+  const bodies: Array<Record<string, unknown>> = [];
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+    bodies.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
+    return new Response(JSON.stringify({ answer_markdown: "Records are listed.", sources: [], refused: false }), { status: 200, headers: { "content-type": "application/json" } });
+  }) as typeof fetch;
+  try {
+    await sendTurn("Who is my representative?", { state: "OH", district: "03" }, {}, empty, false, new AbortController().signal);
+    equal(bodies[0]?.state, "OH");
+    equal(bodies[0]?.district, "03");
+    equal(requestHasCoords(bodies[0]), false);
+    await sendTurn("Who is running for U.S. House in Ohio District 5?", { state: "OH", district: "03" }, {}, empty, false, new AbortController().signal);
+    equal(bodies[1]?.state, "OH");
+    equal(bodies[1]?.district, "05");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+  equal(PLACE_COPY.zip, "That ZIP did not match a district in the 50 states.");
+  const zipSource = readFileSync(new URL("../src/lib/usePlace.ts", import.meta.url), "utf8");
+  match(zipSource, /PLACE_COPY\.zip/);
+  match(zipSource, /setPendingZip\(false\)/);
+  match(zipSource, /setLocating\(false\)/);
 });

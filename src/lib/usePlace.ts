@@ -2,8 +2,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { districtFromPoint, findRacesByZip } from "./actions";
 import {
-  canShareLocation, failCopy, locatePlace, placeFromState, placeFromZip, readAskPlace, writeAskPlace,
-  type AskPlace, type LocateFail,
+  applyPlaceFocus, canShareLocation, failCopy, locatePlace, PLACE_COPY, placeFromState, placeFromZip, readAskPlace, writeAskPlace,
+  type AskPlace, type LocateFail, type PlaceFocus,
 } from "./askPlace";
 import { CYCLE, normalizeZip } from "./client";
 
@@ -15,25 +15,48 @@ export function usePlace() {
   const [pendingZip, setPendingZip] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState("");
+  const [chosen, setChosen] = useState(false);
+  const [focusSeq, setFocusSeq] = useState(0);
   const ticket = useRef(0);
   const zipRef = useRef<HTMLInputElement>(null);
   const statusRef = useRef<HTMLParagraphElement>(null);
   const locateRef = useRef<HTMLButtonElement>(null);
+  const pendingFocus = useRef<PlaceFocus | null>(null);
+
+  const requestFocus = useCallback((target: PlaceFocus) => {
+    pendingFocus.current = target;
+    setFocusSeq(n => n + 1);
+  }, []);
+
+  const halt = useCallback(() => {
+    ticket.current += 1;
+    setLocating(false);
+    setPendingZip(false);
+  }, []);
 
   useEffect(() => {
     const saved = readAskPlace();
     if (saved) {
       setPlace(saved);
+      setApproximate(saved.approximate === true);
       setStatus("Location connected");
     }
   }, []);
+
+  useEffect(() => {
+    pendingFocus.current = applyPlaceFocus(pendingFocus.current, {
+      status: statusRef.current,
+      zip: zipRef.current,
+      locate: locateRef.current,
+    });
+  }, [focusSeq, place, fallback, error, approximate, chosen]);
 
   const openFallback = useCallback((message: string | null) => {
     setFallback(true);
     setError(message);
     setStatus("");
-    queueMicrotask(() => zipRef.current?.focus());
-  }, []);
+    requestFocus("zip");
+  }, [requestFocus]);
 
   const locate = useCallback(async () => {
     const secure = typeof window !== "undefined" && window.isSecureContext;
@@ -41,7 +64,8 @@ export function usePlace() {
       openFallback(failCopy("unsupported"));
       return;
     }
-    const next = ++ticket.current;
+    halt();
+    const next = ticket.current;
     setLocating(true);
     setError(null);
     setStatus("Finding your district…");
@@ -58,80 +82,83 @@ export function usePlace() {
       openFallback(failCopy(result.reason));
       return;
     }
-    writeAskPlace(result.place);
-    setPlace(result.place);
+    const stored = { ...result.place, ...(result.approximate ? { approximate: true } : {}) };
+    writeAskPlace(stored);
+    setPlace(stored);
     setApproximate(result.approximate);
+    setChosen(true);
     setFallback(false);
     setError(null);
     setStatus("Location connected");
-    queueMicrotask(() => statusRef.current?.focus());
-  }, [openFallback]);
+    requestFocus("status");
+  }, [halt, openFallback, requestFocus]);
 
   const disconnect = useCallback(() => {
-    ticket.current += 1;
+    halt();
     writeAskPlace(null);
     setPlace(null);
     setApproximate(false);
+    setChosen(false);
     setFallback(false);
-    setLocating(false);
-    setPendingZip(false);
     setError(null);
     setStatus("");
-    queueMicrotask(() => locateRef.current?.focus());
-  }, []);
+    requestFocus("locate");
+  }, [halt, requestFocus]);
 
   const change = useCallback(() => {
-    ticket.current += 1;
-    setLocating(false);
+    halt();
     openFallback(null);
-  }, [openFallback]);
+  }, [halt, openFallback]);
 
   const applyZip = useCallback(async (value: string) => {
     const zip = normalizeZip(value);
     if (!zip) {
       setError("Enter a 5-digit ZIP code.");
-      zipRef.current?.focus();
+      requestFocus("zip");
       return;
     }
-    const next = ++ticket.current;
+    halt();
+    const next = ticket.current;
     setPendingZip(true);
     setError(null);
     const result = await findRacesByZip(zip, CYCLE).catch(() => ({ ok: false as const, reason: "unavailable" as const, message: null }));
     if (next !== ticket.current) return;
     setPendingZip(false);
     if (!result.ok) {
-      setError(failCopy("unavailable"));
-      zipRef.current?.focus();
+      setError(result.reason === "not_found" || result.reason === "bad_request" ? PLACE_COPY.zip : failCopy("unavailable"));
+      requestFocus("zip");
       return;
     }
     const found = placeFromZip(zip, result.payload);
     if (!found) {
-      setError("That ZIP did not match a district in the 50 states.");
-      zipRef.current?.focus();
+      setError(PLACE_COPY.zip);
+      requestFocus("zip");
       return;
     }
     writeAskPlace(found);
     setPlace(found);
     setApproximate(false);
+    setChosen(true);
     setFallback(false);
     setStatus("Location connected");
-    queueMicrotask(() => statusRef.current?.focus());
-  }, []);
+    requestFocus("status");
+  }, [halt, requestFocus]);
 
   const applyState = useCallback((value: string) => {
     const found = placeFromState(value);
     if (!found) return;
-    ticket.current += 1;
+    halt();
     writeAskPlace(found);
     setPlace(found);
     setApproximate(false);
+    setChosen(true);
     setFallback(false);
     setError(null);
     setStatus("Location connected");
-    queueMicrotask(() => statusRef.current?.focus());
-  }, []);
+    requestFocus("status");
+  }, [halt, requestFocus]);
 
-  return { place, approximate, fallback, locating, pendingZip, error, status, zipRef, statusRef, locateRef, locate, disconnect, change, applyZip, applyState, openFallback };
+  return { place, approximate, fallback, locating, pendingZip, error, status, chosen, zipRef, statusRef, locateRef, locate, disconnect, change, applyZip, applyState, openFallback };
 }
 
 export type PlaceController = ReturnType<typeof usePlace>;

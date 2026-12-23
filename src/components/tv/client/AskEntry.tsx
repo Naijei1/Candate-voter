@@ -17,22 +17,25 @@ export function AskEntry({ prompts, national }: { prompts: Record<string, string
   const locator = usePlace();
   const urlState = stateFromParam(params?.get("state"));
   const question = params?.get("q")?.trim().slice(0, 300) ?? "";
+  const pageWins = Boolean(urlState) && !locator.chosen;
   useEffect(() => {
-    if (!locator.place || !urlState || typeof window === "undefined") return;
+    if (!locator.chosen || !urlState || typeof window === "undefined") return;
     const next = new URLSearchParams(window.location.search);
     next.delete("state");
     const query = next.toString();
     window.history.replaceState(null, "", query ? `${window.location.pathname}?${query}` : window.location.pathname);
-  }, [locator.place, urlState]);
-  const pageState = locator.place ? undefined : urlState ?? undefined;
+  }, [locator.chosen, urlState]);
+  const pageState = pageWins ? urlState ?? undefined : locator.place ? undefined : urlState ?? undefined;
+  const promptPlace = pageWins ? null : locator.place;
+  const promptState = pageWins ? urlState : promptPlace?.state ?? urlState;
   return (
     <>
       <LocationControl place={locator} />
       <AskChat
         question={question}
-        prompts={locator.place ? placePrompts(locator.place, prompts, national) : pageState ? (prompts[pageState] ?? national) : national}
+        prompts={promptPlace ? placePrompts(promptPlace, prompts, national) : promptState ? (prompts[promptState] ?? national) : national}
         state={pageState}
-        savedPlace={locator.place}
+        savedPlace={pageWins ? null : locator.place}
       />
     </>
   );

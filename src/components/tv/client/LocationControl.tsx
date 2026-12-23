@@ -3,7 +3,7 @@ import { Button, Input, Select } from "@/components/ui";
 import { connectedCopy, PLACE_COPY, type AskPlace } from "@/lib/askPlace";
 import { isStateCode, stateOptions } from "@/lib/client";
 import type { PlaceController } from "@/lib/usePlace";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const STATES = stateOptions().filter(row => isStateCode(row.postal)).map(row => ({ value: row.postal, label: row.name }));
 
@@ -22,6 +22,11 @@ export function LocationControl({ place }: { place: PlaceController }) {
   const [zip, setZip] = useState("");
   const [state, setState] = useState("");
   const connected = place.place;
+  useEffect(() => {
+    if (place.fallback) return;
+    setZip("");
+    setState("");
+  }, [place.fallback, place.place]);
   return (
     <div className="ask-place">
       <p className="sr" role="status">{place.status}</p>

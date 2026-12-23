@@ -1,6 +1,8 @@
 import { houseDistrictCodes, isStateCode, normalizeZip, stateName, type StateCode } from "./client";
 
-export type AskPlace = { state: StateCode; district: string | null; zip?: string };
+export type AskPlace = { state: StateCode; district: string | null; zip?: string; approximate?: boolean };
+export type PlaceFocus = "status" | "zip" | "locate";
+export type FocusNode = { focus: () => void };
 export type PlaceLookup =
   | { ok: true; state: StateCode; district: string | null }
   | { ok: false; reason: "outside" | "unavailable" };
@@ -55,19 +57,28 @@ export function districtLabel(state: string, district: string | null): string {
 
 export function connectedCopy(place: AskPlace, approximate = false): string {
   const name = stateName(place.state);
-  if (approximate) return `${name} (approximate)`;
+  if (approximate || place.approximate) return `${name} (approximate)`;
   const district = districtLabel(place.state, place.district);
   return district ? `Location connected: ${name}, ${district}` : `Location connected: ${name}`;
 }
 
+export function applyPlaceFocus(target: PlaceFocus | null, nodes: { status?: FocusNode | null; zip?: FocusNode | null; locate?: FocusNode | null }): PlaceFocus | null {
+  if (!target) return null;
+  const node = target === "status" ? nodes.status : target === "zip" ? nodes.zip : nodes.locate;
+  if (!node) return target;
+  node.focus();
+  return null;
+}
+
 export function parseAskPlace(value: unknown): AskPlace | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const row = value as { state?: unknown; district?: unknown; zip?: unknown };
+  const row = value as { state?: unknown; district?: unknown; zip?: unknown; approximate?: unknown };
   if (typeof row.state !== "string" || !isStateCode(row.state)) return null;
   const district = row.district == null || row.district === "" ? null : typeof row.district === "string" ? row.district : null;
   if (district && !houseDistrictCodes(row.state).includes(district)) return null;
   const zip = typeof row.zip === "string" ? normalizeZip(row.zip) ?? undefined : undefined;
-  return { state: row.state, district, ...(zip ? { zip } : {}) };
+  const approximate = row.approximate === true;
+  return { state: row.state, district, ...(zip ? { zip } : {}), ...(approximate ? { approximate: true } : {}) };
 }
 
 export function readAskPlace(storage: Pick<Storage, "getItem"> | null | undefined = typeof sessionStorage === "undefined" ? null : sessionStorage): AskPlace | null {
@@ -84,12 +95,12 @@ export function writeAskPlace(place: AskPlace | null, storage: Pick<Storage, "se
   if (!storage) return;
   try {
     if (!place) storage.removeItem(ASK_PLACE_KEY);
-    else storage.setItem(ASK_PLACE_KEY, JSON.stringify({ state: place.state, district: place.district, ...(place.zip ? { zip: place.zip } : {}) }));
+    else storage.setItem(ASK_PLACE_KEY, JSON.stringify({ state: place.state, district: place.district, ...(place.zip ? { zip: place.zip } : {}), ...(place.approximate ? { approximate: true } : {}) }));
   } catch {}
 }
 
 export function applyAccuracy(place: AskPlace, accuracy: number | undefined): { place: AskPlace; approximate: boolean } {
-  if (accuracy != null && Number.isFinite(accuracy) && accuracy > ACCURACY_LIMIT_M) return { place: { state: place.state, district: null }, approximate: true };
+  if (accuracy != null && Number.isFinite(accuracy) && accuracy > ACCURACY_LIMIT_M) return { place: { state: place.state, district: null, approximate: true }, approximate: true };
   return { place: { state: place.state, district: place.district }, approximate: false };
 }
 
@@ -107,8 +118,15 @@ export function placeFromState(state: string): AskPlace | null {
   return isStateCode(state) ? { state, district: null } : null;
 }
 
-export function namedStateIn(message: string, mentioned: (text: string) => string | null): string | null {
-  return mentioned(message);
+export function districtMentionedIn(message: string, state?: string | null): string | null {
+  const question = message.trim();
+  const number = question.match(/(?<!school\s)\bdistrict\s*#?(\d{1,2})\b/i)?.[1]
+    ?? question.match(/\b(\d{1,2})(?:st|nd|rd|th)\s+(?:congressional )?district\b/i)?.[1]
+    ?? (state ? question.match(new RegExp(`\\b${state}-(\\d{1,2})\\b`, "i"))?.[1] : undefined);
+  if (!number) return null;
+  const code = number.padStart(2, "0");
+  if (state && isStateCode(state) && !houseDistrictCodes(state).includes(code)) return null;
+  return code;
 }
 
 export function chatPlaceContext(input: {
@@ -121,17 +139,18 @@ export function chatPlaceContext(input: {
   const namedZip = input.zipIn(input.message);
   if (namedZip) return { zip: namedZip };
   const namedState = input.mentioned(input.message);
+  const namedDistrict = districtMentionedIn(input.message, namedState && isStateCode(namedState) ? namedState : input.pageState ?? input.saved?.state);
   if (namedState && isStateCode(namedState)) {
-    if (input.saved && namedState !== input.saved.state) return { state: namedState };
-    if (input.pageState && namedState !== input.pageState) return { state: namedState };
-    return {
-      state: namedState,
-      ...(input.saved?.district && namedState === input.saved.state ? { district: input.saved.district } : {}),
-    };
+    const district = namedDistrict ?? (input.saved?.district && namedState === input.saved.state ? input.saved.district : undefined);
+    return { state: namedState, ...(district ? { district } : {}) };
   }
+  if (namedDistrict) {
+    const state = input.pageState && isStateCode(input.pageState) ? input.pageState : input.saved?.state;
+    if (state && houseDistrictCodes(state).includes(namedDistrict)) return { state, district: namedDistrict };
+  }
+  if (input.pageState && isStateCode(input.pageState)) return { state: input.pageState };
   if (input.saved?.zip) return { state: input.saved.state, zip: input.saved.zip };
   if (input.saved) return { state: input.saved.state, ...(input.saved.district ? { district: input.saved.district } : {}) };
-  if (input.pageState && isStateCode(input.pageState)) return { state: input.pageState };
   return {};
 }
 
