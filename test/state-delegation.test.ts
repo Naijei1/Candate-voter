@@ -124,11 +124,11 @@ test("NY keeps the three Congress source lines inside the framed footer", async 
 });
 
 test("/officeholders keeps committee disclosures and social labels without delegation cards", async () => {
-  const { default: Page } = await import("../src/app/officeholders/page");
-  const out = await html(h(Page));
+  const { default: Page } = await import("../src/app/states/[state]/page");
+  const out = await html(h(Page, { params: Promise.resolve({ state: "ky" }) }));
   match(out, /Committees and subcommittees/);
   match(out, /Official social media accounts for /);
-  doesNotMatch(out, /dm-/);
+  match(out, /dm-/);
 });
 
 test("delegation CSS keeps natural card height and drops the old grid", () => {

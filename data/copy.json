@@ -1,6 +1,6 @@
 {
   "chat": {
-    "chooseRace": "Which race should I compare? Issue records are available for Kentucky’s 2026 federal races.",
+    "chooseRace": "Which race should I compare? Name a state and an office. Candidate positions are not available for every race.",
     "unknownZip": "I couldn’t match this ZIP to a district. Check the ZIP or [browse state records](/states).",
     "splitZip": "This ZIP spans several districts. Enter your street address in the ",
     "vicePresident": "A vice president who left office, or who became president, can leave the office empty for a time. Gaps are not filled in.",

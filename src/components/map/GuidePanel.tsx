@@ -83,7 +83,7 @@ export function GuidePanel({
         {level === "officers" && <>
           <h3>Statewide officers</h3>
           <p className="muted">Next election: November 2027. Candidate filings for 2027 are not in our records yet.</p>
-          <Button variant="primary" fullWidth href="/officeholders" trailingIcon="arrow">See who holds office now</Button>
+          <Button variant="primary" fullWidth href={`/states/${data.state.code.toLowerCase()}#statewide`} trailingIcon="arrow">See who holds office now</Button>
           <PanelPeople people={data.officers} columns label="Statewide officers" />
         </>}
         {level === "local" && pickedCounty && <>

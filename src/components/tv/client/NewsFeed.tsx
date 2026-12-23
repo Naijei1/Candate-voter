@@ -19,7 +19,7 @@ export function NewsFeed({ items, topics, races }: { items: FeedCard[]; topics: 
           <Select label="Lean" value={lean} onChange={lean => update({ lean })} options={options(newsLeans, item => item.lean.side)}/>
           <Button className="flex-none" type="button" aria-expanded={more} aria-controls={`${base}-more`} onClick={() => update({ more: !more })}>
             Filters{extra ? ` · ${extra}` : ""} </Button> </div> <div className="grid gap-4 md:grid-cols-3" id={`${base}-more`} hidden={!more}>
-          <FilterSelect label="Race" id={`${base}-r`} value={race} onChange={chooseRace} all="All races" options={races.map((row) => ({ value: row.raceId, label: row.title }))} />
+          {races.length ? <FilterSelect label="Race" id={`${base}-r`} value={race} onChange={chooseRace} all="All races" options={races.map((row) => ({ value: row.raceId, label: row.title }))} /> : null}
           <FilterSelect label="Source" id={`${base}-s`} value={source} onChange={source => update({ source })} all="All sources" options={sources.map((name) => ({ value: name, label: name }))} />
           {used.length ? (<FilterSelect label="Topic" id={`${base}-t`} value={topic} onChange={topic => update({ topic })} all="All topics" options={used.map((row) => ({ value: row.id, label: row.label }))} />) : null}</div>
       </div> <p className="flex flex-wrap items-center gap-4 muted my-4" aria-live="polite"> <span>{shown.length} {shown.length === 1 ? "story" : "stories"}</span> {placeControl}

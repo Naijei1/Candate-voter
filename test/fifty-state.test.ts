@@ -9,7 +9,7 @@ import { FilingsFallback } from "../src/components/tv/FilingsFallback";
 import { WhereToVote } from "../src/components/tv/WhereToVote";
 import { isCdFeatureCollection, outlineMap } from "../src/lib/geo";
 import { ELECTION_OFFICE_SOURCE, expectedRaceById, fullGuideStates, houseDistrictCodes, STATE_CODES, stateConfig, type FederalStateConfig } from "../src/lib/model";
-import { nationalQuestions, nationalTelemetry } from "../src/lib/national";
+import { nationalContestCount, nationalQuestions, nationalTelemetry } from "../src/lib/national";
 import { expectedContests, fecStateSearchUrl } from "../src/lib/stateContests";
 import { Coverage } from "../src/components/tv/client/affects/Coverage";
 import { LocationForm } from "../src/components/tv/client/affects/LocationForm";
@@ -18,7 +18,7 @@ import type { AffectsPlace } from "../src/lib/affects/types";
 import { executeChatTool, postChat, type ChatDeps } from "../src/lib/chat";
 import { incomingSeats, loadGovernments, websiteHref } from "../src/lib/officials";
 import { createRateLimiter, MemoryVoterRepository } from "../src/lib/store";
-import { allPeople, federalRecordsFor, sourceDirectory } from "../src/lib/view";
+import { federalRecordsFor, sourceDirectory } from "../src/lib/view";
 
 Object.assign(globalThis, { React });
 
@@ -146,13 +146,13 @@ test("national telemetry contains no unlabeled Kentucky count", () => {
   const metrics = nationalTelemetry();
   equal(metrics.find((row) => row.label === "States")?.value, "50");
   equal(metrics.find((row) => row.label === "Seats in Congress")?.value, incomingSeats().length.toLocaleString("en-US"));
-  equal(metrics.find((row) => row.label === "Kentucky ballot candidates")?.value, allPeople().length.toLocaleString("en-US"));
+  equal(metrics.find((row) => row.label === "Federal races in 2026")?.value, nationalContestCount().toLocaleString("en-US"));
   ok(metrics.find((row) => row.label === "Local governments")?.value);
   for (const row of metrics) {
-    if (!row.label.includes("Kentucky")) doesNotMatch(row.label, /Kentucky/);
+    doesNotMatch(row.label, /Kentucky/);
     ok(row.value.trim() && !/NaN|undefined|^0$/.test(row.value));
   }
-  equal(metrics.filter((row) => /Kentucky/.test(row.label)).length, 1);
+  equal(metrics.filter((row) => /Kentucky/.test(row.label)).length, 0);
 });
 
 test("national questions come from real state prompts", () => {
@@ -160,7 +160,7 @@ test("national questions come from real state prompts", () => {
     "Who are Ohio's U.S. Senators?",
     "Who has filed to run for the U.S. House in Texas?",
     "What local offices do voters elect in New York?",
-    "Where can I find Kentucky's official election website?",
+    "Where can I find California's official election website?",
   ]);
 });
 
@@ -172,9 +172,10 @@ test("the homepage map starts with no selected state and keeps the Kentucky guid
   match(map, /local=\{local\}/);
   match(source("components/tv/home/HomeView.tsx"), /nationalTelemetry\(\)/);
   match(source("components/tv/home/HomeView.tsx"), /See who represents you and who filed to run for Congress in all 50 states/);
-  match(source("components/tv/home/HomeView.tsx"), /Kentucky ballot guide/);
   match(source("components/tv/home/HomeView.tsx"), /Pick your state/);
-  match(source("components/tv/home/HomeMoney.tsx"), /Kentucky FEC money/);
+  match(source("components/tv/home/HomeMoney.tsx"), /FEC campaign money/);
+  doesNotMatch(source("components/tv/home/HomeView.tsx"), /Kentucky/);
+  doesNotMatch(source("components/tv/home/HomeMoney.tsx"), /Kentucky/);
   match(source("components/tv/client/ZipFinder.tsx"), /Open \{stateName\(match\.outside\)\}/);
   match(source("components/tv/client/ZipFinder.tsx"), /5-digit ZIP code/);
   match(source("components/map/StatePanel.tsx"), /Members of Congress, FEC filings and local offices/);
@@ -183,23 +184,31 @@ test("the homepage map starts with no selected state and keeps the Kentucky guid
 test("hub pages put a state picker first and label Kentucky-only sections", async () => {
   const races = await page(() => import("../src/app/races/page"));
   match(races, /Pick a state to see its U.S. House and Senate races and who filed with the FEC/);
-  match(races, /Races to watch in Kentucky/);
+  match(races, /Every U.S. Senate seat on the 2026 ballot/);
   match(races, /id="state-pick-races"/);
-  ok(races.indexOf("state-pick-races") < races.indexOf("Races to watch in Kentucky"));
+  ok(races.indexOf("state-pick-races") < races.indexOf("U.S. Senate races"));
+  match(races, /href="\/races\/2026-senate-OH"/);
+  match(races, /href="\/states\/tx"/);
+  doesNotMatch(races, /Races to watch in Kentucky/);
   const candidates = await page(() => import("../src/app/candidates/page"));
-  match(candidates, /Pick a state to see who filed with the FEC. Kentucky’s ballot candidates are listed below/);
+  match(candidates, /Pick a state to see who filed with the FEC/);
   match(candidates, /id="state-pick-candidates"/);
-  ok(candidates.indexOf("state-pick-candidates") < candidates.indexOf("Kentucky’s ballot candidates"));
+  ok(candidates.indexOf("state-pick-candidates") < candidates.indexOf("House"));
+  match(candidates, /href="\/states\/ca"/);
+  doesNotMatch(candidates, /Kentucky’s ballot candidates/);
   const compare = await page(() => import("../src/app/compare/page"));
-  match(compare, /Compare Kentucky candidates issue by issue. For other states, see who filed. We do not have their positions yet/);
+  match(compare, /Pick a state and race to see who filed/);
   match(compare, /id="state-pick-compare"/);
+  match(compare, /href="\/races\/2026-senate-FL"/);
   const finance = await page(() => import("../src/app/finance/page"));
-  match(finance, /Who gives to Kentucky’s U.S. Senate and House campaigns, from Federal Election Commission \(FEC\) reports. For other states, see who filed/);
+  match(finance, /What 2026 U.S. Senate and House campaigns reported to the Federal Election Commission \(FEC\)/);
   match(finance, /id="state-pick-finance"/);
+  match(finance, /Most money raised/);
   const news = await page(() => import("../src/app/news/page"));
-  match(news, /Kentucky race reporting and statements from officials. Pick another state to see its news sources/);
+  match(news, /Pick a state to see its news sites/);
   match(news, /id="state-pick-news"/);
-  ok(news.indexOf("state-pick-news") < news.indexOf("Search headlines") || news.indexOf("state-pick-news") < news.indexOf("No news in our records yet"));
+  ok(news.indexOf("state-pick-news") < news.indexOf("House"));
+  match(news, /href="\/states\/oh"/);
   const ask = await page(() => import("../src/app/ask/page"));
   match(ask, /Ask about candidates, members of Congress, local offices and elections in all 50 states/);
 });

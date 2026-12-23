@@ -150,8 +150,9 @@ test("Contact links are visibly grouped", async () => {
 
 test("/candidates keeps its contract", async () => {
   const out = await page(pages[2][1]);
-  match(out, /View race/);
-  match(out, /href="\/candidates\/S6KY00286"/);
+  match(out, /Pick a state to see who filed with the FEC/);
+  match(out, /href="\/states\/ky"/);
+  match(out, /Federal Election Commission/);
 });
 
 test("Candidate breadcrumb and jump nav", async () => {
@@ -168,7 +169,10 @@ test("A single source group uses both columns", async () => {
 });
 
 test("/officeholders uses neutral term copy", async () => {
-  const out = plain(await page(pages[4][1]));
+  const holders = plain(await page(pages[4][1]));
+  match(holders, /Governors/);
+  match(holders, /id="state-pick-delegation"/);
+  const out = plain(await page(() => import("../src/app/states/[state]/page"), { state: "ky" }));
   match(out, /Four-year term\. Next election in November 2027\./);
   match(out, /Term ends January 2027\./);
   match(out, /2026 race: /);
