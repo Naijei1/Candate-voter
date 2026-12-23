@@ -198,7 +198,7 @@ test("sources jump nav stays unframed", async () => {
 });
 
 test("finance outside groups stay unframed while the race Money tab is framed", async () => {
-  const finance = await page(() => import("../src/app/finance/page"));
+  const finance = await page(() => import("../src/app/states/[state]/page"), { state: "ky" });
   const financeStart = finance.indexOf(">Outside groups<");
   ok(financeStart >= 0);
   const financeBlock = finance.slice(financeStart, finance.indexOf("</section>", financeStart));

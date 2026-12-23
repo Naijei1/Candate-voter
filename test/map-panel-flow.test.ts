@@ -78,7 +78,7 @@ test("GuidePanel Senate has the race button, no county select, and flat senators
 
 test("GuidePanel Officers has the officeholders button and no select", () => {
   const html = guide({ level: "officers" });
-  match(html, /href="\/officeholders"/);
+  match(html, /href="\/states\/ky#statewide"/);
   match(html, /See who holds office now/);
   doesNotMatch(html, /<select/);
 });

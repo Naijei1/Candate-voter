@@ -136,7 +136,7 @@ export function ZoomMap({ model, children, panel, local, aside }: Props) {
             <div className="space-y-3">
               <h2>{row.name}</h2>
               <p>
-                {row.covered ? "Full ballot guide" : "Federal records"} · {row.houseDistricts} U.S. House{" "}
+                Federal records · {row.houseDistricts} U.S. House{" "}
                 {row.houseDistricts === 1 ? "district" : "districts"}
               </p>
               <div className="space-y-3">

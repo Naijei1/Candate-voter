@@ -5,6 +5,9 @@ import { CountyPicker, DistrictPicker, SenateMap, CountyJump } from "@/component
 import { Tabs } from "@/components/tv/client/Tabs";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { RaceCards, RaceRow, candidateCount, counted, DelegationList, FederalRaces, NewsSources, LocalGovernmentsSection, WhereToVote } from "@/components/tv/RaceCard";
+import { IncomingList } from "@/components/tv/Congress";
+import { CoveredRecords } from "./CoveredRecords";
+import { incomingFor } from "@/lib/officials";
 import { FilingsFallback } from "@/components/tv/FilingsFallback";
 import { dayLabel, longDayLabel, ELECTION_OFFICE_SOURCE, type FederalStateConfig, type FullStateConfig, countySlug, newsDirectory } from "@/lib/model"; import { countyRegions, stateMap, outlineMap } from "@/lib/geo"; import { LOCAL_CATEGORIES, localOffices, delegationFor, governorOf, GOVERNORS_AS_OF, hasGovernorRecord } from "@/lib/officials";
 
@@ -70,7 +73,7 @@ export function CoveredState({ state }: { state: FullStateConfig; }) {
       <section className={sectionClasses} id="dates" aria-labelledby="h-dates"> <SectionHead id="h-dates" title={<>Key dates</>} />
         <ol>{rows.map((row) => (<li key={row.label} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-2.5 border-b border-white/[0.06]"><time className="font-medium text-(--ink)" dateTime={row.date}>{longDayLabel(row.date)}</time><span className="text-(--ink-2)">{row.label}</span></li>))}</ol> <SourceFooter> Source:{" "}
           {[...new Map(rows.map((row) => [row.sourceUrl, row])).values()].map((row, index) => (<span key={row.sourceUrl}>{index ? "; " : ""}<ExtLink href={row.sourceUrl} icon>{row.sourceName === "KY State Board of Elections" ? `${row.sourceName} calendar` : row.sourceName}</ExtLink></span>))}</SourceFooter>
-      </section> <p className={pageFClasses}><ReportButton><Icon name="flag" size="sm" />Report an error</ReportButton><TextLink href="/sources#coverage">Coverage status</TextLink></p></div> </>); }
+      </section> <CoveredRecords state={state} /> <p className={pageFClasses}><ReportButton><Icon name="flag" size="sm" />Report an error</ReportButton><TextLink href="/sources#coverage">Coverage status</TextLink></p></div> </>); }
 export async function FederalState({ state }: { state: FederalStateConfig; }) {
   const code = state.code; const name = state.name; const outline = outlineMap(code); const delegation = delegationFor(code); const records = await federalRecordsFor(state);
   const local = localOffices(code); const news = newsDirectory(code); const offices = (local?.offices ?? []).filter((office) => !office.onlyCounty); return (<> <div className={`${wrapperClasses} page-root`}>
@@ -86,7 +89,7 @@ export async function FederalState({ state }: { state: FederalStateConfig; }) {
         return [row.district, <div key={race?.raceId ?? row.district}><TextLink href={href}>Open race</TextLink>{race?.candidates.length ? race.candidates.map(person => <p key={person.id}>{person.name} · {person.party}</p>) : <p>Candidates not in our records yet.</p>}</div>];
       }))} />
     </div>) : null} <div> <Stats items={[["U.S. House districts", state.houseDistricts], [counted(delegation.senators.length, "U.S. Senator", "U.S. Senators"), delegation.senators.length], [`General election, ${state.cycle}`, dayLabel(state.generalElection).replace(/, \d{4}$/, "")],]} />
-        <StateFacts state={state} /></div> </div> <DelegationList delegation={delegation} stateName={name} />
+        <StateFacts state={state} /></div> </div> <DelegationList delegation={delegation} stateName={name} /> <IncomingList delegation={incomingFor(code)} stateName={name} />
     <FederalRaces records={records} stateName={name} cycle={state.cycle} fallback={<FilingsFallback state={state} />} /> <section className="sec" aria-labelledby="h-local" id="local">
       <SectionHead id="h-local" title={<>Local offices</>} sub={<>The offices {name} voters elect close to home.</>} />
       {offices.length ? (<ul className="office-cats grid md:grid-cols-2 gap-3 mt-5" role="list"> {LOCAL_CATEGORIES.map((category) => {

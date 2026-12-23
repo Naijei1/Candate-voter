@@ -18,7 +18,7 @@ export function SiteHeader() {
   </>); }
 
 export function SiteFooter() {
-  return (<><footer className="foot"><div className="wrap"><div className="intro"><Brand /><p>Members of Congress, FEC filings and local offices in all 50 states. Kentucky also has the full ballot guide.</p><WhereToVote /></div>
+  return (<><footer className="foot"><div className="wrap"><div className="intro"><Brand /><p>Members of Congress, FEC filings and local offices in all 50 states.</p><WhereToVote /></div>
           <nav className="foot-col" aria-label="Footer sections" aria-labelledby="ft-sec"><h2 id="ft-sec" className="foot-h">Sections</h2><div className="directory">{SECTIONS.map((item) => (<Link data-block key={item.id} href={item.href}>{item.label}{menuLabel(item) !== item.label && <span className="soon">· Coming next</span>}</Link>))}</div></nav><div className="foot-col"><h2 id="ft-help" className="foot-h">Trust &amp; help</h2><ul className="directory" aria-labelledby="ft-help">
             {["Sources", "Report an error", "Accessibility", "Privacy", "Terms", "Contact"].map(label => (
               <li key={label}>{label === "Report an error" ? <ReportButton>{label}</ReportButton> : <TextLink href={`/${label.toLowerCase()}`}>{label}</TextLink>}</li>))}</ul></div>
