@@ -294,6 +294,15 @@ test("sendTurn forwards district with state and drops a saved district when the 
     await sendTurn("What are their positions?", { state: "OH", district: "03" }, { state: "OH", district: "03" }, empty, false, new AbortController().signal);
     equal(bodies[5]?.state, "OH");
     equal(bodies[5]?.district, "03");
+    await sendTurn("What are their positions?", { state: "OH", district: "03" }, { state: "TX" }, empty, false, new AbortController().signal);
+    equal(bodies[6]?.state, "TX");
+    equal(bodies[6]?.district, undefined);
+    await sendTurn("What are their positions?", { state: "OH", district: "03" }, { state: "VT" }, empty, false, new AbortController().signal);
+    equal(bodies[7]?.state, "VT");
+    equal(bodies[7]?.district, undefined);
+    await sendTurn("What are their positions?", { state: "OH", district: "03" }, { state: "TX", district: "05" }, empty, false, new AbortController().signal);
+    equal(bodies[8]?.state, "TX");
+    equal(bodies[8]?.district, "05");
   } finally {
     globalThis.fetch = originalFetch;
   }
