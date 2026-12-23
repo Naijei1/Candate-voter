@@ -10,6 +10,39 @@ import { dayLabel, longDayLabel, ELECTION_OFFICE_SOURCE, type FederalStateConfig
 type CalendarRow = { label: string; date: string; sourceUrl: string; sourceName: string; };
 function StateTitle({ code, name, title = name }: { code: string; name: string; title?: string; }) { return (<div className="flex flex-wrap items-center justify-between gap-4 mt-4"><div className="flex items-center gap-4 min-w-0"><PageHeader title={title} /></div><FollowButton type="jurisdiction" id={`state-${code}`} name={name} /></div>); }
 function Stats({ items }: { items: Array<[string, string | number]>; }) { return <StatGrid columns={3} stats={items.map(([label, value]) => ({ label, value }))} />; }
+function StateFacts({ state }: { state: FederalStateConfig }) {
+  const governor = governorOf(state.code);
+  const known = hasGovernorRecord(governor) ? governor : null;
+  const since = known?.inOfficeSince ?? known?.termStart;
+  return (
+    <dl className="frame st-facts mt-4">
+      {known ? (
+        <div id="governor">
+          <dt>Governor</dt>
+          <dd>
+            <b>{known.name}</b> ({known.party})
+            {since ? `, in office since ${dayLabel(since)}` : ""}.
+            <span className="st-src">
+              Source:{" "}
+              <ExtLink href={known.sources[0]?.url ?? "https://www.nga.org/governors/"} icon>
+                National Governors Association
+              </ExtLink>
+              , checked {dayLabel(GOVERNORS_AS_OF)}.
+            </span>
+          </dd>
+        </div>
+      ) : null}
+      <div>
+        <dt>District lines</dt>
+        <dd><ExtLink href="https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html" icon>U.S. Census Bureau</ExtLink></dd>
+      </div>
+      <div>
+        <dt>Where to vote</dt>
+        <dd><ExtLink href={state.voterInfo.href} icon>{state.voterInfo.label}</ExtLink></dd>
+      </div>
+    </dl>
+  );
+}
 function SetHead({ id, race }: { id: string; race: RaceView; }) { return (<SectionHead id={id} title={<>Candidates for {race.office === "senate" ? race.title : race.title.replace("U.S. ", "")}</>} sub={race.subtitle} action={<ViewAll href={`/races/${race.raceId}`}>Race page</ViewAll>} />); }
 export function CoveredState({ state }: { state: FullStateConfig; }) {
   const map = stateMap(state.code); const races = allRaces(state); const senate = races.find((race) => race.office === "senate") ?? null; const house = races.filter((race) => race.office === "house");
@@ -37,7 +70,7 @@ export function CoveredState({ state }: { state: FullStateConfig; }) {
           {[...new Map(rows.map((row) => [row.sourceUrl, row])).values()].map((row, index) => (<span key={row.sourceUrl}>{index ? "; " : ""}<ExtLink href={row.sourceUrl} icon>{row.sourceName === "KY State Board of Elections" ? `${row.sourceName} calendar` : row.sourceName}</ExtLink></span>))}</SourceFooter>
       </section> <p className={pageFClasses}><ReportButton><Icon name="flag" size="sm" />Report an error</ReportButton><TextLink href="/sources#coverage">Coverage status</TextLink></p></div> </>); }
 export async function FederalState({ state }: { state: FederalStateConfig; }) {
-  const code = state.code; const name = state.name; const outline = outlineMap(code); const delegation = delegationFor(code); const governor = governorOf(code); const records = await federalRecordsFor(state);
+  const code = state.code; const name = state.name; const outline = outlineMap(code); const delegation = delegationFor(code); const records = await federalRecordsFor(state);
   const local = localOffices(code); const news = newsDirectory(code); const offices = (local?.offices ?? []).filter((office) => !office.onlyCounty); return (<> <div className={`${wrapperClasses} page-root`}>
     <Crumbs items={[{ href: "/", label: "Home" }, { href: "/states", label: "States" }, { label: name }]} /> <StateTitle code={code} name={name} />
     <p className="mt-4 muted">Members of Congress, FEC filings, local offices and news for {name}.</p> <div className="grid gap-8 mt-6"> {outline.districts.length ? (<div className="relative mt-6">
@@ -46,10 +79,7 @@ export async function FederalState({ state }: { state: FederalStateConfig; }) {
         return { ...row, number: Number(row.district), code: row.district, label: row.district, featured: !!race?.candidates.length, href: race ? "/races/" + race.raceId : "/states/" + code.toLowerCase() };
       })} sets={Object.fromEntries(records.status === "ok" ? records.races.filter(row => row.office === "house").map(row => [row.district, <div key={row.raceId}><TextLink href={"/races/" + row.raceId}>Open race</TextLink>{row.candidates.length ? row.candidates.map(person => <p key={person.id}>{person.name} · {person.party}</p>) : <p>Candidates not in our records yet.</p>}</div>]) : [])} empty={records.status === "ok" ? undefined : <p>FEC filings for {name} did not load. Try again shortly.</p>} />
     </div>) : null} <div> <Stats items={[["U.S. House districts", state.houseDistricts], [counted(delegation.senators.length, "U.S. Senator", "U.S. Senators"), delegation.senators.length], [`General election, ${state.cycle}`, dayLabel(state.generalElection).replace(/, \d{4}$/, "")],]} />
-        {hasGovernorRecord(governor) ? (<SourceFooter id="governor"> Governor: <b>{governor.name}</b> ({governor.party}), in office since {dayLabel(governor.inOfficeSince ?? governor.termStart ?? GOVERNORS_AS_OF)}. Source:{" "}
-          <ExtLink href={governor.sources[0]?.url ?? "https://www.nga.org/governors/"} icon>National Governors Association</ExtLink> , checked {dayLabel(GOVERNORS_AS_OF)}. </SourceFooter>) : null}
-        <SourceFooter>District lines:{" "}<ExtLink href="https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html" icon>U.S. Census Bureau</ExtLink></SourceFooter>
-        <p><ExtLink className={"ui-btn ui-btn--ghost ui-btn--sm"} href={state.voterInfo.href} icon>Where to vote: {state.voterInfo.label}</ExtLink></p></div> </div> <DelegationList delegation={delegation} stateName={name} />
+        <StateFacts state={state} /></div> </div> <DelegationList delegation={delegation} stateName={name} />
     <FederalRaces records={records} stateName={name} cycle={state.cycle} /> <section className="sec" aria-labelledby="h-local" id="local">
       <SectionHead id="h-local" title={<>Local offices</>} sub={<>The offices {name} voters elect close to home.</>} />
       {offices.length ? (<ul className="office-cats grid md:grid-cols-2 gap-3 mt-5" role="list"> {LOCAL_CATEGORIES.map((category) => {

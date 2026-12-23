@@ -146,7 +146,8 @@ test("/states/ky has crumbs, tabs and single district headings", async () => {
 test("/states/oh has grammar fixes and no dead link", async () => {
   const out = await page(() => import("../src/app/states/[state]/page"), { state: "oh" });
   match(out, /href="\/states"/);
-  match(out, /ruled-l dlg/);
+  match(out, /class="dm-grid"/);
+  doesNotMatch(out, /ruled-l dlg/);
   doesNotMatch(out, /<dt>U\.S\. Senators<\/dt><dd class="num tabular-nums">1<\/dd>/);
   doesNotMatch(out, /\b1 U\.S\. Senators\b/);
   doesNotMatch(out, /\b1 U\.S\. Representatives\b/);
@@ -178,7 +179,7 @@ test("No election-results copy on /states, /states/ky, /states/oh", async () => 
 });
 
 test("Changed files have no blobs or gold", () => {
-  for (const file of ["app/globals.css", "components/tv/client/StatesMap.tsx", "components/map/ZoomMap.tsx", "components/map/StatePanel.tsx", "components/GeoExplorer.tsx", "components/tv/client/StatePickers.tsx", "app/states/[state]/StateViews.tsx", "components/tv/RaceCard.tsx", "components/tv/Congress.tsx"]) {
+  for (const file of ["app/globals.css", "components/tv/client/StatesMap.tsx", "components/map/ZoomMap.tsx", "components/map/StatePanel.tsx", "components/GeoExplorer.tsx", "components/tv/client/StatePickers.tsx", "app/states/[state]/StateViews.tsx", "components/tv/RaceCard.tsx", "components/tv/Congress.tsx", "components/tv/Delegation.tsx", "components/tv/client/DelegationFilter.tsx", "lib/delegation-filter.ts"]) {
     const text = source(file);
     doesNotMatch(text, radial);
     doesNotMatch(text, gold);
@@ -187,7 +188,7 @@ test("Changed files have no blobs or gold", () => {
 
 test("Changed files and this test contain no comments", () => {
   const self = readFileSync("test/states-section3.test.ts", "utf8");
-  for (const file of [source("app/globals.css"), source("components/tv/client/StatesMap.tsx"), source("components/map/ZoomMap.tsx"), source("components/map/StatePanel.tsx"), source("components/GeoExplorer.tsx"), source("components/tv/client/StatePickers.tsx"), source("app/states/[state]/StateViews.tsx"), source("components/tv/RaceCard.tsx"), source("components/tv/Congress.tsx"), self]) {
+  for (const file of [source("app/globals.css"), source("components/tv/client/StatesMap.tsx"), source("components/map/ZoomMap.tsx"), source("components/map/StatePanel.tsx"), source("components/GeoExplorer.tsx"), source("components/tv/client/StatePickers.tsx"), source("app/states/[state]/StateViews.tsx"), source("components/tv/RaceCard.tsx"), source("components/tv/Congress.tsx"), source("components/tv/Delegation.tsx"), source("components/tv/client/DelegationFilter.tsx"), source("lib/delegation-filter.ts"), self]) {
     doesNotMatch(file, blockComment);
     doesNotMatch(file, jsxComment);
     doesNotMatch(file, lintOff);

@@ -39,6 +39,7 @@ export function RaceSection({ race, children }: { race: RaceView; children?: Rea
   const action = <ViewAll href={href}>{children ? "Race page" : "View race"}</ViewAll>; return (
     <Section headingId={`${children ? "g" : "h"}-${race.raceId}`} className={children ? "mt-10" : undefined} title={race.title} sub={race.subtitle} action={action}> <RaceCards race={race} /> {children} </Section> ); }
 export * from "./Congress";
+export * from "./Delegation";
 export * from "./News";
 export * from "./LocalGovernment";
 export * from "./StateExplorer";

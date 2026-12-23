@@ -5,7 +5,7 @@ import { type ProfileVote } from "@/lib/view";
 import { dayLabel } from "@/lib/model";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { Section, SourceFooter } from "@/components/layout";
-import { CONGRESS_SOURCE, seatLabel, type Delegation, type CongressMember, assignmentsFor, COMMITTEE_SOURCE, type MemberAssignment, INCOMING, INCOMING_HEADING, MEMBERS_ELECT_HEADING, incomingCounts, incomingPhase, incomingSeatLabel, incomingSource, incomingStatusLabel, type IncomingDelegation, type IncomingSeat, socialLabel, socialLinks } from "@/lib/officials";
+import { CONGRESS_SOURCE, type CongressMember, assignmentsFor, COMMITTEE_SOURCE, type MemberAssignment, INCOMING, INCOMING_HEADING, MEMBERS_ELECT_HEADING, incomingCounts, incomingPhase, incomingSeatLabel, incomingSource, incomingStatusLabel, type IncomingDelegation, type IncomingSeat, socialLabel, socialLinks } from "@/lib/officials";
 function voteWord(vote: string): string { if (/^(yea|aye|yes)$/i.test(vote)) return "Yes"; if (/^(nay|no)$/i.test(vote)) return "No"; if (/not voting/i.test(vote)) return "Did not vote"; return vote; }
 function shortTitle(title: string): string { if (title.length <= 90) return title; const cut = title.slice(0, 90); return `${cut.slice(0, cut.lastIndexOf(" "))}…`; }
 function VoteTable({ votes }: { votes: readonly ProfileVote[] }) { return (<div className="overflow-x-auto" role="region" aria-label="House votes" tabIndex={0}> <table className="tbl w-full">
@@ -16,27 +16,23 @@ function VoteTable({ votes }: { votes: readonly ProfileVote[] }) { return (<div 
 export function VoteRecord({ votes, first = 4, more = true }: { votes: readonly ProfileVote[]; first?: number; more?: boolean }) { const sorted = [...votes].sort((a, b) => b.date.localeCompare(a.date) || b.roll - a.roll);
   const head = sorted.slice(0, first); const rest = sorted.slice(first);
   return (<><VoteTable votes={head} />{more && rest.length > 0 ? (<Disclosure label={<>Show all {sorted.length} votes</>}><VoteTable votes={rest} /></Disclosure>) : null}</>); }
-function Member({ member }: { member: CongressMember }) { return (<li className={`grid gap-2 sm:grid-cols-2${partyClass(member.party)}`}> <b>{member.name}</b> <span>{seatLabel(member)} · {member.party}</span>
-      <span className="sm">Term ends {dayLabel(member.termEnd)}</span> {member.url ? (<ExtLink href={member.url} icon>Official website</ExtLink>) : null} <SocialLinks name={member.name} social={member.social} />
-      <CommitteeRoles bioguide={member.bioguide} name={member.name} /></li>); }
 export function counted(n: number, one: string, many: string): string { return n === 1 ? one : many; }
-export function DelegationList({ delegation, stateName, headingId = "h-dg" }: { delegation: Delegation; stateName: string; headingId?: string }) {
-  return (<Section grouped id="delegation" headingId={headingId} title={<>{stateName} in Congress now</>} sub={<>{delegation.senators.length} {counted(delegation.senators.length, "U.S. Senator", "U.S. Senators")} and {delegation.representatives.length} {counted(delegation.representatives.length, "U.S. Representative", "U.S. Representatives")} serving today.</>} >
-      <ul className="ruled-l dlg" role="list"> {delegation.senators.map((member) => (<Member key={member.bioguide} member={member} />))}
-        {delegation.representatives.map((member) => (<Member key={member.bioguide} member={member} />))} {delegation.vacantDistricts.map((code) => (<li key={code} className="grid gap-2 sm:grid-cols-2">
-            <b>{code === "00" ? "At-large seat" : `District ${Number(code)}`}</b> <span>No current member in our records.</span></li>))} </ul>
-      <SourceFooter source><ExtLink href={CONGRESS_SOURCE.href} icon>{CONGRESS_SOURCE.name}</ExtLink>{" "}(public domain), checked {dayLabel(CONGRESS_SOURCE.retrievedAt.slice(0, 10))}.</SourceFooter>
-      <SocialSourceLine /> <CommitteeSourceLine /></Section>); }
 export function partyClass(party: string | null): string { if (party && /^democrat/i.test(party)) return " dem"; if (party && /^republican/i.test(party)) return " rep"; return ""; }
 export function SocialLinks({ name, social }: { name: string; social: CongressMember["social"] | undefined }) { const links = socialLinks(social); if (links.length === 0) return null;
   return (<ul className="flex flex-wrap mt-2 gap-3" role="list" aria-label={`Official social media accounts for ${name}`}> {links.map((link) => (<li key={link.platform}>
           <ExtLink className="inline-flex items-center justify-center min-w-0 min-h-11 p-0 rounded-none font-normal underline" href={link.href} label={socialLabel(name, link)}>{link.network}</ExtLink></li>))}</ul>); }
-function roleText(item: MemberAssignment): string { return item.subcommittee ? `${item.committee}: ${item.subcommittee} Subcommittee` : item.committee; }
+export function roleText(item: MemberAssignment): string { return item.subcommittee ? `${item.committee}: ${item.subcommittee} Subcommittee` : item.committee; }
+export function leadershipRoles(items: MemberAssignment[]) {
+  return items.filter((item) => item.role && item.role !== "Ex Officio");
+}
+export function CommitteeItems({ items }: { items: MemberAssignment[] }) {
+  return <ul role="list">{items.map((item) => (<li key={item.id}>{roleText(item)}{item.role ? <span className="font-semibold"> · {item.role}</span> : null}</li>))}</ul>;
+}
 export function CommitteeRoles({ bioguide, name }: { bioguide: string; name: string }) { const items = assignmentsFor(bioguide); if (items.length === 0) return null;
-  const leads = items.filter((item) => item.role && item.role !== "Ex Officio"); return (<div className="mt-2 muted">
+  const leads = leadershipRoles(items); return (<div className="mt-2 muted">
       {leads.length ? (<ul className="flex flex-col gap-1 mb-1" role="list" aria-label={`Leadership roles for ${name}`}>{leads.map((item) => (<li key={item.id}><b>{item.role}</b> {roleText(item)}</li>))}</ul>) : null}
       <Disclosure label={<>Committees and subcommittees ({items.length})<span className="sr"> for {name}</span></>}>
-        <ul role="list">{items.map((item) => (<li key={item.id}>{roleText(item)}{item.role ? <span className="font-semibold"> · {item.role}</span> : null}</li>))}</ul></Disclosure></div>); }
+        <CommitteeItems items={items} /></Disclosure></div>); }
 export function CommitteeSourceLine() { return (<SourceFooter> Committees: {COMMITTEE_SOURCE.congress}th Congress assignments from{" "} <ExtLink href={COMMITTEE_SOURCE.href} icon>{COMMITTEE_SOURCE.name}</ExtLink>{" "}
       (public domain), checked {dayLabel(COMMITTEE_SOURCE.retrievedAt.slice(0, 10))}. The {INCOMING.congress}th Congress sets its own assignments after it convenes.</SourceFooter>); }
 export function SocialSourceLine() { return (<SourceFooter>Social media: official accounts listed in{" "}<ExtLink href={CONGRESS_SOURCE.href} icon>{CONGRESS_SOURCE.name}</ExtLink>, checked {dayLabel(CONGRESS_SOURCE.retrievedAt.slice(0, 10))}. Only accounts that dataset lists are linked.</SourceFooter>); }

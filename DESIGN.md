@@ -82,7 +82,8 @@ WCAG 2.2 AA; axe reports 0 violations on the homepage (including the zoomed map 
 ## Editorial layout rules (December 2026 pass)
 
 - Everything except the hero is left-aligned on the 40px gutter (16px on phones). Page titles sit 40px below the header (24px on phones) via `.page-top`.
-- Lists of things (states, members of Congress, local offices, local governments, races, news, PACs) are ruled rows or tables (`.rtab`, `.ruled-l`, `.rws`), not cards. Cards are only for self-contained objects such as a candidate.
+- Lists of things (states, local offices, local governments, races, news, PACs) are ruled rows or tables (`.rtab`, `.ruled-l`, `.rws`), not cards. Cards are only for self-contained objects such as a candidate.
+- Members of Congress on state pages are framed cards (`.frame`), grouped by chamber.
 - Filters are underlined text tabs (`.utabs`, or `.chip[aria-pressed]` inside a filter group), not pills.
 - Unbuilt features use `NextNote` (`src/components/tv/bits.tsx`): at most one “Coming next” note per page, never inside a sentence.
 - Paragraphs with a class are not capped at 65ch; only plain prose and `.lede` are.

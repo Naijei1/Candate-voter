@@ -396,7 +396,6 @@ dialog[open]::backdrop{opacity:1}
 .office-cats h3{font-size:15px;margin-bottom:6px}
 .office-cats p{font-size:15px;color:var(--ink-2)}
 .geo-x svg[data-geo=district]{max-height:min(70svh,640px)}
-@media(min-width:1024px){.dlg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}.dlg>li{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:767px){.h2h>*+*{padding-top:24px;border-top:1px solid var(--line)}}
 @media(max-width:1199px){.pline>span+span::before{content:none}}
 
@@ -694,5 +693,196 @@ dialog[open]::backdrop{opacity:1}
   .aff-location { grid-template-columns: 160px minmax(0, 1fr) auto; align-items: start; }
   .aff-location .ui-btn { width: auto; margin-top: calc(14px * 1.55 + 6px); }
   .aff-areas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.st-facts > div {
+  display: grid;
+  gap: 2px 20px;
+  padding: 12px 20px;
+}
+.st-facts dt {
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.st-facts dd {
+  min-width: 0;
+  margin: 0;
+}
+.st-facts dd > a:only-child {
+  min-height: 44px;
+  margin-block: -8px;
+}
+.st-src {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.dm-group {
+  margin-top: 24px;
+}
+.dm-group + .dm-group {
+  margin-top: 40px;
+}
+.dm-group > h3 {
+  margin-bottom: 12px;
+  font-size: 18px;
+}
+.dm-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dm-grid > li {
+  min-width: 0;
+}
+.dm-grid > li[hidden] {
+  display: none;
+}
+.dm-body {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+.dm-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.dm-name {
+  min-width: 0;
+  font: 600 17px/1.35 var(--sans);
+}
+.dm-meta {
+  color: var(--ink-2);
+  font-size: 15px;
+}
+.dm-meta b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.dm-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.dm-link {
+  min-width: 44px;
+  padding: 8px 11px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.dm-roles {
+  display: grid;
+  gap: 10px;
+  padding: 14px 20px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+.dm-roles > li {
+  display: grid;
+  gap: 4px 12px;
+  align-items: start;
+}
+.dm-roles .ui-badge {
+  justify-self: start;
+  color: var(--ink-chip);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.dm-more > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 12px 20px;
+  color: var(--ink);
+  font-size: 15px;
+  list-style: none;
+}
+.dm-more > summary::-webkit-details-marker {
+  display: none;
+}
+.dm-more > summary::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  transition: transform 150ms ease;
+}
+.dm-more[open] > summary::after {
+  transform: rotate(225deg);
+}
+.dm-more > summary:hover {
+  color: var(--accent-ink);
+}
+.dm-more > summary:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: -3px;
+}
+.dm-more > ul {
+  display: grid;
+  gap: 8px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 15px;
+}
+.dm-find {
+  max-width: 360px;
+}
+.dm-status {
+  color: var(--ink-2);
+  font-size: 14px;
+  margin-block: 8px 12px;
+}
+.dm-src {
+  margin-top: 24px;
+  background: var(--band);
+}
+.dm-src > * {
+  padding: 12px 20px;
+  font-size: 14px;
+}
+@media (scripting: none) {
+  .dm-find {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .dm-body,
+  .dm-roles,
+  .dm-more > summary,
+  .dm-more > ul,
+  .dm-src > *,
+  .st-facts > div {
+    padding-inline: 16px;
+  }
+}
+@media (min-width: 601px) {
+  .dm-roles > li {
+    grid-template-columns: 132px minmax(0, 1fr);
+  }
+}
+@media (min-width: 768px) {
+  .dm-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .st-facts > div {
+    grid-template-columns: 200px minmax(0, 1fr);
+    align-items: baseline;
+  }
 }
 
