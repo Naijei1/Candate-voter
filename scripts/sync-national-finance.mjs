@@ -58,8 +58,8 @@ function fromBulk(line) {
 }
 
 function keep(row) {
-  if (!STATES.has(row.state) || (row.office !== "S" && row.office !== "H") || row.receipts <= 0 || !row.candidateId) return false;
-  if (row.office === "S" && !SENATE_2026.has(row.state)) return false;
+  if (!STATES.has(row.state) || (row.office !== "S" && row.office !== "H") || !row.candidateId) return false;
+  if (row.office === "H" && row.receipts <= 0) return false;
   return true;
 }
 
@@ -78,7 +78,9 @@ function principalLinks(text) {
     const [candidateId, year, , committeeId, , designation] = line.split("|");
     if (designation !== "P" || !candidateId || !committeeId) continue;
     if (candidateId[0] !== "H" && candidateId[0] !== "S") continue;
-    byCand.set(candidateId, { committeeId, electionYear: Number(year), status: "" });
+    const electionYear = Number(year);
+    const prev = byCand.get(candidateId);
+    if (!prev || electionYear === 2026) byCand.set(candidateId, { committeeId, electionYear, status: "" });
   }
   return byCand;
 }
@@ -96,20 +98,62 @@ function candidateMaster(text) {
 }
 
 function committeeLinks(master, linkage) {
-  const byCand = new Map(linkage);
-  for (const [candidateId, row] of master) {
-    const prev = byCand.get(candidateId);
+  const byCand = new Map();
+  for (const candidateId of new Set([...master.keys(), ...linkage.keys()])) {
+    const masterRow = master.get(candidateId);
+    const linkRow = linkage.get(candidateId);
     byCand.set(candidateId, {
-      committeeId: row.committeeId ?? prev?.committeeId ?? null,
-      electionYear: row.electionYear || prev?.electionYear || null,
-      status: row.status || prev?.status || "",
+      committeeId: masterRow?.committeeId ?? linkRow?.committeeId ?? null,
+      cnYear: masterRow?.electionYear ?? null,
+      cclYear: linkRow?.electionYear ?? null,
+      cclPrincipal: Boolean(linkRow),
+      status: masterRow?.status || "",
     });
   }
   return byCand;
 }
 
+function year2026(row) {
+  return row.cclYear === 2026 || row.cnYear === 2026;
+}
+
+function principal2026(row) {
+  return row.cclPrincipal && row.cclYear === 2026;
+}
+
 function rank(row) {
-  return (row.electionYear === 2026 ? 4 : 0) + (row.status === "C" ? 2 : 0) + (row.office === "H" || row.office === "S" ? 1 : 0);
+  return (principal2026(row) ? 8 : 0) + (year2026(row) ? 4 : 0) + (row.status === "C" ? 2 : 0);
+}
+
+function pickSameOffice(list) {
+  return [...list].sort((a, b) => rank(b) - rank(a) || b.receipts - a.receipts || a.candidateId.localeCompare(b.candidateId))[0];
+}
+
+function pickCommittee(list) {
+  const principals = list.filter(principal2026);
+  const contests = list.filter(year2026);
+  const pool = principals.length ? principals : contests.length ? contests : list;
+  const offices = new Set(pool.map((row) => row.office));
+  if (offices.size === 1) return pickSameOffice(pool);
+  const housePrincipal = pool.filter((row) => row.office === "H" && principal2026(row));
+  const senatePrincipal = pool.filter((row) => row.office === "S" && principal2026(row));
+  if (housePrincipal.length === 1 && senatePrincipal.length === 0) return housePrincipal[0];
+  if (senatePrincipal.length === 1 && housePrincipal.length === 0) return senatePrincipal[0];
+  if (housePrincipal.length && senatePrincipal.length) {
+    throw new Error(`Ambiguous House and Senate principal links for committee ${pool[0].committeeId}: ${pool.map((row) => row.candidateId).join(", ")}`);
+  }
+  const senate2026 = pool.filter((row) => row.office === "S" && SENATE_2026.has(row.state));
+  if (senate2026.length === 1) return senate2026[0];
+  if (senate2026.length > 1) return pickSameOffice(senate2026);
+  const senate = pool.filter((row) => row.office === "S");
+  if (senate.length === 1) return senate[0];
+  throw new Error(`Ambiguous House and Senate IDs for committee ${pool[0].committeeId}: ${pool.map((row) => row.candidateId).join(", ")}`);
+}
+
+function contestUp(row) {
+  if (row.receipts <= 0) return false;
+  if (row.office === "S" && !SENATE_2026.has(row.state)) return false;
+  return true;
 }
 
 function dedupeCommittees(rows, links) {
@@ -118,15 +162,22 @@ function dedupeCommittees(rows, links) {
     const link = links.get(row.candidateId);
     const committeeId = link?.committeeId ?? null;
     if (!committeeId) continue;
-    const next = { ...row, committeeId, electionYear: link?.electionYear ?? null, status: link?.status ?? "" };
+    const next = {
+      ...row,
+      committeeId,
+      cnYear: link?.cnYear ?? null,
+      cclYear: link?.cclYear ?? null,
+      cclPrincipal: Boolean(link?.cclPrincipal),
+      status: link?.status ?? "",
+    };
     const list = groups.get(committeeId) ?? [];
     list.push(next);
     groups.set(committeeId, list);
   }
   const kept = [];
   for (const list of groups.values()) {
-    list.sort((a, b) => rank(b) - rank(a) || b.receipts - a.receipts || a.candidateId.localeCompare(b.candidateId));
-    kept.push(list[0]);
+    const chosen = pickCommittee(list);
+    if (contestUp(chosen)) kept.push(chosen);
   }
   return kept;
 }

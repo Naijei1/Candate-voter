@@ -54,6 +54,24 @@ test("national finance counts each principal committee once", () => {
   }
 });
 
+test("national finance keeps 2026 Senate nominees and drops stale House IDs", () => {
+  const ids = new Set(data.campaigns.map((row) => row.candidateId));
+  const houseTop = new Set(data.top.house.map((row) => row.candidateId));
+  const pappas = data.campaigns.find((row) => row.candidateId === "S6NH00141");
+  const hinson = data.campaigns.find((row) => row.candidateId === "S6IA00314");
+  ok(pappas);
+  equal(pappas.office, "S");
+  ok(hinson);
+  equal(hinson.office, "S");
+  equal(ids.has("H8NH01210"), false);
+  equal(ids.has("H0IA01174"), false);
+  equal(houseTop.has("H8NH01210"), false);
+  equal(houseTop.has("H0IA01174"), false);
+  for (const id of ["H4AZ07043", "H0CA27085", "H0IN09070", "H6IN03229"]) {
+    equal(ids.has(id), false, id);
+  }
+});
+
 test("national finance helpers expose the stored totals and top lists", () => {
   const money = nationalMoney();
   equal(money.campaigns, data.totals.campaigns);
