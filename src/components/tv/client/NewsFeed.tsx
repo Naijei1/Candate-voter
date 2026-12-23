@@ -12,7 +12,7 @@ export function NewsFeed({ items, topics, races }: { items: FeedCard[]; topics: 
     { value: "", label: "All" },
     ...Object.entries(labels).map(([value, label]) => ({ value, label: `${label} · ${headlines.filter(item => select(item) === value).length}` }))
   ];
-  const placeControl = myRaces ? (<Chip active={mine} onClick={() => update({ mine: !mine })}><Icon name="pin" size="sm" />My races</Chip>) : (<Chip href="/ballot"><Icon name="pin" size="sm" />Set my county</Chip>);
+  const placeControl = myRaces ? (<Chip active={mine} onClick={() => update({ mine: !mine })}><Icon name="pin" size="sm" />My races</Chip>) : (<Chip href="/states/ky/ballot"><Icon name="pin" size="sm" />Set my county</Chip>);
   return (<div className="mt-7"> <div className="grid gap-3 p-3 rounded-none"> <div className="news-filters flex flex-wrap gap-3">
           <Input clearable hideLabel label="Search headlines" id={`${base}-q`} type="search" value={query} onChange={(event) => update({ query: event.target.value })} placeholder="Search headlines" autoComplete="off" />
           <Select label="Level" value={level} onChange={level => update({ level })} options={options(newsLevels, item => item.level)} />

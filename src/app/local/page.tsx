@@ -9,7 +9,7 @@ export default function LocalPage() {
   return (
     <PageShell title="Local races" crumbs={[{ label: "Local races" }]} lede="Pick a state to see the local offices voters elect.">
       <StatePick to="local" label="Local offices in a state" />
-      <StateDirectory />
+      <StateDirectory to="local" />
       <SourceFooter>Office list: Elected Offices by State.</SourceFooter>
     </PageShell>
   );

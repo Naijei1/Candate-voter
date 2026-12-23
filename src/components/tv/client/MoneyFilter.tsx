@@ -2,7 +2,7 @@
 import { usePlace } from "@/components/tv/client/Follow";
 import { Chip, TextLink } from "@/components/ui";
 import { SelectMenu } from "@/components/select-menu";
-import { placeHref, placeName } from "@/lib/hooks";
+import { placeName } from "@/lib/hooks";
 import { startTransition, useEffect, useState, type ReactNode } from "react";
 export type MoneyRace = { key: string; label: string };
 export function MoneyFilter({ races, sets }: { races: MoneyRace[]; sets: Record<string, ReactNode> }) {
@@ -20,11 +20,11 @@ export function MoneyFilter({ races, sets }: { races: MoneyRace[]; sets: Record<
         {place ? (
           <p>
             Showing races for <b>{placeName(place)}</b>.{" "}
-            <TextLink href="/ballot?change=1">Change county</TextLink>
+            <TextLink href="/states/ky/ballot?change=1">Change county</TextLink>
           </p>
         ) : (
           <p className="flex flex-wrap items-center gap-3">
-            <Chip href={placeHref(null)}>Pick your county</Chip>
+            <Chip href="/states/ky/ballot">Pick your county</Chip>
             <span>to see only your races.</span>
           </p>
         )}

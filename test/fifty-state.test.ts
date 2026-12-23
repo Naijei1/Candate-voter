@@ -188,13 +188,13 @@ test("hub pages put a state picker first and label Kentucky-only sections", asyn
   match(races, /id="state-pick-races"/);
   ok(races.indexOf("state-pick-races") < races.indexOf("U.S. Senate races"));
   match(races, /href="\/races\/2026-senate-OH"/);
-  match(races, /href="\/states\/tx"/);
+  match(races, /href="\/states\/tx#races"/);
   doesNotMatch(races, /Races to watch in Kentucky/);
   const candidates = await page(() => import("../src/app/candidates/page"));
   match(candidates, /Pick a state to see who filed with the FEC/);
   match(candidates, /id="state-pick-candidates"/);
   ok(candidates.indexOf("state-pick-candidates") < candidates.indexOf("House"));
-  match(candidates, /href="\/states\/ca"/);
+  match(candidates, /href="\/states\/ca#races"/);
   doesNotMatch(candidates, /Kentucky’s ballot candidates/);
   const compare = await page(() => import("../src/app/compare/page"));
   match(compare, /Pick a state and race to see who filed/);
@@ -208,7 +208,11 @@ test("hub pages put a state picker first and label Kentucky-only sections", asyn
   match(news, /Headlines from the sources connected so far. Pick a state to see its news sites/);
   match(news, /id="state-pick-news"/);
   ok(news.indexOf("state-pick-news") < news.indexOf("House"));
-  match(news, /href="\/states\/oh"/);
+  match(news, /href="\/states\/oh#news"/);
+  match(news, /href="\/states\/ky\/ballot"/);
+  const local = await page(() => import("../src/app/local/page"));
+  match(local, /href="\/states\/oh#local"/);
+  match(local, /href="\/states\/ky\?view=local#local"/);
   const ask = await page(() => import("../src/app/ask/page"));
   match(ask, /Ask about candidates, members of Congress, local offices and elections in all 50 states/);
 });

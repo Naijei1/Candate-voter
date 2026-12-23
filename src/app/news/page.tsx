@@ -14,7 +14,7 @@ export default async function NewsPage() {
     <PageShell title="News" crumbs={[{ label: "News" }]} lede={<>Headlines from the sources connected so far. Pick a state to see its news sites.</>}>
       <StatePick to="news" label="News sources in another state" id="state-pick-news" />
       {items.length ? <NewsFeed items={items} topics={NEWS_TOPICS} races={[]} /> : <Empty title="No news in our records yet." />}
-      <StateDirectory />
+      <StateDirectory to="news" />
       <SourceFooter>Headlines link to the original story. We never copy article text or give it to the AI Tool. <TextLink href="/sources">All sources</TextLink></SourceFooter>
     </PageShell>
   );
