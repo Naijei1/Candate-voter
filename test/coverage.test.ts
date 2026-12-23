@@ -4,12 +4,12 @@ import { generateStaticParams } from "@/app/states/[state]/page";
 import { allPeople, allRaces, heroTelemetry, kyPerson } from "@/lib/view";
 import { dayLabel } from "@/lib/client";
 import { reports } from "../data/ky-fec-feed-finance.json";
-import { facts } from "../data/states.json";
+import { fullGuideStates } from "@/lib/model";
 
-test("static state routes cover exactly the 50 state slugs", () => {
+test("static state routes cover only the full-guide state slugs", () => {
   const params = generateStaticParams();
-  equal(params.length, 50);
-  deepEqual(params.map(row => row.state).sort(), Object.keys(facts).map(code => code.toLowerCase()).sort());
+  equal(params.length, fullGuideStates().length);
+  deepEqual(params.map(row => row.state).sort(), fullGuideStates().map(state => state.slug).sort());
 });
 
 test("hero metrics match current races, distinct candidates and sourced FEC reports", () => {

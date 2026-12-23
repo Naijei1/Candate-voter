@@ -8,7 +8,9 @@ const nextConfig: NextConfig = {
   compress: true,
   poweredByHeader: false,
   outputFileTracingIncludes: {
-    "/": ["./public/geo/cd119/*.json"],
+    "/": ["./public/geo/cd120/*.json"],
+    "/states": ["./public/geo/cd120/*.json"],
+    "/states/[state]": ["./public/geo/cd120/*.json"],
     "/llms.txt": ["./data/llms.txt"],
     "/openapi.yaml": ["./data/openapi.yaml"],
   },

@@ -156,11 +156,18 @@ test("/states/oh has grammar fixes and no dead link", async () => {
 });
 
 test("/states/oh district panel is honest when FEC records fail", async () => {
-  const out = await page(() => import("../src/app/states/[state]/page"), { state: "oh" });
-  if (/FEC filing records for Ohio did not load/.test(out)) {
-    match(out, /FEC filings for Ohio did not load/);
+  const out = (await page(() => import("../src/app/states/[state]/page"), { state: "oh" })).replace(/<!--.*?-->/g, "");
+  if (/couldn’t load Ohio’s FEC filings/.test(out)) {
+    match(out, /href="\/races\/2026-house-OH-01"/);
+    match(out, /href="\/races\/2026-senate-OH"/);
+    match(out, /Search Ohio candidates at the FEC/);
+    match(out, /Filings did not load/);
     doesNotMatch(out, /Candidates not in our records yet/);
-  } else doesNotMatch(out, /FEC filings for Ohio did not load/);
+    doesNotMatch(out, /FEC filings for Ohio did not load/);
+  } else {
+    match(out, /These people filed FEC Form 2/);
+    doesNotMatch(out, /couldn’t load Ohio’s FEC filings/);
+  }
 });
 
 test("counted pluralizes", () => {

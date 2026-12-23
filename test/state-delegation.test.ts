@@ -40,9 +40,9 @@ test("/states/ny frames governor, district lines and where to vote", async () =>
   match(out, /class="frame st-facts/);
   equal(count(out, 'id="governor"'), 1);
   match(out, /National Governors Association/);
-  match(out, /U\.S\. Census Bureau/);
+  match(out, /Lines for the 2026 elections, U\.S\. Census Bureau/);
   match(out, /<dt>Where to vote<\/dt>/);
-  match(out, /href="https:\/\/www\.census\.gov\/geographies\/mapping-files\/time-series\/geo\/cartographic-boundary\.html"/);
+  match(out, /href="https:\/\/www2\.census\.gov\/programs-surveys\/decennial\/rdo\/mapping-files\/2027\/120-congressional-district-befs\/cd120\.zip"/);
 });
 
 test("NY groups senators before representatives in framed cards", async () => {

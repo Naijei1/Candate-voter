@@ -1,10 +1,10 @@
-import { pageMeta, stateName, enabledStates, hasFullGuide, isStateCode, stateConfig, type StateConfig } from "@/lib/model"; import type { Metadata } from "next"; import { notFound, permanentRedirect } from "next/navigation";
+import { pageMeta, stateName, enabledStates, fullGuideStates, hasFullGuide, isStateCode, stateConfig, type StateConfig } from "@/lib/model"; import type { Metadata } from "next"; import { notFound, permanentRedirect } from "next/navigation";
 import { normalizeRegionId } from "@/lib/region"; import { CoveredState, FederalState } from "./StateViews";
 export const dynamicParams = true;
 export const revalidate = 3600;
 type PageProps = { params: Promise<{ state: string }> };
 function covered(code: string): StateConfig | null { return isStateCode(code) && stateConfig(code).enabled ? stateConfig(code) : null; }
-export function generateStaticParams() { return enabledStates().map((state) => ({ state: state.slug })); }
+export function generateStaticParams() { return fullGuideStates().map((state) => ({ state: state.slug })); }
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> { const code = normalizeRegionId("state",(await params).state); if (!code) return { title: "State not found" }; const state = covered(code); return pageMeta({ path: `/states/${code.toLowerCase()}`,
     title: state ? `${state.name} federal races` : stateName(code),
     description: state ? hasFullGuide(state) ? `U.S. Senate and House races in ${state.name}, with maps by district and county.` : `${state.name}'s members of Congress, FEC filings for its U.S. Senate and House races, and its local offices.` : undefined, robots: state ? undefined : { index: false }, }); }

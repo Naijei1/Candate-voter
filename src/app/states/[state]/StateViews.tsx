@@ -5,6 +5,7 @@ import { CountyPicker, DistrictPicker, SenateMap, CountyJump } from "@/component
 import { Tabs } from "@/components/tv/client/Tabs";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { RaceCards, RaceRow, candidateCount, counted, DelegationList, FederalRaces, NewsSources, LocalGovernmentsSection } from "@/components/tv/RaceCard";
+import { FilingsFallback } from "@/components/tv/FilingsFallback";
 import { dayLabel, longDayLabel, ELECTION_OFFICE_SOURCE, type FederalStateConfig, type FullStateConfig, countySlug, newsDirectory } from "@/lib/model"; import { countyRegions, stateMap, outlineMap } from "@/lib/geo"; import { LOCAL_CATEGORIES, localOffices, delegationFor, governorOf, GOVERNORS_AS_OF, hasGovernorRecord } from "@/lib/officials";
 
 type CalendarRow = { label: string; date: string; sourceUrl: string; sourceName: string; };
@@ -34,7 +35,7 @@ function StateFacts({ state }: { state: FederalStateConfig }) {
       ) : null}
       <div>
         <dt>District lines</dt>
-        <dd><ExtLink href="https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html" icon>U.S. Census Bureau</ExtLink></dd>
+        <dd><ExtLink href="https://www2.census.gov/programs-surveys/decennial/rdo/mapping-files/2027/120-congressional-district-befs/cd120.zip" icon>Lines for the 2026 elections, U.S. Census Bureau</ExtLink></dd>
       </div>
       <div>
         <dt>Where to vote</dt>
@@ -76,11 +77,16 @@ export async function FederalState({ state }: { state: FederalStateConfig; }) {
     <p className="mt-4 muted">Members of Congress, FEC filings, local offices and news for {name}.</p> <div className="grid gap-8 mt-6"> {outline.districts.length ? (<div className="relative mt-6">
       <DistrictPicker postal={code} title={name + " congressional districts"} viewBox={outline.viewBox} districts={outline.districts.map(row => {
         const race = records.status === "ok" ? records.races.find(item => item.office === "house" && item.district === row.district) : undefined;
-        return { ...row, number: Number(row.district), code: row.district, label: row.district, featured: !!race?.candidates.length, href: race ? "/races/" + race.raceId : "/states/" + code.toLowerCase() };
-      })} sets={Object.fromEntries(records.status === "ok" ? records.races.filter(row => row.office === "house").map(row => [row.district, <div key={row.raceId}><TextLink href={"/races/" + row.raceId}>Open race</TextLink>{row.candidates.length ? row.candidates.map(person => <p key={person.id}>{person.name} · {person.party}</p>) : <p>Candidates not in our records yet.</p>}</div>]) : [])} empty={records.status === "ok" ? undefined : <p>FEC filings for {name} did not load. Try again shortly.</p>} />
+        return { ...row, number: Number(row.district), code: row.district, label: row.district, featured: !!race?.candidates.length, href: `/races/${state.cycle}-house-${code}-${row.district}` };
+      })} sets={Object.fromEntries(outline.districts.map(row => {
+        const href = `/races/${state.cycle}-house-${code}-${row.district}`;
+        if (records.status !== "ok") return [row.district, <div key={row.district}><TextLink href={href}>Open race</TextLink><p>Filings did not load.</p></div>];
+        const race = records.races.find(item => item.office === "house" && item.district === row.district);
+        return [row.district, <div key={race?.raceId ?? row.district}><TextLink href={href}>Open race</TextLink>{race?.candidates.length ? race.candidates.map(person => <p key={person.id}>{person.name} · {person.party}</p>) : <p>Candidates not in our records yet.</p>}</div>];
+      }))} />
     </div>) : null} <div> <Stats items={[["U.S. House districts", state.houseDistricts], [counted(delegation.senators.length, "U.S. Senator", "U.S. Senators"), delegation.senators.length], [`General election, ${state.cycle}`, dayLabel(state.generalElection).replace(/, \d{4}$/, "")],]} />
         <StateFacts state={state} /></div> </div> <DelegationList delegation={delegation} stateName={name} />
-    <FederalRaces records={records} stateName={name} cycle={state.cycle} /> <section className="sec" aria-labelledby="h-local" id="local">
+    <FederalRaces records={records} stateName={name} cycle={state.cycle} fallback={<FilingsFallback state={state} />} /> <section className="sec" aria-labelledby="h-local" id="local">
       <SectionHead id="h-local" title={<>Local offices</>} sub={<>The offices {name} voters elect close to home.</>} />
       {offices.length ? (<ul className="office-cats grid md:grid-cols-2 gap-3 mt-5" role="list"> {LOCAL_CATEGORIES.map((category) => {
         const rows = offices.filter((office) => office.category === category.id); if (rows.length === 0) return null;
