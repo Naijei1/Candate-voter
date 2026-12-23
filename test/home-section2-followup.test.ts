@@ -103,7 +103,7 @@ test("no pause control anywhere in news or motion", () => {
 
 test("news belts are slow and bidirectional", () => {
   match(css, /\.belt\.r \.belt-track\{animation-name:belt-r\}/);
-  match(css, /\.nb \.belt-track\{animation-duration:calc\(var\(--n\) \* 8s\)\}/);
+  match(css, /\.nb \.belt-track\{animation-duration:calc\(var\(--n\) \* 14s\)\}/);
   match(css, /\.motion:hover \.belt-track/);
 });
 

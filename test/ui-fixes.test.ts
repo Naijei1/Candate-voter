@@ -14,7 +14,7 @@ test("hover underlines are reserved for inline links", () => {
   for (const rule of rules) match(rule, /:not\([^)]*\[data-block\][^)]*\.card/);
   match(race, /RaceRow[^\n]*<Link data-block/);
   match(source("components/layout.tsx"), /entity-title.*<Link data-block/);
-  match(motion, /<Link data-block .*href=\{person.href\}/);
+  match(source("components/map/PanelParts.tsx"), /<NavigationLink data-block .*href=\{person.href\}/);
   match(source("components/tv/client/NewsFeed.tsx"), /story .*<ExtLink block/);
   match(source("components/tv/ExtLink.tsx"), /data-block=\{block\}/);
 });

@@ -1,7 +1,7 @@
 "use client";
 import { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback, type ReactNode } from "react";
 import { GeoMap } from "@/components/GeoMap";
-import { Button, TextLink } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { SelectMenu } from "@/components/select-menu";
 import type { ShapeMap, StateRow } from "@/components/tv/client/StatesMap";
 import { useDistricts } from "@/lib/hooks";
@@ -130,7 +130,7 @@ export function ZoomMap({ model, children, panel, local, aside }: Props) {
         <div key={arrived ? code : "us"} className="pane-in map-panel p-4">
           {arrived && row ? (
             <StatePanel row={row} id={id} back={back}>
-              {local ? panel : <DistrictPanel {...remote} district={district} pick={pick} />}
+              {local ? panel : <DistrictPanel {...remote} district={district} pick={pick} profiles={row.covered} />}
             </StatePanel>
           ) : row ? (
             <div className="space-y-3">
@@ -139,11 +139,11 @@ export function ZoomMap({ model, children, panel, local, aside }: Props) {
                 {row.covered ? "Full ballot guide" : "Federal records"} · {row.houseDistricts} U.S. House{" "}
                 {row.houseDistricts === 1 ? "district" : "districts"}
               </p>
-              <div className="flex flex-wrap gap-4 items-center">
-                <Button variant="primary" onClick={() => zoom(row.code)}>
+              <div className="space-y-3">
+                <Button variant="primary" fullWidth onClick={() => zoom(row.code)}>
                   Zoom into {row.name}
                 </Button>
-                <TextLink href={row.href}>Open {row.name}</TextLink>
+                <Button variant="secondary" fullWidth href={row.href}>Open full {row.name} page</Button>
               </div>
             </div>
           ) : (

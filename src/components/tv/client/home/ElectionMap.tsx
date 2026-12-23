@@ -1,23 +1,14 @@
 "use client";
 import { countyRegion } from "@/components/GeoExplorer"; import { GeoMap } from "@/components/GeoMap"; import { ZoomMap,useZoom } from "@/components/map/ZoomMap";
+import { GuidePanel } from "@/components/map/GuidePanel";
 import {districtRegion,zipSelection} from "@/lib/hooks";
 import type {ZipLookupPayload} from "@/lib/client-core";
 import {ZipFinder} from "../ZipFinder";
 import { type StateRow as GeoState } from "@/components/tv/client/StatesMap";
-import { ExtLink } from "@/components/tv/ExtLink"; import { Portrait, Chip, NavigationLink as Link, Select, TextLink, Tabs as UiTabs } from "@/components/ui";
-import { type GeoRegion } from "@/lib/region"; import { mapLevels, countySlug, heroPoster, heroPosterSet, heroWebm, heroMp4 } from "@/lib/client"; import type { HomePerson, MapOfficer, ElectionMapData } from "@/lib/view";
+import { type GeoRegion } from "@/lib/region"; import { heroPoster, heroPosterSet, heroWebm, heroMp4 } from "@/lib/client"; import type { ElectionMapData } from "@/lib/view";
 import { useRef, useState, useEffect, useId, useCallback, type ReactNode } from "react";
 
 import { type Level, useFilm, useOffscreen } from "@/lib/hooks";
-function People({ rows, columns }: { rows: readonly (HomePerson | MapOfficer)[]; columns?: boolean }) {
-  return <ul className={columns ? "grid gap-3 sm:grid-cols-2" : "grid gap-2"} role="list">{rows.map(person => <Person key={person.id} person={person} />)}</ul>;
-}
-function Person({ person }: { person: HomePerson | MapOfficer }) {
-  const info = <>{person.photo && <Portrait className="portrait w-10 h-10 rounded-ui" src={person.photo} alt="" width={40} />}
-    <span>{"office" in person && <span className="muted block">{person.office}</span>}<b>{person.name}</b>
-      <span className={`pt font-semibold ${person.party}`}>{person.partyTag}</span></span></>;
-  return <li className="flex items-center gap-3 p-3">{"href" in person ? <Link data-block className="flex items-center gap-3" href={person.href}>{info}</Link> : info}</li>;
-}
 export { zipSelection } from "@/lib/hooks";
 export function ElectionMap({ data, states, usMap, races }: { races?:React.ComponentProps<typeof ZipFinder>["races"]; data: ElectionMapData; states: GeoState[]; usMap: { regions: GeoRegion[]; viewBox: string; }; }) {
   const base=useId()
@@ -27,10 +18,8 @@ export function ElectionMap({ data, states, usMap, races }: { races?:React.Compo
   const [level,chooseLevel]=useState<Level>("federal")
   const [fed,setFed]=useState<"house"|"senate">("house")
   const [county,setCounty]=useState(data.counties.find(row=>row.name==="Marshall")?.fips ?? data.counties[0]?.fips ?? "")
-  const pickedCounty=data.counties.find(row=>row.fips===county)
   const local=code===data.state.code
   const regions=data.districts.map(row=>({...districtRegion(data.state.code,row.code,row),featured:!!row.people.length}))
-  const picked=data.districts.find(row=>row.code===active?.slice(3))
   const match=useCallback((postal:string,district:string|null)=>{
     chooseLevel("federal")
     setFed("house")
@@ -47,31 +36,8 @@ export function ElectionMap({ data, states, usMap, races }: { races?:React.Compo
   useEffect(()=>{
     if(!local){chooseLevel("federal");setFed("house")}
   },[local])
-  const panel=<>
-    <UiTabs idBase={base} label="Level of government" tabs={mapLevels} value={level} onChange={id=>chooseLevel(id as Level)} panelId={panelId}/>
-    <div key={level+fed} className="pane-in space-y-4" id={panelId} role="tabpanel" aria-labelledby={base+"-tab-"+level} aria-live="polite">
-      {level !== "local" && (level === "officers" || fed === "senate") && <Select label="County" value={county} onChange={setCounty} options={data.counties.map(row => ({ value: row.fips, label: row.name }))} />}
-        {level === "federal" ? (<>
-          <div className="flex flex-wrap gap-3 mb-4" role="group" aria-label="Federal races"><Chip active={fed === "house"} onClick={() => setFed("house")}>House districts</Chip><Chip active={fed === "senate"} onClick={() => setFed("senate")}>Senate race</Chip></div>
-          {fed === "house" && !picked ? <Select label="U.S. House district" value="" onChange={setDistrict} options={[{ value: "", label: "Choose a district" }, ...regions.map(row => ({ value: row.id, label: row.label }))]} /> : null}
-          {fed === "house" && picked ? (<><Select label="U.S. House district" value={active ?? ""} onChange={setDistrict} options={[...(active ? [] : [{ value: "", label: "Choose a district" }]), ...regions.map(row => ({ value: row.id, label: row.label }))]} /><h3 className={emHClasses}><TextLink href={picked.raceId ? `/races/${picked.raceId}` : data.state.href}>{picked.title}</TextLink></h3><People rows={picked.people} /></>) : null}
-          {fed === "senate" && data.senate ? (<> <h3 className={emHClasses}><TextLink href={`/races/${data.senate.raceId}`}>{data.senate.title}, {data.state.cycle}</TextLink></h3>
-            {data.senate.subtitle ? <p className="muted mb-4">{data.senate.subtitle}</p> : null}
-            <People rows={data.senate.people} /> <h3 className="font-semibold my-4 sm">Senators now</h3>
-            <People rows={data.senators} /> </>) : null} </>) : null} {level === "officers" ? (<>
-              <h3 className={emHClasses}>Statewide officers</h3> <p className="muted mb-4">Next election: November 2027. Candidate filings for 2027 are not in our records yet.</p>
-              <People rows={data.officers} columns />
-              <p className="flex flex-wrap gap-3"><TextLink href="/officeholders">Who holds office now</TextLink></p> </>) : null} {level === "local" && pickedCounty ? (<>
-                <div className="field"><Select label="County" id={`${base}-county`} value={county} onChange={(value) => setCounty(value)} options={[...data.counties.map((row) => ({ value: row.fips, label: row.name }))]} /></div>
-                <h3 className={emHClasses}>{pickedCounty.name} County</h3>
-                <p className="muted mb-4">Votes for U.S. Senate and {pickedCounty.districts.length > 1 ? `U.S. House Districts ${pickedCounty.districts.join(" and ")}` : `U.S. House District ${pickedCounty.districts[0]}`}.</p>
-                <p>Local candidates, such as school board, jailer, clerk and mayor, are not in our records yet.</p> <p className="flex flex-wrap gap-3">
-                  <TextLink href={`/local/${countySlug(pickedCounty.name)}`}>{pickedCounty.name} County’s local offices</TextLink>
-                  <TextLink href={`/ballot?county=${encodeURIComponent(pickedCounty.name)}`}>See {pickedCounty.name} County’s federal races</TextLink>
-                  {pickedCounty.clerkUrl ? (<ExtLink href={pickedCounty.clerkUrl} icon>County clerk</ExtLink>) : null}</p> </>) : null}
-
-    </div>
-  </>
+  const pickCounty = (id: string) => { setCounty(id); chooseLevel("local") }
+  const panel=<GuidePanel data={data} base={base} panelId={panelId} regions={regions} active={active} onDistrict={setDistrict} level={level} onLevel={chooseLevel} fed={fed} onFed={setFed} county={county} onCounty={setCounty} />
   return <>
     {races && <ZipFinder cycle={data.state.cycle} races={races} onMatch={match}/>}
     <ZoomMap model={model} local={local} panel={panel}>
@@ -80,11 +46,10 @@ export function ElectionMap({ data, states, usMap, races }: { races?:React.Compo
         <GeoMap kind="district" idBase={base} label={data.state.name+" congressional districts"} regions={regions}
           viewBox={data.districtViewBox} selected={active} onSelect={setDistrict}/> :
         <GeoMap kind="county" idBase={base} label={data.state.name+" counties"} regions={data.counties.map(countyRegion)}
-          viewBox={data.countyViewBox} selected={county} onSelect={setCounty}/>)}
+          viewBox={data.countyViewBox} selected={county} onSelect={pickCounty}/>)}
     </ZoomMap>
   </>
 }
-const emHClasses = "font-semibold my-4";
 export function MotionGroup({ className, children }: { className: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const away = useOffscreen(ref);

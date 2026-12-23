@@ -1,8 +1,9 @@
-import { Button, TextLink } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { SelectMenu } from "@/components/select-menu";
 import type { StateRow } from "@/components/tv/client/StatesMap";
 import type { useDistricts } from "@/lib/hooks";
 import type { ReactNode } from "react";
+import { PanelExit, RaceBlock } from "./PanelParts";
 
 export function StatePanel({
   row,
@@ -28,7 +29,7 @@ export function StatePanel({
         {row.houseDistricts} U.S. House {row.houseDistricts === 1 ? "district" : "districts"}
       </p>
       {children}
-      <TextLink href={row.href}>Open full state page →</TextLink>
+      <PanelExit href={row.href} name={row.name} />
     </div>
   );
 }
@@ -38,15 +39,17 @@ export function DistrictPanel({
   retry,
   district,
   pick,
+  profiles,
 }: Pick<ReturnType<typeof useDistricts>, "map" | "retry"> & {
   district: string | null;
   pick: (id: string) => void;
+  profiles: boolean;
 }) {
   if (map === undefined) return <p role="status">Loading districts…</p>;
   if (!map)
     return (
       <p>
-        We couldn’t load this district map. <Button onClick={retry}>Try again</Button>
+        We couldn’t load this district map. <Button variant="primary" onClick={retry}>Try again</Button>
       </p>
     );
   const selected = map.regions.find((region) => region.id === district);
@@ -61,22 +64,23 @@ export function DistrictPanel({
           ...map.regions.map(({ label, id }) => ({ label, value: id })),
         ]}
       />
-      {selected && (
+      {selected ? (
         <div key={selected.id} className="pane-in space-y-3" aria-live="polite">
-          {selected.href && <TextLink href={selected.href}>{selected.label} race</TextLink>}
-          {selected.candidates.length ? (
-            <ul className="zm-people" role="list">
-              {selected.candidates.map((person) => (
-                <li key={person.id}>
-                  <b>{person.name}</b>
-                  <span className="muted">{person.party}</span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p>Candidates for {selected.label} are not in our records yet.</p>
-          )}
+          <RaceBlock
+            title={"U.S. House, " + selected.label}
+            href={selected.href || null}
+            cta={"View " + selected.label + " race"}
+            people={selected.candidates.map((person) => ({
+              id: person.id,
+              name: person.name,
+              partyTag: person.party,
+              href: profiles ? "/candidates/" + person.id : undefined,
+            }))}
+            empty={"Candidates for " + selected.label + " are not in our records yet."}
+          />
         </div>
+      ) : (
+        <p className="muted">Choose a district to see who’s running.</p>
       )}
     </>
   );
