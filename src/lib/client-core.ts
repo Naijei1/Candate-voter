@@ -47,9 +47,11 @@ export function regularSenateClass(cycle: number): 1 | 2 | 3 | null { if (parseC
 const CLASS_STATES: Record<1 | 2 | 3, readonly string[]> = senateClasses;
 const CLASS_SETS: Record<1 | 2 | 3, ReadonlySet<string>> = { 1: new Set(CLASS_STATES[1]), 2: new Set(CLASS_STATES[2]), 3: new Set(CLASS_STATES[3]) };
 export function senateSeatUp(state: string, cycle: number): boolean { const senateClass = regularSenateClass(cycle); if (senateClass == null) return false; return CLASS_SETS[senateClass].has(state); }
+export const SENATE_SPECIALS: Record<number, readonly string[]> = { 2026: ["FL", "OH"] };
+export function senateContestUp(state: string, cycle: number): boolean { return senateSeatUp(state, cycle) || (SENATE_SPECIALS[cycle] ?? []).includes(state); }
 export const SENATE_ID = /^(\d{4})-senate-([A-Z]{2})$/;
 export function expectedRaceById(raceId: string): Race | null { const canonical = canonicalRaceId(raceId); const house = HOUSE_ID.exec(canonical); if (house) { const [, year, state, district] = house; if (!onHouseBallot(Number(year)) || !houseDistrictCodes(state).includes(district)) return null; return contestStub(Number(year), state, district); }
-  const senate = SENATE_ID.exec(canonical); if (!senate) return null; const [, year, state] = senate; const cycle = Number(year); const specialElection = state === "OH" && cycle === 2026; return specialElection || senateSeatUp(state, cycle) ? contestStub(cycle, state) : null; }
+  const senate = SENATE_ID.exec(canonical); if (!senate) return null; const [, year, state] = senate; const cycle = Number(year); return senateContestUp(state, cycle) ? contestStub(cycle, state) : null; }
 export function onHouseBallot(cycle: number): boolean { return parseCycle(String(cycle)) != null && cycle % 2 === 0; }
 export function contestStub(cycle: number, state: string, district: string | null = null): Race { const contest = { cycle, ...contestFields(state, district) }; return { raceId: buildRaceId(contest), ...contest, sourceUrl: fecContestSearchUrl(contest), updatedAt: null, empty: true }; }
 export function buildRaceId(input: { office: FederalOffice; cycle: number; state: string | null; district: string | null; }): string { if (input.office === "president") return `${input.cycle}-president`; if (input.office === "senate") return `${input.cycle}-senate-${input.state}`; return `${input.cycle}-house-${input.state}-${input.district}`; }

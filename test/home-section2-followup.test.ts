@@ -11,7 +11,7 @@ const cmp = source("components/tv/client/home/ComparePreview.tsx");
 const menu = source("components/select-menu.tsx");
 const map = source("components/tv/client/home/ElectionMap.tsx");
 const self = readFileSync("test/home-section2-followup.test.ts", "utf8");
-const newsStart = home.indexOf("export async function HomeNews");
+const newsStart = home.indexOf("export function HomeNews");
 const news = home.slice(newsStart, home.indexOf("export function", newsStart + 1));
 const motionStart = map.indexOf("export function MotionGroup");
 const motion = map.slice(motionStart, map.indexOf("export function", motionStart + 1));
@@ -74,10 +74,10 @@ test("hero fix is CSS-only", () => {
 });
 
 test("news uses real feed and motion group", () => {
-  match(news, /await newsFeed\(\{ visible: false \}\)/);
-  match(news, /<MotionGroup/);
-  match(news, /dir="l"/);
-  match(news, /dir="r"/);
+  match(news, /Pick a state to see its news sites/);
+  match(news, /StateDirectory/);
+  match(belt, /dir/);
+  match(source("components/tv/home/HomeMoney.tsx"), /<MotionGroup/);
 });
 
 test("news belts loop with an inert hidden copy", () => {
@@ -118,7 +118,7 @@ test("news keeps section rhythm and empty state", () => {
   match(news, /id="news" className="home-sec bg-band"/);
   match(news, /id="h-news"/);
   match(news, /All headlines/);
-  match(news, /No headlines in our records\./);
+  match(news, /Pick a state to see its news sites/);
 });
 
 test("homepage order unchanged", () => {

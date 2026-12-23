@@ -72,7 +72,9 @@ test("news list identity does not depend on typed text", () => {
 });
 
 test("county heading uses the configured state", () => {
-  match(source("app/search/Search.tsx"), />\{state.name\} counties</);
+  match(source("app/search/Search.tsx"), /U.S. Senate races/);
+  match(source("app/search/Search.tsx"), /StateDirectory/);
+  match(source("app/search/Search.tsx"), /Try a state, race or candidate name/);
 });
 
 test("zoom and district selection reject invalid seats", () => {

@@ -123,12 +123,36 @@ test("NY keeps the three Congress source lines inside the framed footer", async 
   match(footer, /Committees:/);
 });
 
-test("/officeholders keeps committee disclosures and social labels without delegation cards", async () => {
+test("/officeholders stays national without delegation cards", async () => {
   const { default: Page } = await import("../src/app/officeholders/page");
   const out = await html(h(Page));
+  match(out, /Governors/);
+  match(out, /id="state-pick-delegation"/);
+  doesNotMatch(out, /Kentucky officeholders/);
+  doesNotMatch(out, /dm-/);
+});
+
+function memberCard(out: string, name: string): string {
+  const start = out.indexOf(`class="dm-name">${name}`);
+  ok(start >= 0, name);
+  const next = out.indexOf('class="frame dm"', start + 1);
+  return out.slice(start, next < 0 ? undefined : next);
+}
+
+test("/states/ky keeps committee disclosures and social labels", async () => {
+  const out = await page(() => import("../src/app/states/[state]/page"), { state: "ky" });
   match(out, /Committees and subcommittees/);
   match(out, /Official social media accounts for /);
-  doesNotMatch(out, /dm-/);
+  match(out, /id="delegation"/);
+  match(out, /2026 race: /);
+  match(out, /<img[^>]+src="\/photos\/ky\//);
+});
+
+test("/states/ky shows 2026 race links only for members on the ballot", async () => {
+  const out = await page(() => import("../src/app/states/[state]/page"), { state: "ky" });
+  doesNotMatch(memberCard(out, "Rand Paul"), /2026 race:/);
+  doesNotMatch(memberCard(out, "Mitch McConnell"), /2026 race:/);
+  match(memberCard(out, "James Comer"), /2026 race:/);
 });
 
 test("delegation CSS keeps natural card height and drops the old grid", () => {

@@ -8,6 +8,10 @@ const redirects = new Map(rules.map(rule => [rule.path, rule]));
 export async function middleware(request: NextRequest) {
   const url = request.nextUrl.clone();
   const path = url.pathname.replace(/\/$/, "");
+  if (path === "/ballot" && (url.searchParams.get("county") || url.searchParams.has("change"))) {
+    url.pathname = "/states/ky/ballot";
+    return NextResponse.redirect(url, 308);
+  }
   const local = /^\/states\/([a-z]{2})\/local-governments$/i.exec(path);
   function stateRedirect(code: string | null, section: string) {
     url.pathname = code ? "/states/" + code.toLowerCase() : "/states";
@@ -72,7 +76,7 @@ const aliases = new Map(enabledStates().flatMap(({ name, slug }) => [[slug, slug
 
 export const config = {
   matcher: [
-    "/admin", "/media", "/measures", "/history", "/polls", "/states/:state", "/states/:state/local-governments",
+    "/admin", "/media", "/measures", "/history", "/polls", "/ballot", "/states/:state", "/states/:state/local-governments",
     "/map",
     "/updates",
     "/finance/example",

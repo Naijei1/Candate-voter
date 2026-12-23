@@ -12,14 +12,14 @@ export function NewsFeed({ items, topics, races }: { items: FeedCard[]; topics: 
     { value: "", label: "All" },
     ...Object.entries(labels).map(([value, label]) => ({ value, label: `${label} · ${headlines.filter(item => select(item) === value).length}` }))
   ];
-  const placeControl = myRaces ? (<Chip active={mine} onClick={() => update({ mine: !mine })}><Icon name="pin" size="sm" />My races</Chip>) : (<Chip href="/ballot"><Icon name="pin" size="sm" />Set my county</Chip>);
+  const placeControl = !races.length ? null : myRaces ? (<Chip active={mine} onClick={() => update({ mine: !mine })}><Icon name="pin" size="sm" />My races</Chip>) : (<Chip href="/states/ky/ballot"><Icon name="pin" size="sm" />Set my county</Chip>);
   return (<div className="mt-7"> <div className="grid gap-3 p-3 rounded-none"> <div className="news-filters flex flex-wrap gap-3">
           <Input clearable hideLabel label="Search headlines" id={`${base}-q`} type="search" value={query} onChange={(event) => update({ query: event.target.value })} placeholder="Search headlines" autoComplete="off" />
           <Select label="Level" value={level} onChange={level => update({ level })} options={options(newsLevels, item => item.level)} />
           <Select label="Lean" value={lean} onChange={lean => update({ lean })} options={options(newsLeans, item => item.lean.side)}/>
           <Button className="flex-none" type="button" aria-expanded={more} aria-controls={`${base}-more`} onClick={() => update({ more: !more })}>
             Filters{extra ? ` · ${extra}` : ""} </Button> </div> <div className="grid gap-4 md:grid-cols-3" id={`${base}-more`} hidden={!more}>
-          <FilterSelect label="Race" id={`${base}-r`} value={race} onChange={chooseRace} all="All races" options={races.map((row) => ({ value: row.raceId, label: row.title }))} />
+          {races.length ? <FilterSelect label="Race" id={`${base}-r`} value={race} onChange={chooseRace} all="All races" options={races.map((row) => ({ value: row.raceId, label: row.title }))} /> : null}
           <FilterSelect label="Source" id={`${base}-s`} value={source} onChange={source => update({ source })} all="All sources" options={sources.map((name) => ({ value: name, label: name }))} />
           {used.length ? (<FilterSelect label="Topic" id={`${base}-t`} value={topic} onChange={topic => update({ topic })} all="All topics" options={used.map((row) => ({ value: row.id, label: row.label }))} />) : null}</div>
       </div> <p className="flex flex-wrap items-center gap-4 muted my-4" aria-live="polite"> <span>{shown.length} {shown.length === 1 ? "story" : "stories"}</span> {placeControl}

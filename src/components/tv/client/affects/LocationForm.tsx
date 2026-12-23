@@ -93,7 +93,7 @@ export function LocationForm({
       ) : null}
       {place ? (
         <p className="frame-b">
-          <TextLink href={place.state === "KY" ? "/ballot" : `/states/${place.state.toLowerCase()}`}>{place.state === "KY" ? "See who is on your ballot" : `See who filed in ${stateName(place.state)}`}</TextLink>
+          <TextLink href={`/states/${place.state.toLowerCase()}`}>{`See who filed in ${stateName(place.state)}`}</TextLink>
         </p>
       ) : null}
       <p className="frame-f">Your ZIP code and any street address go through our server to the U.S. Census Bureau to match your districts. We do not save your street address. Our server may temporarily keep a ZIP code and its matched areas in memory to speed up lookups, without linking them to you. Your browser saves your ZIP, matched areas, and optional household details for 90 days after your last change. Household details are never sent to us.</p>

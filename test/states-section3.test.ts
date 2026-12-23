@@ -78,8 +78,9 @@ test("/states renders the explorer with a combobox state picker and the map key"
   match(out, /Choose a state/);
   match(out, /class="geo-key"/);
   match(out, /aria-label="Map key"/);
-  match(out, /Full ballot guide/);
-  match(out, /Federal records/);
+  doesNotMatch(out, /Full ballot guide/);
+  match(out, />State</);
+  match(out, /Selected/);
   match(out, /data-zoom="us"/);
   doesNotMatch(out, /<select/);
 });

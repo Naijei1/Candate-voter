@@ -45,7 +45,7 @@ for (const [route, expected] of Object.entries(headings)) test(`public page /${r
     assert.ok(heading?.includes(expected), `Expected ${expected} in ${heading}`);
   });
 
-for (const [from, to] of Object.entries({"/polls":"/news","/measures":"/states/ky","/media":"/news","/states/ky/local-governments":"/states/ky?view=local#local","/admin":"/","/history":"/officeholders","/states/go?state=OH&to=local":"/states/oh#local"}))
+for (const [from, to] of Object.entries({"/polls":"/news","/measures":"/states/ky","/media":"/news","/states/ky/local-governments":"/states/ky?view=local#local","/admin":"/","/history":"/officeholders","/states/go?state=OH&to=local":"/states/oh#local","/ballot?county=Marshall":"/states/ky/ballot?county=Marshall","/ballot?change=1":"/states/ky/ballot?change=1"}))
   test("permanent redirect " + from, async () => {
     const response = await middleware(new NextRequest("https://example.org" + from));
     equal(response.status, 308);

@@ -15,4 +15,4 @@ export function GeoExplorer({ initial = null, param, selectLabel, placeholder, p
           if (key === "featured" && !map.regions.some(row => row.featured)) return null;
           const token = GEO_TOKENS[key];
           return <span key={key}><i className="inline-block size-4 border rounded-ui mr-2" style={{ background: token.fill, borderColor: token.stroke }} />
-            {key === "selected" ? "Selected" : key === "base" ? selectLabel : map.kind === "state" ? "Full ballot guide" : "Candidates on file"}</span>; })}</div>}</div></div>; }
+            {key === "selected" ? "Selected" : key === "base" ? selectLabel : map.kind === "state" ? "State" : "Candidates on file"}</span>; })}</div>}</div></div>; }

@@ -8,7 +8,7 @@ export function MatchView({ match, races, onClear }: { match: Match; races: Reco
     <ul>{("outside" in match ? match.races : match.raceIds.map(raceId => ({ raceId, title: races[raceId].title }))).map(row =>
       <li key={row.raceId}><TextLink href={`/races/${row.raceId}`}>{row.title}</TextLink></li>)}</ul>
     {"outside" in match ? <TextLink href={`/states/${match.outside.toLowerCase()}`}>Open {stateName(match.outside)}</TextLink>
-      : <Button href="/ballot">Kentucky ballot guide</Button>}</div>); }
+      : <Button href="/states/ky/ballot">See my ballot</Button>}</div>); }
 export function ZipFinder({ cycle, races, onMatch, id = "zip" }: { onMatch?: (state:string,district:string|null)=>void; cycle: number; races: Record<string, ZipRace>; id?: string; }) {
   const { value, setValue, match, setMatch, pending, setPending, error, setError, flight, inputRef, submit } = useZip(cycle, races, onMatch);
   return (<div className="max-w-xl my-6"> <form className="zip-fields flex gap-3 flex-wrap items-end" onSubmit={(event) => { event.preventDefault(); if (!pending) void submit(); }} >

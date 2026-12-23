@@ -4,7 +4,7 @@ import { ZoomMap, useZoom } from "@/components/map/ZoomMap";
 import type { GeoRegion } from "@/lib/region";
 export type StateRow = { houseDistricts?: number; code: string; name: string; href: string; covered: boolean };
 export type ShapeMap = { regions: GeoRegion[]; viewBox: string };
-const KEY = [["featured", "Full ballot guide"], ["base", "Federal records"], ["selected", "Selected"]] as const;
+const KEY = [["base", "State"], ["selected", "Selected"]] as const;
 export function MapKey() {
   return (
     <div className="geo-key">

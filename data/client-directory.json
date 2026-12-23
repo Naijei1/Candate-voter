@@ -127,6 +127,11 @@
       "source": "^\\/finance\\/committees\\/[^/]+$",
       "flags": "",
       "replacement": "/finance/committees/:id"
+    },
+    {
+      "source": "^\\/states\\/[^/]+\\/ballot$",
+      "flags": "",
+      "replacement": "/states/:state/ballot"
     }
   ]
 }
