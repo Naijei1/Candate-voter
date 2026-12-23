@@ -12,6 +12,10 @@ import { bboxOfPath, fitBox, parseViewBox } from "@/lib/map/viewbox";
 import { reducedMotion, useViewBoxTween } from "@/lib/map/useViewBoxTween";
 import { StatePanel, DistrictPanel } from "./StatePanel";
 
+export function skipHeadingReveal(active: { matches: (selector: string) => boolean; closest: (selector: string) => unknown } | null): boolean {
+  return !!active && active.matches(":focus-visible") && !!active.closest("[data-geo]");
+}
+
 export function useZoom(id: string, rows: StateRow[], map: ShapeMap, initial: string | null = null) {
   const [state, setState] = useState<ZoomState>({ phase: "us" });
   const [selected, setSelected] = useState(initial);
@@ -49,8 +53,7 @@ export function useZoom(id: string, rows: StateRow[], map: ShapeMap, initial: st
   }, [back, code]);
   const pick = (next: string) => {
     dispatch({ type: "PICK_DISTRICT", id: next });
-    const active = document.activeElement;
-    if (active instanceof Element && active.matches(":focus-visible") && active.closest("[data-geo]")) return;
+    if (skipHeadingReveal(document.activeElement)) return;
     document.getElementById(id + "-heading")?.scrollIntoView({ block: "nearest" });
   };
   const initialized = useRef(false);
