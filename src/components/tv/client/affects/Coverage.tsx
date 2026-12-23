@@ -9,8 +9,9 @@ function bodies(place: AffectsPlace | null) {
 }
 
 export function Coverage({ place, level }: { place: AffectsPlace | null; level: "all" | Level }) {
-  const kentucky = !place || place.state === "KY";
+  const kentucky = place?.state === "KY";
   const confirmed = bodies(place);
+  const linked = confirmed.filter((area) => area.href);
   const county = place?.areas.county.length === 1 ? place.areas.county[0] : null;
   const countyName = county?.name.replace(/ County$/i, "") ?? "";
   const showLocal = level === "all" || level === "local";
@@ -22,8 +23,10 @@ export function Coverage({ place, level }: { place: AffectsPlace | null; level: 
         <article className="frame">
           <div className="frame-b grid gap-3">
             <h3>Local decisions</h3>
-            <p>We do not have ordinances, resolutions, budgets or school board decisions yet.{kentucky ? " These official sites are where to look for them." : ""}</p>
-            {kentucky && confirmed.length ? (
+            <p>We do not have ordinances, resolutions, budgets or school board decisions yet.{linked.length ? " These official sites are where to look for them." : ""}</p>
+            {!place ? (
+              <p>Add your ZIP code to see official links for your area.</p>
+            ) : confirmed.length ? (
               <ul className="grid gap-2">
                 {confirmed.map((area) => (
                   <li key={area.id}>
@@ -31,10 +34,8 @@ export function Coverage({ place, level }: { place: AffectsPlace | null; level: 
                   </li>
                 ))}
               </ul>
-            ) : kentucky ? (
-              <p>Add your street address to see official links for your area.</p>
             ) : (
-              <p>We do not have local official links for {place ? stateName(place.state) : "this state"} here.</p>
+              <p>We could not confirm an official local link for this area.</p>
             )}
             {countyName && kentucky ? <TextLink href={`/local/${countySlug(countyName)}`}>All local offices in {countyName} County</TextLink> : null}
           </div>
@@ -44,15 +45,17 @@ export function Coverage({ place, level }: { place: AffectsPlace | null; level: 
         <article className="frame">
           <div className="frame-b grid gap-3">
             <h3>State decisions</h3>
-            {kentucky ? (
+            {!place ? (
+              <p>Add your ZIP code to see state records for your area.</p>
+            ) : kentucky ? (
               <>
                 <p>We do not have Kentucky bills, laws or regulations yet. The General Assembly publishes its records on its own site.</p>
                 <ExtLink href="https://legislature.ky.gov">Kentucky General Assembly</ExtLink>
               </>
             ) : (
               <>
-                <p>We do not have {stateName(place!.state)} bills, laws or regulations yet.</p>
-                <TextLink href={`/states/${place!.state.toLowerCase()}`}>{stateName(place!.state)} records</TextLink>
+                <p>We do not have {stateName(place.state)} bills, laws or regulations yet.</p>
+                <TextLink href={`/states/${place.state.toLowerCase()}#local`}>{stateName(place.state)} records</TextLink>
               </>
             )}
           </div>

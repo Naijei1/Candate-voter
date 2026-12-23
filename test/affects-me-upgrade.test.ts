@@ -152,8 +152,13 @@ test("household menus, privacy copy and delete render without native select", as
 test("coverage copy is on the page", async () => {
   const markup = await page(() => import("../src/app/affects-me/page"));
   match(markup, /We do not have ordinances, resolutions, budgets or school board decisions yet/);
-  match(markup, /We do not have Kentucky bills, laws or regulations yet/);
+  match(markup, /Add your ZIP code to see official links for your area/);
+  match(markup, /Add your ZIP code to see state records for your area/);
   match(markup, /We do not have pending bills, executive orders or agency rules yet/);
+  doesNotMatch(markup, /We do not have Kentucky bills, laws or regulations yet/);
+  const kentucky = await html(React.createElement(Coverage, { place: keptPlace, level: "all" }));
+  match(kentucky, /We do not have Kentucky bills, laws or regulations yet/);
+  match(kentucky, /Kentucky General Assembly/);
 });
 
 test("stageOf stays passed without a quoted effective date", () => {
@@ -408,7 +413,7 @@ test("expired and corrupted storage entries are removed", () => {
   equal(store.getItem("tv-affects"), null);
 });
 
-test("non-Kentucky local coverage does not promise official links", async () => {
+test("non-Kentucky coverage asks for House votes and does not assume a ballot", async () => {
   const place: AffectsPlace = {
     zip: "37203",
     state: "TN",
@@ -417,12 +422,19 @@ test("non-Kentucky local coverage does not promise official links", async () => 
     areas: { county: [{ id: "1", name: "Davidson County" }], city: [], school: [], stateSenate: [], stateHouse: [], congress: [{ id: "4705", name: "Congressional District 5", number: "5" }] },
   };
   const markup = await html(React.createElement(Coverage, { place, level: "all" }));
-  match(markup, /We do not have local official links for /);
   match(markup, /Tennessee/);
-  doesNotMatch(markup, /These official sites are where to look for them/);
+  match(markup, /href="\/states\/tn#local"/);
+  doesNotMatch(markup, /Kentucky General Assembly/);
+  doesNotMatch(markup, /All local offices in /);
   doesNotMatch(markup, /Add your street address to see official links/);
-  match(locationMessage({ ok: true, place }, false), /We do not have local links or House votes for Tennessee here/);
-  match(locationMessage({ ok: true, place: { ...place, precision: "address" } }, false), /We do not have local links or House votes for Tennessee here/);
+  match(locationMessage({ ok: true, place }, false), /Federal laws below apply in Tennessee. We do not have House votes for Tennessee here/);
+  match(locationMessage({ ok: true, place: { ...place, precision: "address" } }, false), /Federal laws below apply in Tennessee. We do not have House votes for Tennessee here/);
+  const form = await html(React.createElement(LocationForm, { zip: "37203", street: "", pending: false, result: { ok: true, place }, onZip() {}, onStreet() {}, onSubmit() {} }));
+  match(form, /See who filed in Tennessee/);
+  match(form, /href="\/states\/tn"/);
+  doesNotMatch(form, /See who is on your ballot/);
+  match(form, /placeholder="5-digit ZIP code"/);
+  doesNotMatch(form, /placeholder="42025"/);
 });
 
 test("address lookup marks absent geography layers as missing", async () => {
