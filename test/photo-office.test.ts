@@ -8,4 +8,9 @@ test("office photo lookup requires the current officeholder name", () => {
   ok(portraitFor("ky-governor"));
   ok(portraitFor("M000355"));
   ok(portraitFor("S6KY00286"));
+  equal(portraitFor("H6KY02068"), null);
+  equal(portraitFor("H6KY03223"), null);
+  equal(portraitFor("H6KY04189"), null);
+  equal(portraitFor("H6KY05202"), null);
+  equal(portraitFor("H6KY06234"), null);
 });

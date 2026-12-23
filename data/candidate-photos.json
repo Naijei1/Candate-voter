@@ -109,56 +109,6 @@
       },
       "crop": "4:5 crop"
     },
-    "H6KY02068": {
-      "name": "Megan Wingfield",
-      "state": "KY",
-      "src": "/photos/ky/H6KY02068.jpg",
-      "small": "/photos/ky/sm/H6KY02068.webp",
-      "credit": "Photo: campaign website",
-      "author": "wingfieldforcongress.com",
-      "license": "Campaign website",
-      "licenseUrl": null,
-      "sourceUrl": "https://wingfieldforcongress.com",
-      "imageSourceUrl": null,
-      "sourceHash": "c18aca6256c680576ed8adec6f1a75a70c714d21006c44aaafc6484e188f378a",
-      "sourceDate": "2026-11-04",
-      "changes": null,
-      "locked": true,
-      "identity": {
-        "method": "curated",
-        "fecIds": [
-          "H6KY02068"
-        ],
-        "evidence": [
-          "https://wingfieldforcongress.com"
-        ]
-      }
-    },
-    "H6KY03223": {
-      "name": "Maria Teresa Rodriguez",
-      "state": "KY",
-      "src": "/photos/ky/H6KY03223.jpg",
-      "small": "/photos/ky/sm/H6KY03223.webp",
-      "credit": "Photo: campaign website",
-      "author": "mariaforuscongress.com",
-      "license": "Campaign website",
-      "licenseUrl": null,
-      "sourceUrl": "https://mariaforuscongress.com",
-      "imageSourceUrl": null,
-      "sourceHash": "0ccc8dd036a4be3837d08ed608dde55e459ba9ee9b5507802f855bd0cde021d2",
-      "sourceDate": "2026-11-04",
-      "changes": null,
-      "locked": true,
-      "identity": {
-        "method": "curated",
-        "fecIds": [
-          "H6KY03223"
-        ],
-        "evidence": [
-          "https://mariaforuscongress.com"
-        ]
-      }
-    },
     "H6KY04171": {
       "name": "Ed Gallrein",
       "state": "KY",
@@ -181,56 +131,6 @@
         ],
         "evidence": [
           "https://commons.wikimedia.org/wiki/File:Ed_Gallrein_(55505179851)_(cropped).jpg"
-        ]
-      }
-    },
-    "H6KY04189": {
-      "name": "Melissa Claire Strange",
-      "state": "KY",
-      "src": "/photos/ky/H6KY04189.jpg",
-      "small": "/photos/ky/sm/H6KY04189.webp",
-      "credit": "Photo: campaign website",
-      "author": "strangeforky.com",
-      "license": "Campaign website",
-      "licenseUrl": null,
-      "sourceUrl": "https://strangeforky.com",
-      "imageSourceUrl": null,
-      "sourceHash": "6b1cb615471174392464a53fe56bed75ef4bb8369f8a52476a87da64d98af49d",
-      "sourceDate": "2026-11-04",
-      "changes": null,
-      "locked": true,
-      "identity": {
-        "method": "curated",
-        "fecIds": [
-          "H6KY04189"
-        ],
-        "evidence": [
-          "https://strangeforky.com"
-        ]
-      }
-    },
-    "H6KY05202": {
-      "name": "Mikel Wein",
-      "state": "KY",
-      "src": "/photos/ky/H6KY05202.jpg",
-      "small": "/photos/ky/sm/H6KY05202.webp",
-      "credit": "Photo: campaign website",
-      "author": "weinforky5.com",
-      "license": "Campaign website",
-      "licenseUrl": null,
-      "sourceUrl": "https://weinforky5.com",
-      "imageSourceUrl": null,
-      "sourceHash": "681a8acf1869d62689e0a3c22ffc4da14cbb69e90caf59c0f61788b26c33c852",
-      "sourceDate": "2026-11-04",
-      "changes": null,
-      "locked": true,
-      "identity": {
-        "method": "curated",
-        "fecIds": [
-          "H6KY05202"
-        ],
-        "evidence": [
-          "https://weinforky5.com"
         ]
       }
     },
@@ -281,31 +181,6 @@
         ],
         "evidence": [
           "https://commons.wikimedia.org/wiki/File:Ralph_Alvarado_by_Gage_Skidmore.jpg"
-        ]
-      }
-    },
-    "H6KY06234": {
-      "name": "Jay J Bowman",
-      "state": "KY",
-      "src": "/photos/ky/H6KY06234.jpg",
-      "small": "/photos/ky/sm/H6KY06234.webp",
-      "credit": "Photo: campaign website",
-      "author": "bowman2026.com",
-      "license": "Campaign website",
-      "licenseUrl": null,
-      "sourceUrl": "https://bowman2026.com",
-      "imageSourceUrl": null,
-      "sourceHash": "6e7409f13c69fc537c41f054fdea005e739548279818edf90dddd838bcabf66a",
-      "sourceDate": "2026-11-04",
-      "changes": null,
-      "locked": true,
-      "identity": {
-        "method": "curated",
-        "fecIds": [
-          "H6KY06234"
-        ],
-        "evidence": [
-          "https://bowman2026.com"
         ]
       }
     },

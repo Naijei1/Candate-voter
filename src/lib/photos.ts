@@ -3,7 +3,7 @@ import reviewData from "../../data/photo-reviews.json";
 import statewide from "../data/ky-statewide.json";
 import governorsData from "../../data/us-governors.json";
 
-export type LicenseId = "Public domain" | "CC0" | "CC BY 3.0" | "CC BY-SA 3.0" | "CC BY-SA 4.0" | "Campaign website";
+export type LicenseId = "Public domain" | "CC0" | "CC BY 3.0" | "CC BY-SA 3.0" | "CC BY-SA 4.0";
 export type PhotoIdentity = { method: "bioguide" | "fec-id" | "name-state-role" | "office" | "reviewed" | "curated"; bioguide?: string; fecIds?: string[]; fecName?: string; wikidata?: string; officeIds?: string[]; evidence: string[]; };
 export type PhotoRecord = { name: string; state: string; src: string | null; small: string; credit: string; author: string; license: string; licenseUrl: string | null; sourceUrl: string; imageSourceUrl: string | null; sourceHash: string | null; sourceDate: string; changes: string | null; locked?: true; permission?: { grantedBy: string; grantedOn: string; evidence: string }; identity: PhotoIdentity; crop?: string; };
 export type PhotoRow = { src: string; small: string; name: string; credit: string; sourceUrl: string; license: string; author: string; crop?: string; };
