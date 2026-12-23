@@ -1,0 +1,297 @@
+{
+  "checkedOn": "2026-11-22",
+  "houseVoters": {
+    "1": "H6KY01110",
+    "2": "H8KY02031",
+    "3": "H2KY03206",
+    "5": "H0KY05015",
+    "6": "S6KY00286"
+  },
+  "notes": [
+    {
+      "bill": "S. 2403",
+      "roll": 314,
+      "name": "Retire through Ownership Act",
+      "reach": "group",
+      "tags": [],
+      "answer": {
+        "text": "This law lets a retirement plan rely on an independent appraisal of certain closely held stock.",
+        "quote": "good faith reliance on a valuation provided by an independent valuation expert or business appraiser that has relied upon the principles and methodologies set forth in Internal Revenue Service Revenue Ruling 59–60 (as amplified and modified by the Internal Revenue Service from time to time) in determining the fair market value of an asset described in such clause.",
+        "section": "Section 2"
+      },
+      "changes": {
+        "text": "It changes the legal meaning of adequate consideration for that stock.",
+        "quote": "To amend the Employee Retirement Income Security Act of 1974 to provide a clear definition of adequate consideration for certain closely held stock, and for other purposes.",
+        "section": "Long title"
+      },
+      "who": {
+        "text": "It applies to a fiduciary of an employee stock ownership plan.",
+        "quote": "a fiduciary of an employee stock ownership plan (as defined in section 407(d)(6)) may make a good faith reliance on a valuation provided by an independent valuation expert or business appraiser",
+        "section": "Section 2"
+      },
+      "effective": {
+        "text": "The change applies to determinations made on or after the date of enactment.",
+        "quote": "that are made on or after the date of enactment of this Act.",
+        "section": "Section 2",
+        "date": "2026-10-15"
+      }
+    },
+    {
+      "bill": "S. 32",
+      "roll": 285,
+      "name": "Local Access to Courts Act",
+      "reach": "place",
+      "tags": [],
+      "answer": {
+        "text": "This law lets a Texas federal district court sit in College Station.",
+        "quote": "Section 124(b)(2) of title 28, United States Code , is amended , in the matter preceding paragraph (3), by inserting \" and College Station \" before the period at the end.",
+        "section": "Section 2"
+      },
+      "changes": {
+        "text": "It also adds El Centro as a place where court may be held.",
+        "quote": "Section 84(d) of title 28, United States Code , is amended by inserting \" and El Centro \" after \" at San Diego \".",
+        "section": "Section 3"
+      },
+      "who": {
+        "text": "It names district courts in Texas and California.",
+        "quote": "To clarify where court may be held for certain district courts in Texas and California.",
+        "section": "Long title"
+      }
+    },
+    {
+      "bill": "S. 307",
+      "roll": 284,
+      "name": "Prison Staff Safety Enhancement Act",
+      "reach": "group",
+      "tags": [
+        "work:government"
+      ],
+      "answer": {
+        "text": "This law tells the Bureau of Prisons to carry out inspector general steps on sexual harassment and sexual assault of staff.",
+        "quote": "Not later than 90 days after the date of enactment of this Act, the Bureau shall fully implement each recommendation in the report released by the Inspector General in 2023 titled \"Evaluation of the Federal Bureau of Prisons' Efforts to Address Sexual Harassment and Sexual Assault Committed by Inmates Toward Staff\".",
+        "section": "Section 3"
+      },
+      "effects": [
+        {
+          "tag": "work:government",
+          "text": "If you work in a federal prison, this law may change how the Bureau tracks and responds to sexual harassment and sexual assault of staff.",
+          "quote": "To address sexual harassment and sexual assault of Bureau of Prisons staff in prisons, and for other purposes.",
+          "section": "Long title"
+        }
+      ],
+      "why": {
+        "text": "Congress found that inmate-on-staff sexual harassment and sexual assault is widespread.",
+        "quote": "The Inspector General report examined all sanctioned inmate sexual incidents in the Bureau of Prisons (in this section referred to as the \"Bureau\") between fiscal years 2015 and 2021, and found that inmate-on-staff sexual harassment and sexual assault is widespread.",
+        "section": "Section 2"
+      },
+      "who": {
+        "text": "It covers Bureau of Prisons staff.",
+        "quote": "To address sexual harassment and sexual assault of Bureau of Prisons staff in prisons, and for other purposes.",
+        "section": "Long title"
+      },
+      "todo": {
+        "text": "The Bureau must fully implement each recommendation within 90 days after enactment.",
+        "quote": "Not later than 90 days after the date of enactment of this Act, the Bureau shall fully implement each recommendation in the report released by the Inspector General in 2023 titled \"Evaluation of the Federal Bureau of Prisons' Efforts to Address Sexual Harassment and Sexual Assault Committed by Inmates Toward Staff\".",
+        "section": "Section 3"
+      }
+    },
+    {
+      "bill": "S. 629",
+      "roll": 223,
+      "name": "Emergency Conservation Program Improvement Act of 2025",
+      "reach": "group",
+      "tags": [
+        "work:farming"
+      ],
+      "answer": {
+        "text": "This law lets farm producers get some emergency conservation money before they finish the repair work.",
+        "quote": "with respect to a payment to the agricultural producer for a replacement, 75 percent of the cost of the replacement, as determined by the Secretary;",
+        "section": "Section 2"
+      },
+      "effects": [
+        {
+          "tag": "work:farming",
+          "text": "If you farm or ranch, you may be able to get 75 percent of a replacement cost before the work is done.",
+          "quote": "with respect to a payment to the agricultural producer for a replacement, 75 percent of the cost of the replacement, as determined by the Secretary;",
+          "section": "Section 2"
+        }
+      ],
+      "changes": {
+        "text": "It also covers other emergency measures to replace or restore farmland or conservation structures.",
+        "quote": "or for other emergency measures to replace or restore farmland or conservation structures requiring an immediate response (as determined by the Secretary),",
+        "section": "Section 2"
+      },
+      "who": {
+        "text": "It is aimed at agricultural producers who need emergency conservation funds.",
+        "quote": "To amend the Agricultural Credit Act of 1978 to remove barriers to agricultural producers in accessing funds to carry out emergency measures under the emergency conservation program, and for other purposes.",
+        "section": "Long title"
+      },
+      "costs": {
+        "text": "A producer may receive 50 percent of a repair or restoration cost before the work.",
+        "quote": "with respect to a payment to the agricultural producer for a repair or restoration, 50 percent of the cost of the repair or restoration, as determined by the Secretary.",
+        "section": "Section 2"
+      }
+    },
+    {
+      "bill": "S. 2",
+      "roll": 214,
+      "name": "Secure America Act",
+      "reach": "general",
+      "tags": [
+        "work:government"
+      ],
+      "answer": {
+        "text": "One part of this law gives $9,550,000,000 to hire, pay, train, and equip Border Patrol agents and support staff.",
+        "quote": "there is appropriated to the Commissioner of U.S. Customs and Border Protection for fiscal year 2026, out of any money in the Treasury not otherwise appropriated, $9,550,000,000, to remain available until September 30, 2029, to hire, pay, train, and equip Border Patrol agents and Border Patrol support personnel to conduct functions other than immigration enforcement and customs functions.",
+        "section": "Section 101"
+      },
+      "effects": [
+        {
+          "tag": "work:government",
+          "text": "If you work in federal border or immigration agencies, this law may fund more hiring, pay, training, and equipment.",
+          "quote": "to hire, pay, train, and equip Border Patrol agents and Border Patrol support personnel to conduct functions other than immigration enforcement and customs functions.",
+          "section": "Section 101"
+        }
+      ],
+      "changes": {
+        "text": "The money stays available until September 30, 2029.",
+        "quote": "$9,550,000,000, to remain available until September 30, 2029, to hire, pay, train, and equip Border Patrol agents and Border Patrol support personnel",
+        "section": "Section 101"
+      },
+      "who": {
+        "text": "This part funds Border Patrol agents and Border Patrol support personnel.",
+        "quote": "to hire, pay, train, and equip Border Patrol agents and Border Patrol support personnel to conduct functions other than immigration enforcement and customs functions.",
+        "section": "Section 101"
+      }
+    },
+    {
+      "bill": "S. 284",
+      "roll": 335,
+      "name": "Congressional Award Program Reauthorization Act",
+      "reach": "group",
+      "tags": [],
+      "answer": {
+        "text": "This law extends the Congressional Award program through October 1, 2028.",
+        "quote": "Section 108 of the Congressional Award Act ( 2 U.S.C. 808 ) is amended by striking \" October 1, 2023 \" and inserting \" October 1, 2028 \".",
+        "section": "Section 2"
+      },
+      "changes": {
+        "text": "It replaces the old end date of October 1, 2023 with October 1, 2028.",
+        "quote": "Section 108 of the Congressional Award Act ( 2 U.S.C. 808 ) is amended by striking \" October 1, 2023 \" and inserting \" October 1, 2028 \".",
+        "section": "Section 2"
+      },
+      "effective": {
+        "text": "The change takes effect as if enacted on October 1, 2023.",
+        "quote": "The amendment made by subsection (a) shall take effect as if enacted on October 1, 2023.",
+        "section": "Section 2",
+        "date": "2023-10-01"
+      }
+    },
+    {
+      "bill": "S. 1071",
+      "roll": 320,
+      "name": "National Defense Authorization Act for Fiscal Year 2026",
+      "reach": "general",
+      "tags": [
+        "work:military"
+      ],
+      "answer": {
+        "text": "One part of this law requires the Secretary of Veterans Affairs to disinter the remains of Fernando V. Cota from Fort Sam Houston National Cemetery, Texas.",
+        "quote": "Not later than one year after the date of the enactment of this Act, the Secretary of Veterans Affairs shall disinter the remains of Fernando V. Cota from Fort Sam Houston National Cemetery, Texas.",
+        "section": "Section 8806"
+      },
+      "effects": [
+        {
+          "tag": "work:military",
+          "text": "If you serve in the military, this defense law may apply to you, but this page only checks the part quoted here.",
+          "quote": "This Act may be cited as the \" National Defense Authorization Act for Fiscal Year 2026 \".",
+          "section": "Section 1"
+        }
+      ],
+      "changes": {
+        "text": "The Secretary may not do that until after notifying the next of kin.",
+        "quote": "The Secretary of Veterans Affairs may not carry out subsection (a) until after notifying the next of kin of Fernando V. Cota.",
+        "section": "Section 8806"
+      },
+      "who": {
+        "text": "This part names Fernando V. Cota and the next of kin.",
+        "quote": "the Secretary of Veterans Affairs shall disinter the remains of Fernando V. Cota from Fort Sam Houston National Cemetery, Texas.",
+        "section": "Section 8806"
+      },
+      "todo": {
+        "text": "The Secretary of Veterans Affairs must act not later than one year after enactment.",
+        "quote": "Not later than one year after the date of the enactment of this Act, the Secretary of Veterans Affairs shall disinter the remains of Fernando V. Cota from Fort Sam Houston National Cemetery, Texas.",
+        "section": "Section 8806"
+      }
+    },
+    {
+      "bill": "S. 356",
+      "roll": 315,
+      "name": "Secure Rural Schools Reauthorization Act of 2025",
+      "reach": "place",
+      "tags": [],
+      "answer": {
+        "text": "This law extends Secure Rural Schools payments by changing the year 2023 to 2026.",
+        "quote": "in subsections (a) and (b), by striking \" 2023 \" each place it appears and inserting \" 2026 \";",
+        "section": "Section 2"
+      },
+      "changes": {
+        "text": "It changes the year 2023 to 2026 in those payment rules.",
+        "quote": "in subsections (a) and (b), by striking \" 2023 \" each place it appears and inserting \" 2026 \";",
+        "section": "Section 2"
+      },
+      "who": {
+        "text": "It covers states and counties containing federal land.",
+        "quote": "Secure Payments for States and Counties Containing Federal Land",
+        "section": "Section 2"
+      },
+      "todo": {
+        "text": "The Treasury must make fiscal year 2024 and 2025 payments within 45 days after enactment of that subsection.",
+        "quote": "Not later than 45 days after the date of enactment of this subsection, the Secretary of the Treasury shall make all payments under this title for each of fiscal years 2024 and 2025.",
+        "section": "Section 2"
+      }
+    },
+    {
+      "bill": "S.J.Res. 80",
+      "roll": 296,
+      "reach": "place",
+      "tags": [],
+      "answer": {
+        "text": "This law cancels a Bureau of Land Management plan for the National Petroleum Reserve in Alaska.",
+        "quote": "That Congress disapproves the rule submitted by the Bureau of Land Management relating to \"National Petroleum Reserve in Alaska Integrated Activity Plan Record of Decision\" (issued April 25, 2022, as a record of decision, and a letter of opinion from the Government Accountability Office dated July 24, 2025, printed in the Congressional Record on July 28, 2025, on pages S4768–S4770, concluding that such record of decision is a rule under the Congressional Review Act), and such rule shall have no force or effect.",
+        "section": "Resolved clause"
+      },
+      "changes": {
+        "text": "The disapproved rule has no force or effect.",
+        "quote": "and such rule shall have no force or effect.",
+        "section": "Resolved clause"
+      },
+      "who": {
+        "text": "It concerns the National Petroleum Reserve in Alaska.",
+        "quote": "National Petroleum Reserve in Alaska Integrated Activity Plan Record of Decision",
+        "section": "Resolved clause"
+      }
+    },
+    {
+      "bill": "H.J.Res. 131",
+      "roll": 295,
+      "reach": "place",
+      "tags": [],
+      "answer": {
+        "text": "This law cancels a Bureau of Land Management leasing plan for the Coastal Plain.",
+        "quote": "That Congress disapproves the rule submitted by the Bureau of Land Management relating to \"Coastal Plain Oil and Gas Leasing Program Record of Decision\" (issued December 9, 2024, as a record of decision, and a letter of opinion from the Government Accountability Office dated August 25, 2025, printed in the Congressional Record on September 2, 2025, on pages S5557–S5560, concluding that such record of decision is a rule under the Congressional Review Act), and such rule shall have no force or effect.",
+        "section": "Resolved clause"
+      },
+      "changes": {
+        "text": "The disapproved rule has no force or effect.",
+        "quote": "and such rule shall have no force or effect.",
+        "section": "Resolved clause"
+      },
+      "who": {
+        "text": "It concerns the Coastal Plain oil and gas leasing program.",
+        "quote": "Coastal Plain Oil and Gas Leasing Program Record of Decision",
+        "section": "Resolved clause"
+      }
+    }
+  ]
+}

@@ -18,8 +18,8 @@
     "votingAdvice": "I can't compare viewpoints or tell you who to support. Based on public FEC records, THE VOTE lists FEC Form 2 filings. Ask about a race, candidate, or filing and I will cite that record."
   },
   "privacy": [
-    "Your county, follows and alert choices stay in this browser.",
-    "We never ask for your address and never sell personal information or use it for advertising.",
+    "Your county, follows, alert choices and optional Affects Me household details stay in this browser.",
+    "On Affects Me, a street address goes through our server to the U.S. Census Bureau for matching. We do not save it. Household details stay under tv-affects for 90 days. We never sell personal information or use it for advertising.",
     "GoatCounter counts page views without cookies.",
     {
       "msg": "We record an approximate city from your IP address, then discard the address. We use no cookies for this.",
