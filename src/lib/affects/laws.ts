@@ -1,7 +1,6 @@
 import profiles from "../../../data/ky-profiles.json";
 import notesFile from "../../../data/affects-me-notes.json";
 import officeholders from "../../../data/ky-congressional-officeholders.json";
-import { dayLabel } from "../client-core";
 import type { Action, Claim, DetailTag, Note, NotesFile, Row, Stage } from "./types";
 
 type VoteRow = {
@@ -132,8 +131,4 @@ export function buildAffectsActions(): Action[] {
       noted: Boolean(note),
     };
   });
-}
-
-export function signedLabel(date: string): string {
-  return `Signed into law ${dayLabel(date)}`;
 }

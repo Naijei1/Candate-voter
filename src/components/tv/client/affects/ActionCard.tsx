@@ -25,7 +25,8 @@ function voteLine(action: Action, place: AffectsPlace | null): string {
   if (place.state !== "KY") return "House votes for this state are not in our records here.";
   const districts = place.areas.congress;
   if (place.missing.includes("congress")) return "Could not confirm";
-  if (districts.length !== 1) return "This ZIP touches more than one House district. Add your street address to confirm yours.";
+  if (districts.length === 0) return "Could not confirm";
+  if (districts.length > 1) return "This ZIP touches more than one House district. Add your street address to confirm yours.";
   const number = districts[0]?.number ?? String(Number(districts[0]?.id.slice(-2) ?? ""));
   if (number === "4") return "We do not have the District 4 member's vote.";
   const row = action.votes[number];

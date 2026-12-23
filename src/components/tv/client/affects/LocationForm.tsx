@@ -20,13 +20,17 @@ export function locationMessage(result: PlaceResult | null, pending: boolean): s
     if (result.reason === "not-found") return "Census has no map area for that ZIP. Some ZIPs serve only PO boxes. Try the ZIP where you live.";
     return "The Census lookup is not responding. Try again in a few minutes.";
   }
-  if (result.note === "address-not-found") return "We could not match that address. These results use your ZIP only.";
-  if (result.note === "address-ambiguous") return "That address matched more than one place. Add a direction or street type, such as N or Ave.";
-  if (result.note === "address-unavailable") return "The address lookup is not responding. These results use your ZIP only.";
-  if (result.place.precision === "address") return "Confirmed by street address.";
+  const outside = result.place.state !== "KY" ? ` Federal laws below apply in ${stateName(result.place.state)}. We do not have local links or House votes for ${stateName(result.place.state)} here.` : "";
+  if (result.note === "address-not-found") return `We could not match that address. These results use your ZIP only.${outside}`;
+  if (result.note === "address-ambiguous") return `That address matched more than one place. Add a direction or street type, such as N or Ave.${outside}`;
+  if (result.note === "address-unavailable") return `The address lookup is not responding. These results use your ZIP only.${outside}`;
+  if (result.place.state !== "KY") return `Federal laws below apply in ${stateName(result.place.state)}. We do not have local links or House votes for ${stateName(result.place.state)} here.`;
+  if (result.place.precision === "address") {
+    if (result.place.missing.length) return "Some areas could not be confirmed from that address.";
+    return "Confirmed by street address.";
+  }
   const multi = AREA_KINDS.some((kind) => result.place.areas[kind].length > 1);
   if (multi) return `ZIP ${result.place.zip} touches more than one district. Add your street address to confirm yours.`;
-  if (result.place.state !== "KY") return `Federal laws below apply in ${stateName(result.place.state)}. We do not have local links or House votes for ${stateName(result.place.state)} here.`;
   return `Results for ZIP ${result.place.zip}.`;
 }
 
@@ -67,10 +71,7 @@ export function LocationForm({
             {pending ? "Looking…" : "Show my results"}
           </Button>
         </form>
-        <p className="sr" aria-live="polite">
-          {message}
-        </p>
-        {message && !pending ? <p>{message}</p> : null}
+        {message && !pending ? <p aria-live="polite">{message}</p> : pending ? <p className="sr" aria-live="polite">{message}</p> : null}
       </div>
       {place ? (
         <div className="cells aff-areas">

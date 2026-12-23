@@ -27,7 +27,7 @@ export type Action = {
   bill: string;
   lawNumber?: string;
   answer?: string;
-  reach?: "general" | "group" | "place";
+  reach?: "general" | "group" | "place" | "narrow";
   tags: DetailTag[];
   effects: { tag: DetailTag; text: string }[];
   rows: Row[];
@@ -44,7 +44,7 @@ export type Note = {
   bill: string;
   roll: number;
   name?: string;
-  reach: "general" | "group" | "place";
+  reach: "general" | "group" | "place" | "narrow";
   tags: DetailTag[];
   answer: Claim;
   effects?: (Claim & { tag: DetailTag })[];

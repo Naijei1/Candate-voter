@@ -134,6 +134,15 @@ async function lookupZip(zip: string, fetchImpl: typeof fetch, signal: AbortSign
   return place;
 }
 
+const ADDRESS_LAYERS: Record<AreaKind, RegExp> = {
+  county: /Counties$/,
+  city: /Incorporated Places$/,
+  school: /Unified School Districts$/,
+  stateSenate: /State Legislative Districts - Upper$/,
+  stateHouse: /State Legislative Districts - Lower$/,
+  congress: /Congressional Districts$/,
+};
+
 function geoRows(geographies: Record<string, unknown>, suffix: RegExp): Area[] {
   const rows: Area[] = [];
   for (const [name, value] of Object.entries(geographies)) {
@@ -146,6 +155,10 @@ function geoRows(geographies: Record<string, unknown>, suffix: RegExp): Area[] {
     }
   }
   return rows;
+}
+
+function layerPresent(geographies: Record<string, unknown>, suffix: RegExp): boolean {
+  return Object.keys(geographies).some((name) => suffix.test(name));
 }
 
 function sameAreas(a: Area[], b: Area[]): boolean {
@@ -178,24 +191,24 @@ export async function censusAddressPlaces(street: string, zip: string, fetchImpl
       const stateRows = geoRows(geographies, /States$/);
       const fips = stateRows[0]?.id?.padStart(2, "0") ?? "";
       const postal = FIPS_TO_POSTAL[fips] ?? "";
-      return {
-        state: postal,
-        areas: {
-          county: geoRows(geographies, /Counties$/),
-          city: geoRows(geographies, /Incorporated Places$/),
-          school: geoRows(geographies, /Unified School Districts$/),
-          stateSenate: geoRows(geographies, /State Legislative Districts - Upper$/),
-          stateHouse: geoRows(geographies, /State Legislative Districts - Lower$/),
-          congress: geoRows(geographies, /Congressional Districts$/),
-        } satisfies Record<AreaKind, Area[]>,
-      };
+      const areas = emptyAreas();
+      const missing: AreaKind[] = [];
+      for (const kind of AREA_KINDS) {
+        if (!layerPresent(geographies, ADDRESS_LAYERS[kind])) {
+          missing.push(kind);
+          continue;
+        }
+        areas[kind] = geoRows(geographies, ADDRESS_LAYERS[kind]);
+        if (kind !== "city" && areas[kind].length === 0) missing.push(kind);
+      }
+      return { state: postal, areas, missing };
     });
     const first = parsed[0];
     if (!first?.state) return { ok: false, reason: "not-found" };
-    if (parsed.some((row) => row.state !== first.state || AREA_KINDS.some((kind) => !sameAreas(row.areas[kind], first.areas[kind])))) {
+    if (parsed.some((row) => row.state !== first.state || AREA_KINDS.some((kind) => !sameAreas(row.areas[kind], first.areas[kind])) || row.missing.join() !== first.missing.join())) {
       return { ok: false, reason: "ambiguous" };
     }
-    return { ok: true, place: { zip, state: first.state, precision: "address", areas: first.areas, missing: [] } };
+    return { ok: true, place: { zip, state: first.state, precision: "address", areas: first.areas, missing: first.missing } };
   } catch {
     return { ok: false, reason: "unavailable" };
   }

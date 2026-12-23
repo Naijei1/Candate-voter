@@ -31,17 +31,34 @@ function isHousehold(value: unknown): value is Household {
   return true;
 }
 
-export function readAffects(now = Date.now(), store: Pick<Storage, "getItem"> | null = typeof localStorage === "undefined" ? null : localStorage): AffectsSaved | null {
+function dropAffects(store: Pick<Storage, "removeItem">) {
+  try {
+    store.removeItem(AFFECTS_KEY);
+  } catch {
+  }
+}
+
+export function readAffects(now = Date.now(), store: Pick<Storage, "getItem" | "removeItem"> | null = typeof localStorage === "undefined" ? null : localStorage): AffectsSaved | null {
   if (!store) return null;
   try {
     const raw = store.getItem(AFFECTS_KEY);
     if (!raw) return null;
     const value = JSON.parse(raw) as AffectsSaved;
-    if (!value || value.v !== 1 || typeof value.t !== "number" || now - value.t >= AFFECTS_TTL_MS) return null;
-    if (value.place != null && !isPlace(value.place)) return null;
-    if (!isHousehold(value.household ?? {})) return null;
+    if (!value || value.v !== 1 || typeof value.t !== "number" || now - value.t >= AFFECTS_TTL_MS) {
+      dropAffects(store);
+      return null;
+    }
+    if (value.place != null && !isPlace(value.place)) {
+      dropAffects(store);
+      return null;
+    }
+    if (!isHousehold(value.household ?? {})) {
+      dropAffects(store);
+      return null;
+    }
     return { v: 1, t: value.t, place: value.place ?? null, household: value.household ?? {} };
   } catch {
+    dropAffects(store);
     return null;
   }
 }

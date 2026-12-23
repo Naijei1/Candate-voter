@@ -5,8 +5,11 @@ import test from "node:test";
 import React, { type ReactNode } from "react";
 import { renderToPipeableStream } from "react-dom/server";
 import { ActionCard, StageBadge } from "../src/components/tv/client/affects/ActionCard";
+import { Coverage } from "../src/components/tv/client/affects/Coverage";
+import { locationMessage } from "../src/components/tv/client/affects/LocationForm";
 import { censusAddressPlaces, censusZipPlaces, clearAffectsZipCache } from "../src/lib/affects/census";
-import { linkAffectsPlace, resolveAffectsPlace } from "../src/lib/affects/actions";
+import { resolveAffectsPlace } from "../src/lib/affects/actions";
+import { linkAffectsPlace } from "../src/lib/affects/links";
 import { buildAffectsActions, houseVoters, stageOf } from "../src/lib/affects/laws";
 import { rankActions } from "../src/lib/affects/rank";
 import { clearAffects, readAffects, writeAffects } from "../src/lib/affects/storage";
@@ -351,6 +354,7 @@ test("new files have no comments, radial blobs or yellow metal", () => {
     "src/lib/affects/census.ts",
     "src/lib/affects/laws.ts",
     "src/lib/affects/actions.ts",
+    "src/lib/affects/links.ts",
     "src/app/affects-me/AffectsView.tsx",
     "src/components/tv/client/affects/AffectsClient.tsx",
     "src/components/tv/client/affects/LocationForm.tsx",
@@ -387,4 +391,91 @@ test("homepage still renders What affects you and the ZIP finder", async () => {
 
 test("invalid ZIP is rejected before Census", async () => {
   equal((await resolveAffectsPlace({ zip: "42" })).ok, false);
+});
+
+test("expired and corrupted storage entries are removed", () => {
+  const memory = new Map<string, string>();
+  const store = {
+    getItem: (key: string) => memory.get(key) ?? null,
+    setItem: (key: string, value: string) => void memory.set(key, value),
+    removeItem: (key: string) => void memory.delete(key),
+  };
+  store.setItem("tv-affects", "{");
+  equal(readAffects(Date.now(), store), null);
+  equal(store.getItem("tv-affects"), null);
+  writeAffects({ place: null, household: { work: "farming" }, t: Date.now() - 91 * 864e5 }, store);
+  equal(readAffects(Date.now(), store), null);
+  equal(store.getItem("tv-affects"), null);
+});
+
+test("non-Kentucky local coverage does not promise official links", async () => {
+  const place: AffectsPlace = {
+    zip: "37203",
+    state: "TN",
+    precision: "zip",
+    missing: [],
+    areas: { county: [{ id: "1", name: "Davidson County" }], city: [], school: [], stateSenate: [], stateHouse: [], congress: [{ id: "4705", name: "Congressional District 5", number: "5" }] },
+  };
+  const markup = await html(React.createElement(Coverage, { place, level: "all" }));
+  match(markup, /We do not have local official links for /);
+  match(markup, /Tennessee/);
+  doesNotMatch(markup, /These official sites are where to look for them/);
+  doesNotMatch(markup, /Add your street address to see official links/);
+  match(locationMessage({ ok: true, place }, false), /We do not have local links or House votes for Tennessee here/);
+  match(locationMessage({ ok: true, place: { ...place, precision: "address" } }, false), /We do not have local links or House votes for Tennessee here/);
+});
+
+test("address lookup marks absent geography layers as missing", async () => {
+  const body = bentonAddress();
+  delete (body.result.addressMatches[0]!.geographies as Record<string, unknown>)["Unified School Districts"];
+  const fetchImpl = (async () => jsonResponse(body)) as typeof fetch;
+  const result = await censusAddressPlaces("100 Main Street", "42025", fetchImpl);
+  equal(result.ok, true);
+  if (!result.ok) return;
+  ok(result.place.missing.includes("school"));
+  equal(result.place.areas.school.length, 0);
+  match(locationMessage({ ok: true, place: result.place }, false), /Some areas could not be confirmed/);
+  doesNotMatch(locationMessage({ ok: true, place: result.place }, false), /Confirmed by street address/);
+  const empty = bentonAddress();
+  (empty.result.addressMatches[0]!.geographies as Record<string, unknown>)["Unified School Districts"] = [];
+  const emptyResult = await censusAddressPlaces("100 Main Street", "42025", (async () => jsonResponse(empty)) as typeof fetch);
+  equal(emptyResult.ok, true);
+  if (!emptyResult.ok) return;
+  ok(emptyResult.place.missing.includes("school"));
+  doesNotMatch(locationMessage({ ok: true, place: emptyResult.place }, false), /Confirmed by street address/);
+});
+
+test("S. 1071 stays narrow and agency duties stay off reader rows", () => {
+  const note = notes.notes.find((row) => row.bill === "S. 1071");
+  ok(note);
+  equal(note!.reach, "narrow");
+  equal(note!.tags.length, 0);
+  equal(note!.effects, undefined);
+  equal(note!.todo, undefined);
+  equal(notes.notes.find((row) => row.bill === "S. 307")?.todo, undefined);
+  equal(notes.notes.find((row) => row.bill === "S. 356")?.todo, undefined);
+  match(notes.notes.find((row) => row.bill === "S. 2")?.effects?.[0]?.text ?? "", /other than immigration enforcement and customs functions/);
+  match(notes.notes.find((row) => row.bill === "S. 307")?.why?.text ?? "", /Inspector General report found/);
+  doesNotMatch(JSON.stringify(notes), /tracks and responds/);
+  doesNotMatch(JSON.stringify(notes), /Congress found/);
+  const farm = notes.notes.find((row) => row.bill === "S. 629");
+  match(farm?.answer.quote ?? "", /before the agricultural producer carries out/);
+  const signed = Object.values(profiles.candidates).flatMap((person) => person.votes ?? []).find((vote) => vote.bill === "S. 2403");
+  equal(notes.notes.find((row) => row.bill === "S. 2403")?.effective?.date, signed?.lawSigned);
+  equal(signed?.lawSigned, "2026-10-15");
+  equal(buildAffectsActions().find((row) => row.bill === "S. 2403")?.stage, "effect");
+});
+
+test("zero House districts do not claim a split ZIP", async () => {
+  const action = buildAffectsActions()[0]!;
+  const place: AffectsPlace = {
+    zip: "42025",
+    state: "KY",
+    precision: "zip",
+    missing: [],
+    areas: { county: [], city: [], school: [], stateSenate: [], stateHouse: [], congress: [] },
+  };
+  const markup = await html(React.createElement(ActionCard, { action, household: {}, place }));
+  match(markup, /Could not confirm/);
+  doesNotMatch(markup, /more than one House district/);
 });

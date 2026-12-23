@@ -22,8 +22,8 @@ export function Coverage({ place, level }: { place: AffectsPlace | null; level: 
         <article className="frame">
           <div className="frame-b grid gap-3">
             <h3>Local decisions</h3>
-            <p>We do not have ordinances, resolutions, budgets or school board decisions yet. These official sites are where to look for them.</p>
-            {confirmed.length ? (
+            <p>We do not have ordinances, resolutions, budgets or school board decisions yet.{kentucky ? " These official sites are where to look for them." : ""}</p>
+            {kentucky && confirmed.length ? (
               <ul className="grid gap-2">
                 {confirmed.map((area) => (
                   <li key={area.id}>
@@ -31,8 +31,10 @@ export function Coverage({ place, level }: { place: AffectsPlace | null; level: 
                   </li>
                 ))}
               </ul>
-            ) : (
+            ) : kentucky ? (
               <p>Add your street address to see official links for your area.</p>
+            ) : (
+              <p>We do not have local official links for {place ? stateName(place.state) : "this state"} here.</p>
             )}
             {countyName && kentucky ? <TextLink href={`/local/${countySlug(countyName)}`}>All local offices in {countyName} County</TextLink> : null}
           </div>

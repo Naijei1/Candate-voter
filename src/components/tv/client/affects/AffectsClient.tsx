@@ -10,7 +10,7 @@ import type { Action, DetailKey, Household, Level, PlaceResult } from "@/lib/aff
 import { ActionCard } from "./ActionCard";
 import { Coverage } from "./Coverage";
 import { HouseholdForm } from "./HouseholdForm";
-import { LocationForm } from "./LocationForm";
+import { LocationForm, locationMessage } from "./LocationForm";
 
 export function AffectsClient({ actions, checkedOn }: { actions: Action[]; checkedOn: string }) {
   const [zip, setZip] = useState("");
@@ -20,7 +20,12 @@ export function AffectsClient({ actions, checkedOn }: { actions: Action[]; check
   const [pending, setPending] = useState(false);
   const [level, setLevel] = useState<"all" | Level>("all");
   const [live, setLive] = useState("");
+  const [stored, setStored] = useState(false);
   const ticket = useRef(0);
+  const householdRef = useRef(household);
+  const resultRef = useRef(result);
+  householdRef.current = household;
+  resultRef.current = result;
   const used = useMemo(() => usedDetails(actions), [actions]);
   const ranked = useMemo(() => rankActions(actions, household), [actions, household]);
   const shown = filterLevel(ranked, level);
@@ -34,11 +39,12 @@ export function AffectsClient({ actions, checkedOn }: { actions: Action[]; check
   };
   const place = result?.ok ? result.place : null;
   const savedCount = Object.values(household).filter(Boolean).length;
-  const canDelete = Boolean(zip || street || place || savedCount);
+  const canDelete = Boolean(stored || zip || street || place || savedCount);
 
   useEffect(() => {
     const saved = readAffects();
     if (!saved) return;
+    setStored(true);
     setHousehold(saved.household);
     if (saved.place) {
       setZip(saved.place.zip);
@@ -47,7 +53,9 @@ export function AffectsClient({ actions, checkedOn }: { actions: Action[]; check
   }, []);
 
   function persist(nextPlace: PlaceResult | null, nextHousehold: Household) {
-    writeAffects({ place: nextPlace?.ok ? nextPlace.place : null, household: nextHousehold });
+    const keep = nextPlace?.ok ? nextPlace.place : resultRef.current?.ok ? resultRef.current.place : null;
+    writeAffects({ place: keep, household: nextHousehold });
+    setStored(Boolean(keep || Object.values(nextHousehold).some(Boolean)));
   }
 
   async function lookup() {
@@ -56,28 +64,39 @@ export function AffectsClient({ actions, checkedOn }: { actions: Action[]; check
     const next = await resolveAffectsPlace({ zip, street: street.trim() || undefined }).catch(() => ({ ok: false as const, reason: "unavailable" as const }));
     if (mine !== ticket.current) return;
     setPending(false);
+    const prev = resultRef.current;
+    if (!next.ok && prev?.ok) {
+      setLive(locationMessage(next, false));
+      persist(prev, householdRef.current);
+      return;
+    }
     setResult(next);
-    persist(next, household);
+    persist(next, householdRef.current);
   }
 
   function changeDetail(key: DetailKey, value: string) {
-    const next = { ...household };
+    const next = { ...householdRef.current };
     if (value) next[key] = value;
     else delete next[key];
+    householdRef.current = next;
     setHousehold(next);
-    persist(result, next);
+    persist(resultRef.current, next);
   }
 
   function wipe() {
     ticket.current += 1;
     clearAffects();
+    householdRef.current = {};
+    resultRef.current = null;
     setZip("");
     setStreet("");
     setHousehold({});
     setResult(null);
     setPending(false);
     setLevel("all");
+    setStored(false);
     setLive("Your details were deleted.");
+    document.getElementById("aff-zip")?.focus();
   }
 
   return (
@@ -88,7 +107,7 @@ export function AffectsClient({ actions, checkedOn }: { actions: Action[]; check
         <div className="frame">
           <div className="frame-b grid gap-3">
             <h2 id="aff-results-h">{place ? `Results for ZIP ${place.zip}` : "Recent federal laws"}</h2>
-            <p>10 federal laws on record. Local and state decisions are not in our records yet.</p>
+            <p>{actions.length} federal laws on record. Local and state decisions are not in our records yet.</p>
             <p>Laws that match your details come first, then laws with broad reach, then the newest.</p>
             <p className="muted">Records checked {dayLabel(checkedOn)}</p>
             <ChipGroup label="Show actions by level" wrap={false}>

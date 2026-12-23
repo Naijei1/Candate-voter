@@ -74,13 +74,13 @@
       "effects": [
         {
           "tag": "work:government",
-          "text": "If you work in a federal prison, this law may change how the Bureau tracks and responds to sexual harassment and sexual assault of staff.",
+          "text": "If you work in a federal prison, this law may address sexual harassment and sexual assault of Bureau of Prisons staff.",
           "quote": "To address sexual harassment and sexual assault of Bureau of Prisons staff in prisons, and for other purposes.",
           "section": "Long title"
         }
       ],
       "why": {
-        "text": "Congress found that inmate-on-staff sexual harassment and sexual assault is widespread.",
+        "text": "The Inspector General report found that inmate-on-staff sexual harassment and sexual assault is widespread.",
         "quote": "The Inspector General report examined all sanctioned inmate sexual incidents in the Bureau of Prisons (in this section referred to as the \"Bureau\") between fiscal years 2015 and 2021, and found that inmate-on-staff sexual harassment and sexual assault is widespread.",
         "section": "Section 2"
       },
@@ -88,11 +88,6 @@
         "text": "It covers Bureau of Prisons staff.",
         "quote": "To address sexual harassment and sexual assault of Bureau of Prisons staff in prisons, and for other purposes.",
         "section": "Long title"
-      },
-      "todo": {
-        "text": "The Bureau must fully implement each recommendation within 90 days after enactment.",
-        "quote": "Not later than 90 days after the date of enactment of this Act, the Bureau shall fully implement each recommendation in the report released by the Inspector General in 2023 titled \"Evaluation of the Federal Bureau of Prisons' Efforts to Address Sexual Harassment and Sexual Assault Committed by Inmates Toward Staff\".",
-        "section": "Section 3"
       }
     },
     {
@@ -104,15 +99,15 @@
         "work:farming"
       ],
       "answer": {
-        "text": "This law lets farm producers get some emergency conservation money before they finish the repair work.",
-        "quote": "with respect to a payment to the agricultural producer for a replacement, 75 percent of the cost of the replacement, as determined by the Secretary;",
+        "text": "This law lets a farm producer receive a payment before the repair, replacement, or restoration is carried out.",
+        "quote": "option of receiving, before the agricultural producer carries out the repair, replacement, or restoration",
         "section": "Section 2"
       },
       "effects": [
         {
           "tag": "work:farming",
-          "text": "If you farm or ranch, you may be able to get 75 percent of a replacement cost before the work is done.",
-          "quote": "with respect to a payment to the agricultural producer for a replacement, 75 percent of the cost of the replacement, as determined by the Secretary;",
+          "text": "If you farm or ranch, you may receive 75 percent of a replacement cost before the repair, replacement, or restoration is carried out.",
+          "quote": "option of receiving, before the agricultural producer carries out the repair, replacement, or restoration— \"(A) with respect to a payment to the agricultural producer for a replacement, 75 percent of the cost of the replacement, as determined by the Secretary;",
           "section": "Section 2"
         }
       ],
@@ -127,8 +122,8 @@
         "section": "Long title"
       },
       "costs": {
-        "text": "A producer may receive 50 percent of a repair or restoration cost before the work.",
-        "quote": "with respect to a payment to the agricultural producer for a repair or restoration, 50 percent of the cost of the repair or restoration, as determined by the Secretary.",
+        "text": "A producer may receive 50 percent of a repair or restoration cost before the repair, replacement, or restoration is carried out.",
+        "quote": "option of receiving, before the agricultural producer carries out the repair, replacement, or restoration— \"(A) with respect to a payment to the agricultural producer for a replacement, 75 percent of the cost of the replacement, as determined by the Secretary; and \"(B) with respect to a payment to the agricultural producer for a repair or restoration, 50 percent of the cost of the repair or restoration, as determined by the Secretary.",
         "section": "Section 2"
       }
     },
@@ -148,7 +143,7 @@
       "effects": [
         {
           "tag": "work:government",
-          "text": "If you work in federal border or immigration agencies, this law may fund more hiring, pay, training, and equipment.",
+          "text": "If you work as a Border Patrol agent or support staff, this law may fund hiring, pay, training, and equipment for functions other than immigration enforcement and customs functions.",
           "quote": "to hire, pay, train, and equip Border Patrol agents and Border Patrol support personnel to conduct functions other than immigration enforcement and customs functions.",
           "section": "Section 101"
         }
@@ -191,23 +186,13 @@
       "bill": "S. 1071",
       "roll": 320,
       "name": "National Defense Authorization Act for Fiscal Year 2026",
-      "reach": "general",
-      "tags": [
-        "work:military"
-      ],
+      "reach": "narrow",
+      "tags": [],
       "answer": {
         "text": "One part of this law requires the Secretary of Veterans Affairs to disinter the remains of Fernando V. Cota from Fort Sam Houston National Cemetery, Texas.",
         "quote": "Not later than one year after the date of the enactment of this Act, the Secretary of Veterans Affairs shall disinter the remains of Fernando V. Cota from Fort Sam Houston National Cemetery, Texas.",
         "section": "Section 8806"
       },
-      "effects": [
-        {
-          "tag": "work:military",
-          "text": "If you serve in the military, this defense law may apply to you, but this page only checks the part quoted here.",
-          "quote": "This Act may be cited as the \" National Defense Authorization Act for Fiscal Year 2026 \".",
-          "section": "Section 1"
-        }
-      ],
       "changes": {
         "text": "The Secretary may not do that until after notifying the next of kin.",
         "quote": "The Secretary of Veterans Affairs may not carry out subsection (a) until after notifying the next of kin of Fernando V. Cota.",
@@ -216,11 +201,6 @@
       "who": {
         "text": "This part names Fernando V. Cota and the next of kin.",
         "quote": "the Secretary of Veterans Affairs shall disinter the remains of Fernando V. Cota from Fort Sam Houston National Cemetery, Texas.",
-        "section": "Section 8806"
-      },
-      "todo": {
-        "text": "The Secretary of Veterans Affairs must act not later than one year after enactment.",
-        "quote": "Not later than one year after the date of the enactment of this Act, the Secretary of Veterans Affairs shall disinter the remains of Fernando V. Cota from Fort Sam Houston National Cemetery, Texas.",
         "section": "Section 8806"
       }
     },
@@ -243,11 +223,6 @@
       "who": {
         "text": "It covers states and counties containing federal land.",
         "quote": "Secure Payments for States and Counties Containing Federal Land",
-        "section": "Section 2"
-      },
-      "todo": {
-        "text": "The Treasury must make fiscal year 2024 and 2025 payments within 45 days after enactment of that subsection.",
-        "quote": "Not later than 45 days after the date of enactment of this subsection, the Secretary of the Treasury shall make all payments under this title for each of fiscal years 2024 and 2025.",
         "section": "Section 2"
       }
     },

@@ -692,7 +692,7 @@ dialog[open]::backdrop{opacity:1}
 @media (min-width: 768px) {
   .aff-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .aff-location { grid-template-columns: 160px minmax(0, 1fr) auto; align-items: start; }
-  .aff-location .ui-btn { width: auto; }
+  .aff-location .ui-btn { width: auto; margin-top: calc(14px * 1.55 + 6px); }
   .aff-areas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
