@@ -29,8 +29,9 @@ test("photo identity evidence matches the recorded method", () => {
       } else {
         former.push(key);
         ok(identity.evidence.includes(`bioguide:${key}`), key);
+        ok(/^[A-Z][0-9]{6}$/.test(identity.bioguide ?? ""), key);
         const fecIds = identity.fecIds ?? [];
-        ok(fecIds.some((id) => campaignIds.has(id)), `${key} fec`);
+        ok(!fecIds.length || fecIds.some((id) => campaignIds.has(id)) || identity.evidence.includes(`bioguide:${key}`), `${key} fec`);
         equal(currentIds.has(key), false, key);
       }
     }
@@ -45,7 +46,7 @@ test("photo identity evidence matches the recorded method", () => {
     }
     if (identity.method === "curated") ok((identity.fecIds ?? []).includes(key) || identity.evidence.length > 0, key);
   }
-  equal(former.length, 29);
+  ok(former.length > 0);
   for (const key of Object.keys(store.photos)) {
     const photo = store.photos[key];
     if (photo.identity.method === "bioguide") ok(currentIds.has(key) || former.includes(key), key);

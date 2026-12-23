@@ -8,7 +8,10 @@ import { PersonPortrait } from "../src/components/tv/PersonPortrait";
 import { RaceGuide } from "../src/app/races/[raceId]/RaceViews";
 import SourcesPage from "../src/app/sources/Sources";
 import { FederalState } from "../src/app/states/[state]/StateViews";
-import { allRaces } from "../src/lib/view";
+import OfficeholdersPage from "../src/app/officeholders/Officeholders";
+import { CandidateProfile } from "../src/app/candidates/[candidateId]/CandidateProfile";
+import { FederalRaceRow } from "../src/components/tv/RaceCard";
+import { allRaces, loadPerson, type FederalRecords } from "../src/lib/view";
 import { stateConfig, type FederalStateConfig } from "../src/lib/model";
 import { photoCredits } from "../src/lib/photos";
 
@@ -113,6 +116,47 @@ test("state pages keep portrait markup valid", async () => {
   ok(!figureInPhrasing(markup));
   ok(!nestedAnchors(markup));
   match(markup, /ppic/);
+});
+
+test("state district rows render a filer portrait without invalid markup", async () => {
+  const records: FederalRecords = {
+    status: "ok",
+    refreshedAt: null,
+    races: [{
+      raceId: "2026-house-NY-01",
+      office: "house",
+      district: "01",
+      title: "U.S. House District 1, New York",
+      sourceUrl: null,
+      empty: false,
+      candidates: [{ id: "H6NY00001", name: "Jane Marie Filer", party: "Democratic Party", writeIn: false, fecUrl: "https://www.fec.gov/data/candidate/H6NY00001/", photo: null }],
+    }],
+  };
+  const markup = renderToStaticMarkup(await FederalState({ state: stateConfig("NY") as FederalStateConfig, records }));
+  match(markup, /Jane Marie Filer/);
+  match(markup, /ppic/);
+  match(markup, /width:48px/);
+  match(markup, /height:60px/);
+  ok(!figureInPhrasing(markup));
+  ok(!nestedAnchors(markup));
+});
+
+test("officeholders, candidate profiles, and federal race rows keep portrait fallbacks", async () => {
+  const officeholders = renderToStaticMarkup(h(OfficeholdersPage));
+  match(officeholders, /Kathy Hochul/);
+  match(officeholders, /ppic/);
+  ok(!figureInPhrasing(officeholders));
+  ok(!nestedAnchors(officeholders));
+  const person = loadPerson("S6KY00286");
+  ok(person);
+  const profile = renderToStaticMarkup(await CandidateProfile({ person: person! }));
+  match(profile, /Portrait of Andy Barr/);
+  match(profile, /width="400"/);
+  match(profile, /height="500"/);
+  const row = renderToStaticMarkup(h(FederalRaceRow, { race: { raceId: "2026-house-NY-01", office: "house", district: "01", title: "U.S. House District 1, New York", sourceUrl: null, empty: false, candidates: [{ id: "H6NY00001", name: "Jane Marie Filer", party: "Democratic Party", writeIn: false, fecUrl: null, photo: null }] } }));
+  match(row, /Jane Marie Filer/);
+  match(row, /JF/);
+  match(row, /noimg/);
 });
 
 test("sources page links CC licenses and shows crop notes", async () => {

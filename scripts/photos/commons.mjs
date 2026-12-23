@@ -1,7 +1,13 @@
 import { classifyLicense, creditLine, stripHtml } from "./license.mjs";
 
 function fileTitle(value) {
-  const text = decodeURIComponent(String(value ?? "").replace(/^.*(?:Special:FilePath\/|\/wiki\/File:|File:)/i, ""));
+  let raw = String(value ?? "").trim();
+  try {
+    raw = decodeURIComponent(raw);
+  } catch {
+    raw = String(value ?? "").trim();
+  }
+  const text = raw.replace(/^.*(?:Special:FilePath\/|\/wiki\/File:|File:)/i, "");
   return text ? `File:${text.replace(/_/g, " ")}` : null;
 }
 

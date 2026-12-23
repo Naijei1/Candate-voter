@@ -43,9 +43,14 @@ function officeHolder(id: string): string | null {
   return governors.find((row) => row.state === gov[1])?.name ?? null;
 }
 
+function officeKey(id: string): boolean {
+  return /^(gov-|ky-)/.test(id);
+}
+
 function officeOk(id: string, row: PhotoRecord, name?: string): boolean {
-  if (row.identity.method !== "office") return true;
-  const holder = officeHolder(keyFor(id)) ?? officeHolder(id);
+  const canon = keyFor(id);
+  if (!officeKey(canon) && !officeKey(id)) return true;
+  const holder = officeHolder(canon) ?? officeHolder(id);
   if (!holder || !sameName(row.name, holder)) return false;
   return name == null || sameName(holder, name);
 }

@@ -7,9 +7,23 @@ export function readReviews(root) {
   return JSON.parse(readFileSync(path, "utf8"));
 }
 
+export function fileKey(value) {
+  let text = String(value ?? "").trim();
+  try {
+    text = decodeURIComponent(text);
+  } catch {
+    text = String(value ?? "").trim();
+  }
+  text = text.replace(/_/g, " ");
+  const tagged = /(?:Special:FilePath\/|\/wiki\/(?:File:)?|File:)(.+)$/i.exec(text);
+  return (tagged ? tagged[1] : text).replace(/^File:/i, "").trim().toLowerCase();
+}
+
 export function reviewFor(reviews, key, wikidata, file) {
+  const fileId = file ? fileKey(file) : "";
   const keys = [
     wikidata ? `${key}:${wikidata}` : null,
+    fileId ? `${key}:${fileId}` : null,
     file ? `${key}:${file}` : null,
     key,
   ].filter(Boolean);
@@ -17,8 +31,4 @@ export function reviewFor(reviews, key, wikidata, file) {
     if (reviews[id]) return { id, ...reviews[id] };
   }
   return null;
-}
-
-export function fileKey(value) {
-  return String(value ?? "").replace(/^.*(?:Special:FilePath\/|\/wiki\/|File:)/i, "").replace(/_/g, " ").toLowerCase();
 }

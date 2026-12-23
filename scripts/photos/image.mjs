@@ -22,7 +22,30 @@ function cropBox(width, height) {
 }
 
 async function encode(pipeline, width, height, quality) {
-  return pipeline.clone().resize(width, height, { fit: "fill" }).webp({ quality, effort: 4 }).toBuffer();
+  return pipeline.clone().resize(width, height, { fit: "cover", position: "centre" }).webp({ quality, effort: 4 }).toBuffer();
+}
+
+function boundedCrop(crop, width, height) {
+  if (!crop) return null;
+  const left = Math.round(Number(crop.left));
+  const top = Math.round(Number(crop.top));
+  const cropW = Math.round(Number(crop.width));
+  const cropH = Math.round(Number(crop.height));
+  if (![left, top, cropW, cropH].every(Number.isFinite)) return null;
+  if (left < 0 || top < 0 || cropW < 160 || cropH < 200) return null;
+  if (left + cropW > width || top + cropH > height) return null;
+  return { left, top, width: cropW, height: cropH };
+}
+
+function fourFive(crop) {
+  const target = 4 / 5;
+  if (Math.abs(crop.width / crop.height - target) < 0.01) return crop;
+  if (crop.width / crop.height > target) {
+    const nextW = Math.round(crop.height * target);
+    return { left: crop.left + Math.max(0, Math.round((crop.width - nextW) / 2)), top: crop.top, width: nextW, height: crop.height };
+  }
+  const nextH = Math.round(crop.width / target);
+  return { left: crop.left, top: crop.top, width: crop.width, height: Math.min(crop.height, nextH) };
 }
 
 export async function renderPortrait(buffer, key, quality = 72, cropOverride = null, cropWide = false) {
@@ -34,8 +57,11 @@ export async function renderPortrait(buffer, key, quality = 72, cropOverride = n
   const height = meta.height ?? 0;
   if (width < 160 || height < 200) return null;
   if (!cropOverride && !cropWide && isWide(width, height)) return { wide: true, hash, hash8 };
-  const crop = cropOverride ?? cropBox(width, height);
+  const raw = cropOverride ? boundedCrop(cropOverride, width, height) : cropBox(width, height);
+  if (!raw) return null;
+  const crop = fourFive(raw);
   if (crop.width < 160 || crop.height < 200) return null;
+  if (crop.left + crop.width > width || crop.top + crop.height > height) return null;
   const cropped = rotated.extract(crop);
   const smallBuf = await encode(cropped, 160, 200, quality);
   const fullOk = crop.width >= 320 && crop.height >= 400;

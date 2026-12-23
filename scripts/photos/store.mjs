@@ -63,6 +63,21 @@ function walk(dir) {
   });
 }
 
+export function dropPhotoFiles(root, store, photo) {
+  if (!photo || photo.locked) return;
+  const keep = new Set();
+  for (const row of Object.values(store.photos)) {
+    for (const href of [row.src, row.small]) {
+      if (href) keep.add(href);
+    }
+  }
+  for (const href of [photo.src, photo.small]) {
+    if (!href || keep.has(href) || href.includes("/photos/ky/")) continue;
+    const path = join(root, "public", href);
+    if (existsSync(path)) unlinkSync(path);
+  }
+}
+
 export function prunePhotos(root, store) {
   const keep = new Set();
   for (const photo of Object.values(store.photos)) {

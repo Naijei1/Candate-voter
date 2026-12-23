@@ -1,6 +1,6 @@
 import { SectionHead, ViewAll } from "@/components/blocks";
 import { Icon, TextLink, Crumbs, NextNote } from "@/components/ui"; import { PageHeader, StatGrid, wrapperClasses, Section, sectionClasses, SourceFooter } from "@/components/layout";
-import { KY_ELECTION_CALENDAR as calendar, KY_BALLOT_SOURCES, federalRecordsFor, allRaces, type RaceView } from "@/lib/view"; import { FollowButton } from "@/components/tv/client/Follow";
+import { KY_ELECTION_CALENDAR as calendar, KY_BALLOT_SOURCES, federalRecordsFor, allRaces, type FederalRecords, type RaceView } from "@/lib/view"; import { FollowButton } from "@/components/tv/client/Follow";
 import { CountyPicker, DistrictPicker, SenateMap, CountyJump } from "@/components/tv/client/StatePickers"; import { ReportButton } from "@/components/tv/client/Report";
 import { Tabs } from "@/components/tv/client/Tabs";
 import { ExtLink } from "@/components/tv/ExtLink";
@@ -74,8 +74,8 @@ export function CoveredState({ state }: { state: FullStateConfig; }) {
         <ol>{rows.map((row) => (<li key={row.label} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-2.5 border-b border-white/[0.06]"><time className="font-medium text-(--ink)" dateTime={row.date}>{longDayLabel(row.date)}</time><span className="text-(--ink-2)">{row.label}</span></li>))}</ol> <SourceFooter> Source:{" "}
           {[...new Map(rows.map((row) => [row.sourceUrl, row])).values()].map((row, index) => (<span key={row.sourceUrl}>{index ? "; " : ""}<ExtLink href={row.sourceUrl} icon>{row.sourceName === "KY State Board of Elections" ? `${row.sourceName} calendar` : row.sourceName}</ExtLink></span>))}</SourceFooter>
       </section> <CoveredRecords state={state} /> <p className={pageFClasses}><ReportButton><Icon name="flag" size="sm" />Report an error</ReportButton><TextLink href="/sources#coverage">Coverage status</TextLink></p></div> </>); }
-export async function FederalState({ state }: { state: FederalStateConfig; }) {
-  const code = state.code; const name = state.name; const outline = outlineMap(code); const delegation = delegationFor(code); const records = await federalRecordsFor(state);
+export async function FederalState({ state, records: given }: { state: FederalStateConfig; records?: FederalRecords }) {
+  const code = state.code; const name = state.name; const outline = outlineMap(code); const delegation = delegationFor(code); const records = given ?? await federalRecordsFor(state);
   const local = localOffices(code); const news = newsDirectory(code); const offices = (local?.offices ?? []).filter((office) => !office.onlyCounty); return (<> <div className={`${wrapperClasses} page-root`}>
     <Crumbs items={[{ href: "/", label: "Home" }, { href: "/states", label: "States" }, { label: name }]} /> <StateTitle code={code} name={name} />
     <p className="mt-4 muted">Members of Congress, FEC filings, local offices and news for {name}.</p> <div className="grid gap-8 mt-6"> {outline.districts.length ? (<div className="relative mt-6">
