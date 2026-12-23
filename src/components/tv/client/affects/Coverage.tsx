@@ -26,16 +26,19 @@ export function Coverage({ place, level }: { place: AffectsPlace | null; level: 
             <p>We do not have ordinances, resolutions, budgets or school board decisions yet.{linked.length ? " These official sites are where to look for them." : ""}</p>
             {!place ? (
               <p>Add your ZIP code to see official links for your area.</p>
-            ) : confirmed.length ? (
-              <ul className="grid gap-2">
-                {confirmed.map((area) => (
-                  <li key={area.id}>
-                    {area.href ? <ExtLink href={area.href}>{area.name}</ExtLink> : area.name}
-                  </li>
-                ))}
-              </ul>
             ) : (
-              <p>We could not confirm an official local link for this area.</p>
+              <>
+                {confirmed.length ? (
+                  <ul className="grid gap-2">
+                    {confirmed.map((area) => (
+                      <li key={area.id}>
+                        {area.href ? <ExtLink href={area.href}>{area.name}</ExtLink> : area.name}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                {linked.length === 0 ? <p>We could not confirm an official local link for this area.</p> : null}
+              </>
             )}
             {countyName && kentucky ? <TextLink href={`/local/${countySlug(countyName)}`}>All local offices in {countyName} County</TextLink> : null}
           </div>
