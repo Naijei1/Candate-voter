@@ -16,7 +16,7 @@ import { LocationForm } from "../src/components/tv/client/affects/LocationForm";
 import { linkAffectsPlace } from "../src/lib/affects/links";
 import type { AffectsPlace } from "../src/lib/affects/types";
 import { executeChatTool, postChat, type ChatDeps } from "../src/lib/chat";
-import { incomingSeats } from "../src/lib/officials";
+import { incomingSeats, loadGovernments, websiteHref } from "../src/lib/officials";
 import { createRateLimiter, MemoryVoterRepository } from "../src/lib/store";
 import { allPeople, federalRecordsFor, sourceDirectory } from "../src/lib/view";
 
@@ -284,6 +284,32 @@ test("local links work for one verified non-Kentucky fixture and ambiguous match
     areas: { ...ohioPlace.areas, county: [{ id: "22005", name: "Ascension Parish" }], city: [] },
   });
   match(parish.areas.county[0]?.href ?? "", /ascensionparish/);
+  const borough = await linkAffectsPlace({
+    ...ohioPlace,
+    zip: "99501",
+    state: "AK",
+    areas: { ...ohioPlace.areas, county: [{ id: "02013", name: "Aleutians East Borough" }], city: [] },
+  });
+  match(borough.areas.county[0]?.href ?? "", /aleutianseast/);
+  const guadalupe = await linkAffectsPlace({
+    ...ohioPlace,
+    zip: "78626",
+    state: "TX",
+    areas: { ...ohioPlace.areas, county: [{ id: "48187", name: "Guadalupe County" }], city: [] },
+  });
+  equal(guadalupe.areas.county[0]?.href, undefined);
+  doesNotMatch(guadalupe.areas.county[0]?.href ?? "", /county-clerk\.net|New%20Mexico|New Mexico/i);
+  const chittenden = await linkAffectsPlace({
+    ...ohioPlace,
+    zip: "05401",
+    state: "VT",
+    areas: { ...ohioPlace.areas, county: [{ id: "50007", name: "Chittenden County" }], city: [] },
+  });
+  equal(chittenden.areas.county[0]?.href, undefined);
+  doesNotMatch(chittenden.areas.county[0]?.href ?? "", /court\.co\.chittenden\.vt\.us/i);
+  equal(websiteHref("www.county-clerk.net/countyclerk.asp?state=New%20Mexico&county=Guadalupe", "TX"), null);
+  equal(websiteHref("court.co.chittenden.vt.us/superior/", "VT"), null);
+  match(websiteHref("www.franklincountyohio.gov", "OH") ?? "", /franklincountyohio/);
   const markup = renderToStaticMarkup(h(Coverage, { place: linked, level: "all" }));
   match(markup, /franklincountyohio/);
   match(markup, /columbus\.gov/);
@@ -297,4 +323,19 @@ test("local links work for one verified non-Kentucky fixture and ambiguous match
   const empty = renderToStaticMarkup(h(Coverage, { place: null, level: "all" }));
   match(empty, /Add your ZIP code to see official links for your area/);
   doesNotMatch(empty, /Kentucky General Assembly/);
+});
+
+test("each county-equivalent has at most one county government row", async () => {
+  for (const code of STATE_CODES) {
+    const pending = loadGovernments(code);
+    ok(pending, code);
+    const loaded = await pending!;
+    const category = loaded.file.categories.indexOf("county");
+    const counts = new Map<number, number>();
+    for (const row of loaded.file.rows) {
+      if (row[2] !== category || row[1] < 0) continue;
+      counts.set(row[1], (counts.get(row[1]) ?? 0) + 1);
+    }
+    for (const [index, count] of counts) equal(count, 1, `${code} ${loaded.file.counties[index]}`);
+  }
 });

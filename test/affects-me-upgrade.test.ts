@@ -423,10 +423,16 @@ test("non-Kentucky coverage asks for House votes and does not assume a ballot", 
   };
   const markup = await html(React.createElement(Coverage, { place, level: "all" }));
   match(markup, /Tennessee/);
+  match(markup, /Davidson County/);
+  match(markup, /We could not confirm an official local link for this area/);
   match(markup, /href="\/states\/tn#local"/);
   doesNotMatch(markup, /Kentucky General Assembly/);
   doesNotMatch(markup, /All local offices in /);
+  doesNotMatch(markup, /These official sites are where to look for them/);
   doesNotMatch(markup, /Add your street address to see official links/);
+  const ambiguous = await html(React.createElement(Coverage, { place: { ...place, areas: { ...place.areas, county: [{ id: "1", name: "Davidson County" }, { id: "2", name: "Williamson County" }] } }, level: "all" }));
+  match(ambiguous, /We could not confirm an official local link for this area/);
+  doesNotMatch(ambiguous, /These official sites are where to look for them/);
   match(locationMessage({ ok: true, place }, false), /Federal laws below apply in Tennessee. We do not have House votes for Tennessee here/);
   match(locationMessage({ ok: true, place: { ...place, precision: "address" } }, false), /Federal laws below apply in Tennessee. We do not have House votes for Tennessee here/);
   const form = await html(React.createElement(LocationForm, { zip: "37203", street: "", pending: false, result: { ok: true, place }, onZip() {}, onStreet() {}, onSubmit() {} }));

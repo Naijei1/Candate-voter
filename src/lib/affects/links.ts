@@ -1,4 +1,4 @@
-import { countyGovernment, loadGovernments, websiteHref, type LoadedState } from "../officials";
+import { loadGovernments, websiteHref, type LoadedState } from "../officials";
 import type { AffectsPlace, Area, AreaKind } from "./types";
 
 function directoryName(kind: AreaKind, censusName: string): string | null {
@@ -23,6 +23,17 @@ function countyKey(state: LoadedState, censusName: string): string | null {
   return hits.length === 1 ? hits[0]! : null;
 }
 
+function uniqueCountyHref(state: LoadedState, countyName: string | null): string | undefined {
+  if (!countyName) return undefined;
+  const index = state.file.counties.indexOf(countyName);
+  if (index < 0) return undefined;
+  const category = state.file.categories.indexOf("county");
+  const hits = state.file.rows.filter((row) => row[1] === index && row[2] === category);
+  if (hits.length !== 1) return undefined;
+  const site = hits[0]?.[6];
+  return site ? websiteHref(site, state.code) ?? undefined : undefined;
+}
+
 function matchHref(state: LoadedState, kind: AreaKind, area: Area, countyName: string | null): string | undefined {
   const want = directoryName(kind, area.name);
   if (want) {
@@ -37,15 +48,14 @@ function matchHref(state: LoadedState, kind: AreaKind, area: Area, countyName: s
     if (hits.length > 1) return undefined;
     if (hits.length === 1) {
       const site = hits[0]?.[6];
-      const href = site ? websiteHref(site) ?? undefined : undefined;
+      const href = site ? websiteHref(site, state.code) ?? undefined : undefined;
       if (href) return href;
     }
   } else if (kind !== "county") {
     return undefined;
   }
   if (kind !== "county") return undefined;
-  const key = countyName ?? countyKey(state, area.name);
-  return countyGovernment(state, key)?.website ?? undefined;
+  return uniqueCountyHref(state, countyName ?? countyKey(state, area.name));
 }
 
 export async function linkAffectsPlace(place: AffectsPlace): Promise<AffectsPlace> {
