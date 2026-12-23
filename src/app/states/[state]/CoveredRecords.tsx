@@ -6,7 +6,7 @@ import { MoneyFilter } from "@/components/tv/client/MoneyFilter";
 import { MoneyList } from "@/components/tv/money";
 import { memberByBioguide, delegationFor, type CongressMember } from "@/lib/officials";
 import { initials, partyInfo, newsDirectory, type FullStateConfig } from "@/lib/model";
-import { kyStatewide, type StatewideOfficial, allRaces, pacs, portraitFor } from "@/lib/view";
+import { kyStatewide, type StatewideOfficial, allRaces, kyBallot, pacs, portraitFor } from "@/lib/view";
 import { termLine } from "@/app/officeholders/Officeholders";
 import type { MemberDecor } from "@/components/tv/Delegation";
 
@@ -32,7 +32,7 @@ function statewideRow(person: StatewideOfficial): Row {
 }
 
 function memberDecor(member: CongressMember, races: ReturnType<typeof allRaces>, senators: readonly StatewideOfficial[]): MemberDecor {
-  const race = races.find((item) => item.people.some((person) => member.fecIds.includes(person.id))) ?? (member.office === "house" ? races.find((item) => item.office === "house" && Number(item.district) === member.district) : races.find((item) => item.office === "senate"));
+  const race = races.find((item) => kyBallot(item.raceId)?.people.some((person) => member.fecIds.some((id) => id === person.id || id === person.fecCandidateId || person.alsoFecIds.includes(id))));
   const senator = senators.find((person) => person.id === member.bioguide);
   return {
     photo: member.fecIds.map((id) => portraitFor(id)?.src).find(Boolean) ?? senator?.photo?.src ?? null,

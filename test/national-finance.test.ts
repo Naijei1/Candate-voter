@@ -12,7 +12,7 @@ const data = JSON.parse(readFileSync("data/us-fec-totals.json", "utf8")) as {
   through: string | null;
   barrThrough: string | null;
   totals: { receipts: number; disbursements: number; cash: number; campaigns: number };
-  campaigns: Array<{ candidateId: string; committeeId: string | null; state: string; office: string; receipts: number }>;
+  campaigns: Array<{ candidateId: string; committeeId: string; state: string; office: string; receipts: number }>;
   top: { senate: Array<{ candidateId: string; receipts: number; state: string }>; house: Array<{ candidateId: string; receipts: number; state: string }> };
 };
 
@@ -41,13 +41,17 @@ test("national finance keeps Senate rows only in 2026 Senate states", () => {
 
 test("national finance counts each principal committee once", () => {
   const seen = new Map<string, string>();
+  const ids = new Set(data.campaigns.map((row) => row.candidateId));
   for (const row of data.campaigns) {
-    ok(row.committeeId === null || /^C\d{8}$/.test(row.committeeId), row.candidateId);
-    if (!row.committeeId) continue;
+    ok(row.committeeId, row.candidateId);
+    match(row.committeeId, /^C\d{8}$/);
     equal(seen.has(row.committeeId), false, `${row.committeeId} ${seen.get(row.committeeId)} ${row.candidateId}`);
     seen.set(row.committeeId, row.candidateId);
   }
-  ok(seen.size > 0);
+  equal(seen.size, data.campaigns.length);
+  for (const [left, right] of [["H8NH01210", "S6NH00141"], ["H6FL06266", "S6FL00756"], ["H0KY06104", "S6KY00286"]]) {
+    equal(ids.has(left) && ids.has(right), false, `${left} ${right}`);
+  }
 });
 
 test("national finance helpers expose the stored totals and top lists", () => {
