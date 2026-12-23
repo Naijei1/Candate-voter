@@ -6,6 +6,7 @@ const STATES = new Set(["AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "G
 const SOURCE = "bulk";
 const BULK = "https://www.fec.gov/files/bulk-downloads/2026/weball26.zip";
 const CCL = "https://www.fec.gov/files/bulk-downloads/2026/ccl26.zip";
+const CN = "https://www.fec.gov/files/bulk-downloads/2026/cn26.zip";
 const OUT = resolve(import.meta.dirname, "..", "data", "us-fec-totals.json");
 const BARR = "S6KY00286";
 const CLASS_STATES = JSON.parse(readFileSync(resolve(import.meta.dirname, "..", "data", "states.json"), "utf8")).CLASS_STATES;
@@ -77,29 +78,52 @@ function principalLinks(text) {
     const [candidateId, year, , committeeId, , designation] = line.split("|");
     if (designation !== "P" || !candidateId || !committeeId) continue;
     if (candidateId[0] !== "H" && candidateId[0] !== "S") continue;
-    byCand.set(candidateId, { committeeId, electionYear: Number(year) });
+    byCand.set(candidateId, { committeeId, electionYear: Number(year), status: "" });
+  }
+  return byCand;
+}
+
+function candidateMaster(text) {
+  const byCand = new Map();
+  for (const line of text.split(/\n/).filter(Boolean)) {
+    const item = line.split("|");
+    const candidateId = String(item[0] ?? "");
+    const committeeId = String(item[9] ?? "");
+    if (!candidateId || (candidateId[0] !== "H" && candidateId[0] !== "S")) continue;
+    byCand.set(candidateId, { committeeId: committeeId || null, electionYear: Number(item[3]), status: String(item[8] ?? "") });
+  }
+  return byCand;
+}
+
+function committeeLinks(master, linkage) {
+  const byCand = new Map(linkage);
+  for (const [candidateId, row] of master) {
+    const prev = byCand.get(candidateId);
+    byCand.set(candidateId, {
+      committeeId: row.committeeId ?? prev?.committeeId ?? null,
+      electionYear: row.electionYear || prev?.electionYear || null,
+      status: row.status || prev?.status || "",
+    });
   }
   return byCand;
 }
 
 function rank(row) {
-  return (row.electionYear === 2026 ? 2 : 0) + (row.office === "H" || row.office === "S" ? 1 : 0);
+  return (row.electionYear === 2026 ? 4 : 0) + (row.status === "C" ? 2 : 0) + (row.office === "H" || row.office === "S" ? 1 : 0);
 }
 
 function dedupeCommittees(rows, links) {
   const groups = new Map();
-  const kept = [];
   for (const row of rows) {
     const link = links.get(row.candidateId);
-    const next = { ...row, committeeId: link?.committeeId ?? null, electionYear: link?.electionYear ?? null };
-    if (!next.committeeId) {
-      kept.push(next);
-      continue;
-    }
-    const list = groups.get(next.committeeId) ?? [];
+    const committeeId = link?.committeeId ?? null;
+    if (!committeeId) continue;
+    const next = { ...row, committeeId, electionYear: link?.electionYear ?? null, status: link?.status ?? "" };
+    const list = groups.get(committeeId) ?? [];
     list.push(next);
-    groups.set(next.committeeId, list);
+    groups.set(committeeId, list);
   }
+  const kept = [];
   for (const list of groups.values()) {
     list.sort((a, b) => rank(b) - rank(a) || b.receipts - a.receipts || a.candidateId.localeCompare(b.candidateId));
     kept.push(list[0]);
@@ -114,8 +138,8 @@ async function loadZip(url) {
 }
 
 async function loadBulk() {
-  const [weball, ccl] = await Promise.all([loadZip(BULK), loadZip(CCL)]);
-  return { rows: weball.split(/\n/).filter(Boolean).map(fromBulk), links: principalLinks(ccl), sourceUrl: BULK };
+  const [weball, ccl, cn] = await Promise.all([loadZip(BULK), loadZip(CCL), loadZip(CN)]);
+  return { rows: weball.split(/\n/).filter(Boolean).map(fromBulk), links: committeeLinks(candidateMaster(cn), principalLinks(ccl)), sourceUrl: BULK };
 }
 
 function top(rows, office) {
