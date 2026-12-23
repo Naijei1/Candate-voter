@@ -197,6 +197,22 @@ test("sources jump nav stays unframed", async () => {
   doesNotMatch(out, /jump-bar/);
 });
 
+test("finance outside groups stay unframed while the race Money tab is framed", async () => {
+  const finance = await page(() => import("../src/app/finance/page"));
+  const financeStart = finance.indexOf(">Outside groups<");
+  ok(financeStart >= 0);
+  const financeBlock = finance.slice(financeStart, finance.indexOf("</section>", financeStart));
+  match(financeBlock, /Groups that spent on their own, not money the campaigns received/);
+  doesNotMatch(financeBlock, /\bframe\b/);
+  doesNotMatch(financeBlock, /\bcells\b/);
+  const raceOut = await page(pages[4][1], pages[4][2]);
+  const raceStart = raceOut.indexOf(">Outside groups<");
+  ok(raceStart >= 0);
+  const raceBlock = raceOut.slice(raceStart, raceOut.indexOf("</section>", raceStart) >= 0 ? raceOut.indexOf("</section>", raceStart) : raceStart + 4000);
+  match(raceBlock, /class="frame"/);
+  match(raceBlock, /cells md:grid-cols-2/);
+});
+
 test("No election-results copy", async () => {
   for (const [, load, params] of pages) {
     const out = await page(load, params);

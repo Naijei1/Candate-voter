@@ -80,6 +80,6 @@ export async function CandidateProfile({ person }: { person: NonNullable<ReturnT
         {record.profile.endorsements.length > 0 ? (<Disclosure id="endorsements" card label={<>Endorsements ({record.profile.endorsements.length})</>}>
             <div className="p-3"><ul className={nliteClasses}>{record.profile.endorsements.map((row) => (<li key={`${row.text}-${row.sourceUrl}`}>{row.text}<span className="flex flex-wrap gap-3 muted"><ExtLink href={row.sourceUrl}>{row.sourceName}</ExtLink></span></li>))}</ul></div> </Disclosure>) : null}
         {others.length > 0 ? (<Disclosure id="also" card label={<>Also running ({others.length})</>}>
-            <div className="p-3"><ul className="ptiles">{others.map((row) => (<li key={row.id}><Link className="ptile no-underline" href={`/candidates/${row.id}`}><Face person={row} /><span><b>{row.name}</b></span></Link></li>))}</ul></div> </Disclosure>) : null}</div></div>); }
+            <div className="p-3"><ul className="ptiles" role="list">{others.map((row) => (<li key={row.id}><Link className="ptile no-underline" href={`/candidates/${row.id}`}><Face person={row} /><span><b>{row.name}</b></span></Link></li>))}</ul></div> </Disclosure>) : null}</div></div>); }
  const chipsClasses = "flex flex-wrap gap-3";
  const nliteClasses = "nlite m-0 p-0";
