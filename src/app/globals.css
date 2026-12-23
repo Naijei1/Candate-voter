@@ -68,7 +68,7 @@ body .face{display:inline-grid;place-items:center;width:40px;height:40px;border-
 @media(max-width:760px){  .news-filters .ui-select{padding-inline:8px}  .tk{flex-wrap:wrap}.jump a{flex:none}  .portrait{max-width:100%;height:auto;aspect-ratio:1}.compare-fields>.field{flex:auto}  .rtab,.tbl,.rtab tbody,.tbl tbody{display:block}.ui-tab{padding-inline:10px;font-size:14px} }
 @media(prefers-reduced-motion:reduce){.belt{overflow-x:auto}} .wrap.auth,.wrap.prose{max-width:44rem}.prose>*+*{margin-top:1rem}.skip{position:absolute;left:8px;top:-6rem;z-index:100;background:var(--ctl)}
 .wrap.page-root{max-width:72rem}.page-root>h1{margin-bottom:1.5rem}.meta,.crumbs{color:var(--ink-2)} .eyebrow{color:var(--accent-ink)} .grid>*,.flex>*{min-width:0}main{overflow-wrap:anywhere}.card:not(.flex)>h3+*,.empty>*+*{margin-top:10px}
-.s-i{background:var(--map-h)}.s-c{background:var(--map-1)}.s-s{background:var(--link)}.s-o{background:var(--ink-2)} .belt-track{animation:belt-l calc(var(--n) * 6s) linear infinite}.belt-set li{white-space:nowrap}
+.s-i{background:var(--map-h)}.s-c{background:var(--map-1)}.s-s{background:var(--link)}.s-o{background:var(--ink-2)} .belt-track{animation:belt-l calc(var(--n) * 12s) linear infinite}.belt-set li{white-space:nowrap}
 @media(max-width:640px){.tk .belt{flex-basis:100%}.news-filters>.ui-field{flex:1 1 100%}}  .compare-fields>.field{flex:1 1 210px}.compare-fields{align-items:end}.zip-fields>.ui-field{flex:1 1 155px}
 @media(min-width:1100px){.race-layout{grid-template-columns:minmax(0,2fr) minmax(320px,1fr)}}  main a:not(.ui-btn,.text-link,[data-block],.card,.no-underline):hover{text-decoration:underline;text-underline-offset:4px}
 [data-block]{text-decoration:none;color:inherit}
@@ -203,6 +203,8 @@ a,button,input,select,textarea,[role=button],summary,.ui-tab,.ui-chip{touch-acti
 .home-card-t:hover{text-decoration:underline 2px var(--accent-a);text-underline-offset:4px}
 .home-card .muted{font-size:14px}
 @media(max-width:760px){.home-sec{padding-block:36px}.home-sec .sec-head{align-items:flex-start}.home-card{padding:16px}}
+.hero~.home-sec{padding-block:clamp(56px,8vw,104px)}
+@media(max-width:760px){.hero~.home-sec{padding-block:52px}}
 
 .zm h2[tabindex="-1"]:focus{outline:none;box-shadow:none}
 @media(prefers-reduced-motion:reduce){
@@ -322,7 +324,7 @@ dialog[open]::backdrop{opacity:1}
 @media(max-width:760px){.foot{padding-bottom:calc(96px + env(safe-area-inset-bottom))}}
 .belt.r .belt-track{animation-name:belt-r}
 .nb{display:grid;gap:16px}
-.nb .belt-track{animation-duration:calc(var(--n) * 8s)}
+.nb .belt-track{animation-duration:calc(var(--n) * 14s)}
 .nb .belt-set>li{display:flex;white-space:normal}
 .nb-card,.nb-sm{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);color:var(--ink);text-decoration:none;transition:border-color var(--t)}
 .nb-card{display:flex;flex-direction:column;gap:10px;width:300px;padding:16px}
