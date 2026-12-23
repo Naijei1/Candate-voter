@@ -209,7 +209,7 @@ test("hub pages put a state picker first and label Kentucky-only sections", asyn
   match(news, /id="state-pick-news"/);
   ok(news.indexOf("state-pick-news") < news.indexOf("House"));
   match(news, /href="\/states\/oh#news"/);
-  match(news, /href="\/states\/ky\/ballot"/);
+  doesNotMatch(news, /href="\/states\/ky\/ballot"/);
   const local = await page(() => import("../src/app/local/page"));
   match(local, /href="\/states\/oh#local"/);
   match(local, /href="\/states\/ky\?view=local#local"/);

@@ -6,7 +6,7 @@ function visible(html) {
 }
 
 function allowed(page, text) {
-  if (page === "/officeholders" && /governor|Kentucky/i.test(text)) return true;
+  if (page === "/officeholders" && /Kentucky officeholders|statewide officers in Kentucky/i.test(text)) return false;
   if (page === "/news" && /Kentucky Lantern|Forward Kentucky|Kentucky Center|Kentucky/.test(text)) return true;
   if (page === "/sources") return true;
   if (/Kentucky Party/.test(text)) return true;
@@ -23,6 +23,10 @@ for (const path of pages) {
     continue;
   }
   const html = visible(await response.text());
+  if (path === "/officeholders" && /Kentucky officeholders|statewide officers in Kentucky/.test(html)) {
+    process.stderr.write(`${path}: Kentucky officeholders callout\n`);
+    failed += 1;
+  }
   const hits = [...html.matchAll(/Kentucky/g)];
   for (const hit of hits) {
     const slice = html.slice(Math.max(0, hit.index - 80), hit.index + 80);

@@ -172,11 +172,16 @@ test("/officeholders uses neutral term copy", async () => {
   const holders = plain(await page(pages[4][1]));
   match(holders, /Governors/);
   match(holders, /id="state-pick-delegation"/);
-  match(holders, /Four-year term\. Next election in November 2027\./);
-  match(holders, /Term ends January 2027\./);
-  match(holders, /2026 race: /);
-  doesNotMatch(holders, /\bElected\s/);
-  doesNotMatch(holders, /Did not run/);
+  doesNotMatch(holders, /Kentucky officeholders/);
+});
+
+test("/states/ky uses neutral term copy", async () => {
+  const kentucky = plain(await page(() => import("../src/app/states/[state]/page"), { state: "ky" }));
+  match(kentucky, /Four-year term\. Next election in November 2027\./);
+  match(kentucky, /Term ends January 2027\./);
+  match(kentucky, /2026 race: /);
+  doesNotMatch(kentucky, /\bElected\s/);
+  doesNotMatch(kentucky, /Did not run/);
 });
 
 test("termLine formats without losing term facts", async () => {

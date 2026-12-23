@@ -4,10 +4,11 @@ import { CommitteeRoles, CommitteeSourceLine, SocialLinks, SocialSourceLine, Del
 import { ExtLink } from "@/components/tv/ExtLink";
 import { MoneyFilter } from "@/components/tv/client/MoneyFilter";
 import { MoneyList } from "@/components/tv/money";
-import { memberByBioguide, delegationFor } from "@/lib/officials";
+import { memberByBioguide, delegationFor, type CongressMember } from "@/lib/officials";
 import { initials, partyInfo, newsDirectory, type FullStateConfig } from "@/lib/model";
-import { kyStatewide, type StatewideOfficial, allRaces, pacs } from "@/lib/view";
+import { kyStatewide, type StatewideOfficial, allRaces, pacs, portraitFor } from "@/lib/view";
 import { termLine } from "@/app/officeholders/Officeholders";
+import type { MemberDecor } from "@/components/tv/Delegation";
 
 type Row = { key: string; bioguide: string; name: string; url: string; party: string; line: string; photo: string | null };
 
@@ -30,9 +31,19 @@ function statewideRow(person: StatewideOfficial): Row {
   return { key: person.id, bioguide: person.id, name: person.name, url: person.officialSite, party: person.party, line: `${person.office}. ${termLine(person.term)}`, photo: person.photo?.src ?? null };
 }
 
+function memberDecor(member: CongressMember, races: ReturnType<typeof allRaces>, senators: readonly StatewideOfficial[]): MemberDecor {
+  const race = races.find((item) => item.people.some((person) => member.fecIds.includes(person.id))) ?? (member.office === "house" ? races.find((item) => item.office === "house" && Number(item.district) === member.district) : races.find((item) => item.office === "senate"));
+  const senator = senators.find((person) => person.id === member.bioguide);
+  return {
+    photo: member.fecIds.map((id) => portraitFor(id)?.src).find(Boolean) ?? senator?.photo?.src ?? null,
+    race: race ? { href: `/races/${race.raceId}`, title: race.title } : null,
+    term: senator ? termLine(senator.term) : undefined,
+  };
+}
+
 export function CoveredRecords({ state }: { state: FullStateConfig }) {
   const races = allRaces(state);
-  const { officers } = kyStatewide();
+  const { senators, officers } = kyStatewide();
   const keyOf = (office: string, district?: string | null) => (office === "senate" ? "senate" : String(Number(district)));
   const sets = Object.fromEntries(races.map((race) => [keyOf(race.office, race.district), <Section key={race.raceId} headingId={`f-${race.raceId}`} title={<TextLink href={`/races/${race.raceId}?tab=money`}>{race.title}</TextLink>} className="sec mt-8" titleClassName="sec-t sm"><MoneyList race={race} /></Section>]));
   const repeatGivers = pacs().filter((pac) => new Set(pac.gifts.map((gift) => gift.candidateId)).size > 1);
@@ -40,7 +51,7 @@ export function CoveredRecords({ state }: { state: FullStateConfig }) {
   return (
     <>
       <div id="incoming" />
-      <DelegationList delegation={delegationFor(state.code)} stateName={state.name} />
+      <DelegationList delegation={delegationFor(state.code)} stateName={state.name} decorate={(member) => memberDecor(member, races, senators)} />
       <Section grouped id="statewide" headingId="o-w" title="Statewide offices">
         <ul className="grid gap-4">{officers.map((person) => <Person key={person.id} row={statewideRow(person)} />)}</ul>
         <SourceFooter>
