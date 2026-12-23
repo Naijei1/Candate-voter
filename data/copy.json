@@ -19,7 +19,7 @@
   },
   "privacy": [
     "Your county, follows, alert choices and optional Affects Me household details stay in this browser.",
-    "On Affects Me, your ZIP code and any street address go through our server to the U.S. Census Bureau to match your districts. We never save them on our server. Your ZIP, matched district and area names, and optional household details are stored only in your browser for 90 days. We never sell personal information or use it for advertising.",
+    "On Affects Me, your ZIP code and any street address go through our server to the U.S. Census Bureau to match your districts. We do not save your street address. Our server may temporarily keep a ZIP code and its matched areas in memory to speed up lookups, without linking them to you. Your browser saves your ZIP, matched areas, and optional household details for 90 days after your last change. Household details are never sent to us. We never sell personal information or use it for advertising.",
     "GoatCounter counts page views without cookies.",
     {
       "msg": "We record an approximate city from your IP address, then discard the address. We use no cookies for this.",

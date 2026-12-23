@@ -96,7 +96,7 @@ export function LocationForm({
           <TextLink href={place.state === "KY" ? "/ballot" : `/states/${place.state.toLowerCase()}`}>See who is on your ballot</TextLink>
         </p>
       ) : null}
-      <p className="frame-f">Your ZIP code and any street address go through our server to the U.S. Census Bureau to match your districts. We never save them on our server. Your ZIP, matched district and area names, and optional household details are stored only in your browser for 90 days.</p>
+      <p className="frame-f">Your ZIP code and any street address go through our server to the U.S. Census Bureau to match your districts. We do not save your street address. Our server may temporarily keep a ZIP code and its matched areas in memory to speed up lookups, without linking them to you. Your browser saves your ZIP, matched areas, and optional household details for 90 days after your last change. Household details are never sent to us.</p>
     </section>
   );
 }
