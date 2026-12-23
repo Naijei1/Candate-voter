@@ -1,7 +1,8 @@
 "use client";
 import { ExtLink } from "@/components/tv/ExtLink"; import { Button, Chip, Input, NavigationLink as Link, TextLink } from "@/components/ui";
 import { type History, saveSession, applyAskBinding, empty, readSession, useSend } from "@/lib/chat-hooks";
-import { type ChatContextInput, type ChatSource, type InlineNode, askHistoryKey, citationLink, displayText, errorCopy, parseMarkdown, resolveEntities, basePathFromEnv } from "@/lib/client";
+import { type ChatContextInput, type ChatSource, type InlineNode, askHistoryKey, citationLink, displayText, errorCopy, parseMarkdown, readZip, resolveEntities, basePathFromEnv, stateMentionedIn } from "@/lib/client";
+import { chatPlaceContext, type AskPlace } from "@/lib/askPlace";
 import React, { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 export function useChat(persist = true) {
   const [state, render] = useState(empty); const current = useRef(state); const active = useRef<AbortController | null>(null);
@@ -17,9 +18,10 @@ export function useChat(persist = true) {
     const { turns } = current.current; const user = turns.at(-2);
     if (user?.role === "user") update({ draft: user.text, turns: turns.slice(0, -2) }); }, [update]);
   const send = useSend(current, active, resolved, update, cancel);
+  const clearResolved = useCallback(() => { resolved.current = {}; }, []);
   function retry(context: ChatContextInput) { const last = state.turns.at(-1); const user = state.turns.at(-2); if (last && "kind" in last && last.kind !== "bad_request" && user?.role === "user") return send(user.text, context, true); }
   const last = state.turns.at(-1);
-  return { ...state, ready: !!state.bindingKey, pending: last?.role === "assistant" && last.status === "loading", send, retry, cancel, setDraft, syncBinding }; }
+  return { ...state, ready: !!state.bindingKey, pending: last?.role === "assistant" && last.status === "loading", send, retry, cancel, setDraft, syncBinding, clearResolved }; }
 export function MarkdownAnswer({ markdown, sources = [] }: { markdown: string; sources?: ChatSource[] }) {
   const [origin, setOrigin] = useState<string>();
   useEffect(() => setOrigin(window.location.origin), []);
@@ -51,20 +53,27 @@ function Sources({ sources }: { sources: ChatSource[]; }) {
             {source.url.startsWith("/")
               ? <TextLink href={source.url}>{source.title}</TextLink>
               : <ExtLink href={source.url}>{source.title}</ExtLink>}</li> ))}</ul></details> ); }
-type AskChatProps = { question?: string; compact?: boolean; raceId?: string; cycle?: number; place?: string; prompts: string[]; state?: string; };
+type AskChatProps = { question?: string; compact?: boolean; raceId?: string; cycle?: number; place?: string; prompts: string[]; state?: string; savedPlace?: AskPlace | null; };
 export function applyAskQuestion(question: string, turnCount: number, setDraft: (text: string) => void, submit: (text: string) => void) { if (!question.trim()) return; if (turnCount) setDraft(question); else submit(question); }
-export function AskChat({ question = "", prompts, state, raceId, cycle, compact, place }: AskChatProps) {
-  const chat = useChat(!compact && !raceId); const [zip, setZip] = useState(""); const input = useRef<HTMLInputElement>(null);
-  const handled = useRef(""); const { syncBinding, ready, setDraft, send: submit, pending, turns } = chat;
-  useEffect(() => syncBinding(askHistoryKey({ state, raceId, cycle })), [syncBinding, state, raceId, cycle]);
+export function AskChat({ question = "", prompts, state, raceId, cycle, compact, place, savedPlace }: AskChatProps) {
+  const chat = useChat(!compact && !raceId); const input = useRef<HTMLInputElement>(null);
+  const handled = useRef(""); const { syncBinding, ready, setDraft, send: submit, pending, turns, clearResolved } = chat;
+  const located = savedPlace !== undefined;
+  useEffect(() => syncBinding(askHistoryKey({ state: located ? undefined : state, raceId, cycle })), [syncBinding, state, raceId, cycle, located]);
+  useEffect(() => { if (located && !savedPlace) clearResolved(); }, [located, savedPlace, clearResolved]);
+  const contextFor = useCallback((text: string) => {
+    if (located) {
+      const next = chatPlaceContext({ message: text, saved: savedPlace, pageState: state, mentioned: stateMentionedIn, zipIn: value => readZip(value.replace(/\$\s*[\d,.]+/g, "").match(/\b(\d{5})(?:-\d{4})?\b/)?.[1]) });
+      return { raceId, cycle, ...next };
+    }
+    const parsed = compact ? resolveEntities(text) : undefined;
+    return { raceId, cycle: parsed?.cycle ?? cycle, state: parsed?.zip ? undefined : parsed?.state ?? state };
+  }, [located, savedPlace, state, raceId, cycle, compact]);
   useEffect(() => {
     if (!ready || pending || handled.current === question) return; handled.current = question;
-    applyAskQuestion(question, turns.length, setDraft, text => void submit(text, { state, raceId, cycle }));
-  }, [ready, pending, question, turns.length, setDraft, submit, state, raceId, cycle]);
-  function context(text: string) {
-    const parsed = compact ? resolveEntities(text) : undefined;
-    return { raceId, cycle: parsed?.cycle ?? cycle, state: zip || parsed?.zip ? undefined : parsed?.state ?? state, zip }; }
-  function send(text: string) { if (chat.pending || !text.trim() || !input.current?.form?.reportValidity()) return; void chat.send(text, context(text)); input.current.focus(); }
+    applyAskQuestion(question, turns.length, setDraft, text => void submit(text, contextFor(text)));
+  }, [ready, pending, question, turns.length, setDraft, submit, contextFor]);
+  function send(text: string) { if (chat.pending || !text.trim() || !input.current?.form?.reportValidity()) return; void chat.send(text, contextFor(text)); input.current.focus(); }
   const last = turns.at(-1); const retryAt = last && "retryAt" in last ? last.retryAt ?? 0 : 0; const [now, setNow] = useState(Date.now);
   useEffect(() => { if (retryAt <= now) return; const timer = setTimeout(() => setNow(Date.now()), Math.max(0, retryAt - Date.now())); return () => clearTimeout(timer); }, [retryAt, now]);
   const previous = turns.at(-2); const lastQuestion = previous?.role === "user" ? previous.text : "";
@@ -76,13 +85,11 @@ export function AskChat({ question = "", prompts, state, raceId, cycle, compact,
           if (turn.status === "loading") return <p key={turn.id}>Looking up records…</p>;
           if (turn.status === "error") { return (<div key={turn.id}>{errorCopy(turn.kind, turn.retryAfterSeconds)}
                 {turn.kind !== "bad_request" && index === chat.turns.length - 1 && (
-                  <Chip disabled={retryAt > now} onClick={() => void chat.retry(context(lastQuestion))}>Retry</Chip> )}</div> ); }
+                  <Chip disabled={retryAt > now} onClick={() => void chat.retry(contextFor(lastQuestion))}>Retry</Chip> )}</div> ); }
           if (!turn.markdown) return null;
           return (<article className="prose" key={turn.id}><MarkdownAnswer markdown={turn.markdown} sources={turn.sources} /><Sources sources={turn.sources} />
               {turn.suggestions && chips(turn.suggestions)}</article> ); })}</div>
-      <form className="flex min-w-0 flex-wrap gap-3 sm:flex-nowrap" onSubmit={event => { event.preventDefault(); send(chat.draft); }} aria-label="Ask THE VOTE">{!compact && !raceId && (
-          <div className="w-30 shrink-0"><Input
-              hideLabel label="ZIP code (optional)" placeholder="ZIP (opt.)" inputMode="numeric" autoComplete="postal-code" pattern="[0-9]{5}" title="Enter five digits" maxLength={5} value={zip} onChange={e => setZip(e.target.value)} /></div> )}
+      <form className="flex min-w-0 flex-wrap gap-3 sm:flex-nowrap" onSubmit={event => { event.preventDefault(); send(chat.draft); }} aria-label="Ask THE VOTE">
         <div className="order-first min-w-0 basis-full sm:order-none sm:flex-1"><Input
             hideLabel label={place ? `Your question about ${place}` : "Your question"} ref={input} placeholder={turns.length ? "Ask a follow-up…" : "Ask about a race..."} maxLength={compact || raceId ? 300 : 2000} value={chat.draft} onChange={e => setDraft(e.target.value)} /></div>
         {pending
