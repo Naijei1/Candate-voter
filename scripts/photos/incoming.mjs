@@ -4,8 +4,8 @@ import { commonsFile, commonsRecord } from "./commons.mjs";
 import { renderPortrait, writePortrait } from "./image.mjs";
 import { chooseNameMatch, displayFecName, fecNamesMatch } from "./match.mjs";
 import { fileKey, readReviews } from "./reviews.mjs";
-import { approvedQueued, approvedReplacement, dropUnlocked, fatal, groupPhoto, heldReview, photoImageChanged, rejectedEntity, reviewAmong, samePhotoName } from "./shared.mjs";
-import { mergeRecord } from "./store.mjs";
+import { approvedQueued, approvedReplacement, dropUnlocked, fatal, groupPhoto, heldReview, licenseAllowed, photoImageChanged, pinnedApproved, rejectedEntity, reviewAmong, samePhotoName } from "./shared.mjs";
+import { dropPhotoFiles, mergeRecord } from "./store.mjs";
 import { fillRoleLabels, getEntities, searchEntities, searchQueries, stateIds } from "./wikidata.mjs";
 
 export function incomingPhotoKey(seat) {
@@ -57,23 +57,27 @@ function reviewKeys(seat, key, fec) {
   return [key, fec?.candidateId, seat.bioguide];
 }
 
-function namedPhoto(store, id, name) {
+function namedPhoto(store, id, name, exactId = false) {
   const key = photoKey(store, id);
   const photo = key ? store.photos[key] : null;
-  return photo && samePhotoName(photo.name, name) ? { key, photo } : null;
+  if (!photo) return null;
+  if (exactId || samePhotoName(photo.name, name)) return { key, photo };
+  return null;
 }
 
 function heldSeat(store, seat, fec) {
-  return namedPhoto(store, seat.bioguide, seat.name) ?? namedPhoto(store, fec?.candidateId, seat.name) ?? namedPhoto(store, incomingPhotoKey(seat), seat.name);
+  return namedPhoto(store, seat.bioguide, seat.name, Boolean(seat.bioguide)) ?? namedPhoto(store, fec?.candidateId, seat.name) ?? namedPhoto(store, incomingPhotoKey(seat), seat.name);
 }
 
 function dropMismatched(root, store, seat, dryRun) {
   const seatKey = incomingPhotoKey(seat);
   const key = photoKey(store, seatKey);
   const photo = key ? store.photos[key] : null;
-  if (!photo || samePhotoName(photo.name, seat.name)) return;
+  if (!photo || photo.locked) return;
+  if (seat.bioguide && photoKey(store, seat.bioguide) === key) return;
+  if (samePhotoName(photo.name, seat.name)) return;
   delete store.aliases[seatKey];
-  if (!photo.locked && (key === seatKey || key.startsWith("inc120-"))) dropUnlocked(root, store, key, dryRun);
+  if (key === seatKey || key.startsWith("inc120-")) dropUnlocked(root, store, key, dryRun);
 }
 
 async function downloadPortrait(http, url) {
@@ -131,7 +135,7 @@ async function saveSeatPhoto(root, http, store, seat, fec, key, entity, file, re
     queued.push(queueItem(seat, key, entity.id, approved.file, "approved file unavailable"));
     return;
   }
-  if (!approved && !file?.license?.ok) {
+  if (!licenseAllowed(file, approved)) {
     queued.push(queueItem(seat, key, entity.id, file, file?.license?.reason ?? "unknown-license"));
     return;
   }
@@ -151,14 +155,17 @@ async function saveSeatPhoto(root, http, store, seat, fec, key, entity, file, re
     gaps.push({ key, name: seat.name, state: seat.state, reason: "image download failed" });
     return;
   }
-  const canon = seat.bioguide ?? fec?.candidateId ?? key;
+  const canon = photoKey(store, seat.bioguide) ?? photoKey(store, fec?.candidateId) ?? photoKey(store, key) ?? seat.bioguide ?? fec?.candidateId ?? key;
   const held = store.photos[canon];
+  if (held?.locked) return;
+  const previous = held ? { src: held.src, small: held.small } : null;
   const pinned = Boolean(approved && (fileKey(file.pageUrl) === fileKey(approved.file) || fileKey(file.title) === fileKey(approved.file)));
-  if (held && !held.locked && samePhotoName(held.name, seat.name) && fileKey(held.sourceUrl) !== fileKey(file.pageUrl) && !pinned) {
+  if (held && fileKey(held.sourceUrl) !== fileKey(file.pageUrl) && !pinned) {
     queued.push(queueItem(seat, key, entity.id, file, "wikidata image changed"));
     return;
   }
-  const rendered = await renderPortrait(buf, canon, options.quality ?? 72, approved?.crop ?? review?.crop ?? null);
+  const crop = approved?.crop ?? review?.crop ?? null;
+  const rendered = await renderPortrait(buf, canon, options.quality ?? 72, crop);
   if (rendered?.wide) {
     queued.push(queueItem(seat, key, entity.id, file, "wide image needs a manual crop"));
     return;
@@ -187,7 +194,10 @@ async function saveSeatPhoto(root, http, store, seat, fec, key, entity, file, re
   if (!identity.officeIds.length) delete identity.officeIds;
   if (!identity.bioguide) delete identity.bioguide;
   const aliases = [key, fec?.candidateId, seat.bioguide].filter((id) => id && id !== canon);
-  mergeRecord(store, canon, commonsRecord({ name: seat.name, state: seat.state }, file, rendered, today, identity), aliases);
+  const record = commonsRecord({ name: seat.name, state: seat.state }, file, rendered, today, identity);
+  if (crop && rendered.crop) record.cropBox = { left: Math.round(Number(crop.left)), top: Math.round(Number(crop.top)), width: Math.round(Number(crop.width)), height: Math.round(Number(crop.height)) };
+  mergeRecord(store, canon, record, aliases);
+  if (previous && !options.dryRun) dropPhotoFiles(root, store, previous);
 }
 
 async function refreshHeldSeat(root, http, store, seat, fec, key, held, reviews, options, queued, gaps) {
@@ -215,6 +225,7 @@ async function refreshHeldSeat(root, http, store, seat, fec, key, held, reviews,
     await saveSeatPhoto(root, http, store, seat, fec, key, { id: held.photo.identity?.wikidata, label: seat.name }, file, review, options, gaps, queued);
     return;
   }
+  if (pinnedApproved(review, held.photo)) return;
   const wikidata = held.photo.identity?.wikidata;
   if (!wikidata) return;
   try {
@@ -259,7 +270,7 @@ export async function syncIncoming(root, http, store, people, options = {}) {
         continue;
       }
     }
-    if (seat.bioguide && namedPhoto(store, seat.bioguide, seat.name)) {
+    if (seat.bioguide && namedPhoto(store, seat.bioguide, seat.name, true)) {
       aliasSeat(store, seat, key, photoKey(store, seat.bioguide));
       continue;
     }

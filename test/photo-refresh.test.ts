@@ -1,5 +1,5 @@
 import { equal, ok } from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -10,7 +10,7 @@ import { writePortrait, renderPortrait } from "../scripts/photos/image.mjs";
 import { syncIncoming } from "../scripts/photos/incoming.mjs";
 import { writeReport } from "../scripts/photos/report.mjs";
 
-type Store = { version: 1; photos: Record<string, { name: string; sourceUrl?: string; identity?: { method: string; wikidata?: string } }>; aliases: Record<string, string> };
+type Store = { version: 1; photos: Record<string, { name: string; state?: string; src?: string; small?: string; sourceUrl?: string; identity?: { method: string; wikidata?: string } }>; aliases: Record<string, string> };
 
 const candidate = { candidateId: "H6KY00001", fecName: "DOE, JANE", state: "KY", office: "H", district: "01", receipts: 200000, inTotals: true };
 const seat = { state: "KY", office: "house", district: 1, senateClass: null, name: "Jane Doe", party: "Independent", bioguide: null, kind: "new", status: "unofficial" };
@@ -266,6 +266,154 @@ test("review reports escape Wikidata evidence", () => {
 test("incumbent coverage uses committed officeholder FEC IDs when the cache is empty", () => {
   const rows = campaignPeople(process.cwd(), []);
   equal(rows.some((row: { incumbent: boolean }) => row.incumbent), true);
+});
+
+function portraitFiles(root: string) {
+  const dir = join(root, "public", "photos", "people");
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { recursive: true, encoding: "utf8" }).filter((file) => file.endsWith(".webp")).sort();
+}
+
+test("shared FEC identities keep one Wikidata photo", async () => {
+  const root = tempRoot();
+  const house = { candidateId: "H4WV01058", fecName: "EVANS, JONATHAN DERRICK", state: "WV", office: "H", district: "01", receipts: 200000, inTotals: true };
+  const senate = { candidateId: "S6WV00147", fecName: "EVANS, JONATHAN DERRICK", state: "WV", office: "S", district: "00", receipts: 180000, inTotals: true };
+  const store: Store = {
+    version: 1,
+    photos: { H4WV01058: { ...heldPhoto("H4WV01058", "fec-id", "Q104709895", "Derrick.jpg", "Jonathan Derrick Evans"), state: "WV" } },
+    aliases: { S6WV00147: "H4WV01058" },
+  };
+  writeHeldFiles(root, "H4WV01058");
+  const http = await fakeHttp({
+    ...legislators(),
+    "wbgetentities": { entities: { Q104709895: rawEntity("Q104709895", "Jonathan Derrick Evans", "West Virginia politician", "Derrick.jpg") } },
+  }, await portraitBytes());
+  await syncFecIds(root, http, store, { campaigns: [house, senate], extras: [] }, { reviews: {}, today: "2026-12-24" });
+  equal(store.photos.H4WV01058?.identity?.wikidata, "Q104709895");
+  equal(store.aliases.S6WV00147, "H4WV01058");
+  equal(store.photos.S6WV00147, undefined);
+});
+
+test("different candidates claiming one Wikidata item are queued", async () => {
+  const root = tempRoot();
+  const other = { ...candidate, candidateId: "H6KY00002", fecName: "ROE, RICHARD" };
+  const store: Store = {
+    version: 1,
+    photos: {
+      [candidate.candidateId]: heldPhoto(candidate.candidateId, "fec-id", "Q100", "Old.jpg"),
+      [other.candidateId]: heldPhoto(other.candidateId, "fec-id", "Q100", "Old.jpg", "Richard Roe"),
+    },
+    aliases: {},
+  };
+  const http = await fakeHttp({
+    ...legislators(),
+    "wbgetentities": { entities: { Q100: rawEntity("Q100", "Jane Doe", "Kentucky politician", "Old.jpg") } },
+  }, await portraitBytes());
+  const result = await syncFecIds(root, http, store, { campaigns: [candidate, other], extras: [] }, { reviews: {}, today: "2026-12-24" });
+  equal(store.photos[candidate.candidateId], undefined);
+  equal(store.photos[other.candidateId], undefined);
+  equal(result.queued.filter((row: { reason: string }) => row.reason === "another candidate claims this Wikidata item").length >= 2, true);
+});
+
+test("a partial ids run leaves another candidate photo untouched", async () => {
+  const root = tempRoot();
+  const house = { candidateId: "H4WV01058", fecName: "EVANS, JONATHAN DERRICK", state: "WV", office: "H", district: "01", receipts: 200000, inTotals: true };
+  const senate = { candidateId: "S6WV00147", fecName: "EVANS, JONATHAN DERRICK", state: "WV", office: "S", district: "00", receipts: 180000, inTotals: true };
+  const other = { ...candidate, candidateId: "H6KY00009", fecName: "ROE, RICHARD" };
+  const store: Store = {
+    version: 1,
+    photos: { H4WV01058: { ...heldPhoto("H4WV01058", "fec-id", "Q104709895", "Derrick.jpg", "Jonathan Derrick Evans"), state: "WV" } },
+    aliases: { S6WV00147: "H4WV01058" },
+  };
+  writeHeldFiles(root, "H4WV01058");
+  const http = await fakeHttp({
+    ...legislators(),
+    "query.wikidata.org": { results: { bindings: [] } },
+  }, await portraitBytes());
+  await syncFecIds(root, http, store, { campaigns: [house, senate, other], extras: [] }, { reviews: {}, ids: new Set([other.candidateId]), today: "2026-12-24" });
+  equal(store.photos.H4WV01058?.identity?.wikidata, "Q104709895");
+  equal(store.aliases.S6WV00147, "H4WV01058");
+  equal(existsSync(join(root, "public", "photos", "people", "H4WV01058-old.webp")), true);
+});
+
+test("an approved replacement deletes the previous portrait files", async () => {
+  const root = tempRoot();
+  writeHeldFiles(root, candidate.candidateId);
+  const store: Store = { version: 1, photos: { [candidate.candidateId]: heldPhoto(candidate.candidateId, "fec-id", "Q100", "Old.jpg") }, aliases: {} };
+  const http = await fakeHttp({
+    ...legislators(),
+    "commons.wikimedia.org": commonsPayload("File:New.jpg"),
+  }, await portraitBytes());
+  const reviews = { [`${candidate.candidateId}:Q100`]: { decision: "approve", wikidata: "Q100", file: "File:New.jpg", reason: "better crop", evidence: [], reviewedBy: "desk", reviewedOn: "2026-12-24" } };
+  await syncFecIds(root, http, store, { campaigns: [candidate], extras: [] }, { reviews, ids: new Set([candidate.candidateId]), today: "2026-12-24" });
+  equal(existsSync(join(root, "public", "photos", "people", `${candidate.candidateId}-old.webp`)), false);
+  equal(existsSync(join(root, "public", "photos", "people", "sm", `${candidate.candidateId}-old.webp`)), false);
+  const kept = new Set([store.photos[candidate.candidateId]?.src, store.photos[candidate.candidateId]?.small].filter(Boolean).map((href) => String(href).replace("/photos/people/", "")));
+  equal(portraitFiles(root).every((file) => kept.has(file)), true);
+});
+
+test("an approved replacement updates an aliased held record", async () => {
+  const root = tempRoot();
+  const alias = "S6KY00001";
+  writeHeldFiles(root, candidate.candidateId);
+  const store: Store = { version: 1, photos: { [candidate.candidateId]: heldPhoto(candidate.candidateId, "fec-id", "Q100", "Old.jpg") }, aliases: { [alias]: candidate.candidateId } };
+  const senate = { ...candidate, candidateId: alias, office: "S", district: "00" };
+  const http = await fakeHttp({
+    ...legislators(),
+    "commons.wikimedia.org": commonsPayload("File:New.jpg"),
+  }, await portraitBytes());
+  const reviews = { [`${alias}:Q100`]: { decision: "approve", wikidata: "Q100", file: "File:New.jpg", reason: "better file", evidence: [], reviewedBy: "desk", reviewedOn: "2026-12-24" } };
+  await syncFecIds(root, http, store, { campaigns: [senate], extras: [] }, { reviews, ids: new Set([alias]), today: "2026-12-24" });
+  equal(store.photos[alias], undefined);
+  equal(store.aliases[alias], candidate.candidateId);
+  ok(String(store.photos[candidate.candidateId]?.sourceUrl).includes("New.jpg"));
+  equal(existsSync(join(root, "public", "photos", "people", `${candidate.candidateId}-old.webp`)), false);
+  const kept = new Set([store.photos[candidate.candidateId]?.src, store.photos[candidate.candidateId]?.small].filter(Boolean).map((href) => String(href).replace("/photos/people/", "")));
+  equal(portraitFiles(root).every((file) => kept.has(file)), true);
+});
+
+test("an approved crop replacement leaves no orphan files", async () => {
+  const root = tempRoot();
+  writeHeldFiles(root, candidate.candidateId);
+  const store: Store = { version: 1, photos: { [candidate.candidateId]: heldPhoto(candidate.candidateId, "fec-id", "Q100", "Old.jpg") }, aliases: {} };
+  const http = await fakeHttp({
+    ...legislators(),
+    "commons.wikimedia.org": commonsPayload("File:Old.jpg"),
+  }, await portraitBytes());
+  const crop = { left: 0, top: 0, width: 320, height: 400 };
+  const reviews = { [`${candidate.candidateId}:Q100`]: { decision: "approve", wikidata: "Q100", file: "File:Old.jpg", reason: "manual crop", evidence: [], reviewedBy: "desk", reviewedOn: "2026-12-24", crop } };
+  await syncFecIds(root, http, store, { campaigns: [candidate], extras: [] }, { reviews, ids: new Set([candidate.candidateId]), today: "2026-12-24" });
+  equal(existsSync(join(root, "public", "photos", "people", `${candidate.candidateId}-old.webp`)), false);
+  ok(String(store.photos[candidate.candidateId]?.small).includes("-c0-0-320-400"));
+  const kept = new Set([store.photos[candidate.candidateId]?.src, store.photos[candidate.candidateId]?.small].filter(Boolean).map((href) => String(href).replace("/photos/people/", "")));
+  equal(portraitFiles(root).every((file) => kept.has(file)), true);
+});
+
+test("an approved restricted license stays unpublished", async () => {
+  const root = tempRoot();
+  const store: Store = { version: 1, photos: {}, aliases: {} };
+  const http = await fakeHttp({
+    ...legislators(),
+    "query.wikidata.org": { results: { bindings: [{ fec: { value: candidate.candidateId }, item: { value: "http://www.wikidata.org/entity/Q100" }, image: { value: "Jane.jpg" } }] } },
+    "commons.wikimedia.org": commonsPayload("File:Jane.jpg", "CC BY-NC 4.0"),
+  }, await portraitBytes());
+  const reviews = { [`${candidate.candidateId}:Q100`]: { decision: "approve", wikidata: "Q100", file: "File:Jane.jpg", reason: "same person", evidence: [], reviewedBy: "desk", reviewedOn: "2026-12-24" } };
+  const result = await syncFecIds(root, http, store, { campaigns: [candidate], extras: [] }, { reviews, ids: new Set([candidate.candidateId]), today: "2026-12-24" });
+  equal(store.photos[candidate.candidateId], undefined);
+  equal(result.queued.some((row: { reason: string }) => row.reason === "restricted"), true);
+});
+
+test("a pinned approved replacement is not queued again", async () => {
+  const root = tempRoot();
+  const store: Store = { version: 1, photos: { [candidate.candidateId]: heldPhoto(candidate.candidateId, "reviewed", "Q100", "New.jpg") }, aliases: {} };
+  const http = await fakeHttp({
+    ...legislators(),
+    "wbgetentities": { entities: { Q100: rawEntity("Q100", "Jane Doe", "Kentucky politician", "Old.jpg") } },
+  }, await portraitBytes());
+  const reviews = { [`${candidate.candidateId}:Q100`]: { decision: "approve", wikidata: "Q100", file: "File:New.jpg", reason: "better file", evidence: [], reviewedBy: "desk", reviewedOn: "2026-12-24" } };
+  const result = await syncFecIds(root, http, store, { campaigns: [candidate], extras: [] }, { reviews, ids: new Set([candidate.candidateId]), today: "2026-12-24" });
+  equal(store.photos[candidate.candidateId]?.sourceUrl, "https://commons.wikimedia.org/wiki/File:New.jpg");
+  equal(result.queued.some((row: { reason: string }) => row.reason === "wikidata image changed"), false);
 });
 
 test("incoming sync clears a stale seat alias when the winner changes", async () => {

@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { incomingPhotoKey } from "./incoming.mjs";
+import { samePhotoName } from "./shared.mjs";
 import { writeJson } from "./store.mjs";
 
 function photoFor(store, id) {
@@ -43,7 +44,14 @@ export function coverage(store, people) {
   const money = (min) => tally(campaigns.flatMap((row, index) => (row.receipts >= min ? [campaignPhotos[index]] : [])));
   const incumbents = campaigns.flatMap((row, index) => (row.incumbent ? [campaignPhotos[index]] : []));
   const incoming = (people.incoming ?? []).filter((seat) => seat.status !== "pending" && seat.name);
-  const incomingPhotos = incoming.map((seat) => photoFor(store, seat.bioguide) ?? photoFor(store, incomingPhotoKey(seat)));
+  const incomingPhotos = incoming.map((seat) => {
+    if (seat.bioguide) {
+      const byBio = photoFor(store, seat.bioguide);
+      if (byBio) return byBio;
+    }
+    const row = photoFor(store, incomingPhotoKey(seat));
+    return row && samePhotoName(row.name, seat.name) ? row : null;
+  });
   return {
     members: { have: members.length, total: people.members.length },
     former: { have: formerHave, total: formerTotal },

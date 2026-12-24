@@ -15,6 +15,7 @@ const NICK = {
   ed: ["edward", "edwin"],
   eddie: ["edward"],
   fred: ["frederick", "fredrick"],
+  hal: ["harold"],
   jack: ["john"],
   jake: ["jacob"],
   jim: ["james"],
@@ -29,6 +30,7 @@ const NICK = {
   meg: ["margaret"],
   mike: ["michael"],
   nancy: ["ann", "anne"],
+  peggy: ["margaret"],
   nick: ["nicholas"],
   pat: ["patrick", "patricia"],
   rick: ["richard"],
@@ -257,4 +259,9 @@ export function fecNamesMatch(left, right) {
   if (!lastNamesMatch(a.last, b.last)) return false;
   if (middleConflict(a, b) || suffixConflict(a, b)) return false;
   return firstNamesAlign(a, b).ok;
+}
+
+export function samePhotoName(left, right) {
+  if (!fold(left) || !fold(right)) return false;
+  return fecNamesMatch(left, right) || fecNamesMatch(right, left);
 }

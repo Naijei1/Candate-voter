@@ -25,11 +25,88 @@ function sameName(left: string, right: string): boolean {
   return sameOfficeName(left, right);
 }
 
+const PHOTO_SUFFIX = new Set(["jr", "sr", "ii", "iii", "iv", "v", "2nd", "3rd"]);
+const PHOTO_NICK: Record<string, string[]> = {
+  abe: ["abraham"], andy: ["andrew"], ben: ["benjamin"], bill: ["william"], billy: ["william"], bob: ["robert"], bobby: ["robert"],
+  chris: ["christopher", "christian", "christine", "christina"], dan: ["daniel"], danny: ["daniel"], dave: ["david"], dick: ["richard"],
+  ed: ["edward", "edwin"], eddie: ["edward"], fred: ["frederick", "fredrick"], hal: ["harold"], jack: ["john"], jake: ["jacob"],
+  jim: ["james"], jimmy: ["james"], joe: ["joseph"], johnny: ["john"], jon: ["jonathan", "john"], kate: ["katherine", "catherine"],
+  kathy: ["katherine", "catherine"], liz: ["elizabeth"], matt: ["matthew"], meg: ["margaret"], mike: ["michael"], nancy: ["ann", "anne"],
+  peggy: ["margaret"], nick: ["nicholas"], pat: ["patrick", "patricia"], rick: ["richard"], rob: ["robert"], sam: ["samuel", "samantha"],
+  steve: ["steven", "stephen"], sue: ["susan", "suzanne"], ted: ["edward", "theodore"], tim: ["timothy"], tom: ["thomas"],
+  tony: ["anthony"], will: ["william"], billie: ["william"], becky: ["rebecca"], jen: ["jennifer"], jenny: ["jennifer"],
+  alex: ["alexander", "alexandra"], sandy: ["sandra"], vicky: ["victoria"], kim: ["kimberly"],
+};
+
+function foldPhotoName(value: string): string {
+  return value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+function photoTokens(value: string): string[] {
+  return foldPhotoName(value).split(" ").filter(Boolean);
+}
+
+function photoSuffix(parts: string[]): string | null {
+  const last = parts.at(-1);
+  return last && PHOTO_SUFFIX.has(last) ? last : null;
+}
+
+function stripPhotoSuffix(parts: string[]): string[] {
+  return photoSuffix(parts) ? parts.slice(0, -1) : parts;
+}
+
+function parsePhotoName(value: string): { first: string; middle: string[]; last: string; suffix: string | null; given: string[] } {
+  const raw = value.trim();
+  const comma = raw.indexOf(",");
+  if (comma >= 0) {
+    const lastParts = stripPhotoSuffix(photoTokens(raw.slice(0, comma)));
+    const given = stripPhotoSuffix(photoTokens(raw.slice(comma + 1)));
+    return { first: given[0] ?? "", middle: given.slice(1), last: lastParts.join(" "), suffix: photoSuffix(photoTokens(raw.slice(0, comma))) ?? photoSuffix(photoTokens(raw.slice(comma + 1))), given };
+  }
+  const parts = photoTokens(raw);
+  const suffix = photoSuffix(parts);
+  const clean = stripPhotoSuffix(parts);
+  if (!clean.length) return { first: "", middle: [], last: "", suffix, given: [] };
+  if (clean.length === 1) return { first: clean[0], middle: [], last: clean[0], suffix, given: [clean[0]] };
+  return { first: clean[0], middle: clean.slice(1, -1), last: clean.at(-1) ?? "", suffix, given: clean.slice(0, -1) };
+}
+
+function nickPhotoMatch(left: string, right: string): boolean {
+  if (!left || !right) return false;
+  if (left === right) return true;
+  const a = PHOTO_NICK[left] ?? [];
+  const b = PHOTO_NICK[right] ?? [];
+  return a.includes(right) || b.includes(left) || a.some((item) => b.includes(item));
+}
+
+function photoFirstAlign(left: { first: string; given: string[] }, right: { first: string; given: string[] }): boolean {
+  if (!left.first || !right.first) return false;
+  if (left.first === right.first) return true;
+  if (left.given.includes(right.first) || right.given.includes(left.first)) return true;
+  if (nickPhotoMatch(left.first, right.first)) return true;
+  return left.given.some((part) => nickPhotoMatch(part, right.first)) || right.given.some((part) => nickPhotoMatch(part, left.first));
+}
+
+function photoInitials(parts: string[]): string[] {
+  return parts.flatMap((part) => (part.length === 1 ? [part] : part ? [part[0]] : []));
+}
+
+function photoNamesAlign(leftName: string, rightName: string): boolean {
+  const left = parsePhotoName(leftName);
+  const right = parsePhotoName(rightName);
+  if (!left.last || !right.last) return false;
+  if (left.last !== right.last && !left.last.endsWith(` ${right.last}`) && !right.last.endsWith(` ${left.last}`)) return false;
+  if (!photoFirstAlign(left, right)) return false;
+  const leftMid = photoInitials(left.middle);
+  const rightMid = photoInitials(right.middle);
+  if (leftMid.length && rightMid.length && leftMid[0] !== rightMid[0]) return false;
+  if (left.suffix && right.suffix && left.suffix !== right.suffix) return false;
+  return true;
+}
+
 export function samePhotoName(left: string, right: string): boolean {
-  const fold = (value: string) => value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-  const a = fold(left);
-  const b = fold(right);
-  return Boolean(a) && a === b;
+  if (!foldPhotoName(left) || !foldPhotoName(right)) return false;
+  return photoNamesAlign(left, right) || photoNamesAlign(right, left);
 }
 
 function keyFor(id: string): string {
@@ -87,7 +164,7 @@ export function photoForIncomingSeat(seat: { name: string | null; status: string
   if (!seat.name || seat.status === "pending") return null;
   if (seat.bioguide) {
     const byBio = photoForId(seat.bioguide);
-    if (byBio && samePhotoName(byBio.name, seat.name)) return byBio;
+    if (byBio) return byBio;
   }
   const row = photoForId(incomingPhotoKey(seat));
   return row && samePhotoName(row.name, seat.name) ? row : null;

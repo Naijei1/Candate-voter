@@ -1,4 +1,4 @@
-import { fold } from "./match.mjs";
+import { samePhotoName } from "./match.mjs";
 import { fileKey, reviewFor } from "./reviews.mjs";
 import { dropPhotoFiles } from "./store.mjs";
 
@@ -21,10 +21,27 @@ export function dropUnlocked(root, store, key, dryRun) {
   if (!dryRun) dropPhotoFiles(root, store, photo);
 }
 
-export function samePhotoName(left, right) {
-  const a = fold(left);
-  const b = fold(right);
-  return Boolean(a) && a === b;
+export { samePhotoName };
+
+export function licenseAllowed(file, approved) {
+  if (file?.license?.ok) return true;
+  if (!approved) return false;
+  if (file?.license?.reason === "restricted" || file?.license?.reason === "rejected-flag") return false;
+  return Boolean(file?.license?.queue);
+}
+
+function cropTag(crop) {
+  if (!crop) return "";
+  return `-c${Math.round(Number(crop.left))}-${Math.round(Number(crop.top))}-${Math.round(Number(crop.width))}-${Math.round(Number(crop.height))}`;
+}
+
+export function cropChanged(review, photo) {
+  if (!review?.crop) return false;
+  if (photo?.cropBox) {
+    return ["left", "top", "width", "height"].some((key) => Math.round(Number(review.crop[key])) !== Math.round(Number(photo.cropBox[key])));
+  }
+  const tag = cropTag(review.crop);
+  return !String(photo?.src ?? "").includes(tag) && !String(photo?.small ?? "").includes(tag);
 }
 
 export function reviewAmong(reviews, keys, wikidata, file) {
@@ -59,5 +76,10 @@ export function photoImageChanged(photo, image) {
 }
 
 export function approvedReplacement(review, photo) {
-  return Boolean(review?.decision === "approve" && review.file && photoImageChanged(photo, review.file));
+  if (review?.decision !== "approve" || !review.file || !photo) return false;
+  return photoImageChanged(photo, review.file) || cropChanged(review, photo);
+}
+
+export function pinnedApproved(review, photo) {
+  return Boolean(review?.decision === "approve" && review.file && photo && !photoImageChanged(photo, review.file) && !cropChanged(review, photo));
 }
