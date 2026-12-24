@@ -82,7 +82,7 @@ test("search key logic is unchanged", () => {
   equal(nextActive("ArrowUp", -1, 3), 2);
   equal(nextActive("ArrowUp", 0, 3), 2);
   equal(nextActive("ArrowDown", 0, 0), -1);
-  equal(keyIntent("Escape", 0, true, "header"), "close");
+  equal(keyIntent("Escape", 0, true, "header"), "blur");
   equal(keyIntent("Escape", -1, false, "header"), "blur");
   equal(keyIntent("Escape", -1, false, "page"), "native");
   equal(keyIntent("Enter", -1, false, "header"), "submit");
@@ -191,7 +191,7 @@ test("where to vote stays exported from the layout module", () => {
 
 test("closing desktop search restores focus to the pill after it becomes visible", () => {
   const header = source("components/search/HeaderSearch.tsx");
-  match(header, /function close\(\) \{\s*setOpen\(false\);\s*pill\.current\?\.focus\(\);/);
+  match(header, /function close\(\) \{\s*setOpen\(false\);\s*requestAnimationFrame\(\(\) => pill\.current\?\.focus\(\)\);/);
   match(header, /onClose=\{close\}/);
 });
 

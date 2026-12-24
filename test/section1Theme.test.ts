@@ -87,7 +87,7 @@ test("quick jumps and search copy lead with candidates offices and races", () =>
   ok(jumps.some((jump) => jump.t === "Races in all 50 states" && jump.h === "/states"));
   deepEqual(new Set(jumps.map((jump) => jump.t)).size, jumps.length);
   match(source("components/search/HeaderSearch.tsx"), /Search candidates, offices, races/);
-  match(source("components/search/SearchBox.tsx"), /placeholder="Candidate, office or race"/);
+  match(source("components/search/SearchBox.tsx"), /placeholder="Name, state or race"/);
   match(source("components/search/SearchBox.tsx"), /label="Search candidates, offices and races"/);
   match(source("components/layout.tsx"), /Members of Congress, FEC filings and local offices in all 50 states/);
   match(source("components/browser.tsx"), /Search candidates, offices, races/);

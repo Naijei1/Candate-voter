@@ -3,11 +3,16 @@ import { Portrait, Icon, TextLink, NavigationLink as Link } from "@/components/u
 import { Marked } from "@/components/search/SearchResults";
 import { SearchBox } from "@/components/search/SearchBox";
 import { firstParam, searchIndex, type IndexEntry, dayLabel, initials } from "@/lib/model";
-import { newsFeed, siteIndex } from "@/lib/view";
+import { newsFeed } from "@/lib/view";
+import { fullIndex } from "@/lib/search/siteIndex";
 import { SenateRaces, StateDirectory } from "@/components/tv/NationalRaces";
 
 type PageProps = { searchParams: Promise<{ q?: string | string[] }> };
-const KIND: Record<IndexEntry["g"], string> = { Pages: "Page", Races: "Race", Candidates: "Candidate", Committees: "Committee" };
+const KIND: Record<IndexEntry["g"], string> = { Pages: "Page", Races: "Race", Candidates: "Candidate", Committees: "Committee", Officials: "Official" };
+function kindLabel(entry: IndexEntry): string {
+  if (entry.g === "Pages" && entry.h.startsWith("/states/")) return "State page";
+  return KIND[entry.g];
+}
 
 function Lead({ entry }: { entry: IndexEntry }) {
   if (entry.img !== undefined) {
@@ -22,7 +27,7 @@ function Lead({ entry }: { entry: IndexEntry }) {
 
 export default async function SearchPage({ searchParams }: PageProps) {
   const query = firstParam((await searchParams).q)?.trim().slice(0, 120) ?? "";
-  const rows = query ? searchIndex(siteIndex(), query, 12) : [];
+  const rows = query ? searchIndex(fullIndex(), query, 30) : [];
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const news = query ? (await newsFeed({ visible: false })).filter((item) => words.every((word) => item.title.toLowerCase().includes(word))).slice(0, 4) : [];
   return (
@@ -38,7 +43,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
                   <Lead entry={entry} />
                   <span className="grow">
                     <b><Marked text={entry.t} query={query} /></b>
-                    <span className="block muted">{KIND[entry.g]}{entry.s ? `, ${entry.s}` : ""}</span>
+                    <span className="block muted">{kindLabel(entry)}{entry.s ? ` · ${entry.s}` : ""}</span>
                   </span>
                   <Icon name="right" size="sm" />
                 </Link>
@@ -47,7 +52,8 @@ export default async function SearchPage({ searchParams }: PageProps) {
           ) : (
             <div className="empty">
               <p className="empty-t">No results for “{query}”.</p>
-              <p>Try a state, race or candidate name.</p>
+              <p>Try a last name, a state, or a district like NY-25. Search covers members of Congress, governors, 2026 federal races and Kentucky candidates.</p>
+              <p className="mt-4 flex flex-wrap gap-3"><TextLink href="/races">Races</TextLink><TextLink href="/officeholders">Officeholders</TextLink></p>
             </div>
           )}
           <p className="mt-4"><TextLink href={`/ask?q=${encodeURIComponent(query)}`}>Ask about “{query}”</TextLink></p>

@@ -168,7 +168,7 @@ test("national questions come from real state prompts", () => {
     "Who are Ohio's U.S. Senators?",
     "Who has filed to run for the U.S. House in Texas?",
     "What local offices do voters elect in New York?",
-    "Where can I find California's official election website?",
+    "Who is California's governor?",
   ]);
 });
 

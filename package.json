@@ -14,7 +14,8 @@
     "smoke": "node scripts/smoke.mjs",
     "test:ui": "node --import tsx --test test/ui.test.ts",
     "photos:sync": "node scripts/sync-candidate-photos.mjs",
-    "photos:report": "node scripts/sync-candidate-photos.mjs --report"
+    "photos:report": "node scripts/sync-candidate-photos.mjs --report",
+    "sync:congress": "node --import tsx scripts/sync-congress-legislators.ts"
   },
   "dependencies": {
     "@aws-sdk/client-bedrock-runtime": "^3.1171.0",

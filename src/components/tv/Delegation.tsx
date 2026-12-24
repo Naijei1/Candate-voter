@@ -6,7 +6,7 @@ import { SourceText } from "@/components/tv/SourceText";
 import { PersonPortrait } from "@/components/tv/PersonPortrait";
 import { Section, SourceFooter } from "@/components/layout";
 import { CYCLE, dayLabel, partyInfo, shortMoney } from "@/lib/model";
-import { CONGRESS_SOURCE, assignmentsFor, type CongressMember, type Delegation } from "@/lib/officials";
+import { CONGRESS_SOURCE, SENATE_GAP_NOTE, assignmentsFor, type CongressMember, type Delegation } from "@/lib/officials";
 import { photoForMember } from "@/lib/photos";
 
 const FILTER_MIN = 10;
@@ -110,6 +110,7 @@ export function DelegationList({ delegation, stateName, headingId = "h-dg", deco
           </ul>
         </div>
       ) : null}
+      {delegation.openSenateSeats.length ? <p>{SENATE_GAP_NOTE}</p> : null}
       <div className="dm-group">
         <h3 id={`${headingId}-r`}>{counted(seats.length, "U.S. Representative", "U.S. Representatives")}</h3>
         {seats.length >= FILTER_MIN ? (

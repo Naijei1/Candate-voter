@@ -4,7 +4,7 @@ import { isCdFeatureCollection, labelPoint, projectCollection, signedDistance, t
 import { DEFAULT_STATE, enabledStates, fullGuideStates, hasFullGuide, isStateCode, STATE_CODES, stateConfig, statePath } from "../src/lib/model";
 import { COMPARE_RACE_IDS, compareBasis, parseModelJson, validateClaims, type CompareBasis } from "../src/lib/view";
 import { countyOffices, LOCAL_CATEGORIES, localOffices, localOfficeStates } from "../src/lib/officials";
-import { delegationFor, governors, GOVERNORS_AS_OF } from "../src/lib/officials"; import { MemoryVoterRepository } from "../src/lib/store";
+import { CONGRESS_SOURCE, delegationFor, governors, GOVERNORS_AS_OF } from "../src/lib/officials"; import { MemoryVoterRepository } from "../src/lib/store";
 import { kyBallotSeed } from "../src/lib/view";
 
 export function checkFields<T extends object>(actual: T, expected: Partial<T>) {
@@ -69,7 +69,7 @@ test("Kentucky alone has the full guide across 50 enabled states", () => {
     const ky = JSON.parse(readFileSync(new URL("../public/geo/cd120/KY.json", import.meta.url), "utf8")); assert.ok(isCdFeatureCollection(ky)); const paths = projectCollection(ky, 1000, 640, 20, true); deepEqual(paths.map(({ district }) => district).sort(), ["01", "02", "03", "04", "05", "06"]);
     for (const { d, district, labelX, labelY } of paths) { const rings = d.split("Z").filter(Boolean).map((ring) => ring.slice(1).split("L").map((point) => point.split(" ").map(Number) as Point)); assert.ok(signedDistance([labelX, labelY], rings) > 0, `District ${district}`); }
   });
-const now = new Date("2026-12-09");
+const now = new Date(CONGRESS_SOURCE.retrievedAt);
 test("every state has two senators and its apportioned House seats, filled or vacant", () => { for (const code of STATE_CODES) { const delegation = delegationFor(code, now); equal(delegation.senators.length, 2, code); const seats = delegation.representatives.length + delegation.vacantDistricts.length; assert.ok(seats >= 1, code); } });
 
 test("the governors file has one verified row for each of the 50 states", () => {

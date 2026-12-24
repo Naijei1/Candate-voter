@@ -104,7 +104,7 @@ test("a member with no links or committees omits those blocks", async () => {
     fecIds: [],
     social: {},
   };
-  const out = await html(h(DelegationList, { delegation: { state: "NY", senators: [], representatives: [member], vacantDistricts: [] }, stateName: "New York" }));
+  const out = await html(h(DelegationList, { delegation: { state: "NY", senators: [], representatives: [member], vacantDistricts: [], openSenateSeats: [1, 3] }, stateName: "New York" }));
   doesNotMatch(out, /dm-links/);
   doesNotMatch(out, /dm-roles/);
   doesNotMatch(out, /<details/);

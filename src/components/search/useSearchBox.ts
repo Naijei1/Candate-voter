@@ -12,7 +12,7 @@ export function nextActive(key: string, active: number, count: number) {
   return key === "ArrowDown" ? (active + 1) % count : active;
 }
 export function keyIntent(key: string, active: number, open: boolean, mode: Props["mode"] = "header") {
-  if (key === "Escape") return open ? "close" : mode === "header" ? "blur" : "native";
+  if (key === "Escape") return mode === "header" ? "blur" : open ? "close" : "native";
   if (key === "Enter") return open && active >= 0 ? "select" : "submit";
   if (key === "Tab") return "close";
   if (key === "ArrowDown" || key === "ArrowUp") return "move";

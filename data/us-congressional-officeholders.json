@@ -4,7 +4,7 @@
   "socialSourceUrl": "https://unitedstates.github.io/congress-legislators/legislators-social-media.json",
   "projectUrl": "https://github.com/unitedstates/congress-legislators",
   "license": "CC0-1.0",
-  "retrievedAt": "2026-12-09T04:25:27.387Z",
+  "retrievedAt": "2026-12-24T21:40:48.318Z",
   "members": [
     {
       "name": "Tommy Tuberville",
@@ -1336,27 +1336,6 @@
       }
     },
     {
-      "name": "Jimmy Gomez",
-      "bioguide": "G000585",
-      "state": "CA",
-      "office": "house",
-      "district": 34,
-      "senateClass": null,
-      "party": "Democratic",
-      "termStart": "2025-01-03",
-      "termEnd": "2027-01-03",
-      "url": "https://gomez.house.gov",
-      "fecIds": [
-        "H8CA34266"
-      ],
-      "social": {
-        "twitter": "RepJimmyGomez",
-        "facebook": "RepJimmyGomez",
-        "youtubeId": "UCOmm091WM6D01xTdzsWNvbQ",
-        "instagram": "repjimmygomez"
-      }
-    },
-    {
       "name": "Norma J. Torres",
       "bioguide": "T000474",
       "state": "CA",
@@ -1836,25 +1815,6 @@
         "youtube": "RepJeffHurd",
         "youtubeId": "UCl3D5lROZVY4-ZAKqomTX9Q",
         "instagram": "repjeffhurd"
-      }
-    },
-    {
-      "name": "Lauren Boebert",
-      "bioguide": "B000825",
-      "state": "CO",
-      "office": "house",
-      "district": 4,
-      "senateClass": null,
-      "party": "Republican",
-      "termStart": "2025-01-03",
-      "termEnd": "2027-01-03",
-      "url": "https://boebert.house.gov",
-      "fecIds": [
-        "H0CO03165"
-      ],
-      "social": {
-        "twitter": "RepBoebert",
-        "facebook": "RepBoebert"
       }
     },
     {
@@ -7613,18 +7573,19 @@
       }
     },
     {
-      "name": "Jon Husted",
-      "bioguide": "H001104",
+      "name": "Sherrod Brown",
+      "bioguide": "B000944",
       "state": "OH",
       "office": "senate",
       "district": null,
       "senateClass": 3,
-      "party": "Republican",
-      "termStart": "2025-01-21",
-      "termEnd": "2026-12-15",
-      "url": "https://www.husted.senate.gov",
+      "party": "Democratic",
+      "termStart": "2026-12-15",
+      "termEnd": "2029-01-03",
+      "url": null,
       "fecIds": [
-        "S6OH00304"
+        "H2OH13033",
+        "S6OH00163"
       ],
       "social": {}
     },

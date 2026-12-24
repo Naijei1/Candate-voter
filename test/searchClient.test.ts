@@ -5,16 +5,17 @@ import { groupResults, optionsFor, loadIndex } from "../src/lib/search/client";
 import type { IndexEntry } from "../src/lib/model";
 
 test("group order, cap and final option", () => {
-  const rows: IndexEntry[] = ["Committees", "Candidates", "Races", "Pages", "Races"].map((g, i) => ({
+  const rows: IndexEntry[] = ["Committees", "Candidates", "Races", "Pages", "Races", "Officials"].map((g, i) => ({
     g: g as IndexEntry["g"],
     t: g,
     s: "",
-    h: i === 3 ? "/states/ky" : "/",
+    h: i === 3 ? "/states/ky" : g === "Officials" ? "/states/ny#delegation" : "/",
   }));
   assert.deepEqual(
     groupResults(rows, 1).map((group) => [group.label, group.rows.length]),
     [
       ["States", 1],
+      ["Officials", 1],
       ["Races", 1],
       ["Candidates", 1],
       ["Pages", 1],

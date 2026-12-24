@@ -61,7 +61,7 @@ export function SearchBox(props: Props) {
             autoFocus={autoFocus}
             data-autofocus={autoFocus}
             maxLength={120}
-            placeholder="Candidate, office or race"
+            placeholder="Name, state or race"
             onFocus={box.onFocus}
             onKeyDown={box.onKeyDown}
             onChange={(e) => box.change(e.target.value)}

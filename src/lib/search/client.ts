@@ -17,14 +17,14 @@ export function loadIndex() {
 }
 
 export function groupResults(rows: IndexEntry[], limitPerGroup = 4) {
-  const groups = ["States", "Races", "Candidates", "Pages"];
+  const groups = ["States", "Officials", "Races", "Candidates", "Pages"];
   return groups
     .map((label) => ({
       label,
       rows: rows
         .filter(
           (row) =>
-            label === (row.h.startsWith("/states/") ? "States" : row.g === "Committees" ? "Pages" : row.g),
+            label === (row.g === "Pages" && row.h.startsWith("/states/") ? "States" : row.g === "Committees" ? "Pages" : row.g),
         )
         .slice(0, limitPerGroup),
     }))

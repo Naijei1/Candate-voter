@@ -22,7 +22,7 @@ export function HeaderSearch({ jumps }: { jumps?: Jump[] }) {
   }
   function close() {
     setOpen(false);
-    pill.current?.focus();
+    requestAnimationFrame(() => pill.current?.focus());
   }
   useEffect(() => {
     function fromDrawer() {
