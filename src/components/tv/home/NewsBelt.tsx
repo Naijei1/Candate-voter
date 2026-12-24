@@ -5,7 +5,7 @@ import { feedLean, type FeedItem } from "@/lib/view";
 
 function RaceLinks({ item }: { item: FeedItem }) {
   if (!item.races.length) return null;
-  return <span className="nb-m">{item.races.map((race) => <TextLink key={race.raceId} href={`/races/${race.raceId}`}>See {race.short}</TextLink>)}</span>;
+  return <span className="nb-links">{item.races.map((race) => <TextLink key={race.raceId} href={`/races/${race.raceId}`}>See {race.short}</TextLink>)}</span>;
 }
 
 export function NewsBelt({ items, dir, label, render }: { items: FeedItem[]; dir: "l" | "r"; label: string; render: (item: FeedItem) => ReactNode }) {
@@ -18,5 +18,5 @@ export function BigCard({ item }: { item: FeedItem }) {
     <span className="nb-t">{item.title}</span><span className="nb-m">{dayLabel(item.date)} · {feedLean(item).label}{item.races.length ? ` · ${item.races.map(r => r.short).join(", ")}` : ""}</span><RaceLinks item={item} /></div>;
 }
 export function SmallCard({ item }: { item: FeedItem }) {
-  return <div className="nb-sm"><span className="nb-lv">{item.kindLabel}</span><span className="nb-t">{item.title}</span><RaceLinks item={item} /></div>;
+  return <div className="nb-sm"><span className="nb-lv">{item.kindLabel}</span><span className="nb-copy"><span className="nb-t">{item.title}</span><span className="nb-m">{item.source} · {dayLabel(item.date)}</span><RaceLinks item={item} /></span></div>;
 }

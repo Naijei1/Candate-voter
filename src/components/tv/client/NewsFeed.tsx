@@ -1,11 +1,11 @@
 "use client";
 import { usePlace } from "@/components/tv/client/Follow";
-import { Chip, Button, Select, Input, Empty, FilterSelect, Icon, TextLink } from "@/components/ui"; import { newsLevels, newsLeans } from "@/lib/client"; import { useNews, type FeedCard, type FeedRace } from "@/lib/hooks";
+import { Chip, Button, Select, Input, Empty, FilterSelect, Icon, TextLink } from "@/components/ui"; import { newsLevels, newsLeans, dayLabel } from "@/lib/client"; import { useNews, type FeedCard, type FeedRace } from "@/lib/hooks";
 import { useId, type ReactNode } from "react";
 export type { FeedCard, FeedRace };
 function Card({ item }: { item: FeedCard }) {
   return <li className="story p-4 flex flex-col gap-3"><p className="text-lg font-semibold">{item.title}</p>
-    <p className="muted mt-auto">{item.source} · {item.lean.label}</p>{item.races.map((race) => <TextLink key={race.raceId} href={`/races/${race.raceId}`}>See {race.short}</TextLink>)}</li>; }
+    <p className="muted mt-auto">{item.source} · {dayLabel(item.date)} · {item.lean.label}</p>{item.races.length ? <span className="flex flex-wrap gap-3">{item.races.map((race) => <TextLink key={race.raceId} href={`/races/${race.raceId}`}>See {race.short}</TextLink>)}</span> : null}</li>; }
 export function NewsFeed({ items, topics, races }: { items: FeedCard[]; topics: ReadonlyArray<{ id: string; label: string; }>; races: FeedRace[]; }) { const base = useId().replace(/:/g, ""); const place = usePlace();
   const { mine, level, lean, source, topic, race, query, more, update, myRaces, sources, used, chooseRace, reset, filtered, headlines, shown, extra } = useNews(items, races, topics, place);
   const options = (labels: Record<string, string>, select: (item: FeedCard) => string) => [

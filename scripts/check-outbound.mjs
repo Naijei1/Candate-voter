@@ -39,6 +39,15 @@ function newTabs(html) {
   return [...html.matchAll(/\btarget=(["'])_blank\1/g)].map((row) => row[0]);
 }
 
+function creditHost(href) {
+  try {
+    const host = new URL(href.replace(/&amp;/g, "&"), origin).hostname.replace(/^www\./, "");
+    return host === "creativecommons.org" || host === "commons.wikimedia.org";
+  } catch {
+    return false;
+  }
+}
+
 let failed = 0;
 for (const path of pages) {
   const response = await fetch(new URL(path, origin), { headers: { "user-agent": "candate-voter-outbound" } });
@@ -54,6 +63,13 @@ for (const path of pages) {
   if (path !== "/sources" && (hrefs.length || blanks.length)) {
     process.stderr.write(`${path}: ${[...hrefs, ...blanks].join(" ")}\n`);
     failed += 1;
+  }
+  if (path === "/sources") {
+    const stray = hrefs.filter((href) => !creditHost(href));
+    if (stray.length) {
+      process.stderr.write(`${path}: ${stray.join(" ")}\n`);
+      failed += 1;
+    }
   }
 }
 process.exit(failed ? 1 : 0);

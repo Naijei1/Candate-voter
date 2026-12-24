@@ -1,5 +1,5 @@
 import { feedLean, type FeedItem } from "@/lib/view";
-import { type NewsSource, StateNewsDirectory, usageLine } from "@/lib/model";
+import { dayLabel, type NewsSource, StateNewsDirectory, usageLine } from "@/lib/model";
 import { TextLink } from "@/components/ui";
 import { SourceText } from "@/components/tv/SourceText";
 import { Section, SourceFooter } from "@/components/layout";
@@ -18,4 +18,4 @@ export function NewsSources({ directory }: { directory: StateNewsDirectory }) { 
   </Section>); }
 export function NewsList({ items, big }: { items: FeedItem[]; big?: boolean; images?: boolean }) {
   return <ul className={big ? "grid gap-5 md:grid-cols-2" : "ruled-l"}>{items.map(item =>
-    <li key={item.url}><span className="font-semibold">{item.title}</span><p className="muted">{item.source} · {feedLean(item).label}</p>{item.races.map((race) => <p key={race.raceId}><TextLink href={`/races/${race.raceId}`}>See {race.short}</TextLink></p>)}</li>)}</ul>; }
+    <li key={item.url}><span className="font-semibold">{item.title}</span><p className="muted">{item.source} · {dayLabel(item.date)} · {feedLean(item).label}</p>{item.races.length ? <p className="flex flex-wrap gap-3">{item.races.map((race) => <TextLink key={race.raceId} href={`/races/${race.raceId}`}>See {race.short}</TextLink>)}</p> : null}</li>)}</ul>; }
