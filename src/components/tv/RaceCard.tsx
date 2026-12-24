@@ -6,7 +6,6 @@ import { type PersonView, RaceView, type FederalRace, FederalRecords } from "@/l
 import { dayLabel } from "@/lib/model";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { Section, SourceFooter, EntityCard } from "@/components/layout";
-import { WhereToVote } from "@/components/tv/WhereToVote";
 import type { ReactNode } from "react";
 export function RaceCard({ person }: { person: PersonView }) {
   return <li className="flex">
@@ -36,7 +35,6 @@ export function FederalRaces({ records, stateName, cycle, fallback }: { records:
       {records.status === "ok" ? (<> <p>These people filed FEC Form 2. A filing does not mean they were on the ballot.</p> <ul className="flex flex-col" role="list">{records.races.map((race) => (<FederalRaceRow key={race.raceId} race={race} />))}</ul>
           <SourceFooter source><ExtLink href="https://www.fec.gov/data/" icon>Federal Election Commission (FEC)</ExtLink>{" "}Form 2 filings{records.refreshedAt ? `, refreshed ${dayLabel(records.refreshedAt.slice(0, 10))}` : ""}. <TextLink href="/sources#credits">Photo credits</TextLink>.</SourceFooter>
         </>) : (fallback ?? <p>The FEC filing records for {stateName} did not load. Try again shortly.</p>)}</Section>); }
-export { WhereToVote };
 export function RaceSection({ race, children }: { race: RaceView; children?: React.ReactNode }) { const href = `/races/${race.raceId}`;
   const action = <ViewAll href={href}>{children ? "Race page" : "View race"}</ViewAll>; return (
     <Section headingId={`${children ? "g" : "h"}-${race.raceId}`} className={children ? "mt-10" : undefined} title={race.title} sub={race.subtitle} action={action}> <RaceCards race={race} /> {children} </Section> ); }

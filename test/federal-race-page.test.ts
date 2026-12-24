@@ -4,6 +4,7 @@ import test from "node:test";
 import React, { createElement as h, type ReactNode } from "react";
 import { renderToPipeableStream, renderToStaticMarkup } from "react-dom/server";
 import { FederalRaceView } from "../src/app/races/[raceId]/FederalRace";
+import { FilerCard } from "../src/components/tv/FilerCard";
 import { SourceText } from "../src/components/tv/SourceText";
 import { campaignReceipts } from "../src/lib/nationalFinance";
 import { shortMoney, stateConfig, type FederalStateConfig } from "../src/lib/model";
@@ -28,6 +29,8 @@ function race(partial: Partial<FederalRace> & Pick<FederalRace, "raceId" | "offi
 }
 
 const stehlar = { id: "H6NY25224", name: "Erik Stehlar", party: "Unaffiliated", writeIn: false, fecUrl: "https://www.fec.gov/data/candidate/H6NY25224/", photo: null };
+const independent = { id: "H6NY25999", name: "Pat Independent", party: "Independent", writeIn: false, fecUrl: null, photo: null };
+const solomon = { id: "S6NY00999", name: "Gavin Solomon", party: "Write-in", writeIn: true, fecUrl: null, photo: null };
 const morelleFiler = { id: "H8NY25105", name: "Joseph D. Morelle", party: "Democratic", writeIn: false, fecUrl: "https://www.fec.gov/data/candidate/H8NY25105/", photo: null };
 
 function ny25(candidates: FederalRace["candidates"] = [stehlar]): FederalRace {
@@ -77,8 +80,13 @@ test("NY-25 shows one heading, Morelle facts, Stehlar ask link and no self-link"
   match(out, /height="150"/);
   match(out, /New York in Congress/);
   match(out, /href="\/states\/ny#delegation"/);
+  match(out, /class="text-link inline-flex items-center min-h-\[44px\]"[^>]*>New York in Congress/);
+  match(out, /class="text-link inline-flex items-center min-h-\[44px\]"[^>]*>Ask about Erik Stehlar/);
   match(out, /Erik Stehlar/);
+  match(out, /Unaffiliated/);
+  doesNotMatch(out, /Other party/);
   match(out, /Ask about Erik Stehlar/);
+  doesNotMatch(out, /How much has Joseph D\. Morelle raised/);
   match(out, /\/ask\?state=NY/);
   match(out, /rel="nofollow"/);
   match(out, /The current officeholder is not in this list/);
@@ -94,6 +102,8 @@ test("NY-25 shows one heading, Morelle facts, Stehlar ask link and no self-link"
   match(out, /Ask about this race/);
   match(out, /Photo credits/);
   match(out, /href="\/sources#credits"/);
+  match(out, /Sources:/);
+  match(out, /FEC candidate totals/);
   match(out, /fec\.gov/);
   doesNotMatch(out, /Where to vote/);
   doesNotMatch(out, /href="https?:\/\//);
@@ -171,11 +181,45 @@ test("Senate, two senators and at-large races use the planned labels", () => {
   const two = view(race({ raceId: "2026-senate-VT", office: "senate", title: "U.S. Senate, Vermont" }), twoHolders, afterElection, "2026-senate-VT", vermont);
   match(two, /Current U\.S\. Senators/);
   match(two, /We could not match this race to one seat/);
+  match(two, /class="grid gap-4"/);
+  match(two, /dm-feature-body/);
+  doesNotMatch(two, /The current officeholder is not in this list/);
+  doesNotMatch(two, /may be incomplete/);
   const vt = federal("VT");
   const atLarge = view(race({ raceId: "2026-house-VT-00", office: "house", district: "00", title: "U.S. House at-large, Vermont" }), memberForRace("2026-house-VT-00", afterElection), afterElection, "2026-house-VT-00", vt);
   match(atLarge, /U\.S\. House at-large, Vermont/);
   match(atLarge, /At-large seat/);
   doesNotMatch(atLarge, /Nearby districts/);
+});
+
+test("Unaffiliated and Independent filer cards keep the recorded party label", () => {
+  const unaffiliated = renderToStaticMarkup(h("ul", null, h(FilerCard, { person: stehlar, state: "NY", title: "U.S. House District 25, New York", raised: null, officeholder: false })));
+  match(unaffiliated, /Unaffiliated/);
+  doesNotMatch(unaffiliated, /Other party/);
+  match(unaffiliated, /min-h-\[44px\]/);
+  const independentCard = renderToStaticMarkup(h("ul", null, h(FilerCard, { person: independent, state: "NY", title: "U.S. House District 25, New York", raised: null, officeholder: false })));
+  match(independentCard, /Independent/);
+  doesNotMatch(independentCard, /Other party/);
+});
+
+test("Write-in filer cards show Write-in once", () => {
+  const out = renderToStaticMarkup(h("ul", null, h(FilerCard, { person: solomon, state: "NY", title: "U.S. Senate, New York", raised: null, officeholder: false })));
+  match(out, /Gavin Solomon/);
+  equal([...out.matchAll(/Write-in/g)].length, 1);
+  doesNotMatch(out, /Write-in \| Write-in/);
+  doesNotMatch(out, /Other party/);
+});
+
+test("two senators do not show the incomplete officeholder note", () => {
+  const vermont = federal("VT");
+  const twoHolders = memberForRace("2026-senate-VT", afterElection);
+  equal(twoHolders.length, 2);
+  const other = { id: "S6VT00999", name: "Other Filer", party: "Democratic", writeIn: false, fecUrl: null, photo: null };
+  const out = view(race({ raceId: "2026-senate-VT", office: "senate", title: "U.S. Senate, Vermont", candidates: [other], empty: false }), twoHolders, afterElection, "2026-senate-VT", vermont);
+  match(out, /Current U\.S\. Senators/);
+  match(out, /Other Filer/);
+  doesNotMatch(out, /The current officeholder is not in this list/);
+  doesNotMatch(out, /may be incomplete/);
 });
 
 test("the live NY-25 route has one heading and no outbound anchors", async () => {

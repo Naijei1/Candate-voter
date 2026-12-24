@@ -184,7 +184,7 @@ test("shell files contain no code comments and no gold", () => {
 });
 
 test("where to vote stays exported from the layout module", () => {
-  match(source("components/layout.tsx"), /export \{ WhereToVote \}/);
+  doesNotMatch(source("components/layout.tsx"), /WhereToVote/);
   match(source("components/tv/WhereToVote.tsx"), /export function WhereToVote/);
   deepEqual(quickJumps()[0].h, "/candidates");
 });

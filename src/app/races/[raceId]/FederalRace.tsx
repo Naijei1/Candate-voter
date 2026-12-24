@@ -6,7 +6,7 @@ import { MemberCard } from "@/components/tv/Delegation";
 import { ExploreLinks } from "@/components/tv/ExploreLinks";
 import { FilerCard } from "@/components/tv/FilerCard";
 import { SourceText } from "@/components/tv/SourceText";
-import { campaignReceipts } from "@/lib/nationalFinance";
+import { campaignReceipts, nationalMoney } from "@/lib/nationalFinance";
 import { dayLabel, statePath, type FederalStateConfig } from "@/lib/model";
 import { CONGRESS_SOURCE, INCOMING, incomingPhase, memberForRace, type CongressMember } from "@/lib/officials";
 import { expectedContests } from "@/lib/stateContests";
@@ -64,11 +64,11 @@ export function FederalRaceView({ raceId, state, found, holders, now }: { raceId
   const twoSenators = shape.office === "senate" && holders.length > 1;
   const heading = twoSenators ? "Current U.S. Senators" : "Current officeholder";
   const filers = found === "missing" ? [] : found.candidates;
-  const missingHolder = found !== "missing" && holders.some((holder) => !holderFiled(holder, filers));
-  const raisedHolder = holders.length === 1 ? campaignReceipts(holders[0].fecIds, moneyRace) : null;
-  const prompts = ["Who holds this seat now?", "Who filed to run for this seat?", ...(raisedHolder != null && holders[0] ? [`How much has ${holders[0].name} raised?`] : [])];
+  const missingHolder = found !== "missing" && holders.length === 1 && holders.some((holder) => !holderFiled(holder, filers));
+  const prompts = ["Who holds this seat now?", "Who filed to run for this seat?"];
   const neighbors = districtNeighbors(state, raceId);
   const sourceHref = found !== "missing" && found.sourceUrl ? found.sourceUrl : "https://www.fec.gov/data/";
+  const showMoney = holders.some((member) => campaignReceipts(member.fecIds, moneyRace) != null) || filers.some((person) => campaignReceipts([person.id], moneyRace) != null);
   return (
     <PageShell className="detail-page" title={title} crumbs={[{ href: statePath(state), label: state.name }, { label: title }]} lede={lede}>
       <p className="mt-4 race-jump"><Button variant="primary" href="#ask-race">Ask about this race</Button></p>
@@ -77,10 +77,10 @@ export function FederalRaceView({ raceId, state, found, holders, now }: { raceId
           <section className="mt-6" aria-labelledby="h-holder">
             <h2 id="h-holder" className="sec-t">{heading}</h2>
             {twoSenators ? <p className="sec-sub">We could not match this race to one seat.</p> : null}
-            {holders.length ? holders.map((member) => (
+            {holders.length ? <div className={holders.length > 1 ? "grid gap-4" : undefined}>{holders.map((member) => (
               <MemberCard key={member.bioguide} member={member} feature raised={campaignReceipts(member.fecIds, moneyRace)} />
-            )) : <p>{emptyHolderCopy(now)}</p>}
-            <p className="mt-3"><TextLink href={`${statePath(state)}#delegation`}>{state.name} in Congress</TextLink></p>
+            ))}</div> : <p>{emptyHolderCopy(now)}</p>}
+            <p className="mt-3"><TextLink className="inline-flex items-center min-h-[44px]" href={`${statePath(state)}#delegation`}>{state.name} in Congress</TextLink></p>
           </section>
           <section className="mt-8" aria-labelledby="h-filers">
             <div className="sec-head">
@@ -100,8 +100,10 @@ export function FederalRaceView({ raceId, state, found, holders, now }: { raceId
             {missingHolder ? <p className="mt-3">The current officeholder is not in this list. Our filing records may be incomplete.</p> : null}
           </section>
           <ExploreLinks state={state} prev={neighbors.prev} next={neighbors.next} />
-          <SourceFooter source>
+          <SourceFooter>
+            Sources:{" "}
             <SourceText href={sourceHref}>Federal Election Commission (FEC) Form 2 filings</SourceText>
+            {showMoney ? <>{"; "}<SourceText href={nationalMoney().sourceUrl}>FEC candidate totals</SourceText></> : null}
             {"; "}
             <SourceText href={CONGRESS_SOURCE.href}>{CONGRESS_SOURCE.name}</SourceText>
             {"; "}

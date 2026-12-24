@@ -50,4 +50,3 @@ export async function RaceGuide({ race }: { race: RaceView }) { const state = st
           <Tabs label="About this race" tabs={tabs} aliases={OLD_TABS} /> <div className="frame mt-6"><div className="frame-b frame-acts"><FollowButton type="race" id={race.raceId} name={race.title} label="Follow race" /></div> <Disclosure className="srcd" label={<>Sources and method</>}>
             <div className="muted pb-2"> The two candidates who raised the most are shown side by side.{" "} Other candidates follow the printed ballot:{" "}A to Z by last name, then
               write-in candidates.</div></Disclosure></div> <ExploreLinks state={state} /> </div> <aside className="rounded-card" aria-label="Ask about this race"><AskChat raceId={race.raceId} place={place} prompts={questions} state={state.code} /></aside></div></div>); }
-export { raceShape } from "./FederalRace";

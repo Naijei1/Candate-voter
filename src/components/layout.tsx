@@ -1,6 +1,5 @@
 import { AccountMenu } from "@/components/auth"; import { Toast } from "@/components/tv/client/Follow";
 import { AlertsButton, DrawerNav, MobileNavigation, NavigationDrawer, PrimaryNav, ScrollFlag } from "./browser"; import { HeaderSearch } from "./search/HeaderSearch"; import { ReportButton, ReportDialog } from "@/components/tv/client/Report";
-import { WhereToVote } from "@/components/tv/WhereToVote"; export { WhereToVote };
 import { Button, Crumb, Crumbs, NavigationLink as Link, TextLink } from "@/components/ui";
 import { CYCLE, dayLabel, SECTIONS, menuLabel } from "@/lib/model"; import { quickJumps } from "@/lib/search/jumps";
 import { Key, ReactNode } from "react"; export { MobileNavigation }; export { GoatCounter, ServiceWorker } from "./browser";

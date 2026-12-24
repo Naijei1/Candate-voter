@@ -145,6 +145,7 @@ test("Kentucky race pages drop contact buttons and Where to vote", async () => {
   match(out, /Keep exploring/);
   match(out, /Kentucky overview/);
   match(out, /All Kentucky races/);
+  match(out, /href="\/states\/ky#races"/);
 });
 
 test("/candidates keeps its contract", async () => {

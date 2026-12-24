@@ -138,6 +138,7 @@ test("GeoExplorer keeps value and onChange on its first child", () => {
 test("/states/ky has crumbs, tabs and single district headings", async () => {
   const out = await page(() => import("../src/app/states/[state]/page"), { state: "ky" });
   match(out, /href="\/states"/);
+  match(out, /id="races"/);
   match(out, /role="tablist" aria-label="Map level"/);
   match(out.replace(/<!--.*?-->/g, ""), /Candidates for House District 1/);
   match(out, /id="cpick"[^>]*role="combobox"/);

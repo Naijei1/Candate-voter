@@ -37,21 +37,37 @@ export function MemberCard({ member, decor, feature, raised }: { member: Congres
   const Name = feature ? "h3" : "h4";
   return (
     <div className={feature ? "frame dm dm-feature" : "frame dm"}>
-      <div className="frame-b dm-body">
-        <div className="dm-head">
-          <PersonPortrait name={member.name} photo={photo} credit={!feature} width={feature ? 120 : 64} height={feature ? 150 : 80} />
-          <Name className="dm-name">{member.name}</Name>
-          <PartyTag party={partyInfo(member.party)} size="sm" />
+      {feature ? (
+        <div className="frame-b dm-body dm-feature-body">
+          <PersonPortrait name={member.name} photo={photo} credit={false} width={120} height={150} />
+          <div className="dm-feature-facts">
+            <Name className="dm-name">{member.name}</Name>
+            <PartyTag party={partyInfo(member.party)} size="sm" />
+            <p className="dm-meta">
+              <b>{member.office === "senate" ? "U.S. Senator" : seatName(member.district)}</b>
+              {" · "}{decor?.term ?? `Term ends ${dayLabel(member.termEnd)}`}
+            </p>
+            {raised != null ? <p className="dm-meta">Raised for {CYCLE}: {shortMoney(raised)}</p> : null}
+            {decor?.race ? <p><span className="muted">2026 race: </span><TextLink href={decor.race.href}>{decor.race.title}</TextLink></p> : null}
+          </div>
         </div>
-        <p className="dm-meta">
-          <b>{member.office === "senate" ? "U.S. Senator" : seatName(member.district)}</b>
-          {" · "}{decor?.term ?? `Term ends ${dayLabel(member.termEnd)}`}
-        </p>
-        {raised != null ? <p className="dm-meta">Raised for {CYCLE}: {shortMoney(raised)}</p> : null}
-        {decor?.race ? <p><span className="muted">2026 race: </span><TextLink href={decor.race.href}>{decor.race.title}</TextLink></p> : null}
-        {feature ? null : <MemberLinks member={member} />}
-        {feature ? null : <SocialLinks name={member.name} social={member.social} />}
-      </div>
+      ) : (
+        <div className="frame-b dm-body">
+          <div className="dm-head">
+            <PersonPortrait name={member.name} photo={photo} credit width={64} height={80} />
+            <Name className="dm-name">{member.name}</Name>
+            <PartyTag party={partyInfo(member.party)} size="sm" />
+          </div>
+          <p className="dm-meta">
+            <b>{member.office === "senate" ? "U.S. Senator" : seatName(member.district)}</b>
+            {" · "}{decor?.term ?? `Term ends ${dayLabel(member.termEnd)}`}
+          </p>
+          {raised != null ? <p className="dm-meta">Raised for {CYCLE}: {shortMoney(raised)}</p> : null}
+          {decor?.race ? <p><span className="muted">2026 race: </span><TextLink href={decor.race.href}>{decor.race.title}</TextLink></p> : null}
+          <MemberLinks member={member} />
+          <SocialLinks name={member.name} social={member.social} />
+        </div>
+      )}
       {leads.length ? (
         <ul className="dm-roles" role="list" aria-label={`Leadership roles for ${member.name}`}>
           {leads.map((item) => (
