@@ -106,9 +106,9 @@ export function AskChat({ question = "", prompts, state, raceId, cycle, compact,
     <div ref={log} aria-live="polite" className="chat-log">{turns.map((turn, index) => {
         if (turn.role === "user") return <p key={turn.id} className="chat-q"><span className="sr">You asked: </span>{turn.text}</p>;
         if (turn.status === "loading") return <p key={turn.id} className="chat-wait"><span className="ui-spinner" aria-hidden="true" />Looking up records…</p>;
-        if (turn.status === "error") { return (<div key={turn.id} className="chat-err"><Icon name="warn" size="sm" /><div>{errorCopy(turn.kind, turn.retryAfterSeconds)}
+        if (turn.status === "error") { return (<div key={turn.id} className="chat-err"><Icon name="warn" size="sm" /><div><p>{errorCopy(turn.kind, turn.retryAfterSeconds)}</p>
               {turn.kind !== "bad_request" && index === chat.turns.length - 1 && (
-                <Chip icon="retry" disabled={retryAt > now} onClick={() => void chat.retry(contextFor(lastQuestion))}>Retry</Chip> )}</div></div> ); }
+                <Chip icon="retry" disabled={retryAt > now} onClick={() => { void chat.retry(contextFor(lastQuestion)); input.current?.focus(); }}>Retry</Chip> )}</div></div> ); }
         if (!turn.markdown) return null;
         return (<article className="prose chat-a" key={turn.id}><MarkdownAnswer markdown={turn.markdown} sources={turn.sources} /><Sources sources={turn.sources} /></article> ); })}</div>
     <Prompts label={turns.length ? "Keep asking" : "Try asking"} items={asks} disabled={pending} onPick={send} />

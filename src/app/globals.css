@@ -954,7 +954,9 @@ a.pp:hover>.ic{color:var(--ink)}
 .chat-wait,.chat-err{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink-2)}
 .chat-err{align-items:flex-start;padding:12px 14px;border:1px solid var(--line-2);border-radius:var(--r);color:var(--ink)}
 .chat-err>.ic{flex:none;margin-top:2px;color:var(--err)}
-.chat-err .ui-chip{margin-top:10px}
+.chat-err>div{display:grid;gap:10px;min-width:0}
+.chat-err p{margin:0}
+.chat-err .ui-chip{justify-self:start}
 .composer .chat-a{padding:0;font-size:15px;line-height:1.65}
 .chat-a :is(h2,h3,h4){font-size:16px;line-height:1.4}
 .chat-a .citation{padding:0 6px;border:1px solid var(--line);border-radius:6px;font-size:12px;line-height:20px;color:var(--ink-chip)}
