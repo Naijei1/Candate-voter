@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { commonsFile, commonsRecord } from "./commons.mjs";
 import { extraFilers, campaignPeople, loadFecPeople } from "./fec.mjs";
 import { renderPortrait, writePortrait } from "./image.mjs";
-import { chooseNameMatch, displayFecName, fold } from "./match.mjs";
+import { chooseNameMatch, displayFecName, fold, parseFecName } from "./match.mjs";
 import { fileKey, readReviews, reviewFor } from "./reviews.mjs";
 import { approvedQueued, approvedReplacement, dropUnlocked, fatal, groupPhoto, heldReview, licenseAllowed, photoImageChanged, pinnedApproved, rejectedEntity } from "./shared.mjs";
 import { dropPhotoFiles, mergeRecord } from "./store.mjs";
@@ -33,6 +33,17 @@ function sameFoldedPerson(left, right) {
   return Boolean(leftName) && leftName === rightName && left.state === right.state;
 }
 
+function sameSurnameState(left, right) {
+  const leftLast = parseFecName(left.fecName ?? left.name).last;
+  const rightLast = parseFecName(right.fecName ?? right.name).last;
+  return Boolean(leftLast) && leftLast === rightLast && left.state === right.state;
+}
+
+function claimApproved(reviews, row, qid) {
+  const review = reviewFor(reviews, row.candidate.candidateId, qid, row.file ?? null);
+  return review?.decision === "approve";
+}
+
 function samePersonClaim(store, left, right) {
   if (left.candidate.candidateId === right.candidate.candidateId) return true;
   const a = existingPhoto(store, left.candidate);
@@ -41,7 +52,7 @@ function samePersonClaim(store, left, right) {
   if (a && (right.candidate.candidateId === a.key || store.aliases[right.candidate.candidateId] === a.key)) return true;
   if (b && (left.candidate.candidateId === b.key || store.aliases[left.candidate.candidateId] === b.key)) return true;
   if (!left.exact || !right.exact) return false;
-  return sameFoldedPerson(left.candidate, right.candidate);
+  return sameFoldedPerson(left.candidate, right.candidate) || sameSurnameState(left.candidate, right.candidate);
 }
 
 function claimConflict(store, claims) {
@@ -61,7 +72,7 @@ function heldClaims(store, rows) {
     if (!qid) continue;
     const list = claims.get(qid) ?? [];
     if (!list.some((row) => row.candidate.candidateId === candidate.candidateId)) {
-      list.push({ candidate, exact: exactHeld(held.photo) || Boolean(held.photo.identity?.fecIds?.includes(candidate.candidateId) || held.photo.identity?.bioguide) });
+      list.push({ candidate, exact: exactHeld(held.photo) || Boolean(held.photo.identity?.fecIds?.includes(candidate.candidateId) || held.photo.identity?.bioguide), file: held.photo.sourceUrl });
     }
     claims.set(qid, list);
   }
@@ -73,6 +84,7 @@ function heldClaims(store, rows) {
     list.push({
       candidate: { candidateId: key, fecName: photo.identity?.fecName ?? photo.name, name: photo.name, state: photo.state, office: photo.identity?.fecIds?.[0]?.startsWith("S") ? "S" : "H" },
       exact: exactHeld(photo) || Boolean(photo.identity?.fecIds?.length || photo.identity?.bioguide),
+      file: photo.sourceUrl,
       heldKey: key,
     });
     claims.set(qid, list);
@@ -80,14 +92,22 @@ function heldClaims(store, rows) {
   return claims;
 }
 
-function dropClaimConflicts(store, claims, queued, ids) {
+function dropClaimConflicts(store, claims, queued, ids, reviews = {}) {
   const blocked = new Set();
   for (const [qid, rows] of claims) {
     const heldRows = rows.filter((row) => row.heldKey || existingPhoto(store, row.candidate));
     const newRows = rows.filter((row) => !row.heldKey && !existingPhoto(store, row.candidate));
+    if (heldRows.length >= 2 && claimConflict(store, heldRows)) {
+      for (const row of heldRows) {
+        if (ids && !ids.has(row.candidate.candidateId)) continue;
+        if (claimApproved(reviews, row, qid)) continue;
+        queued.push(queueItem(row.candidate, qid, null, "another candidate claims this Wikidata item"));
+      }
+    }
     if (heldRows.length) {
       for (const row of newRows) {
         if (ids && !ids.has(row.candidate.candidateId)) continue;
+        if (claimApproved(reviews, row, qid)) continue;
         if (heldRows.some((held) => samePersonClaim(store, held, row))) continue;
         blocked.add(row.candidate.candidateId);
         queued.push(queueItem(row.candidate, qid, null, "another candidate claims this Wikidata item"));
@@ -97,6 +117,7 @@ function dropClaimConflicts(store, claims, queued, ids) {
     if (newRows.length < 2 || !claimConflict(store, newRows)) continue;
     for (const row of newRows) {
       if (ids && !ids.has(row.candidate.candidateId)) continue;
+      if (claimApproved(reviews, row, qid)) continue;
       blocked.add(row.candidate.candidateId);
       queued.push(queueItem(row.candidate, qid, null, "another candidate claims this Wikidata item"));
     }
@@ -118,10 +139,11 @@ function ownerForCandidate(store, candidate, owner, reviews, exactClaim) {
   const photo = store.photos[owner];
   if (!photo) return false;
   if ((photo.identity?.fecIds ?? []).includes(candidate.candidateId)) return true;
-  if (photo.identity?.bioguide && (photo.identity.bioguide === owner || photo.identity.bioguide === candidate.bioguide)) return true;
+  if (candidate.bioguide && photo.identity?.bioguide === candidate.bioguide) return true;
   if (approvedOwner(reviews, candidate, photo)) return true;
   if (!exactClaim || !exactHeld(photo)) return false;
-  return sameFoldedPerson(candidate, { fecName: photo.identity?.fecName ?? photo.name, name: photo.name, state: photo.state });
+  const held = { fecName: photo.identity?.fecName ?? photo.name, name: photo.name, state: photo.state };
+  return sameFoldedPerson(candidate, held) || sameSurnameState(candidate, held);
 }
 
 function usedIndex(store) {
@@ -326,10 +348,10 @@ export async function syncFecIds(root, http, store, people, options = {}) {
   const claims = heldClaims(store, rows);
   for (const row of reviewed) {
     const list = claims.get(row.hit.id) ?? [];
-    if (!list.some((item) => item.candidate.candidateId === row.candidate.candidateId)) list.push({ candidate: row.candidate, exact: true });
+    if (!list.some((item) => item.candidate.candidateId === row.candidate.candidateId)) list.push({ candidate: row.candidate, exact: true, file: row.hit.image });
     claims.set(row.hit.id, list);
   }
-  const blocked = dropClaimConflicts(store, claims, queued, options.ids);
+  const blocked = dropClaimConflicts(store, claims, queued, options.ids, reviews);
   for (const { candidate, hit } of reviewed) {
     if (blocked.has(candidate.candidateId)) continue;
     const used = usedIndex(store);
@@ -478,10 +500,10 @@ export async function syncNames(root, http, store, people, options = {}) {
   for (const row of reviewed) {
     const qid = row.match.entity.id;
     const list = claims.get(qid) ?? [];
-    if (!list.some((item) => item.candidate.candidateId === row.candidate.candidateId)) list.push({ candidate: row.candidate, exact: false });
+    if (!list.some((item) => item.candidate.candidateId === row.candidate.candidateId)) list.push({ candidate: row.candidate, exact: false, file: row.match.entity.image });
     claims.set(qid, list);
   }
-  const blocked = dropClaimConflicts(store, claims, queued, options.ids);
+  const blocked = dropClaimConflicts(store, claims, queued, options.ids, reviews);
   for (const { candidate, match, approved: pinned } of reviewed) {
     const entity = match.entity;
     if (blocked.has(candidate.candidateId)) continue;

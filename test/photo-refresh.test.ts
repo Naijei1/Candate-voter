@@ -10,7 +10,7 @@ import { writePortrait, renderPortrait } from "../scripts/photos/image.mjs";
 import { syncIncoming } from "../scripts/photos/incoming.mjs";
 import { writeReport } from "../scripts/photos/report.mjs";
 
-type Store = { version: 1; photos: Record<string, { name: string; state?: string; src?: string; small?: string; sourceUrl?: string; identity?: { method: string; wikidata?: string } }>; aliases: Record<string, string> };
+type Store = { version: 1; photos: Record<string, { name: string; state?: string; src?: string; small?: string; sourceUrl?: string; imageSourceUrl?: string; identity?: { method: string; wikidata?: string; bioguide?: string; evidence?: string[] } }>; aliases: Record<string, string> };
 
 const candidate = { candidateId: "H6KY00001", fecName: "DOE, JANE", state: "KY", office: "H", district: "01", receipts: 200000, inTotals: true };
 const seat = { state: "KY", office: "house", district: 1, senateClass: null, name: "Jane Doe", party: "Independent", bioguide: null, kind: "new", status: "unofficial" };
@@ -309,9 +309,11 @@ test("held photos stay when two candidates already share a Wikidata item", async
     ...legislators(),
     "wbgetentities": { entities: { Q100: rawEntity("Q100", "Jane Doe", "Kentucky politician", "Old.jpg") } },
   }, await portraitBytes());
-  await syncFecIds(root, http, store, { campaigns: [candidate, other], extras: [] }, { reviews: {}, today: "2026-12-24" });
+  const result = await syncFecIds(root, http, store, { campaigns: [candidate, other], extras: [] }, { reviews: {}, today: "2026-12-24" });
   equal(store.photos[candidate.candidateId]?.identity?.wikidata, "Q100");
   equal(store.photos[other.candidateId]?.identity?.wikidata, "Q100");
+  equal(result.queued.some((row: { candidateId: string; reason: string }) => row.candidateId === candidate.candidateId && row.reason === "another candidate claims this Wikidata item"), true);
+  equal(result.queued.some((row: { candidateId: string; reason: string }) => row.candidateId === other.candidateId && row.reason === "another candidate claims this Wikidata item"), true);
 });
 
 test("a partial ids run leaves another candidate photo untouched", async () => {
@@ -449,6 +451,79 @@ test("a partial names ids run does not alias a namesake onto another portrait", 
   equal(store.aliases[other.candidateId], undefined);
   equal(store.photos[other.candidateId], undefined);
   equal(existsSync(join(root, "public", "photos", "people", `${candidate.candidateId}-old.webp`)), true);
+  equal(result.queued.some((row: { candidateId: string; reason: string }) => row.candidateId === other.candidateId && row.reason === "another candidate claims this Wikidata item"), true);
+});
+
+test("two exact FEC IDs with different name forms alias to one photo", async () => {
+  const root = tempRoot();
+  const house = { candidateId: "H4WV01058", fecName: "EVANS, JONATHAN DERRICK", state: "WV", office: "H", district: "01", receipts: 200000, inTotals: true };
+  const senate = { candidateId: "S6WV00147", fecName: "EVANS, DERRICK", state: "WV", office: "S", district: "00", receipts: 180000, inTotals: true };
+  const store: Store = { version: 1, photos: {}, aliases: {} };
+  const http = await fakeHttp({
+    ...legislators(),
+    "query.wikidata.org": {
+      results: {
+        bindings: [
+          { fec: { value: "H4WV01058" }, item: { value: "http://www.wikidata.org/entity/Q104709895" }, image: { value: "Derrick.jpg" } },
+          { fec: { value: "S6WV00147" }, item: { value: "http://www.wikidata.org/entity/Q104709895" }, image: { value: "Derrick.jpg" } },
+        ],
+      },
+    },
+    "commons.wikimedia.org": commonsPayload("File:Derrick.jpg"),
+  }, await portraitBytes());
+  await syncFecIds(root, http, store, { campaigns: [house, senate], extras: [] }, { reviews: {}, today: "2026-12-24" });
+  const owner = store.photos.H4WV01058 ? "H4WV01058" : "S6WV00147";
+  const alias = owner === "H4WV01058" ? "S6WV00147" : "H4WV01058";
+  equal(store.photos[owner]?.identity?.wikidata, "Q104709895");
+  equal(store.aliases[alias], owner);
+  equal(store.photos[alias], undefined);
+});
+
+test("an approved candidate resolves a Wikidata claim conflict", async () => {
+  const root = tempRoot();
+  writeHeldFiles(root, candidate.candidateId);
+  const other = { ...candidate, candidateId: "H6KY00002", fecName: "DOE, JANE" };
+  const store: Store = { version: 1, photos: { [candidate.candidateId]: heldPhoto(candidate.candidateId, "fec-id", "Q100", "Old.jpg") }, aliases: {} };
+  const http = await fakeHttp({
+    "wbgetentities": { entities: { Q100: rawEntity("Q100", "Jane Doe", "Kentucky politician", "Old.jpg") } },
+    "wbsearchentities": { search: [{ id: "Q100", label: "Jane Doe", match: { type: "label" } }] },
+    "commons.wikimedia.org": commonsPayload("File:Old.jpg"),
+  }, await portraitBytes());
+  const reviews = { [`${other.candidateId}:Q100`]: { decision: "approve", wikidata: "Q100", file: "File:Old.jpg", reason: "same person", evidence: [], reviewedBy: "desk", reviewedOn: "2026-12-24" } };
+  const result = await syncNames(root, http, store, { campaigns: [candidate, other] }, { reviews, stateQids: { KY: "Q1603" }, today: "2026-12-24" });
+  equal(store.photos[candidate.candidateId]?.identity?.wikidata, "Q100");
+  equal(store.aliases[other.candidateId], candidate.candidateId);
+  equal(result.queued.some((row: { candidateId: string; reason: string }) => row.candidateId === other.candidateId && row.reason === "another candidate claims this Wikidata item"), false);
+});
+
+test("a names-stage file match does not alias onto a bioguide portrait", async () => {
+  const root = tempRoot();
+  const other = { ...candidate, candidateId: "H6KY00002", fecName: "DOE, JANE" };
+  const store: Store = {
+    version: 1,
+    photos: {
+      A000001: {
+        name: "Jane Doe",
+        state: "KY",
+        src: "/photos/people/A000001-old.webp",
+        small: "/photos/people/sm/A000001-old.webp",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Member.jpg",
+        imageSourceUrl: "https://upload.wikimedia.org/Member.jpg",
+        identity: { method: "bioguide", bioguide: "A000001", evidence: ["bioguide:A000001"] },
+      },
+    },
+    aliases: {},
+  };
+  writeHeldFiles(root, "A000001");
+  const http = await fakeHttp({
+    "wbsearchentities": { search: [{ id: "Q200", label: "Jane Doe", match: { type: "label" } }] },
+    "wbgetentities": { entities: { Q200: rawEntity("Q200", "Jane Doe", "Kentucky politician", "Member.jpg") } },
+    "commons.wikimedia.org": commonsPayload("File:Member.jpg"),
+  }, await portraitBytes());
+  const result = await syncNames(root, http, store, { campaigns: [other] }, { reviews: {}, ids: new Set([other.candidateId]), stateQids: { KY: "Q1603" }, today: "2026-12-24" });
+  equal(store.photos.A000001?.identity?.method, "bioguide");
+  equal(store.aliases[other.candidateId], undefined);
+  equal(store.photos[other.candidateId], undefined);
   equal(result.queued.some((row: { candidateId: string; reason: string }) => row.candidateId === other.candidateId && row.reason === "another candidate claims this Wikidata item"), true);
 });
 
