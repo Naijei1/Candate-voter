@@ -22,64 +22,106 @@ function existingPhoto(store, candidate) {
   return key ? { key, photo: store.photos[key] } : null;
 }
 
-function samePersonClaim(store, left, right) {
-  if (left.candidateId === right.candidateId) return true;
-  const a = existingPhoto(store, left);
-  const b = existingPhoto(store, right);
-  if (a && b && a.key === b.key) return true;
-  if (a && (right.candidateId === a.key || store.aliases[right.candidateId] === a.key)) return true;
-  if (b && (left.candidateId === b.key || store.aliases[left.candidateId] === b.key)) return true;
-  const leftName = fold(displayFecName(left.fecName));
-  const rightName = fold(displayFecName(right.fecName));
-  return Boolean(leftName) && leftName === rightName && left.state === right.state && left.office !== right.office;
+function exactHeld(photo) {
+  const method = photo?.identity?.method;
+  return method === "fec-id" || method === "bioguide" || method === "reviewed" || method === "curated";
 }
 
-function claimConflict(store, candidates) {
-  for (let i = 0; i < candidates.length; i += 1) {
-    for (let j = i + 1; j < candidates.length; j += 1) {
-      if (!samePersonClaim(store, candidates[i], candidates[j])) return true;
+function sameFoldedPerson(left, right) {
+  const leftName = fold(displayFecName(left.fecName ?? left.name));
+  const rightName = fold(displayFecName(right.fecName ?? right.name));
+  return Boolean(leftName) && leftName === rightName && left.state === right.state;
+}
+
+function samePersonClaim(store, left, right) {
+  if (left.candidate.candidateId === right.candidate.candidateId) return true;
+  const a = existingPhoto(store, left.candidate);
+  const b = existingPhoto(store, right.candidate);
+  if (a && b && a.key === b.key) return true;
+  if (a && (right.candidate.candidateId === a.key || store.aliases[right.candidate.candidateId] === a.key)) return true;
+  if (b && (left.candidate.candidateId === b.key || store.aliases[left.candidate.candidateId] === b.key)) return true;
+  if (!left.exact || !right.exact) return false;
+  return sameFoldedPerson(left.candidate, right.candidate);
+}
+
+function claimConflict(store, claims) {
+  for (let i = 0; i < claims.length; i += 1) {
+    for (let j = i + 1; j < claims.length; j += 1) {
+      if (!samePersonClaim(store, claims[i], claims[j])) return true;
     }
   }
   return false;
 }
 
-function heldClaims(store, rows, ids) {
+function heldClaims(store, rows) {
   const claims = new Map();
   for (const candidate of rows) {
-    if (ids && !ids.has(candidate.candidateId)) continue;
     const held = existingPhoto(store, candidate);
     const qid = held?.photo?.identity?.wikidata;
     if (!qid) continue;
     const list = claims.get(qid) ?? [];
-    if (!list.some((row) => row.candidateId === candidate.candidateId)) list.push(candidate);
+    if (!list.some((row) => row.candidate.candidateId === candidate.candidateId)) {
+      list.push({ candidate, exact: exactHeld(held.photo) || Boolean(held.photo.identity?.fecIds?.includes(candidate.candidateId) || held.photo.identity?.bioguide) });
+    }
+    claims.set(qid, list);
+  }
+  for (const [key, photo] of Object.entries(store.photos)) {
+    const qid = photo.identity?.wikidata;
+    if (!qid) continue;
+    const list = claims.get(qid) ?? [];
+    if (list.some((row) => existingPhoto(store, row.candidate)?.key === key || row.candidate.candidateId === key)) continue;
+    list.push({
+      candidate: { candidateId: key, fecName: photo.identity?.fecName ?? photo.name, name: photo.name, state: photo.state, office: photo.identity?.fecIds?.[0]?.startsWith("S") ? "S" : "H" },
+      exact: exactHeld(photo) || Boolean(photo.identity?.fecIds?.length || photo.identity?.bioguide),
+      heldKey: key,
+    });
     claims.set(qid, list);
   }
   return claims;
 }
 
-function dropClaimConflicts(root, store, claims, queued, dryRun, ids) {
+function dropClaimConflicts(store, claims, queued, ids) {
   const blocked = new Set();
-  for (const [qid, candidates] of claims) {
-    if (candidates.length < 2 || !claimConflict(store, candidates)) continue;
-    blocked.add(qid);
-    for (const candidate of candidates) {
-      if (ids && !ids.has(candidate.candidateId)) continue;
-      queued.push(queueItem(candidate, qid, null, "another candidate claims this Wikidata item"));
-      const held = existingPhoto(store, candidate);
-      if (held && !held.photo.locked) dropUnlocked(root, store, held.key, dryRun);
-      delete store.aliases[candidate.candidateId];
+  for (const [qid, rows] of claims) {
+    const heldRows = rows.filter((row) => row.heldKey || existingPhoto(store, row.candidate));
+    const newRows = rows.filter((row) => !row.heldKey && !existingPhoto(store, row.candidate));
+    if (heldRows.length) {
+      for (const row of newRows) {
+        if (ids && !ids.has(row.candidate.candidateId)) continue;
+        if (heldRows.some((held) => samePersonClaim(store, held, row))) continue;
+        blocked.add(row.candidate.candidateId);
+        queued.push(queueItem(row.candidate, qid, null, "another candidate claims this Wikidata item"));
+      }
+      continue;
+    }
+    if (newRows.length < 2 || !claimConflict(store, newRows)) continue;
+    for (const row of newRows) {
+      if (ids && !ids.has(row.candidate.candidateId)) continue;
+      blocked.add(row.candidate.candidateId);
+      queued.push(queueItem(row.candidate, qid, null, "another candidate claims this Wikidata item"));
     }
   }
   return blocked;
 }
 
-function ownerForCandidate(store, candidate, owner) {
+function approvedOwner(reviews, candidate, photo) {
+  const wikidata = photo?.identity?.wikidata;
+  const review = reviewFor(reviews, candidate.candidateId, wikidata, photo?.sourceUrl)
+    ?? reviewFor(reviews, candidate.candidateId, wikidata, photo?.imageSourceUrl)
+    ?? reviewFor(reviews, candidate.candidateId, wikidata, null);
+  return review?.decision === "approve";
+}
+
+function ownerForCandidate(store, candidate, owner, reviews, exactClaim) {
   if (!owner) return false;
   if (owner === candidate.candidateId || store.aliases[candidate.candidateId] === owner) return true;
   const photo = store.photos[owner];
   if (!photo) return false;
-  const name = fold(displayFecName(candidate.fecName));
-  return Boolean(name) && fold(photo.name) === name && photo.state === candidate.state;
+  if ((photo.identity?.fecIds ?? []).includes(candidate.candidateId)) return true;
+  if (photo.identity?.bioguide && (photo.identity.bioguide === owner || photo.identity.bioguide === candidate.bioguide)) return true;
+  if (approvedOwner(reviews, candidate, photo)) return true;
+  if (!exactClaim || !exactHeld(photo)) return false;
+  return sameFoldedPerson(candidate, { fecName: photo.identity?.fecName ?? photo.name, name: photo.name, state: photo.state });
 }
 
 function usedIndex(store) {
@@ -116,7 +158,7 @@ function applyReject(root, store, candidate, review, dryRun) {
   }
 }
 
-async function attachPhoto(root, http, store, candidate, file, identity, options, approved) {
+async function attachPhoto(root, http, store, candidate, file, identity, options, approved, reviews = {}) {
   const today = options.today ?? new Date().toISOString().slice(0, 10);
   const key = canonKey(store, candidate.candidateId) ?? candidate.candidateId;
   const held = store.photos[key];
@@ -140,7 +182,7 @@ async function attachPhoto(root, http, store, candidate, file, identity, options
   const used = usedIndex(store);
   const owner = used.hashes.get(rendered.hash) ?? used.files.get(fileKey(file.pageUrl)) ?? (identity.wikidata ? used.wikidata.get(identity.wikidata) : null);
   if (owner && owner !== key) {
-    if (ownerForCandidate(store, candidate, owner)) return { status: "alias", owner };
+    if (ownerForCandidate(store, candidate, owner, reviews, identity.method === "fec-id" || identity.method === "bioguide" || identity.method === "reviewed")) return { status: "alias", owner };
     return { status: "queue", reason: "another candidate claims this Wikidata item" };
   }
   if (!options.dryRun) writePortrait(root, rendered);
@@ -152,7 +194,7 @@ async function attachPhoto(root, http, store, candidate, file, identity, options
   return { status: "saved" };
 }
 
-async function replaceHeld(root, http, store, candidate, held, review, options, queued, gaps) {
+async function replaceHeld(root, http, store, candidate, held, review, options, queued, gaps, reviews = {}) {
   let file;
   try {
     file = await commonsFile(http, review.file);
@@ -174,7 +216,7 @@ async function replaceHeld(root, http, store, candidate, held, review, options, 
     wikidata: held.photo.identity?.wikidata,
     evidence: [...new Set([...(held.photo.identity?.evidence ?? []), file.pageUrl, candidate.fecName, candidate.candidateId])],
   };
-  const result = await attachPhoto(root, http, store, candidate, file, identity, options, review);
+  const result = await attachPhoto(root, http, store, candidate, file, identity, options, review, reviews);
   if (result.status === "alias") store.aliases[candidate.candidateId] = result.owner;
   if (result.status === "queue") queued.push(queueItem(candidate, identity.wikidata, file, result.reason));
   if (result.status === "gap") gaps.push({ key: candidate.candidateId, name: candidate.fecName, state: candidate.state, reason: result.reason });
@@ -187,7 +229,7 @@ async function refreshHeld(root, http, store, candidate, held, reviews, options,
     return;
   }
   if (approvedReplacement(review, held.photo)) {
-    await replaceHeld(root, http, store, candidate, held, review, options, queued, gaps);
+    await replaceHeld(root, http, store, candidate, held, review, options, queued, gaps, reviews);
     return;
   }
   if (pinnedApproved(review, held.photo)) return;
@@ -281,18 +323,18 @@ export async function syncFecIds(root, http, store, people, options = {}) {
     }
     reviewed.push(row);
   }
-  const claims = heldClaims(store, rows, options.ids);
+  const claims = heldClaims(store, rows);
   for (const row of reviewed) {
     const list = claims.get(row.hit.id) ?? [];
-    if (!list.some((item) => item.candidateId === row.candidate.candidateId)) list.push(row.candidate);
+    if (!list.some((item) => item.candidate.candidateId === row.candidate.candidateId)) list.push({ candidate: row.candidate, exact: true });
     claims.set(row.hit.id, list);
   }
-  const blocked = dropClaimConflicts(root, store, claims, queued, options.dryRun, options.ids);
+  const blocked = dropClaimConflicts(store, claims, queued, options.ids);
   for (const { candidate, hit } of reviewed) {
-    if (blocked.has(hit.id)) continue;
+    if (blocked.has(candidate.candidateId)) continue;
     const used = usedIndex(store);
     if (used.wikidata.has(hit.id) && used.wikidata.get(hit.id) !== candidate.candidateId && used.wikidata.get(hit.id) !== canonKey(store, candidate.candidateId)) {
-      if (ownerForCandidate(store, candidate, used.wikidata.get(hit.id))) {
+      if (ownerForCandidate(store, candidate, used.wikidata.get(hit.id), reviews, true)) {
         store.aliases[candidate.candidateId] = used.wikidata.get(hit.id);
         continue;
       }
@@ -347,7 +389,7 @@ export async function syncFecIds(root, http, store, people, options = {}) {
       wikidata: hit.id,
       evidence: [`https://www.wikidata.org/wiki/${hit.id}`, `fec:${candidate.candidateId}`, file.pageUrl, candidate.fecName],
     };
-    const result = await attachPhoto(root, http, store, candidate, file, identity, options, approved);
+    const result = await attachPhoto(root, http, store, candidate, file, identity, options, approved, reviews);
     if (result.status === "alias") store.aliases[candidate.candidateId] = result.owner;
     if (result.status === "queue") queued.push(queueItem(candidate, hit.id, file, result.reason));
     if (result.status === "gap") gaps.push({ key: candidate.candidateId, name: candidate.fecName, state: candidate.state, reason: result.reason });
@@ -432,17 +474,17 @@ export async function syncNames(root, http, store, people, options = {}) {
     }
     reviewed.push(row);
   }
-  const claims = heldClaims(store, rows, options.ids);
+  const claims = heldClaims(store, rows);
   for (const row of reviewed) {
     const qid = row.match.entity.id;
     const list = claims.get(qid) ?? [];
-    if (!list.some((item) => item.candidateId === row.candidate.candidateId)) list.push(row.candidate);
+    if (!list.some((item) => item.candidate.candidateId === row.candidate.candidateId)) list.push({ candidate: row.candidate, exact: false });
     claims.set(qid, list);
   }
-  const blocked = dropClaimConflicts(root, store, claims, queued, options.dryRun, options.ids);
+  const blocked = dropClaimConflicts(store, claims, queued, options.ids);
   for (const { candidate, match, approved: pinned } of reviewed) {
     const entity = match.entity;
-    if (blocked.has(entity.id)) continue;
+    if (blocked.has(candidate.candidateId)) continue;
     let approved = pinned;
     let review = approved ?? reviewFor(reviews, candidate.candidateId, entity.id, entity.image);
     if (review?.decision === "reject") {
@@ -451,7 +493,7 @@ export async function syncNames(root, http, store, people, options = {}) {
     }
     const used = usedIndex(store);
     if (used.wikidata.has(entity.id) && used.wikidata.get(entity.id) !== candidate.candidateId && used.wikidata.get(entity.id) !== canonKey(store, candidate.candidateId)) {
-      if (ownerForCandidate(store, candidate, used.wikidata.get(entity.id))) {
+      if (ownerForCandidate(store, candidate, used.wikidata.get(entity.id), reviews, false)) {
         store.aliases[candidate.candidateId] = used.wikidata.get(entity.id);
         continue;
       }
@@ -506,7 +548,7 @@ export async function syncNames(root, http, store, people, options = {}) {
         ...(match.result?.signals ?? []),
       ].filter(Boolean),
     };
-    const result = await attachPhoto(root, http, store, candidate, file, identity, options, approved);
+    const result = await attachPhoto(root, http, store, candidate, file, identity, options, approved, reviews);
     if (result.status === "alias") store.aliases[candidate.candidateId] = result.owner;
     if (result.status === "queue") queued.push(queueItem(candidate, entity.id, file, result.reason, match.result?.signals ?? []));
     if (result.status === "gap") gaps.push({ key: candidate.candidateId, name: candidate.fecName, state: candidate.state, reason: result.reason });
