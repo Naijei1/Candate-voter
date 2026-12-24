@@ -5,7 +5,8 @@ import { NavigationLink as Link, Face, PartyTag, Icon, TextLink } from "@/compon
 import { type PersonView, RaceView, type FederalRace, FederalRecords } from "@/lib/view";
 import { dayLabel } from "@/lib/model";
 import { ExtLink } from "@/components/tv/ExtLink";
-import { Section, SourceFooter, EntityCard, WhereToVote } from "@/components/layout";
+import { Section, SourceFooter, EntityCard } from "@/components/layout";
+import { WhereToVote } from "@/components/tv/WhereToVote";
 import type { ReactNode } from "react";
 export function RaceCard({ person }: { person: PersonView }) {
   return <li className="flex">
@@ -28,7 +29,7 @@ export { count as candidateCount };
 export function FederalRaceRow({ race }: { race: FederalRace }) {
   return (<EntityCard as="li" href={`/races/${race.raceId}`} title={race.title} badge={<span className="sm">{race.empty ? "No FEC Form 2 filing in our records yet" : `${race.candidates.length} filed with the FEC`}</span>} >
       {race.candidates.length ? (<ul className="flex flex-col gap-2 mt-2" role="list">
-          {race.candidates.map((person) => (<li key={person.id} className="flex items-center gap-3"><Face person={{ name: person.name, photo: person.photo }} /><span>{person.fecUrl ? (<ExtLink href={person.fecUrl}>{person.name}</ExtLink>) : ( person.name )}{" "}<span className={`muted${partyClass(person.party)}`}>{person.party}</span>{person.writeIn ? <span className="sm"> · write-in</span> : null}</span></li>))}
+          {race.candidates.map((person) => (<li key={person.id} className="flex items-center gap-3"><Face person={{ name: person.name, photo: person.photo }} /><span>{person.name}{" "}<span className={`muted${partyClass(person.party)}`}>{person.party}</span>{person.writeIn ? <span className="sm"> · write-in</span> : null}</span></li>))}
         </ul>) : null}</EntityCard>); }
 export function FederalRaces({ records, stateName, cycle, fallback }: { records: FederalRecords; stateName: string; cycle: number; fallback?: ReactNode }) {
   return (<Section grouped id="races" headingId="h-fr" title={<>{stateName} federal races, {cycle}</>} sub="People who filed FEC Form 2 to run. A filing is not the same as being on the ballot." >

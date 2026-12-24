@@ -8,7 +8,7 @@ import { dynamicParams, generateStaticParams } from "../src/app/states/[state]/p
 import { FilingsFallback } from "../src/components/tv/FilingsFallback";
 import { WhereToVote } from "../src/components/tv/WhereToVote";
 import { isCdFeatureCollection, outlineMap } from "../src/lib/geo";
-import { ELECTION_OFFICE_SOURCE, expectedRaceById, fullGuideStates, houseDistrictCodes, STATE_CODES, stateConfig, type FederalStateConfig } from "../src/lib/model";
+import { expectedRaceById, fullGuideStates, houseDistrictCodes, STATE_CODES, stateConfig, type FederalStateConfig } from "../src/lib/model";
 import { nationalContestCount, nationalQuestions, nationalTelemetry } from "../src/lib/national";
 import { expectedContests, fecStateSearchUrl } from "../src/lib/stateContests";
 import { Coverage } from "../src/components/tv/client/affects/Coverage";
@@ -116,19 +116,28 @@ async function page(load: () => Promise<unknown>): Promise<string> {
 
 const source = (file: string) => readFileSync("src/" + file, "utf8");
 
-test("national Where to vote is not Kentucky, and Kentucky and Ohio keep their own voter links", () => {
-  const national = renderToStaticMarkup(h(WhereToVote, {}));
-  match(national, new RegExp(ELECTION_OFFICE_SOURCE.href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
-  doesNotMatch(national, /vrsws\.sos\.ky\.gov/);
-  doesNotMatch(national, /Kentucky Voter Information Center/);
+test("Kentucky and Ohio show their own office label and host as text", () => {
   const kentucky = renderToStaticMarkup(h(WhereToVote, { state: stateConfig("KY") }));
-  match(kentucky, /vrsws\.sos\.ky\.gov\/VIC/);
   match(kentucky, /Kentucky Voter Information Center/);
+  match(kentucky, /vrsws\.sos\.ky\.gov/);
+  doesNotMatch(kentucky, /<a\b/);
   const ohio = stateConfig("OH");
   const ohioMarkup = renderToStaticMarkup(h(WhereToVote, { state: ohio }));
-  match(ohioMarkup, new RegExp(ohio.voterInfo.href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   match(ohioMarkup, new RegExp(ohio.voterInfo.label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  match(ohioMarkup, /sos\.state\.oh\.us/);
+  doesNotMatch(ohioMarkup, /<a\b/);
   doesNotMatch(ohioMarkup, /vrsws\.sos\.ky\.gov/);
+  doesNotMatch(ohioMarkup, /Kentucky Voter Information Center/);
+});
+
+test("the footer links to Find my races and does not send voters to Kentucky", () => {
+  const footer = source("components/layout.tsx");
+  match(footer, /href="\/ballot"/);
+  match(footer, /Find my races/);
+  doesNotMatch(footer, /<WhereToVote/);
+  doesNotMatch(footer, /vrsws\.sos\.ky\.gov/);
+  doesNotMatch(source("components/browser.tsx"), /Where to vote/);
+  doesNotMatch(source("components/tv/home/HomeView.tsx"), /WhereToVote|Where to vote/);
 });
 
 test("layout, WhereToVote and jumps contain no zero-argument stateConfig", () => {

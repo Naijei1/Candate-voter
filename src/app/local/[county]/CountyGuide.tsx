@@ -1,7 +1,7 @@
 import { SectionHead, ViewAll } from "@/components/blocks";
 import { Icon, Crumbs, NextNote } from "@/components/ui"; import { PageHeader, Section, sectionClasses, SourceFooter } from "@/components/layout";
 import { LocalMap, LocalOffices } from "@/components/tv/client/LocalMap";
-import { ExtLink } from "@/components/tv/ExtLink"; import { CountyGovernmentsSection, RaceRow } from "@/components/tv/RaceCard";
+import { ExtLink } from "@/components/tv/ExtLink"; import { CountyGovernmentsSection, RaceRow } from "@/components/tv/RaceCard"; import { WhereToVote } from "@/components/tv/WhereToVote";
 import { countyRegions,stateMap } from "@/lib/geo"; import { LOCAL_CATEGORIES, countyOffices, localOffices } from "@/lib/officials"; import { stateConfig, statePath } from "@/lib/model";
 import { allRaces } from "@/lib/view";
 export function CountyGuide({ county }: { county: ReturnType<typeof stateMap>["counties"][number] }) { const state = stateConfig(); const map = stateMap(); const taxonomy = localOffices(state.code); const offices = countyOffices(state.code, county.name); const races = allRaces(state);
@@ -9,7 +9,7 @@ export function CountyGuide({ county }: { county: ReturnType<typeof stateMap>["c
       <Crumbs items={[ { href: "/", label: "Home" }, { href: statePath(state), label: "Election Map" }, { href: "/local", label: "Local" }, { label: `${county.name} County` }, ]} />
       <PageHeader title={`${county.name} County, ${state.name}`} lede="Local offices in this county." /> <div className="grid gap-2 mt-6 p-0 rounded-none">
         <NextNote>Official county clerk ballots, with everyone running.</NextNote> <p>Until then, the {clerkName}{county.clerk ? `, ${county.clerk},` : ""} has the official list.</p> <p className="flex flex-wrap gap-2 mt-2">
-          {county.clerkUrl ? (<ExtLink className={"ui-btn ui-btn--primary ui-btn--sm"} href={county.clerkUrl} icon>{clerkName}’s website</ExtLink>) : null} <ExtLink className={"ui-btn ui-btn--ghost ui-btn--sm"} href={state.voterInfo.href} icon>Where to vote</ExtLink></p> </div>
+          {county.clerkUrl ? (<ExtLink className={"ui-btn ui-btn--primary ui-btn--sm"} href={county.clerkUrl} icon>{clerkName}’s website</ExtLink>) : null}</p> <WhereToVote className="mt-2" state={state} /> </div>
       <LocalMap map={countyRegions(state.code)} guide initial={county.fips}/><Section grouped headingId="h-local" title="Local offices" sub="Which of these are on a given ballot depends on the year and where you live in the county." > <LocalOffices offices={offices} categories={LOCAL_CATEGORIES} last={
             county.clerkUrl ? (<ExtLink block className="flex flex-col items-center justify-center gap-2 h-full min-h-35 p-4 text-center no-underline rounded-card" href={county.clerkUrl}> <Icon name="plus" /> <b>Every other race on this ballot</b>
                 <span>Constables, special districts and more, from the {clerkName}.</span> </ExtLink>) : null }/> </Section> <CountyGovernmentsSection code={state.code} countyName={county.name} stateName={state.name} /> <section className={sectionClasses} aria-labelledby="h-fed">

@@ -3,7 +3,8 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { normalizeRegionId } from "@/lib/region";
 import { PageShell } from "@/components/layout";
 import { CountyGuide } from "@/components/tv/client/CountyGuide";
-import { RaceSection, WhereToVote } from "@/components/tv/RaceCard";
+import { RaceSection } from "@/components/tv/RaceCard";
+import { WhereToVote } from "@/components/tv/WhereToVote";
 import { FollowButton } from "@/components/tv/client/Follow";
 import { Button, Icon, NavigationLink as Link } from "@/components/ui";
 import { allRaces, defaultPair, type RaceView } from "@/lib/view";
@@ -53,7 +54,8 @@ export default async function StateBallotPage({ params }: PageProps) {
   return (
     <PageShell title="My races">
       <CountyGuide viewBox={map.viewBox} stateName={state.name} quick={state.quickCounties} counties={map.counties.map(({ fips, name, d, x, y, districts, clerkUrl }) => ({ fips, name, d, x, y, districts, clerkUrl }))} sets={sets} />
-      <p className="sec-sub flex flex-wrap items-center gap-3 page-f">U.S. Senate and House races only. <WhereToVote state={state} /></p>
+      <p className="sec-sub flex flex-wrap items-center gap-3 page-f">U.S. Senate and House races only.</p>
+      <WhereToVote className="page-f" state={state} />
     </PageShell>
   );
 }

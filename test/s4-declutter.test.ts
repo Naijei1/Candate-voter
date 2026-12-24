@@ -120,7 +120,8 @@ test("race page footer row keeps only useful actions", async () => {
   ok(start >= 0 && end > start);
   const actions = out.slice(start, end);
   match(actions, /Follow race/);
-  match(actions, /All Kentucky races/);
+  match(out, /All Kentucky races/);
+  match(out, /Keep exploring/);
   doesNotMatch(actions, /href="\/sources"/);
   equal(count(out, "Follow race"), count(actions, "Follow race"));
   doesNotMatch(out, /Report an error/);

@@ -1,7 +1,7 @@
 import { AccountMenu } from "@/components/auth"; import { Toast } from "@/components/tv/client/Follow";
 import { AlertsButton, DrawerNav, MobileNavigation, NavigationDrawer, PrimaryNav, ScrollFlag } from "./browser"; import { HeaderSearch } from "./search/HeaderSearch"; import { ReportButton, ReportDialog } from "@/components/tv/client/Report";
 import { WhereToVote } from "@/components/tv/WhereToVote"; export { WhereToVote };
-import { Crumb, Crumbs, NavigationLink as Link, TextLink } from "@/components/ui";
+import { Button, Crumb, Crumbs, NavigationLink as Link, TextLink } from "@/components/ui";
 import { CYCLE, dayLabel, SECTIONS, menuLabel } from "@/lib/model"; import { quickJumps } from "@/lib/search/jumps";
 import { Key, ReactNode } from "react"; export { MobileNavigation }; export { GoatCounter, ServiceWorker } from "./browser";
 const DATA_CHECKED = "2026-11-22";
@@ -13,12 +13,12 @@ function Brand() { return (<Link data-block className="brand" href="/" aria-labe
 
 export function SiteHeader() {
   return (<><header className="mast"><ScrollFlag /><div className="wrap bar"><Brand /><PrimaryNav /><div className="actions"><HeaderSearch jumps={quickJumps()} /><AlertsButton /><AccountMenu /><NavigationDrawer>
-        <DrawerNav whereToVote={<WhereToVote className="dr-link" />} /></NavigationDrawer></div></div></header>
+        <DrawerNav /></NavigationDrawer></div></div></header>
 
   </>); }
 
 export function SiteFooter() {
-  return (<><footer className="foot"><div className="wrap"><div className="intro"><Brand /><p>Members of Congress, FEC filings and local offices in all 50 states.</p><WhereToVote /></div>
+  return (<><footer className="foot"><div className="wrap"><div className="intro"><Brand /><p>Members of Congress, FEC filings and local offices in all 50 states.</p><Button href="/ballot" variant="secondary">Find my races</Button></div>
           <nav className="foot-col" aria-label="Footer sections" aria-labelledby="ft-sec"><h2 id="ft-sec" className="foot-h">Sections</h2><div className="directory">{SECTIONS.map((item) => (<Link data-block key={item.id} href={item.href}>{item.label}{menuLabel(item) !== item.label && <span className="soon">· Coming next</span>}</Link>))}</div></nav><div className="foot-col"><h2 id="ft-help" className="foot-h">Trust &amp; help</h2><ul className="directory" aria-labelledby="ft-help">
             {["Sources", "Report an error", "Accessibility", "Privacy", "Terms", "Contact"].map(label => (
               <li key={label}>{label === "Report an error" ? <ReportButton>{label}</ReportButton> : <TextLink href={`/${label.toLowerCase()}`}>{label}</TextLink>}</li>))}</ul></div>

@@ -1,5 +1,6 @@
 import { pageMeta, hasFullGuide, stateConfig, stateForFederalRaceId } from "@/lib/model"; import { loadRace, federalRaceTitle, allRaces } from "@/lib/view"; import { recordPage } from "@/app/recordPage";
-import { RaceGuide, FederalRacePage, raceShape } from "./RaceViews";
+import { RaceGuide } from "./RaceViews";
+import { FederalRacePage, raceShape } from "./FederalRace";
 export const revalidate = 3600;
 function raceRecord(raceId: string) {
   const race = loadRace(raceId);

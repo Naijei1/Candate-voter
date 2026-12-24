@@ -108,7 +108,7 @@ test("frames the race page", () => {
   match(race, /detail-page/);
   match(race, /log-rows/);
   match(race, /frame-acts/);
-  match(race, /frame-btn/);
+  match(race, /ExploreLinks/);
   doesNotMatch(race, /<ol className="ml-2/);
   match(race, /className="h2h grid/);
   match(race, /my-4 items-start/);
@@ -179,7 +179,8 @@ test("race page frames money, timeline and footer actions", async () => {
   match(out, /Read the full statements side by side/);
   match(out, /class="log-rows"/);
   match(out, /class="frame-b frame-acts"/);
-  match(out, /class="[^"]*frame-btn/);
+  match(out, /Keep exploring/);
+  match(out, /All Kentucky races/);
   match(out, /Sources and method/);
   doesNotMatch(out, /<ol class="ml-2/);
 });

@@ -4,7 +4,9 @@ import { KY_ELECTION_CALENDAR as calendar, KY_BALLOT_SOURCES, federalRecordsFor,
 import { CountyPicker, DistrictPicker, SenateMap, CountyJump } from "@/components/tv/client/StatePickers"; import { ReportButton } from "@/components/tv/client/Report";
 import { Tabs } from "@/components/tv/client/Tabs";
 import { ExtLink } from "@/components/tv/ExtLink";
-import { RaceCards, RaceRow, candidateCount, counted, DelegationList, FederalRaces, NewsSources, LocalGovernmentsSection, WhereToVote } from "@/components/tv/RaceCard";
+import { SourceText } from "@/components/tv/SourceText";
+import { WhereToVote } from "@/components/tv/WhereToVote";
+import { RaceCards, RaceRow, candidateCount, counted, DelegationList, FederalRaces, NewsSources, LocalGovernmentsSection } from "@/components/tv/RaceCard";
 import { PersonPortrait } from "@/components/tv/PersonPortrait";
 import { photoForOffice } from "@/lib/photos";
 import { CoveredRecords } from "./CoveredRecords";
@@ -42,7 +44,7 @@ function StateFacts({ state }: { state: FederalStateConfig }) {
       </div>
       <div>
         <dt>Where to vote</dt>
-        <dd><ExtLink href={state.voterInfo.href} icon>{state.voterInfo.label}</ExtLink></dd>
+        <dd><SourceText href={state.voterInfo.href}>{state.voterInfo.label}</SourceText></dd>
       </div>
     </dl>
   );
@@ -68,7 +70,7 @@ export function CoveredState({ state }: { state: FullStateConfig; }) {
       })} </ul> <NextNote>Official county clerk ballots, with everyone running.</NextNote>
     <LocalGovernmentsSection code={state.code} stateName={state.name} headingId="h-lg-ky" headingLevel={3} /></div>); return (<> <div className={`${wrapperClasses} page-root`}> <Crumbs items={[{ href: "/", label: "Home" }, { href: "/states", label: "States" }, { label: `All ${state.name} races` }]} />
       <StateTitle code={state.code} name={state.name} title={`All ${state.name} races`} />
-      <p className="mt-4"><WhereToVote state={state} /></p>
+      <WhereToVote className="mt-4" state={state} />
       <Tabs label="Map level" param="view" listClass="seg" tabs={[{ id: "statewide", label: "Statewide", panel: statewidePanel }, { id: "congressional", label: "Congressional", panel: congressional }, { id: "county", label: "County", panel: county }, { id: "local", label: "Local", panel: localPanel },]} />
       <section className={sectionClasses} id="dates" aria-labelledby="h-dates"> <SectionHead id="h-dates" title={<>Key dates</>} />
         <ol>{rows.map((row) => (<li key={row.label} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-2.5 border-b border-white/[0.06]"><time className="font-medium text-(--ink)" dateTime={row.date}>{longDayLabel(row.date)}</time><span className="text-(--ink-2)">{row.label}</span></li>))}</ol> <SourceFooter> Source:{" "}
@@ -97,7 +99,7 @@ export async function FederalState({ state, records: given }: { state: FederalSt
         return (<li key={category.id}><h3>{category.label}</h3><p>{rows.map((office) => office.name).join(" · ")}</p></li>);
       })} </ul>) : (<p>The local office list for {name} is missing from our records.</p>)}
       <NextNote>The certified {name} ballot from the state election office, and county clerk ballots with everyone running.</NextNote> </section> <LocalGovernmentsSection code={code} stateName={name} /> {news ? (<div id="news"><NewsSources directory={news} /></div>) : null}
-    <Section grouped headingId="h-official" title="Official election office" > <p><ExtLink href={state.electionOffice.href} icon>{state.electionOffice.label}</ExtLink></p>
-      <SourceFooter source><ExtLink href={ELECTION_OFFICE_SOURCE.href} icon>{ELECTION_OFFICE_SOURCE.name}</ExtLink></SourceFooter> </Section>
+    <Section grouped headingId="h-official" title="Official election office" > <p><SourceText href={state.electionOffice.href}>{state.electionOffice.label}</SourceText></p>
+      <SourceFooter source><SourceText href={ELECTION_OFFICE_SOURCE.href}>{ELECTION_OFFICE_SOURCE.name}</SourceText></SourceFooter> </Section>
     <p className={pageFClasses}><ReportButton><Icon name="flag" size="sm" />Report an error</ReportButton><TextLink href="/sources#coverage">Coverage status</TextLink></p></div> </>); }
  const pageFClasses = "page-f";

@@ -5,7 +5,7 @@ import { CommitteeItems, CommitteeSourceLine, SocialLinks, SocialSourceLine, cou
 import { ExtLink } from "@/components/tv/ExtLink";
 import { PersonPortrait } from "@/components/tv/PersonPortrait";
 import { Section, SourceFooter } from "@/components/layout";
-import { dayLabel, partyInfo } from "@/lib/model";
+import { CYCLE, dayLabel, partyInfo, shortMoney } from "@/lib/model";
 import { CONGRESS_SOURCE, assignmentsFor, type CongressMember, type Delegation } from "@/lib/officials";
 import { photoForMember } from "@/lib/photos";
 
@@ -30,25 +30,27 @@ function MemberLinks({ member }: { member: CongressMember }) {
   );
 }
 
-function MemberCard({ member, decor }: { member: CongressMember; decor?: MemberDecor }) {
+export function MemberCard({ member, decor, feature, raised }: { member: CongressMember; decor?: MemberDecor; feature?: boolean; raised?: number | null }) {
   const items = assignmentsFor(member.bioguide);
   const leads = leadershipRoles(items);
   const photo = photoForMember(member);
+  const Name = feature ? "h3" : "h4";
   return (
-    <div className="frame dm">
+    <div className={feature ? "frame dm dm-feature" : "frame dm"}>
       <div className="frame-b dm-body">
         <div className="dm-head">
-          <PersonPortrait name={member.name} photo={photo} credit />
-          <h4 className="dm-name">{member.name}</h4>
+          <PersonPortrait name={member.name} photo={photo} credit={!feature} width={feature ? 120 : 64} height={feature ? 150 : 80} />
+          <Name className="dm-name">{member.name}</Name>
           <PartyTag party={partyInfo(member.party)} size="sm" />
         </div>
         <p className="dm-meta">
           <b>{member.office === "senate" ? "U.S. Senator" : seatName(member.district)}</b>
           {" · "}{decor?.term ?? `Term ends ${dayLabel(member.termEnd)}`}
         </p>
+        {raised != null ? <p className="dm-meta">Raised for {CYCLE}: {shortMoney(raised)}</p> : null}
         {decor?.race ? <p><span className="muted">2026 race: </span><TextLink href={decor.race.href}>{decor.race.title}</TextLink></p> : null}
-        <MemberLinks member={member} />
-        <SocialLinks name={member.name} social={member.social} />
+        {feature ? null : <MemberLinks member={member} />}
+        {feature ? null : <SocialLinks name={member.name} social={member.social} />}
       </div>
       {leads.length ? (
         <ul className="dm-roles" role="list" aria-label={`Leadership roles for ${member.name}`}>

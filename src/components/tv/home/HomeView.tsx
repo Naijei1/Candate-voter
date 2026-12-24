@@ -8,7 +8,6 @@ import { CYCLE, stateConfig, section } from "@/lib/model";
 import { nationalQuestions, nationalTelemetry } from "@/lib/national";
 import { HeroFilm, ElectionMap } from "@/components/tv/client/home/ElectionMap";
 import { stateRows, StatePick } from "@/components/tv/RaceCard";
-import { WhereToVote } from "@/components/layout";
 import { ZipFinder } from "@/components/tv/client/ZipFinder";
 import { AskChat } from "@/components/chat";
 import { SenateRaces, StateDirectory } from "@/components/tv/NationalRaces";
@@ -34,7 +33,6 @@ export function HomeHero() {
         </ul>
       </div>
     </section>
-    <div className="wrap py-4"><WhereToVote /></div>
   </>;
 }
 

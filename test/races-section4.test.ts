@@ -137,15 +137,14 @@ test("Race page polish", async () => {
   doesNotMatch(out, /· Vote:/);
 });
 
-test("Contact links are visibly grouped", async () => {
+test("Kentucky race pages drop contact buttons and Where to vote", async () => {
   const out = await page(pages[1][1], pages[1][2]);
-  const start = out.indexOf('id="h-contact"');
-  ok(start >= 0);
-  const slice = out.slice(start, out.indexOf("</section>", start));
-  match(slice, />Campaign<\/h4>/);
-  match(slice, />Official office<\/h4>/);
-  match(slice, /facebook\.com\/RepAndyBarr/i);
-  match(slice, /facebook\.com\/BarrForSenate/i);
+  doesNotMatch(out, /id="h-contact"/);
+  doesNotMatch(out, /Contact &amp; social/);
+  doesNotMatch(out, /Where to vote/);
+  match(out, /Keep exploring/);
+  match(out, /Kentucky overview/);
+  match(out, /All Kentucky races/);
 });
 
 test("/candidates keeps its contract", async () => {

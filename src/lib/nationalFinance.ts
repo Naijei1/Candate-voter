@@ -61,3 +61,11 @@ export function nationalTicker(): TickerItem[] {
     text: `raised ${shortMoney(row.receipts)} · cash on hand ${shortMoney(row.cash)}`,
   }));
 }
+
+type CampaignMoneyRow = { candidateId: string; state: string; office: string; electionYear: number; receipts: number };
+
+export function campaignReceipts(ids: readonly string[], race: { state: string; office: "S" | "H"; cycle: number }): number | null {
+  const row = (data.campaigns as CampaignMoneyRow[]).find((item) => ids.includes(item.candidateId) && item.state === race.state && item.office === race.office && item.electionYear === race.cycle);
+  if (row == null || !(row.receipts > 0)) return null;
+  return row.receipts;
+}

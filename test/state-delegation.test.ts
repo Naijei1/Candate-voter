@@ -42,6 +42,9 @@ test("/states/ny frames governor, district lines and where to vote", async () =>
   match(out, /National Governors Association/);
   match(out, /Lines for the 2026 elections, U\.S\. Census Bureau/);
   match(out, /<dt>Where to vote<\/dt>/);
+  match(out, /New York official election website/);
+  match(out, /elections\.ny\.gov/);
+  doesNotMatch(out, /href="https:\/\/www\.elections\.ny\.gov\/?"/);
   match(out, /href="https:\/\/www2\.census\.gov\/programs-surveys\/decennial\/rdo\/mapping-files\/2027\/120-congressional-district-befs\/cd120\.zip"/);
 });
 
