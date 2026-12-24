@@ -68,11 +68,12 @@ function heldSeat(store, seat, fec) {
 }
 
 function dropMismatched(root, store, seat, dryRun) {
-  const key = photoKey(store, incomingPhotoKey(seat));
+  const seatKey = incomingPhotoKey(seat);
+  const key = photoKey(store, seatKey);
   const photo = key ? store.photos[key] : null;
-  if (photo && !photo.locked && !samePhotoName(photo.name, seat.name) && (key === incomingPhotoKey(seat) || key.startsWith("inc120-"))) {
-    dropUnlocked(root, store, key, dryRun);
-  }
+  if (!photo || samePhotoName(photo.name, seat.name)) return;
+  delete store.aliases[seatKey];
+  if (!photo.locked && (key === seatKey || key.startsWith("inc120-"))) dropUnlocked(root, store, key, dryRun);
 }
 
 async function downloadPortrait(http, url) {

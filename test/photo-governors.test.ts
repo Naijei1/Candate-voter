@@ -212,6 +212,10 @@ test("manual crop boxes must stay inside the image and keep a 4:5 portrait", asy
   const rendered = await renderPortrait(wide, "gov-NY", 72, { left: 10, top: 0, width: 400, height: 400 } as never, true);
   ok(rendered);
   equal(rendered.crop.width / rendered.crop.height, 0.8);
+  ok(rendered.small?.includes("-c"));
+  const other = await renderPortrait(wide, "gov-NY", 72, { left: 20, top: 0, width: 400, height: 400 } as never, true);
+  ok(other);
+  equal(rendered.small === other.small, false);
   const meta = await sharp(rendered.smallBuf).metadata();
   equal(meta.width, 160);
   equal(meta.height, 200);

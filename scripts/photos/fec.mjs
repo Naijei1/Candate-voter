@@ -63,9 +63,18 @@ export async function loadFecPeople(root, http, refresh = false) {
   return rows;
 }
 
+function officeholderFecIds(root) {
+  const path = join(root, "data", "us-congressional-officeholders.json");
+  if (!existsSync(path)) return new Set();
+  const data = JSON.parse(readFileSync(path, "utf8"));
+  const members = Array.isArray(data) ? data : data.members ?? [];
+  return new Set(members.flatMap((row) => row.fecIds ?? []).filter(Boolean));
+}
+
 export function campaignPeople(root, fecRows = []) {
   const totals = JSON.parse(readFileSync(join(root, "data", "us-fec-totals.json"), "utf8")).campaigns;
   const byId = new Map(fecRows.map((row) => [row.candidateId, row]));
+  const holders = fecRows.length ? null : officeholderFecIds(root);
   return totals.map((row) => {
     const fec = byId.get(row.candidateId);
     return {
@@ -75,7 +84,7 @@ export function campaignPeople(root, fecRows = []) {
       district: fec?.district ?? null,
       receipts: row.receipts ?? 0,
       fecName: fec?.fecName ?? row.candidateId,
-      incumbent: Boolean(fec?.incumbent),
+      incumbent: fec ? Boolean(fec.incumbent) : Boolean(holders?.has(row.candidateId)),
       inTotals: true,
     };
   }).sort((a, b) => b.receipts - a.receipts || a.candidateId.localeCompare(b.candidateId));

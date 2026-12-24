@@ -4,8 +4,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import sharp from "sharp";
+import { campaignPeople } from "../scripts/photos/fec.mjs";
 import { syncFecIds, syncNames } from "../scripts/photos/candidates.mjs";
+import { writePortrait, renderPortrait } from "../scripts/photos/image.mjs";
 import { syncIncoming } from "../scripts/photos/incoming.mjs";
+import { writeReport } from "../scripts/photos/report.mjs";
 
 type Store = { version: 1; photos: Record<string, { name: string; sourceUrl?: string; identity?: { method: string; wikidata?: string } }>; aliases: Record<string, string> };
 
@@ -209,6 +212,73 @@ test("incoming sync replaces a photo when the seat winner changes", async () => 
   await syncIncoming(root, http, store, { campaigns: [] }, { reviews: {}, seats: [next], ids: new Set([key]), stateQids: { KY: "Q1603" }, today: "2026-12-24" });
   equal(store.photos[key]?.name, "Casey Quinn");
   equal(store.photos[key]?.identity?.wikidata, "Q300");
+});
+
+test("two candidates cannot keep the same Wikidata photo", async () => {
+  const root = tempRoot();
+  const store: Store = { version: 1, photos: {}, aliases: {} };
+  const other = { ...candidate, candidateId: "H6KY00002", fecName: "DOE, JANE" };
+  const http = await fakeHttp({
+    "wbsearchentities": { search: [{ id: "Q500", label: "Jane Doe", match: { type: "label" } }] },
+    "wbgetentities": { entities: { Q500: rawEntity("Q500", "Jane Doe", "Kentucky politician", "Jane.jpg") } },
+    "commons.wikimedia.org": commonsPayload("File:Jane.jpg"),
+  }, await portraitBytes());
+  const result = await syncNames(root, http, store, { campaigns: [candidate, other] }, { reviews: {}, stateQids: { KY: "Q1603" }, today: "2026-12-24" });
+  equal(store.photos[candidate.candidateId], undefined);
+  equal(store.photos[other.candidateId], undefined);
+  equal(result.queued.filter((row: { reason: string }) => row.reason === "another candidate claims this Wikidata item").length >= 2, true);
+});
+
+test("a corrected crop writes a different portrait file", async () => {
+  const root = tempRoot();
+  const wide = await sharp({ create: { width: 500, height: 400, channels: 3, background: "#123" } }).jpeg().toBuffer();
+  const first = await renderPortrait(wide, "gov-NY", 72, { left: 10, top: 0, width: 320, height: 400 } as never, true);
+  const second = await renderPortrait(wide, "gov-NY", 72, { left: 40, top: 0, width: 320, height: 400 } as never, true);
+  ok(first && second);
+  writePortrait(root, first);
+  writePortrait(root, second);
+  equal(existsSync(join(root, "public", first!.small!)), true);
+  equal(existsSync(join(root, "public", second!.small!)), true);
+  equal(first!.small === second!.small, false);
+});
+
+test("review reports escape Wikidata evidence", () => {
+  const root = tempRoot();
+  mkdirSync(join(root, "data"), { recursive: true });
+  writeReport(root, {
+    photos: {
+      H6KY00001: {
+        name: "Jane Doe",
+        state: "KY",
+        small: "/photos/people/sm/x.webp",
+        license: "Public domain",
+        credit: "Jane",
+        identity: { method: "name-state-role", evidence: ["<script>alert(1)</script>"] },
+      },
+    },
+    aliases: {},
+  }, { members: [], former: [], governors: [], campaigns: [], incoming: [] }, [], [], { writeQueue: false });
+  const html = readFileSync(join(root, ".cache", "photo-sync", "review.html"), "utf8");
+  equal(html.includes("<script>alert(1)</script>"), false);
+  equal(html.includes("&lt;script&gt;alert(1)&lt;/script&gt;"), true);
+});
+
+test("incumbent coverage uses committed officeholder FEC IDs when the cache is empty", () => {
+  const rows = campaignPeople(process.cwd(), []);
+  equal(rows.some((row: { incumbent: boolean }) => row.incumbent), true);
+});
+
+test("incoming sync clears a stale seat alias when the winner changes", async () => {
+  const root = tempRoot();
+  const key = "inc120-KY-house-01";
+  const store: Store = { version: 1, photos: { H6KY00001: heldPhoto("H6KY00001", "fec-id", "Q100", "Old.jpg", "Jane Doe") }, aliases: { [key]: "H6KY00001" } };
+  const next = { ...seat, name: "Casey Quinn" };
+  const http = await fakeHttp({
+    "wbsearchentities": { search: [] },
+  }, await portraitBytes());
+  await syncIncoming(root, http, store, { campaigns: [] }, { reviews: {}, seats: [next], ids: new Set([key]), stateQids: { KY: "Q1603" }, today: "2026-12-24" });
+  equal(store.aliases[key], undefined);
+  equal(store.photos.H6KY00001?.name, "Jane Doe");
 });
 
 test("incoming sync honors an approve for a queued license", async () => {

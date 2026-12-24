@@ -68,8 +68,9 @@ export async function renderPortrait(buffer, key, quality = 72, cropOverride = n
   const fullW = fullOk ? Math.min(480, crop.width) : 0;
   const fullH = fullOk ? Math.round(fullW * 5 / 4) : 0;
   const fullBuf = fullOk && fullH <= crop.height ? await encode(cropped, fullW, fullH, quality) : null;
-  const small = `/photos/people/sm/${key}-${hash8}.webp`;
-  const src = fullBuf ? `/photos/people/${key}-${hash8}.webp` : null;
+  const tag = cropOverride ? `-c${crop.left}-${crop.top}-${crop.width}-${crop.height}` : "";
+  const small = `/photos/people/sm/${key}-${hash8}${tag}.webp`;
+  const src = fullBuf ? `/photos/people/${key}-${hash8}${tag}.webp` : null;
   return { hash, hash8, small, src, smallBuf, fullBuf, crop };
 }
 

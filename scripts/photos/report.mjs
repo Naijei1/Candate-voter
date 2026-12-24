@@ -68,13 +68,17 @@ export function mergeQueue(existing, incoming, scope) {
   return [...keep, ...incoming];
 }
 
+function escape(value) {
+  return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
 function localSrc(src) {
   if (!src) return "";
   return src.startsWith("/") ? `../../public${src}` : src;
 }
 
 function cards(rows) {
-  return rows.map((row) => `<figure><img src="${localSrc(row.src)}" alt="" width="160" height="200"><figcaption>${row.state} · ${row.name}<br>${row.license ?? "missing"}<br>${row.credit ?? ""}<br>${row.evidence}</figcaption></figure>`).join("");
+  return rows.map((row) => `<figure><img src="${escape(localSrc(row.src))}" alt="" width="160" height="200"><figcaption>${escape(row.state)} · ${escape(row.name)}<br>${escape(row.license ?? "missing")}<br>${escape(row.credit ?? "")}<br>${escape(row.evidence)}</figcaption></figure>`).join("");
 }
 
 function cmp(left, right) {
