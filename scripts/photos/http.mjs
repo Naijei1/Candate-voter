@@ -38,19 +38,6 @@ function mediawikiError(url, buf) {
   }
 }
 
-export async function retryWiki(work, sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))) {
-  let attempt = 0;
-  while (true) {
-    try {
-      return await work();
-    } catch (error) {
-      if (!String(error).includes("maxlag") || attempt >= BACKOFF.length) throw error;
-      await sleep(BACKOFF[attempt]);
-      attempt += 1;
-    }
-  }
-}
-
 export function createHttp(options = {}) {
   const fetchFn = options.fetch ?? fetch;
   const sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
@@ -108,10 +95,10 @@ export function createHttp(options = {}) {
       const buf = Buffer.from(await response.arrayBuffer());
       const wikiError = mediawikiError(url, buf);
       if (wikiError?.code === "maxlag") {
-        if (attempt >= 20) throw new Error(`maxlag ${url}`);
+        if (attempt >= BACKOFF.length) throw new Error(`maxlag ${url}`);
         const hinted = retryAfterMs(response.headers.get("retry-after"), now());
         const lagWait = Math.ceil((wikiError.lag + 1) * 1000);
-        await sleep(Math.max(hinted ?? 0, lagWait, BACKOFF[Math.min(attempt, BACKOFF.length - 1)]));
+        await sleep(Math.max(hinted ?? 0, lagWait, BACKOFF[attempt]));
         attempt += 1;
         continue;
       }

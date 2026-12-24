@@ -1,6 +1,7 @@
 import { commonsFile, commonsRecord } from "./commons.mjs";
 import { renderPortrait, writePortrait } from "./image.mjs";
 import { fileKey, readReviews, reviewFor } from "./reviews.mjs";
+import { fatal } from "./shared.mjs";
 import { dropPhotoFiles, mergeRecord } from "./store.mjs";
 
 const SPARQL = `SELECT ?state ?iso ?gov ?govLabel ?image WHERE { ?state wdt:P31 wd:Q35657 . ?state wdt:P300 ?iso . ?state wdt:P6 ?gov . OPTIONAL { ?gov wdt:P18 ?image } SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } }`;
@@ -29,11 +30,6 @@ function postal(iso) {
 function officeTied(page, name, stateName) {
   const blob = fold(`${page.title ?? ""} ${page.description ?? ""} ${page.terms?.description?.[0] ?? ""}`);
   return blob.includes("governor") && blob.includes(fold(stateName)) && (namesMatch(page.title ?? "", name) || fold(page.title ?? "").includes(fold(name)));
-}
-
-function fatal(error) {
-  const text = String(error);
-  return text.includes("stopped") || text.includes("maxlag") || text.includes("offline") || text.includes("backoff");
 }
 
 async function wikiImage(http, name, stateName) {

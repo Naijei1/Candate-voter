@@ -74,6 +74,6 @@ For a locked record, also delete its entry from `data/candidate-photos.json` and
 
 - After the 120th Congress is seated on January 3, 2027.
 - After each governor data update.
-- Monthly while candidates are active.
+- Monthly while candidates are active. Pass `--refresh` so cached HTTP and FEC entries refresh.
 
 Start with manual runs. A scheduled workflow in `.github/` needs separate owner approval. It must open a pull request and never push to `main`.

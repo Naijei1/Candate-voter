@@ -41,7 +41,7 @@ export function SocialSourceLine() { return (<SourceFooter>Social media: officia
 function IncomingCard({ seat }: { seat: IncomingSeat }) { const pending = seat.status === "pending";
   const kind = seat.kind === "new" ? "New member" : seat.kind === "reelected" ? "Re-elected" : seat.kind === "continuing" ? "Term not up in 2026" : null;
   const photo = pending || !seat.name ? null : photoForIncomingSeat(seat);
-  return (<li className={`grid gap-2 sm:grid-cols-2${partyClass(seat.party)}`}>
+  return (<li className={`grid gap-2${partyClass(seat.party)}`}>
       <div className="flex items-start gap-3">{pending || !seat.name ? null : <PersonPortrait name={seat.name} photo={photo} />}<div className="grid gap-2"><b>{pending ? incomingSeatLabel(seat) : seat.name}</b>
       {pending ? null : (<span>{incomingSeatLabel(seat)} · {seat.party ?? "Party not listed"}</span>)}
       <span className={`font-semibold ${seat.status}`}>{incomingStatusLabel(seat)}{kind && !pending ? ` · ${kind}` : ""}{seat.status === "certified" && seat.certifiedOn ? ` · ${dayLabel(seat.certifiedOn)}` : ""}</span>

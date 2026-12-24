@@ -25,6 +25,13 @@ function sameName(left: string, right: string): boolean {
   return sameOfficeName(left, right);
 }
 
+export function samePhotoName(left: string, right: string): boolean {
+  const fold = (value: string) => value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const a = fold(left);
+  const b = fold(right);
+  return Boolean(a) && a === b;
+}
+
 function keyFor(id: string): string {
   return store.aliases[id] ?? id;
 }
@@ -80,9 +87,10 @@ export function photoForIncomingSeat(seat: { name: string | null; status: string
   if (!seat.name || seat.status === "pending") return null;
   if (seat.bioguide) {
     const byBio = photoForId(seat.bioguide);
-    if (byBio) return byBio;
+    if (byBio && samePhotoName(byBio.name, seat.name)) return byBio;
   }
-  return photoForId(incomingPhotoKey(seat));
+  const row = photoForId(incomingPhotoKey(seat));
+  return row && samePhotoName(row.name, seat.name) ? row : null;
 }
 
 export function photoForOffice(id: string, name: string): PhotoRecord | null {

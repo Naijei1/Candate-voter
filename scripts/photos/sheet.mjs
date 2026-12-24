@@ -31,10 +31,8 @@ export async function writeContactSheets(root, store, outDir, options = {}) {
       composites.push({ input: portrait, left: left + 30, top: top + 8 });
       const fec = row.photo.identity?.fecIds?.[0] ?? row.key;
       const evidence = (row.photo.identity?.evidence ?? []).slice(0, 3).join(" · ");
-      const label = `${row.photo.name}\n${row.photo.state} · ${fec}\n${evidence}`.slice(0, 180);
       const svg = Buffer.from(`<svg width="${cellW}" height="64"><text x="8" y="16" font-size="12" font-family="sans-serif" fill="#111">${escape(row.photo.name)}</text><text x="8" y="32" font-size="11" font-family="sans-serif" fill="#333">${escape(`${row.photo.state} · ${fec}`)}</text><text x="8" y="48" font-size="10" font-family="sans-serif" fill="#333">${escape(evidence.slice(0, 42))}</text></svg>`);
       composites.push({ input: svg, left, top: top + 212 });
-      void label;
     }
     const image = sharp({ create: { width, height, channels: 3, background: "#f4f1ea" } }).composite(composites);
     const name = page === 0 ? "candidates-name-matches-sheet.png" : `candidates-name-matches-sheet-${page + 1}.png`;

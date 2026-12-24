@@ -3,14 +3,10 @@ import { join } from "node:path";
 import { commonsFile, commonsRecord } from "./commons.mjs";
 import { renderPortrait, writePortrait } from "./image.mjs";
 import { chooseNameMatch, displayFecName, fecNamesMatch } from "./match.mjs";
-import { fileKey, readReviews, reviewFor } from "./reviews.mjs";
-import { dropPhotoFiles, mergeRecord } from "./store.mjs";
+import { fileKey, readReviews } from "./reviews.mjs";
+import { approvedQueued, approvedReplacement, dropUnlocked, fatal, groupPhoto, heldReview, photoImageChanged, rejectedEntity, reviewAmong, samePhotoName } from "./shared.mjs";
+import { mergeRecord } from "./store.mjs";
 import { fillRoleLabels, getEntities, searchEntities, searchQueries, stateIds } from "./wikidata.mjs";
-
-function fatal(error) {
-  const text = String(error);
-  return text.includes("stopped") || text.includes("maxlag") || text.includes("offline") || text.includes("backoff");
-}
 
 export function incomingPhotoKey(seat) {
   if (seat.office === "senate") return `inc120-${seat.state}-senate-${seat.senateClass ?? 0}`;
@@ -57,14 +53,26 @@ function aliasSeat(store, seat, key, owner) {
   if (seat.bioguide && seat.bioguide !== owner) store.aliases[seat.bioguide] = owner;
 }
 
-function dropUnlocked(root, store, key, dryRun) {
-  const photo = store.photos[key];
-  if (!photo || photo.locked) return;
-  delete store.photos[key];
-  for (const [alias, target] of Object.entries(store.aliases)) {
-    if (target === key) delete store.aliases[alias];
+function reviewKeys(seat, key, fec) {
+  return [key, fec?.candidateId, seat.bioguide];
+}
+
+function namedPhoto(store, id, name) {
+  const key = photoKey(store, id);
+  const photo = key ? store.photos[key] : null;
+  return photo && samePhotoName(photo.name, name) ? { key, photo } : null;
+}
+
+function heldSeat(store, seat, fec) {
+  return namedPhoto(store, seat.bioguide, seat.name) ?? namedPhoto(store, fec?.candidateId, seat.name) ?? namedPhoto(store, incomingPhotoKey(seat), seat.name);
+}
+
+function dropMismatched(root, store, seat, dryRun) {
+  const key = photoKey(store, incomingPhotoKey(seat));
+  const photo = key ? store.photos[key] : null;
+  if (photo && !photo.locked && !samePhotoName(photo.name, seat.name) && (key === incomingPhotoKey(seat) || key.startsWith("inc120-"))) {
+    dropUnlocked(root, store, key, dryRun);
   }
-  if (!dryRun) dropPhotoFiles(root, store, photo);
 }
 
 async function downloadPortrait(http, url) {
@@ -116,6 +124,108 @@ async function saveOfficial(root, http, store, seat, fec, options) {
   return true;
 }
 
+async function saveSeatPhoto(root, http, store, seat, fec, key, entity, file, review, options, gaps, queued) {
+  const approved = review?.decision === "approve" && review.file ? review : null;
+  if (approved && fileKey(file.pageUrl) !== fileKey(approved.file) && fileKey(file.title) !== fileKey(approved.file)) {
+    queued.push(queueItem(seat, key, entity.id, approved.file, "approved file unavailable"));
+    return;
+  }
+  if (!approved && !file?.license?.ok) {
+    queued.push(queueItem(seat, key, entity.id, file, file?.license?.reason ?? "unknown-license"));
+    return;
+  }
+  if (!approved && file.license.license?.startsWith("CC") && !file.author) {
+    queued.push(queueItem(seat, key, entity.id, file, "missing author"));
+    return;
+  }
+  if (!approved && groupPhoto(file)) {
+    queued.push(queueItem(seat, key, entity.id, file, "group photo"));
+    return;
+  }
+  let buf;
+  try {
+    buf = await http.buffer(file.thumbUrl);
+  } catch (error) {
+    if (fatal(error)) throw error;
+    gaps.push({ key, name: seat.name, state: seat.state, reason: "image download failed" });
+    return;
+  }
+  const canon = seat.bioguide ?? fec?.candidateId ?? key;
+  const held = store.photos[canon];
+  const pinned = Boolean(approved && (fileKey(file.pageUrl) === fileKey(approved.file) || fileKey(file.title) === fileKey(approved.file)));
+  if (held && !held.locked && samePhotoName(held.name, seat.name) && fileKey(held.sourceUrl) !== fileKey(file.pageUrl) && !pinned) {
+    queued.push(queueItem(seat, key, entity.id, file, "wikidata image changed"));
+    return;
+  }
+  const rendered = await renderPortrait(buf, canon, options.quality ?? 72, approved?.crop ?? review?.crop ?? null);
+  if (rendered?.wide) {
+    queued.push(queueItem(seat, key, entity.id, file, "wide image needs a manual crop"));
+    return;
+  }
+  if (!rendered) {
+    gaps.push({ key, name: seat.name, state: seat.state, reason: "image too small" });
+    return;
+  }
+  const owner = usedOwner(store, rendered.hash, file.pageUrl, entity.id);
+  if (owner && owner !== canon) {
+    aliasSeat(store, seat, key, owner);
+    if (fec?.candidateId) store.aliases[fec.candidateId] = owner;
+    return;
+  }
+  if (!options.dryRun) writePortrait(root, rendered);
+  const today = options.today ?? new Date().toISOString().slice(0, 10);
+  const identity = {
+    method: approved ? "reviewed" : "name-state-role",
+    officeIds: canon.startsWith("inc120-") ? [key] : [],
+    fecName: fec?.fecName ?? seat.name,
+    wikidata: entity.id,
+    fecIds: fec ? [fec.candidateId] : [],
+    bioguide: seat.bioguide ?? undefined,
+    evidence: [`https://www.wikidata.org/wiki/${entity.id}`, file.pageUrl, seat.name, seat.state, key, entity.label],
+  };
+  if (!identity.officeIds.length) delete identity.officeIds;
+  if (!identity.bioguide) delete identity.bioguide;
+  const aliases = [key, fec?.candidateId, seat.bioguide].filter((id) => id && id !== canon);
+  mergeRecord(store, canon, commonsRecord({ name: seat.name, state: seat.state }, file, rendered, today, identity), aliases);
+}
+
+async function refreshHeldSeat(root, http, store, seat, fec, key, held, reviews, options, queued, gaps) {
+  const keys = reviewKeys(seat, key, fec);
+  const review = heldReview(reviews, keys, held.photo);
+  if (review?.decision === "reject") {
+    if (!held.photo.locked && (!review.file || fileKey(held.photo.sourceUrl) === fileKey(review.file) || fileKey(held.photo.imageSourceUrl) === fileKey(review.file) || held.photo.identity?.wikidata === review.wikidata)) {
+      dropUnlocked(root, store, held.key, options.dryRun);
+    }
+    return;
+  }
+  if (approvedReplacement(review, held.photo)) {
+    let file;
+    try {
+      file = await commonsFile(http, review.file);
+    } catch (error) {
+      if (fatal(error)) throw error;
+      gaps.push({ key, name: seat.name, state: seat.state, reason: "approved file unavailable" });
+      return;
+    }
+    if (!file) {
+      queued.push(queueItem(seat, key, held.photo.identity?.wikidata ?? null, review.file, "approved file unavailable"));
+      return;
+    }
+    await saveSeatPhoto(root, http, store, seat, fec, key, { id: held.photo.identity?.wikidata, label: seat.name }, file, review, options, gaps, queued);
+    return;
+  }
+  const wikidata = held.photo.identity?.wikidata;
+  if (!wikidata) return;
+  try {
+    const entities = await getEntities(http, [wikidata]);
+    const image = entities[wikidata]?.image;
+    if (photoImageChanged(held.photo, image)) queued.push(queueItem(seat, key, wikidata, image, "wikidata image changed"));
+  } catch (error) {
+    if (fatal(error)) throw error;
+    gaps.push({ key, name: seat.name, state: seat.state, reason: "entity read failed" });
+  }
+}
+
 export function loadIncomingSeats(root) {
   return JSON.parse(readFileSync(join(root, "data", "incoming-congress-120.json"), "utf8")).seats;
 }
@@ -130,23 +240,38 @@ export async function syncIncoming(root, http, store, people, options = {}) {
   const campaigns = people.campaigns ?? [];
   for (const seat of seats) {
     const key = incomingPhotoKey(seat);
-    if (options.ids && !options.ids.has(key) && !(seat.bioguide && options.ids.has(seat.bioguide))) continue;
-    if (seat.bioguide && photoKey(store, seat.bioguide)) {
+    const fec = fecMatch(seat, campaigns);
+    if (options.ids && !options.ids.has(key) && !(seat.bioguide && options.ids.has(seat.bioguide)) && !(fec?.candidateId && options.ids.has(fec.candidateId))) continue;
+    dropMismatched(root, store, seat, options.dryRun);
+    const held = heldSeat(store, seat, fec);
+    if (held?.photo.locked) {
+      aliasSeat(store, seat, key, held.key);
+      continue;
+    }
+    if (held) {
+      const review = heldReview(reviews, reviewKeys(seat, key, fec), held.photo);
+      await refreshHeldSeat(root, http, store, seat, fec, key, held, reviews, options, queued, gaps);
+      if (review?.decision === "reject") continue;
+      const kept = heldSeat(store, seat, fec);
+      if (kept) {
+        aliasSeat(store, seat, key, kept.key);
+        continue;
+      }
+    }
+    if (seat.bioguide && namedPhoto(store, seat.bioguide, seat.name)) {
       aliasSeat(store, seat, key, photoKey(store, seat.bioguide));
       continue;
     }
-    const fec = fecMatch(seat, campaigns);
     if (fec?.ambiguous) {
       queued.push(queueItem(seat, key, null, null, "multiple FEC candidates match this seat"));
       continue;
     }
     if (seat.bioguide && await saveOfficial(root, http, store, seat, fec, options)) continue;
-    if (fec && photoKey(store, fec.candidateId)) {
+    if (fec && namedPhoto(store, fec.candidateId, seat.name)) {
       aliasSeat(store, seat, key, photoKey(store, fec.candidateId));
       if (seat.bioguide) store.aliases[seat.bioguide] = photoKey(store, fec.candidateId);
       continue;
     }
-    if (photoKey(store, key)) continue;
     const fecName = fec?.fecName ?? seat.name;
     const display = fec ? displayFecName(fec.fecName) : seat.name;
     let hits = [];
@@ -164,7 +289,7 @@ export async function syncIncoming(root, http, store, people, options = {}) {
     }
     let entities;
     try {
-      entities = Object.values(await getEntities(http, hits.map((row) => row.id))).filter(Boolean);
+      entities = Object.values(await getEntities(http, hits.map((row) => row.id))).filter(Boolean).filter((entity) => !rejectedEntity(reviews, reviewKeys(seat, key, fec), entity));
       await fillRoleLabels(http, entities);
     } catch (error) {
       if (fatal(error)) throw error;
@@ -173,14 +298,25 @@ export async function syncIncoming(root, http, store, people, options = {}) {
     }
     const probe = { fecName: fec?.fecName ?? seat.name, name: display, state: seat.state, office: officeCode(seat), stateName: names[seat.state], stateQid: qids[seat.state] };
     const choice = chooseNameMatch(probe, entities, hits);
+    let approved = null;
+    let match = choice.match;
     if (choice.status !== "accept") {
-      if (choice.status === "queue") queued.push(queueItem(seat, key, choice.queued[0]?.entity.id ?? null, choice.queued[0]?.entity.image ?? null, choice.reason ?? "name match needs review"));
-      else gaps.push({ key, name: seat.name, state: seat.state, reason: "no strict name match" });
+      const pinned = choice.status === "queue" ? approvedQueued(reviews, reviewKeys(seat, key, fec), choice.queued) : null;
+      if (!pinned) {
+        if (choice.status === "queue") queued.push(queueItem(seat, key, choice.queued[0]?.entity.id ?? null, choice.queued[0]?.entity.image ?? null, choice.reason ?? "name match needs review"));
+        else gaps.push({ key, name: seat.name, state: seat.state, reason: "no strict name match" });
+        continue;
+      }
+      match = pinned.match;
+      approved = pinned.review;
+    }
+    const entity = match.entity;
+    const review = approved ?? reviewAmong(reviews, reviewKeys(seat, key, fec), entity.id, entity.image);
+    if (review?.decision === "reject") {
+      const current = heldSeat(store, seat, fec);
+      if (current) dropUnlocked(root, store, current.key, options.dryRun);
       continue;
     }
-    const entity = choice.match.entity;
-    const review = reviewFor(reviews, key, entity.id, entity.image) ?? (fec ? reviewFor(reviews, fec.candidateId, entity.id, entity.image) : null);
-    if (review?.decision === "reject") continue;
     if (!entity.image && !(review?.decision === "approve" && review.file)) {
       gaps.push({ key, name: seat.name, state: seat.state, reason: "no free image on the Wikidata item" });
       continue;
@@ -194,57 +330,12 @@ export async function syncIncoming(root, http, store, people, options = {}) {
       gaps.push({ key, name: seat.name, state: seat.state, reason: "Commons file metadata missing" });
       continue;
     }
-    if (!file?.license?.ok) {
-      queued.push(queueItem(seat, key, entity.id, file, file?.license?.reason ?? "unknown-license"));
+    if (!file) {
+      gaps.push({ key, name: seat.name, state: seat.state, reason: "Commons file metadata missing" });
       continue;
     }
-    if (file.license.license?.startsWith("CC") && !file.author) {
-      queued.push(queueItem(seat, key, entity.id, file, "missing author"));
-      continue;
-    }
-    if (/\b(group photo|crowd|family portrait)\b/i.test(`${file.title ?? ""} ${file.description ?? ""}`)) {
-      queued.push(queueItem(seat, key, entity.id, file, "group photo"));
-      continue;
-    }
-    let buf;
-    try {
-      buf = await http.buffer(file.thumbUrl);
-    } catch (error) {
-      if (fatal(error)) throw error;
-      gaps.push({ key, name: seat.name, state: seat.state, reason: "image download failed" });
-      continue;
-    }
-    const canon = seat.bioguide ?? fec?.candidateId ?? key;
-    const rendered = await renderPortrait(buf, canon, options.quality ?? 72, review?.crop ?? null);
-    if (rendered?.wide) {
-      queued.push(queueItem(seat, key, entity.id, file, "wide image needs a manual crop"));
-      continue;
-    }
-    if (!rendered) {
-      gaps.push({ key, name: seat.name, state: seat.state, reason: "image too small" });
-      continue;
-    }
-    const owner = usedOwner(store, rendered.hash, file.pageUrl, entity.id);
-    if (owner) {
-      aliasSeat(store, seat, key, owner);
-      if (fec?.candidateId) store.aliases[fec.candidateId] = owner;
-      continue;
-    }
-    if (!options.dryRun) writePortrait(root, rendered);
-    const today = options.today ?? new Date().toISOString().slice(0, 10);
-    const identity = {
-      method: review?.decision === "approve" ? "reviewed" : "name-state-role",
-      officeIds: canon.startsWith("inc120-") ? [key] : [],
-      fecName: fec?.fecName ?? seat.name,
-      wikidata: entity.id,
-      fecIds: fec ? [fec.candidateId] : [],
-      bioguide: seat.bioguide ?? undefined,
-      evidence: [`https://www.wikidata.org/wiki/${entity.id}`, file.pageUrl, seat.name, seat.state, key, entity.label],
-    };
-    if (!identity.officeIds.length) delete identity.officeIds;
-    if (!identity.bioguide) delete identity.bioguide;
-    const aliases = [key, fec?.candidateId, seat.bioguide].filter((id) => id && id !== canon);
-    mergeRecord(store, canon, commonsRecord({ name: seat.name, state: seat.state }, file, rendered, today, identity), aliases);
+    const licenseReview = review?.decision === "approve" && review.file ? review : reviewAmong(reviews, reviewKeys(seat, key, fec), entity.id, file.pageUrl) ?? reviewAmong(reviews, reviewKeys(seat, key, fec), entity.id, file.title);
+    await saveSeatPhoto(root, http, store, seat, fec, key, entity, file, licenseReview, options, gaps, queued);
   }
   return { gaps, queued };
 }

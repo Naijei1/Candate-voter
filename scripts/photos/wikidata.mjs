@@ -1,6 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { retryWiki } from "./http.mjs";
 import { writeJson } from "./store.mjs";
 
 const FAILED_MS = 30 * 24 * 60 * 60 * 1000;
@@ -97,7 +96,7 @@ export function failedSearchFresh(root, key, now = Date.now()) {
 
 export async function sparql(http, query) {
   const url = `https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(query)}`;
-  return retryWiki(() => http.json(url));
+  return http.json(url);
 }
 
 export async function fecIdMatches(http, fecIds) {
@@ -133,7 +132,7 @@ export async function stateIds(http) {
 
 export async function searchEntities(http, text) {
   const url = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(text)}&language=en&uselang=en&type=item&limit=8&format=json&maxlag=5`;
-  const data = await retryWiki(() => http.json(url));
+  const data = await http.json(url);
   return (data.search ?? []).map((row) => ({
     id: row.id,
     label: row.label ?? "",
@@ -149,7 +148,7 @@ export async function getEntities(http, ids) {
   for (let i = 0; i < unique.length; i += 50) {
     const batch = unique.slice(i, i + 50);
     const url = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${batch.join("|")}&props=labels|aliases|descriptions|claims&languages=en&format=json&maxlag=5`;
-    const data = await retryWiki(() => http.json(url));
+    const data = await http.json(url);
     for (const id of batch) out[id] = normalizeEntity(id, data.entities?.[id]);
   }
   return out;

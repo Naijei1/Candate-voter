@@ -1,7 +1,7 @@
 import { deepEqual, equal, ok } from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { chooseNameMatch, evaluateNameMatch, fecNamesMatch, middleConflict, namesAlign, parseFecName, parsePersonName, suffixConflict } from "../scripts/photos/match.mjs";
+import { chooseNameMatch, evaluateNameMatch, fecNamesMatch, middleConflict, namesAlign, parseFecName, parsePersonName, stateTied, suffixConflict } from "../scripts/photos/match.mjs";
 import { reviewFor } from "../scripts/photos/reviews.mjs";
 
 const reviews = JSON.parse(readFileSync("data/photo-reviews.json", "utf8")) as Record<string, { decision: string; wikidata?: string }>;
@@ -67,6 +67,31 @@ test("alias-only hits and ambiguous results go to review", () => {
     [
       { id: "Q1", label: "Don Brown", aliases: [], description: "North Carolina politician", human: true, dead: false, politician: true, positions: ["Qp"], candidacies: [], jurisdictions: ["Q1454"] },
       { id: "Q2", label: "Don Brown", aliases: [], description: "North Carolina politician", human: true, dead: false, politician: true, positions: ["Qr"], candidacies: [], jurisdictions: ["Q1454"] },
+    ],
+    [{ id: "Q1", matchType: "label" }, { id: "Q2", matchType: "label" }],
+  );
+  equal(choice.status, "queue");
+  equal(choice.reason, "ambiguous results");
+  deepEqual(choice.queued.map((row: { entity: { id: string } }) => row.entity.id).sort(), ["Q1", "Q2"]);
+});
+
+test("state matching uses whole state names", () => {
+  equal(stateTied({ description: "West Virginia politician", politician: true, positions: [], candidacies: [] }, "Virginia", null), false);
+  equal(stateTied({ description: "Virginia politician", politician: true, positions: [], candidacies: [] }, "Virginia", null), true);
+  equal(stateTied({ description: "West Virginia politician", politician: true, positions: [], candidacies: [] }, "West Virginia", null), true);
+  equal(stateTied({ description: "Arkansas politician", politician: true, positions: [], candidacies: [] }, "Kansas", null), false);
+  equal(stateTied({ description: "Kansas politician", politician: true, positions: [], candidacies: [] }, "Kansas", null), true);
+  equal(stateTied({ description: "Arkansas politician", politician: true, positions: [], candidacies: [] }, "Arkansas", null), true);
+  equal(stateTied({ description: "American politician", politician: true, positions: [], candidacies: [], positionLabels: ["West Virginia House of Delegates"] }, "Virginia", null), false);
+  equal(stateTied({ description: "American politician", politician: true, positions: [], candidacies: [], positionLabels: ["Arkansas House of Representatives"] }, "Kansas", null), false);
+});
+
+test("ambiguous queue output includes the accepted entity", () => {
+  const choice = chooseNameMatch(
+    { fecName: "BROWN, DON", office: "S", stateName: "North Carolina", stateQid: "Q1454" },
+    [
+      { id: "Q1", label: "Don Brown", aliases: [], description: "North Carolina politician", human: true, dead: false, politician: true, positions: ["Qp"], candidacies: [], jurisdictions: ["Q1454"] },
+      { id: "Q2", label: "Don Brown", aliases: [], description: "American author", human: true, dead: false, politician: false, positions: [], candidacies: [] },
     ],
     [{ id: "Q1", matchType: "label" }, { id: "Q2", matchType: "label" }],
   );

@@ -5,13 +5,9 @@ import { extraFilers, campaignPeople, loadFecPeople } from "./fec.mjs";
 import { renderPortrait, writePortrait } from "./image.mjs";
 import { chooseNameMatch, displayFecName } from "./match.mjs";
 import { fileKey, readReviews, reviewFor } from "./reviews.mjs";
-import { dropPhotoFiles, mergeRecord } from "./store.mjs";
+import { approvedQueued, approvedReplacement, dropUnlocked, fatal, groupPhoto, heldReview, photoImageChanged, rejectedEntity } from "./shared.mjs";
+import { mergeRecord } from "./store.mjs";
 import { failedSearchFresh, fecIdMatches, fillRoleLabels, getEntities, rememberFailedSearch, searchEntities, searchQueries, stateIds } from "./wikidata.mjs";
-
-function fatal(error) {
-  const text = String(error);
-  return text.includes("stopped") || text.includes("maxlag") || text.includes("offline") || text.includes("backoff");
-}
 
 function officeLabel(office) {
   return office === "S" ? "Senate" : "House";
@@ -52,24 +48,11 @@ function queueItem(candidate, wikidata, file, reason, signals = []) {
   };
 }
 
-function groupPhoto(file) {
-  return /\b(group photo|crowd|family portrait)\b/i.test(`${file?.title ?? ""} ${file?.description ?? ""}`);
-}
-
-function dropUnlocked(root, store, key, photo, dryRun) {
-  if (!photo || photo.locked) return;
-  delete store.photos[key];
-  for (const [alias, target] of Object.entries(store.aliases)) {
-    if (target === key) delete store.aliases[alias];
-  }
-  if (!dryRun) dropPhotoFiles(root, store, photo);
-}
-
 function applyReject(root, store, candidate, review, dryRun) {
   const held = existingPhoto(store, candidate);
   if (!held || held.photo.locked) return;
   if (!review.file || fileKey(held.photo.sourceUrl) === fileKey(review.file) || fileKey(held.photo.imageSourceUrl) === fileKey(review.file) || held.photo.identity?.wikidata === review.wikidata) {
-    dropUnlocked(root, store, held.key, held.photo, dryRun);
+    dropUnlocked(root, store, held.key, dryRun);
   }
 }
 
@@ -99,6 +82,60 @@ async function attachPhoto(root, http, store, candidate, file, identity, options
   const record = commonsRecord({ name: displayFecName(candidate.fecName), state: candidate.state }, file, rendered, today, identity);
   mergeRecord(store, key, record, candidate.aliasIds ?? []);
   return { status: "saved" };
+}
+
+async function replaceHeld(root, http, store, candidate, held, review, options, queued, gaps) {
+  let file;
+  try {
+    file = await commonsFile(http, review.file);
+  } catch (error) {
+    if (fatal(error)) throw error;
+    gaps.push({ key: candidate.candidateId, name: candidate.fecName, state: candidate.state, reason: "approved file unavailable" });
+    return;
+  }
+  if (!file) {
+    queued.push(queueItem(candidate, held.photo.identity?.wikidata ?? null, review.file, "approved file unavailable"));
+    gaps.push({ key: candidate.candidateId, name: candidate.fecName, state: candidate.state, reason: "approved file unavailable" });
+    return;
+  }
+  const identity = {
+    ...(held.photo.identity ?? {}),
+    method: "reviewed",
+    fecIds: held.photo.identity?.fecIds ?? [candidate.candidateId],
+    fecName: candidate.fecName,
+    wikidata: held.photo.identity?.wikidata,
+    evidence: [...new Set([...(held.photo.identity?.evidence ?? []), file.pageUrl, candidate.fecName, candidate.candidateId])],
+  };
+  const result = await attachPhoto(root, http, store, candidate, file, identity, options, review);
+  if (result.status === "alias") store.aliases[candidate.candidateId] = result.owner;
+  if (result.status === "queue") queued.push(queueItem(candidate, identity.wikidata, file, result.reason));
+  if (result.status === "gap") gaps.push({ key: candidate.candidateId, name: candidate.fecName, state: candidate.state, reason: result.reason });
+}
+
+async function refreshHeld(root, http, store, candidate, held, reviews, options, queued, gaps) {
+  const review = heldReview(reviews, [candidate.candidateId], held.photo);
+  if (review?.decision === "reject") {
+    applyReject(root, store, candidate, review, options.dryRun);
+    return;
+  }
+  if (approvedReplacement(review, held.photo)) {
+    await replaceHeld(root, http, store, candidate, held, review, options, queued, gaps);
+    return;
+  }
+  const wikidata = held.photo.identity?.wikidata;
+  if (!wikidata) return;
+  try {
+    const entities = await getEntities(http, [wikidata]);
+    const image = entities[wikidata]?.image;
+    if (photoImageChanged(held.photo, image)) queued.push(queueItem(candidate, wikidata, image, "wikidata image changed"));
+  } catch (error) {
+    if (fatal(error)) throw error;
+    gaps.push({ key: candidate.candidateId, name: candidate.fecName, state: candidate.state, reason: "entity read failed" });
+  }
+}
+
+function usableEntities(reviews, keys, entities) {
+  return entities.filter((entity) => !rejectedEntity(reviews, keys, entity));
 }
 
 function legislatorMaps(current, historical) {
@@ -137,7 +174,10 @@ export async function syncFecIds(root, http, store, people, options = {}) {
       store.aliases[candidate.candidateId] = bioguide;
       continue;
     }
-    if (held) continue;
+    if (held) {
+      await refreshHeld(root, http, store, candidate, held, reviews, options, queued, gaps);
+      continue;
+    }
     need.push(candidate);
   }
   const matches = await fecIdMatches(http, need.map((row) => row.candidateId));
@@ -237,7 +277,11 @@ export async function syncNames(root, http, store, people, options = {}) {
   for (const candidate of rows) {
     if (options.ids && !options.ids.has(candidate.candidateId)) continue;
     const held = existingPhoto(store, candidate);
-    if (held) continue;
+    if (held?.photo.locked) continue;
+    if (held) {
+      await refreshHeld(root, http, store, candidate, held, reviews, options, queued, gaps);
+      continue;
+    }
     seen += 1;
     if (seen === 1 || seen % 25 === 0) console.error(JSON.stringify({ stage: "names", seen, candidateId: candidate.candidateId, receipts: candidate.receipts }));
     const display = displayFecName(candidate.fecName);
@@ -260,7 +304,7 @@ export async function syncNames(root, http, store, people, options = {}) {
     let entities;
     try {
       const raw = await getEntities(http, hits.map((row) => row.id));
-      entities = Object.values(raw).filter(Boolean);
+      entities = usableEntities(reviews, [candidate.candidateId], Object.values(raw).filter(Boolean));
       await fillRoleLabels(http, entities);
     } catch (error) {
       if (fatal(error)) throw error;
@@ -270,15 +314,20 @@ export async function syncNames(root, http, store, people, options = {}) {
     const probe = { ...candidate, name: display, stateName: names[candidate.state], stateQid: qids[candidate.state] };
     const choice = chooseNameMatch(probe, entities, hits);
     if (choice.status === "none") continue;
+    let approved = null;
+    let match = choice.match;
     if (choice.status === "queue") {
-      for (const row of choice.queued) {
-        const review = reviewFor(reviews, candidate.candidateId, row.entity.id, row.entity.image);
-        if (review?.decision === "reject") continue;
-        queued.push(queueItem(candidate, row.entity.id, row.entity.image, choice.reason ?? row.result.reason, row.result.signals));
+      const pinned = approvedQueued(reviews, [candidate.candidateId], choice.queued);
+      if (!pinned) {
+        for (const row of choice.queued) {
+          queued.push(queueItem(candidate, row.entity.id, row.entity.image, choice.reason ?? row.result.reason, row.result.signals));
+        }
+        continue;
       }
-      continue;
+      match = pinned.match;
+      approved = pinned.review;
     }
-    const entity = choice.match.entity;
+    const entity = match.entity;
     const prior = claimed.get(entity.id);
     if (prior && prior !== candidate.candidateId) {
       queued.push(queueItem(candidate, entity.id, entity.image, "another candidate claims this Wikidata item"));
@@ -286,7 +335,7 @@ export async function syncNames(root, http, store, people, options = {}) {
       continue;
     }
     claimed.set(entity.id, candidate.candidateId);
-    let review = reviewFor(reviews, candidate.candidateId, entity.id, entity.image);
+    let review = approved ?? reviewFor(reviews, candidate.candidateId, entity.id, entity.image);
     if (review?.decision === "reject") {
       applyReject(root, store, candidate, review, options.dryRun);
       continue;
@@ -301,12 +350,12 @@ export async function syncNames(root, http, store, people, options = {}) {
       gaps.push({ key: candidate.candidateId, name: candidate.fecName, state: candidate.state, reason: "no free image on the Wikidata item" });
       continue;
     }
-    review = reviewFor(reviews, candidate.candidateId, entity.id, image);
+    review = review?.decision === "approve" && review.file ? review : reviewFor(reviews, candidate.candidateId, entity.id, image);
     if (review?.decision === "reject") {
       applyReject(root, store, candidate, review, options.dryRun);
       continue;
     }
-    const approved = review?.decision === "approve" && review.file ? review : null;
+    approved = review?.decision === "approve" && review.file ? review : approved;
     if (approved) image = approved.file;
     let file;
     try {
@@ -318,6 +367,10 @@ export async function syncNames(root, http, store, people, options = {}) {
     }
     if (!file) {
       gaps.push({ key: candidate.candidateId, name: candidate.fecName, state: candidate.state, reason: "Commons file metadata missing" });
+      continue;
+    }
+    if (approved && fileKey(file.pageUrl) !== fileKey(approved.file) && fileKey(file.title) !== fileKey(approved.file)) {
+      queued.push(queueItem(candidate, entity.id, approved.file, "approved file unavailable"));
       continue;
     }
     if (!approved && (!file.license.ok || (file.license.license?.startsWith("CC") && !file.author) || groupPhoto(file))) {
@@ -337,12 +390,12 @@ export async function syncNames(root, http, store, people, options = {}) {
         officeLabel(candidate.office),
         entity.label,
         entity.description,
-        ...choice.match.result.signals,
+        ...(match.result?.signals ?? []),
       ].filter(Boolean),
     };
     const result = await attachPhoto(root, http, store, candidate, file, identity, options, approved);
     if (result.status === "alias") store.aliases[candidate.candidateId] = result.owner;
-    if (result.status === "queue") queued.push(queueItem(candidate, entity.id, file, result.reason, choice.match.result.signals));
+    if (result.status === "queue") queued.push(queueItem(candidate, entity.id, file, result.reason, match.result?.signals ?? []));
     if (result.status === "gap") gaps.push({ key: candidate.candidateId, name: candidate.fecName, state: candidate.state, reason: result.reason });
   }
   return { gaps, queued };

@@ -177,14 +177,22 @@ export function politicalRole(entity) {
   return Boolean(entity.politician || (entity.positions ?? []).length || (entity.candidacies ?? []).length);
 }
 
+function stateMentioned(text, state) {
+  if (!state || !text) return false;
+  let hay = ` ${text} `;
+  if (state === "virginia") hay = hay.replace(/ west virginia /g, " ");
+  if (state === "kansas") hay = hay.replace(/ arkansas /g, " ");
+  return hay.includes(` ${state} `);
+}
+
 export function stateTied(entity, stateName, stateQid) {
   const state = fold(stateName);
   const desc = fold(entity.description);
   const politician = /politician|senator|representative|governor|congress/.test(desc);
-  if (state && desc.includes(state) && (politician || politicalRole(entity))) return true;
+  if (state && stateMentioned(desc, state) && (politician || politicalRole(entity))) return true;
   if (stateQid && (entity.jurisdictions ?? []).includes(stateQid)) return true;
   const labels = [...(entity.positionLabels ?? []), ...(entity.candidacyLabels ?? [])].map(fold);
-  return Boolean(state && labels.some((label) => label.includes(state)));
+  return Boolean(state && labels.some((label) => stateMentioned(label, state)));
 }
 
 export function labelSupports(candidate, entity) {
@@ -232,7 +240,7 @@ export function chooseNameMatch(candidate, entities, hits = []) {
   const queued = evaluated.filter((row) => row.result.queue);
   if (accepted.length === 1 && queued.length === 0) return { status: "accept", match: accepted[0], queued, evaluated };
   if (accepted.length > 1) return { status: "queue", match: null, queued: [...accepted, ...queued], evaluated, reason: "ambiguous results" };
-  if (accepted.length === 1 && queued.length) return { status: "queue", match: accepted[0], queued, evaluated, reason: "ambiguous results" };
+  if (accepted.length === 1 && queued.length) return { status: "queue", match: accepted[0], queued: [...accepted, ...queued], evaluated, reason: "ambiguous results" };
   if (queued.length) return { status: "queue", match: queued[0], queued, evaluated, reason: queued[0].result.reason };
   return { status: "none", match: null, queued, evaluated };
 }

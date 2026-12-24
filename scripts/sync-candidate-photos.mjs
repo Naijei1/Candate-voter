@@ -1,8 +1,9 @@
+import { join } from "node:path";
 import { syncFecIds, syncNames, loadCandidatePeople } from "./photos/candidates.mjs";
 import { syncCongress } from "./photos/congress.mjs";
 import { syncGovernors } from "./photos/governors.mjs";
 import { createHttp } from "./photos/http.mjs";
-import { syncIncoming } from "./photos/incoming.mjs";
+import { incomingPhotoKey, syncIncoming } from "./photos/incoming.mjs";
 import { loadLocalPeople, loadPeople } from "./photos/people.mjs";
 import { writeReport } from "./photos/report.mjs";
 import { prunePhotos, readStore, writeStore } from "./photos/store.mjs";
@@ -80,13 +81,13 @@ if (!dryRun) {
 const scope = ids ?? (partial ? new Set([...only].flatMap((stage) => {
   if (stage === "governors") return people.governors.map((row) => `gov-${row.state}`);
   if (stage === "fec-id" || stage === "names") return [...candidates.campaigns, ...candidates.extras].map((row) => row.candidateId);
-  if (stage === "incoming") return (people.incoming ?? []).flatMap((seat) => [seat.bioguide, seat.office === "senate" ? `inc120-${seat.state}-senate-${seat.senateClass ?? 0}` : `inc120-${seat.state}-house-${String(seat.district ?? 0).padStart(2, "0")}`]).filter(Boolean);
+  if (stage === "incoming") return (people.incoming ?? []).flatMap((seat) => [seat.bioguide, incomingPhotoKey(seat)]).filter(Boolean);
   return [...people.members, ...people.former].map((row) => row.bioguide);
 })) : null);
 const reportPeople = { ...people, campaigns: candidates.campaigns.length ? candidates.campaigns : people.campaigns, incoming: people.incoming };
 const summary = writeReport(root, store, reportPeople, gaps, queued, { writeQueue: !dryRun, merge: partial, scope });
 if (!dryRun && only.has("names")) {
-  const sheets = await writeContactSheets(root, store, "/opt/cursor/artifacts/phase4");
+  const sheets = await writeContactSheets(root, store, join(root, ".cache", "photo-sync", "contact-sheets"));
   console.log(JSON.stringify({ sheets }));
 }
 console.log(JSON.stringify({ ...summary.counts, gaps: gaps.length, queued: queued.length }));
