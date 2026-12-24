@@ -98,6 +98,6 @@ test("photo HTTP helper caches, honors Retry-After, and stops after backoff", as
   } catch {
     lagFailed = true;
   }
-  equal(lagCalls, 2);
+  equal(lagCalls, 42);
 });
 

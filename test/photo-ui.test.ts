@@ -4,6 +4,7 @@ import { join } from "node:path";
 import test from "node:test";
 import React, { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { IncomingList } from "../src/components/tv/Congress";
 import { PersonPortrait } from "../src/components/tv/PersonPortrait";
 import { RaceGuide } from "../src/app/races/[raceId]/RaceViews";
 import SourcesPage from "../src/app/sources/Sources";
@@ -13,7 +14,8 @@ import { CandidateProfile } from "../src/app/candidates/[candidateId]/CandidateP
 import { FederalRaceRow } from "../src/components/tv/RaceCard";
 import { allRaces, loadPerson, type FederalRecords } from "../src/lib/view";
 import { stateConfig, type FederalStateConfig } from "../src/lib/model";
-import { photoCredits } from "../src/lib/photos";
+import { incomingFor } from "../src/lib/officials";
+import { incomingPhotoKey, photoCredits, photoForIncomingSeat } from "../src/lib/photos";
 
 Object.assign(globalThis, { React });
 
@@ -175,3 +177,38 @@ test("search and compare keep initials fallbacks", () => {
   match(readFileSync("src/components/ui.tsx", "utf8"), /initials\(person\.name\)/);
   match(readFileSync("src/app/races/\[raceId\]\/compare\/Comparison.tsx", "utf8"), /Face person=\{person\}/);
 });
+
+test("incoming Congress list shows portraits, monograms, and pending seats", () => {
+  const alaska = incomingFor("AK");
+  const iowa = incomingFor("IA");
+  const louisiana = incomingFor("LA");
+  const namedPhoto = [...alaska.senators, ...alaska.representatives].find((seat) => seat.name && photoForIncomingSeat(seat));
+  const namedMono = [...iowa.senators, ...iowa.representatives, ...alaska.representatives].find((seat) => seat.name && !photoForIncomingSeat(seat));
+  const pending = louisiana.representatives.find((seat) => seat.status === "pending");
+  ok(namedPhoto?.name);
+  ok(namedMono?.name);
+  ok(pending);
+  const photoMarkup = renderToStaticMarkup(IncomingList({ delegation: alaska, stateName: "Alaska" }));
+  match(photoMarkup, new RegExp(namedPhoto!.name!));
+  match(photoMarkup, /ppic/);
+  match(photoMarkup, /width:64/);
+  const monoMarkup = renderToStaticMarkup(IncomingList({ delegation: namedMono && iowa.senators.concat(iowa.representatives).includes(namedMono) ? iowa : alaska, stateName: "State" }));
+  match(monoMarkup, new RegExp(namedMono!.name!));
+  match(monoMarkup, /noimg/);
+  const pendingMarkup = renderToStaticMarkup(IncomingList({ delegation: louisiana, stateName: "Louisiana" }));
+  match(pendingMarkup, /Result pending/);
+  match(pendingMarkup, /U.S. Representative, District 5/);
+  const pendingBlock = pendingMarkup.slice(pendingMarkup.indexOf("Result pending"));
+  doesNotMatch(pendingBlock, /Portrait of/);
+  equalPending(pendingMarkup, pending!);
+  ok(incomingPhotoKey({ state: "LA", office: "house", district: 5, senateClass: null }).startsWith("inc120-"));
+});
+
+function equalPending(markup: string, seat: { district: number | null }) {
+  const label = `U.S. Representative, District ${seat.district}`;
+  const at = markup.indexOf(label);
+  ok(at >= 0);
+  const slice = markup.slice(Math.max(0, at - 180), at + 80);
+  doesNotMatch(slice, /<img /);
+  doesNotMatch(slice, /class="ini"/);
+}

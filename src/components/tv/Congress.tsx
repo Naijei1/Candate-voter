@@ -5,7 +5,9 @@ import { type ProfileVote } from "@/lib/view";
 import { dayLabel } from "@/lib/model";
 import { ExtLink } from "@/components/tv/ExtLink";
 import { Section, SourceFooter } from "@/components/layout";
+import { PersonPortrait } from "@/components/tv/PersonPortrait";
 import { CONGRESS_SOURCE, type CongressMember, assignmentsFor, COMMITTEE_SOURCE, type MemberAssignment, INCOMING, INCOMING_HEADING, MEMBERS_ELECT_HEADING, incomingCounts, incomingPhase, incomingSeatLabel, incomingSource, incomingStatusLabel, type IncomingDelegation, type IncomingSeat, socialLabel, socialLinks } from "@/lib/officials";
+import { photoForIncomingSeat } from "@/lib/photos";
 function voteWord(vote: string): string { if (/^(yea|aye|yes)$/i.test(vote)) return "Yes"; if (/^(nay|no)$/i.test(vote)) return "No"; if (/not voting/i.test(vote)) return "Did not vote"; return vote; }
 function shortTitle(title: string): string { if (title.length <= 90) return title; const cut = title.slice(0, 90); return `${cut.slice(0, cut.lastIndexOf(" "))}…`; }
 function VoteTable({ votes }: { votes: readonly ProfileVote[] }) { return (<div className="overflow-x-auto" role="region" aria-label="House votes" tabIndex={0}> <table className="tbl w-full">
@@ -38,10 +40,12 @@ export function CommitteeSourceLine() { return (<SourceFooter> Committees: {COMM
 export function SocialSourceLine() { return (<SourceFooter>Social media: official accounts listed in{" "}<ExtLink href={CONGRESS_SOURCE.href} icon>{CONGRESS_SOURCE.name}</ExtLink>, checked {dayLabel(CONGRESS_SOURCE.retrievedAt.slice(0, 10))}. Only accounts that dataset lists are linked.</SourceFooter>); }
 function IncomingCard({ seat }: { seat: IncomingSeat }) { const pending = seat.status === "pending";
   const kind = seat.kind === "new" ? "New member" : seat.kind === "reelected" ? "Re-elected" : seat.kind === "continuing" ? "Term not up in 2026" : null;
-  return (<li className={`grid gap-2 sm:grid-cols-2${partyClass(seat.party)}`}> <b>{pending ? incomingSeatLabel(seat) : seat.name}</b>
+  const photo = pending || !seat.name ? null : photoForIncomingSeat(seat);
+  return (<li className={`grid gap-2 sm:grid-cols-2${partyClass(seat.party)}`}>
+      <div className="flex items-start gap-3">{pending || !seat.name ? null : <PersonPortrait name={seat.name} photo={photo} />}<div className="grid gap-2"><b>{pending ? incomingSeatLabel(seat) : seat.name}</b>
       {pending ? null : (<span>{incomingSeatLabel(seat)} · {seat.party ?? "Party not listed"}</span>)}
       <span className={`font-semibold ${seat.status}`}>{incomingStatusLabel(seat)}{kind && !pending ? ` · ${kind}` : ""}{seat.status === "certified" && seat.certifiedOn ? ` · ${dayLabel(seat.certifiedOn)}` : ""}</span>
-      {seat.note ? <span className="sm">{seat.note}</span> : null}</li>); }
+      {seat.note ? <span className="sm">{seat.note}</span> : null}</div></div></li>); }
 function IncomingGroup({ id, title, seats, note }: { id: string; title: string; seats: IncomingSeat[]; note?: string }) { if (seats.length === 0) return null; return (<div className="mt-6">
       <h3 id={id} className="font-semibold mb-2">{title}</h3> {note ? <p className="sec-sub">{note}</p> : null} <ul className="ruled-l" role="list" aria-labelledby={id}>
         {seats.map((seat) => (<IncomingCard key={`${seat.office}-${seat.senateClass ?? ""}-${seat.district ?? ""}-${seat.state}`} seat={seat} />))}</ul></div>); }

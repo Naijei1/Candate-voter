@@ -26,3 +26,4 @@ Read [DESIGN.md](DESIGN.md) before changing the interface. The shared theme live
 - New race ids follow `{cycle}-senate-{ST}` and `{cycle}-house-{ST}-{DD}`, with `00` for at-large seats.
 - Public URLs stay unprefixed (`/races/2026-senate-KY`, `/states/ky`). A data pipeline change needs its own plan; the sync schedule is in `docs/fifty-state-sync.md` and the phased plan in `docs/us-ready-plan.md`.
 - Ask (`POST /api/chat`) covers U.S. government and elections only. Keep the hard gates (validation, rate limits, timeout, voting-advice and off-topic refusals) ahead of `runGroundedChat`, and never add news text to its tools.
+- Candidate photos live in the unified store `data/candidate-photos.json`. Sync, review, permission, and takedown steps are in [docs/candidate-photos.md](docs/candidate-photos.md).

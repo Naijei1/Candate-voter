@@ -54,6 +54,18 @@ test("photo identity evidence matches the recorded method", () => {
       }
     }
     if (identity.method === "curated") ok((identity.fecIds ?? []).includes(key) || identity.evidence.length > 0, key);
+    if (identity.method === "fec-id" || identity.method === "name-state-role") {
+      ok(identity.wikidata, key);
+      ok(identity.evidence.some((item) => item.includes(identity.wikidata ?? "")), key);
+      const fecIds = identity.fecIds ?? [];
+      if (FEC_ID.test(key)) ok(fecIds.includes(key) || fecIds.length === 0, key);
+      for (const id of fecIds) {
+        ok(FEC_ID.test(id), `${key} ${id}`);
+        equal(id.slice(2, 4), photo.state, `${key} ${id}`);
+        const campaign = campaignById.get(id);
+        if (campaign) equal(campaign.state, photo.state, `${key} ${id}`);
+      }
+    }
   }
   ok(former.length > 0);
   for (const key of Object.keys(store.photos)) {

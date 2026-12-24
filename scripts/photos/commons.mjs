@@ -1,6 +1,7 @@
+import { retryWiki } from "./http.mjs";
 import { classifyLicense, creditLine, stripHtml } from "./license.mjs";
 
-function fileTitle(value) {
+export function fileTitle(value) {
   let raw = String(value ?? "").trim();
   try {
     raw = decodeURIComponent(raw);
@@ -11,12 +12,7 @@ function fileTitle(value) {
   return text ? `File:${text.replace(/_/g, " ")}` : null;
 }
 
-export async function commonsFile(http, image) {
-  const title = fileTitle(image);
-  if (!title) return null;
-  const url = `https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=960&format=json&maxlag=5`;
-  const data = await http.json(url);
-  const page = Object.values(data.query?.pages ?? {})[0];
+function pageRecord(page, title) {
   const info = page?.imageinfo?.[0];
   if (!info) return null;
   const meta = info.extmetadata ?? {};
@@ -37,6 +33,34 @@ export async function commonsFile(http, image) {
     license,
     description: stripHtml(meta.ImageDescription?.value || ""),
   };
+}
+
+export async function commonsFile(http, image) {
+  const title = fileTitle(image);
+  if (!title) return null;
+  const url = `https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=960&format=json&maxlag=5`;
+  const data = await retryWiki(() => http.json(url));
+  const page = Object.values(data.query?.pages ?? {})[0];
+  return pageRecord(page, title);
+}
+
+export async function commonsFiles(http, images) {
+  const titles = [...new Set(images.map(fileTitle).filter(Boolean))];
+  const out = new Map();
+  for (let i = 0; i < titles.length; i += 50) {
+    const batch = titles.slice(i, i + 50);
+    const url = `https://commons.wikimedia.org/w/api.php?action=query&titles=${batch.map(encodeURIComponent).join("|")}&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=960&format=json&maxlag=5`;
+    const data = await retryWiki(() => http.json(url));
+    const pages = Object.values(data.query?.pages ?? {});
+    const normalized = new Map((data.query?.normalized ?? []).map((row) => [row.from, row.to]));
+    for (const title of batch) {
+      const want = normalized.get(title) ?? title;
+      const page = pages.find((row) => row.title === want || row.title === title);
+      const record = pageRecord(page, title);
+      if (record) out.set(title, record);
+    }
+  }
+  return out;
 }
 
 export function commonsRecord(person, file, rendered, today, identity) {

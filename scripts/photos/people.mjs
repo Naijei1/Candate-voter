@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { campaignPeople, extraFilers, readCachedFecPeople } from "./fec.mjs";
 
 const CURRENT = "https://unitedstates.github.io/congress-legislators/legislators-current.json";
 const HISTORICAL = "https://unitedstates.github.io/congress-legislators/legislators-historical.json";
@@ -29,10 +30,16 @@ function lastState(row) {
 export function loadLocalPeople(root) {
   const members = load(root, "us-congressional-officeholders.json").members;
   const governors = load(root, "us-governors.json").governors;
+  const fecRows = readCachedFecPeople(root)?.rows ?? [];
+  const campaigns = campaignPeople(root, fecRows);
+  const incoming = load(root, "incoming-congress-120.json").seats;
   return {
     members: members.map((row) => ({ name: row.name, bioguide: row.bioguide, state: row.state, fecIds: [...row.fecIds].sort(), office: row.office })),
     former: [],
     governors,
+    campaigns,
+    extras: extraFilers(fecRows, new Set(campaigns.map((row) => row.candidateId))),
+    incoming,
   };
 }
 
@@ -64,9 +71,11 @@ export async function loadPeople(root, http) {
       office: campaign.office === "S" ? "senate" : "house",
     });
   }
+  const incoming = load(root, "incoming-congress-120.json").seats;
   return {
     members: members.map((row) => ({ name: row.name, bioguide: row.bioguide, state: row.state, fecIds: [...row.fecIds].sort(), office: row.office })),
     former: former.sort((a, b) => a.bioguide.localeCompare(b.bioguide)),
     governors,
+    incoming,
   };
 }

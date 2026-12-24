@@ -1,1 +1,86 @@
-{}
+{
+  "H6AL07190:Q6911781": {
+    "decision": "reject",
+    "evidence": [
+      "audit.md: doubtful",
+      "wikidata:Q6911781 (Morgan Murphy; American author and former Pentagon press secretary)"
+    ],
+    "file": "Morgan Murphy by Jennifer Davick and Oxmoor House.jpg",
+    "reason": "Doubtful match: Wikidata match is author and former Pentagon press secretary Morgan Murphy; not confirmed as the candidate.",
+    "reviewedBy": "candidate photo audit",
+    "reviewedOn": "2026-12-23",
+    "wikidata": "Q6911781"
+  },
+  "H6CA06268:Q21005041": {
+    "decision": "reject",
+    "evidence": [
+      "audit.md: reject",
+      "wikidata:Q21005041 (Isabella Bennett; American musician)"
+    ],
+    "file": "2020SPGRobotsPromo (Rabbit crop).jpg",
+    "reason": "Wrong person: Wikidata name search matched musician Isabella \"Rabbit\" Bennett through an alias.",
+    "reviewedBy": "candidate photo audit",
+    "reviewedOn": "2026-12-23",
+    "wikidata": "Q21005041"
+  },
+  "H6CA07142:Q263149": {
+    "decision": "reject",
+    "evidence": [
+      "audit.md: reject",
+      "wikidata:Q263149 (Erica Leerhsen; American actress)"
+    ],
+    "file": "EricaLeerhsenPhotoshot.jpg",
+    "reason": "Wrong person: Wikidata name search matched actress Erica Leerhsen through an alias.",
+    "reviewedBy": "candidate photo audit",
+    "reviewedOn": "2026-12-23",
+    "wikidata": "Q263149"
+  },
+  "H6CA18172:Q21006212": {
+    "decision": "reject",
+    "evidence": [
+      "audit.md: reject",
+      "wikidata:Q21006212 (Shane Lewis; American racing driver)"
+    ],
+    "file": "24H Series 2023 Spa Nr. 85 (3).jpg",
+    "reason": "Wrong person: Wikidata match is American racing driver Shane Lewis.",
+    "reviewedBy": "candidate photo audit",
+    "reviewedOn": "2026-12-23",
+    "wikidata": "Q21006212"
+  },
+  "H6TX32118:Q1393215": {
+    "decision": "reject",
+    "evidence": [
+      "audit.md: reject",
+      "wikidata:Q1393215 (Zain Shaito; pentathlete)"
+    ],
+    "file": "Zain Shaito.jpg",
+    "reason": "Wrong person: Wikidata match is pentathlete Zain Shaito.",
+    "reviewedBy": "candidate photo audit",
+    "reviewedOn": "2026-12-23",
+    "wikidata": "Q1393215"
+  },
+  "S6NC00373:Q5292326": {
+    "decision": "reject",
+    "evidence": [
+      "audit.md: reject",
+      "wikidata:Q5292326 (Don Brown; American fiction writer)"
+    ],
+    "file": "Don Brown Reagan Presidential Library (cropped).jpg",
+    "reason": "Wrong person: Wikidata match is fiction writer Don Brown.",
+    "reviewedBy": "candidate photo audit",
+    "reviewedOn": "2026-12-23",
+    "wikidata": "Q5292326"
+  },
+  "S6NH00208:Q887489": {
+    "decision": "reject",
+    "evidence": [
+      "audit.md: reject",
+      "wikidata:Q887489 (John H. Sununu; American politician, 75th Governor of New Hampshire)"
+    ],
+    "file": "GovJohnSununu1.jpg",
+    "reason": "Wrong person: Wikidata match is the father, John H. Sununu, not candidate John E. Sununu.",
+    "reviewedBy": "candidate photo audit",
+    "reviewedOn": "2026-12-23",
+    "wikidata": "Q887489"
+  }
+}

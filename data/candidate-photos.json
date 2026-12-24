@@ -553,6 +553,32 @@
       "src": "/photos/people/B001243-fb0b1705.webp",
       "state": "TN"
     },
+    "B001253": {
+      "author": "Biographical Directory of the U.S. Congress",
+      "changes": "Cropped and resized",
+      "credit": "Official portrait, Biographical Directory of the U.S. Congress",
+      "identity": {
+        "bioguide": "B001253",
+        "evidence": [
+          "https://unitedstates.github.io/images/congress/450x550/B001253.jpg",
+          "bioguide:B001253"
+        ],
+        "fecIds": [
+          "H6IL08329"
+        ],
+        "method": "bioguide"
+      },
+      "imageSourceUrl": "https://unitedstates.github.io/images/congress/450x550/B001253.jpg",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "Melissa Bean",
+      "small": "/photos/people/sm/B001253-99b03e43.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "99b03e43cc9da3003eef710ac121a58095ffd5d38087258849dc0327d3239a12",
+      "sourceUrl": "https://unitedstates.github.io/images/congress/450x550/B001253.jpg",
+      "src": "/photos/people/B001253-99b03e43.webp",
+      "state": "IL"
+    },
     "B001257": {
       "author": "Biographical Directory of the U.S. Congress",
       "changes": "Cropped and resized",
@@ -6465,6 +6491,1025 @@
       "src": null,
       "state": "OH"
     },
+    "H2AZ07070": {
+      "author": "US Congress",
+      "changes": "Cropped and resized",
+      "credit": "US Congress · Public domain",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q946606",
+          "fec:H2AZ07070",
+          "https://commons.wikimedia.org/wiki/File%3ARaul_Grijalva_Official_Portrait%2C_2014.jpg",
+          "GRIJALVA, RAUL M"
+        ],
+        "fecIds": [
+          "H2AZ07070"
+        ],
+        "fecName": "GRIJALVA, RAUL M",
+        "method": "fec-id",
+        "wikidata": "Q946606"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Raul_Grijalva_Official_Portrait%2C_2014.jpg/960px-Raul_Grijalva_Official_Portrait%2C_2014.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "Raul M Grijalva",
+      "small": "/photos/people/sm/H2AZ07070-5dfc897e.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "5dfc897ea94b8eb228df8b0518e3976675ab30d9dfc5d32a91fd721e56f8001c",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ARaul_Grijalva_Official_Portrait%2C_2014.jpg",
+      "src": "/photos/people/H2AZ07070-5dfc897e.webp",
+      "state": "AZ"
+    },
+    "H2CA21233": {
+      "author": "California State Assembly",
+      "changes": "Cropped and resized",
+      "credit": "California State Assembly · Public domain",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q17091363",
+          "https://commons.wikimedia.org/wiki/File%3ARudy_Salas.jpg",
+          "SALAS, RUDY",
+          "CA",
+          "House",
+          "Rudy Salas",
+          "American politician from California",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H2CA21233"
+        ],
+        "fecName": "SALAS, RUDY",
+        "method": "name-state-role",
+        "wikidata": "Q17091363"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Rudy_Salas.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "Rudy Salas",
+      "small": "/photos/people/sm/H2CA21233-82aad797.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "82aad7977feebd40235e9d924a44b77b17cbd808398b7b5616090e7a8a7354bc",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ARudy_Salas.jpg",
+      "src": "/photos/people/H2CA21233-82aad797.webp",
+      "state": "CA"
+    },
+    "H2CA39086": {
+      "author": "ForConsumers",
+      "changes": "Cropped and resized",
+      "credit": "ForConsumers, CC BY-SA 3.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q5696648",
+          "https://commons.wikimedia.org/wiki/File%3AHector_De_La_Torre_Photo.jpg",
+          "DE LA TORRE, HECTOR",
+          "CA",
+          "House",
+          "Hector De La Torre",
+          "American politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H2CA39086"
+        ],
+        "fecName": "DE LA TORRE, HECTOR",
+        "method": "name-state-role",
+        "wikidata": "Q5696648"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Hector_De_La_Torre_Photo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "name": "Hector De La Torre",
+      "small": "/photos/people/sm/H2CA39086-f8d4e6d0.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "f8d4e6d0ee70c8811a70545dc67a1ee1bc00d8e14c84877b9f5c4068c532d234",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AHector_De_La_Torre_Photo.jpg",
+      "src": null,
+      "state": "CA"
+    },
+    "H2GA13012": {
+      "author": "Clerk of the United States House of Representives",
+      "changes": "Cropped and resized",
+      "credit": "Clerk of the United States House of Representives · Public domain",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q132071",
+          "fec:H2GA13012",
+          "https://commons.wikimedia.org/wiki/File%3ADavid_Scott_116th_Congress.jpg",
+          "SCOTT, DAVID ALBERT"
+        ],
+        "fecIds": [
+          "H2GA13012"
+        ],
+        "fecName": "SCOTT, DAVID ALBERT",
+        "method": "fec-id",
+        "wikidata": "Q132071"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3e/David_Scott_116th_Congress.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "David Albert Scott",
+      "small": "/photos/people/sm/H2GA13012-f9addc62.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "f9addc6223465d0f64314871725ca654d405de1faffa304b20118e6cb9d4cfea",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ADavid_Scott_116th_Congress.jpg",
+      "src": "/photos/people/H2GA13012-f9addc62.webp",
+      "state": "GA"
+    },
+    "H2NC06098": {
+      "author": "City of Durham NC",
+      "changes": "Cropped and resized",
+      "credit": "City of Durham NC, CC BY 2.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q102186325",
+          "fec:H2NC06098",
+          "https://commons.wikimedia.org/wiki/File%3ANational_Night_Out_2021_(cropped).jpg",
+          "ALLAM, NIDA"
+        ],
+        "fecIds": [
+          "H2NC06098"
+        ],
+        "fecName": "ALLAM, NIDA",
+        "method": "fec-id",
+        "wikidata": "Q102186325"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c4/National_Night_Out_2021_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "name": "Nida Allam",
+      "small": "/photos/people/sm/H2NC06098-2b9529b2.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "2b9529b2b9c0611d6b36bcba58babe5d4c0583a32c4f08a038971a1170a6e6a0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ANational_Night_Out_2021_(cropped).jpg",
+      "src": "/photos/people/H2NC06098-2b9529b2.webp",
+      "state": "NC"
+    },
+    "H2NJ13075": {
+      "author": "U.S. Senate",
+      "changes": "Cropped and resized",
+      "credit": "U.S. Senate · Public domain",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q888132",
+          "fec:H2NJ13075",
+          "https://commons.wikimedia.org/wiki/File%3ARobert_Menendez_official_Senate_portrait.jpg",
+          "MENENDEZ, ROBERT"
+        ],
+        "fecIds": [
+          "H2NJ13075"
+        ],
+        "fecName": "MENENDEZ, ROBERT",
+        "method": "fec-id",
+        "wikidata": "Q888132"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Robert_Menendez_official_Senate_portrait.jpg/960px-Robert_Menendez_official_Senate_portrait.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "Robert Menendez",
+      "small": "/photos/people/sm/H2NJ13075-83132bce.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "83132bcea3b83af3894ee777a193afd603653649d80569250102d533ee16813e",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ARobert_Menendez_official_Senate_portrait.jpg",
+      "src": "/photos/people/H2NJ13075-83132bce.webp",
+      "state": "NJ"
+    },
+    "H4AK00164": {
+      "author": "United States Department of Justice, Federal Bureau of Prisons (photo card), Eric Hafner (handwritten block print text)",
+      "changes": "Cropped and resized",
+      "credit": "United States Department of Justice, Federal Bureau of Prisons (photo card), Eric Hafner (handwritten block print text) · Public domain",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q141976792",
+          "fec:H4AK00164",
+          "https://commons.wikimedia.org/wiki/File%3AEric_Hafner.jpg",
+          "ERIC, HAFNER"
+        ],
+        "fecIds": [
+          "H4AK00164"
+        ],
+        "fecName": "ERIC, HAFNER",
+        "method": "fec-id",
+        "wikidata": "Q141976792"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/2/22/Eric_Hafner.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "Hafner Eric",
+      "small": "/photos/people/sm/H4AK00164-93b9e051.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "93b9e051a64fd92c39ffa61ca11dfb796afa99b40564457affc81b241caadc91",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AEric_Hafner.jpg",
+      "src": null,
+      "state": "AK"
+    },
+    "H4IL07177": {
+      "author": "Charles Edward Miller from Chicago, United States",
+      "changes": "Cropped and resized",
+      "credit": "Charles Edward Miller from Chicago, United States, CC BY-SA 2.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q28474078",
+          "https://commons.wikimedia.org/wiki/File%3ACity_Treasurer_Melissa_Conyears-Ervin_Striking_Chicago_Teachers_Surround_City_Hall_10-23-19_4226_(48953979363)_(cropped).jpg",
+          "CONYEARS-ERVIN, MELISSA",
+          "IL",
+          "House",
+          "Melissa Conyears-Ervin",
+          "American politician (born 1975)",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H4IL07177"
+        ],
+        "fecName": "CONYEARS-ERVIN, MELISSA",
+        "method": "name-state-role",
+        "wikidata": "Q28474078"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0f/City_Treasurer_Melissa_Conyears-Ervin_Striking_Chicago_Teachers_Surround_City_Hall_10-23-19_4226_%2848953979363%29_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "name": "Melissa Conyears Ervin",
+      "small": "/photos/people/sm/H4IL07177-50a71f62.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "50a71f6257e0769f19c5e4457e438b5933846b33b7b4a6445f7cbd9054780e82",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ACity_Treasurer_Melissa_Conyears-Ervin_Striking_Chicago_Teachers_Surround_City_Hall_10-23-19_4226_(48953979363)_(cropped).jpg",
+      "src": "/photos/people/H4IL07177-50a71f62.webp",
+      "state": "IL"
+    },
+    "H4OH09169": {
+      "author": "SchOg",
+      "changes": "Cropped and resized",
+      "credit": "SchOg, CC BY 4.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q26703250",
+          "https://commons.wikimedia.org/wiki/File%3ADerek_Merrin_jpeg_(cropped).jpg",
+          "MERRIN, DEREK",
+          "OH",
+          "House",
+          "Derek Merrin",
+          "politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H4OH09169"
+        ],
+        "fecName": "MERRIN, DEREK",
+        "method": "name-state-role",
+        "wikidata": "Q26703250"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/8/87/Derek_Merrin_jpeg_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "name": "Derek Merrin",
+      "small": "/photos/people/sm/H4OH09169-ca01d907.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "ca01d90797c3b54b572f0612fe6818dc06becce7c4e74e4e4099c66c42372e09",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ADerek_Merrin_jpeg_(cropped).jpg",
+      "src": "/photos/people/H4OH09169-ca01d907.webp",
+      "state": "OH"
+    },
+    "H4PA10104": {
+      "author": "James Newton / jnewt-maps on Bluesky",
+      "changes": "Cropped and resized",
+      "credit": "James Newton / jnewt-maps on Bluesky, CC BY-SA 4.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q136368691",
+          "https://commons.wikimedia.org/wiki/File%3AJanelle_Stelson_08-29-2026_(cropped).jpg",
+          "STELSON, JANELLE",
+          "PA",
+          "House",
+          "Janelle Stelson",
+          "American politician, former television news anchor",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H4PA10104"
+        ],
+        "fecName": "STELSON, JANELLE",
+        "method": "name-state-role",
+        "wikidata": "Q136368691"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/b/bd/Janelle_Stelson_08-29-2026_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "name": "Janelle Stelson",
+      "small": "/photos/people/sm/H4PA10104-c5721799.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "c572179939e5e78a3056f2f5eb877a9648f81673521f6fcd090086721c4f046d",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AJanelle_Stelson_08-29-2026_(cropped).jpg",
+      "src": "/photos/people/H4PA10104-c5721799.webp",
+      "state": "PA"
+    },
+    "H4SC01073": {
+      "author": "US Government (Army)",
+      "changes": "Cropped and resized",
+      "credit": "US Government (Army) · Public domain",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q11669",
+          "fec:H4SC01073",
+          "https://commons.wikimedia.org/wiki/File%3AMark_Sanford%2C_Official_Portrait%2C_113th_Congress.jpg",
+          "SANFORD, MARSHALL C. HON."
+        ],
+        "fecIds": [
+          "H4SC01073"
+        ],
+        "fecName": "SANFORD, MARSHALL C. HON.",
+        "method": "fec-id",
+        "wikidata": "Q11669"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Mark_Sanford%2C_Official_Portrait%2C_113th_Congress.jpg/960px-Mark_Sanford%2C_Official_Portrait%2C_113th_Congress.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "Marshall C Hon Sanford",
+      "small": "/photos/people/sm/H4SC01073-b31c41a3.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "b31c41a35924dc3fbb10574ac35420116de01dd1fd149007eb8c98bd775d2c33",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AMark_Sanford%2C_Official_Portrait%2C_113th_Congress.jpg",
+      "src": "/photos/people/H4SC01073-b31c41a3.webp",
+      "state": "SC"
+    },
+    "H4TN04270": {
+      "author": "House Creative Services",
+      "changes": "Cropped and resized",
+      "credit": "House Creative Services · Public domain",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q141992951",
+          "fec:H4TN04270",
+          "https://commons.wikimedia.org/wiki/File%3AVictoria_Broderick_(3x4).jpg",
+          "BRODERICK, VICTORIA"
+        ],
+        "fecIds": [
+          "H4TN04270"
+        ],
+        "fecName": "BRODERICK, VICTORIA",
+        "method": "fec-id",
+        "wikidata": "Q141992951"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Victoria_Broderick_%283x4%29.jpg/960px-Victoria_Broderick_%283x4%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "Victoria Broderick",
+      "small": "/photos/people/sm/H4TN04270-ea89f574.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "ea89f5742a87be0a373d9507005ef0ba249dc839930ad3a001d06a75386bf166",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AVictoria_Broderick_(3x4).jpg",
+      "src": "/photos/people/H4TN04270-ea89f574.webp",
+      "state": "TN"
+    },
+    "H4WV01058": {
+      "author": "Becker1999",
+      "changes": "Cropped and resized",
+      "credit": "Becker1999, CC BY 4.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q104709895",
+          "fec:H4WV01058",
+          "https://commons.wikimedia.org/wiki/File%3ADerrick_Evans.jpg",
+          "EVANS, JONATHAN DERRICK"
+        ],
+        "fecIds": [
+          "H4WV01058"
+        ],
+        "fecName": "EVANS, JONATHAN DERRICK",
+        "method": "fec-id",
+        "wikidata": "Q104709895"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/5/58/Derrick_Evans.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "name": "Jonathan Derrick Evans",
+      "small": "/photos/people/sm/H4WV01058-f30fb4ef.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "f30fb4ef004e3bdaf5e9c763d91975e791f4a066b71a80af84ef79d7bd1f3ea6",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ADerrick_Evans.jpg",
+      "src": "/photos/people/H4WV01058-f30fb4ef.webp",
+      "state": "WV"
+    },
+    "H6CA04222": {
+      "author": "House Creative Services",
+      "changes": "Cropped and resized",
+      "credit": "House Creative Services · Public domain",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q142154239",
+          "fec:H6CA04222",
+          "https://commons.wikimedia.org/wiki/File%3ARep-elect_Eric_Jones%2C_New_Member_Orientation_(2026).jpg",
+          "JONES, ERIC"
+        ],
+        "fecIds": [
+          "H6CA04222"
+        ],
+        "fecName": "JONES, ERIC",
+        "method": "fec-id",
+        "wikidata": "Q142154239"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Rep-elect_Eric_Jones%2C_New_Member_Orientation_%282026%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "Eric Jones",
+      "small": "/photos/people/sm/H6CA04222-086e8be4.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "086e8be4c0d36d3cd1331e4c1a7e3886eec5c201bdd1b98d1ab236f82f299de3",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ARep-elect_Eric_Jones%2C_New_Member_Orientation_(2026).jpg",
+      "src": "/photos/people/H6CA04222-086e8be4.webp",
+      "state": "CA"
+    },
+    "H6CA22208": {
+      "author": "California State Assembly",
+      "changes": "Cropped and resized",
+      "credit": "California State Assembly · Public domain",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q115669057",
+          "https://commons.wikimedia.org/wiki/File%3AJasmeet_Bains.jpg",
+          "BAINS, JASMEET",
+          "CA",
+          "House",
+          "Jasmeet Bains",
+          "politician in California",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6CA22208"
+        ],
+        "fecName": "BAINS, JASMEET",
+        "method": "name-state-role",
+        "wikidata": "Q115669057"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Jasmeet_Bains.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "Jasmeet Bains",
+      "small": "/photos/people/sm/H6CA22208-5251473c.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "5251473c652564af0c1d9ff8bc492bd451dcfae2bba6c2c53c8d984859251e2f",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AJasmeet_Bains.jpg",
+      "src": "/photos/people/H6CA22208-5251473c.webp",
+      "state": "CA"
+    },
+    "H6CA47122": {
+      "author": "State of California",
+      "changes": "Cropped and resized",
+      "credit": "State of California · Public domain",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q18685039",
+          "https://commons.wikimedia.org/wiki/File%3ACalifornia_State_Assemblyman%2C_Bill_Brough.jpg",
+          "BROUGH, BILL",
+          "CA",
+          "House",
+          "Bill Brough",
+          "Member of the California State Assembly",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6CA47122"
+        ],
+        "fecName": "BROUGH, BILL",
+        "method": "name-state-role",
+        "wikidata": "Q18685039"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0f/California_State_Assemblyman%2C_Bill_Brough.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "Bill Brough",
+      "small": "/photos/people/sm/H6CA47122-71d2c456.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "71d2c456880a0ba83cf987e06231662a78d4abb09779aa97a3c160028f25672c",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ACalifornia_State_Assemblyman%2C_Bill_Brough.jpg",
+      "src": "/photos/people/H6CA47122-71d2c456.webp",
+      "state": "CA"
+    },
+    "H6CO01273": {
+      "author": "Andra Turner",
+      "changes": "Cropped and resized",
+      "credit": "Andra Turner, CC BY-SA 4.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q140389773",
+          "fec:H6CO01273",
+          "https://commons.wikimedia.org/wiki/File%3AMelat_Kiros_Portrait.jpg",
+          "KIROS, MELAT"
+        ],
+        "fecIds": [
+          "H6CO01273"
+        ],
+        "fecName": "KIROS, MELAT",
+        "method": "fec-id",
+        "wikidata": "Q140389773"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Melat_Kiros_Portrait.jpg/960px-Melat_Kiros_Portrait.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "name": "Melat Kiros",
+      "small": "/photos/people/sm/H6CO01273-91320fb2.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "91320fb269f60061914ea126cea9f6acc9f21924b1b798df5dfeae856527b406",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AMelat_Kiros_Portrait.jpg",
+      "src": "/photos/people/H6CO01273-91320fb2.webp",
+      "state": "CO"
+    },
+    "H6CO08013": {
+      "author": "Ike Hayman",
+      "changes": "Cropped and resized",
+      "credit": "Ike Hayman · Public domain",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q122958684",
+          "https://commons.wikimedia.org/wiki/File%3AManny_Rutinel_Congressional_Portrait.jpg",
+          "RUTINEL, MANNY",
+          "CO",
+          "House",
+          "Manny Rutinel",
+          "American politician (born 1994)",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6CO08013"
+        ],
+        "fecName": "RUTINEL, MANNY",
+        "method": "name-state-role",
+        "wikidata": "Q122958684"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Manny_Rutinel_Congressional_Portrait.jpg/960px-Manny_Rutinel_Congressional_Portrait.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "Manny Rutinel",
+      "small": "/photos/people/sm/H6CO08013-2cda5d9a.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "2cda5d9acd084e2ccb9eac3e72591c30b94f8495c3018aafbb5a14d63ac06b5e",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AManny_Rutinel_Congressional_Portrait.jpg",
+      "src": "/photos/people/H6CO08013-2cda5d9a.webp",
+      "state": "CO"
+    },
+    "H6CT01206": {
+      "author": "Dannel Malloy",
+      "changes": "Cropped and resized",
+      "credit": "Dannel Malloy, CC BY 2.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q21572863",
+          "https://commons.wikimedia.org/wiki/File%3ALuke_Bronin_(42831415392).jpg",
+          "BRONIN, LUKE",
+          "CT",
+          "House",
+          "Luke Bronin",
+          "67th Mayor of Hartford",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6CT01206"
+        ],
+        "fecName": "BRONIN, LUKE",
+        "method": "name-state-role",
+        "wikidata": "Q21572863"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Luke_Bronin_%2842831415392%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "name": "Luke Bronin",
+      "small": "/photos/people/sm/H6CT01206-4f6bca63.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "4f6bca6382784d3b1a11159c6f8aaa715e2b81542aa5175db87b17b948b94b97",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ALuke_Bronin_(42831415392).jpg",
+      "src": "/photos/people/H6CT01206-4f6bca63.webp",
+      "state": "CT"
+    },
+    "H6CT01222": {
+      "author": "Mikeycdiamond",
+      "changes": "Cropped and resized",
+      "credit": "Mikeycdiamond, CC BY 4.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q59229990",
+          "https://commons.wikimedia.org/wiki/File%3AJillianGilchrestFebruary2026Cropped.jpg",
+          "GILCHREST, JILLIAN",
+          "CT",
+          "House",
+          "Jillian Gilchrest",
+          "American politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6CT01222"
+        ],
+        "fecName": "GILCHREST, JILLIAN",
+        "method": "name-state-role",
+        "wikidata": "Q59229990"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/JillianGilchrestFebruary2026Cropped.jpg/960px-JillianGilchrestFebruary2026Cropped.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "name": "Jillian Gilchrest",
+      "small": "/photos/people/sm/H6CT01222-15b56295.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "15b56295e62f7d211f68c83bcb55277037e5a79f7e24942ec73ed580212aa19d",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AJillianGilchrestFebruary2026Cropped.jpg",
+      "src": "/photos/people/H6CT01222-15b56295.webp",
+      "state": "CT"
+    },
+    "H6FL11340": {
+      "author": "The Florida Senate",
+      "changes": "Cropped and resized",
+      "credit": "The Florida Senate · Public domain",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q5039157",
+          "https://commons.wikimedia.org/wiki/File%3ACarey_Baker.jpg",
+          "BAKER, CAREY",
+          "FL",
+          "House",
+          "Carey Baker",
+          "American politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6FL11340"
+        ],
+        "fecName": "BAKER, CAREY",
+        "method": "name-state-role",
+        "wikidata": "Q5039157"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Carey_Baker.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "Carey Baker",
+      "small": "/photos/people/sm/H6FL11340-808f5c07.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "808f5c07740f43ea763ba11df466ff261ab1ec1598729bb09fcd2d144e86e93f",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ACarey_Baker.jpg",
+      "src": "/photos/people/H6FL11340-808f5c07.webp",
+      "state": "FL"
+    },
+    "H6FL24111": {
+      "author": "Unknown author Unknown author",
+      "changes": "Cropped and resized",
+      "credit": "Unknown author Unknown author · Public domain",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q533073",
+          "https://commons.wikimedia.org/wiki/File%3AKendrick_Meek%2C_official_photo_portrait%2C_color.jpg",
+          "MEEK, KENDRICK",
+          "FL",
+          "House",
+          "Kendrick Meek",
+          "American politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6FL24111"
+        ],
+        "fecName": "MEEK, KENDRICK",
+        "method": "name-state-role",
+        "wikidata": "Q533073"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Kendrick_Meek%2C_official_photo_portrait%2C_color.jpg/960px-Kendrick_Meek%2C_official_photo_portrait%2C_color.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "Kendrick Meek",
+      "small": "/photos/people/sm/H6FL24111-cd09042f.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "cd09042fbd06c77b53e7353ece32feeb7d9afbba443166821868a660b8704054",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AKendrick_Meek%2C_official_photo_portrait%2C_color.jpg",
+      "src": "/photos/people/H6FL24111-cd09042f.webp",
+      "state": "FL"
+    },
+    "H6GA10175": {
+      "author": "Electabro",
+      "changes": "Cropped and resized",
+      "credit": "Electabro, CC0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q104433053",
+          "https://commons.wikimedia.org/wiki/File%3AHouston_Gaines_2024.png",
+          "GAINES, HOUSTON",
+          "GA",
+          "House",
+          "Houston Gaines",
+          "American politician from Georgia",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6GA10175"
+        ],
+        "fecName": "GAINES, HOUSTON",
+        "method": "name-state-role",
+        "wikidata": "Q104433053"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/6/69/Houston_Gaines_2024.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "name": "Houston Gaines",
+      "small": "/photos/people/sm/H6GA10175-cacc40ac.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "cacc40ac07253963796aa91b96bb082e5ce020f40a8fb4ce1329f716c7d30a24",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AHouston_Gaines_2024.png",
+      "src": "/photos/people/H6GA10175-cacc40ac.webp",
+      "state": "GA"
+    },
+    "H6GA13039": {
+      "author": "John Ramspott from Oxford, GA, USA",
+      "changes": "Cropped and resized",
+      "credit": "John Ramspott from Oxford, GA, USA, CC BY 2.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q53870663",
+          "https://commons.wikimedia.org/wiki/File%3AEmanuel_Jones_(46948866015).jpg",
+          "JONES, EMANUEL",
+          "GA",
+          "House",
+          "Emanuel Jones",
+          "American politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6GA13039"
+        ],
+        "fecName": "JONES, EMANUEL",
+        "method": "name-state-role",
+        "wikidata": "Q53870663"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e0/Emanuel_Jones_%2846948866015%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "name": "Emanuel Jones",
+      "small": "/photos/people/sm/H6GA13039-17b09aea.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "17b09aead66371ec5ed98f3d866be37a57e25c7dbbbdf7bf04978e6e4dcd6b7a",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AEmanuel_Jones_(46948866015).jpg",
+      "src": "/photos/people/H6GA13039-17b09aea.webp",
+      "state": "GA"
+    },
+    "H6GA14193": {
+      "author": "Gage Skidmore",
+      "changes": "Cropped and resized",
+      "credit": "Gage Skidmore, CC BY-SA 3.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q54611863",
+          "https://commons.wikimedia.org/wiki/File%3AColton_Moore_by_Gage_Skidmore.jpg",
+          "MOORE, COLTON",
+          "GA",
+          "House",
+          "Colton Moore",
+          "American politician from Georgia",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6GA14193"
+        ],
+        "fecName": "MOORE, COLTON",
+        "method": "name-state-role",
+        "wikidata": "Q54611863"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Colton_Moore_by_Gage_Skidmore.jpg/960px-Colton_Moore_by_Gage_Skidmore.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "name": "Colton Moore",
+      "small": "/photos/people/sm/H6GA14193-e19c6ab3.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "e19c6ab3be4114413cbb39bd50a2f37384bbda777efaf5068f243a3793631416",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AColton_Moore_by_Gage_Skidmore.jpg",
+      "src": "/photos/people/H6GA14193-e19c6ab3.webp",
+      "state": "GA"
+    },
+    "H6HI01311": {
+      "author": "ThinkTech Hawaii",
+      "changes": "Cropped and resized",
+      "credit": "ThinkTech Hawaii, CC BY 3.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q53870576",
+          "https://commons.wikimedia.org/wiki/File%3AJarrett_Keohokalole.png",
+          "KEOHOKALOLE, JARRETT",
+          "HI",
+          "House",
+          "Jarrett Keohokalole",
+          "American politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6HI01311"
+        ],
+        "fecName": "KEOHOKALOLE, JARRETT",
+        "method": "name-state-role",
+        "wikidata": "Q53870576"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/2/21/Jarrett_Keohokalole.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "name": "Jarrett Keohokalole",
+      "small": "/photos/people/sm/H6HI01311-e40bc5d8.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "e40bc5d8378533b0f37c790707f91cc96ef954c0fb819edff9d271d912b65757",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AJarrett_Keohokalole.png",
+      "src": "/photos/people/H6HI01311-e40bc5d8.webp",
+      "state": "HI"
+    },
+    "H6HI01345": {
+      "author": "ThinkTech Hawaii",
+      "changes": "Cropped and resized",
+      "credit": "ThinkTech Hawaii, CC BY 3.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q5254154",
+          "https://commons.wikimedia.org/wiki/File%3ADella_Au_Belatti.jpg",
+          "BELATTI, DELLA AU",
+          "HI",
+          "House",
+          "Della Au Belatti",
+          "American politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6HI01345"
+        ],
+        "fecName": "BELATTI, DELLA AU",
+        "method": "name-state-role",
+        "wikidata": "Q5254154"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/0/09/Della_Au_Belatti.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "name": "Della Au Belatti",
+      "small": "/photos/people/sm/H6HI01345-6a469f57.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "6a469f57d418eedd837a1fd26a8f0851766bb242ddeb729a2efdac57be9bd828",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ADella_Au_Belatti.jpg",
+      "src": "/photos/people/H6HI01345-6a469f57.webp",
+      "state": "HI"
+    },
+    "H6HI02426": {
+      "author": "Sgt. Julian Elliott-Drouin",
+      "changes": "Cropped and resized",
+      "credit": "Sgt. Julian Elliott-Drouin · Public domain",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q116286920",
+          "https://commons.wikimedia.org/wiki/File%3ASenator_Awa_Visits_Marine_Corps_Base_Hawaii_(8)_(cropped).jpg",
+          "AWA, BRENTON",
+          "HI",
+          "House",
+          "Brenton Awa",
+          "American politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6HI02426"
+        ],
+        "fecName": "AWA, BRENTON",
+        "method": "name-state-role",
+        "wikidata": "Q116286920"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Senator_Awa_Visits_Marine_Corps_Base_Hawaii_%288%29_%28cropped%29.jpg/960px-Senator_Awa_Visits_Marine_Corps_Base_Hawaii_%288%29_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "Brenton Awa",
+      "small": "/photos/people/sm/H6HI02426-29321bc6.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "29321bc61bf050ed54d48d3f50bd3307755db51a1e4c026a6b7e0d7a760655b5",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ASenator_Awa_Visits_Marine_Corps_Base_Hawaii_(8)_(cropped).jpg",
+      "src": "/photos/people/H6HI02426-29321bc6.webp",
+      "state": "HI"
+    },
+    "H6IA01197": {
+      "author": "Doug McCormick",
+      "changes": "Cropped and resized",
+      "credit": "Doug McCormick, CC0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q142019551",
+          "https://commons.wikimedia.org/wiki/File%3ATaylor_Wettach.jpg",
+          "WETTACH, TAYLOR",
+          "IA",
+          "House",
+          "Taylor Wettach",
+          "American politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6IA01197"
+        ],
+        "fecName": "WETTACH, TAYLOR",
+        "method": "name-state-role",
+        "wikidata": "Q142019551"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Taylor_Wettach.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "name": "Taylor Wettach",
+      "small": "/photos/people/sm/H6IA01197-d54fa55a.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "d54fa55a0637681632bbae5de1db848765d70fa9fa44cf904d6e83fbd06e3277",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ATaylor_Wettach.jpg",
+      "src": "/photos/people/H6IA01197-d54fa55a.webp",
+      "state": "IA"
+    },
+    "H6IL09178": {
+      "author": "Eliana Melmed Photography , elianamelmedphoto",
+      "changes": "Cropped and resized",
+      "credit": "Eliana Melmed Photography , elianamelmedphoto, CC BY 4.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q133510781",
+          "fec:H6IL09178",
+          "https://commons.wikimedia.org/wiki/File%3AKat_Abughazaleh_2_(cropped).jpg",
+          "ABUGHAZALEH, KATHERINE M."
+        ],
+        "fecIds": [
+          "H6IL09178"
+        ],
+        "fecName": "ABUGHAZALEH, KATHERINE M.",
+        "method": "fec-id",
+        "wikidata": "Q133510781"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Kat_Abughazaleh_2_%28cropped%29.jpg/960px-Kat_Abughazaleh_2_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "name": "Katherine M Abughazaleh",
+      "small": "/photos/people/sm/H6IL09178-f95a893a.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "f95a893a100f8cfa92a08dad205d306d129dc49bcb9bf541b91a3846a0866dd5",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AKat_Abughazaleh_2_(cropped).jpg",
+      "src": "/photos/people/H6IL09178-f95a893a.webp",
+      "state": "IL"
+    },
+    "H6IL09194": {
+      "author": "SecretName101",
+      "changes": "Cropped and resized",
+      "credit": "SecretName101, CC BY-SA 4.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q16196932",
+          "https://commons.wikimedia.org/wiki/File%3ALaura_Fine_speaking_at_Women's_Meet_%26_Greet_campaign_event_in_Glenview_(August_7%2C_2018)_11_(1).jpg",
+          "FINE, LAURA",
+          "IL",
+          "House",
+          "Laura Fine",
+          "American politician in Illinois (born 1967)",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6IL09194"
+        ],
+        "fecName": "FINE, LAURA",
+        "method": "name-state-role",
+        "wikidata": "Q16196932"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Laura_Fine_speaking_at_Women%27s_Meet_%26_Greet_campaign_event_in_Glenview_%28August_7%2C_2018%29_11_%281%29.jpg/960px-Laura_Fine_speaking_at_Women%27s_Meet_%26_Greet_campaign_event_in_Glenview_%28August_7%2C_2018%29_11_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "name": "Laura Fine",
+      "small": "/photos/people/sm/H6IL09194-94e9361c.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "94e9361ca64902df58ade0cd36fc08d0ac9ba58ee892394d5f706034b2a9c470",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ALaura_Fine_speaking_at_Women's_Meet_%26_Greet_campaign_event_in_Glenview_(August_7%2C_2018)_11_(1).jpg",
+      "src": "/photos/people/H6IL09194-94e9361c.webp",
+      "state": "IL"
+    },
     "H6KY01169": {
       "author": "EPalmer221",
       "changes": "Cropped and resized",
@@ -6514,6 +7559,76 @@
       "sourceHash": "0e52487920f5e2b063d3a5938beb0e57c936a4d4e1018b14792be4420bfa34bc",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ed_Gallrein_(55505179851)_(cropped).jpg",
       "src": "/photos/ky/H6KY04171.jpg",
+      "state": "KY"
+    },
+    "H6KY06143": {
+      "author": "LRC Public Information - Photographers David Hargis and Bud Kraft",
+      "changes": "Cropped and resized",
+      "credit": "LRC Public Information - Photographers David Hargis and Bud Kraft, CC BY-SA 4.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q107493671",
+          "https://commons.wikimedia.org/wiki/File%3ARep._Ryan_Dotson.jpg",
+          "DOTSON, RYAN",
+          "KY",
+          "House",
+          "Ryan Dotson",
+          "American politician and pastor",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6KY06143"
+        ],
+        "fecName": "DOTSON, RYAN",
+        "method": "name-state-role",
+        "wikidata": "Q107493671"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Rep._Ryan_Dotson.jpg/960px-Rep._Ryan_Dotson.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "name": "Ryan Dotson",
+      "small": "/photos/people/sm/H6KY06143-5dedafbd.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "5dedafbd57a972010abec59fef2ee339fb58c579df5506a68052564ff038b58d",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ARep._Ryan_Dotson.jpg",
+      "src": "/photos/people/H6KY06143-5dedafbd.webp",
+      "state": "KY"
+    },
+    "H6KY06150": {
+      "author": "LRC Public Information - Photographers Bud Kraft and David Hargis",
+      "changes": "Cropped and resized",
+      "credit": "LRC Public Information - Photographers Bud Kraft and David Hargis, CC BY-SA 4.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q117836358",
+          "https://commons.wikimedia.org/wiki/File%3ACherlynn_Stevenson.jpg",
+          "STEVENSON, CHERLYNN",
+          "KY",
+          "House",
+          "Cherlynn Stevenson",
+          "American politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6KY06150"
+        ],
+        "fecName": "STEVENSON, CHERLYNN",
+        "method": "name-state-role",
+        "wikidata": "Q117836358"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Cherlynn_Stevenson.jpg/960px-Cherlynn_Stevenson.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "name": "Cherlynn Stevenson",
+      "small": "/photos/people/sm/H6KY06150-a1a43cdf.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "a1a43cdfc378d70aee4d3d391cc4d248116b576257b96090f601cd8b67872fd7",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ACherlynn_Stevenson.jpg",
+      "src": "/photos/people/H6KY06150-a1a43cdf.webp",
       "state": "KY"
     },
     "H6KY06184": {
@@ -6592,6 +7707,1282 @@
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Robert_Quigley_For_President.jpg",
       "src": "/photos/ky/H6KY06283.jpg",
       "state": "KY"
+    },
+    "H6LA05218": {
+      "author": "Freddyperry",
+      "changes": "Cropped and resized",
+      "credit": "Freddyperry, CC BY-SA 4.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q124606493",
+          "https://commons.wikimedia.org/wiki/File%3ADixon_Wallace_McMakin.jpg",
+          "MCMAKIN, DIXON",
+          "LA",
+          "House",
+          "Dixon McMakin",
+          "American politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6LA05218"
+        ],
+        "fecName": "MCMAKIN, DIXON",
+        "method": "name-state-role",
+        "wikidata": "Q124606493"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Dixon_Wallace_McMakin.jpg/960px-Dixon_Wallace_McMakin.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "name": "Dixon Mcmakin",
+      "small": "/photos/people/sm/H6LA05218-1baa6490.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "1baa64909dfc09e1c575ce5059ebde20bf0d70beda4774b354a4a33b6bba2309",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ADixon_Wallace_McMakin.jpg",
+      "src": "/photos/people/H6LA05218-1baa6490.webp",
+      "state": "LA"
+    },
+    "H6LA05234": {
+      "author": "Rep. Debbie Wasserman Schultz",
+      "changes": "Cropped and resized",
+      "credit": "Rep. Debbie Wasserman Schultz · Public domain",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q4924433",
+          "https://commons.wikimedia.org/wiki/File%3ABlake_Miguez_119th-120th_Congress_Veterans_Day_tribute2_(cropped).jpg",
+          "MIGUEZ, BLAKE",
+          "LA",
+          "House",
+          "Blake Miguez",
+          "Sports shooter and politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6LA05234"
+        ],
+        "fecName": "MIGUEZ, BLAKE",
+        "method": "name-state-role",
+        "wikidata": "Q4924433"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Blake_Miguez_119th-120th_Congress_Veterans_Day_tribute2_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "Blake Miguez",
+      "small": "/photos/people/sm/H6LA05234-c532c50c.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "c532c50cf01b7e62a4fb7c7384ad1b26ce4392af0fd9716024227e6e8bdd53ea",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ABlake_Miguez_119th-120th_Congress_Veterans_Day_tribute2_(cropped).jpg",
+      "src": null,
+      "state": "LA"
+    },
+    "H6MD05321": {
+      "author": "Maryland GovPics",
+      "changes": "Cropped and resized",
+      "credit": "Maryland GovPics, CC BY 2.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q115916258",
+          "https://commons.wikimedia.org/wiki/File%3AAdrian_Boafo_Feb2023.jpg",
+          "BOAFO, ADRIAN",
+          "MD",
+          "House",
+          "Adrian Boafo",
+          "American politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6MD05321"
+        ],
+        "fecName": "BOAFO, ADRIAN",
+        "method": "name-state-role",
+        "wikidata": "Q115916258"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Adrian_Boafo_Feb2023.jpg/960px-Adrian_Boafo_Feb2023.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "name": "Adrian Boafo",
+      "small": "/photos/people/sm/H6MD05321-521e23ad.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "521e23ad3db2d5a00206570a5a9a37307096006b081bbf65bd41ef686f206cac",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AAdrian_Boafo_Feb2023.jpg",
+      "src": "/photos/people/H6MD05321-521e23ad.webp",
+      "state": "MD"
+    },
+    "H6MD06287": {
+      "author": "Edward Kimmel from Takoma Park, MD",
+      "changes": "Cropped and resized",
+      "credit": "Edward Kimmel from Takoma Park, MD, CC BY-SA 2.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q16106255",
+          "https://commons.wikimedia.org/wiki/File%3ARobin_Ficker%2C_2019.jpg",
+          "FICKER, ROBIN",
+          "MD",
+          "House",
+          "Robin Ficker",
+          "American politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6MD06287"
+        ],
+        "fecName": "FICKER, ROBIN",
+        "method": "name-state-role",
+        "wikidata": "Q16106255"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8b/Robin_Ficker%2C_2019.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "name": "Robin Ficker",
+      "small": "/photos/people/sm/H6MD06287-1e1523fd.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "1e1523fdaf0abe58378eb5ca4a646fc5b707825265c30007943dd056ab88afb8",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ARobin_Ficker%2C_2019.jpg",
+      "src": "/photos/people/H6MD06287-1e1523fd.webp",
+      "state": "MD"
+    },
+    "H6MI13254": {
+      "author": "City of Detroit",
+      "changes": "Cropped and resized",
+      "credit": "City of Detroit · Public domain",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q123507667",
+          "fec:H6MI13254",
+          "https://commons.wikimedia.org/wiki/File%3AState_Rep_Donavan_McKinney_Swearing_In_12.12.22_(52565631658)_(cropped).jpg",
+          "MCKINNEY, DONAVAN"
+        ],
+        "fecIds": [
+          "H6MI13254"
+        ],
+        "fecName": "MCKINNEY, DONAVAN",
+        "method": "fec-id",
+        "wikidata": "Q123507667"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/5/5e/State_Rep_Donavan_McKinney_Swearing_In_12.12.22_%2852565631658%29_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "Donavan Mckinney",
+      "small": "/photos/people/sm/H6MI13254-08a0f826.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "08a0f82688f502146a18ee4832cce691c6539a8b988198ac099c07506e7047d5",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AState_Rep_Donavan_McKinney_Swearing_In_12.12.22_(52565631658)_(cropped).jpg",
+      "src": "/photos/people/H6MI13254-08a0f826.webp",
+      "state": "MI"
+    },
+    "H6MN02230": {
+      "author": "Travellers & Tinkers",
+      "changes": "Cropped and resized",
+      "credit": "Travellers & Tinkers, CC BY-SA 4.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q16731557",
+          "https://commons.wikimedia.org/wiki/File%3AMattLittle.jpg",
+          "LITTLE, MATT",
+          "MN",
+          "House",
+          "Matt Little",
+          "American politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6MN02230"
+        ],
+        "fecName": "LITTLE, MATT",
+        "method": "name-state-role",
+        "wikidata": "Q16731557"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/MattLittle.jpg/960px-MattLittle.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "name": "Matt Little",
+      "small": "/photos/people/sm/H6MN02230-6dc33be5.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "6dc33be5c4558e598a58beacdd8b41c45ed877fb995f17a6f6e3f1f6c71d70ee",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AMattLittle.jpg",
+      "src": "/photos/people/H6MN02230-6dc33be5.webp",
+      "state": "MN"
+    },
+    "H6MN02263": {
+      "author": "Minnesota Senate Republican Caucus",
+      "changes": "Cropped and resized",
+      "credit": "Minnesota Senate Republican Caucus, CC BY 2.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q16195754",
+          "https://commons.wikimedia.org/wiki/File%3AMinnesota_State_Senator_Eric_Pratt.jpg",
+          "PRATT, ERIC",
+          "MN",
+          "House",
+          "Eric Pratt",
+          "American politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6MN02263"
+        ],
+        "fecName": "PRATT, ERIC",
+        "method": "name-state-role",
+        "wikidata": "Q16195754"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Minnesota_State_Senator_Eric_Pratt.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "name": "Eric Pratt",
+      "small": "/photos/people/sm/H6MN02263-1336d5ce.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "1336d5ce06ef1b8da3ae8faaef60f6bc5dc81c9944b6fe67090ab6179ac64ec6",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AMinnesota_State_Senator_Eric_Pratt.jpg",
+      "src": "/photos/people/H6MN02263-1336d5ce.webp",
+      "state": "MN"
+    },
+    "H6MN07338": {
+      "author": "MN Senate DFL from St, Paul, Minnesota",
+      "changes": "Cropped and resized",
+      "credit": "MN Senate DFL from St, Paul, Minnesota · Public domain",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q105424154",
+          "https://commons.wikimedia.org/wiki/File%3AHeather_Keeler_at_DFL_post-Roe_Agenda_Press_Conference_(cropped).jpg",
+          "KEELER, HEATHER",
+          "MN",
+          "House",
+          "Heather Keeler",
+          "American politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6MN07338"
+        ],
+        "fecName": "KEELER, HEATHER",
+        "method": "name-state-role",
+        "wikidata": "Q105424154"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/9/90/Heather_Keeler_at_DFL_post-Roe_Agenda_Press_Conference_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "Heather Keeler",
+      "small": "/photos/people/sm/H6MN07338-cd3edccc.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "cd3edccc3849a37820c1590119ea3732b1545dc2a99324e291a30a1c8e4fc7cf",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AHeather_Keeler_at_DFL_post-Roe_Agenda_Press_Conference_(cropped).jpg",
+      "src": null,
+      "state": "MN"
+    },
+    "H6MO02343": {
+      "author": "Frederic Poag",
+      "changes": "Cropped and resized",
+      "credit": "Frederic Poag, CC BY 4.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q131344046",
+          "fec:H6MO02343",
+          "https://commons.wikimedia.org/wiki/File%3AFred_Wellman%2C_August_2025.png",
+          "WELLMAN, FREDERICK PAUL"
+        ],
+        "fecIds": [
+          "H6MO02343"
+        ],
+        "fecName": "WELLMAN, FREDERICK PAUL",
+        "method": "fec-id",
+        "wikidata": "Q131344046"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/4/40/Fred_Wellman%2C_August_2025.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "name": "Frederick Paul Wellman",
+      "small": "/photos/people/sm/H6MO02343-27a7725e.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "27a7725e05c1900c5a0b0966a4bef675d069f28cffff80c2f1238f9a8cc757b2",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AFred_Wellman%2C_August_2025.png",
+      "src": null,
+      "state": "MO"
+    },
+    "H6MS04242": {
+      "author": "Maryland GovPics",
+      "changes": "Cropped and resized",
+      "credit": "Maryland GovPics, CC BY 2.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q115662113",
+          "https://commons.wikimedia.org/wiki/File%3ARep._Jeffrey_Hulum_III_(cropped).jpg",
+          "HULUM, JEFFREY III",
+          "MS",
+          "House",
+          "Jeffrey Hulum III",
+          "Mississippi politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6MS04242"
+        ],
+        "fecName": "HULUM, JEFFREY III",
+        "method": "name-state-role",
+        "wikidata": "Q115662113"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Rep._Jeffrey_Hulum_III_%28cropped%29.jpg/960px-Rep._Jeffrey_Hulum_III_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "name": "Jeffrey Hulum III",
+      "small": "/photos/people/sm/H6MS04242-7301ecfe.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "7301ecfe3484c9cedcec15062bd0b0d91264a5d4db4344b491b44345beb78dcb",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ARep._Jeffrey_Hulum_III_(cropped).jpg",
+      "src": "/photos/people/H6MS04242-7301ecfe.webp",
+      "state": "MS"
+    },
+    "H6NC03195": {
+      "author": "RepublicanChief",
+      "changes": "Cropped and resized",
+      "credit": "RepublicanChief, CC0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q142072490",
+          "fec:H6NC03195",
+          "https://commons.wikimedia.org/wiki/File%3AAustin_Ayers_Politician_Portrait.jpg",
+          "AYERS, AUSTIN JAY"
+        ],
+        "fecIds": [
+          "H6NC03195"
+        ],
+        "fecName": "AYERS, AUSTIN JAY",
+        "method": "fec-id",
+        "wikidata": "Q142072490"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Austin_Ayers_Politician_Portrait.jpg/960px-Austin_Ayers_Politician_Portrait.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "name": "Austin Jay Ayers",
+      "small": "/photos/people/sm/H6NC03195-f71c8aab.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "f71c8aab64a679e994dc79ae18d4535d59ccbbef50ffa884a9639c7b44d1ef8a",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AAustin_Ayers_Politician_Portrait.jpg",
+      "src": "/photos/people/H6NC03195-f71c8aab.webp",
+      "state": "NC"
+    },
+    "H6NC06164": {
+      "author": "Ike Hayman, House Creative Services",
+      "changes": "Cropped and resized",
+      "credit": "Ike Hayman, House Creative Services · Public domain",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q124332362",
+          "https://commons.wikimedia.org/wiki/File%3AUS_Representative_Cyril_Jefferson.jpg",
+          "JEFFERSON, CYRIL",
+          "NC",
+          "House",
+          "Cyril Jefferson",
+          "American politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6NC06164"
+        ],
+        "fecName": "JEFFERSON, CYRIL",
+        "method": "name-state-role",
+        "wikidata": "Q124332362"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/US_Representative_Cyril_Jefferson.jpg/960px-US_Representative_Cyril_Jefferson.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "Cyril Jefferson",
+      "small": "/photos/people/sm/H6NC06164-3305245f.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "3305245fdf202c1a2a88b66025a0258bf7470d92d49c31b210ce4e9df117108b",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AUS_Representative_Cyril_Jefferson.jpg",
+      "src": "/photos/people/H6NC06164-3305245f.webp",
+      "state": "NC"
+    },
+    "H6NC11321": {
+      "author": "NC House",
+      "changes": "Cropped and resized",
+      "credit": "NC House · Public domain",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q124668538",
+          "https://commons.wikimedia.org/wiki/File%3ARep._Jennifer_Balkcom.jpg",
+          "BALKCOM, JENNIFER",
+          "NC",
+          "House",
+          "Jennifer Balkcom",
+          "American politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6NC11321"
+        ],
+        "fecName": "BALKCOM, JENNIFER",
+        "method": "name-state-role",
+        "wikidata": "Q124668538"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Rep._Jennifer_Balkcom.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "Jennifer Balkcom",
+      "small": "/photos/people/sm/H6NC11321-587fa5bd.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "587fa5bd50a1bb0c7a61984c7b2d44f3ce040a1429e5209991571f72586b6e68",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ARep._Jennifer_Balkcom.jpg",
+      "src": "/photos/people/H6NC11321-587fa5bd.webp",
+      "state": "NC"
+    },
+    "H6NJ07201": {
+      "author": "Office of Senator Andy Kim",
+      "changes": "Cropped and resized",
+      "credit": "Office of Senator Andy Kim · Public domain",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q141373045",
+          "fec:H6NJ07201",
+          "https://commons.wikimedia.org/wiki/File%3ARebecca_Bennett_and_Andy_Kim_Nov_2026_(cropped1).jpeg",
+          "BENNETT, REBECCA"
+        ],
+        "fecIds": [
+          "H6NJ07201"
+        ],
+        "fecName": "BENNETT, REBECCA",
+        "method": "fec-id",
+        "wikidata": "Q141373045"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Rebecca_Bennett_and_Andy_Kim_Nov_2026_%28cropped1%29.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "Rebecca Bennett",
+      "small": "/photos/people/sm/H6NJ07201-d37b87ea.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "d37b87eaff70fb46dee848be6600b7edef513545e6ed543bbb641a3e42dc2484",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ARebecca_Bennett_and_Andy_Kim_Nov_2026_(cropped1).jpeg",
+      "src": null,
+      "state": "NJ"
+    },
+    "H6NJ11310": {
+      "author": "https://www.flickr.com/photos/njdmava/",
+      "changes": "Cropped and resized",
+      "credit": "https://www.flickr.com/photos/njdmava/ · Public domain",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q7675473",
+          "https://commons.wikimedia.org/wiki/File%3ATahesha_Way.jpg",
+          "WAY, TAHESHA",
+          "NJ",
+          "House",
+          "Tahesha Way",
+          "American politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6NJ11310"
+        ],
+        "fecName": "WAY, TAHESHA",
+        "method": "name-state-role",
+        "wikidata": "Q7675473"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/0/00/Tahesha_Way.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "Tahesha Way",
+      "small": "/photos/people/sm/H6NJ11310-e0f63403.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "e0f6340340fc9860790ad16ec1b2e4a4f099b6cb9e61b495b7fbfbbbea80b909",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ATahesha_Way.jpg",
+      "src": "/photos/people/H6NJ11310-e0f63403.webp",
+      "state": "NJ"
+    },
+    "H6NJ12300": {
+      "author": "New Jersey Department of Military and Veterans Affairs",
+      "changes": "Cropped and resized",
+      "credit": "New Jersey Department of Military and Veterans Affairs · Public domain",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q48444389",
+          "https://commons.wikimedia.org/wiki/File%3AVerlina_Reynolds-Jackson.jpg",
+          "REYNOLDS-JACKSON, VERLINA",
+          "NJ",
+          "House",
+          "Verlina Reynolds-Jackson",
+          "politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6NJ12300"
+        ],
+        "fecName": "REYNOLDS-JACKSON, VERLINA",
+        "method": "name-state-role",
+        "wikidata": "Q48444389"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Verlina_Reynolds-Jackson.jpg/960px-Verlina_Reynolds-Jackson.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "Verlina Reynolds Jackson",
+      "small": "/photos/people/sm/H6NJ12300-089ac474.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "089ac474947ab20e79707b78c5fccf9607e8b692867c3813220fb33e4320fd83",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AVerlina_Reynolds-Jackson.jpg",
+      "src": "/photos/people/H6NJ12300-089ac474.webp",
+      "state": "NJ"
+    },
+    "H6NV02362": {
+      "author": "House Creative Services",
+      "changes": "Cropped and resized",
+      "credit": "House Creative Services · Public domain",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q16217188",
+          "https://commons.wikimedia.org/wiki/File%3ATeresa_Benitez-Thompson%2C_November_2026.png",
+          "BENITEZ-THOMPSON, TERESA",
+          "NV",
+          "House",
+          "Teresa Benitez-Thompson",
+          "American politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6NV02362"
+        ],
+        "fecName": "BENITEZ-THOMPSON, TERESA",
+        "method": "name-state-role",
+        "wikidata": "Q16217188"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/7/72/Teresa_Benitez-Thompson%2C_November_2026.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "Teresa Benitez Thompson",
+      "small": "/photos/people/sm/H6NV02362-da4d1fad.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "da4d1fad19482b55b87a6671e8f7edd129826bdec711a9c76d83a919f3d8d3dd",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ATeresa_Benitez-Thompson%2C_November_2026.png",
+      "src": "/photos/people/H6NV02362-da4d1fad.webp",
+      "state": "NV"
+    },
+    "H6NY07214": {
+      "author": "Metropolitan Transportation Authority",
+      "changes": "Cropped and resized",
+      "credit": "Metropolitan Transportation Authority, CC BY 4.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q126911137",
+          "https://commons.wikimedia.org/wiki/File%3AQueens_Bus_Network_Redesign_Claire_Valdez_(cropped).jpg",
+          "VALDEZ, CLAIRE",
+          "NY",
+          "House",
+          "Claire Valdez",
+          "American politician (born 1989)",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6NY07214"
+        ],
+        "fecName": "VALDEZ, CLAIRE",
+        "method": "name-state-role",
+        "wikidata": "Q126911137"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Queens_Bus_Network_Redesign_Claire_Valdez_%28cropped%29.jpg/960px-Queens_Bus_Network_Redesign_Claire_Valdez_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "name": "Claire Valdez",
+      "small": "/photos/people/sm/H6NY07214-9603e48f.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "9603e48f58df2951d11b913bf2af27a460ebfad6e638e1c4d9a7c43f9528129d",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AQueens_Bus_Network_Redesign_Claire_Valdez_(cropped).jpg",
+      "src": "/photos/people/H6NY07214-9603e48f.webp",
+      "state": "NY"
+    },
+    "H6NY08147": {
+      "author": "NYC Mayor's Office",
+      "changes": "Cropped and resized",
+      "credit": "NYC Mayor's Office, CC BY 4.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q107503690",
+          "https://commons.wikimedia.org/wiki/File%3AChi_osse_2026.jpeg",
+          "OSSE, CHI",
+          "NY",
+          "House",
+          "Chi Ossé",
+          "American politician (born 1998)",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6NY08147"
+        ],
+        "fecName": "OSSE, CHI",
+        "method": "name-state-role",
+        "wikidata": "Q107503690"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Chi_osse_2026.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "name": "Chi Osse",
+      "small": "/photos/people/sm/H6NY08147-02dc2ed3.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "02dc2ed316f9a39a1d0caf420d4287adabc51db155709e2e8d9fb25b0c1b4b2a",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AChi_osse_2026.jpeg",
+      "src": "/photos/people/H6NY08147-02dc2ed3.webp",
+      "state": "NY"
+    },
+    "H6NY13279": {
+      "author": "A LO CLARO and Indhira Baez",
+      "changes": "Cropped and resized",
+      "credit": "A LO CLARO and Indhira Baez, CC BY 4.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q140033138",
+          "https://commons.wikimedia.org/wiki/File%3ADarializa_Avila_Chevalier_during_interview_on_Secretos_CEO.jpg",
+          "AVILA CHEVALIER, DARIALIZA",
+          "NY",
+          "House",
+          "Darializa Avila Chevalier",
+          "American politician from New York City",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6NY13279"
+        ],
+        "fecName": "AVILA CHEVALIER, DARIALIZA",
+        "method": "name-state-role",
+        "wikidata": "Q140033138"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/9/93/Darializa_Avila_Chevalier_during_interview_on_Secretos_CEO.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "name": "Darializa Avila Chevalier",
+      "small": "/photos/people/sm/H6NY13279-47de1f9a.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "47de1f9af415fd0e565ef1c50138b516c413a0f4c1108a779b858f525e8fc13e",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ADarializa_Avila_Chevalier_during_interview_on_Secretos_CEO.jpg",
+      "src": "/photos/people/H6NY13279-47de1f9a.webp",
+      "state": "NY"
+    },
+    "H6OH07168": {
+      "author": "KJohnNR",
+      "changes": "Cropped and resized",
+      "credit": "KJohnNR, CC BY 4.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q141995237",
+          "https://commons.wikimedia.org/wiki/File%3ABrian_Poindexter_delivering_remarks_after_victory.jpg",
+          "POINDEXTER, BRIAN",
+          "OH",
+          "House",
+          "Brian Poindexter",
+          "American politician (born 1979)",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6OH07168"
+        ],
+        "fecName": "POINDEXTER, BRIAN",
+        "method": "name-state-role",
+        "wikidata": "Q141995237"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Brian_Poindexter_delivering_remarks_after_victory.jpg/960px-Brian_Poindexter_delivering_remarks_after_victory.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "name": "Brian Poindexter",
+      "small": "/photos/people/sm/H6OH07168-28ed125c.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "28ed125c12916a0cbaabdb0b24c43953a301e6b95c021e49e2fdacc3e1267455",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ABrian_Poindexter_delivering_remarks_after_victory.jpg",
+      "src": "/photos/people/H6OH07168-28ed125c.webp",
+      "state": "OH"
+    },
+    "H6PA03195": {
+      "author": "Governor Tom Wolf from Harrisburg, PA",
+      "changes": "Cropped and resized",
+      "credit": "Governor Tom Wolf from Harrisburg, PA, CC BY 2.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q28033808",
+          "https://commons.wikimedia.org/wiki/File%3AGov._Wolf_and_Lt._Gov._Fetterman_Renew_Call_for_Legislature_to_Take_up_Legalization_of_Adult-Use_Cannabis_to_Help_with_COVID_Recovery%2C_Restorative_Justice_(50302099448)_(cropped).jpg",
+          "STREET, SHARIF",
+          "PA",
+          "House",
+          "Sharif Street",
+          "Chairman of the Pennsylvania Democratic Party",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6PA03195"
+        ],
+        "fecName": "STREET, SHARIF",
+        "method": "name-state-role",
+        "wikidata": "Q28033808"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/3/36/Gov._Wolf_and_Lt._Gov._Fetterman_Renew_Call_for_Legislature_to_Take_up_Legalization_of_Adult-Use_Cannabis_to_Help_with_COVID_Recovery%2C_Restorative_Justice_%2850302099448%29_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "name": "Sharif Street",
+      "small": "/photos/people/sm/H6PA03195-1d42be53.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "1d42be534d19177ef40ddbe488d232f907ceb9cca7fecc062bc17997ef565ce4",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AGov._Wolf_and_Lt._Gov._Fetterman_Renew_Call_for_Legislature_to_Take_up_Legalization_of_Adult-Use_Cannabis_to_Help_with_COVID_Recovery%2C_Restorative_Justice_(50302099448)_(cropped).jpg",
+      "src": "/photos/people/H6PA03195-1d42be53.webp",
+      "state": "PA"
+    },
+    "H6PA08293": {
+      "author": "US Department of Labor",
+      "changes": "Cropped and resized",
+      "credit": "US Department of Labor, CC BY 2.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q107057623",
+          "https://commons.wikimedia.org/wiki/File%3APaige_Cognetti_(52165104986)_(3x4a).jpg",
+          "COGNETTI, PAIGE",
+          "PA",
+          "House",
+          "Paige Cognetti",
+          "American politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6PA08293"
+        ],
+        "fecName": "COGNETTI, PAIGE",
+        "method": "name-state-role",
+        "wikidata": "Q107057623"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Paige_Cognetti_%2852165104986%29_%283x4a%29.jpg/960px-Paige_Cognetti_%2852165104986%29_%283x4a%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "name": "Paige Cognetti",
+      "small": "/photos/people/sm/H6PA08293-92f027bf.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "92f027bf6f85786c34b51b26d9ea48109fae2be896b94fb875285291b081810f",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3APaige_Cognetti_(52165104986)_(3x4a).jpg",
+      "src": "/photos/people/H6PA08293-92f027bf.webp",
+      "state": "PA"
+    },
+    "H6SC01359": {
+      "author": "U.S. Navy",
+      "changes": "Cropped and resized",
+      "credit": "U.S. Navy · Public domain",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q61953884",
+          "fec:H6SC01359",
+          "https://commons.wikimedia.org/wiki/File%3ANancy_S._Lacore_(3).jpg",
+          "LACORE, NANCY"
+        ],
+        "fecIds": [
+          "H6SC01359"
+        ],
+        "fecName": "LACORE, NANCY",
+        "method": "fec-id",
+        "wikidata": "Q61953884"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Nancy_S._Lacore_%283%29.jpg/960px-Nancy_S._Lacore_%283%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "Nancy Lacore",
+      "small": "/photos/people/sm/H6SC01359-0735c4ad.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "0735c4adee3361a10c96e96645924f56837fd6077351184789dbf64e894b1b1e",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ANancy_S._Lacore_(3).jpg",
+      "src": "/photos/people/H6SC01359-0735c4ad.webp",
+      "state": "SC"
+    },
+    "H6SD01109": {
+      "author": "US District of South Dakota",
+      "changes": "Cropped and resized",
+      "credit": "US District of South Dakota · Public domain",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q16730101",
+          "https://commons.wikimedia.org/wiki/File%3AUS_District_Attorney_Marty_Jackley.png",
+          "JACKLEY, MARTY",
+          "SD",
+          "House",
+          "Marty Jackley",
+          "American lawyer",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6SD01109"
+        ],
+        "fecName": "JACKLEY, MARTY",
+        "method": "name-state-role",
+        "wikidata": "Q16730101"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/6/69/US_District_Attorney_Marty_Jackley.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "Marty Jackley",
+      "small": "/photos/people/sm/H6SD01109-66618917.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "66618917a16e15d10a3cc7b2daf6e76f1f435205a0365d659a3312e83e97db58",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AUS_District_Attorney_Marty_Jackley.png",
+      "src": "/photos/people/H6SD01109-66618917.webp",
+      "state": "SD"
+    },
+    "H6TN07195": {
+      "author": "Zach Kinslow",
+      "changes": "Cropped and resized",
+      "credit": "Zach Kinslow, CC BY 2.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q122570796",
+          "fec:H6TN07195",
+          "https://commons.wikimedia.org/wiki/File%3ARep._Aftyn_Behn_(cropped).jpg",
+          "BEHN, AFTYN"
+        ],
+        "fecIds": [
+          "H6TN07195"
+        ],
+        "fecName": "BEHN, AFTYN",
+        "method": "fec-id",
+        "wikidata": "Q122570796"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Rep._Aftyn_Behn_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "name": "Aftyn Behn",
+      "small": "/photos/people/sm/H6TN07195-6cb6f10b.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "6cb6f10bcc07fec3ef9adf7fe55d5734ffd900e689e57ac7d40eb8c380248418",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ARep._Aftyn_Behn_(cropped).jpg",
+      "src": null,
+      "state": "TN"
+    },
+    "H6TN07229": {
+      "author": "GatewayPolitics",
+      "changes": "Cropped and resized",
+      "credit": "GatewayPolitics, CC BY-SA 4.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q61642703",
+          "https://commons.wikimedia.org/wiki/File%3AVincent_Dixie.jpg",
+          "DIXIE, VINCENT",
+          "TN",
+          "House",
+          "Vincent Dixie",
+          "American politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6TN07229"
+        ],
+        "fecName": "DIXIE, VINCENT",
+        "method": "name-state-role",
+        "wikidata": "Q61642703"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Vincent_Dixie.jpg/960px-Vincent_Dixie.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "name": "Vincent Dixie",
+      "small": "/photos/people/sm/H6TN07229-d296624b.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "d296624b352dc7c64051a86bffc9f6e9bd35285271402fc7dea286f31afd4fc1",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AVincent_Dixie.jpg",
+      "src": "/photos/people/H6TN07229-d296624b.webp",
+      "state": "TN"
+    },
+    "H6TN09498": {
+      "author": "TrentBenge",
+      "changes": "Cropped and resized",
+      "credit": "TrentBenge, CC BY-SA 4.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q80868473",
+          "https://commons.wikimedia.org/wiki/File%3ASenator_London_Lamar.jpg",
+          "LAMAR, LONDON",
+          "TN",
+          "House",
+          "London Lamar",
+          "American politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6TN09498"
+        ],
+        "fecName": "LAMAR, LONDON",
+        "method": "name-state-role",
+        "wikidata": "Q80868473"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Senator_London_Lamar.jpg/960px-Senator_London_Lamar.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "name": "London Lamar",
+      "small": "/photos/people/sm/H6TN09498-22a6f563.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "22a6f563f96bf448fbf8e3e30a4478d1adcabf1481f3230600529a292a468000",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ASenator_London_Lamar.jpg",
+      "src": "/photos/people/H6TN09498-22a6f563.webp",
+      "state": "TN"
+    },
+    "H6TX01352": {
+      "author": "WikiBunny2K1",
+      "changes": "Cropped and resized",
+      "credit": "WikiBunny2K1, CC0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q139698851",
+          "fec:H6TX01352",
+          "https://commons.wikimedia.org/wiki/File%3AYolanda_Prince.jpg",
+          "PRINCE, YOLANDA RENA"
+        ],
+        "fecIds": [
+          "H6TX01352"
+        ],
+        "fecName": "PRINCE, YOLANDA RENA",
+        "method": "fec-id",
+        "wikidata": "Q139698851"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Yolanda_Prince.jpg/960px-Yolanda_Prince.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "name": "Yolanda Rena Prince",
+      "small": "/photos/people/sm/H6TX01352-efa8af8d.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "efa8af8d43ad06496caf4ae475b0c1b296566a8f789e9e9ddf59b4a11ab92095",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AYolanda_Prince.jpg",
+      "src": "/photos/people/H6TX01352-efa8af8d.webp",
+      "state": "TX"
+    },
+    "H6TX08175": {
+      "author": "CharlesShirley",
+      "changes": "Cropped and resized",
+      "credit": "CharlesShirley, CC BY-SA 4.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q16193904",
+          "https://commons.wikimedia.org/wiki/File%3ASteveTothTheWoodlandsTX07JUNE2019.jpg",
+          "TOTH, STEVE",
+          "TX",
+          "House",
+          "Steve Toth",
+          "Businessman and Texas state legislator",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6TX08175"
+        ],
+        "fecName": "TOTH, STEVE",
+        "method": "name-state-role",
+        "wikidata": "Q16193904"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/SteveTothTheWoodlandsTX07JUNE2019.jpg/960px-SteveTothTheWoodlandsTX07JUNE2019.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "name": "Steve Toth",
+      "small": "/photos/people/sm/H6TX08175-ec57160e.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "ec57160e99a80117433147646a19ee006fa7dd9b053481bd19fa81599632582b",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ASteveTothTheWoodlandsTX07JUNE2019.jpg",
+      "src": "/photos/people/H6TX08175-ec57160e.webp",
+      "state": "TX"
+    },
+    "H6TX10221": {
+      "author": "House Creative Services",
+      "changes": "Cropped and resized",
+      "credit": "House Creative Services · Public domain",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q142032305",
+          "fec:H6TX10221",
+          "https://commons.wikimedia.org/wiki/File%3ARep._Chris_Gober%2C_120th_Congress_portrait.jpg",
+          "GOBER, CHRIS"
+        ],
+        "fecIds": [
+          "H6TX10221"
+        ],
+        "fecName": "GOBER, CHRIS",
+        "method": "fec-id",
+        "wikidata": "Q142032305"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Rep._Chris_Gober%2C_120th_Congress_portrait.jpg/960px-Rep._Chris_Gober%2C_120th_Congress_portrait.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "Chris Gober",
+      "small": "/photos/people/sm/H6TX10221-d8f7fc91.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "d8f7fc9143112a89a5f13f7d03571fb555cb42c1c1a136dba2fd466eed8c70bc",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ARep._Chris_Gober%2C_120th_Congress_portrait.jpg",
+      "src": "/photos/people/H6TX10221-d8f7fc91.webp",
+      "state": "TX"
+    },
+    "H6TX18406": {
+      "author": "2C2K Photography from Houston, TX, USA",
+      "changes": "Cropped and resized",
+      "credit": "2C2K Photography from Houston, TX, USA, CC BY 2.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q6161239",
+          "https://commons.wikimedia.org/wiki/File%3AJarvis_Johnson_in_2022_(cropped).jpg",
+          "JOHNSON, JARVIS",
+          "TX",
+          "House",
+          "Jarvis Johnson",
+          "American politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6TX18406"
+        ],
+        "fecName": "JOHNSON, JARVIS",
+        "method": "name-state-role",
+        "wikidata": "Q6161239"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Jarvis_Johnson_in_2022_%28cropped%29.jpg/960px-Jarvis_Johnson_in_2022_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "name": "Jarvis Johnson",
+      "small": "/photos/people/sm/H6TX18406-56940a3d.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "56940a3ded50da095290fff8bae2def8ee40db09a3998b1bfb79a8c59ee7567c",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AJarvis_Johnson_in_2022_(cropped).jpg",
+      "src": "/photos/people/H6TX18406-56940a3d.webp",
+      "state": "TX"
+    },
+    "H6TX31078": {
+      "author": "Valentina Gomez",
+      "changes": "Cropped and resized",
+      "credit": "Valentina Gomez, CC BY 4.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q135983734",
+          "fec:H6TX31078",
+          "https://commons.wikimedia.org/wiki/File%3AValentina_Gomez_(Thumbnail_IMG_2367)_(cropped).jpg",
+          "GOMEZ NORIEGA, VALENTINA"
+        ],
+        "fecIds": [
+          "H6TX31078"
+        ],
+        "fecName": "GOMEZ NORIEGA, VALENTINA",
+        "method": "fec-id",
+        "wikidata": "Q135983734"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/e/eb/Valentina_Gomez_%28Thumbnail_IMG_2367%29_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "name": "Valentina Gomez Noriega",
+      "small": "/photos/people/sm/H6TX31078-be9822e7.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "be9822e7173e50d51c362023b4e85304cad68ba5242283e6830c1c1bdfe0d53a",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AValentina_Gomez_(Thumbnail_IMG_2367)_(cropped).jpg",
+      "src": "/photos/people/H6TX31078-be9822e7.webp",
+      "state": "TX"
+    },
+    "H6UT02523": {
+      "author": "Blithelyglib",
+      "changes": "Cropped and resized",
+      "credit": "Blithelyglib, CC BY-SA 4.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q61731668",
+          "https://commons.wikimedia.org/wiki/File%3ALisonbee.jpg",
+          "LISONBEE, KARIANNE",
+          "UT",
+          "House",
+          "Karianne Lisonbee",
+          "American politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6UT02523"
+        ],
+        "fecName": "LISONBEE, KARIANNE",
+        "method": "name-state-role",
+        "wikidata": "Q61731668"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Lisonbee.jpg/960px-Lisonbee.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "name": "Karianne Lisonbee",
+      "small": "/photos/people/sm/H6UT02523-8a79b45c.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "8a79b45c556143dd46dcb68512664280d256e6dd7c593f606333150391ee4099",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ALisonbee.jpg",
+      "src": "/photos/people/H6UT02523-8a79b45c.webp",
+      "state": "UT"
+    },
+    "H6VA02180": {
+      "author": "Virginia State Parks",
+      "changes": "Cropped and resized",
+      "credit": "Virginia State Parks, CC BY 2.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q46663535",
+          "https://commons.wikimedia.org/wiki/File%3AMatt_Strickler%2C_ribbon_cutting.jpg",
+          "STRICKLER, MATT",
+          "VA",
+          "House",
+          "Matt Strickler",
+          "Virginia politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6VA02180"
+        ],
+        "fecName": "STRICKLER, MATT",
+        "method": "name-state-role",
+        "wikidata": "Q46663535"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Matt_Strickler%2C_ribbon_cutting.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "name": "Matt Strickler",
+      "small": "/photos/people/sm/H6VA02180-a19b72fe.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "a19b72fe817b9c3801e0c82096c1922e6b55b79e2926d9f401c0330c21f78fe8",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AMatt_Strickler%2C_ribbon_cutting.jpg",
+      "src": null,
+      "state": "VA"
+    },
+    "H6VA07254": {
+      "author": "Dorothy McAuliffe",
+      "changes": "Cropped and resized",
+      "credit": "Dorothy McAuliffe, CC BY-SA 2.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q45120525",
+          "https://commons.wikimedia.org/wiki/File%3AFirst_Lady_McAuliffe_Portrait.jpg",
+          "MCAULIFFE, DOROTHY",
+          "VA",
+          "House",
+          "Dorothy McAuliffe",
+          "Virginia First Lady",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6VA07254"
+        ],
+        "fecName": "MCAULIFFE, DOROTHY",
+        "method": "name-state-role",
+        "wikidata": "Q45120525"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/First_Lady_McAuliffe_Portrait.jpg/960px-First_Lady_McAuliffe_Portrait.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "name": "Dorothy Mcauliffe",
+      "small": "/photos/people/sm/H6VA07254-6b120675.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "6b12067598fa5207b9abebd99e5e5dafe312501f7a4f6f6a204869a3e3bb5a75",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AFirst_Lady_McAuliffe_Portrait.jpg",
+      "src": "/photos/people/H6VA07254-6b120675.webp",
+      "state": "VA"
+    },
+    "H6VA07270": {
+      "author": "Virginia Office of the Governor",
+      "changes": "Cropped and resized",
+      "credit": "Virginia Office of the Governor, CC BY 2.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q123377505",
+          "https://commons.wikimedia.org/wiki/File%3A2025_Virginia_State_of_the_Commonwealth%2C_Youngkin_procession_(cropped).jpg",
+          "MCCLURE, ADELE",
+          "VA",
+          "House",
+          "Adele McClure",
+          "American politician from Virginia",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H6VA07270"
+        ],
+        "fecName": "MCCLURE, ADELE",
+        "method": "name-state-role",
+        "wikidata": "Q123377505"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/7/79/2025_Virginia_State_of_the_Commonwealth%2C_Youngkin_procession_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "name": "Adele Mcclure",
+      "small": "/photos/people/sm/H6VA07270-03b2dc78.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "03b2dc784372181d923ae711d0d24b1adf6e730ce325e9c582d274799ac1b2e1",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3A2025_Virginia_State_of_the_Commonwealth%2C_Youngkin_procession_(cropped).jpg",
+      "src": "/photos/people/H6VA07270-03b2dc78.webp",
+      "state": "VA"
+    },
+    "H8CA11116": {
+      "author": "Scott Wiener",
+      "changes": "Cropped and resized",
+      "credit": "Scott Wiener, CC BY-SA 3.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q7437504",
+          "https://commons.wikimedia.org/wiki/File%3AScott_Wiener.jpg",
+          "WIENER, SCOTT",
+          "CA",
+          "House",
+          "Scott Wiener",
+          "American politician (born 1970)",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "H8CA11116"
+        ],
+        "fecName": "WIENER, SCOTT",
+        "method": "name-state-role",
+        "wikidata": "Q7437504"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Scott_Wiener.jpg/960px-Scott_Wiener.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "name": "Scott Wiener",
+      "small": "/photos/people/sm/H8CA11116-adfb9dd6.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "adfb9dd6f765e2364ec0242a1ad2f37a1d902cda4bb0ca4130d2170bd3e25730",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AScott_Wiener.jpg",
+      "src": "/photos/people/H8CA11116-adfb9dd6.webp",
+      "state": "CA"
     },
     "I000056": {
       "author": "Biographical Directory of the U.S. Congress",
@@ -8085,6 +10476,32 @@
       "sourceUrl": "https://unitedstates.github.io/images/congress/450x550/L000590.jpg",
       "src": "/photos/people/L000590-7a614e39.webp",
       "state": "NV"
+    },
+    "L000591": {
+      "author": "Biographical Directory of the U.S. Congress",
+      "changes": "Cropped and resized",
+      "credit": "Official portrait, Biographical Directory of the U.S. Congress",
+      "identity": {
+        "bioguide": "L000591",
+        "evidence": [
+          "https://unitedstates.github.io/images/congress/450x550/L000591.jpg",
+          "bioguide:L000591"
+        ],
+        "fecIds": [
+          "H6VA02198"
+        ],
+        "method": "bioguide"
+      },
+      "imageSourceUrl": "https://unitedstates.github.io/images/congress/450x550/L000591.jpg",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "Elaine Luria",
+      "small": "/photos/people/sm/L000591-6de7e45a.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "6de7e45ae15cb508735b053028049142cb6f848d0ba5b01d91d6cf7e753717c8",
+      "sourceUrl": "https://unitedstates.github.io/images/congress/450x550/L000591.jpg",
+      "src": "/photos/people/L000591-6de7e45a.webp",
+      "state": "VA"
     },
     "L000593": {
       "author": "Biographical Directory of the U.S. Congress",
@@ -11989,6 +14406,32 @@
       "src": "/photos/people/S001150-7fb4bbe4.webp",
       "state": "CA"
     },
+    "S001153": {
+      "author": "Biographical Directory of the U.S. Congress",
+      "changes": "Cropped and resized",
+      "credit": "Official portrait, Biographical Directory of the U.S. Congress",
+      "identity": {
+        "bioguide": "S001153",
+        "evidence": [
+          "https://unitedstates.github.io/images/congress/450x550/S001153.jpg",
+          "bioguide:S001153"
+        ],
+        "fecIds": [
+          "H6CA38139"
+        ],
+        "method": "bioguide"
+      },
+      "imageSourceUrl": "https://unitedstates.github.io/images/congress/450x550/S001153.jpg",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "Hilda Solis",
+      "small": "/photos/people/sm/S001153-5c56cd93.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "5c56cd93d78781e1a586a8c0eb8e097be4a6df03ef107adee97df4fe48b2e464",
+      "sourceUrl": "https://unitedstates.github.io/images/congress/450x550/S001153.jpg",
+      "src": "/photos/people/S001153-5c56cd93.webp",
+      "state": "CA"
+    },
     "S001156": {
       "author": "Biographical Directory of the U.S. Congress",
       "changes": "Cropped and resized",
@@ -13140,6 +15583,291 @@
       "src": "/photos/people/S001232-d08602d3.webp",
       "state": "MT"
     },
+    "S4MN00502": {
+      "author": "Chad Davis",
+      "changes": "Cropped and resized",
+      "credit": "Chad Davis, CC BY 2.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q1652406",
+          "https://commons.wikimedia.org/wiki/File%3ARoyce_White_speaks_at_Native_Lives_Matter_Rally_(cropped).jpg",
+          "WHITE, ROYCE",
+          "MN",
+          "Senate",
+          "Royce White",
+          "American basketball player (born 1991)",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "S4MN00502"
+        ],
+        "fecName": "WHITE, ROYCE",
+        "method": "name-state-role",
+        "wikidata": "Q1652406"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c9/Royce_White_speaks_at_Native_Lives_Matter_Rally_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "name": "Royce White",
+      "small": "/photos/people/sm/S4MN00502-1d1d1e87.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "1d1d1e871a4bfedd6a1b2aa00d6fc877a3c79d5492cbdbfc5b7b52ca50ad6977",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ARoyce_White_speaks_at_Native_Lives_Matter_Rally_(cropped).jpg",
+      "src": "/photos/people/S4MN00502-1d1d1e87.webp",
+      "state": "MN"
+    },
+    "S4NE00207": {
+      "author": "Ramseywill",
+      "changes": "Cropped and resized",
+      "credit": "Ramseywill, CC BY 4.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q124633008",
+          "fec:S4NE00207",
+          "https://commons.wikimedia.org/wiki/File%3AOsborn_Headshot_1_(cropped).jpg",
+          "OSBORN, DAN"
+        ],
+        "fecIds": [
+          "S4NE00207"
+        ],
+        "fecName": "OSBORN, DAN",
+        "method": "fec-id",
+        "wikidata": "Q124633008"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Osborn_Headshot_1_%28cropped%29.jpg/960px-Osborn_Headshot_1_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "name": "Dan Osborn",
+      "small": "/photos/people/sm/S4NE00207-38d58cb2.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "38d58cb21c414867dc77bb5d7c2424845b267671150995d342e2b06ace004dda",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AOsborn_Headshot_1_(cropped).jpg",
+      "src": "/photos/people/S4NE00207-38d58cb2.webp",
+      "state": "NE"
+    },
+    "S4OK00083": {
+      "author": "United States Senate Photography",
+      "changes": "Cropped and resized",
+      "credit": "United States Senate Photography · Public domain",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q723134",
+          "fec:S4OK00083",
+          "https://commons.wikimedia.org/wiki/File%3AJim_Inhofe_official_portrait.jpg",
+          "INHOFE, JAMES M. SEN."
+        ],
+        "fecIds": [
+          "S4OK00083"
+        ],
+        "fecName": "INHOFE, JAMES M. SEN.",
+        "method": "fec-id",
+        "wikidata": "Q723134"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Jim_Inhofe_official_portrait.jpg/960px-Jim_Inhofe_official_portrait.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "James M Sen Inhofe",
+      "small": "/photos/people/sm/S4OK00083-a49e1182.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "a49e1182bcdcdb64556fb95be4c2d5cca8732d8ea4ee9ed2a28c16fb44aff6e9",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AJim_Inhofe_official_portrait.jpg",
+      "src": "/photos/people/S4OK00083-a49e1182.webp",
+      "state": "OK"
+    },
+    "S6AR00199": {
+      "author": "Ark. Agricultural Experiment Station",
+      "changes": "Cropped and resized",
+      "credit": "Ark. Agricultural Experiment Station, CC BY-SA 4.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q135413853",
+          "https://commons.wikimedia.org/wiki/File%3AHallie_Shoffner_(cropped).jpg",
+          "SHOFFNER, HALLIE",
+          "AR",
+          "Senate",
+          "Hallie Shoffner",
+          "American politician and farmer",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "S6AR00199"
+        ],
+        "fecName": "SHOFFNER, HALLIE",
+        "method": "name-state-role",
+        "wikidata": "Q135413853"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8a/Hallie_Shoffner_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "name": "Hallie Shoffner",
+      "small": "/photos/people/sm/S6AR00199-cd57bbe6.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "cd57bbe67a530ea7dd95f89b4597cf665f0c8bf05e6c2311a8d607a8bb0f9097",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AHallie_Shoffner_(cropped).jpg",
+      "src": null,
+      "state": "AR"
+    },
+    "S6CO00499": {
+      "author": "WhatMyUserName",
+      "changes": "Cropped and resized",
+      "credit": "WhatMyUserName, CC0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q59325310",
+          "https://commons.wikimedia.org/wiki/File%3AColorado_State_Senator_Julie_Gonzales_2025_(cropped).jpg",
+          "GONZALES, JULIE",
+          "CO",
+          "Senate",
+          "Julie Gonzales",
+          "American politician from Colorado",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "S6CO00499"
+        ],
+        "fecName": "GONZALES, JULIE",
+        "method": "name-state-role",
+        "wikidata": "Q59325310"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Colorado_State_Senator_Julie_Gonzales_2025_%28cropped%29.jpg/960px-Colorado_State_Senator_Julie_Gonzales_2025_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "name": "Julie Gonzales",
+      "small": "/photos/people/sm/S6CO00499-3df9fa54.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "3df9fa54465ad64a4f6c7703005bd784d44a1b63ff79949ae206cb29122aa156",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AColorado_State_Senator_Julie_Gonzales_2025_(cropped).jpg",
+      "src": "/photos/people/S6CO00499-3df9fa54.webp",
+      "state": "CO"
+    },
+    "S6CO00507": {
+      "author": "Jeffrey Beall",
+      "changes": "Cropped and resized",
+      "credit": "Jeffrey Beall, CC BY 4.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q60543458",
+          "https://commons.wikimedia.org/wiki/File%3AMark_Baisley.JPG",
+          "BAISLEY, MARK",
+          "CO",
+          "Senate",
+          "Mark Baisley",
+          "American politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "S6CO00507"
+        ],
+        "fecName": "BAISLEY, MARK",
+        "method": "name-state-role",
+        "wikidata": "Q60543458"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Mark_Baisley.JPG/960px-Mark_Baisley.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "name": "Mark Baisley",
+      "small": "/photos/people/sm/S6CO00507-3454c7f8.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "3454c7f8c4ddc6f05b4b29c9e640827906ef4893077d58f86a93061fbad87a4e",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AMark_Baisley.JPG",
+      "src": "/photos/people/S6CO00507-3454c7f8.webp",
+      "state": "CO"
+    },
+    "S6FL00830": {
+      "author": "Florida House of Representatives",
+      "changes": "Cropped and resized",
+      "credit": "Florida House of Representatives · Public domain",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q98690818",
+          "fec:S6FL00830",
+          "https://commons.wikimedia.org/wiki/File%3AAngie_Nixon_official_portrait.jpg",
+          "NIXON, ANGELA"
+        ],
+        "fecIds": [
+          "S6FL00830"
+        ],
+        "fecName": "NIXON, ANGELA",
+        "method": "fec-id",
+        "wikidata": "Q98690818"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Angie_Nixon_official_portrait.jpg/960px-Angie_Nixon_official_portrait.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "Angela Nixon",
+      "small": "/photos/people/sm/S6FL00830-b2064823.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "b2064823335a19b521048073de3fcf0939570ff820bc4b87d55630f90a00e0f1",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AAngie_Nixon_official_portrait.jpg",
+      "src": "/photos/people/S6FL00830-b2064823.webp",
+      "state": "FL"
+    },
+    "S6IL00458": {
+      "author": "University of Chicago Institute of Politics",
+      "changes": "Cropped and resized",
+      "credit": "University of Chicago Institute of Politics, CC BY 4.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q27787878",
+          "fec:S6IL00458",
+          "https://commons.wikimedia.org/wiki/File%3AJuliana_Stratton_2026.jpg",
+          "STRATTON, JULIANA"
+        ],
+        "fecIds": [
+          "S6IL00458"
+        ],
+        "fecName": "STRATTON, JULIANA",
+        "method": "fec-id",
+        "wikidata": "Q27787878"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Juliana_Stratton_2026.jpg/960px-Juliana_Stratton_2026.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "name": "Juliana Stratton",
+      "small": "/photos/people/sm/S6IL00458-ff56b803.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "ff56b803f0aadb5ad5070bc06988c4257286147244cf7e74c1353c23200057fa",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AJuliana_Stratton_2026.jpg",
+      "src": "/photos/people/S6IL00458-ff56b803.webp",
+      "state": "IL"
+    },
+    "S6KS00312": {
+      "author": "Leoniceno",
+      "changes": "Cropped and resized",
+      "credit": "Leoniceno, CC0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q4679181",
+          "fec:S6KS00312",
+          "https://commons.wikimedia.org/wiki/File%3AAdam_Hamilton_campaign_rally%2C_Newton%2C_Kansas%2C_30_Oct_2026_(cropped).jpg",
+          "HAMILTON, ADAM"
+        ],
+        "fecIds": [
+          "S6KS00312"
+        ],
+        "fecName": "HAMILTON, ADAM",
+        "method": "fec-id",
+        "wikidata": "Q4679181"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Adam_Hamilton_campaign_rally%2C_Newton%2C_Kansas%2C_30_Oct_2026_%28cropped%29.jpg/960px-Adam_Hamilton_campaign_rally%2C_Newton%2C_Kansas%2C_30_Oct_2026_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "name": "Adam Hamilton",
+      "small": "/photos/people/sm/S6KS00312-a202a7ba.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "a202a7baa026d7ba103d5f43fa14e5d837f09d415eb0a44798dc52ccedab8a8d",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AAdam_Hamilton_campaign_rally%2C_Newton%2C_Kansas%2C_30_Oct_2026_(cropped).jpg",
+      "src": "/photos/people/S6KS00312-a202a7ba.webp",
+      "state": "KS"
+    },
     "S6KY00385": {
       "author": "Breadwin",
       "changes": "Cropped and resized",
@@ -13164,6 +15892,454 @@
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Charles_solar_panels_(cropped).jpg",
       "src": "/photos/ky/S6KY00385.jpg",
       "state": "KY"
+    },
+    "S6ME00373": {
+      "author": "MAINEiac4434",
+      "changes": "Cropped and resized",
+      "credit": "MAINEiac4434, CC BY-SA 4.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q136001228",
+          "fec:S6ME00373",
+          "https://commons.wikimedia.org/wiki/File%3APlatner_headshot.jpg",
+          "PLATNER, GRAHAM"
+        ],
+        "fecIds": [
+          "S6ME00373"
+        ],
+        "fecName": "PLATNER, GRAHAM",
+        "method": "fec-id",
+        "wikidata": "Q136001228"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Platner_headshot.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "name": "Graham Platner",
+      "small": "/photos/people/sm/S6ME00373-1f167c87.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "1f167c876dbeaf8fd2c6e3b86004695b9c8f4ff1e640565431a2c6c4218b977f",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3APlatner_headshot.jpg",
+      "src": "/photos/people/S6ME00373-1f167c87.webp",
+      "state": "ME"
+    },
+    "S6ME00456": {
+      "author": "Shenna Bellows U.S. Senate campaign",
+      "changes": "Cropped and resized",
+      "credit": "Shenna Bellows U.S. Senate campaign, CC BY-SA 3.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q16215184",
+          "https://commons.wikimedia.org/wiki/File%3AShenna_Bellows.jpg",
+          "BELLOWS, SHENNA",
+          "ME",
+          "Senate",
+          "Shenna Bellows",
+          "American politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "S6ME00456"
+        ],
+        "fecName": "BELLOWS, SHENNA",
+        "method": "name-state-role",
+        "wikidata": "Q16215184"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Shenna_Bellows.jpg/960px-Shenna_Bellows.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "name": "Shenna Bellows",
+      "small": "/photos/people/sm/S6ME00456-10fd3942.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "10fd39423a366b66a853a0a0b8bdf7aaded021359f5e1d8b46fe4f7b8745f20d",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AShenna_Bellows.jpg",
+      "src": "/photos/people/S6ME00456-10fd3942.webp",
+      "state": "ME"
+    },
+    "S6ME00464": {
+      "author": "ArenLeBrun",
+      "changes": "Cropped and resized",
+      "credit": "ArenLeBrun, CC0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q7846807",
+          "fec:S6ME00464",
+          "https://commons.wikimedia.org/wiki/File%3ASenate_President_Troy_Jackson_(cropped).png",
+          "JACKSON, TROY DALE"
+        ],
+        "fecIds": [
+          "S6ME00464"
+        ],
+        "fecName": "JACKSON, TROY DALE",
+        "method": "fec-id",
+        "wikidata": "Q7846807"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Senate_President_Troy_Jackson_%28cropped%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "name": "Troy Dale Jackson",
+      "small": "/photos/people/sm/S6ME00464-1e6e3036.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "1e6e3036ec99e621b1174c199d3352a71aaf8ca0b1f727a1130320b7bb34a799",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ASenate_President_Troy_Jackson_(cropped).png",
+      "src": "/photos/people/S6ME00464-1e6e3036.webp",
+      "state": "ME"
+    },
+    "S6MI00392": {
+      "author": "42-BRT",
+      "changes": "Cropped and resized",
+      "credit": "42-BRT, CC BY-SA 4.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q58494642",
+          "https://commons.wikimedia.org/wiki/File%3AMallory_McMorrow_(cropped).jpg",
+          "MCMORROW, MALLORY",
+          "MI",
+          "Senate",
+          "Mallory McMorrow",
+          "American politician (born 1986)",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "S6MI00392"
+        ],
+        "fecName": "MCMORROW, MALLORY",
+        "method": "name-state-role",
+        "wikidata": "Q58494642"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Mallory_McMorrow_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "name": "Mallory Mcmorrow",
+      "small": "/photos/people/sm/S6MI00392-1b9e4400.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "1b9e4400a7f4d3c5c79e320d06ca4a384626934f9b3777516551e27eb3481ad7",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AMallory_McMorrow_(cropped).jpg",
+      "src": "/photos/people/S6MI00392-1b9e4400.webp",
+      "state": "MI"
+    },
+    "S6MI00418": {
+      "author": "Conlan Houston",
+      "changes": "Cropped and resized",
+      "credit": "Conlan Houston, CC BY-SA 4.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q25752879",
+          "fec:S6MI00418",
+          "https://commons.wikimedia.org/wiki/File%3AAbdul_El-Sayed_meet-and-greet_by_Conlan_Houston_5_(cropped).jpg",
+          "EL-SAYED, ABDUL"
+        ],
+        "fecIds": [
+          "S6MI00418"
+        ],
+        "fecName": "EL-SAYED, ABDUL",
+        "method": "fec-id",
+        "wikidata": "Q25752879"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/8/82/Abdul_El-Sayed_meet-and-greet_by_Conlan_Houston_5_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "name": "Abdul El Sayed",
+      "small": "/photos/people/sm/S6MI00418-1dcfbb26.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "1dcfbb26ff4d3e16dd8fdf3ac13273a4a1f622883153946def638bb24970f59d",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AAbdul_El-Sayed_meet-and-greet_by_Conlan_Houston_5_(cropped).jpg",
+      "src": "/photos/people/S6MI00418-1dcfbb26.webp",
+      "state": "MI"
+    },
+    "S6MN00440": {
+      "author": "Travellers & Tinkers",
+      "changes": "Cropped and resized",
+      "credit": "Travellers & Tinkers, CC BY-SA 4.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q21662866",
+          "fec:S6MN00440",
+          "https://commons.wikimedia.org/wiki/File%3A2026PeggyFlanagan_(newcropped).jpg",
+          "FLANAGAN, MARGARET"
+        ],
+        "fecIds": [
+          "S6MN00440"
+        ],
+        "fecName": "FLANAGAN, MARGARET",
+        "method": "fec-id",
+        "wikidata": "Q21662866"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/2026PeggyFlanagan_%28newcropped%29.jpg/960px-2026PeggyFlanagan_%28newcropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "name": "Margaret Flanagan",
+      "small": "/photos/people/sm/S6MN00440-842857ac.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "842857ac66e0e15a1fa54c700b2e7ee0fb348db2056a71751307ccaf33a402a8",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3A2026PeggyFlanagan_(newcropped).jpg",
+      "src": "/photos/people/S6MN00440-842857ac.webp",
+      "state": "MN"
+    },
+    "S6MN00465": {
+      "author": "Lorie Shaull from Washington, United States",
+      "changes": "Cropped and resized",
+      "credit": "Lorie Shaull from Washington, United States, CC BY-SA 2.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q16729087",
+          "https://commons.wikimedia.org/wiki/File%3AMelisa_Franzen_(cropped).jpg",
+          "LOPEZ FRANZEN, MELISA",
+          "MN",
+          "Senate",
+          "Melisa López Franzen",
+          "American politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "S6MN00465"
+        ],
+        "fecName": "LOPEZ FRANZEN, MELISA",
+        "method": "name-state-role",
+        "wikidata": "Q16729087"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Melisa_Franzen_%28cropped%29.jpg/960px-Melisa_Franzen_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "name": "Melisa Lopez Franzen",
+      "small": "/photos/people/sm/S6MN00465-704c1a55.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "704c1a556263b672f20f6eda64f42b7cac5fc6000a23a5f7103ffaebe3e39532",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AMelisa_Franzen_(cropped).jpg",
+      "src": "/photos/people/S6MN00465-704c1a55.webp",
+      "state": "MN"
+    },
+    "S6NC00340": {
+      "author": "U.S. House of Representatives",
+      "changes": "Cropped and resized",
+      "credit": "U.S. House of Representatives · Public domain",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q58494710",
+          "https://commons.wikimedia.org/wiki/File%3ARep._Wiley_Nickel%2C_118th_Congress_(1).jpg",
+          "NICKEL, WILEY",
+          "NC",
+          "Senate",
+          "Wiley Nickel",
+          "American politician & attorney (born 1975)",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "S6NC00340"
+        ],
+        "fecName": "NICKEL, WILEY",
+        "method": "name-state-role",
+        "wikidata": "Q58494710"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Rep._Wiley_Nickel%2C_118th_Congress_%281%29.jpg/960px-Rep._Wiley_Nickel%2C_118th_Congress_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "Wiley Nickel",
+      "small": "/photos/people/sm/S6NC00340-e72776b5.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "e72776b523eab40ef5387ce44532fc3a800dcc7fb0a987e49e05ebde4e62c7c4",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ARep._Wiley_Nickel%2C_118th_Congress_(1).jpg",
+      "src": "/photos/people/S6NC00340-e72776b5.webp",
+      "state": "NC"
+    },
+    "S6NC00407": {
+      "author": "NCDOTcommunications",
+      "changes": "Cropped and resized",
+      "credit": "NCDOTcommunications, CC BY 2.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q7372694",
+          "fec:S6NC00407",
+          "https://commons.wikimedia.org/wiki/File%3AGov._Cooper_Cropped.jpg",
+          "COOPER, ROY"
+        ],
+        "fecIds": [
+          "S6NC00407"
+        ],
+        "fecName": "COOPER, ROY",
+        "method": "fec-id",
+        "wikidata": "Q7372694"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/7/72/Gov._Cooper_Cropped.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "name": "Roy Cooper",
+      "small": "/photos/people/sm/S6NC00407-8cf218fa.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "8cf218faae7f95b8affa43c1fda520bcea3f6a1f300c59d8e7489e63002d0ffb",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AGov._Cooper_Cropped.jpg",
+      "src": "/photos/people/S6NC00407-8cf218fa.webp",
+      "state": "NC"
+    },
+    "S6OR05218": {
+      "author": "Oregon Secretary of State from Portland, United States",
+      "changes": "Cropped and resized",
+      "credit": "Oregon Secretary of State from Portland, United States, CC BY 2.0, via Wikimedia Commons",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q28370154",
+          "https://commons.wikimedia.org/wiki/File%3ADavid_Brock_Smith.jpg",
+          "SMITH, DAVID BROCK",
+          "OR",
+          "Senate",
+          "David Brock Smith",
+          "member of the Oregon House of Representatives",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "S6OR05218"
+        ],
+        "fecName": "SMITH, DAVID BROCK",
+        "method": "name-state-role",
+        "wikidata": "Q28370154"
+      },
+      "imageSourceUrl": "https://upload.wikimedia.org/wikipedia/commons/8/81/David_Brock_Smith.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "name": "David Brock Smith",
+      "small": "/photos/people/sm/S6OR05218-e91f7f4e.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "e91f7f4e746e01ffbada997fb7577d0c58173e7fce0e5f2c48d4fd4dac97f625",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ADavid_Brock_Smith.jpg",
+      "src": null,
+      "state": "OR"
+    },
+    "S6SC04239": {
+      "author": "U.S. House of Representatives",
+      "changes": "Cropped and resized",
+      "credit": "U.S. House of Representatives · Public domain",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q90094834",
+          "fec:S6SC04239",
+          "https://commons.wikimedia.org/wiki/File%3AJim_Clyburn_and_Annie_Andrews_in_November_2026_(cropped_2).jpg",
+          "ANDREWS, ANNIE"
+        ],
+        "fecIds": [
+          "S6SC04239"
+        ],
+        "fecName": "ANDREWS, ANNIE",
+        "method": "fec-id",
+        "wikidata": "Q90094834"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Jim_Clyburn_and_Annie_Andrews_in_November_2026_%28cropped_2%29.jpg/960px-Jim_Clyburn_and_Annie_Andrews_in_November_2026_%28cropped_2%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "Annie Andrews",
+      "small": "/photos/people/sm/S6SC04239-4058b4f1.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "4058b4f1138846910e541de636f602a985c1a03aaeeb4322eb6a82eb7dde704c",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AJim_Clyburn_and_Annie_Andrews_in_November_2026_(cropped_2).jpg",
+      "src": "/photos/people/S6SC04239-4058b4f1.webp",
+      "state": "SC"
+    },
+    "S6SC04437": {
+      "author": "Rosa Pineda, United States Senate",
+      "changes": "Cropped and resized",
+      "credit": "Rosa Pineda, United States Senate · Public domain",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q140537772",
+          "https://commons.wikimedia.org/wiki/File%3AOfficial_portrait_of_Darline_Graham%2C_member_of_the_United_States_Senate_from_South_Carolina_(2026).jpg",
+          "GRAHAM, DARLINE",
+          "SC",
+          "Senate",
+          "Darline Graham",
+          "American politician (born 1964)",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "S6SC04437"
+        ],
+        "fecName": "GRAHAM, DARLINE",
+        "method": "name-state-role",
+        "wikidata": "Q140537772"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Official_portrait_of_Darline_Graham%2C_member_of_the_United_States_Senate_from_South_Carolina_%282026%29.jpg/960px-Official_portrait_of_Darline_Graham%2C_member_of_the_United_States_Senate_from_South_Carolina_%282026%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "Darline Graham",
+      "small": "/photos/people/sm/S6SC04437-5e3eb755.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "5e3eb7552fa9dfe22675fb7d9cd811538531618532f94a9633f93ea29238e262",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3AOfficial_portrait_of_Darline_Graham%2C_member_of_the_United_States_Senate_from_South_Carolina_(2026).jpg",
+      "src": "/photos/people/S6SC04437-5e3eb755.webp",
+      "state": "SC"
+    },
+    "S6TX00479": {
+      "author": "John Shinkle/Sen. John Cornyn's office",
+      "changes": "Cropped and resized",
+      "credit": "John Shinkle/Sen. John Cornyn's office · Public domain",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q100742942",
+          "fec:S6TX00479",
+          "https://commons.wikimedia.org/wiki/File%3ASenator-elect_James_Talarico_meets_Senator_John_Cornyn_(cropped).jpg",
+          "TALARICO, JAMES"
+        ],
+        "fecIds": [
+          "S6TX00479"
+        ],
+        "fecName": "TALARICO, JAMES",
+        "method": "fec-id",
+        "wikidata": "Q100742942"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Senator-elect_James_Talarico_meets_Senator_John_Cornyn_%28cropped%29.jpg/960px-Senator-elect_James_Talarico_meets_Senator_John_Cornyn_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "James Talarico",
+      "small": "/photos/people/sm/S6TX00479-e990dc3c.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "e990dc3cf83b5e03639bdb8095daca42220f542bed17995dfad4c9d386c3a241",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ASenator-elect_James_Talarico_meets_Senator_John_Cornyn_(cropped).jpg",
+      "src": "/photos/people/S6TX00479-e990dc3c.webp",
+      "state": "TX"
+    },
+    "S6VA00176": {
+      "author": "Richmond Tea Party",
+      "changes": "Cropped and resized",
+      "credit": "Richmond Tea Party · Public domain",
+      "identity": {
+        "evidence": [
+          "https://www.wikidata.org/wiki/Q4980713",
+          "https://commons.wikimedia.org/wiki/File%3ABryce_Reeves%2C_2017.jpg",
+          "REEVES, BRYCE",
+          "VA",
+          "Senate",
+          "Bryce Reeves",
+          "American politician",
+          "label",
+          "role",
+          "state"
+        ],
+        "fecIds": [
+          "S6VA00176"
+        ],
+        "fecName": "REEVES, BRYCE",
+        "method": "name-state-role",
+        "wikidata": "Q4980713"
+      },
+      "imageSourceUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Bryce_Reeves%2C_2017.jpg/960px-Bryce_Reeves%2C_2017.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "licenseUrl": null,
+      "name": "Bryce Reeves",
+      "small": "/photos/people/sm/S6VA00176-1ca1d668.webp",
+      "sourceDate": "2026-12-24",
+      "sourceHash": "1ca1d6687d2b3edb1064144d9d23100be82d4f5707dc219c73321e2fff2c60ba",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File%3ABryce_Reeves%2C_2017.jpg",
+      "src": "/photos/people/S6VA00176-1ca1d668.webp",
+      "state": "VA"
     },
     "T000165": {
       "author": "Biographical Directory of the U.S. Congress",
@@ -16883,6 +20059,7 @@
     "H6CA21135": "M001177",
     "H6CA24113": "S000344",
     "H6CA24303": "C001112",
+    "H6CA38139": "S001153",
     "H6CA44103": "B001300",
     "H6CA46116": "C001110",
     "H6CO01141": "D000197",
@@ -16907,6 +20084,7 @@
     "H6IL02124": "J000283",
     "H6IL06141": "D000622",
     "H6IL08147": "K000391",
+    "H6IL08329": "B001253",
     "H6IL18088": "L000585",
     "H6IN03229": "B001299",
     "H6IN09143": "H001093",
@@ -16948,6 +20126,7 @@
     "H6TX19099": "A000375",
     "H6TX22143": "S000937",
     "H6VA01117": "S000185",
+    "H6VA02198": "L000591",
     "H6VA11066": "W000831",
     "H6VT00160": "W000800",
     "H6WA07458": "J000298",
@@ -17133,10 +20312,12 @@
     "S4OK00232": "L000575",
     "S4SC00240": "S001184",
     "S4SD00049": "R000605",
+    "S4TX00722": "A000376",
     "S4UT00282": "C001114",
     "S4VT00033": "S000033",
     "S4WV00159": "C001047",
     "S4WV00332": "J000312",
+    "S6AK00276": "P000619",
     "S6AL00476": "M001212",
     "S6FL00640": "M001244",
     "S6GA00374": "C001103",
@@ -17172,6 +20353,7 @@
     "S6TX00511": "H001095",
     "S6TX00552": "C001130",
     "S6VA00093": "W000805",
+    "S6WV00147": "H4WV01058",
     "S6WY00068": "B001261",
     "S6WY00209": "H001096",
     "S8CA00135": "I000056",
@@ -17190,6 +20372,455 @@
     "S8OR00207": "M001176",
     "S8TN00337": "B001243",
     "S8WA00194": "C000127",
-    "gov-KY": "ky-governor"
+    "gov-KY": "ky-governor",
+    "inc120-AK-house-00": "B001323",
+    "inc120-AK-senate-2": "P000619",
+    "inc120-AK-senate-3": "M001153",
+    "inc120-AL-house-01": "C001054",
+    "inc120-AL-house-02": "F000481",
+    "inc120-AL-house-03": "R000575",
+    "inc120-AL-house-04": "A000055",
+    "inc120-AL-house-05": "S001220",
+    "inc120-AL-house-06": "P000609",
+    "inc120-AL-house-07": "S001185",
+    "inc120-AL-senate-2": "M001212",
+    "inc120-AL-senate-3": "B001319",
+    "inc120-AR-house-01": "C001087",
+    "inc120-AR-house-02": "H001072",
+    "inc120-AR-house-03": "W000809",
+    "inc120-AR-house-04": "W000821",
+    "inc120-AR-senate-2": "C001095",
+    "inc120-AR-senate-3": "B001236",
+    "inc120-AZ-house-02": "C001132",
+    "inc120-AZ-house-03": "A000381",
+    "inc120-AZ-house-04": "S001211",
+    "inc120-AZ-house-07": "G000606",
+    "inc120-AZ-house-08": "H001098",
+    "inc120-AZ-house-09": "G000565",
+    "inc120-AZ-senate-1": "G000574",
+    "inc120-AZ-senate-3": "K000377",
+    "inc120-CA-house-02": "H001068",
+    "inc120-CA-house-03": "B001287",
+    "inc120-CA-house-04": "H6CA04222",
+    "inc120-CA-house-05": "M001177",
+    "inc120-CA-house-07": "M001163",
+    "inc120-CA-house-08": "G000559",
+    "inc120-CA-house-09": "H001090",
+    "inc120-CA-house-10": "D000623",
+    "inc120-CA-house-11": "H8CA11116",
+    "inc120-CA-house-12": "S001231",
+    "inc120-CA-house-13": "G000605",
+    "inc120-CA-house-14": "W000832",
+    "inc120-CA-house-15": "M001225",
+    "inc120-CA-house-16": "L000607",
+    "inc120-CA-house-17": "K000389",
+    "inc120-CA-house-18": "L000397",
+    "inc120-CA-house-19": "P000613",
+    "inc120-CA-house-20": "F000480",
+    "inc120-CA-house-21": "C001059",
+    "inc120-CA-house-23": "O000019",
+    "inc120-CA-house-24": "C001112",
+    "inc120-CA-house-25": "R000599",
+    "inc120-CA-house-27": "W000830",
+    "inc120-CA-house-28": "C001080",
+    "inc120-CA-house-29": "R000620",
+    "inc120-CA-house-30": "F000483",
+    "inc120-CA-house-31": "C001123",
+    "inc120-CA-house-32": "S000344",
+    "inc120-CA-house-33": "A000371",
+    "inc120-CA-house-35": "T000474",
+    "inc120-CA-house-36": "L000582",
+    "inc120-CA-house-37": "K000400",
+    "inc120-CA-house-38": "S001153",
+    "inc120-CA-house-39": "T000472",
+    "inc120-CA-house-40": "C000059",
+    "inc120-CA-house-41": "S001156",
+    "inc120-CA-house-42": "G000598",
+    "inc120-CA-house-43": "W000187",
+    "inc120-CA-house-44": "B001300",
+    "inc120-CA-house-45": "T000491",
+    "inc120-CA-house-46": "C001110",
+    "inc120-CA-house-47": "M001241",
+    "inc120-CA-house-49": "L000593",
+    "inc120-CA-house-50": "P000608",
+    "inc120-CA-house-51": "J000305",
+    "inc120-CA-house-52": "V000130",
+    "inc120-CA-senate-1": "S001150",
+    "inc120-CA-senate-3": "P000145",
+    "inc120-CO-house-01": "H6CO01273",
+    "inc120-CO-house-02": "N000191",
+    "inc120-CO-house-03": "H001100",
+    "inc120-CO-house-06": "C001121",
+    "inc120-CO-house-07": "P000620",
+    "inc120-CO-house-08": "H6CO08013",
+    "inc120-CO-senate-2": "H000273",
+    "inc120-CO-senate-3": "B001267",
+    "inc120-CT-house-01": "H6CT01206",
+    "inc120-CT-house-02": "C001069",
+    "inc120-CT-house-03": "D000216",
+    "inc120-CT-house-04": "H001047",
+    "inc120-CT-house-05": "H001081",
+    "inc120-CT-senate-1": "M001169",
+    "inc120-CT-senate-3": "B001277",
+    "inc120-DE-house-00": "M001238",
+    "inc120-DE-senate-1": "B001303",
+    "inc120-DE-senate-2": "C001088",
+    "inc120-FL-house-01": "P000622",
+    "inc120-FL-house-03": "C001039",
+    "inc120-FL-house-04": "B001314",
+    "inc120-FL-house-05": "R000609",
+    "inc120-FL-house-06": "F000484",
+    "inc120-FL-house-08": "H001099",
+    "inc120-FL-house-09": "S001200",
+    "inc120-FL-house-10": "F000476",
+    "inc120-FL-house-12": "B001257",
+    "inc120-FL-house-13": "L000596",
+    "inc120-FL-house-14": "C001066",
+    "inc120-FL-house-15": "L000597",
+    "inc120-FL-house-17": "S001214",
+    "inc120-FL-house-18": "F000472",
+    "inc120-FL-house-20": "W000797",
+    "inc120-FL-house-21": "M001199",
+    "inc120-FL-house-23": "F000462",
+    "inc120-FL-house-25": "M001217",
+    "inc120-FL-house-26": "D000600",
+    "inc120-FL-house-27": "S000168",
+    "inc120-FL-house-28": "G000593",
+    "inc120-FL-senate-1": "S001217",
+    "inc120-FL-senate-3": "M001244",
+    "inc120-GA-house-02": "B000490",
+    "inc120-GA-house-03": "J000311",
+    "inc120-GA-house-04": "J000288",
+    "inc120-GA-house-05": "W000788",
+    "inc120-GA-house-06": "M001208",
+    "inc120-GA-house-07": "M001218",
+    "inc120-GA-house-08": "S001189",
+    "inc120-GA-house-09": "C001116",
+    "inc120-GA-house-10": "H6GA10175",
+    "inc120-GA-house-12": "A000372",
+    "inc120-GA-house-14": "F000485",
+    "inc120-GA-senate-2": "O000174",
+    "inc120-GA-senate-3": "W000790",
+    "inc120-HI-house-01": "C001055",
+    "inc120-HI-house-02": "T000487",
+    "inc120-HI-senate-1": "H001042",
+    "inc120-HI-senate-3": "S001194",
+    "inc120-IA-senate-3": "G000386",
+    "inc120-ID-house-01": "F000469",
+    "inc120-ID-house-02": "S001148",
+    "inc120-ID-senate-2": "R000584",
+    "inc120-ID-senate-3": "C000880",
+    "inc120-IL-house-01": "J000309",
+    "inc120-IL-house-03": "R000617",
+    "inc120-IL-house-05": "Q000023",
+    "inc120-IL-house-06": "C001117",
+    "inc120-IL-house-08": "B001253",
+    "inc120-IL-house-10": "S001190",
+    "inc120-IL-house-11": "F000454",
+    "inc120-IL-house-12": "B001295",
+    "inc120-IL-house-13": "B001315",
+    "inc120-IL-house-14": "U000040",
+    "inc120-IL-house-15": "M001211",
+    "inc120-IL-house-16": "L000585",
+    "inc120-IL-house-17": "S001225",
+    "inc120-IL-senate-2": "S6IL00458",
+    "inc120-IL-senate-3": "D000622",
+    "inc120-IN-house-01": "M001214",
+    "inc120-IN-house-02": "Y000067",
+    "inc120-IN-house-03": "S001188",
+    "inc120-IN-house-04": "B001307",
+    "inc120-IN-house-06": "S001229",
+    "inc120-IN-house-07": "C001072",
+    "inc120-IN-house-08": "M001233",
+    "inc120-IN-house-09": "H001093",
+    "inc120-IN-senate-1": "B001299",
+    "inc120-IN-senate-3": "Y000064",
+    "inc120-KS-house-01": "M000871",
+    "inc120-KS-house-02": "S001228",
+    "inc120-KS-house-03": "D000629",
+    "inc120-KS-house-04": "E000298",
+    "inc120-KS-senate-2": "S6KS00312",
+    "inc120-KS-senate-3": "M000934",
+    "inc120-KY-house-01": "C001108",
+    "inc120-KY-house-02": "G000558",
+    "inc120-KY-house-03": "M001220",
+    "inc120-KY-house-04": "H6KY04171",
+    "inc120-KY-house-05": "R000395",
+    "inc120-KY-house-06": "H6KY06184",
+    "inc120-KY-senate-2": "B001282",
+    "inc120-KY-senate-3": "P000603",
+    "inc120-LA-house-01": "S001176",
+    "inc120-LA-house-02": "C001125",
+    "inc120-LA-house-03": "H001077",
+    "inc120-LA-house-04": "J000299",
+    "inc120-LA-senate-2": "L000595",
+    "inc120-LA-senate-3": "K000393",
+    "inc120-MA-house-01": "N000015",
+    "inc120-MA-house-02": "M000312",
+    "inc120-MA-house-03": "T000482",
+    "inc120-MA-house-04": "A000148",
+    "inc120-MA-house-05": "C001101",
+    "inc120-MA-house-07": "P000617",
+    "inc120-MA-house-08": "L000562",
+    "inc120-MA-house-09": "K000375",
+    "inc120-MA-senate-1": "W000817",
+    "inc120-MA-senate-2": "M000133",
+    "inc120-MD-house-01": "H001052",
+    "inc120-MD-house-02": "O000176",
+    "inc120-MD-house-03": "E000301",
+    "inc120-MD-house-04": "I000058",
+    "inc120-MD-house-05": "H6MD05321",
+    "inc120-MD-house-06": "M001232",
+    "inc120-MD-house-07": "M000687",
+    "inc120-MD-house-08": "R000606",
+    "inc120-MD-senate-1": "A000382",
+    "inc120-MD-senate-3": "V000128",
+    "inc120-ME-house-01": "P000597",
+    "inc120-ME-senate-1": "K000383",
+    "inc120-ME-senate-2": "S6ME00464",
+    "inc120-MI-house-01": "B001301",
+    "inc120-MI-house-02": "M001194",
+    "inc120-MI-house-03": "S001221",
+    "inc120-MI-house-05": "W000798",
+    "inc120-MI-house-06": "D000624",
+    "inc120-MI-house-08": "M001237",
+    "inc120-MI-house-09": "M001136",
+    "inc120-MI-house-12": "T000481",
+    "inc120-MI-house-13": "H6MI13254",
+    "inc120-MI-senate-1": "S001208",
+    "inc120-MI-senate-2": "S6MI00418",
+    "inc120-MN-house-02": "H6MN02230",
+    "inc120-MN-house-03": "M001234",
+    "inc120-MN-house-04": "M001143",
+    "inc120-MN-house-05": "O000173",
+    "inc120-MN-house-06": "E000294",
+    "inc120-MN-house-07": "F000470",
+    "inc120-MN-house-08": "S001212",
+    "inc120-MN-senate-2": "S6MN00440",
+    "inc120-MO-house-01": "B001324",
+    "inc120-MO-house-02": "H6MO02343",
+    "inc120-MO-house-03": "O000177",
+    "inc120-MO-house-04": "A000379",
+    "inc120-MO-house-05": "C001061",
+    "inc120-MO-house-07": "B001316",
+    "inc120-MO-house-08": "S001195",
+    "inc120-MO-senate-1": "H001089",
+    "inc120-MO-senate-3": "S001227",
+    "inc120-MS-house-01": "K000388",
+    "inc120-MS-house-02": "T000193",
+    "inc120-MS-house-03": "G000591",
+    "inc120-MS-house-04": "E000235",
+    "inc120-MS-senate-1": "W000437",
+    "inc120-MT-house-02": "D000634",
+    "inc120-MT-senate-1": "S001232",
+    "inc120-NC-house-01": "D000230",
+    "inc120-NC-house-02": "R000305",
+    "inc120-NC-house-04": "F000477",
+    "inc120-NC-house-06": "H6NC06164",
+    "inc120-NC-house-07": "R000603",
+    "inc120-NC-house-08": "H001102",
+    "inc120-NC-house-10": "H001101",
+    "inc120-NC-house-12": "A000370",
+    "inc120-NC-senate-2": "S6NC00407",
+    "inc120-NC-senate-3": "B001305",
+    "inc120-ND-house-00": "F000482",
+    "inc120-ND-senate-1": "C001096",
+    "inc120-ND-senate-3": "H001061",
+    "inc120-NE-house-01": "F000474",
+    "inc120-NE-house-03": "S001172",
+    "inc120-NE-senate-1": "F000463",
+    "inc120-NE-senate-2": "R000618",
+    "inc120-NH-house-02": "G000604",
+    "inc120-NH-senate-2": "P000614",
+    "inc120-NH-senate-3": "H001076",
+    "inc120-NJ-house-01": "N000188",
+    "inc120-NJ-house-03": "C001136",
+    "inc120-NJ-house-04": "S000522",
+    "inc120-NJ-house-05": "G000583",
+    "inc120-NJ-house-06": "P000034",
+    "inc120-NJ-house-07": "H6NJ07201",
+    "inc120-NJ-house-08": "M001226",
+    "inc120-NJ-house-09": "P000621",
+    "inc120-NJ-house-10": "M001229",
+    "inc120-NJ-house-11": "M001246",
+    "inc120-NJ-senate-1": "K000394",
+    "inc120-NJ-senate-2": "B001288",
+    "inc120-NM-house-01": "S001218",
+    "inc120-NM-house-02": "V000136",
+    "inc120-NM-house-03": "L000273",
+    "inc120-NM-senate-1": "H001046",
+    "inc120-NM-senate-2": "L000570",
+    "inc120-NV-house-01": "T000468",
+    "inc120-NV-house-02": "H6NV02362",
+    "inc120-NV-house-03": "L000590",
+    "inc120-NV-house-04": "H001066",
+    "inc120-NV-senate-1": "R000608",
+    "inc120-NV-senate-3": "C001113",
+    "inc120-NY-house-01": "L000598",
+    "inc120-NY-house-02": "G000597",
+    "inc120-NY-house-03": "S001201",
+    "inc120-NY-house-04": "G000602",
+    "inc120-NY-house-05": "M001137",
+    "inc120-NY-house-06": "M001188",
+    "inc120-NY-house-07": "H6NY07214",
+    "inc120-NY-house-08": "J000294",
+    "inc120-NY-house-09": "C001067",
+    "inc120-NY-house-11": "M000317",
+    "inc120-NY-house-13": "H6NY13279",
+    "inc120-NY-house-14": "O000172",
+    "inc120-NY-house-15": "T000486",
+    "inc120-NY-house-16": "L000606",
+    "inc120-NY-house-18": "R000579",
+    "inc120-NY-house-19": "R000622",
+    "inc120-NY-house-20": "T000469",
+    "inc120-NY-house-22": "M001231",
+    "inc120-NY-house-23": "L000600",
+    "inc120-NY-house-24": "T000478",
+    "inc120-NY-house-25": "M001206",
+    "inc120-NY-house-26": "K000402",
+    "inc120-NY-senate-1": "G000555",
+    "inc120-NY-senate-3": "S000148",
+    "inc120-OH-house-01": "L000601",
+    "inc120-OH-house-02": "T000490",
+    "inc120-OH-house-03": "B001281",
+    "inc120-OH-house-04": "J000289",
+    "inc120-OH-house-05": "L000566",
+    "inc120-OH-house-06": "R000619",
+    "inc120-OH-house-07": "H6OH07168",
+    "inc120-OH-house-08": "D000626",
+    "inc120-OH-house-09": "K000009",
+    "inc120-OH-house-11": "B001313",
+    "inc120-OH-house-12": "B001306",
+    "inc120-OH-house-13": "S001223",
+    "inc120-OH-house-14": "J000295",
+    "inc120-OH-senate-1": "M001242",
+    "inc120-OH-senate-3": "B000944",
+    "inc120-OK-house-01": "T000493",
+    "inc120-OK-house-02": "B001317",
+    "inc120-OK-house-03": "L000491",
+    "inc120-OK-house-04": "C001053",
+    "inc120-OK-house-05": "B000740",
+    "inc120-OK-senate-2": "H001082",
+    "inc120-OK-senate-3": "L000575",
+    "inc120-OR-house-01": "B001278",
+    "inc120-OR-house-02": "B000668",
+    "inc120-OR-house-03": "D000635",
+    "inc120-OR-house-04": "H001094",
+    "inc120-OR-house-05": "B001326",
+    "inc120-OR-house-06": "S001226",
+    "inc120-OR-senate-2": "M001176",
+    "inc120-OR-senate-3": "W000779",
+    "inc120-PA-house-02": "B001296",
+    "inc120-PA-house-04": "D000631",
+    "inc120-PA-house-05": "S001205",
+    "inc120-PA-house-06": "H001085",
+    "inc120-PA-house-08": "H6PA08293",
+    "inc120-PA-house-09": "M001204",
+    "inc120-PA-house-10": "H4PA10104",
+    "inc120-PA-house-11": "S001199",
+    "inc120-PA-house-12": "L000602",
+    "inc120-PA-house-13": "J000302",
+    "inc120-PA-house-14": "R000610",
+    "inc120-PA-house-15": "T000467",
+    "inc120-PA-house-16": "K000376",
+    "inc120-PA-house-17": "D000530",
+    "inc120-PA-senate-1": "M001243",
+    "inc120-PA-senate-3": "F000479",
+    "inc120-RI-house-01": "A000380",
+    "inc120-RI-house-02": "M001223",
+    "inc120-RI-senate-1": "W000802",
+    "inc120-RI-senate-2": "R000122",
+    "inc120-SC-house-01": "H6SC01359",
+    "inc120-SC-house-02": "W000795",
+    "inc120-SC-house-03": "B001325",
+    "inc120-SC-house-04": "T000480",
+    "inc120-SC-house-06": "C000537",
+    "inc120-SC-house-07": "F000478",
+    "inc120-SC-senate-2": "S6SC04239",
+    "inc120-SC-senate-3": "S001184",
+    "inc120-SD-house-00": "H6SD01109",
+    "inc120-SD-senate-2": "R000605",
+    "inc120-SD-senate-3": "T000250",
+    "inc120-TN-house-01": "H001086",
+    "inc120-TN-house-02": "B001309",
+    "inc120-TN-house-03": "F000459",
+    "inc120-TN-house-04": "H4TN04270",
+    "inc120-TN-house-07": "V000139",
+    "inc120-TN-house-08": "K000392",
+    "inc120-TN-senate-2": "H000601",
+    "inc120-TX-house-01": "M001224",
+    "inc120-TX-house-02": "H6TX08175",
+    "inc120-TX-house-03": "S001224",
+    "inc120-TX-house-04": "F000246",
+    "inc120-TX-house-05": "G000589",
+    "inc120-TX-house-06": "E000071",
+    "inc120-TX-house-07": "F000468",
+    "inc120-TX-house-10": "H6TX10221",
+    "inc120-TX-house-11": "P000048",
+    "inc120-TX-house-12": "G000601",
+    "inc120-TX-house-13": "J000304",
+    "inc120-TX-house-14": "W000814",
+    "inc120-TX-house-16": "E000299",
+    "inc120-TX-house-17": "S000250",
+    "inc120-TX-house-18": "M001245",
+    "inc120-TX-house-20": "C001091",
+    "inc120-TX-house-24": "V000134",
+    "inc120-TX-house-25": "W000816",
+    "inc120-TX-house-26": "G000603",
+    "inc120-TX-house-27": "C001115",
+    "inc120-TX-house-28": "C001063",
+    "inc120-TX-house-29": "G000587",
+    "inc120-TX-house-31": "C001051",
+    "inc120-TX-house-33": "A000376",
+    "inc120-TX-house-34": "G000581",
+    "inc120-TX-house-36": "B001291",
+    "inc120-TX-house-37": "C001131",
+    "inc120-TX-senate-1": "C001098",
+    "inc120-TX-senate-2": "S6TX00479",
+    "inc120-UT-house-01": "M001209",
+    "inc120-UT-house-02": "M001213",
+    "inc120-UT-house-03": "M001228",
+    "inc120-UT-house-04": "K000403",
+    "inc120-UT-senate-1": "C001114",
+    "inc120-UT-senate-3": "L000577",
+    "inc120-VA-house-02": "L000591",
+    "inc120-VA-house-03": "S000185",
+    "inc120-VA-house-04": "M001227",
+    "inc120-VA-house-05": "M001239",
+    "inc120-VA-house-06": "C001118",
+    "inc120-VA-house-07": "V000138",
+    "inc120-VA-house-08": "B001292",
+    "inc120-VA-house-09": "G000568",
+    "inc120-VA-house-10": "S001230",
+    "inc120-VA-house-11": "W000831",
+    "inc120-VA-senate-1": "K000384",
+    "inc120-VA-senate-2": "W000805",
+    "inc120-VT-house-00": "B001318",
+    "inc120-VT-senate-1": "S000033",
+    "inc120-VT-senate-3": "W000800",
+    "inc120-WA-house-01": "D000617",
+    "inc120-WA-house-02": "L000560",
+    "inc120-WA-house-03": "G000600",
+    "inc120-WA-house-05": "B001322",
+    "inc120-WA-house-06": "R000621",
+    "inc120-WA-house-07": "J000298",
+    "inc120-WA-house-08": "S001216",
+    "inc120-WA-house-09": "S000510",
+    "inc120-WA-house-10": "S001159",
+    "inc120-WA-senate-1": "C000127",
+    "inc120-WA-senate-3": "M001111",
+    "inc120-WI-house-02": "P000607",
+    "inc120-WI-house-04": "M001160",
+    "inc120-WI-house-05": "F000471",
+    "inc120-WI-house-06": "G000576",
+    "inc120-WI-house-08": "W000829",
+    "inc120-WI-senate-1": "B001230",
+    "inc120-WI-senate-3": "J000293",
+    "inc120-WV-house-01": "M001205",
+    "inc120-WV-house-02": "M001235",
+    "inc120-WV-senate-1": "J000312",
+    "inc120-WV-senate-2": "C001047",
+    "inc120-WY-senate-1": "B001261",
+    "inc120-WY-senate-2": "H001096"
   }
 }

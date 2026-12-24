@@ -71,6 +71,20 @@ export function photoForMember(member: { bioguide: string; fecIds: readonly stri
   return photoForId(member.bioguide) ?? member.fecIds.map((id) => photoForId(id)).find((row) => row != null) ?? null;
 }
 
+export function incomingPhotoKey(seat: { state: string; office: string; district: number | null; senateClass: number | null }): string {
+  if (seat.office === "senate") return `inc120-${seat.state}-senate-${seat.senateClass ?? 0}`;
+  return `inc120-${seat.state}-house-${String(seat.district ?? 0).padStart(2, "0")}`;
+}
+
+export function photoForIncomingSeat(seat: { name: string | null; status: string; bioguide: string | null; state: string; office: string; district: number | null; senateClass: number | null }): PhotoRecord | null {
+  if (!seat.name || seat.status === "pending") return null;
+  if (seat.bioguide) {
+    const byBio = photoForId(seat.bioguide);
+    if (byBio) return byBio;
+  }
+  return photoForId(incomingPhotoKey(seat));
+}
+
 export function photoForOffice(id: string, name: string): PhotoRecord | null {
   const row = recordFor(id);
   if (!row || !sameName(row.name, name) || !officeOk(id, row, name)) return null;

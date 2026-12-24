@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import sharp from "sharp";
 
@@ -76,10 +76,10 @@ export async function renderPortrait(buffer, key, quality = 72, cropOverride = n
 export function writePortrait(root, rendered) {
   const smallPath = join(root, "public", rendered.small);
   mkdirSync(dirname(smallPath), { recursive: true });
-  writeFileSync(smallPath, rendered.smallBuf);
+  if (!existsSync(smallPath)) writeFileSync(smallPath, rendered.smallBuf);
   if (rendered.src && rendered.fullBuf) {
     const fullPath = join(root, "public", rendered.src);
     mkdirSync(dirname(fullPath), { recursive: true });
-    writeFileSync(fullPath, rendered.fullBuf);
+    if (!existsSync(fullPath)) writeFileSync(fullPath, rendered.fullBuf);
   }
 }
