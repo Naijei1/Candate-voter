@@ -6,6 +6,7 @@ import { photoReviews, sameOfficeName } from "../src/lib/photos";
 const STATES = new Set(["AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA", "HI", "ID", "IL", "IN", "IA", "KS", "KY", "LA", "ME", "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY"]);
 const store = JSON.parse(readFileSync("data/candidate-photos.json", "utf8")) as {
   photos: Record<string, { name: string; state: string; identity: { method: string; bioguide?: string; fecIds?: string[]; officeIds?: string[]; wikidata?: string; evidence: string[] } }>;
+  aliases: Record<string, string>;
 };
 const holders = JSON.parse(readFileSync("data/us-congressional-officeholders.json", "utf8")) as Array<{ bioguide: string; state: string; fecIds: string[] }> | { members: Array<{ bioguide: string; state: string; fecIds: string[] }> };
 const members = Array.isArray(holders) ? holders : holders.members;
@@ -32,16 +33,14 @@ test("photo identity evidence matches the recorded method", () => {
         ok(identity.evidence.includes(`bioguide:${key}`), key);
         ok(/^[A-Z][0-9]{6}$/.test(identity.bioguide ?? ""), key);
         const fecIds = identity.fecIds ?? [];
-        let matched = 0;
         for (const id of fecIds) {
           ok(FEC_ID.test(id), `${key} ${id}`);
           equal(id.slice(2, 4), photo.state, `${key} ${id}`);
           const campaign = campaignById.get(id);
           if (!campaign) continue;
           equal(campaign.state, photo.state, `${key} ${id}`);
-          matched += 1;
         }
-        if (fecIds.length > 0) ok(matched > 0 || identity.evidence.includes(`bioguide:${key}`), `${key} fec`);
+        if (fecIds.length > 0) ok(fecIds.some((id) => store.aliases[id] === key), `${key} fec`);
         equal(currentIds.has(key), false, key);
       }
     }
