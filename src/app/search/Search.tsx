@@ -39,7 +39,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
           {rows.length ? (
             <div className="flex flex-col rounded-none overflow-hidden">
               {rows.map((entry) => (
-                <Link data-block key={`${entry.g}-${entry.h}`} className="flex gap-4 items-center py-4" href={entry.h}>
+                <Link data-block key={`${entry.g}-${entry.h}-${entry.t}`} className="flex gap-4 items-center py-4" href={entry.h}>
                   <Lead entry={entry} />
                   <span className="grow">
                     <b><Marked text={entry.t} query={query} /></b>
