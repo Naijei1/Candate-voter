@@ -133,7 +133,7 @@ function approvedOwner(reviews, candidate, photo) {
   return review?.decision === "approve";
 }
 
-function ownerForCandidate(store, candidate, owner, reviews, exactClaim) {
+function ownerForCandidate(store, candidate, owner, reviews, exactClaim, wikidata) {
   if (!owner) return false;
   if (owner === candidate.candidateId || store.aliases[candidate.candidateId] === owner) return true;
   const photo = store.photos[owner];
@@ -143,7 +143,8 @@ function ownerForCandidate(store, candidate, owner, reviews, exactClaim) {
   if (approvedOwner(reviews, candidate, photo)) return true;
   if (!exactClaim || !exactHeld(photo)) return false;
   const held = { fecName: photo.identity?.fecName ?? photo.name, name: photo.name, state: photo.state };
-  return sameFoldedPerson(candidate, held) || sameSurnameState(candidate, held);
+  if (sameFoldedPerson(candidate, held)) return true;
+  return Boolean(wikidata && photo.identity?.wikidata === wikidata) && sameSurnameState(candidate, held);
 }
 
 function usedIndex(store) {
@@ -204,7 +205,7 @@ async function attachPhoto(root, http, store, candidate, file, identity, options
   const used = usedIndex(store);
   const owner = used.hashes.get(rendered.hash) ?? used.files.get(fileKey(file.pageUrl)) ?? (identity.wikidata ? used.wikidata.get(identity.wikidata) : null);
   if (owner && owner !== key) {
-    if (ownerForCandidate(store, candidate, owner, reviews, identity.method === "fec-id" || identity.method === "bioguide" || identity.method === "reviewed")) return { status: "alias", owner };
+    if (ownerForCandidate(store, candidate, owner, reviews, identity.method === "fec-id" || identity.method === "bioguide" || identity.method === "reviewed", identity.wikidata)) return { status: "alias", owner };
     return { status: "queue", reason: "another candidate claims this Wikidata item" };
   }
   if (!options.dryRun) writePortrait(root, rendered);
@@ -356,7 +357,7 @@ export async function syncFecIds(root, http, store, people, options = {}) {
     if (blocked.has(candidate.candidateId)) continue;
     const used = usedIndex(store);
     if (used.wikidata.has(hit.id) && used.wikidata.get(hit.id) !== candidate.candidateId && used.wikidata.get(hit.id) !== canonKey(store, candidate.candidateId)) {
-      if (ownerForCandidate(store, candidate, used.wikidata.get(hit.id), reviews, true)) {
+      if (ownerForCandidate(store, candidate, used.wikidata.get(hit.id), reviews, true, hit.id)) {
         store.aliases[candidate.candidateId] = used.wikidata.get(hit.id);
         continue;
       }
@@ -515,7 +516,7 @@ export async function syncNames(root, http, store, people, options = {}) {
     }
     const used = usedIndex(store);
     if (used.wikidata.has(entity.id) && used.wikidata.get(entity.id) !== candidate.candidateId && used.wikidata.get(entity.id) !== canonKey(store, candidate.candidateId)) {
-      if (ownerForCandidate(store, candidate, used.wikidata.get(entity.id), reviews, false)) {
+      if (ownerForCandidate(store, candidate, used.wikidata.get(entity.id), reviews, false, entity.id)) {
         store.aliases[candidate.candidateId] = used.wikidata.get(entity.id);
         continue;
       }

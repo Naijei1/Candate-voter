@@ -527,6 +527,32 @@ test("a names-stage file match does not alias onto a bioguide portrait", async (
   equal(result.queued.some((row: { candidateId: string; reason: string }) => row.candidateId === other.candidateId && row.reason === "another candidate claims this Wikidata item"), true);
 });
 
+test("same surname and state do not alias different Wikidata items that share an image", async () => {
+  const root = tempRoot();
+  const jane = { candidateId: "H6TX00001", fecName: "SMITH, JANE", state: "TX", office: "H", district: "01", receipts: 200000, inTotals: true };
+  const john = { candidateId: "H6TX00002", fecName: "SMITH, JOHN", state: "TX", office: "H", district: "02", receipts: 180000, inTotals: true };
+  const store: Store = { version: 1, photos: {}, aliases: {} };
+  const http = await fakeHttp({
+    ...legislators(),
+    "query.wikidata.org": {
+      results: {
+        bindings: [
+          { fec: { value: "H6TX00001" }, item: { value: "http://www.wikidata.org/entity/Q100" }, image: { value: "Shared.jpg" } },
+          { fec: { value: "H6TX00002" }, item: { value: "http://www.wikidata.org/entity/Q200" }, image: { value: "Shared.jpg" } },
+        ],
+      },
+    },
+    "commons.wikimedia.org": commonsPayload("File:Shared.jpg"),
+  }, await portraitBytes());
+  const result = await syncFecIds(root, http, store, { campaigns: [jane, john], extras: [] }, { reviews: {}, today: "2026-12-24" });
+  const owner = store.photos.H6TX00001 ? "H6TX00001" : "H6TX00002";
+  const other = owner === "H6TX00001" ? "H6TX00002" : "H6TX00001";
+  equal(Boolean(store.photos[owner]), true);
+  equal(store.aliases[other], undefined);
+  equal(store.photos[other], undefined);
+  equal(result.queued.some((row: { candidateId: string; reason: string }) => row.candidateId === other && row.reason === "another candidate claims this Wikidata item"), true);
+});
+
 test("incoming sync clears a stale seat alias when the winner changes", async () => {
   const root = tempRoot();
   const key = "inc120-KY-house-01";
