@@ -35,6 +35,10 @@ function outbound(html) {
   return [...html.matchAll(/<a\b[^>]*\bhref="((?:https?:)?\/\/[^"]*)"/g)].map((row) => row[1]);
 }
 
+function newTabs(html) {
+  return [...html.matchAll(/\btarget=(["'])_blank\1/g)].map((row) => row[0]);
+}
+
 let failed = 0;
 for (const path of pages) {
   const response = await fetch(new URL(path, origin), { headers: { "user-agent": "candate-voter-outbound" } });
@@ -43,10 +47,12 @@ for (const path of pages) {
     failed += 1;
     continue;
   }
-  const hrefs = outbound(await response.text());
-  process.stdout.write(`${path}: ${hrefs.length}\n`);
-  if (path !== "/sources" && hrefs.length) {
-    process.stderr.write(`${path}: ${hrefs.join(" ")}\n`);
+  const markup = await response.text();
+  const hrefs = outbound(markup);
+  const blanks = newTabs(markup);
+  process.stdout.write(`${path}: ${hrefs.length} outbound, ${blanks.length} new-tab\n`);
+  if (path !== "/sources" && (hrefs.length || blanks.length)) {
+    process.stderr.write(`${path}: ${[...hrefs, ...blanks].join(" ")}\n`);
     failed += 1;
   }
 }
