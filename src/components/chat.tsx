@@ -97,7 +97,7 @@ export function AskChat({ question = "", prompts, state, raceId, cycle, compact,
           if (!turn.markdown) return null;
           return (<article className="prose" key={turn.id}><MarkdownAnswer markdown={turn.markdown} sources={turn.sources} /><Sources sources={turn.sources} />
               {turn.suggestions && chips(turn.suggestions)}</article> ); })}</div>
-      <form className="flex min-w-0 flex-wrap gap-3 sm:flex-nowrap" onSubmit={event => { event.preventDefault(); send(chat.draft); }} aria-label="Ask THE VOTE">
+      <form className="ask-form flex min-w-0 flex-wrap gap-3 sm:flex-nowrap" onSubmit={event => { event.preventDefault(); send(chat.draft); }} aria-label="Ask THE VOTE">
         <div className="order-first min-w-0 basis-full sm:order-none sm:flex-1"><Input
             hideLabel label={place ? `Your question about ${place}` : "Your question"} ref={input} placeholder={turns.length ? "Ask a follow-up…" : "Ask about a race..."} maxLength={compact || raceId ? 300 : 2000} value={chat.draft} onChange={e => setDraft(e.target.value)} /></div>
         {pending

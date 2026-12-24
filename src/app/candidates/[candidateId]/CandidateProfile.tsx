@@ -41,7 +41,7 @@ export async function CandidateProfile({ person }: { person: NonNullable<ReturnT
             <ReportButton candidateId={person.id} className="frame-btn" />
           </div>
         </div>
-        {person.photo ? (<p className="credit frame-f">Photo: <TextLink href="/sources#credits">{person.photo.license.startsWith("CC") ? `${person.photo.credit}, ${person.photo.license}` : person.photo.credit}</TextLink></p>) : null}
+        {person.photo ? (<p className="frame-f muted"><TextLink href="/sources#credits">Photo credits</TextLink></p>) : null}
       </div>
       <nav className="jump flex items-center gap-3 md:flex-wrap mt-4 p-3 rounded-card jump-bar" aria-labelledby="jump-l">
         <span id="jump-l">On this page</span>
@@ -69,7 +69,7 @@ export async function CandidateProfile({ person }: { person: NonNullable<ReturnT
       </Section> <Section id="money" headingId="h-mo" title="Campaign money"> <div className="frame"><div className="fund"><FundingBlock name={person.name} row={person.funding} /></div></div>
         {person.funding?.status === "ok" ? (<p className="mt-3 flex flex-wrap gap-3"><Button variant="primary" href={`/finance/candidates/${person.id}`}><Icon name="money" size="sm" />See who funds {person.name}</Button></p>) : null} </Section> <div className="frame mt-8">
         {news.length > 0 ? (<Disclosure id="updates" card label={<>News ({news.length})</>}>
-            <div className="p-3"><ul className={nliteClasses}>{news.map((item) => (<li key={item.url}><span className="font-semibold">{item.title}</span><span className="flex flex-wrap gap-3 muted">{item.source} · {dayLabel(item.date)}</span>{item.races.length ? <span className="flex flex-wrap gap-3">{item.races.map((row) => <TextLink key={row.raceId} href={`/races/${row.raceId}`}>See {row.short}</TextLink>)}</span> : null}</li>))}</ul></div> </Disclosure>) : null}
+            <div className="p-3"><ul className={nliteClasses}>{news.map((item) => (<li key={item.url}><span className="font-semibold">{item.title}</span><span className="flex flex-wrap gap-3 muted">{item.source} · {dayLabel(item.date)}</span>{item.races.length ? <span className="flex flex-wrap gap-3">{item.races.map((row) => <TextLink className="tap" key={row.raceId} href={`/races/${row.raceId}`}>See {row.short}</TextLink>)}</span> : null}</li>))}</ul></div> </Disclosure>) : null}
         {record.profile.votes.length > 0 ? (<Disclosure id="record" card label={<>Voting record ({record.profile.votes.length})</>}><div className="p-3"><VoteRecord votes={record.profile.votes} /></div></Disclosure>) : null}
         {record.profile.endorsements.length > 0 ? (<Disclosure id="endorsements" card label={<>Endorsements ({record.profile.endorsements.length})</>}>
             <div className="p-3"><ul className={nliteClasses}>{record.profile.endorsements.map((row) => (<li key={`${row.text}-${row.sourceUrl}`}>{row.text}<span className="flex flex-wrap gap-3 muted"><SourceText href={row.sourceUrl}>{row.sourceName}</SourceText></span></li>))}</ul></div> </Disclosure>) : null}

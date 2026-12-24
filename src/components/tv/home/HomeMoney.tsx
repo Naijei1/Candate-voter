@@ -16,7 +16,7 @@ export function HomeMoney() { const totals = nationalMoney(); const ticker = nat
     { label: "Cash on hand", value: totals.cash, note: through ? `as of ${through}` : "latest reports" }, { label: "Campaigns reporting", value: totals.campaigns, note: through ? `through ${through}` : "latest reports" },
   ]; return (<section className="home-sec" id="money" aria-labelledby="h-money"> <div className="wrap"> <MotionGroup className="tk flex flex-wrap items-center gap-4 mb-8 card">
         <p className="inline-flex items-center gap-2 flex-none p-3 font-semibold">FEC campaign money</p>
-        <div className="belt overflow-hidden min-w-0 flex-1" style={{ ["--n" as string]: ticker.length }} tabIndex={0} role="region" aria-label="Campaign money by candidate"> <div className="belt-track flex w-max">
+        <div className="belt min-w-0 flex-1" style={{ ["--n" as string]: ticker.length }} tabIndex={0} role="region" aria-label="Campaign money by candidate"> <div className="belt-track flex w-max">
             {[false, true].map((copy) => (<ul key={String(copy)} className="belt-set flex gap-8 pr-8" role="list" aria-hidden={copy || undefined} inert={copy || undefined}>{ticker.map((item) => (<Tick key={item.key} item={item} />))}</ul>))}</div></div>
       </MotionGroup>
         <SectionLead id="h-money" title="Where the money comes from" more={{ href: section("money").href, label: "See every campaign" }}>What 2026 U.S. Senate and House campaigns reported to the Federal Election Commission.</SectionLead>

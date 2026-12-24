@@ -16,7 +16,7 @@ type Row = { key: string; bioguide: string; name: string; party: string; line: s
 function Person({ row }: { row: Row }) {
   return (
     <li className="oh-card flex gap-4 items-start p-4 card">
-      <PersonPortrait name={row.name} photo={row.photo} credit />
+      <PersonPortrait name={row.name} photo={row.photo} />
       <div className="flex flex-col gap-1 items-start min-w-0">
         <b>{row.name}</b>
         <PartyTag party={partyInfo(row.party)} size="sm" />

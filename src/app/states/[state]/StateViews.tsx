@@ -25,7 +25,7 @@ function StateFacts({ state }: { state: FederalStateConfig }) {
         <div id="governor">
           <dt>Governor</dt>
           <dd>
-            <div className="inline-flex items-start gap-3"><PersonPortrait name={known.name} photo={photoForOffice(`gov-${state.code}`, known.name)} credit /><div><b>{known.name}</b> ({known.party})
+            <div className="inline-flex items-start gap-3"><PersonPortrait name={known.name} photo={photoForOffice(`gov-${state.code}`, known.name)} /><div><b>{known.name}</b> ({known.party})
             {since ? `, in office since ${dayLabel(since)}` : ""}.
             <span className="st-src">
               Source:{" "}
@@ -74,7 +74,7 @@ export function CoveredState({ state }: { state: FullStateConfig; }) {
       <section className={sectionClasses} id="dates" aria-labelledby="h-dates"> <SectionHead id="h-dates" title={<>Key dates</>} />
         <ol>{rows.map((row) => (<li key={row.label} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-2.5 border-b border-white/[0.06]"><time className="font-medium text-(--ink)" dateTime={row.date}>{longDayLabel(row.date)}</time><span className="text-(--ink-2)">{row.label}</span></li>))}</ol> <SourceFooter> Source:{" "}
           {[...new Map(rows.map((row) => [row.sourceUrl, row])).values()].map((row, index) => (<span key={row.sourceUrl}>{index ? "; " : ""}<SourceText href={row.sourceUrl}>{row.sourceName === "KY State Board of Elections" ? `${row.sourceName} calendar` : row.sourceName}</SourceText></span>))}</SourceFooter>
-      </section> <CoveredRecords state={state} /> <p className={pageFClasses}><ReportButton><Icon name="flag" size="sm" />Report an error</ReportButton><TextLink href="/sources#coverage">Coverage status</TextLink></p></div> </>); }
+      </section> <CoveredRecords state={state} /> <p className={pageFClasses}><ReportButton><Icon name="flag" size="sm" />Report an error</ReportButton><TextLink href="/sources#credits">Photo credits</TextLink><TextLink href="/sources#coverage">Coverage status</TextLink></p></div> </>); }
 export async function FederalState({ state, records: given }: { state: FederalStateConfig; records?: FederalRecords }) {
   const code = state.code; const name = state.name; const outline = outlineMap(code); const delegation = delegationFor(code); const records = given ?? await federalRecordsFor(state);
   const local = localOffices(code); const news = newsDirectory(code); const offices = (local?.offices ?? []).filter((office) => !office.onlyCounty); return (<> <div className={`${wrapperClasses} page-root`}>
@@ -98,5 +98,5 @@ export async function FederalState({ state, records: given }: { state: FederalSt
         return (<li key={category.id}><h3>{category.label}</h3><p>{rows.map((office) => office.name).join(" · ")}</p></li>);
       })} </ul>) : (<p>The local office list for {name} is missing from our records.</p>)}
       <NextNote>The certified {name} ballot from the state election office, and county clerk ballots with everyone running.</NextNote> </section> <LocalGovernmentsSection code={code} stateName={name} /> {news ? (<div id="news"><NewsSources directory={news} /></div>) : null}
-    <p className={pageFClasses}><ReportButton><Icon name="flag" size="sm" />Report an error</ReportButton><TextLink href="/sources#coverage">Coverage status</TextLink></p></div> </>); }
+    <p className={pageFClasses}><ReportButton><Icon name="flag" size="sm" />Report an error</ReportButton><TextLink href="/sources#credits">Photo credits</TextLink><TextLink href="/sources#coverage">Coverage status</TextLink></p></div> </>); }
  const pageFClasses = "page-f";

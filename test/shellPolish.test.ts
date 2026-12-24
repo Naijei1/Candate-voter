@@ -165,7 +165,10 @@ test("footer has column headings and an unbroken credit line", () => {
   const layout = source("components/layout.tsx");
   match(layout, /className="foot-h">Sections<\/h2>/);
   match(layout, /className="foot-h">Trust &amp; help<\/h2>/);
-  match(layout, /<time dateTime=\{DATA_CHECKED\}>/);
+  match(layout, /<time dateTime=\{dates\.congress\}>/);
+  match(layout, /Congress checked/);
+  match(layout, /Governors checked/);
+  match(layout, /Campaign money through/);
   match(css, /\.credit span\{white-space:nowrap\}/);
 });
 

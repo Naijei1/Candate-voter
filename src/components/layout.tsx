@@ -1,9 +1,8 @@
 import { AccountMenu } from "@/components/auth"; import { Toast } from "@/components/tv/client/Follow";
 import { AlertsButton, DrawerNav, MobileNavigation, NavigationDrawer, PrimaryNav, ScrollFlag } from "./browser"; import { HeaderSearch } from "./search/HeaderSearch"; import { ReportButton, ReportDialog } from "@/components/tv/client/Report";
 import { Button, Crumb, Crumbs, NavigationLink as Link, TextLink } from "@/components/ui";
-import { CYCLE, dayLabel, SECTIONS, menuLabel } from "@/lib/model"; import { quickJumps } from "@/lib/search/jumps";
+import { CYCLE, dayLabel, SECTIONS, menuLabel } from "@/lib/model"; import { dataFreshness } from "@/lib/freshness"; import { quickJumps } from "@/lib/search/jumps";
 import { Key, ReactNode } from "react"; export { MobileNavigation }; export { GoatCounter, ServiceWorker } from "./browser";
-const DATA_CHECKED = "2026-11-22";
 
 function Brand() { return (<Link data-block className="brand" href="/" aria-label="THE VOTE, home">
       <span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="m12 4.2 2.3 4.8 5.2.7-3.8 3.7.9 5.2L12 16.1l-4.6 2.5.9-5.2-3.8-3.7 5.2-.7z" /></svg></span>
@@ -17,11 +16,12 @@ export function SiteHeader() {
   </>); }
 
 export function SiteFooter() {
+  const dates = dataFreshness();
   return (<><footer className="foot"><div className="wrap"><div className="intro"><Brand /><p>Members of Congress, FEC filings and local offices in all 50 states.</p><Button href="/ballot" variant="secondary">Find my races</Button></div>
-          <nav className="foot-col" aria-label="Footer sections" aria-labelledby="ft-sec"><h2 id="ft-sec" className="foot-h">Sections</h2><div className="directory">{SECTIONS.map((item) => (<Link data-block key={item.id} href={item.href}>{item.label}{menuLabel(item) !== item.label && <span className="soon">· Coming next</span>}</Link>))}</div></nav><div className="foot-col"><h2 id="ft-help" className="foot-h">Trust &amp; help</h2><ul className="directory" aria-labelledby="ft-help">
+          <nav className="foot-col" aria-label="Footer sections" aria-labelledby="ft-sec"><h2 id="ft-sec" className="foot-h">Sections</h2><div className="directory">{SECTIONS.map((item) => (<Link data-block className="tap" key={item.id} href={item.href}>{item.label}{menuLabel(item) !== item.label && <span className="soon">· Coming next</span>}</Link>))}</div></nav><div className="foot-col"><h2 id="ft-help" className="foot-h">Trust &amp; help</h2><ul className="directory" aria-labelledby="ft-help">
             {["Sources", "Report an error", "Accessibility", "Privacy", "Terms", "Contact"].map(label => (
-              <li key={label}>{label === "Report an error" ? <ReportButton>{label}</ReportButton> : <TextLink href={`/${label.toLowerCase()}`}>{label}</TextLink>}</li>))}</ul></div>
-          <p className="credit"><span>THE VOTE, {CYCLE} elections.</span> <span>Data last checked <time dateTime={DATA_CHECKED}>{dayLabel(DATA_CHECKED)}</time>.</span></p></div></footer><ReportDialog /><Toast /></>); }
+              <li key={label}>{label === "Report an error" ? <ReportButton className="tap">{label}</ReportButton> : <TextLink className="tap" href={`/${label.toLowerCase()}`}>{label}</TextLink>}</li>))}</ul></div>
+          <p className="credit"><span>THE VOTE, {CYCLE} elections.</span> <span>Congress checked <time dateTime={dates.congress}>{dayLabel(dates.congress)}</time>.</span> <span>Governors checked <time dateTime={dates.governors}>{dayLabel(dates.governors)}</time>.</span> <span>Campaign money through <time dateTime={dates.money}>{dayLabel(dates.money)}</time>.</span></p></div></footer><ReportDialog /><Toast /></>); }
 
 export const sectionClasses = "sec";
 

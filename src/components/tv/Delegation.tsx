@@ -44,7 +44,7 @@ export function MemberCard({ member, decor, feature, raised }: { member: Congres
       ) : (
         <div className="frame-b dm-body">
           <div className="dm-head">
-            <PersonPortrait name={member.name} photo={photo} credit width={64} height={80} />
+            <PersonPortrait name={member.name} photo={photo} width={64} height={80} />
             <Name className="dm-name">{member.name}</Name>
             <PartyTag party={partyInfo(member.party)} size="sm" />
           </div>

@@ -18,14 +18,14 @@ export function Face({ person, size, eager }: { person: Pick<PersonView, "name" 
 export type Crumb = { href?: string; label: string; yours?: boolean };
 export function Crumbs({ items }: { items: Crumb[] }) {
   const parent = [...items].reverse().find((item, index) => index > 0 && item.href); return (<nav className="crumbs" aria-label="Breadcrumb">
-      {parent?.yours ? (<YoursLink className="crumb-up sm:hidden">← {parent.label}</YoursLink>
-      ) : parent?.href ? (<NavigationLink className="crumb-up sm:hidden" href={parent.href}>
+      {parent?.yours ? (<YoursLink className="crumb-up tap sm:hidden">← {parent.label}</YoursLink>
+      ) : parent?.href ? (<NavigationLink className="crumb-up tap sm:hidden" href={parent.href}>
           ← {parent.label}</NavigationLink> ) : null}
       <span className="hidden flex-wrap items-center gap-1 sm:flex">{items.map((item, index) => (<Fragment key={`${item.label}-${index}`}>
           {index > 0 ? (<span className="sep" aria-hidden="true">
               /</span> ) : null}
-          {index === items.length - 1 || !item.href ? (<span aria-current="page">{item.label}</span> ) : item.yours ? (<YoursLink>{item.label}</YoursLink>
-          ) : (<TextLink href={item.href}>{item.label}</TextLink> )}</Fragment> ))}</span></nav> ); }
+          {index === items.length - 1 || !item.href ? (<span aria-current="page">{item.label}</span> ) : item.yours ? (<YoursLink className="tap">{item.label}</YoursLink>
+          ) : (<TextLink className="tap" href={item.href}>{item.label}</TextLink> )}</Fragment> ))}</span></nav> ); }
 export function Empty({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) { return (<div className="empty"><p className="empty-t">{title}</p>{children}
       {action}</div> ); }
 export function NextNote({ children, className }: { children: ReactNode; className?: string }) { return (<p className={`next-note${className ? ` ${className}` : ""}`}>
@@ -128,7 +128,7 @@ export function DropdownMenu({ label, trigger, size, triggerLabel, triggerVarian
 export type ChipProps = { children: ReactNode; active?: boolean; count?: number; icon?: IconName; href?: string; onClick?: () => void; onRemove?: () => void; removeLabel?: string; size?: "sm" | "md"; disabled?: boolean; };
 export function Chip({ children, active, count, icon, href, onRemove, removeLabel, size = "sm", className, ...props }: ChipProps & { className?: string; }) {
   const body = <>{children}{count != null && <span className="ui-chip-n">{count}</span>}</>;
-  const common = { ...props, size, leadingIcon: icon, className: cx("ui-chip", className) };
+  const common = { ...props, size, leadingIcon: icon, className: cx("ui-chip", "tap", className) };
   return <>{href ? <Button {...common} href={href}
     aria-current={active ? "page" : undefined}>{body}</Button> : <Button {...common} aria-pressed={active}>{body}</Button>}{onRemove && <Button variant="icon" size="sm" disabled={props.disabled} leadingIcon="close" aria-label={removeLabel ?? (typeof children === "string" ? "Remove " + children : "Remove")}
     onClick={onRemove} />}</>; }

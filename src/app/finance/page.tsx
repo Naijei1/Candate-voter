@@ -14,7 +14,7 @@ function TopList({ rows }: { rows: NationalCampaign[] }) {
     <ul className="ruled-l" role="list">
       {rows.map((row) => (
         <li key={row.candidateId}>
-          <TextLink href={campaignHref(row)}>{campaignDisplayName(row)}</TextLink>
+          <TextLink className="tap" href={campaignHref(row)}>{campaignDisplayName(row)}</TextLink>
           <span className="muted whitespace-nowrap"> · {stateName(row.state)} · {shortMoney(row.receipts)}</span>
         </li>
       ))}

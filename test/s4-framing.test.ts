@@ -90,7 +90,7 @@ test("frames the candidate page", () => {
   match(profile, /className="prof-acts"/);
   match(profile, /<span>No photo<\/span>/);
   match(profile, /className="pph-none"/);
-  match(profile, /className="credit frame-f"/);
+  match(profile, /href="\/sources#credits">Photo credits<\/TextLink>/);
   match(profile, /className="frame-btn"/);
 });
 
@@ -135,7 +135,7 @@ test("keeps shared contracts unchanged", () => {
 test("candidate with a photo keeps the credit footer", async () => {
   const out = await page(pages[0][1], pages[0][2]);
   match(out, /class="frame prof mt-6"/);
-  match(out, /class="credit frame-f"/);
+  match(out, /href="\/sources#credits">Photo credits<\/a>/);
   match(out, /Portrait of Andy Barr/);
   match(out, /href="#updates"/);
   match(out, /id="updates"/);
@@ -146,7 +146,7 @@ test("candidate without a photo shows initials and no credit footer", async () =
   match(out, /class="pph-none"/);
   match(out, /class="pph-ini"/);
   match(out, />No photo</);
-  doesNotMatch(out, /class="credit frame-f"/);
+  doesNotMatch(out, /href="\/sources#credits">Photo credits<\/a>/);
   doesNotMatch(out, /Portrait of Christopher Campbell/);
 });
 

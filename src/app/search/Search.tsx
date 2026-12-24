@@ -64,7 +64,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
                 {news.map((item) => (
                   <li className="py-3 border-b border-line" key={item.url}>
                     <p className="font-semibold">{item.title}</p>
-                    <p className="flex flex-wrap gap-3 muted"><span>{item.source}</span><span>{dayLabel(item.date)}</span>{item.races.map((race) => <TextLink key={race.raceId} href={`/races/${race.raceId}`}>See {race.short}</TextLink>)}</p>
+                    <p className="flex flex-wrap gap-3 muted"><span>{item.source}</span><span>{dayLabel(item.date)}</span>{item.races.map((race) => <TextLink className="tap" key={race.raceId} href={`/races/${race.raceId}`}>See {race.short}</TextLink>)}</p>
                   </li>
                 ))}
               </ul>

@@ -23,15 +23,15 @@ export default function OfficeholdersPage() {
         <StatePick to="delegation" label="State" />
       </Section>
       <Section grouped headingId="h-gov" title="Governors">
-        <ul className="grid gap-4" role="list">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="list">
           {rows.map((row) => (
             <li key={row.state} className="oh-card flex gap-4 items-start p-4 card">
-              {hasGovernorRecord(row) ? <PersonPortrait name={row.name} photo={photoForOffice(`gov-${row.state}`, row.name)} credit /> : null}
+              {hasGovernorRecord(row) ? <PersonPortrait name={row.name} photo={photoForOffice(`gov-${row.state}`, row.name)} /> : null}
               <div className="flex flex-col gap-1 items-start min-w-0">
                 <b>{hasGovernorRecord(row) ? row.name : "Governor record missing"}</b>
                 {hasGovernorRecord(row) ? <PartyTag party={partyInfo(row.party)} size="sm" /> : null}
                 <p>{row.stateName}</p>
-                <TextLink href={`/states/${row.state.toLowerCase()}`}>See {row.stateName}</TextLink>
+                <TextLink className="tap" href={`/states/${row.state.toLowerCase()}`}>See {row.stateName}</TextLink>
               </div>
             </li>
           ))}

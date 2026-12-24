@@ -1,4 +1,4 @@
-import { Chip, TextLink } from "@/components/ui";
+import { Chip, NavigationLink as Link } from "@/components/ui";
 import { type StateSection } from "@/components/tv/StateExplorer";
 import { enabledStates } from "@/lib/model";
 import { expectedContests } from "@/lib/stateContests";
@@ -31,12 +31,13 @@ function directoryHref(slug: string, code: string, to?: StateSection) {
 export function StateDirectory({ to }: { to?: StateSection }) {
   const states = enabledStates().slice().sort((a, b) => a.name.localeCompare(b.name, "en"));
   return (
-    <ul className="flex flex-wrap gap-3 p-0 my-4" role="list">
+    <ul className="state-grid" role="list">
       {states.map((state) => (
         <li key={state.code}>
-          <TextLink href={directoryHref(state.slug, state.code, to)}>
-            {state.name} · {state.houseDistricts} House {state.houseDistricts === 1 ? "seat" : "seats"}
-          </TextLink>
+          <Link data-block className="state-cell tap" href={directoryHref(state.slug, state.code, to)}>
+            <span>{state.name}</span>
+            <span className="muted">{state.houseDistricts} House {state.houseDistricts === 1 ? "seat" : "seats"}</span>
+          </Link>
         </li>
       ))}
     </ul>
