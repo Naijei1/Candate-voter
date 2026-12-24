@@ -138,7 +138,8 @@ test("compare lists valid Kentucky side-by-side links", async () => {
   const out = await page(() => import("../src/app/compare/page"));
   match(out, /Kentucky candidates, side by side/);
   match(out, /href="\/races\/2026-senate-KY\/compare"/);
-  match(out, /U\.S\. Senate · Andy Barr and Charles Booker/);
+  match(out, /U\.S\. Senate/);
+  match(out, /Andy Barr and Charles Booker/);
   match(out, /See races/);
   match(out, /Each link opens the race page/);
   doesNotMatch(out, /href="\/races\/2026-senate-NY\/compare"/);

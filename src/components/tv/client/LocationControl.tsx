@@ -1,5 +1,5 @@
 "use client";
-import { Button, Input, Select } from "@/components/ui";
+import { Button, Icon, Input, Select } from "@/components/ui";
 import { connectedCopy, PLACE_COPY, type AskPlace } from "@/lib/askPlace";
 import { isStateCode, stateOptions } from "@/lib/client";
 import type { PlaceController } from "@/lib/usePlace";
@@ -13,8 +13,8 @@ export function LocationIdle() {
       <div className="ask-place-bar">
         <p className="ask-place-hint">{PLACE_COPY.idle}</p>
         <div className="ask-place-actions">
-          <Button variant="primary" type="button">{PLACE_COPY.locate}</Button>
-          <Button variant="ghost" type="button">{PLACE_COPY.another}</Button>
+          <Button variant="secondary" size="sm" type="button" leadingIcon="pin">{PLACE_COPY.locate}</Button>
+          <Button variant="ghost" size="sm" type="button">{PLACE_COPY.another}</Button>
         </div>
       </div>
     </div>
@@ -59,20 +59,22 @@ export function LocationControl({ place }: { place: PlaceController }) {
       <div className="ask-place-bar">
         {connected ? (
           <>
-            <p className="ask-place-status" tabIndex={-1} ref={place.statusRef}>{connectedCopy(connected, place.approximate)}</p>
+            <p className="ask-place-status" tabIndex={-1} ref={place.statusRef}>
+              <Icon name="pin" size="sm" /><span>{connectedCopy(connected, place.approximate)}</span>
+            </p>
             <div className="ask-place-actions">
-              <Button variant="secondary" type="button" {...toggle}>{PLACE_COPY.change}</Button>
-              <Button variant="ghost" type="button" onClick={place.disconnect}>{PLACE_COPY.disconnect}</Button>
+              <Button variant="ghost" size="sm" type="button" {...toggle}>{PLACE_COPY.change}</Button>
+              <Button variant="ghost" size="sm" type="button" onClick={place.disconnect}>{PLACE_COPY.disconnect}</Button>
             </div>
           </>
         ) : (
           <>
             <p className="ask-place-hint">{PLACE_COPY.idle}</p>
             <div className="ask-place-actions">
-              <Button variant="primary" type="button" ref={place.locateRef} loading={place.locating} aria-busy={place.locating || undefined} onClick={() => void place.locate()}>
+              <Button variant="secondary" size="sm" type="button" ref={place.locateRef} loading={place.locating} aria-busy={place.locating || undefined} leadingIcon={place.locating ? undefined : "pin"} onClick={() => void place.locate()}>
                 {place.locating ? PLACE_COPY.locating : PLACE_COPY.locate}
               </Button>
-              <Button variant="ghost" type="button" {...toggle}>{PLACE_COPY.another}</Button>
+              <Button variant="ghost" size="sm" type="button" {...toggle}>{PLACE_COPY.another}</Button>
             </div>
           </>
         )}

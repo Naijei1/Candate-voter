@@ -1,4 +1,4 @@
-import { Chip, NavigationLink as Link } from "@/components/ui";
+import { Icon, NavigationLink as Link } from "@/components/ui";
 import { type StateSection } from "@/components/tv/StateExplorer";
 import { enabledStates } from "@/lib/model";
 import { expectedContests } from "@/lib/stateContests";
@@ -12,10 +12,10 @@ export function senateContests() {
 export function SenateRaces() {
   const races = senateContests();
   return (
-    <ul className="flex flex-wrap gap-3 p-0 my-4" role="list">
+    <ul className="state-grid" role="list">
       {races.map((race) => (
         <li key={race.raceId}>
-          <Chip href={`/races/${race.raceId}`}>{race.name}</Chip>
+          <Link data-block className="state-cell senate-cell" href={`/races/${race.raceId}`}><span>{race.name}</span><Icon name="right" size="xs" /></Link>
         </li>
       ))}
     </ul>

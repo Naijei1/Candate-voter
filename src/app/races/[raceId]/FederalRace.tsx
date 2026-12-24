@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { Button, TextLink } from "@/components/ui";
+import { ActionLink } from "@/components/tv/ActionLink";
 import { PageShell, SourceFooter } from "@/components/layout";
 import { AskChat } from "@/components/chat";
 import { MemberCard } from "@/components/tv/Delegation";
@@ -87,7 +88,7 @@ export function FederalRaceView({ raceId, state, found, holders, now }: { raceId
             {holders.length ? <div className={holders.length > 1 ? "grid gap-4" : undefined}>{holders.map((member) => (
               <MemberCard key={member.bioguide} member={member} feature raised={campaignReceipts(member.fecIds, moneyRace)} />
             ))}</div> : <p>{emptyHolderCopy(now)}</p>}
-            <p className="mt-3"><TextLink className="inline-flex items-center min-h-[44px]" href={`${statePath(state)}#delegation`}>{state.name} in Congress</TextLink></p>
+            <ActionLink className="act--fit mt-3" icon="building" href={`${statePath(state)}#delegation`}>{state.name} in Congress</ActionLink>
           </section>
           <section className="mt-8" aria-labelledby="h-filers">
             <div className="sec-head">

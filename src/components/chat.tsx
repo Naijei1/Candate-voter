@@ -1,7 +1,8 @@
 "use client";
-import { SourceText } from "@/components/tv/SourceText"; import { Button, Chip, Input, NavigationLink as Link, TextLink } from "@/components/ui";
+import { SourceText } from "@/components/tv/SourceText"; import { Button, Chip, Icon, Input, NavigationLink as Link, TextLink } from "@/components/ui";
 import { type History, saveSession, applyAskBinding, empty, readSession, useSend } from "@/lib/chat-hooks";
 import { type ChatContextInput, type ChatSource, type InlineNode, askHistoryKey, citationLink, displayText, errorCopy, parseMarkdown, readZip, resolveEntities, basePathFromEnv, stateMentionedIn } from "@/lib/client";
+import { attachCitations } from "@/lib/chat-citations";
 import { chatPlaceContext, type AskPlace } from "@/lib/askPlace";
 import React, { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 export function useChat(persist = true) {
@@ -25,7 +26,7 @@ export function useChat(persist = true) {
 export function MarkdownAnswer({ markdown, sources = [] }: { markdown: string; sources?: ChatSource[] }) {
   const [origin, setOrigin] = useState<string>();
   useEffect(() => setOrigin(window.location.origin), []);
-  const blocks = parseMarkdown(displayText(markdown), { origin, basePath: basePathFromEnv() });
+  const blocks = attachCitations(parseMarkdown(displayText(markdown), { origin, basePath: basePathFromEnv() }), sources);
   if (blocks.length === 0) return null;
   return (<div className="space-y-2">{blocks.map((block, index) => {
         if (block.type === "h") {
@@ -50,14 +51,24 @@ function Inlines({ nodes, sources }: { nodes: InlineNode[]; sources: ChatSource[
 
 function Sources({ sources }: { sources: ChatSource[]; }) {
   if (!sources.length) return null;
-  return (<details><summary className="min-h-11 cursor-pointer py-3">Sources</summary><ul>{sources.map((source, i) => (<li key={source.url}>[S{i + 1}]{" "}
-            {source.url.startsWith("/")
-              ? <TextLink href={source.url}>{source.title}</TextLink>
-              : <SourceText href={source.url}>{source.title}</SourceText>}</li> ))}</ul></details> ); }
+  return (<details className="cites"><summary>Sources<span className="cites-n">{sources.length}</span></summary>
+    <ul>{sources.map((source, i) =>
+      (<li key={source.url}><span className="cites-i">[S{i + 1}]</span>
+        {source.url.startsWith("/")
+          ? <TextLink href={source.url}>{source.title}</TextLink>
+          : <SourceText href={source.url}>{source.title}</SourceText>}</li>))}</ul></details> ); }
+function Prompts({ label, items, disabled, onPick }: { label: string; items: string[]; disabled: boolean; onPick: (text: string) => void }) {
+  if (!items.length) return null;
+  return (<div className="prompts-w" role="group" aria-label={label}>
+    <p className="chat-label" aria-hidden="true">{label}</p>
+    <div className="prompts">{items.map(text => (
+      <Chip key={text} className="prompt" disabled={disabled} onClick={() => onPick(text)}><span>{text}</span><Icon name="arrow" size="xs" /></Chip>))}</div>
+  </div>);
+}
 type AskChatProps = { question?: string; compact?: boolean; raceId?: string; cycle?: number; place?: string; prompts: string[]; state?: string; savedPlace?: AskPlace | null; header?: ReactNode; };
 export function applyAskQuestion(question: string, turnCount: number, setDraft: (text: string) => void, submit: (text: string) => void) { if (!question.trim()) return; if (turnCount) setDraft(question); else submit(question); }
 export function AskChat({ question = "", prompts, state, raceId, cycle, compact, place, savedPlace, header }: AskChatProps) {
-  const chat = useChat(!compact && !raceId); const input = useRef<HTMLInputElement>(null);
+  const chat = useChat(!compact && !raceId); const input = useRef<HTMLInputElement>(null); const log = useRef<HTMLDivElement>(null);
   const handled = useRef(""); const { syncBinding, ready, setDraft, send: submit, pending, turns, clearResolved, cancel } = chat;
   const located = savedPlace !== undefined;
   useEffect(() => syncBinding(askHistoryKey({ state: located ? undefined : state, raceId, cycle })), [syncBinding, state, raceId, cycle, located]);
@@ -81,25 +92,33 @@ export function AskChat({ question = "", prompts, state, raceId, cycle, compact,
     if (!ready || pending || handled.current === question) return; handled.current = question;
     applyAskQuestion(question, turns.length, setDraft, text => void submit(text, contextFor(text)));
   }, [ready, pending, question, turns.length, setDraft, submit, contextFor]);
-  function send(text: string) { if (chat.pending || !text.trim() || !input.current?.form?.reportValidity()) return; void chat.send(text, contextFor(text)); input.current.focus(); }
+  function send(text: string) { if (chat.pending || !text.trim() || !input.current?.form?.reportValidity()) return; void chat.send(text, contextFor(text)); input.current.focus();
+    if (turns.length && matchMedia("(max-width:760px)").matches)
+      requestAnimationFrame(() => log.current?.querySelector(".chat-q:nth-last-child(2)")?.scrollIntoView({ block: "start" })); }
   const last = turns.at(-1); const retryAt = last && "retryAt" in last ? last.retryAt ?? 0 : 0; const [now, setNow] = useState(Date.now);
   useEffect(() => { if (retryAt <= now) return; const timer = setTimeout(() => setNow(Date.now()), Math.max(0, retryAt - Date.now())); return () => clearTimeout(timer); }, [retryAt, now]);
   const previous = turns.at(-2); const lastQuestion = previous?.role === "user" ? previous.text : "";
-  function chips(items: string[]) { return (<div className="mt-4 flex flex-wrap gap-2">{items.map(text => (<Chip key={text} disabled={chat.pending} onClick={() => send(text)}>
-            {text}</Chip> ))}</div> ); }
-  return (<div className="card composer">{header}{raceId && <h2 className="text-lg">Ask about this race</h2>}
-      <div aria-live="polite" className="my-3 grid min-w-0 gap-3 empty:hidden">{chat.turns.map((turn, index) => {
-          if (turn.role === "user") return <p key={turn.id} className="question">{turn.text}</p>;
-          if (turn.status === "loading") return <p key={turn.id}>Looking up records…</p>;
-          if (turn.status === "error") { return (<div key={turn.id}>{errorCopy(turn.kind, turn.retryAfterSeconds)}
-                {turn.kind !== "bad_request" && index === chat.turns.length - 1 && (
-                  <Chip disabled={retryAt > now} onClick={() => void chat.retry(contextFor(lastQuestion))}>Retry</Chip> )}</div> ); }
-          if (!turn.markdown) return null;
-          return (<article className="prose" key={turn.id}><MarkdownAnswer markdown={turn.markdown} sources={turn.sources} /><Sources sources={turn.sources} />
-              {turn.suggestions && chips(turn.suggestions)}</article> ); })}</div>
-      <form className="ask-form flex min-w-0 flex-wrap gap-3 sm:flex-nowrap" onSubmit={event => { event.preventDefault(); send(chat.draft); }} aria-label="Ask THE VOTE">
-        <div className="order-first min-w-0 basis-full sm:order-none sm:flex-1"><Input
+  const answered = last?.role === "assistant" && last.status !== "loading" && last.status !== "error" ? last : undefined;
+  const asks = turns.length ? answered?.suggestions ?? [] : prompts;
+  return (<div className="composer chat">
+    {header}
+    {raceId && <div className="chat-head"><Icon name="ask" size="sm" /><h2>Ask about this race</h2></div>}
+    <div ref={log} aria-live="polite" className="chat-log">{turns.map((turn, index) => {
+        if (turn.role === "user") return <p key={turn.id} className="chat-q"><span className="sr">You asked: </span>{turn.text}</p>;
+        if (turn.status === "loading") return <p key={turn.id} className="chat-wait"><span className="ui-spinner" aria-hidden="true" />Looking up records…</p>;
+        if (turn.status === "error") { return (<div key={turn.id} className="chat-err"><Icon name="warn" size="sm" /><div>{errorCopy(turn.kind, turn.retryAfterSeconds)}
+              {turn.kind !== "bad_request" && index === chat.turns.length - 1 && (
+                <Chip icon="retry" disabled={retryAt > now} onClick={() => void chat.retry(contextFor(lastQuestion))}>Retry</Chip> )}</div></div> ); }
+        if (!turn.markdown) return null;
+        return (<article className="prose chat-a" key={turn.id}><MarkdownAnswer markdown={turn.markdown} sources={turn.sources} /><Sources sources={turn.sources} /></article> ); })}</div>
+    <Prompts label={turns.length ? "Keep asking" : "Try asking"} items={asks} disabled={pending} onPick={send} />
+    <form className="ask-form min-w-0" aria-label="Ask THE VOTE" onSubmit={event => { event.preventDefault(); send(chat.draft); }}>
+      <div className="ask-bar">
+        <div className="min-w-0 flex-1"><Input
             hideLabel label={place ? `Your question about ${place}` : "Your question"} ref={input} placeholder={turns.length ? "Ask a follow-up…" : "Ask about a race..."} maxLength={compact || raceId ? 300 : 2000} value={chat.draft} onChange={e => setDraft(e.target.value)} /></div>
         {pending
-          ? <Button className="flex-1 sm:flex-none" variant="primary" onClick={chat.cancel}>Cancel</Button>
-          : <Button className="flex-1 sm:flex-none" variant="primary" type="submit">Ask</Button>}</form>{!turns.length && chips(prompts)}</div> ); }
+          ? <Button key="cancel" className="ask-send" variant="secondary" aria-label="Cancel" leadingIcon="close" onClick={chat.cancel} />
+          : <Button key="ask" className="ask-send" variant="primary" type="submit" aria-label="Ask" leadingIcon="send" />}
+      </div>
+    </form>
+  </div>); }

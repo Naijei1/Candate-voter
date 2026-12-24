@@ -18,7 +18,7 @@ export default function AskPage() {
   ]));
   const lede = <Suspense fallback="Ask about candidates, members of Congress, local offices and elections in all 50 states."><AskStateName /></Suspense>;
   return <PageShell title="AI Tool" crumbs={[{label:"AI Tool"}]} lede={lede}>
-    <div className="mt-8">
+    <div className="mt-5 sm:mt-8">
       <Suspense fallback={<AskChat header={<LocationIdle />} prompts={national} savedPlace={null} />}>
         <AskEntry prompts={prompts} national={national} />
       </Suspense>

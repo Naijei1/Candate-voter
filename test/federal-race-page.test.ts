@@ -1,4 +1,5 @@
 import { doesNotMatch, equal, match } from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { Writable } from "node:stream";
 import test from "node:test";
 import React, { createElement as h, type ReactNode } from "react";
@@ -80,8 +81,18 @@ test("NY-25 shows one heading, Morelle facts, Stehlar ask link and no self-link"
   match(out, /height="150"/);
   match(out, /New York in Congress/);
   match(out, /href="\/states\/ny#delegation"/);
-  match(out, /class="text-link inline-flex items-center min-h-\[44px\]"[^>]*>New York in Congress/);
-  match(out, /class="text-link inline-flex items-center min-h-\[44px\]"[^>]*>Ask about Erik Stehlar/);
+  const css = readFileSync("src/app/globals.css", "utf8");
+  const link = (html: string, text: string) =>
+    (html.match(/<a\b[^>]*>[\s\S]*?<\/a>/g) ?? []).find(a => a.replace(/<[^>]*>/g, "").trim() === text) ?? "";
+  const congress = link(out, "New York in Congress");
+  match(congress, /class="act act--fit mt-3"/);
+  match(congress, /href="\/states\/ny#delegation"/);
+  const ask = link(out, "Ask about Erik Stehlar");
+  match(ask, /class="act filer-act"/);
+  match(ask, /href="\/ask\?state=NY/);
+  match(ask, /rel="nofollow"/);
+  doesNotMatch(congress + ask, /text-link/);
+  match(css, /\.act\{[^}]*min-height:44px/);
   match(out, /Erik Stehlar/);
   match(out, /Unaffiliated/);
   doesNotMatch(out, /Other party/);
@@ -198,7 +209,8 @@ test("Unaffiliated and Independent filer cards keep the recorded party label", (
   const unaffiliated = renderToStaticMarkup(h("ul", null, h(FilerCard, { person: stehlar, state: "NY", title: "U.S. House District 25, New York", raised: null, officeholder: false })));
   match(unaffiliated, /Unaffiliated/);
   doesNotMatch(unaffiliated, /Other party/);
-  match(unaffiliated, /min-h-\[44px\]/);
+  match(unaffiliated, /class="act filer-act"/);
+  match(readFileSync("src/app/globals.css", "utf8"), /\.act\{[^}]*min-height:44px/);
   const independentCard = renderToStaticMarkup(h("ul", null, h(FilerCard, { person: independent, state: "NY", title: "U.S. House District 25, New York", raised: null, officeholder: false })));
   match(independentCard, /Independent/);
   doesNotMatch(independentCard, /Other party/);

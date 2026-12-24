@@ -1,4 +1,4 @@
-import { NavigationLink as Link } from "@/components/ui";
+import { Icon, NavigationLink as Link } from "@/components/ui";
 import { statePath, type StateConfig } from "@/lib/model";
 
 export type ExploreNeighbor = { href: string; label: string } | null;
@@ -17,7 +17,7 @@ export function ExploreLinks({ state, prev, next }: { state: StateConfig; prev?:
       <ul className="explore" role="list">
         {TILES.map((tile) => (
           <li key={tile.title(state)}>
-            <Link href={tile.href(state)}>
+            <Link data-block href={tile.href(state)}>
               <b>{tile.title(state)}</b>
               <span className="muted">{tile.detail}</span>
             </Link>
@@ -26,8 +26,8 @@ export function ExploreLinks({ state, prev, next }: { state: StateConfig; prev?:
       </ul>
       {prev || next ? (
         <nav className="race-step mt-4" aria-label="Nearby districts">
-          {prev ? <Link href={prev.href}>Previous {prev.label}</Link> : <span />}
-          {next ? <Link href={next.href}>Next {next.label}</Link> : <span />}
+          {prev ? <Link data-block className="act" href={prev.href}><Icon name="left" size="sm" /><span>Previous {prev.label}</span></Link> : <span />}
+          {next ? <Link data-block className="act act--next" href={next.href}><span>Next {next.label}</span><Icon name="right" size="sm" /></Link> : <span />}
         </nav>
       ) : null}
     </section>

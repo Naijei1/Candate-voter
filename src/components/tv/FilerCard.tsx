@@ -1,4 +1,4 @@
-import { NavigationLink as Link } from "@/components/ui";
+import { ActionLink } from "@/components/tv/ActionLink";
 import { PersonPortrait } from "@/components/tv/PersonPortrait";
 import { CYCLE, partyInfo, shortMoney } from "@/lib/model";
 import type { FederalRace } from "@/lib/view";
@@ -30,8 +30,8 @@ export function FilerCard({ person, state, title, raised, officeholder }: { pers
           {officeholder ? <span className="ui-badge">Current officeholder</span> : null}
         </p>
         {raised != null ? <p className="muted">Raised for {CYCLE}: {shortMoney(raised)}</p> : null}
-        <Link className="text-link inline-flex items-center min-h-[44px]" href={askAboutHref(state, person.name, title)} rel="nofollow">Ask about {person.name}</Link>
       </div>
+      <ActionLink className="filer-act" icon="ask" href={askAboutHref(state, person.name, title)} rel="nofollow">Ask about {person.name}</ActionLink>
     </li>
   );
 }

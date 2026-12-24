@@ -1,4 +1,5 @@
-import { Button, Icon, TextLink } from "@/components/ui";
+import { Icon, NavigationLink as Link } from "@/components/ui";
+import { ActionLink } from "@/components/tv/ActionLink";
 import { pageMeta, section } from "@/lib/model";
 import { PageShell, wrapperClasses } from "@/components/layout";
 import { StatePick } from "@/components/tv/RaceCard";
@@ -6,6 +7,19 @@ import { SenateRaces } from "@/components/tv/NationalRaces";
 import { kentuckyComparisons } from "@/lib/view";
 
 export const metadata = pageMeta({ title: "Compare", path: "/compare" });
+
+function Matchup({ href, label }: { href: string; label: string }) {
+  const [office, ...rest] = label.split(" · ");
+  const names = rest.join(" · ");
+  return (
+    <Link data-block className="match" href={href}>
+      {names ? <span className="match-o">{office}</span> : null}{" "}
+      <b className="match-n">{names || office}</b>{" "}
+      <span className="match-go">Compare<Icon name="right" size="xs" /></span>
+    </Link>
+  );
+}
+
 export default function ComparePage() {
   const comparisons = kentuckyComparisons();
   return (
@@ -13,10 +27,10 @@ export default function ComparePage() {
       <PageShell nested title="Compare" crumbs={[{ label: "Compare" }]} headerClassName="text-left" lede="Compare Kentucky candidates side by side. For other states, see who holds each seat and who filed.">
         <section className="mt-6" aria-labelledby="h-ky-compare">
           <h2 id="h-ky-compare" className="sec-t">Kentucky candidates, side by side</h2>
-          <ul className="ruled-l" role="list">
+          <ul className="matches" role="list">
             {comparisons.map((row) => (
               <li key={row.raceId}>
-                <TextLink href={row.href}>{row.label}</TextLink>
+                <Matchup href={row.href} label={row.label} />
               </li>
             ))}
           </ul>
@@ -32,10 +46,10 @@ export default function ComparePage() {
         </section>
       </PageShell>
       <div className={wrapperClasses}>
-        <p className="flex flex-wrap gap-3 mt-10">
-          <Button variant="ghost" size="sm" href={section("races").href}>Races to Watch<Icon name="arrow" size="sm" /></Button>
-          <Button variant="ghost" size="sm" href={section("ask").href}>Ask the AI Tool how they differ<Icon name="arrow" size="sm" /></Button>
-        </p>
+        <nav className="next-acts" aria-label="More ways to compare">
+          <ActionLink icon="flag" href={section("races").href}>Races to Watch</ActionLink>
+          <ActionLink icon="ask" href={section("ask").href}>Ask the AI Tool how they differ</ActionLink>
+        </nav>
       </div>
     </div>
   );
