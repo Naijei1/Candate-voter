@@ -11,11 +11,11 @@ import { kyStatewide, type StatewideOfficial, allRaces, kyBallot, pacs, portrait
 import { termLine } from "@/app/officeholders/Officeholders";
 import type { MemberDecor } from "@/components/tv/Delegation";
 
-type Row = { key: string; bioguide: string; name: string; party: string; line: string; photo: ReturnType<typeof portraitFor> };
+type Row = { key: string; bioguide: string; name: string; party: string; line: string; photo: ReturnType<typeof portraitFor>; anchor?: string };
 
 function Person({ row }: { row: Row }) {
   return (
-    <li className="oh-card flex gap-4 items-start p-4 card">
+    <li id={row.anchor} className="oh-card flex gap-4 items-start p-4 card">
       <PersonPortrait name={row.name} photo={row.photo} credit />
       <div className="flex flex-col gap-1 items-start min-w-0">
         <b>{row.name}</b>
@@ -28,7 +28,7 @@ function Person({ row }: { row: Row }) {
 }
 
 function statewideRow(person: StatewideOfficial): Row {
-  return { key: person.id, bioguide: person.id, name: person.name, party: person.party, line: `${person.office}. ${termLine(person.term)}`, photo: portraitFor(person.id) };
+  return { key: person.id, bioguide: person.id, name: person.name, party: person.party, line: `${person.office}. ${termLine(person.term)}`, photo: portraitFor(person.id), anchor: person.office === "Governor" ? "governor" : undefined };
 }
 
 function memberDecor(member: CongressMember, races: ReturnType<typeof allRaces>, senators: readonly StatewideOfficial[]): MemberDecor {

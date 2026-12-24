@@ -1,4 +1,4 @@
-import { CYCLE, enabledStates, stateConfig, statePath, type IndexEntry, type StateCode } from "../model";
+import { CYCLE, enabledStates, expectedRaceById, stateConfig, statePath, type IndexEntry, type StateCode } from "../model";
 import { allMembers, delegationFor, governorOf, hasGovernorRecord, inTerm, incomingSeats } from "../officials";
 import { photoForIncomingSeat, photoForMember, photoForOffice } from "../photos";
 import { expectedContests } from "../stateContests";
@@ -41,6 +41,23 @@ function electSubtitle(seat: { office: "senate" | "house"; district: number | nu
   return `Member-elect, ${memberSubtitle(seat)}`;
 }
 
+function electRaceId(seat: { office: "senate" | "house"; district: number | null; state: StateCode }): string {
+  if (seat.office === "senate") return `${CYCLE}-senate-${seat.state}`;
+  return `${CYCLE}-house-${seat.state}-${String(seat.district ?? 0).padStart(2, "0")}`;
+}
+
+function kentuckyCandidateHref(seat: { office: "senate" | "house"; district: number | null; state: StateCode; name: string }): string | null {
+  if (seat.state !== "KY") return null;
+  const person = kyBallot(electRaceId(seat))?.people.find((row) => row.name.toLowerCase() === seat.name.toLowerCase());
+  return person ? `/candidates/${person.id}` : null;
+}
+
+function electHref(seat: { office: "senate" | "house"; district: number | null; state: StateCode }): string {
+  const raceId = electRaceId(seat);
+  if (expectedRaceById(raceId)) return `/races/${raceId}`;
+  return `${statePath(stateConfig(seat.state))}#delegation`;
+}
+
 export function fullIndex(now = new Date()): IndexEntry[] {
   const ky = kentuckyIds();
   const seated = new Set(allMembers().filter((member) => inTerm(member, now.getTime())).map((member) => member.bioguide));
@@ -59,7 +76,8 @@ export function fullIndex(now = new Date()): IndexEntry[] {
   for (const seat of incomingSeats()) {
     if (seat.kind !== "new" || !seat.name) continue;
     if (seat.bioguide && seated.has(seat.bioguide)) continue;
-    officials.push({ g: "Officials", t: seat.name, s: electSubtitle(seat), h: `${statePath(stateConfig(seat.state))}#incoming`, img: photoForIncomingSeat(seat)?.small ?? null });
+    if (kentuckyCandidateHref({ ...seat, name: seat.name })) continue;
+    officials.push({ g: "Officials", t: seat.name, s: electSubtitle(seat), h: electHref(seat), img: photoForIncomingSeat(seat)?.small ?? null });
   }
   const races: IndexEntry[] = enabledStates().filter((state) => state.code !== "KY").flatMap((state) => expectedContests(state).map((race) => ({ g: "Races" as const, t: race.title, s: raceSubtitle(race), h: `/races/${race.raceId}`, i: "ballot" as const })));
   return [...siteIndex(), ...officials, ...races];

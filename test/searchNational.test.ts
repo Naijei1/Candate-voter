@@ -1,13 +1,40 @@
-import { deepEqual, equal, ok } from "node:assert/strict";
+import { deepEqual, equal, match, ok } from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { Writable } from "node:stream";
 import test from "node:test";
-import { federalAskQuestions, STATE_CODES, stateConfig } from "../src/lib/model";
+import React, { createElement as h, type ReactNode } from "react";
+import { renderToPipeableStream, renderToStaticMarkup } from "react-dom/server";
+import { federalAskQuestions, STATE_CODES, stateConfig, type FederalStateConfig } from "../src/lib/model";
 import { CHAT_SYSTEM_PROMPT } from "../src/lib/chat";
 import { groupResults } from "../src/lib/search/client";
 import { fullIndex } from "../src/lib/search/siteIndex";
 import { searchIndex } from "../src/lib/search/score";
 import { keyIntent } from "../src/components/search/useSearchBox";
-import { delegationFor, SENATE_GAP_NOTE } from "../src/lib/officials";
+import { delegationFor, memberForRace, SENATE_GAP_NOTE } from "../src/lib/officials";
 import { nationalQuestions } from "../src/lib/national";
+import { FederalRaceView } from "../src/app/races/[raceId]/FederalRace";
+
+Object.assign(globalThis, { React });
+
+function html(node: ReactNode): Promise<string> {
+  return new Promise((resolve, reject) => {
+    let out = "";
+    const sink = new Writable({ write(chunk, _enc, done) { out += chunk.toString(); done(); } });
+    sink.on("finish", () => resolve(out));
+    const stream = renderToPipeableStream(node, { onAllReady() { stream.pipe(sink); }, onError: reject });
+  });
+}
+
+async function page(load: () => Promise<unknown>, params: object): Promise<string> {
+  const { default: Page } = (await load()) as { default: (props: { params: Promise<object> }) => ReactNode | Promise<ReactNode> };
+  return html(await Page({ params: Promise.resolve(params) }));
+}
+
+function federal(code: "AK" | "NY"): FederalStateConfig {
+  const state = stateConfig(code);
+  if (state.guide !== "federal") throw new Error(code);
+  return state;
+}
 
 const asOf = new Date("2026-12-24T12:00:00Z");
 const index = fullIndex(asOf);
@@ -27,6 +54,13 @@ test("national search finds members, governors, races and nicknames", () => {
   ok(chuck.some((row) => row.t.includes("Schumer") && row.h === "/states/ny#delegation"));
   const hochul = hits("Hochul");
   ok(hochul.some((row) => row.t.includes("Hochul") && row.h === "/states/ny#governor"));
+  const beshear = hits("Beshear");
+  ok(beshear.some((row) => row.t.includes("Beshear") && row.h === "/states/ky#governor"));
+  const peltola = hits("Peltola");
+  ok(peltola.some((row) => row.t.includes("Peltola") && row.h === "/races/2026-senate-AK"));
+  const dembo = hits("Dembo");
+  ok(dembo.some((row) => row.t.includes("Dembo") && row.h === "/candidates/H6KY06184"));
+  equal(dembo.filter((row) => row.t === "Zach Dembo" && row.g === "Officials").length, 0);
   const barr = hits("Barr");
   ok(barr.some((row) => /Barr/.test(row.t)));
   const booker = hits("Booker");
@@ -71,6 +105,23 @@ test("every state has two senators or a gap note on Dec 24, 2026", () => {
   const ohio = delegationFor("OH", asOf);
   deepEqual(ohio.senators.map((member) => member.name).sort(), ["Bernie Moreno", "Sherrod Brown"]);
   equal(ohio.openSenateSeats.length, 0);
+});
+
+test("search result keys stay unique and Kentucky governor jump has a target", async () => {
+  const york = hits("New York").filter((row) => row.g === "Officials" && row.h === "/states/ny#delegation");
+  ok(york.length >= 2);
+  equal(new Set(york.map((row) => `${row.g}-${row.h}-${row.t}`)).size, york.length);
+  match(readFileSync("src/app/search/Search.tsx", "utf8"), /key=\{`\$\{entry\.g\}-\$\{entry\.h\}-\$\{entry\.t\}`\}/);
+  const kentucky = await page(() => import("../src/app/states/[state]/page"), { state: "ky" });
+  match(kentucky, /id="governor"/);
+  match(kentucky, /Andy Beshear/);
+});
+
+test("member-elect race pages name the listed person", () => {
+  const holders = memberForRace("2026-senate-AK", asOf);
+  const out = renderToStaticMarkup(h(FederalRaceView, { raceId: "2026-senate-AK", state: federal("AK"), found: "missing", holders, now: asOf }));
+  match(out, /Mary Peltola/);
+  match(out, /Listed for this seat/);
 });
 
 test("ask presets and prompt stay on THE VOTE pages", () => {

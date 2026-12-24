@@ -7,8 +7,10 @@ import { ExploreLinks } from "@/components/tv/ExploreLinks";
 import { FilerCard } from "@/components/tv/FilerCard";
 import { SourceText } from "@/components/tv/SourceText";
 import { campaignReceipts, nationalMoney } from "@/lib/nationalFinance";
-import { dayLabel, statePath, type FederalStateConfig } from "@/lib/model";
-import { CONGRESS_SOURCE, INCOMING, incomingPhase, memberForRace, type CongressMember } from "@/lib/officials";
+import { PersonPortrait } from "@/components/tv/PersonPortrait";
+import { dayLabel, regularSenateClass, SENATE_SPECIALS, statePath, type FederalStateConfig } from "@/lib/model";
+import { CONGRESS_SOURCE, INCOMING, incomingFor, incomingPhase, memberForRace, type CongressMember, type IncomingSeat } from "@/lib/officials";
+import { photoForIncomingSeat } from "@/lib/photos";
 import { expectedContests } from "@/lib/stateContests";
 import { federalRaceFor, federalRaceTitle, type FederalRace } from "@/lib/view";
 
@@ -32,6 +34,27 @@ function filingCount(n: number): string {
 
 function holderFiled(holder: CongressMember, filers: FederalRace["candidates"]): boolean {
   return filers.some((person) => holder.fecIds.includes(person.id));
+}
+
+function listedForRace(raceId: string, state: FederalStateConfig): IncomingSeat | null {
+  const shape = raceShape(raceId);
+  const incoming = incomingFor(state.code);
+  if (shape.office === "senate") {
+    const cycle = Number(raceId.slice(0, 4));
+    const senateClass = (SENATE_SPECIALS[cycle] ?? []).includes(state.code) ? 3 : regularSenateClass(cycle);
+    return incoming.senators.find((seat) => seat.senateClass === senateClass) ?? null;
+  }
+  const district = Number(shape.district);
+  return incoming.representatives.find((seat) => (seat.district ?? 0) === district) ?? null;
+}
+
+function listedNewcomer(raceId: string, state: FederalStateConfig, holders: CongressMember[], now: Date, over: boolean): IncomingSeat | null {
+  if (!over) return null;
+  if (incomingPhase(now).phase === "handed-over") return null;
+  const seat = listedForRace(raceId, state);
+  if (!seat || seat.kind !== "new" || !seat.name) return null;
+  if (holders.some((holder) => holder.bioguide === seat.bioguide || holder.name === seat.name)) return null;
+  return seat;
 }
 
 function districtNeighbors(state: FederalStateConfig, raceId: string): { prev: { href: string; label: string } | null; next: { href: string; label: string } | null } {
@@ -69,6 +92,8 @@ export function FederalRaceView({ raceId, state, found, holders, now }: { raceId
   const neighbors = districtNeighbors(state, raceId);
   const sourceHref = found !== "missing" && found.sourceUrl ? found.sourceUrl : "https://www.fec.gov/data/";
   const showMoney = holders.some((member) => campaignReceipts(member.fecIds, moneyRace) != null) || filers.some((person) => campaignReceipts([person.id], moneyRace) != null);
+  const listed = listedNewcomer(raceId, state, holders, now, over);
+  const listedPhoto = listed ? photoForIncomingSeat(listed) : null;
   return (
     <PageShell className="detail-page" title={title} crumbs={[{ href: statePath(state), label: state.name }, { label: title }]} lede={lede}>
       <p className="mt-4 race-jump"><Button variant="primary" href="#ask-race">Ask about this race</Button></p>
@@ -82,6 +107,15 @@ export function FederalRaceView({ raceId, state, found, holders, now }: { raceId
             ))}</div> : <p>{emptyHolderCopy(now)}</p>}
             <p className="mt-3"><TextLink className="inline-flex items-center min-h-[44px]" href={`${statePath(state)}#delegation`}>{state.name} in Congress</TextLink></p>
           </section>
+          {listed?.name ? (
+            <section className="mt-8" aria-labelledby="h-listed">
+              <h2 id="h-listed" className="sec-t">Listed for this seat</h2>
+              <div className="flex items-start gap-3 mt-3">
+                <PersonPortrait name={listed.name} photo={listedPhoto} width={48} height={60} />
+                <p><b>{listed.name}</b>{listed.party ? ` · ${listed.party}` : ""}</p>
+              </div>
+            </section>
+          ) : null}
           <section className="mt-8" aria-labelledby="h-filers">
             <div className="sec-head">
               <div>
