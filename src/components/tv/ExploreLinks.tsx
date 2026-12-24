@@ -7,7 +7,7 @@ const TILES = [
   { href: (state: StateConfig) => statePath(state), title: (state: StateConfig) => `${state.name} overview`, detail: "Members of Congress, local offices and news" },
   { href: (state: StateConfig) => `${statePath(state)}#races`, title: (state: StateConfig) => `All ${state.name} races`, detail: "Every Senate and House race in the state" },
   { href: () => "/finance", title: () => "Campaign money", detail: "Top Senate and House fundraisers" },
-  { href: () => "/compare", title: () => "Compare races", detail: "Pick another state or Senate race" },
+  { href: () => "/compare", title: () => "Compare candidates", detail: "Kentucky side by side, plus races in every state" },
 ] as const;
 
 export function ExploreLinks({ state, prev, next }: { state: StateConfig; prev?: ExploreNeighbor; next?: ExploreNeighbor }) {

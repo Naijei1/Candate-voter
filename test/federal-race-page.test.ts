@@ -89,7 +89,9 @@ test("NY-25 shows one heading, Morelle facts, Stehlar ask link and no self-link"
   doesNotMatch(out, /How much has Joseph D\. Morelle raised/);
   match(out, /\/ask\?state=NY/);
   match(out, /rel="nofollow"/);
-  match(out, /The current officeholder is not in this list/);
+  match(out, /Joseph D\. Morelle, the current officeholder, has no Form 2 filing in our records/);
+  match(out, /FEC candidate totals show \$2\.5 million raised for 2026/);
+  doesNotMatch(out, /ran for/);
   match(out, /1 filing in our records/);
   match(out, /District 24/);
   match(out, /District 26/);
@@ -97,7 +99,7 @@ test("NY-25 shows one heading, Morelle facts, Stehlar ask link and no self-link"
   match(out, /New York overview/);
   match(out, /All New York races/);
   match(out, /Campaign money/);
-  match(out, /Compare races/);
+  match(out, /Compare candidates/);
   match(out, /id="ask-race"/);
   match(out, /Ask about this race/);
   match(out, /Photo credits/);
@@ -183,7 +185,7 @@ test("Senate, two senators and at-large races use the planned labels", () => {
   match(two, /We could not match this race to one seat/);
   match(two, /class="grid gap-4"/);
   match(two, /dm-feature-body/);
-  doesNotMatch(two, /The current officeholder is not in this list/);
+  doesNotMatch(two, /has no Form 2 filing in our records/);
   doesNotMatch(two, /may be incomplete/);
   const vt = federal("VT");
   const atLarge = view(race({ raceId: "2026-house-VT-00", office: "house", district: "00", title: "U.S. House at-large, Vermont" }), memberForRace("2026-house-VT-00", afterElection), afterElection, "2026-house-VT-00", vt);
@@ -218,7 +220,7 @@ test("two senators do not show the incomplete officeholder note", () => {
   const out = view(race({ raceId: "2026-senate-VT", office: "senate", title: "U.S. Senate, Vermont", candidates: [other], empty: false }), twoHolders, afterElection, "2026-senate-VT", vermont);
   match(out, /Current U\.S\. Senators/);
   match(out, /Other Filer/);
-  doesNotMatch(out, /The current officeholder is not in this list/);
+  doesNotMatch(out, /has no Form 2 filing in our records/);
   doesNotMatch(out, /may be incomplete/);
 });
 

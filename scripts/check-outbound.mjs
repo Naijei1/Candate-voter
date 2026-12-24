@@ -7,7 +7,7 @@ const pages = [
   "/states/vt",
   "/races",
   "/races/2026-house-NY-25",
-  "/races/2026-senate-NY",
+  "/races/2026-senate-OH",
   "/races/2026-house-VT-00",
   "/races/2026-senate-KY",
   "/races/2026-house-KY-01",

@@ -30,9 +30,15 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url, rule.status);
   }
   if (path === "/states/go") {
-    const code = stateFromParam(url.searchParams.get("state"));
+    const raw = url.searchParams.get("state");
+    const code = raw ? stateFromParam(raw) : null;
     const section = url.searchParams.get("to") ?? "";
     url.search = "";
+    if (!code) {
+      url.pathname = "/states";
+      url.hash = "";
+      return NextResponse.redirect(url, 308);
+    }
     return stateRedirect(code, section);
   }
   const match = /^\/states\/([^/]+)\/?$/.exec(url.pathname);

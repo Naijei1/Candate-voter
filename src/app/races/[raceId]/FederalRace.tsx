@@ -7,7 +7,7 @@ import { ExploreLinks } from "@/components/tv/ExploreLinks";
 import { FilerCard } from "@/components/tv/FilerCard";
 import { SourceText } from "@/components/tv/SourceText";
 import { campaignReceipts, nationalMoney } from "@/lib/nationalFinance";
-import { dayLabel, statePath, type FederalStateConfig } from "@/lib/model";
+import { dayLabel, shortMoney, statePath, type FederalStateConfig } from "@/lib/model";
 import { CONGRESS_SOURCE, INCOMING, incomingPhase, memberForRace, type CongressMember } from "@/lib/officials";
 import { expectedContests } from "@/lib/stateContests";
 import { federalRaceFor, federalRaceTitle, type FederalRace } from "@/lib/view";
@@ -32,6 +32,13 @@ function filingCount(n: number): string {
 
 function holderFiled(holder: CongressMember, filers: FederalRace["candidates"]): boolean {
   return filers.some((person) => holder.fecIds.includes(person.id));
+}
+
+function officeholderNote(holder: CongressMember, moneyRace: { state: string; office: "S" | "H"; cycle: number }): string {
+  const amount = campaignReceipts(holder.fecIds, moneyRace);
+  const missing = `${holder.name}, the current officeholder, has no Form 2 filing in our records.`;
+  if (amount != null) return `${missing} FEC candidate totals show ${shortMoney(amount)} raised for ${moneyRace.cycle}.`;
+  return `${missing} This list may not include everyone who ran.`;
 }
 
 function districtNeighbors(state: FederalStateConfig, raceId: string): { prev: { href: string; label: string } | null; next: { href: string; label: string } | null } {
@@ -97,7 +104,7 @@ export function FederalRaceView({ raceId, state, found, holders, now }: { raceId
                 ))}
               </ul>
             ) : <p>No FEC Form 2 filings for this seat in our records.</p>}
-            {missingHolder ? <p className="mt-3">The current officeholder is not in this list. Our filing records may be incomplete.</p> : null}
+            {missingHolder && holders[0] ? <p className="mt-3">{officeholderNote(holders[0], moneyRace)}</p> : null}
           </section>
           <ExploreLinks state={state} prev={neighbors.prev} next={neighbors.next} />
           <SourceFooter>

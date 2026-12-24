@@ -1,10 +1,10 @@
 import { Section, PageShell, SourceFooter, StatGrid } from "@/components/layout";
 import { TextLink } from "@/components/ui";
-import { pageMeta, shortMoney, dayLabel, displayName, stateName } from "@/lib/model";
+import { pageMeta, shortMoney, dayLabel, stateName } from "@/lib/model";
 import { ReportButton } from "@/components/tv/client/Report";
 import { SourceText } from "@/components/tv/SourceText";
 import { StatePick } from "@/components/tv/RaceCard";
-import { campaignHref, nationalMoney, nationalMoneyLabel, nationalTop, type NationalCampaign } from "@/lib/nationalFinance";
+import { campaignDisplayName, campaignHref, nationalMoney, nationalMoneyLabel, nationalTop, type NationalCampaign } from "@/lib/nationalFinance";
 
 export const metadata = pageMeta({ title: "Finances", path: "/finance", description: "What 2026 U.S. Senate and House campaigns reported to the Federal Election Commission.", });
 export const revalidate = 3600;
@@ -14,8 +14,8 @@ function TopList({ rows }: { rows: NationalCampaign[] }) {
     <ul className="ruled-l" role="list">
       {rows.map((row) => (
         <li key={row.candidateId}>
-          <TextLink href={campaignHref(row)}>{displayName(row.name)}</TextLink>
-          <span className="muted"> · {stateName(row.state)} · {shortMoney(row.receipts)}</span>
+          <TextLink href={campaignHref(row)}>{campaignDisplayName(row)}</TextLink>
+          <span className="muted whitespace-nowrap"> · {stateName(row.state)} · {shortMoney(row.receipts)}</span>
         </li>
       ))}
     </ul>

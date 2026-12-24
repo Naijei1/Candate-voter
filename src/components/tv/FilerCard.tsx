@@ -10,7 +10,7 @@ export function askAboutHref(state: string, name: string, title: string): string
   return `/ask?${params.toString()}`;
 }
 
-function writeInLabel(party: string): boolean {
+export function writeInLabel(party: string): boolean {
   return /write-?in/i.test(party);
 }
 

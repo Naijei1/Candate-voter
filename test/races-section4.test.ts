@@ -107,7 +107,8 @@ test("StatePick keeps its GET contract on /races and /officeholders", async () =
     match(out, /<form[^>]*method="get"/);
     match(out, /type="submit"[^>]*>Open state/);
     match(out, new RegExp('<input(?=[^>]*name="to")(?=[^>]*value="' + to + '")[^>]*>'));
-    match(out, /<input(?=[^>]*type="hidden")(?=[^>]*name="state")(?=[^>]*value="AL")[^>]*>/);
+    match(out, /<input(?=[^>]*type="hidden")(?=[^>]*name="state")(?=[^>]*value="")[^>]*>/);
+    match(out, /Choose a state/);
   }
 });
 

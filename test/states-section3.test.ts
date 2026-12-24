@@ -175,7 +175,7 @@ test("/states/oh district panel is honest when FEC records fail", async () => {
     doesNotMatch(out, /Candidates not in our records yet/);
     doesNotMatch(out, /FEC filings for Ohio did not load/);
   } else {
-    match(out, /These people filed FEC Form 2/);
+    match(out, /People who filed FEC Form 2/);
     doesNotMatch(out, /couldn’t load Ohio’s FEC filings/);
   }
 });

@@ -1,5 +1,7 @@
 import data from "../../data/us-fec-totals.json";
-import { CYCLE, displayName, expectedRaceById, partyInfo, shortMoney, stateName } from "./model";
+import { CYCLE, expectedRaceById, partyInfo, shortMoney, stateName } from "./model";
+import { fecName } from "./fecName";
+import { allMembers } from "./officials";
 import { type TickerItem } from "./view";
 
 export type NationalCampaign = {
@@ -48,6 +50,11 @@ function raceLabel(row: NationalCampaign): string {
   return `U.S. House, ${stateName(row.state)} District ${Number(row.district)}`;
 }
 
+export function campaignDisplayName(row: Pick<NationalCampaign, "candidateId" | "name">): string {
+  const holder = allMembers().find((member) => member.fecIds.includes(row.candidateId));
+  return holder?.name ?? fecName(row.name);
+}
+
 export function nationalTop(office: "senate" | "house"): NationalCampaign[] {
   return office === "senate" ? data.top.senate : data.top.house;
 }
@@ -55,7 +62,7 @@ export function nationalTop(office: "senate" | "house"): NationalCampaign[] {
 export function nationalTicker(): TickerItem[] {
   return [...data.top.senate, ...data.top.house].map((row) => ({
     key: row.candidateId,
-    name: displayName(row.name),
+    name: campaignDisplayName(row),
     party: partyInfo(row.party).key,
     race: raceLabel(row),
     text: `raised ${shortMoney(row.receipts)} · cash on hand ${shortMoney(row.cash)}`,

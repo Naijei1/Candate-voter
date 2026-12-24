@@ -17,9 +17,9 @@ export function MoneyView({ person }: { person: PersonView & { funding: FundingB
       <section className={`sec${ok ? " grid gap-8 lg:grid-cols-2" : ""}`} aria-label="Where the money came from"> <FundingBlock name={person.name} row={funding} />
         {ok ? (<dl className="grid"><div><dt>Spent</dt><dd className="num tabular-nums">{shortMoney(funding.disbursements ?? 0)}</dd></div><div><dt>Cash left</dt><dd className="num tabular-nums">{shortMoney(funding.cash ?? 0)}</dd></div></dl>) : null}
       </section> {gifts ? (<section className={sectionClasses} aria-labelledby="h-pac"> <SectionHead id="h-pac" title="Groups that gave" />
-          <p className="sec-sub">From the report for {periodLong(gifts.start, gifts.end)}.</p> <ul className="p-0 my-4"> {gifts.rows.map((row) => (<li key={`${row.committeeId}-${row.name}`}>
+          <p className="sec-sub">From the report for {periodLong(gifts.start, gifts.end)}.</p> <ul className="p-0 my-4"> {gifts.rows.map((row) => (<li key={`${row.committeeId}-${row.name}`} className="grid grid-cols-[minmax(0,1fr)_auto] gap-4 items-start py-3 border-b border-line">
                 <span><GiftName row={row} />{row.short === row.name ? null : (<Disclosure className="block muted mt-1" label={<>Full name<span className="sr"> of {row.short}</span></>}>{row.name}</Disclosure>)}</span>
-                <b className="num tabular-nums">{dollars(row.total)}</b></li>))} </ul>
+                <b className="num tabular-nums whitespace-nowrap">{dollars(row.total)}</b></li>))} </ul>
           <SourceFooter summary="Sources"><p className="fnote"><SourceText href={gifts.sourceUrl}>{gifts.fileNumber ? `FEC filing ${gifts.fileNumber}` : "FEC filing"}</SourceText></p></SourceFooter>
         </section>) : null} {reports.length > 0 ? (<Disclosure id="reports" card label={<>Raised in each report</>}> <div className="p-3">
             <div className="flex flex-col gap-2 my-4" role="group" aria-label="Raised in each report"> {reports.map((report) => { const label = periodLong(report.start, report.end);

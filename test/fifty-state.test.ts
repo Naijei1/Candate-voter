@@ -205,8 +205,9 @@ test("hub pages put a state picker first and label Kentucky-only sections", asyn
   match(candidates, /href="\/states\/ca#races"/);
   doesNotMatch(candidates, /Kentucky’s ballot candidates/);
   const compare = await page(() => import("../src/app/compare/page"));
-  match(compare, /Pick a state and race to see who filed/);
+  match(compare, /Compare Kentucky candidates side by side/);
   match(compare, /id="state-pick-compare"/);
+  match(compare, /href="\/races\/2026-senate-KY\/compare"/);
   match(compare, /href="\/races\/2026-senate-FL"/);
   const finance = await page(() => import("../src/app/finance/page"));
   match(finance, /What 2026 U.S. Senate and House campaigns reported to the Federal Election Commission \(FEC\)/);
