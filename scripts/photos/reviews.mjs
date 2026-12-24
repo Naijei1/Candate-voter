@@ -15,8 +15,10 @@ export function fileKey(value) {
     text = String(value ?? "").trim();
   }
   text = text.replace(/_/g, " ");
-  const tagged = /(?:Special:FilePath\/|\/wiki\/(?:File:)?|File:)(.+)$/i.exec(text);
-  return (tagged ? tagged[1] : text).replace(/^File:/i, "").trim().toLowerCase();
+  text = text.replace(/^.*Special(?:%3A|:)FilePath(?:%2F|\/)/i, "");
+  text = text.replace(/^.*\/wiki\//i, "");
+  text = text.replace(/^(?:File:|File%3A)/i, "");
+  return text.trim().toLowerCase();
 }
 
 export function reviewFor(reviews, key, wikidata, file) {

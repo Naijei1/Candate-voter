@@ -77,8 +77,37 @@ test("fileKey normalizes File titles and percent-encoded Commons URLs", () => {
   equal(fileKey("Kathy_Hochul,_November_2017.jpeg"), want);
   equal(fileKey("https://commons.wikimedia.org/wiki/File:Kathy_Hochul,_November_2017.jpeg"), want);
   equal(fileKey("https://commons.wikimedia.org/wiki/File%3AKathy_Hochul%2C_November_2017.jpeg"), want);
+  equal(fileKey("http://commons.wikimedia.org/wiki/Special:FilePath/Kathy_Hochul,_November_2017.jpeg"), want);
+  equal(fileKey("http://commons.wikimedia.org/wiki/Special%3AFilePath%2FKathy_Hochul%2C_November_2017.jpeg"), want);
+  equal(fileKey("http://commons.wikimedia.org/wiki/Special%3AFilePath/Kathy_Hochul,_November_2017.jpeg"), want);
   const reviews = { "gov-NY:kathy hochul, november 2017.jpeg": { decision: "reject", file: "File:Kathy Hochul, November 2017.jpeg", reason: "no", evidence: [], reviewedBy: "desk", reviewedOn: "2026-12-23" } };
   equal(reviewFor(reviews, "gov-NY", "Q45956", "https://commons.wikimedia.org/wiki/File%3AKathy_Hochul%2C_November_2017.jpeg")?.decision, "reject");
+  equal(reviewFor(reviews, "gov-NY", "Q45956", "http://commons.wikimedia.org/wiki/Special:FilePath/Kathy_Hochul,_November_2017.jpeg")?.decision, "reject");
+  const approved = { "gov-NY:kathy hochul, november 2017.jpeg": { decision: "approve", file: "File:Kathy Hochul, November 2017.jpeg", reason: "ok", evidence: [], reviewedBy: "desk", reviewedOn: "2026-12-23" } };
+  equal(reviewFor(approved, "gov-NY", "Q45956", "http://commons.wikimedia.org/wiki/Special:FilePath/Kathy_Hochul,_November_2017.jpeg")?.decision, "approve");
+});
+
+test("file-keyed reviews match Wikidata Special:FilePath images", async () => {
+  const bytes = await portraitBytes();
+  const image = "http://commons.wikimedia.org/wiki/Special:FilePath/Rejected.jpg";
+  const http = await fakeHttp({
+    "query.wikidata.org": sparql(image),
+    "commons.wikimedia.org": commonsPayload("File:Rejected.jpg"),
+  }, bytes);
+  const store: GovStore = { version: 1, photos: {}, aliases: {} };
+  const reviews = { "gov-NY:rejected.jpg": { decision: "reject", file: "File:Rejected.jpg", reason: "wrong person", evidence: [], reviewedBy: "desk", reviewedOn: "2026-12-23" } };
+  const rejected = await syncGovernors(process.cwd(), http, store, [governor], { reviews, dryRun: true, today: "2026-12-23" });
+  equal(store.photos["gov-NY"], undefined);
+  equal(rejected.queued.length, 0);
+  const approvedHttp = await fakeHttp({
+    "query.wikidata.org": sparql("http://commons.wikimedia.org/wiki/Special:FilePath/Approved.jpg"),
+    "commons.wikimedia.org": commonsPayload("File:Approved.jpg", "Public domain"),
+  }, bytes);
+  const approvedStore: GovStore = { version: 1, photos: {}, aliases: {} };
+  const approvedReviews = { "gov-NY:approved.jpg": { decision: "approve", file: "File:Approved.jpg", reason: "ok", evidence: [], reviewedBy: "desk", reviewedOn: "2026-12-23" } };
+  await syncGovernors(process.cwd(), approvedHttp, approvedStore, [governor], { reviews: approvedReviews, dryRun: true, today: "2026-12-23" });
+  equal(approvedStore.photos["gov-NY"]?.name, "Kathy Hochul");
+  equal(approvedStore.photos["gov-NY"]?.identity.method, "reviewed");
 });
 
 test("rejected fallback photos stay rejected when the seat record is absent", async () => {

@@ -10,9 +10,10 @@ const store = JSON.parse(readFileSync("data/candidate-photos.json", "utf8")) as 
 const holders = JSON.parse(readFileSync("data/us-congressional-officeholders.json", "utf8")) as Array<{ bioguide: string; state: string; fecIds: string[] }> | { members: Array<{ bioguide: string; state: string; fecIds: string[] }> };
 const members = Array.isArray(holders) ? holders : holders.members;
 const governors = JSON.parse(readFileSync("data/us-governors.json", "utf8")) as { governors: Array<{ state: string; name: string | null }> };
-const campaigns = JSON.parse(readFileSync("data/us-fec-totals.json", "utf8")) as { campaigns: Array<{ candidateId: string }> };
-const campaignIds = new Set(campaigns.campaigns.map((row) => row.candidateId));
+const campaigns = JSON.parse(readFileSync("data/us-fec-totals.json", "utf8")) as { campaigns: Array<{ candidateId: string; state: string }> };
+const campaignById = new Map(campaigns.campaigns.map((row) => [row.candidateId, row]));
 const currentIds = new Set(members.map((row) => row.bioguide));
+const FEC_ID = /^[HSP][0-9][A-Z]{2}[0-9]{5}$/;
 
 test("photo identity evidence matches the recorded method", () => {
   const former: string[] = [];
@@ -31,7 +32,16 @@ test("photo identity evidence matches the recorded method", () => {
         ok(identity.evidence.includes(`bioguide:${key}`), key);
         ok(/^[A-Z][0-9]{6}$/.test(identity.bioguide ?? ""), key);
         const fecIds = identity.fecIds ?? [];
-        ok(!fecIds.length || fecIds.some((id) => campaignIds.has(id)) || identity.evidence.includes(`bioguide:${key}`), `${key} fec`);
+        let matched = 0;
+        for (const id of fecIds) {
+          ok(FEC_ID.test(id), `${key} ${id}`);
+          equal(id.slice(2, 4), photo.state, `${key} ${id}`);
+          const campaign = campaignById.get(id);
+          if (!campaign) continue;
+          equal(campaign.state, photo.state, `${key} ${id}`);
+          matched += 1;
+        }
+        if (fecIds.length > 0) ok(matched > 0 || identity.evidence.includes(`bioguide:${key}`), `${key} fec`);
         equal(currentIds.has(key), false, key);
       }
     }
