@@ -4,7 +4,7 @@ import { dayLabel, section } from "@/lib/model";
 import { type TickerItem } from "@/lib/view";
 import { nationalMoney, nationalMoneyLabel, nationalTicker } from "@/lib/nationalFinance";
 import { MotionGroup } from "@/components/tv/client/home/ElectionMap";
-import { ExtLink } from "@/components/tv/ExtLink";
+import { SourceText } from "@/components/tv/SourceText";
 const PARTY_LETTER: Record<string, string> = { rep: "R", dem: "D", ind: "I", lib: "L", kp: "KP", wi: "W", oth: "O" };
 function moneyParts(text: string) { const [amount, unit] = text.split(" "); return unit ? (<>{amount} <span>{unit}</span></>) : ( amount ); }
 function Tick({ item }: { item: TickerItem }) { return (<li className="inline-flex items-baseline gap-2 whitespace-nowrap"> <b>{item.name}</b> <span className={`font-semibold px-1 ${item.party}`}>
@@ -21,4 +21,4 @@ export function HomeMoney() { const totals = nationalMoney(); const ticker = nat
       </MotionGroup>
         <SectionLead id="h-money" title="Where the money comes from" more={{ href: section("money").href, label: "See every campaign" }}>What 2026 U.S. Senate and House campaigns reported to the Federal Election Commission.</SectionLead>
         <StatGrid stats={stats.map(stat => ({ label: stat.label, value: stat.label === "Campaigns reporting" ? stat.value.toLocaleString("en-US") : moneyParts(nationalMoneyLabel(stat.value)), hint: stat.note, }))} />
-        <p className="src muted mt-4">Source: <ExtLink href={totals.sourceUrl} icon>Federal Election Commission</ExtLink>{through ? `, through ${through}` : ""}.</p> </div></section>); }
+        <p className="src muted mt-4">Source: <SourceText href={totals.sourceUrl}>Federal Election Commission</SourceText>{through ? `, through ${through}` : ""}.</p> </div></section>); }

@@ -1,18 +1,18 @@
 "use client";
 import { RaceReport } from "@/components/tv/client/RaceReport";
-import { Button, Portrait, TextLink, Sheet, Icon } from "@/components/ui";
+import { Button, Portrait, TextLink, Icon } from "@/components/ui";
 import { SelectMenu } from "@/components/select-menu";
 import { useId, useState } from "react";
 import type { CompareRace, CompareSide, HomePerson } from "@/lib/view";
 import { initials } from "@/lib/client";
-import { ExtLink } from "@/components/tv/ExtLink";
+import { SourceText } from "@/components/tv/SourceText";
 
 function Face({ person }: { person: HomePerson }) {
   return <div className="cmp-face"><span className={`portrait grid place-items-center w-16 h-16 rounded-ui overflow-hidden ${person.party}`}>{person.photo ? <Portrait src={person.photo} alt="" width={64} /> : <span className="ini">{initials(person.name)}</span>}</span>
     <div className="min-w-0"><p className="font-semibold"><TextLink href={person.href}>{person.name}</TextLink></p><p className={`pt sm font-semibold ${person.party}`}>{person.partyTag}</p></div></div>;
 }
 function Said({ who, side }: { who: string; side: CompareSide }) {
-  return <div className="cmp-said"><span className="cmp-who">{who}</span>{side ? <p>{side.text}. <ExtLink href={side.source.url}>Source</ExtLink></p> : <p className="cmp-none">No statement from {who} in our records.</p>}</div>;
+  return <div className="cmp-said"><span className="cmp-who">{who}</span>{side ? <p>{side.text}. <SourceText href={side.source.url}>Source</SourceText></p> : <p className="cmp-none">No statement from {who} in our records.</p>}</div>;
 }
 function status(a: CompareSide, b: CompareSide, aLast: string, bLast: string) {
   if (a && b) return "Both on record";
@@ -24,7 +24,6 @@ export function ComparePreview({ issues, races, initial }: { issues: Array<{ id:
   const race = races.find(row => row.raceId === raceId) ?? races[0];
   const [aId, setA] = useState(race.people[0].id);
   const [bId, setB] = useState(race.people[1].id);
-  const [contact, setContact] = useState(false);
   const a = race.people.find(person => person.id === aId) ?? race.people[0];
   const b = race.people.find(person => person.id === bId && person.id !== a.id) ?? race.people.find(person => person.id !== a.id)!;
   const rows = issues.map(issue => ({ issue, a: race.stances[a.id]?.[issue.id] ?? null, b: race.stances[b.id]?.[issue.id] ?? null }));
@@ -51,13 +50,6 @@ export function ComparePreview({ issues, races, initial }: { issues: Array<{ id:
     </div>
     <div className="flex flex-wrap justify-center gap-3 mt-8">
       <Button variant="ghost" href={`/races/${race.raceId}/compare?a=${a.id}&b=${b.id}`}>Full comparison<Icon name="arrow" size="sm" /></Button>
-      <Button variant="primary" type="button" aria-haspopup="dialog" onClick={() => setContact(true)}><Icon name="send" size="sm" />Contact a candidate</Button>
     </div>
-    <Sheet title="Contact a candidate" open={contact} onClose={() => setContact(false)}>
-      <div>
-        <p>Reach them through their own websites:</p>
-        <ul className="grid gap-2 mt-2" role="list">{[a, b].map(person => <li key={person.id}>{person.site ? <ExtLink href={person.site} icon>{person.name}</ExtLink> : <span>{person.name}: no website in our records.</span>}</li>)}</ul>
-      </div>
-    </Sheet>
   </div>;
 }

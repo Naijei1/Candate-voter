@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Chip, ChipGroup } from "@/components/ui";
-import { ExtLink } from "@/components/tv/ExtLink";
+import { SourceText } from "@/components/tv/SourceText";
 import { dayLabel } from "@/lib/client";
 import { resolveAffectsPlace } from "@/lib/affects/actions";
 import { filterLevel, rankActions, usedDetails } from "@/lib/affects/rank";
@@ -148,9 +148,9 @@ export function AffectsClient({ actions, checkedOn }: { actions: Action[]; check
                   </p>
                   <p className="flex flex-wrap gap-3">
                     {action.sources.map((source) => (
-                      <ExtLink key={source.href} href={source.href}>
+                      <SourceText key={source.href} href={source.href}>
                         {source.label}
-                      </ExtLink>
+                      </SourceText>
                     ))}
                   </p>
                 </li>

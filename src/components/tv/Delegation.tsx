@@ -1,8 +1,8 @@
 import { Disclosure } from "@/components/blocks";
 import { PartyTag, TextLink } from "@/components/ui";
 import { DelegationFilter, type SeatItem } from "@/components/tv/client/DelegationFilter";
-import { CommitteeItems, CommitteeSourceLine, SocialLinks, SocialSourceLine, counted, leadershipRoles, roleText } from "@/components/tv/Congress";
-import { ExtLink } from "@/components/tv/ExtLink";
+import { CommitteeItems, CommitteeSourceLine, counted, leadershipRoles, roleText } from "@/components/tv/Congress";
+import { SourceText } from "@/components/tv/SourceText";
 import { PersonPortrait } from "@/components/tv/PersonPortrait";
 import { Section, SourceFooter } from "@/components/layout";
 import { CYCLE, dayLabel, partyInfo, shortMoney } from "@/lib/model";
@@ -10,7 +10,6 @@ import { CONGRESS_SOURCE, assignmentsFor, type CongressMember, type Delegation }
 import { photoForMember } from "@/lib/photos";
 
 const FILTER_MIN = 10;
-const linkClass = "frame-btn dm-link no-underline";
 
 export type MemberDecor = {
   race?: { href: string; title: string } | null;
@@ -19,15 +18,6 @@ export type MemberDecor = {
 
 function seatName(district: number | null): string {
   return district ? `District ${district}` : "At-large seat";
-}
-
-function MemberLinks({ member }: { member: CongressMember }) {
-  if (!member.url) return null;
-  return (
-    <ul className="dm-links" role="list" aria-label={`Official website for ${member.name}`}>
-      <li><ExtLink className={linkClass} href={member.url} label={member.name} icon>Official website</ExtLink></li>
-    </ul>
-  );
 }
 
 export function MemberCard({ member, decor, feature, raised }: { member: CongressMember; decor?: MemberDecor; feature?: boolean; raised?: number | null }) {
@@ -64,8 +54,6 @@ export function MemberCard({ member, decor, feature, raised }: { member: Congres
           </p>
           {raised != null ? <p className="dm-meta">Raised for {CYCLE}: {shortMoney(raised)}</p> : null}
           {decor?.race ? <p><span className="muted">2026 race: </span><TextLink href={decor.race.href}>{decor.race.title}</TextLink></p> : null}
-          <MemberLinks member={member} />
-          <SocialLinks name={member.name} social={member.social} />
         </div>
       )}
       {leads.length ? (
@@ -133,8 +121,7 @@ export function DelegationList({ delegation, stateName, headingId = "h-dg", deco
         )}
       </div>
       <div className="frame dm-src">
-        <SourceFooter source><ExtLink href={CONGRESS_SOURCE.href} icon>{CONGRESS_SOURCE.name}</ExtLink>{" "}(public domain), checked {dayLabel(CONGRESS_SOURCE.retrievedAt.slice(0, 10))}. <TextLink href="/sources#credits">Photo credits</TextLink>.</SourceFooter>
-        <SocialSourceLine />
+        <SourceFooter source><SourceText href={CONGRESS_SOURCE.href}>{CONGRESS_SOURCE.name}</SourceText>{" "}(public domain), checked {dayLabel(CONGRESS_SOURCE.retrievedAt.slice(0, 10))}. <TextLink href="/sources#credits">Photo credits</TextLink>.</SourceFooter>
         <CommitteeSourceLine />
       </div>
     </Section>);

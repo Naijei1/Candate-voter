@@ -1,6 +1,6 @@
 import { PageShell, SourceFooter } from "@/components/layout";
 import { pageMeta } from "@/lib/model";
-import { ExtLink } from "@/components/tv/ExtLink";
+import { SourceText } from "@/components/tv/SourceText";
 import { StatePick } from "@/components/tv/RaceCard";
 import { StateDirectory } from "@/components/tv/NationalRaces";
 
@@ -12,7 +12,7 @@ export default function CandidatesPage() {
       <StatePick to="races" label="State" id="state-pick-candidates" />
       <p className="lede">Pick a state to see who filed with the FEC.</p>
       <StateDirectory to="races" />
-      <SourceFooter source><ExtLink href="https://www.fec.gov/data/candidates/" icon>Federal Election Commission (FEC)</ExtLink></SourceFooter>
+      <SourceFooter source><SourceText href="https://www.fec.gov/data/candidates/">Federal Election Commission (FEC)</SourceText></SourceFooter>
     </PageShell>
   );
 }

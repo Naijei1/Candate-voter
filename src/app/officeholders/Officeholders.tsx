@@ -1,7 +1,7 @@
 import { Section, PageShell, SourceFooter } from "@/components/layout";
 import { TextLink, PartyTag } from "@/components/ui";
 import { StatePick } from "@/components/tv/RaceCard";
-import { ExtLink } from "@/components/tv/ExtLink";
+import { SourceText } from "@/components/tv/SourceText";
 import { PersonPortrait } from "@/components/tv/PersonPortrait";
 import { governors, GOVERNORS_AS_OF, GOVERNORS_SOURCE, hasGovernorRecord } from "@/lib/officials";
 import { dayLabel, partyInfo } from "@/lib/model";
@@ -31,13 +31,13 @@ export default function OfficeholdersPage() {
                 <b>{hasGovernorRecord(row) ? row.name : "Governor record missing"}</b>
                 {hasGovernorRecord(row) ? <PartyTag party={partyInfo(row.party)} size="sm" /> : null}
                 <p>{row.stateName}</p>
-                {row.sources[0] ? <ExtLink href={row.sources[0].url} icon>{row.sources[0].title}</ExtLink> : <TextLink href={GOVERNORS_SOURCE.url}>{GOVERNORS_SOURCE.name}</TextLink>}
+                <TextLink href={`/states/${row.state.toLowerCase()}`}>See {row.stateName}</TextLink>
               </div>
             </li>
           ))}
         </ul>
         <SourceFooter source>
-          <ExtLink href={GOVERNORS_SOURCE.url} icon>{GOVERNORS_SOURCE.name}</ExtLink>, checked {dayLabel(GOVERNORS_AS_OF)}. <TextLink href="/sources#credits">Photo credits</TextLink>.
+          <SourceText href={GOVERNORS_SOURCE.url}>{GOVERNORS_SOURCE.name}</SourceText>, checked {dayLabel(GOVERNORS_AS_OF)}. <TextLink href="/sources#credits">Photo credits</TextLink>.
         </SourceFooter>
       </Section>
     </PageShell>

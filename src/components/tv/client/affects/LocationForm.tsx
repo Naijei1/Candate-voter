@@ -1,6 +1,6 @@
 "use client";
 import { Button, Input, TextLink } from "@/components/ui";
-import { ExtLink } from "@/components/tv/ExtLink";
+import { SourceText } from "@/components/tv/SourceText";
 import { stateName } from "@/lib/client";
 import { AREA_KINDS, AREA_LABELS, type AffectsPlace, type AreaKind, type PlaceResult } from "@/lib/affects/types";
 
@@ -85,7 +85,7 @@ export function LocationForm({
             <div key={kind}>
               <p className="muted">{AREA_LABELS[kind]}</p>
               <p>
-                {place.areas[kind].length === 1 && place.areas[kind][0]?.href ? <ExtLink href={place.areas[kind][0]!.href!}>{areaText(kind, place)}</ExtLink> : areaText(kind, place)}
+                {place.areas[kind].length === 1 && place.areas[kind][0]?.href ? <SourceText href={place.areas[kind][0]!.href!}>{areaText(kind, place)}</SourceText> : areaText(kind, place)}
               </p>
             </div>
           ))}

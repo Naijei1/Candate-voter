@@ -1,10 +1,10 @@
 import { TextLink, NextNote } from "@/components/ui"; import { Section, PageShell, DataTable } from "@/components/layout";
 import { pageMeta, CYCLE, stateConfig } from "@/lib/model"; import { zipRaceIndex } from "@/lib/view";
-import { ExtLink } from "@/components/tv/ExtLink"; import film from "../../data/ky-hero-film.json"; import { AffectsView } from "./affects-me/AffectsView";
+import { SourceText } from "@/components/tv/SourceText"; import film from "../../data/ky-hero-film.json"; import { AffectsView } from "./affects-me/AffectsView";
 import { StatePick } from "@/components/tv/RaceCard"; import { ZipFinder } from "@/components/tv/client/ZipFinder";
 function VideosPage() { return (<PageShell title={<>Podcast &amp; Videos</>} lede={<>No episodes have been published yet. When they are, they will be listed here first. Until then, the <TextLink href="/news">News Feed</TextLink> has the latest statements and reporting.</>} >
       <NextNote>THE VOTE podcast and video updates.</NextNote> <Section headingId="h-film" title="Footage in our opening film"> <p className="sec-sub">Pexels License clips, credited to their makers.</p>
-        <DataTable rows={film} keyOf={clip => clip.sourceUrl} cols={[ { label: "Clip", rowHeader: true, render: clip => <ExtLink href={clip.sourceUrl} icon>{clip.title}</ExtLink> }, { label: "Made by", render: clip => clip.author }, { label: "License", render: clip => clip.license }, ]} /></Section></PageShell>); }
+        <DataTable rows={film} keyOf={clip => clip.sourceUrl} cols={[ { label: "Clip", rowHeader: true, render: clip => <SourceText href={clip.sourceUrl}>{clip.title}</SourceText> }, { label: "Made by", render: clip => clip.author }, { label: "License", render: clip => clip.license }, ]} /></Section></PageShell>); }
 function AffectsMePage() { return <AffectsView />; }
 function BallotPage() { return (<PageShell title="My races" lede="Enter your ZIP or pick a state to see federal races."> <ZipFinder cycle={CYCLE} races={zipRaceIndex(stateConfig("KY"))} id="my-zip" /> <StatePick to="races" label="State" id="state-pick-ballot" /></PageShell>); }
 const pages = {

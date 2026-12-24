@@ -1,27 +1,26 @@
 import { Section, SourceFooter } from "@/components/layout";
 import { TextLink, PartyTag } from "@/components/ui";
-import { CommitteeRoles, CommitteeSourceLine, SocialLinks, SocialSourceLine, DelegationList, NewsSources } from "@/components/tv/RaceCard";
-import { ExtLink } from "@/components/tv/ExtLink";
+import { CommitteeRoles, CommitteeSourceLine, DelegationList, NewsSources } from "@/components/tv/RaceCard";
+import { SourceText } from "@/components/tv/SourceText";
 import { PersonPortrait } from "@/components/tv/PersonPortrait";
 import { MoneyFilter } from "@/components/tv/client/MoneyFilter";
 import { MoneyList } from "@/components/tv/money";
-import { memberByBioguide, delegationFor, type CongressMember } from "@/lib/officials";
+import { delegationFor, type CongressMember } from "@/lib/officials";
 import { partyInfo, newsDirectory, type FullStateConfig } from "@/lib/model";
 import { kyStatewide, type StatewideOfficial, allRaces, kyBallot, pacs, portraitFor } from "@/lib/view";
 import { termLine } from "@/app/officeholders/Officeholders";
 import type { MemberDecor } from "@/components/tv/Delegation";
 
-type Row = { key: string; bioguide: string; name: string; url: string; party: string; line: string; photo: ReturnType<typeof portraitFor> };
+type Row = { key: string; bioguide: string; name: string; party: string; line: string; photo: ReturnType<typeof portraitFor> };
 
 function Person({ row }: { row: Row }) {
   return (
     <li className="oh-card flex gap-4 items-start p-4 card">
       <PersonPortrait name={row.name} photo={row.photo} credit />
       <div className="flex flex-col gap-1 items-start min-w-0">
-        <b><ExtLink href={row.url} icon>{row.name}</ExtLink></b>
+        <b>{row.name}</b>
         <PartyTag party={partyInfo(row.party)} size="sm" />
         <p>{row.line}</p>
-        <SocialLinks name={row.name} social={memberByBioguide(row.bioguide)?.social} />
         <CommitteeRoles bioguide={row.bioguide} name={row.name} />
       </div>
     </li>
@@ -29,7 +28,7 @@ function Person({ row }: { row: Row }) {
 }
 
 function statewideRow(person: StatewideOfficial): Row {
-  return { key: person.id, bioguide: person.id, name: person.name, url: person.officialSite, party: person.party, line: `${person.office}. ${termLine(person.term)}`, photo: portraitFor(person.id) };
+  return { key: person.id, bioguide: person.id, name: person.name, party: person.party, line: `${person.office}. ${termLine(person.term)}`, photo: portraitFor(person.id) };
 }
 
 function memberDecor(member: CongressMember, races: ReturnType<typeof allRaces>, senators: readonly StatewideOfficial[]): MemberDecor {
@@ -57,11 +56,10 @@ export function CoveredRecords({ state }: { state: FullStateConfig }) {
         <SourceFooter>
           Source:{" "}
           {[...new Map(officers.flatMap((person) => person.sources).map((source) => [source.url, source])).values()].map((source, index) => (
-            <span key={source.url}>{index ? "; " : ""}<ExtLink href={source.url} icon>{source.name}</ExtLink></span>
+            <span key={source.url}>{index ? "; " : ""}<SourceText href={source.url}>{source.name}</SourceText></span>
           ))}
           {" "}<TextLink href="/sources#credits">Photo credits</TextLink>
         </SourceFooter>
-        <SocialSourceLine />
         <CommitteeSourceLine />
       </Section>
       <Section grouped id="money" headingId="h-ky-money" title="Campaign money">

@@ -5,7 +5,7 @@ import { TextLink, Button, Icon } from "@/components/ui";
 import { SelectMenu } from "@/components/select-menu";
 import { countySlug, withBasePath } from "@/lib/client";
 import { useState, type ReactNode } from "react";
-import { ExtLink } from "@/components/tv/ExtLink";
+import { sourceHost } from "@/components/tv/SourceText";
 import { districtLine } from "@/lib/hooks";
 import type { ShapeMap } from "./StatesMap";
 export const openCounty = (slug: string) => location.assign(withBasePath(`/local/${slug}`));
@@ -33,7 +33,7 @@ export function CountyPicker({ viewBox, counties, initial, statewide, rows, afte
     <div className="sec grid gap-12">
       <div className="pick-w"><SelectMenu label="County" id="cpick" value={county.fips} onChange={setFips} options={counties.map((item) => ({ value: item.fips, label: item.name }))} /></div>
       <div aria-live="polite"> <h2 className="sec-t">{county.name} County</h2>
-        {county.clerk ? (<p className="mt-2">County clerk: {county.clerk}.{" "}{county.clerkUrl ? (<ExtLink href={county.clerkUrl} icon>Clerk’s website</ExtLink>) : null}</p>) : null}
+        {county.clerk ? (<p className="mt-2">County clerk: {county.clerk}.{sourceHost(county.clerkUrl) ? ` ${sourceHost(county.clerkUrl)}.` : ""}</p>) : county.clerkUrl && sourceHost(county.clerkUrl) ? (<p className="mt-2">County clerk: {sourceHost(county.clerkUrl)}.</p>) : null}
         <p className="mt-2">{districtLine(county.districts)}</p>
         {county.districts.length > 1 ? <p className="p-3 rounded-card mt-3">This county is split between House districts. Your street address decides which one is yours.</p> : null}
         <div className="flex flex-col rounded-none overflow-hidden">{statewide}{county.districts.map((district) => (<div key={district}>{rows[String(district)]}</div>))}</div>

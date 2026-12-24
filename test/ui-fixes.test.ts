@@ -15,8 +15,8 @@ test("hover underlines are reserved for inline links", () => {
   match(race, /RaceRow[^\n]*<Link data-block/);
   match(source("components/layout.tsx"), /entity-title.*<Link data-block/);
   match(source("components/map/PanelParts.tsx"), /<NavigationLink data-block .*href=\{person.href\}/);
-  match(source("components/tv/client/NewsFeed.tsx"), /story .*<ExtLink block/);
-  match(source("components/tv/ExtLink.tsx"), /data-block=\{block\}/);
+  match(source("components/tv/client/NewsFeed.tsx"), /story .*text-lg font-semibold/);
+  doesNotMatch(source("components/tv/client/NewsFeed.tsx"), /ExtLink/);
 });
 
 test("candidate cards fill stretched list items and center the trailing chevron", () => {

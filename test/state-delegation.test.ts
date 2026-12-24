@@ -45,7 +45,10 @@ test("/states/ny frames governor, district lines and where to vote", async () =>
   match(out, /New York official election website/);
   match(out, /elections\.ny\.gov/);
   doesNotMatch(out, /href="https:\/\/www\.elections\.ny\.gov\/?"/);
-  match(out, /href="https:\/\/www2\.census\.gov\/programs-surveys\/decennial\/rdo\/mapping-files\/2027\/120-congressional-district-befs\/cd120\.zip"/);
+  match(out, /Lines for the 2026 elections, U\.S\. Census Bureau/);
+  match(out, /census\.gov/);
+  doesNotMatch(out, /href="https?:/);
+  doesNotMatch(out, /target="_blank"/);
 });
 
 test("NY groups senators before representatives in framed cards", async () => {
@@ -116,14 +119,16 @@ test("seatMatches treats district numbers, names and empty queries as specified"
   equal(seatMatches("Pat Example District 10", 10, "   "), true);
 });
 
-test("NY keeps the three Congress source lines inside the framed footer", async () => {
+test("NY keeps the two Congress source lines inside the framed footer", async () => {
   const out = await page(() => import("../src/app/states/[state]/page"), { state: "ny" });
   const start = out.indexOf('class="frame dm-src"');
   ok(start >= 0);
   const footer = out.slice(start, out.indexOf("</section>", start));
   match(footer, new RegExp(CONGRESS_SOURCE.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
-  match(footer, /Social media: official accounts listed in/);
+  doesNotMatch(footer, /Social media: official accounts listed in/);
   match(footer, /Committees:/);
+  doesNotMatch(out, /Official website/);
+  doesNotMatch(out, /Official social media accounts for /);
 });
 
 test("/officeholders stays national without delegation cards", async () => {
@@ -142,10 +147,11 @@ function memberCard(out: string, name: string): string {
   return out.slice(start, next < 0 ? undefined : next);
 }
 
-test("/states/ky keeps committee disclosures and social labels", async () => {
+test("/states/ky keeps committee disclosures and drops social labels", async () => {
   const out = await page(() => import("../src/app/states/[state]/page"), { state: "ky" });
   match(out, /Committees and subcommittees/);
-  match(out, /Official social media accounts for /);
+  doesNotMatch(out, /Official social media accounts for /);
+  doesNotMatch(out, /Official website/);
   match(out, /id="delegation"/);
   match(out, /2026 race: /);
   match(out, /<img[^>]+src="\/photos\/ky\//);

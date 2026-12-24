@@ -37,9 +37,9 @@
     "Party names and funding amounts appear in text.",
     "The site uses a dark background with light text."
   ],
-  "terms": "THE VOTE uses public sources linked on each page and does not endorse candidates.",
+  "terms": "THE VOTE uses public sources named on each page and does not endorse candidates.",
   "method": [
-    "Every fact links to its official record or to the candidate’s own words.",
+    "Every fact names its official record or the candidate’s own words.",
     "A candidate’s claims are labelled as theirs and kept apart from verified facts.",
     "Each data block shows when it was last checked. If a source fails, we say so.",
     "Federal filings, state filings, ballot status and photos are checked separately.",

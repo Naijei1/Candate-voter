@@ -82,6 +82,8 @@ test("PersonPortrait renders photo, monogram, full image, and CC credit", () => 
   match(compact, /width="64"/);
   match(compact, /height="80"/);
   match(compact, /Cropped and resized/);
+  match(compact, /href="\/sources#credits"/);
+  doesNotMatch(compact, /commons\.wikimedia\.org/);
   match(compact, /<figure/);
   const full = renderToStaticMarkup(h(PersonPortrait, { name: "Jane Doe", photo, width: 148, height: 185, preferFull: true }));
   match(full, /src="\/photos\/full.webp"/);
@@ -167,9 +169,11 @@ test("sources page links CC licenses and shows crop notes", async () => {
   match(markup, /creativecommons.org\/licenses/);
   match(markup, /Official portraits of members of Congress/);
   match(markup, /Andy Beshear, Governor/);
+  match(markup, /Our cropped versions of CC BY-SA photos are available under the same license as the original/);
   const cc = photoCredits().find((row) => row.license.startsWith("CC") && row.licenseUrl);
   ok(cc?.changes);
   ok(cc?.licenseUrl);
+  match(markup, /href="\/sources#credits"|id="credits"/);
 });
 
 test("search and compare keep initials fallbacks", () => {

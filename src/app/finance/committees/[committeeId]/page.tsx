@@ -1,5 +1,5 @@
 import { PageShell, SourceFooter } from "@/components/layout"; import { TextLink } from "@/components/ui"; import { pageMeta, stateConfig } from "@/lib/model"; import type { Metadata } from "next";
-import { notFound } from "next/navigation"; import { ReportButton } from "@/components/tv/client/Report"; import { SectionHead } from "@/components/blocks"; import { ExtLink } from "@/components/tv/ExtLink";
+import { notFound } from "next/navigation"; import { ReportButton } from "@/components/tv/client/Report"; import { SectionHead } from "@/components/blocks"; import { SourceText } from "@/components/tv/SourceText";
 import { MoneyView, dollars } from "@/components/tv/money"; import { allPeople, personView, campaignCommittee, committeeOwner, pacFor, pacs } from "@/lib/view";
 
 export const revalidate = 3600;
@@ -17,5 +17,5 @@ export default async function CommitteePage({ params }: PageProps) { const commi
       <p className="lede">A political action committee (PAC). It gave <b className="num tabular-nums">{dollars(pac.total)}</b> to {stateConfig().name} campaigns.</p> <section className="sec" aria-labelledby="h-g"> <SectionHead id="h-g" title="Who it gave to" /> <ul className="p-0 my-4">
           {pac.gifts.map((gift, index) => { const person = allPeople().find((row) => row.id === gift.candidateId || row.funding?.candidateId === gift.candidateId); const race = person ? personView(person.id)?.race : null; return (<li key={`${gift.candidateId}-${index}`}>
                 <span>{person ? <TextLink href={`/candidates/${person.id}`}>{person.name}</TextLink> : gift.candidateId}<span className="muted">{race ? `${race.title}. ` : null}{periodWords(gift.start, gift.end)}</span></span> <b className="num tabular-nums">{dollars(gift.total)}</b></li>); })} </ul>
-        <SourceFooter summary="Sources"> <ul className="my-4 grid"> <li><ExtLink href={`https://www.fec.gov/data/committee/${pac.committeeId}/`} icon>FEC committee page</ExtLink></li>
-            {pac.gifts.map((gift, index) => (<li key={`${gift.sourceUrl}-${index}`}><ExtLink href={gift.sourceUrl} icon>FEC filing, {periodWords(gift.start, gift.end)}</ExtLink></li>))}</ul></SourceFooter> </section> <p className="page-f"><ReportButton /></p></PageShell>); }
+        <SourceFooter summary="Sources"> <ul className="my-4 grid"> <li><SourceText href={`https://www.fec.gov/data/committee/${pac.committeeId}/`}>FEC committee page</SourceText></li>
+            {pac.gifts.map((gift, index) => (<li key={`${gift.sourceUrl}-${index}`}><SourceText href={gift.sourceUrl}>FEC filing, {periodWords(gift.start, gift.end)}</SourceText></li>))}</ul></SourceFooter> </section> <p className="page-f"><ReportButton /></p></PageShell>); }

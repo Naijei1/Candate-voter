@@ -11,7 +11,7 @@ test("horizontal navigation respects axis, wrap and disabled choices", () => {
 });
 test("button variants handle links, accessible icon labels and busy states", () => {
   equal(cx("a", false, null, undefined, "b"), "a b"); equal(buttonClass({}), "ui-btn ui-btn--secondary ui-btn--md"); match(buttonClass({ fullWidth: true, loading: true }), /ui-btn--full is-loading/); match(html(h(Button, {})), /type="button"/); const link = html(h(Button, { href: "/ask" })); match(link, /<a .*href="\/ask"/);
-  assert.doesNotMatch(link, /type=/); const external = html(h(Button, { href: "https://example.org", external: true })); match(external, /target="_blank" rel="noopener noreferrer"/); match(external, /<svg/); const disabled = html(h(Button, { href: "/ask", disabled: true })); match(disabled, /aria-disabled="true" tabindex="-1"/);
+  assert.doesNotMatch(link, /type=/); assert.doesNotMatch(link, /target=/); const disabled = html(h(Button, { href: "/ask", disabled: true })); match(disabled, /aria-disabled="true" tabindex="-1"/);
   assert.doesNotMatch(disabled, /href=/); const busy = html(h(Button, { loading: true }, "Save")); for (const check of [/aria-busy="true"/, /disabled=""/, /ui-spinner/, /Save/]) match(busy, check); match(html(h(Button, { variant: "icon", "aria-label": "Close", leadingIcon: "close" })), /aria-label="Close"/);
 });
 test("dropdown exposes only enabled actions for navigation", () => {
@@ -39,6 +39,6 @@ test("sheet starts closed on server and restores scroll styles", () => {
   const markup = html(h(Sheet, { title: "Navigation", open: true, onClose() { }, children: "Body" })); match(markup, /<dialog class="ui-sheet" data-side="right" aria-labelledby=/); match(markup, /<h2 .*Navigation/); match(markup, /aria-label="Close"/); assert.doesNotMatch(markup, / open=/);
   const style = { overflow: "auto", paddingRight: "4px" }; const restore = lockScroll({ documentElement: { style, clientWidth: 500 } } as unknown as Document); equal(style.overflow, "hidden"); restore(); deepEqual(style, { overflow: "auto", paddingRight: "4px" });
 });
-test("TextLink distinguishes inline navigation from external links", () => {
-  const local = html(h(TextLink, { href: "/states" }, "States")); match(local, /text-link/); assert.doesNotMatch(local, /target=/); const external = html(h(TextLink, { external: true, href: "https://www.fec.gov/" }, "FEC")); match(external, /target="_blank"/); match(external, /rel="noopener noreferrer"/);
+test("TextLink renders internal navigation", () => {
+  const local = html(h(TextLink, { href: "/states" }, "States")); match(local, /text-link/); assert.doesNotMatch(local, /target=/); match(local, /href="\/states"/);
 });

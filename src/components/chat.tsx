@@ -1,5 +1,5 @@
 "use client";
-import { ExtLink } from "@/components/tv/ExtLink"; import { Button, Chip, Input, NavigationLink as Link, TextLink } from "@/components/ui";
+import { SourceText } from "@/components/tv/SourceText"; import { Button, Chip, Input, NavigationLink as Link, TextLink } from "@/components/ui";
 import { type History, saveSession, applyAskBinding, empty, readSession, useSend } from "@/lib/chat-hooks";
 import { type ChatContextInput, type ChatSource, type InlineNode, askHistoryKey, citationLink, displayText, errorCopy, parseMarkdown, readZip, resolveEntities, basePathFromEnv, stateMentionedIn } from "@/lib/client";
 import { chatPlaceContext, type AskPlace } from "@/lib/askPlace";
@@ -40,19 +40,20 @@ function Inlines({ nodes, sources }: { nodes: InlineNode[]; sources: ChatSource[
     if (node.type === "text") return node.text.split(/(\[S\d+\])/g).map((part, i) => {
       const source = i % 2 && sources[Number(part.slice(2, -1)) - 1]; const link = source && citationLink(source.url);
       if (!link || !source) return part;
-      const Badge = link.external ? ExtLink : Link;
-      return <Badge key={i} href={link.href} className="citation">{part}</Badge>; });
+      if (link.external) return <span key={i} className="citation">{part}</span>;
+      return <Link key={i} href={link.href} className="citation">{part}</Link>; });
     const children = <Inlines sources={node.type === "link" ? [] : sources} nodes={node.children} />;
     if (node.type === "bold") return <strong key={index} className="font-semibold">{children}</strong>;
-    const Anchor = node.external ? ExtLink : Link; const hit = sources.findIndex(source => source.url === node.href);
-    return hit < 0 ? <Anchor key={index} href={node.href}>{children}</Anchor> : <Anchor key={index} href={node.href} className="citation">[S{hit + 1}]</Anchor>; }); }
+    if (node.external) return <span key={index}>{children}</span>;
+    const hit = sources.findIndex(source => source.url === node.href);
+    return hit < 0 ? <Link key={index} href={node.href}>{children}</Link> : <Link key={index} href={node.href} className="citation">[S{hit + 1}]</Link>; }); }
 
 function Sources({ sources }: { sources: ChatSource[]; }) {
   if (!sources.length) return null;
   return (<details><summary className="min-h-11 cursor-pointer py-3">Sources</summary><ul>{sources.map((source, i) => (<li key={source.url}>[S{i + 1}]{" "}
             {source.url.startsWith("/")
               ? <TextLink href={source.url}>{source.title}</TextLink>
-              : <ExtLink href={source.url}>{source.title}</ExtLink>}</li> ))}</ul></details> ); }
+              : <SourceText href={source.url}>{source.title}</SourceText>}</li> ))}</ul></details> ); }
 type AskChatProps = { question?: string; compact?: boolean; raceId?: string; cycle?: number; place?: string; prompts: string[]; state?: string; savedPlace?: AskPlace | null; header?: ReactNode; };
 export function applyAskQuestion(question: string, turnCount: number, setDraft: (text: string) => void, submit: (text: string) => void) { if (!question.trim()) return; if (turnCount) setDraft(question); else submit(question); }
 export function AskChat({ question = "", prompts, state, raceId, cycle, compact, place, savedPlace, header }: AskChatProps) {

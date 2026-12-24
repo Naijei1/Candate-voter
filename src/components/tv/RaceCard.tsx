@@ -4,7 +4,7 @@ import { ViewAll } from "@/components/blocks";
 import { NavigationLink as Link, Face, PartyTag, Icon, TextLink } from "@/components/ui";
 import { type PersonView, RaceView, type FederalRace, FederalRecords } from "@/lib/view";
 import { dayLabel } from "@/lib/model";
-import { ExtLink } from "@/components/tv/ExtLink";
+import { SourceText } from "@/components/tv/SourceText";
 import { Section, SourceFooter, EntityCard } from "@/components/layout";
 import type { ReactNode } from "react";
 export function RaceCard({ person }: { person: PersonView }) {
@@ -33,7 +33,7 @@ export function FederalRaceRow({ race }: { race: FederalRace }) {
 export function FederalRaces({ records, stateName, cycle, fallback }: { records: FederalRecords; stateName: string; cycle: number; fallback?: ReactNode }) {
   return (<Section grouped id="races" headingId="h-fr" title={<>{stateName} federal races, {cycle}</>} sub="People who filed FEC Form 2 to run. A filing is not the same as being on the ballot." >
       {records.status === "ok" ? (<> <p>These people filed FEC Form 2. A filing does not mean they were on the ballot.</p> <ul className="flex flex-col" role="list">{records.races.map((race) => (<FederalRaceRow key={race.raceId} race={race} />))}</ul>
-          <SourceFooter source><ExtLink href="https://www.fec.gov/data/" icon>Federal Election Commission (FEC)</ExtLink>{" "}Form 2 filings{records.refreshedAt ? `, refreshed ${dayLabel(records.refreshedAt.slice(0, 10))}` : ""}. <TextLink href="/sources#credits">Photo credits</TextLink>.</SourceFooter>
+          <SourceFooter source><SourceText href="https://www.fec.gov/data/">Federal Election Commission (FEC)</SourceText>{" "}Form 2 filings{records.refreshedAt ? `, refreshed ${dayLabel(records.refreshedAt.slice(0, 10))}` : ""}. <TextLink href="/sources#credits">Photo credits</TextLink>.</SourceFooter>
         </>) : (fallback ?? <p>The FEC filing records for {stateName} did not load. Try again shortly.</p>)}</Section>); }
 export function RaceSection({ race, children }: { race: RaceView; children?: React.ReactNode }) { const href = `/races/${race.raceId}`;
   const action = <ViewAll href={href}>{children ? "Race page" : "View race"}</ViewAll>; return (

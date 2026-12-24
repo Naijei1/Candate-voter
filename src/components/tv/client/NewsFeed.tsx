@@ -1,13 +1,13 @@
 "use client";
-import { usePlace } from "@/components/tv/client/Follow"; import { ExtLink } from "@/components/tv/ExtLink";
-import { Chip, Button, Select, Input, Empty, FilterSelect, Icon, TextLink } from "@/components/ui"; import { newsLevels, newsLeans, dayLabel } from "@/lib/client"; import { useNews, type FeedCard, type FeedRace } from "@/lib/hooks";
+import { usePlace } from "@/components/tv/client/Follow";
+import { Chip, Button, Select, Input, Empty, FilterSelect, Icon, TextLink } from "@/components/ui"; import { newsLevels, newsLeans } from "@/lib/client"; import { useNews, type FeedCard, type FeedRace } from "@/lib/hooks";
 import { useId, type ReactNode } from "react";
 export type { FeedCard, FeedRace };
 function Card({ item }: { item: FeedCard }) {
-  return <li className="story p-4 flex flex-col gap-3"><ExtLink block className="text-lg font-semibold" href={item.url}>{item.title}</ExtLink>
-    <p className="muted mt-auto">{item.source} · {item.lean.label}</p></li>; }
+  return <li className="story p-4 flex flex-col gap-3"><p className="text-lg font-semibold">{item.title}</p>
+    <p className="muted mt-auto">{item.source} · {item.lean.label}</p>{item.races.map((race) => <TextLink key={race.raceId} href={`/races/${race.raceId}`}>See {race.short}</TextLink>)}</li>; }
 export function NewsFeed({ items, topics, races }: { items: FeedCard[]; topics: ReadonlyArray<{ id: string; label: string; }>; races: FeedRace[]; }) { const base = useId().replace(/:/g, ""); const place = usePlace();
-  const { mine, level, lean, source, topic, race, query, more, update, myRaces, sources, used, chooseRace, reset, filtered, headlines, shown, pages, extra } = useNews(items, races, topics, place);
+  const { mine, level, lean, source, topic, race, query, more, update, myRaces, sources, used, chooseRace, reset, filtered, headlines, shown, extra } = useNews(items, races, topics, place);
   const options = (labels: Record<string, string>, select: (item: FeedCard) => string) => [
     { value: "", label: "All" },
     ...Object.entries(labels).map(([value, label]) => ({ value, label: `${label} · ${headlines.filter(item => select(item) === value).length}` }))
@@ -24,12 +24,9 @@ export function NewsFeed({ items, topics, races }: { items: FeedCard[]; topics: 
           {used.length ? (<FilterSelect label="Topic" id={`${base}-t`} value={topic} onChange={topic => update({ topic })} all="All topics" options={used.map((row) => ({ value: row.id, label: row.label }))} />) : null}</div>
       </div> <p className="flex flex-wrap items-center gap-4 muted my-4" aria-live="polite"> <span>{shown.length} {shown.length === 1 ? "story" : "stories"}</span> {placeControl}
         {filtered ? (<Button variant="ghost" size="sm" type="button" onClick={reset}>Clear filters</Button>) : null} </p>
-      {shown.length ? (<ul key={JSON.stringify([mine,level,lean,source,topic,race])} className="pane-in grid gap-5 sm:grid-cols-2 lg:grid-cols-3" role="list">{shown.map((item) => (<Card key={item.url} item={item} />))}</ul>) : pages.length ? null : (<Empty title={lean === "conservative" ? "No conservative outlet offers headlines we may show yet." : level === "state" || level === "local" ? `No ${level} stories in our feed yet.` : "No stories match these filters."}><p>
-            {lean === "conservative" ? (<>Read them on their own sites in <TextLink href="#sources">the source list</TextLink>.</>) : level === "state" || level === "local" ? (<><b className="font-semibold">Coming next</b> {level === "local" ? "County and city news." : "Statehouse news."}</>) : null}</p>
-        </Empty>)} {pages.length ? (<section className="mt-12" aria-labelledby={`${base}-old`}> <h2 id={`${base}-old`}>Earlier district pages</h2>
-          <p>These House office pages are named only for a county. The link stays here, under the headlines.</p>
-          <ul className="ruled-l">{pages.map((item) => (<li key={item.url}><ExtLink href={item.url}>{item.title}</ExtLink><span className="block muted"><time className="num tabular-nums" dateTime={item.date}>{dayLabel(item.date)}</time> · {item.source}</span></li>))}</ul>
-        </section>) : null}</div>); }
+      {shown.length ? (<ul key={JSON.stringify([mine,level,lean,source,topic,race])} className="pane-in grid gap-5 sm:grid-cols-2 lg:grid-cols-3" role="list">{shown.map((item) => (<Card key={item.url} item={item} />))}</ul>) : (<Empty title={lean === "conservative" ? "No conservative outlet offers headlines we may show yet." : level === "state" || level === "local" ? `No ${level} stories in our feed yet.` : "No stories match these filters."}><p>
+            {lean === "conservative" ? (<>See <TextLink href="#sources">the source list</TextLink>.</>) : level === "state" || level === "local" ? (<><b className="font-semibold">Coming next</b> {level === "local" ? "County and city news." : "Statehouse news."}</>) : null}</p>
+        </Empty>)}</div>); }
 export function SourceFilter({ children }: { children: ReactNode }) { return <div onInput={({ currentTarget: root, target }) => { if (!(target instanceof HTMLInputElement) || target.type !== "search") return;
     const q = target.value.trim().toLowerCase(); root.querySelectorAll<HTMLElement>("[data-s]").forEach(row => { row.hidden = !(row.dataset.s ?? "").includes(q); });
     root.querySelectorAll<HTMLElement>("[data-sgroup]").forEach(group => { group.hidden = !group.querySelector("[data-s]:not([hidden])"); }); }}>{children}</div>; }

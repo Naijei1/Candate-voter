@@ -169,7 +169,8 @@ test("/states/oh district panel is honest when FEC records fail", async () => {
   if (/couldn’t load Ohio’s FEC filings/.test(out)) {
     match(out, /href="\/races\/2026-house-OH-01"/);
     match(out, /href="\/races\/2026-senate-OH"/);
-    match(out, /Search Ohio candidates at the FEC/);
+    match(out, /Open a race to try again/);
+    doesNotMatch(out, /Search Ohio candidates at the FEC/);
     match(out, /Filings did not load/);
     doesNotMatch(out, /Candidates not in our records yet/);
     doesNotMatch(out, /FEC filings for Ohio did not load/);

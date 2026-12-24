@@ -2,9 +2,9 @@ import { Section, PageShell, SourceFooter, StatGrid } from "@/components/layout"
 import { TextLink } from "@/components/ui";
 import { pageMeta, shortMoney, dayLabel, displayName, stateName } from "@/lib/model";
 import { ReportButton } from "@/components/tv/client/Report";
-import { ExtLink } from "@/components/tv/ExtLink";
+import { SourceText } from "@/components/tv/SourceText";
 import { StatePick } from "@/components/tv/RaceCard";
-import { nationalMoney, nationalMoneyLabel, nationalTop, type NationalCampaign } from "@/lib/nationalFinance";
+import { campaignHref, nationalMoney, nationalMoneyLabel, nationalTop, type NationalCampaign } from "@/lib/nationalFinance";
 
 export const metadata = pageMeta({ title: "Finances", path: "/finance", description: "What 2026 U.S. Senate and House campaigns reported to the Federal Election Commission.", });
 export const revalidate = 3600;
@@ -14,7 +14,7 @@ function TopList({ rows }: { rows: NationalCampaign[] }) {
     <ul className="ruled-l" role="list">
       {rows.map((row) => (
         <li key={row.candidateId}>
-          <ExtLink href={`https://www.fec.gov/data/candidate/${row.candidateId}/`}>{displayName(row.name)}</ExtLink>
+          <TextLink href={campaignHref(row)}>{displayName(row.name)}</TextLink>
           <span className="muted"> · {stateName(row.state)} · {shortMoney(row.receipts)}</span>
         </li>
       ))}
@@ -40,7 +40,7 @@ export default function FinancePage() {
         <h3 className="sub-h">U.S. House</h3>
         <TopList rows={nationalTop("house")} />
       </Section>
-      <SourceFooter summary="Sources"><p className="fnote"><ExtLink href={totals.sourceUrl} icon>FEC candidate totals</ExtLink>{through ? `, through ${through}` : ""}.</p></SourceFooter>
+      <SourceFooter summary="Sources"><p className="fnote"><SourceText href={totals.sourceUrl}>FEC candidate totals</SourceText>{through ? `, through ${through}` : ""}.</p></SourceFooter>
       <p className="page-f"><ReportButton /><TextLink href="/sources">Where our facts come from</TextLink></p>
     </PageShell>
   );

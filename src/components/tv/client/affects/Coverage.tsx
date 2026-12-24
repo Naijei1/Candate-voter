@@ -1,5 +1,5 @@
 import { TextLink } from "@/components/ui";
-import { ExtLink } from "@/components/tv/ExtLink";
+import { SourceText } from "@/components/tv/SourceText";
 import { countySlug, stateName } from "@/lib/client";
 import type { AffectsPlace, Level } from "@/lib/affects/types";
 
@@ -25,19 +25,19 @@ export function Coverage({ place, level }: { place: AffectsPlace | null; level: 
             <h3>Local decisions</h3>
             <p>We do not have ordinances, resolutions, budgets or school board decisions yet.{linked.length ? " These official sites are where to look for them." : ""}</p>
             {!place ? (
-              <p>Add your ZIP code to see official links for your area.</p>
+              <p>Add your ZIP code to see official sites for your area.</p>
             ) : (
               <>
                 {confirmed.length ? (
                   <ul className="grid gap-2">
                     {confirmed.map((area) => (
                       <li key={area.id}>
-                        {area.href ? <ExtLink href={area.href}>{area.name}</ExtLink> : area.name}
+                        {area.href ? <SourceText href={area.href}>{area.name}</SourceText> : area.name}
                       </li>
                     ))}
                   </ul>
                 ) : null}
-                {linked.length === 0 ? <p>We could not confirm an official local link for this area.</p> : null}
+                {linked.length === 0 ? <p>We could not confirm an official local site for this area.</p> : null}
               </>
             )}
             {countyName && kentucky ? <TextLink href={`/local/${countySlug(countyName)}`}>All local offices in {countyName} County</TextLink> : null}
@@ -53,7 +53,7 @@ export function Coverage({ place, level }: { place: AffectsPlace | null; level: 
             ) : kentucky ? (
               <>
                 <p>We do not have Kentucky bills, laws or regulations yet. The General Assembly publishes its records on its own site.</p>
-                <ExtLink href="https://legislature.ky.gov">Kentucky General Assembly</ExtLink>
+                <SourceText href="https://legislature.ky.gov">Kentucky General Assembly</SourceText>
               </>
             ) : (
               <>
@@ -69,10 +69,6 @@ export function Coverage({ place, level }: { place: AffectsPlace | null; level: 
           <div className="frame-b grid gap-3">
             <h3>Other federal actions</h3>
             <p>We do not have pending bills, executive orders or agency rules yet.</p>
-            <p className="flex flex-wrap gap-3">
-              <ExtLink href="https://www.congress.gov">Congress.gov</ExtLink>
-              <ExtLink href="https://www.federalregister.gov">FederalRegister.gov</ExtLink>
-            </p>
           </div>
         </article>
       ) : null}

@@ -1,5 +1,5 @@
-import { ExtLink } from "@/components/tv/ExtLink";
-import { Button, Chip, Select, Tabs as UiTabs, buttonClass } from "@/components/ui";
+import { Button, Chip, Select, Tabs as UiTabs } from "@/components/ui";
+import { sourceHost } from "@/components/tv/SourceText";
 import { countySlug, mapLevels } from "@/lib/client";
 import type { Level } from "@/lib/hooks";
 import type { GeoRegion } from "@/lib/region";
@@ -91,7 +91,7 @@ export function GuidePanel({
           <Button variant="primary" fullWidth href={"/local/" + countySlug(pickedCounty.name)} trailingIcon="arrow">View {pickedCounty.name} County’s local offices</Button>
           <div className="panel-more">
             <Button variant="secondary" fullWidth href={"/ballot?county=" + encodeURIComponent(pickedCounty.name)}>See federal races</Button>
-            {pickedCounty.clerkUrl ? <ExtLink className={buttonClass({ variant: "secondary", fullWidth: true })} icon href={pickedCounty.clerkUrl}>County clerk</ExtLink> : null}
+            {sourceHost(pickedCounty.clerkUrl) ? <p className="muted">County clerk: {sourceHost(pickedCounty.clerkUrl)}</p> : null}
           </div>
         </>}
       </div>

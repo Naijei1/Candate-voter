@@ -2,7 +2,6 @@ import { PageShell } from "@/components/layout";
 import { Portrait, Icon, TextLink, NavigationLink as Link } from "@/components/ui";
 import { Marked } from "@/components/search/SearchResults";
 import { SearchBox } from "@/components/search/SearchBox";
-import { ExtLink } from "@/components/tv/ExtLink";
 import { firstParam, searchIndex, type IndexEntry, dayLabel, initials } from "@/lib/model";
 import { newsFeed, siteIndex } from "@/lib/view";
 import { SenateRaces, StateDirectory } from "@/components/tv/NationalRaces";
@@ -58,8 +57,8 @@ export default async function SearchPage({ searchParams }: PageProps) {
               <ul>
                 {news.map((item) => (
                   <li className="py-3 border-b border-line" key={item.url}>
-                    <ExtLink className="font-semibold no-underline" href={item.url}>{item.title}</ExtLink>
-                    <p className="flex flex-wrap gap-3 muted"><span>{item.source}</span><span>{dayLabel(item.date)}</span></p>
+                    <p className="font-semibold">{item.title}</p>
+                    <p className="flex flex-wrap gap-3 muted"><span>{item.source}</span><span>{dayLabel(item.date)}</span>{item.races.map((race) => <TextLink key={race.raceId} href={`/races/${race.raceId}`}>See {race.short}</TextLink>)}</p>
                   </li>
                 ))}
               </ul>

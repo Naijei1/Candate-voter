@@ -1,11 +1,10 @@
-
 import { dayLabel } from "@/lib/model";
-import { ExtLink } from "@/components/tv/ExtLink";
+import { SourceText } from "@/components/tv/SourceText";
 import { Section, SourceFooter } from "@/components/layout";
 import { DIRECTORY_AS_OF, DIRECTORY_CENSUS_URL, GOVERNMENT_TYPES, countByType, governmentSummary, loadGovernments } from "@/lib/officials";
 const number = new Intl.NumberFormat("en-US");
 export function GovernmentSourceLine() {
-  return (<SourceFooter source><ExtLink href={DIRECTORY_CENSUS_URL} icon>U.S. Census Bureau, Government Units Listing</ExtLink>, as of {dayLabel(DIRECTORY_AS_OF)} (public domain). Websites are as governments reported them to the Census and may have changed.</SourceFooter>); }
+  return (<SourceFooter source><SourceText href={DIRECTORY_CENSUS_URL}>U.S. Census Bureau, Government Units Listing</SourceText>, as of {dayLabel(DIRECTORY_AS_OF)} (public domain). Websites are as governments reported them to the Census and may have changed.</SourceFooter>); }
 export function LocalGovernmentsSection({ code, stateName, headingId, headingLevel }: { code: string; stateName: string; headingId?: string; headingLevel?: number; }) {
   const summary = governmentSummary(code), Heading = headingLevel === 3 ? "h3" : "h2";
   return <section className="sec"><Heading id={headingId}>Local governments</Heading>

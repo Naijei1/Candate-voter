@@ -135,10 +135,8 @@ export function Chip({ children, active, count, icon, href, onRemove, removeLabe
 export function ChipGroup({ label, children, wrap = true }: { label: string; children: ReactNode; wrap?: boolean; }) {
   return <div role="group" aria-label={label} className={cx("ui-chips", !wrap && "flex-nowrap")}>{children}</div>; }
 
-export function TextLink({ external, className, children, href, ...props }: ComponentProps<"a"> & { href: string; external?: boolean }) {
-  const style = cx("text-link", className); return external
-    ? <a {...props} className={style} href={href} target="_blank" rel="noopener noreferrer">{children}{"\u00a0"}<span aria-hidden="true">↗</span><span className="sr"> (opens in new tab)</span></a>
-    : <NavigationLink {...props} className={style} href={href}>{children}</NavigationLink>; }
+export function TextLink({ className, children, href, ...props }: ComponentProps<"a"> & { href: string }) {
+  return <NavigationLink {...props} className={cx("text-link", className)} href={href}>{children}</NavigationLink>; }
 const prefetched = new Set<string>();
 
 export function shouldPrefetch(href: string): boolean {
@@ -224,17 +222,17 @@ export type ButtonSize = "sm" | "md" | "lg";
 type Common = ({ variant: ButtonVariant; "aria-label": string; } | { variant?: Exclude<ButtonVariant, "icon">;
 }) & { variant?: ButtonVariant; size?: ButtonSize; loading?: boolean; fullWidth?: boolean; leadingIcon?: IconName; trailingIcon?: IconName; className?: string; children?: ReactNode; };
 export type ButtonProps = (Common & ButtonHTMLAttributes<HTMLButtonElement> & { href?: undefined; ref?: Ref<HTMLButtonElement>; }) | (Common & AnchorHTMLAttributes<HTMLAnchorElement> & {
-  ref?: Ref<HTMLAnchorElement>; href: string; external?: boolean; reloadDocument?: boolean; disabled?: boolean; });
+  ref?: Ref<HTMLAnchorElement>; href: string; reloadDocument?: boolean; disabled?: boolean; });
 export function buttonClass(o: Pick<Common, "variant" | "size" | "fullWidth" | "loading" | "className">): string {
   return cx("ui-btn", `ui-btn--${o.variant ?? "secondary"}`, `ui-btn--${o.size ?? "md"}`, o.fullWidth && "ui-btn--full", o.loading && "is-loading", o.className); }
 export function Button({ variant, size, fullWidth, className, loading, leadingIcon, trailingIcon, children, disabled, ...rest }: ButtonProps) {
   const attrs = { className: buttonClass({ variant, size, fullWidth, className, loading }), "aria-busy": loading || undefined };
   const content = <>{loading ? <span className="ui-spinner" aria-hidden="true" /> : leadingIcon && <Icon name={leadingIcon} />}{variant === "icon" && leadingIcon ? null : children}{variant !== "icon" && trailingIcon && <Icon name={trailingIcon} />}</>;
   if (rest.href === undefined) return <button type="button" {...rest} {...attrs} disabled={disabled || loading}>{content}</button>;
-  const { external, reloadDocument, href, ...link } = rest;
+  const { reloadDocument, href, ...link } = rest;
   if (disabled || loading) return <a {...link} {...attrs} onClick={undefined} aria-disabled tabIndex={-1}>{content}</a>;
-  if (!reloadDocument && !external && /^(?:\/(?!\/)|#|\?)/.test(href)) return <NavigationLink {...link} {...attrs} href={href}>{content}</NavigationLink>;
-  return <a {...link} {...attrs} href={href} {...external && { target: "_blank", rel: "noopener noreferrer" }}>{content}{external && <Icon name="ext" />}</a>; }
+  if (!reloadDocument && /^(?:\/(?!\/)|#|\?)/.test(href)) return <NavigationLink {...link} {...attrs} href={href}>{content}</NavigationLink>;
+  return <a {...link} {...attrs} href={href}>{content}</a>; }
 
 export function FilterSelect({ all, options, ...props }: SelectProps & { all?: string }) {
   return <div className="field"><Select {...props} options={all ? [{ value: "", label: all }, ...options] : options} /></div>;

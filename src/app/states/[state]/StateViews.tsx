@@ -1,9 +1,8 @@
 import { SectionHead, ViewAll } from "@/components/blocks";
-import { Icon, TextLink, Crumbs, NextNote } from "@/components/ui"; import { PageHeader, StatGrid, wrapperClasses, Section, sectionClasses, SourceFooter } from "@/components/layout";
+import { Icon, TextLink, Crumbs, NextNote } from "@/components/ui"; import { PageHeader, StatGrid, wrapperClasses, sectionClasses, SourceFooter } from "@/components/layout";
 import { KY_ELECTION_CALENDAR as calendar, KY_BALLOT_SOURCES, federalRecordsFor, allRaces, type FederalRecords, type RaceView } from "@/lib/view"; import { FollowButton } from "@/components/tv/client/Follow";
 import { CountyPicker, DistrictPicker, SenateMap, CountyJump } from "@/components/tv/client/StatePickers"; import { ReportButton } from "@/components/tv/client/Report";
 import { Tabs } from "@/components/tv/client/Tabs";
-import { ExtLink } from "@/components/tv/ExtLink";
 import { SourceText } from "@/components/tv/SourceText";
 import { WhereToVote } from "@/components/tv/WhereToVote";
 import { RaceCards, RaceRow, candidateCount, counted, DelegationList, FederalRaces, NewsSources, LocalGovernmentsSection } from "@/components/tv/RaceCard";
@@ -11,7 +10,7 @@ import { PersonPortrait } from "@/components/tv/PersonPortrait";
 import { photoForOffice } from "@/lib/photos";
 import { CoveredRecords } from "./CoveredRecords";
 import { FilingsFallback } from "@/components/tv/FilingsFallback";
-import { dayLabel, longDayLabel, ELECTION_OFFICE_SOURCE, type FederalStateConfig, type FullStateConfig, countySlug, newsDirectory } from "@/lib/model"; import { countyRegions, stateMap, outlineMap } from "@/lib/geo"; import { LOCAL_CATEGORIES, localOffices, delegationFor, governorOf, GOVERNORS_AS_OF, hasGovernorRecord } from "@/lib/officials";
+import { dayLabel, longDayLabel, type FederalStateConfig, type FullStateConfig, countySlug, newsDirectory } from "@/lib/model"; import { countyRegions, stateMap, outlineMap } from "@/lib/geo"; import { LOCAL_CATEGORIES, localOffices, delegationFor, governorOf, GOVERNORS_AS_OF, hasGovernorRecord } from "@/lib/officials";
 
 type CalendarRow = { label: string; date: string; sourceUrl: string; sourceName: string; };
 function StateTitle({ code, name, title = name }: { code: string; name: string; title?: string; }) { return (<div className="flex flex-wrap items-center justify-between gap-4 mt-4"><div className="flex items-center gap-4 min-w-0"><PageHeader title={title} /></div><FollowButton type="jurisdiction" id={`state-${code}`} name={name} /></div>); }
@@ -30,9 +29,9 @@ function StateFacts({ state }: { state: FederalStateConfig }) {
             {since ? `, in office since ${dayLabel(since)}` : ""}.
             <span className="st-src">
               Source:{" "}
-              <ExtLink href={known.sources[0]?.url ?? "https://www.nga.org/governors/"} icon>
+              <SourceText href={known.sources[0]?.url ?? "https://www.nga.org/governors/"}>
                 National Governors Association
-              </ExtLink>
+              </SourceText>
               , checked {dayLabel(GOVERNORS_AS_OF)}.
             </span></div></div>
           </dd>
@@ -40,7 +39,7 @@ function StateFacts({ state }: { state: FederalStateConfig }) {
       ) : null}
       <div>
         <dt>District lines</dt>
-        <dd><ExtLink href="https://www2.census.gov/programs-surveys/decennial/rdo/mapping-files/2027/120-congressional-district-befs/cd120.zip" icon>Lines for the 2026 elections, U.S. Census Bureau</ExtLink></dd>
+        <dd><SourceText href="https://www2.census.gov/programs-surveys/decennial/rdo/mapping-files/2027/120-congressional-district-befs/cd120.zip">Lines for the 2026 elections, U.S. Census Bureau</SourceText></dd>
       </div>
       <div>
         <dt>Where to vote</dt>
@@ -53,15 +52,15 @@ function SetHead({ id, race }: { id: string; race: RaceView; }) { return (<Secti
 export function CoveredState({ state }: { state: FullStateConfig; }) {
   const map = stateMap(state.code); const races = allRaces(state); const senate = races.find((race) => race.office === "senate") ?? null; const house = races.filter((race) => race.office === "house");
   const houseCount = house.reduce((sum, race) => sum + race.people.length, 0); const rows = calendar as CalendarRow[]; const general = state.generalElection; const generalShort = dayLabel(general).replace(/, \d{4}$/, ""); const split = map.counties.filter((county) => county.districts.length > 1).length;
-  const compact = new Set<string>(state.mapHints.compactLabelDistricts); const filingSource = (<ExtLink href={state.filings.href} icon>{state.filings.name} filings</ExtLink>); const statewide = (<div className="grid md:grid-cols-2 gap-10 mt-2"> <div>
+  const compact = new Set<string>(state.mapHints.compactLabelDistricts); const filingSource = (<SourceText href={state.filings.href}>{state.filings.name} filings</SourceText>); const statewide = (<div className="grid md:grid-cols-2 gap-10 mt-2"> <div>
     <SenateMap map={countyRegions(state.code)} />
     <Stats items={[["Senate seat on the ballot", senate ? 1 : 0], ["Candidates", senate?.people.length ?? 0], [`General election, ${state.cycle}`, generalShort],]} /> </div>
     <div>{senate ? (<div className={sectionClasses}><SetHead id="h-sen" race={senate} /><RaceCards race={senate} /></div>) : (<p className="missing-record">No Senate race on the ballot this year.</p>)}</div></div>); const statewidePanel = (<> {statewide}
-      <SourceFooter source>{filingSource}{KY_BALLOT_SOURCES.slice(1).map((source) => (<span key={source.url}>;{" "}<ExtLink href={source.url} icon>{source.name === "Clerk of the House" ? "Clerk of the House nominations" : source.name}</ExtLink></span>))}</SourceFooter> <div className={sectionClasses}>
+      <SourceFooter source>{filingSource}{KY_BALLOT_SOURCES.slice(1).map((source) => (<span key={source.url}>;{" "}<SourceText href={source.url}>{source.name === "Clerk of the House" ? "Clerk of the House nominations" : source.name}</SourceText></span>))}</SourceFooter> <div className={sectionClasses}>
         <SectionHead id="h-hs" title={<>U.S. House races</>} sub={<>Your district decides which one is on your ballot.</>} action={<ViewAll href={`/states/${state.slug}?view=congressional`}>View All</ViewAll>} /> <div className="flex flex-col rounded-none overflow-hidden">{house.map((race) => (<RaceRow key={race.raceId} race={race} />))}</div></div> </>);
   const congressional = (<DistrictPicker headed postal={state.code} viewBox={map.districtViewBox} title={`${state.name}’s ${map.districts.length} congressional districts`} districts={map.districts.map((district) => { const race = house.find((item) => item.district === district.code); return { ...district, featured: !!race?.people.length, small: compact.has(district.code), href: race ? `/races/${race.raceId}` : "#", label: `House District ${district.number}, ${candidateCount(race?.people.length ?? 0)}`, }; })} sets={Object.fromEntries(house.map((race) => [race.district ?? race.raceId, <><SetHead id={`h-d${Number(race.district)}`} race={race} /><RaceCards race={race} /></>,]),)} after={
     <> <Stats items={[["House seats on the ballot", house.length], ["Candidates", houseCount], [`General election, ${state.cycle}`, generalShort],]} />
-      <SourceFooter source>{filingSource}{map.districtSource ? (<>;{" "}<ExtLink href={map.districtSource} icon>Census Bureau district files</ExtLink></>) : null}</SourceFooter> </>} />); const initial = map.counties.find((county) => county.name === "Fayette")?.fips ?? map.counties[0]?.fips ?? "";
+      <SourceFooter source>{filingSource}{map.districtSource ? (<>;{" "}<SourceText href={map.districtSource}>Census Bureau district files</SourceText></>) : null}</SourceFooter> </>} />); const initial = map.counties.find((county) => county.name === "Fayette")?.fips ?? map.counties[0]?.fips ?? "";
   const county = (<CountyPicker viewBox={map.viewBox} counties={map.counties.map(({ fips, name, d, x, y, districts, clerk, clerkUrl }) => ({ fips, name, d, x, y, districts, clerk, clerkUrl }))} initial={initial} statewide={senate ? <RaceRow race={senate} /> : null} rows={Object.fromEntries(house.map((race) => [String(Number(race.district)), <RaceRow key={race.raceId} race={race} />]))} after={<Stats items={[["Counties", map.counties.length], ["Split between two districts", split], [`General election, ${state.cycle}`, generalShort],]} />}
   />); const local = localOffices(state.code); const localPanel = (<div className="sec" id="local"> <SectionHead id="h-local" title={<>Local races</>} sub={<>The offices {state.name} voters elect close to home. Pick a county for its local page and county clerk.</>} action={<ViewAll href="/local">All local offices</ViewAll>} /> <CountyJump counties={map.counties.map((row) => ({ name: row.name, slug: countySlug(row.name) }))} initial={countySlug("Fayette")} /> <ul className="office-cats grid md:grid-cols-2 gap-3 mt-5" role="list">
       {LOCAL_CATEGORIES.map((category) => {
@@ -74,7 +73,7 @@ export function CoveredState({ state }: { state: FullStateConfig; }) {
       <div id="races"><Tabs label="Map level" param="view" listClass="seg" tabs={[{ id: "statewide", label: "Statewide", panel: statewidePanel }, { id: "congressional", label: "Congressional", panel: congressional }, { id: "county", label: "County", panel: county }, { id: "local", label: "Local", panel: localPanel },]} /></div>
       <section className={sectionClasses} id="dates" aria-labelledby="h-dates"> <SectionHead id="h-dates" title={<>Key dates</>} />
         <ol>{rows.map((row) => (<li key={row.label} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-2.5 border-b border-white/[0.06]"><time className="font-medium text-(--ink)" dateTime={row.date}>{longDayLabel(row.date)}</time><span className="text-(--ink-2)">{row.label}</span></li>))}</ol> <SourceFooter> Source:{" "}
-          {[...new Map(rows.map((row) => [row.sourceUrl, row])).values()].map((row, index) => (<span key={row.sourceUrl}>{index ? "; " : ""}<ExtLink href={row.sourceUrl} icon>{row.sourceName === "KY State Board of Elections" ? `${row.sourceName} calendar` : row.sourceName}</ExtLink></span>))}</SourceFooter>
+          {[...new Map(rows.map((row) => [row.sourceUrl, row])).values()].map((row, index) => (<span key={row.sourceUrl}>{index ? "; " : ""}<SourceText href={row.sourceUrl}>{row.sourceName === "KY State Board of Elections" ? `${row.sourceName} calendar` : row.sourceName}</SourceText></span>))}</SourceFooter>
       </section> <CoveredRecords state={state} /> <p className={pageFClasses}><ReportButton><Icon name="flag" size="sm" />Report an error</ReportButton><TextLink href="/sources#coverage">Coverage status</TextLink></p></div> </>); }
 export async function FederalState({ state, records: given }: { state: FederalStateConfig; records?: FederalRecords }) {
   const code = state.code; const name = state.name; const outline = outlineMap(code); const delegation = delegationFor(code); const records = given ?? await federalRecordsFor(state);
@@ -99,7 +98,5 @@ export async function FederalState({ state, records: given }: { state: FederalSt
         return (<li key={category.id}><h3>{category.label}</h3><p>{rows.map((office) => office.name).join(" · ")}</p></li>);
       })} </ul>) : (<p>The local office list for {name} is missing from our records.</p>)}
       <NextNote>The certified {name} ballot from the state election office, and county clerk ballots with everyone running.</NextNote> </section> <LocalGovernmentsSection code={code} stateName={name} /> {news ? (<div id="news"><NewsSources directory={news} /></div>) : null}
-    <Section grouped headingId="h-official" title="Official election office" > <p><SourceText href={state.electionOffice.href}>{state.electionOffice.label}</SourceText></p>
-      <SourceFooter source><SourceText href={ELECTION_OFFICE_SOURCE.href}>{ELECTION_OFFICE_SOURCE.name}</SourceText></SourceFooter> </Section>
     <p className={pageFClasses}><ReportButton><Icon name="flag" size="sm" />Report an error</ReportButton><TextLink href="/sources#coverage">Coverage status</TextLink></p></div> </>); }
  const pageFClasses = "page-f";

@@ -10,7 +10,7 @@ import { WhereToVote } from "../src/components/tv/WhereToVote";
 import { isCdFeatureCollection, outlineMap } from "../src/lib/geo";
 import { expectedRaceById, fullGuideStates, houseDistrictCodes, STATE_CODES, stateConfig, type FederalStateConfig } from "../src/lib/model";
 import { nationalContestCount, nationalQuestions, nationalTelemetry } from "../src/lib/national";
-import { expectedContests, fecStateSearchUrl } from "../src/lib/stateContests";
+import { expectedContests } from "../src/lib/stateContests";
 import { Coverage } from "../src/components/tv/client/affects/Coverage";
 import { LocationForm } from "../src/components/tv/client/affects/LocationForm";
 import { linkAffectsPlace } from "../src/lib/affects/links";
@@ -70,15 +70,14 @@ test("expectedContests includes every House seat for OH, TX, NY and at-large VT"
   ok(expectedContests(stateConfig("OH")).some((race) => race.raceId === "2026-senate-OH"));
 });
 
-test("the fallback contains race and FEC links and never says there are no candidates", () => {
+test("the fallback keeps every internal race link and has no external anchor", () => {
   for (const code of ["OH", "IN", "VT"] as const) {
     const state = federal(code);
     const out = renderToStaticMarkup(h(FilingsFallback, { state }));
     match(out, /couldn’t load/);
-    match(out, /fec\.gov\/data\/candidates/);
-    match(out, new RegExp(`election_year=${state.cycle}`));
-    match(out, new RegExp(`state=${state.code}`));
-    match(out, new RegExp(fecStateSearchUrl(state).replace(/&/g, "&amp;").replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+    match(out, /Open a race to try again/);
+    doesNotMatch(out, /href="https?:/);
+    doesNotMatch(out, /<a\b[^>]*href="https?:/);
     for (const race of expectedContests(state)) match(out, new RegExp(`href="/races/${race.raceId}"`));
     doesNotMatch(out, /no candidates/i);
     doesNotMatch(out, /there are no candidates/i);
@@ -337,13 +336,14 @@ test("local links work for one verified non-Kentucky fixture and ambiguous match
   match(markup, /columbus\.gov/);
   match(markup, /These official sites are where to look for them/);
   match(markup, /href="\/states\/oh#local"/);
+  doesNotMatch(markup, /href="https?:/);
   doesNotMatch(markup, /Kentucky General Assembly/);
   const form = renderToStaticMarkup(h(LocationForm, { zip: "43215", street: "", pending: false, result: { ok: true, place: linked }, onZip() {}, onStreet() {}, onSubmit() {} }));
   match(form, /See who filed in Ohio/);
   match(form, /href="\/states\/oh"/);
   match(form, /placeholder="5-digit ZIP code"/);
   const empty = renderToStaticMarkup(h(Coverage, { place: null, level: "all" }));
-  match(empty, /Add your ZIP code to see official links for your area/);
+  match(empty, /Add your ZIP code to see official sites for your area/);
   doesNotMatch(empty, /Kentucky General Assembly/);
 });
 

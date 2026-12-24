@@ -785,18 +785,6 @@ a.pp:hover>.ic{color:var(--ink)}
   color: var(--ink);
   font-weight: 600;
 }
-.dm-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-}
-.dm-link {
-  min-width: 44px;
-  padding: 8px 11px;
-  font-size: 14px;
-  font-weight: 500;
-}
 .dm-roles {
   display: grid;
   gap: 10px;
@@ -922,11 +910,11 @@ a.pp:hover>.ic{color:var(--ink)}
 .dm-feature .dm-body { padding: 24px; }
 .dm-feature .dm-name { font-size: 22px; }
 .dm-feature-body { display: grid; gap: 16px; }
-.dm-feature-facts { display: grid; gap: 8px; min-width: 0; align-content: start; }
+.dm-feature-facts { display: grid; gap: 8px; min-width: 0; align-content: start; justify-items: start; }
 .filer-grid, .explore { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .filer { display: flex; gap: 16px; align-items: flex-start; height: 100%; padding: 16px 20px; }
 .filer > :not(:first-child) { border-top: 0; }
-.filer-b { display: grid; gap: 8px; min-width: 0; }
+.filer-b, .detail-page .frame.filer > .filer-b { display: grid; gap: 8px; min-width: 0; border-top: 0; }
 .filer-n { font-weight: 600; }
 .explore a { display: grid; gap: 4px; min-height: 72px; padding: 16px 20px; border: 1px solid var(--line); border-radius: var(--r); text-decoration: none; color: inherit; }
 .explore a:hover { border-color: var(--accent-a); }

@@ -1,5 +1,5 @@
 import data from "../../data/us-fec-totals.json";
-import { displayName, partyInfo, shortMoney, stateName } from "./model";
+import { CYCLE, displayName, expectedRaceById, partyInfo, shortMoney, stateName } from "./model";
 import { type TickerItem } from "./view";
 
 export type NationalCampaign = {
@@ -68,4 +68,10 @@ export function campaignReceipts(ids: readonly string[], race: { state: string; 
   const row = (data.campaigns as CampaignMoneyRow[]).find((item) => ids.includes(item.candidateId) && item.state === race.state && item.office === race.office && item.electionYear === race.cycle);
   if (row == null || !(row.receipts > 0)) return null;
   return row.receipts;
+}
+
+export function campaignHref(row: Pick<NationalCampaign, "state" | "office" | "district">): string {
+  const district = (row.district ?? "00").padStart(2, "0");
+  const raceId = row.office === "S" ? `${CYCLE}-senate-${row.state}` : `${CYCLE}-house-${row.state}-${district}`;
+  return expectedRaceById(raceId) ? `/races/${raceId}` : `/states/${row.state.toLowerCase()}`;
 }

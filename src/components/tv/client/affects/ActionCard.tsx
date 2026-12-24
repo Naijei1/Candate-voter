@@ -1,4 +1,4 @@
-import { ExtLink } from "@/components/tv/ExtLink";
+import { SourceText } from "@/components/tv/SourceText";
 import { dayLabel } from "@/lib/client";
 import { matchReason } from "@/lib/affects/rank";
 import { DETAIL_OPTIONS, STAGE_LABELS, type Action, type AffectsPlace, type Household, type Stage } from "@/lib/affects/types";
@@ -96,7 +96,7 @@ export function ActionCard({ action, household, place }: { action: Action; house
                 {action.next.href ? (
                   <>
                     {" "}
-                    <ExtLink href={action.next.href}>Official page</ExtLink>
+                    <SourceText href={action.next.href}>Official page</SourceText>
                   </>
                 ) : null}
               </dd>
@@ -107,12 +107,12 @@ export function ActionCard({ action, household, place }: { action: Action; house
             <dd>{voteLine(action, place)}</dd>
           </div>
           <div>
-            <dt>Read more</dt>
+            <dt>Sources</dt>
             <dd className="flex flex-wrap gap-3">
               {action.sources.map((source) => (
-                <ExtLink key={source.href} href={source.href}>
+                <SourceText key={source.href} href={source.href}>
                   {source.label}
-                </ExtLink>
+                </SourceText>
               ))}
             </dd>
           </div>

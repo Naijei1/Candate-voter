@@ -152,7 +152,7 @@ test("household menus, privacy copy and delete render without native select", as
 test("coverage copy is on the page", async () => {
   const markup = await page(() => import("../src/app/affects-me/page"));
   match(markup, /We do not have ordinances, resolutions, budgets or school board decisions yet/);
-  match(markup, /Add your ZIP code to see official links for your area/);
+  match(markup, /Add your ZIP code to see official sites for your area/);
   match(markup, /Add your ZIP code to see state records for your area/);
   match(markup, /We do not have pending bills, executive orders or agency rules yet/);
   doesNotMatch(markup, /We do not have Kentucky bills, laws or regulations yet/);
@@ -424,14 +424,14 @@ test("non-Kentucky coverage asks for House votes and does not assume a ballot", 
   const markup = await html(React.createElement(Coverage, { place, level: "all" }));
   match(markup, /Tennessee/);
   match(markup, /Davidson County/);
-  match(markup, /We could not confirm an official local link for this area/);
+  match(markup, /We could not confirm an official local site for this area/);
   match(markup, /href="\/states\/tn#local"/);
   doesNotMatch(markup, /Kentucky General Assembly/);
   doesNotMatch(markup, /All local offices in /);
   doesNotMatch(markup, /These official sites are where to look for them/);
   doesNotMatch(markup, /Add your street address to see official links/);
   const ambiguous = await html(React.createElement(Coverage, { place: { ...place, areas: { ...place.areas, county: [{ id: "1", name: "Davidson County" }, { id: "2", name: "Williamson County" }] } }, level: "all" }));
-  match(ambiguous, /We could not confirm an official local link for this area/);
+  match(ambiguous, /We could not confirm an official local site for this area/);
   doesNotMatch(ambiguous, /These official sites are where to look for them/);
   match(locationMessage({ ok: true, place }, false), /Federal laws below apply in Tennessee. We do not have House votes for Tennessee here/);
   match(locationMessage({ ok: true, place: { ...place, precision: "address" } }, false), /Federal laws below apply in Tennessee. We do not have House votes for Tennessee here/);
