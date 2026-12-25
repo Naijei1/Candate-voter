@@ -996,8 +996,11 @@ a.pp:hover>.ic{color:var(--ink)}
 .chat--page .ask-form{position:sticky;bottom:0;z-index:30;background:var(--bg);padding-block:12px 20px}
 @media(max-width:760px){.chat--page .ask-form{bottom:calc(64px + env(safe-area-inset-bottom))}html[data-keyboard=open] .chat--page .ask-form{bottom:0}}
 main:has(.chat--page)+.foot{margin-top:0}
-.ask-strip{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px 16px;padding-block:12px}
+.ask-strip{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding-block:12px}
 .ask-h{margin:0;font:600 15px/1.3 var(--sans)}
+.ask-strip>.ask-place:has(.ask-place-form){flex:1 1 100%;min-width:0}
+@media(min-width:640px){.ask-strip .ask-place-form{grid-template-columns:minmax(0,1fr) auto}.ask-strip .ask-place-head{grid-column:1/-1}.ask-strip .ask-place-form>.ask-place-actions{align-self:end}}
+@media(max-width:639px){.ask-strip .ask-place-bar .ask-place-actions{width:auto}}
 .ask-lede{margin:0;max-width:36rem;text-align:center;font-size:18px;line-height:1.45}
 .ask-intro{display:grid;justify-items:center;gap:8px;padding-block:12px}
 .ask-race-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
