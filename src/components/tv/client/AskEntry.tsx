@@ -4,21 +4,9 @@ import { useSearchParams } from "next/navigation";
 import { AskChat } from "@/components/chat";
 import { Button } from "@/components/ui";
 import { LocationControl, placePrompts } from "@/components/tv/client/LocationControl";
-import { raceContext } from "@/lib/askContext";
-import { stateFromParam, stateName } from "@/lib/client";
+import { askPlaceIntro, raceContext } from "@/lib/askContext";
+import { stateFromParam } from "@/lib/client";
 import { usePlace, type PlaceController } from "@/lib/usePlace";
-
-export function AskStateName() {
-  const params = useSearchParams();
-  const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
-  if (!ready) return "Ask about candidates, members of Congress, local offices and elections in all 50 states.";
-  const race = raceContext(params?.get("race"));
-  if (race) return `Ask about ${race.label}.`;
-  const state = stateFromParam(params?.get("state"));
-  if (!state) return "Ask about candidates, members of Congress, local offices and elections in all 50 states.";
-  return `Ask about candidates, members of Congress, local offices and elections in ${stateName(state)}.`;
-}
 
 export function AskStrip({ raceLabel, place }: { raceLabel?: string; place?: PlaceController }) {
   return (
@@ -73,7 +61,7 @@ export function AskEntry({ prompts, national }: { prompts: Record<string, string
       key={pageState ?? promptPlace?.state ?? "national"}
       variant="page"
       header={<AskStrip place={locator} />}
-      intro={<p className="ask-lede"><AskStateName /></p>}
+      intro={<p className="ask-lede">{askPlaceIntro(promptPlace?.state ?? urlState)}</p>}
       question={question}
       prompts={promptPlace ? placePrompts(promptPlace, prompts, national) : promptState ? (prompts[promptState] ?? national) : national}
       state={pageState}

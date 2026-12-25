@@ -1,6 +1,7 @@
-import { deepEqual, equal, ok } from "node:assert/strict";
+import { deepEqual, equal, match, ok } from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
-import { askContext, askHref, raceContext, raceLabel, statePrompts } from "../src/lib/askContext";
+import { askContext, askHref, askPlaceIntro, raceContext, raceLabel, statePrompts } from "../src/lib/askContext";
 
 const national = ["Who are Ohio's U.S. Senators?", "Who has filed to run for the U.S. House in Texas?"];
 
@@ -51,4 +52,23 @@ test("invalid states and malformed race ids fall back to national chat", () => {
   equal(askHref({ raceId: "2026-house-NY-01" }, "Who holds this seat now?"), "/ask?race=2026-house-NY-01&q=Who+holds+this+seat+now%3F");
   equal(askHref({ state: "NY" }), "/ask?state=NY");
   equal(askHref({}), "/ask");
+});
+
+test("a connected place updates the ask intro and starter prompts", () => {
+  const ohio = { state: "OH" as const, district: null };
+  const prompts = { OH: statePrompts("OH") };
+  equal(askPlaceIntro(), "Ask about candidates, members of Congress, local offices and elections in all 50 states.");
+  equal(askPlaceIntro(ohio.state), "Ask about candidates, members of Congress, local offices and elections in Ohio.");
+  deepEqual(statePrompts("OH"), [
+    "Who are Ohio's U.S. Senators?",
+    "Who has filed to run for the U.S. House in Ohio?",
+    "What local offices do voters elect in Ohio?",
+    "Who is Ohio's governor?",
+  ]);
+  deepEqual(prompts.OH, statePrompts("OH"));
+  const entry = readFileSync(new URL("../src/components/tv/client/AskEntry.tsx", import.meta.url), "utf8");
+  match(entry, /<AskStrip place=\{locator\} \/>/);
+  match(entry, /askPlaceIntro\(promptPlace\?\.state \?\? urlState\)/);
+  match(entry, /placePrompts\(promptPlace, prompts, national\)/);
+  equal((entry.match(/usePlace\(\)/g) ?? []).length, 1);
 });

@@ -971,7 +971,7 @@ a.pp:hover>.ic{color:var(--ink)}
 .cites li>:last-child{min-width:0}
 .cites-i{flex:none;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .chat-label{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--ink-2)}
-.ask-rows{display:grid}
+.ask-rows{display:grid;margin:0;padding:0;list-style:none}
 .ask-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);text-align:left;font:500 16px/1.4 var(--sans);text-decoration:none}
 .ask-row:hover{background:var(--ctl)}
 .ask-row>span{min-width:0;overflow-wrap:anywhere}

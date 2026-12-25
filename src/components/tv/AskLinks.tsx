@@ -10,13 +10,15 @@ export function AskRaceButton({ raceId, prompts }: { raceId: string; prompts?: s
 
 export function AskStarters({ prompts }: { prompts: string[] }) {
   return (
-    <div className="ask-rows" role="list">
+    <ul className="ask-rows">
       {prompts.map(text => (
-        <Link key={text} role="listitem" className="ask-row" href={`/ask?q=${encodeURIComponent(text)}`} data-ask="">
-          <span>{text}</span>
-          <Icon name="arrow" size="xs" />
-        </Link>
+        <li key={text}>
+          <Link className="ask-row" href={`/ask?q=${encodeURIComponent(text)}`} data-ask="">
+            <span>{text}</span>
+            <Icon name="arrow" size="xs" />
+          </Link>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }

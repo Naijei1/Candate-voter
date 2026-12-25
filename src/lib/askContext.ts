@@ -8,6 +8,11 @@ export const COMPARE_PROMPTS = ["How do I open Compare for a race?", "What is on
 
 const STATE_QUERY = ["/finance", "/compare", "/news", "/races", "/candidates", "/officeholders", "/local"];
 
+export function askPlaceIntro(state?: string | null): string {
+  if (!state) return "Ask about candidates, members of Congress, local offices and elections in all 50 states.";
+  return `Ask about candidates, members of Congress, local offices and elections in ${stateName(state)}.`;
+}
+
 export function statePrompts(code: string): string[] {
   const name = stateName(code);
   const house = houseDistrictCodes(code).length === 1 ? `${name}'s at-large U.S. House seat` : `the U.S. House in ${name}`;

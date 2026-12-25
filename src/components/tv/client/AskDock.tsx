@@ -181,7 +181,7 @@ function AskDockReady({ national }: { national: string[] }) {
       >
         <div className="ask-drawer-h">
           <h2 id={titleId} ref={heading} tabIndex={-1}>{context.label}</h2>
-          <Link className="ask-full" href={askHref(context, question)}>Open full page</Link>
+          <Link className="ask-full" href={askHref(context)}>Open full page</Link>
           <Button variant="icon" aria-label="Close" leadingIcon="close" onClick={close} />
         </div>
         {switched ? <button type="button" className="ask-switch" onClick={() => openDrawer("", null, { ...live, prompts: pagePrompts(live.prompts) })}>Switch to {live.label}</button> : null}

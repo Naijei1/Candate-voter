@@ -44,7 +44,8 @@ test("AskDock stays off /ask and keeps the planned button and full-page hrefs", 
   match(dock, /aria-expanded=\{open\}/);
   match(dock, /aria-controls="ask-drawer"/);
   match(dock, /Open full page/);
-  match(dock, /askHref\(context, question\)/);
+  match(dock, /askHref\(context\)/);
+  doesNotMatch(dock, /askHref\(context, question\)/);
   match(dock, /a\[data-ask\]/);
   doesNotMatch(dock, /from "@\/components\/ui".*Sheet/);
   const ask = readFileSync("src/app/ask/page.tsx", "utf8");
@@ -96,6 +97,10 @@ test("filer ask links keep the ask href and mark the launcher", () => {
   const home = renderToStaticMarkup(h(AskStarters, { prompts: ["Who are Ohio's U.S. Senators?"] }));
   match(home, /data-ask=""/);
   match(home, /href="\/ask\?q=Who%20are%20Ohio/);
+  match(home, /<ul class="ask-rows">/);
+  match(home, /<li>/);
+  doesNotMatch(home, /role="listitem"/);
+  match(home, /<a /);
 });
 
 test("race and general chat slots restore only a matching binding", () => {
