@@ -133,7 +133,8 @@ test("a repeated question with a new questionId is handled again", () => {
 test("drawer CSS covers keyboard hiding, safe area, docking and reduced motion", () => {
   const css = readFileSync("src/app/globals.css", "utf8");
   match(css, /html\[data-keyboard=open\] \.ask-fab\{display:none\}/);
-  match(css, /\.ask-fab\{left:16px;bottom:calc\(76px \+ env\(safe-area-inset-bottom\)\)\}/);
+  match(css, /\.ask-fab\{position:fixed;right:calc\(20px \+ env\(safe-area-inset-right\)\);bottom:20px;/);
+  match(css, /\.ask-fab\{right:calc\(16px \+ env\(safe-area-inset-right\)\);bottom:calc\(76px \+ env\(safe-area-inset-bottom\)\)\}/);
   match(css, /@media\(min-width:1280px\)/);
   match(css, /html\[data-ask=open\] :is\(main,\.foot\)\{margin-right:380px\}/);
   match(css, /\.ask-drawer\{top:var\(--hdr-h\);height:calc\(100dvh - var\(--hdr-h\)\);z-index:39\}/);
