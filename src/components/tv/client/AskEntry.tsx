@@ -58,7 +58,7 @@ export function AskEntry({ prompts, national }: { prompts: Record<string, string
   }
   return (
     <AskChat
-      key={pageState ?? promptPlace?.state ?? "national"}
+      key="general"
       variant="page"
       header={<AskStrip place={locator} />}
       intro={<p className="ask-lede">{askPlaceIntro(promptPlace?.state ?? urlState)}</p>}

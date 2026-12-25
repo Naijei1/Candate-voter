@@ -1,7 +1,8 @@
-import { deepEqual, equal, match, ok } from "node:assert/strict";
+import { deepEqual, doesNotMatch, equal, match, ok } from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { askContext, askHref, askPlaceIntro, raceContext, raceLabel, statePrompts } from "../src/lib/askContext";
+import { applyAskQuestion } from "../src/components/chat";
+import { askContext, askHref, askPlaceIntro, askQuestionToken, raceContext, raceLabel, statePrompts } from "../src/lib/askContext";
 
 const national = ["Who are Ohio's U.S. Senators?", "Who has filed to run for the U.S. House in Texas?"];
 
@@ -71,4 +72,31 @@ test("a connected place updates the ask intro and starter prompts", () => {
   match(entry, /askPlaceIntro\(promptPlace\?\.state \?\? urlState\)/);
   match(entry, /placePrompts\(promptPlace, prompts, national\)/);
   equal((entry.match(/usePlace\(\)/g) ?? []).length, 1);
+});
+
+test("changing location keeps the general ask chat mounted and leaves a typed draft", () => {
+  const entry = readFileSync(new URL("../src/components/tv/client/AskEntry.tsx", import.meta.url), "utf8");
+  const chat = readFileSync(new URL("../src/components/chat.tsx", import.meta.url), "utf8");
+  match(entry, /key=\{race\.key\}/);
+  match(entry, /key="general"/);
+  doesNotMatch(entry, /key=\{pageState \?\? promptPlace\?\.state \?\? "national"\}/);
+  match(chat, /handled\.current === token/);
+  const question = "Who is Ohio's governor?";
+  const followUp = "What about the lieutenant governor?";
+  let draft = followUp;
+  let submitted = "";
+  const setDraft = (text: string) => { draft = text; };
+  const submit = (text: string) => { submitted = text; };
+  let handled = askQuestionToken(question);
+  const applyIfNew = (token: string, turnCount: number) => {
+    if (handled === token) return;
+    handled = token;
+    applyAskQuestion(question, turnCount, setDraft, submit);
+  };
+  applyIfNew(askQuestionToken(question), 2);
+  equal(draft, followUp);
+  equal(submitted, "");
+  handled = "";
+  applyIfNew(askQuestionToken(question), 2);
+  equal(draft, question);
 });
