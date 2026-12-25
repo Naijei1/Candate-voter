@@ -11,7 +11,7 @@ import { LocationControl } from "../src/components/tv/client/LocationControl";
 import { stateRegions } from "../src/lib/geo";
 import { enabledStates } from "../src/lib/model";
 import { typeahead } from "../src/lib/hooks";
-import { nearestRegion } from "../src/lib/region";
+import { nearestHit, nearestRegion } from "../src/lib/region";
 import { stateHref } from "../src/lib/stateDestinations";
 
 Object.assign(globalThis, { React });
@@ -57,12 +57,49 @@ test("Senate view links 35 states and disables New York with the reason", () => 
   match(out, /No U\.S\. Senate race in 2026/);
 });
 
-test("small-state pills are the eight hit states, or five in the Senate view", () => {
+test("small states are on the map with no pill buttons", () => {
   const all = renderToStaticMarkup(h(StateMap, { id: "all-map", label: "States", to: ["state"] }));
-  const senate = renderToStaticMarkup(h(StateMap, { id: "senate-pills", label: "Senate", to: ["senate"] }));
-  const names = (markup: string) => [...markup.matchAll(/aria-label="Small states"[\s\S]*?<\/div>/g)].flatMap((block) => [...block[0].matchAll(/>(Connecticut|Delaware|Massachusetts|Maryland|New Hampshire|New Jersey|Rhode Island|Vermont)</g)].map((row) => row[1]));
-  deepEqual(names(all), ["Connecticut", "Delaware", "Massachusetts", "Maryland", "New Hampshire", "New Jersey", "Rhode Island", "Vermont"]);
-  deepEqual(names(senate), ["Delaware", "Massachusetts", "New Hampshire", "New Jersey", "Rhode Island"]);
+  const senate = renderToStaticMarkup(h(StateMap, { id: "senate-small", label: "Senate", to: ["senate"] }));
+  for (const out of [all, senate]) {
+    doesNotMatch(out, /aria-label="Small states"|spm-pills/);
+    equal((svgOf(out).match(/<circle\b/g) ?? []).length, 8);
+  }
+  for (const code of ["CT", "DE", "MA", "MD", "NH", "NJ", "RI", "VT"]) {
+    equal(all.split(`href="${stateHref("state", code)}"`).length - 1, 1);
+  }
+  for (const code of ["DE", "MA", "NH", "NJ", "RI"]) {
+    equal(senate.split(`href="${stateHref("senate", code)}"`).length - 1, 1);
+  }
+  deepEqual(files("src").filter((path) => readFileSync(path, "utf8").includes("SmallStatePills")), []);
+});
+
+test("arrow keys reach all 50 states from the tab stop", () => {
+  const { regions } = stateRegions();
+  const start = (regions.find((row) => row.featured) ?? regions[0]).id;
+  const seen = new Set([start]);
+  const queue = [start];
+  while (queue.length) {
+    const id = queue.shift()!;
+    for (const direction of [[0, -1], [0, 1], [-1, 0], [1, 0]] as [number, number][]) {
+      const next = nearestRegion(regions, id, direction);
+      if (next && !seen.has(next)) { seen.add(next); queue.push(next); }
+    }
+  }
+  equal(seen.size, 50);
+});
+
+test("touch snapping picks the nearest small state within reach", () => {
+  const { regions } = stateRegions();
+  for (const row of regions.filter((item) => item.hit)) equal(nearestHit(regions, row.x, row.y, 1), row.id);
+  const sample = [
+    { id: "A", label: "A", d: "", x: 0, y: 0, hit: 12 },
+    { id: "B", label: "B", d: "", x: 10, y: 0, hit: 12 },
+    { id: "C", label: "C", d: "", x: 20, y: 0 },
+  ];
+  equal(nearestHit(sample, 4, 0, 22), "A");
+  equal(nearestHit(sample, 20, 0, 22), "B");
+  equal(nearestHit(sample, 100, 0, 22), null);
+  match(readFileSync("src/components/GeoMap.tsx", "utf8"), /onClickCapture=\{snap\} onClick=\{snap\}/);
 });
 
 test("select mode renders buttons, the selected chip and All states", () => {

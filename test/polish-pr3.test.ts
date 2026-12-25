@@ -142,7 +142,8 @@ test("mobile polish CSS covers composer, taps, ticker, comparison and stage labe
   const trail = renderToStaticMarkup(h(Crumbs, { items: [{ href: "/", label: "Home" }, { href: "/states/ky", label: "Federal" }, { label: "U.S. Senate, Kentucky" }] }));
   match(trail, /class="crumb-up tap sm:hidden"/);
   match(trail, /class="hidden flex-wrap items-center gap-1 sm:flex"/);
-  match(css, /\.spm-bar :is\(a,button\),\.spm-views button,\.spm-pills>\*\{min-height:44px\}/);
+  match(css, /\.spm-bar :is\(a,button\),\.spm-views button\{min-height:44px\}/);
+  doesNotMatch(css, /spm-pills/);
   match(css, /\.spm\{display:grid;gap:12px;max-width:820px/);
   match(css, /\.tk \.belt-set\[aria-hidden=true\]\{display:none\}/);
   match(css, /\.tk \.belt\{overflow-x:auto;mask-image:none/);

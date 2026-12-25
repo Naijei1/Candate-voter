@@ -23,19 +23,6 @@ function asSet(codes?: string[]) {
   return codes ? new Set(codes) : undefined;
 }
 
-export function SmallStatePills({ regions, selected, eligibleStates, hrefFor, onPick }: {
-  regions: GeoRegion[]; selected?: string | null; eligibleStates?: string[]; hrefFor?: (id: string) => string; onPick?: (id: string) => void;
-}) {
-  const allow = asSet(eligibleStates);
-  const pills = regions.filter(row => row.hit && (!allow || allow.has(row.id))).slice().sort((a, b) => a.id.localeCompare(b.id));
-  if (!pills.length) return null;
-  return <div className="ui-chips spm-pills" role="group" aria-label="Small states">
-    {pills.map(row => hrefFor
-      ? <Chip key={row.id} href={hrefFor(row.id)} active={selected === row.id}>{row.label}</Chip>
-      : <Chip key={row.id} active={selected === row.id} onClick={() => onPick?.(row.id)}>{row.label}</Chip>)}
-  </div>;
-}
-
 export function StatePickerMap(props: StatePickerMapProps) {
   const { id, label, map, compact } = props;
   const views = props.mode === "navigate" ? props.views : [{ to: "senate" as const, eligibleStates: props.eligibleStates }];
@@ -100,7 +87,6 @@ export function StatePickerMap(props: StatePickerMapProps) {
     </div>
     <GeoMap kind="state" idBase={id} label={label} viewBox={map.viewBox} regions={map.regions} selected={selected} onSelect={choose}
       hrefFor={props.mode === "navigate" ? hrefFor : undefined} disabled={disabled} highlight={!!eligible} describe={describe} onActive={setActive} onInspect={inspect} />
-    <SmallStatePills regions={map.regions} selected={selected} eligibleStates={eligibleCodes} hrefFor={props.mode === "navigate" ? hrefFor : undefined} onPick={props.mode === "select" ? choose : undefined} />
     {eligible ? <div className="geo-key"><ul role="list" aria-label="Map key">
       <li><i aria-hidden="true" style={{ background: GEO_TOKENS.eligible.fill, borderColor: GEO_TOKENS.eligible.stroke }} />{dest.eligible ?? "U.S. Senate race in 2026"}</li>
       <li><i aria-hidden="true" style={{ background: GEO_TOKENS.off.fill, borderColor: GEO_TOKENS.off.stroke }} />{none ?? "No U.S. Senate race in 2026"}</li>

@@ -37,3 +37,13 @@ export function nearestRegion(regions: GeoRegion[], id: string, [dx, dy]: [numbe
   let next: string | undefined; for (const row of regions) { const vx = row.x - origin.x;
     const vy = row.y - origin.y; const along = vx * dx + vy * dy; if (along <= 0) continue;
     const score = (vx * vx + vy * vy) / along; if (score < best) { best = score; next = row.id; } } return next; }
+export function nearestHit(regions: GeoRegion[], x: number, y: number, reach: number): string | null {
+  let best: string | null = null;
+  let span = reach;
+  for (const row of regions) {
+    if (!row.hit) continue;
+    const distance = Math.hypot(row.x - x, row.y - y);
+    if (distance <= span) { span = distance; best = row.id; }
+  }
+  return best;
+}

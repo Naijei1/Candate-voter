@@ -2,7 +2,7 @@
 import React, { useRef, useState } from "react";
 import { NavigationLink as Link } from "@/components/ui";
 import { typeahead } from "@/lib/hooks";
-import { normalizeRegionId, regionState, type GeoRegion, type RegionKind, nearestRegion } from "@/lib/region";
+import { normalizeRegionId, regionState, type GeoRegion, type RegionKind, nearestHit, nearestRegion } from "@/lib/region";
 
 export const GEO_TOKENS = {
   base: { fill: "#171E2E", stroke: "#2A364F", strokeWidth: 0.9 },
@@ -143,8 +143,28 @@ export function GeoMap({ svgRef, viewBoxOverride, className, kind, idBase, label
     return <g data-layer={layer} pointerEvents="none" aria-hidden="true">
       {row && <path data-region-id={id} className={layer === "selected" ? "geo-sel" : "geo-" + layer} aria-hidden="true" pointerEvents="none" d={row.d} fillRule="evenodd" vectorEffect="non-scaling-stroke" strokeLinejoin="round"
         {...paint} />}</g>; };
+  const touch = useRef(false);
+  const snap = (event: React.MouseEvent<SVGSVGElement>) => {
+    if (kind !== "state" || !touch.current || event.detail === 0) return;
+    const target = event.target as Element;
+    const id = target.closest("[data-id]")?.getAttribute("data-id");
+    const own = id ? byId.get(id) : undefined;
+    if (own && (!own.hit || target.tagName.toLowerCase() === "path")) return;
+    const matrix = event.currentTarget.getScreenCTM();
+    if (!matrix) return;
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+    const next = nearestHit(regions, point.x, point.y, 22 / matrix.a);
+    if (!next || next === own?.id) return;
+    event.preventDefault();
+    event.stopPropagation();
+    setHover(null);
+    if (hrefFor || disabled?.has(next)) onInspect?.(next);
+    else onSelect(next);
+  };
   return <svg ref={svgRef} data-hovered={hot ? true : undefined} data-geo={kind} viewBox={viewBoxOverride ?? viewBox} role="group" aria-label={label + ". Arrow keys move between regions."}
     className={className ?? "block w-full h-auto overflow-visible"} style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent" }}
+    onPointerDownCapture={event => { touch.current = event.pointerType === "touch"; }}
+    onClickCapture={snap} onClick={snap}
     onPointerLeave={clear} onMouseLeave={clear} onPointerCancel={clear} onTouchStart={clear}>
     <BaseLayer {...{ ordered, regions, active, tab, idBase, onSelect, onZoom, hrefFor, disabled, highlight, describe, onInspect, setHover, setFocused }} />
     {overlay("hover", hot)}
