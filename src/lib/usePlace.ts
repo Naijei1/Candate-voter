@@ -18,11 +18,33 @@ export function usePlace() {
   const [chosen, setChosen] = useState(false);
   const [focusSeq, setFocusSeq] = useState(0);
   const ticket = useRef(0);
-  const zipRef = useRef<HTMLInputElement>(null);
-  const statusRef = useRef<HTMLParagraphElement>(null);
-  const locateRef = useRef<HTMLButtonElement>(null);
+  const zipNode = useRef<HTMLInputElement>(null);
+  const statusNode = useRef<HTMLParagraphElement>(null);
+  const locateNode = useRef<HTMLButtonElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const pendingFocus = useRef<PlaceFocus | null>(null);
+
+  const focusNow = useCallback(() => {
+    pendingFocus.current = applyPlaceFocus(pendingFocus.current, {
+      status: statusNode.current,
+      zip: zipNode.current,
+      locate: locateNode.current,
+      toggle: toggleRef.current,
+    });
+  }, []);
+
+  const zipRef = useCallback((node: HTMLInputElement | null) => {
+    zipNode.current = node;
+    if (node) focusNow();
+  }, [focusNow]);
+  const statusRef = useCallback((node: HTMLParagraphElement | null) => {
+    statusNode.current = node;
+    if (node) focusNow();
+  }, [focusNow]);
+  const locateRef = useCallback((node: HTMLButtonElement | null) => {
+    locateNode.current = node;
+    if (node) focusNow();
+  }, [focusNow]);
 
   const requestFocus = useCallback((target: PlaceFocus) => {
     pendingFocus.current = target;
@@ -45,13 +67,8 @@ export function usePlace() {
   }, []);
 
   useEffect(() => {
-    pendingFocus.current = applyPlaceFocus(pendingFocus.current, {
-      status: statusRef.current,
-      zip: zipRef.current,
-      locate: locateRef.current,
-      toggle: toggleRef.current,
-    });
-  }, [focusSeq, place, fallback, error, approximate, chosen]);
+    focusNow();
+  }, [focusSeq, fallback, place, focusNow]);
 
   const openFallback = useCallback((message: string | null) => {
     setFallback(true);
@@ -112,7 +129,7 @@ export function usePlace() {
     setFallback(false);
     setError(null);
     setStatus("");
-    requestFocus("toggle");
+    requestFocus("locate");
   }, [halt, requestFocus]);
 
   const toggle = useCallback(() => {
@@ -139,7 +156,7 @@ export function usePlace() {
     if (next !== ticket.current) return;
     setPendingZip(false);
     if (!result.ok) {
-      setError(result.reason === "not_found" || result.reason === "bad_request" ? PLACE_COPY.zip : failCopy("unavailable"));
+      setError(result.reason === "not_found" || result.reason === "bad_request" ? PLACE_COPY.zip : PLACE_COPY.zipUnavailable);
       requestFocus("zip");
       return;
     }

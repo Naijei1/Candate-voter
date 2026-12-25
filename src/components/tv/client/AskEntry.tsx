@@ -5,11 +5,10 @@ import { AskChat } from "@/components/chat";
 import { Button } from "@/components/ui";
 import { LocationControl, placePrompts } from "@/components/tv/client/LocationControl";
 import { askPlaceIntro, raceContext } from "@/lib/askContext";
-import { stateFromParam } from "@/lib/client";
+import { stateFromParam, type StateCode } from "@/lib/client";
 import { usePlace, type PlaceController } from "@/lib/usePlace";
-import type { ShapeMap } from "@/components/tv/client/StatePickerMap";
 
-export function AskStrip({ raceLabel, place, map, selected }: { raceLabel?: string; place?: PlaceController; map?: ShapeMap; selected?: string | null }) {
+export function AskStrip({ raceLabel, place, urlState = null }: { raceLabel?: string; place?: PlaceController; urlState?: StateCode | null }) {
   return (
     <div className="ask-strip">
       <h1 className="ask-h">AI Tool</h1>
@@ -18,7 +17,7 @@ export function AskStrip({ raceLabel, place, map, selected }: { raceLabel?: stri
           <p className="ask-race-label">{raceLabel}</p>
           <Button variant="ghost" href="/ask">Ask about anything</Button>
         </div>
-      ) : place && map ? <LocationControl place={place} map={map} selected={selected} /> : null}
+      ) : place ? <LocationControl place={place} urlState={urlState} /> : null}
     </div>
   );
 }
@@ -32,7 +31,7 @@ function clearAskUrlState() {
   window.history.replaceState(null, "", query ? `${window.location.pathname}?${query}` : window.location.pathname);
 }
 
-export function AskEntry({ prompts, national, map }: { prompts: Record<string, string[]>; national: string[]; map: ShapeMap }) {
+export function AskEntry({ prompts, national }: { prompts: Record<string, string[]>; national: string[] }) {
   const params = useSearchParams();
   const locator = usePlace();
   const [ready, setReady] = useState(false);
@@ -48,7 +47,6 @@ export function AskEntry({ prompts, national, map }: { prompts: Record<string, s
   const pageState = pageWins ? urlState ?? undefined : locator.place ? undefined : urlState ?? undefined;
   const promptPlace = pageWins ? null : locator.place;
   const promptState = pageWins ? urlState : promptPlace?.state ?? urlState;
-  const selected = pageWins ? urlState : locator.place?.state ?? urlState;
   const place = {
     ...locator,
     disconnect() {
@@ -75,7 +73,7 @@ export function AskEntry({ prompts, national, map }: { prompts: Record<string, s
     <AskChat
       key="general"
       variant="page"
-      header={<AskStrip place={place} map={map} selected={selected} />}
+      header={<AskStrip place={place} urlState={pageWins ? urlState : null} />}
       intro={<p className="ask-lede">{askPlaceIntro(promptPlace?.state ?? urlState)}</p>}
       question={question}
       prompts={promptPlace ? placePrompts(promptPlace, prompts, national) : promptState ? (prompts[promptState] ?? national) : national}

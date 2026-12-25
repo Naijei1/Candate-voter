@@ -5,11 +5,10 @@ import React, { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AskChat } from "../src/components/chat";
 import { LocationControl, LocationIdle } from "../src/components/tv/client/LocationControl";
-import { stateRegions } from "../src/lib/geo";
 import { districtFromPoint } from "../src/lib/actions";
 import {
   ASK_PLACE_KEY, applyAccuracy, applyPlaceFocus, canShareLocation, chatPlaceContext, connectedCopy, districtMentionedIn,
-  failCopy, locatePlace, parseAskPlace, PLACE_COPY, placeFromState, placeFromZip, readAskPlace, requestHasCoords, roundCoord, roundedPoint, writeAskPlace,
+  failCopy, locatePlace, parseAskPlace, PLACE_COPY, placeFromState, placeFromZip, readAskPlace, requestHasCoords, roundCoord, roundedPoint, urlAreaCopy, writeAskPlace,
 } from "../src/lib/askPlace";
 import { buildChatRequestBody, resolveEntities, stateMentionedIn } from "../src/lib/chat-client";
 import { empty, sendTurn } from "../src/lib/chat-hooks";
@@ -117,7 +116,7 @@ test("location helpers round, store, label and keep split ZIP values", () => {
   deepEqual(placeFromState("OH"), { state: "OH", district: null });
   equal(canShareLocation({}, true), false);
   equal(canShareLocation({ geolocation: {} }, false), false);
-  equal(failCopy("denied"), "Location is off for this site. Enter a ZIP or pick a state.");
+  equal(failCopy("denied"), "Location is off for this site. Enter your ZIP code instead.");
   const store = memoryStorage();
   writeAskPlace({ state: "OH", district: "03" }, store);
   deepEqual(readAskPlace(store), { state: "OH", district: "03" });
@@ -160,23 +159,25 @@ test("locatePlace covers success, denial, timeout, low accuracy and a stale disc
 test("ask location UI starts with one button and no ZIP field", () => {
   const idle = renderToStaticMarkup(h(LocationIdle));
   match(idle, /Use my location/);
-  match(idle, /Check another area/);
+  doesNotMatch(idle, /Check another area/);
+  equal((idle.match(/<button/g) ?? []).length, 1);
   doesNotMatch(idle, /ZIP/);
+  doesNotMatch(idle, /state-pick-ask|Choose a state|spm/);
   const chat = renderToStaticMarkup(h(AskChat, { prompts: ["Who filed for U.S. Senate in Ohio?"], savedPlace: null }));
   doesNotMatch(chat, /ZIP code \(optional\)/);
   doesNotMatch(chat, /ZIP \(opt\.\)/);
   match(chat, /Ask THE VOTE/);
 });
 
-test("connected location markup names the place and keeps Change and Disconnect", () => {
+test("connected location markup names the place and keeps Disconnect", () => {
   const place = {
     place: { state: "OH" as const, district: "03" }, approximate: false, fallback: false, locating: false, pendingZip: false,
     error: null, status: "Location connected", zipRef: { current: null }, statusRef: { current: null }, locateRef: { current: null }, toggleRef: { current: null },
     locate() {}, disconnect() {}, toggle() {}, close() {}, applyZip() {}, applyState() {}, openFallback() {},
   };
-  const html = renderToStaticMarkup(h(LocationControl, { place: place as never, map: stateRegions() }));
+  const html = renderToStaticMarkup(h(LocationControl, { place: place as never }));
   match(html, /Location connected: Ohio, District 3/);
-  match(html, />Change</);
+  doesNotMatch(html, />Change</);
   match(html, />Disconnect</);
   doesNotMatch(html, /ZIP code/);
 });
@@ -263,10 +264,12 @@ test("focus waits for the rendered target and retries when the node is missing",
   const entry = readFileSync(new URL("../src/components/tv/client/AskEntry.tsx", import.meta.url), "utf8");
   match(entry, /locator\.chosen/);
   match(entry, /pageWins/);
-  match(entry, /<AskStrip place=\{place\} map=\{map\} selected=\{selected\} \/>/);
+  match(entry, /<AskStrip place=\{place\} urlState=\{pageWins \? urlState : null\} \/>/);
   equal((entry.match(/usePlace\(\)/g) ?? []).length, 1);
   match(entry, /clearAskUrlState/);
-  match(entry, /selected=\{selected\}/);
+  doesNotMatch(entry, /StatePickerMap|ShapeMap|map=/);
+  match(source, /requestFocus\("locate"\)/);
+  match(source, /\}, \[focusSeq, fallback, place, focusNow\]\);/);
   const chat = readFileSync(new URL("../src/components/chat.tsx", import.meta.url), "utf8");
   match(chat, /priorPlace\.current !== placeKey\) cancel\(\)/);
   match(chat, /clearResolved\(\)/);
@@ -333,30 +336,51 @@ test("sendTurn forwards district with state and drops a saved district when the 
   match(zipSource, /setLocating\(false\)/);
 });
 
-function areaMarkup(fallback: boolean, connected = false) {
+function areaMarkup(fallback: boolean, error: string | null = null) {
   const place = {
-    place: connected ? { state: "OH" as const, district: "03" } : null, approximate: false, fallback, locating: false, pendingZip: false,
-    error: null, status: "", zipRef: { current: null }, statusRef: { current: null }, locateRef: { current: null }, toggleRef: { current: null },
+    place: null, approximate: false, fallback, locating: false, pendingZip: false,
+    error, status: "", zipRef: { current: null }, statusRef: { current: null }, locateRef: { current: null }, toggleRef: { current: null },
     locate() {}, disconnect() {}, toggle() {}, close() {}, applyZip() {}, applyState() {}, openFallback() {},
   };
-  return renderToStaticMarkup(h(LocationControl, { place: place as never, map: stateRegions() }));
+  return renderToStaticMarkup(h(LocationControl, { place: place as never }));
 }
 
 test("another area toggles between closed and open markup", () => {
-  for (const connected of [false, true]) {
-    const closed = areaMarkup(false, connected);
-    match(closed, /aria-expanded="false"/);
-    doesNotMatch(closed, /ZIP code|Find ZIP/);
-    const open = areaMarkup(true, connected);
-    match(open, /aria-expanded="true"/);
-    match(open, /aria-controls="/);
-    for (const text of ["ZIP code", "Find ZIP", "Choose a state", "Close"]) match(open, new RegExp(text));
-    match(open, /id="state-pick-ask"/);
-    doesNotMatch(open, /<select/);
+  const closed = areaMarkup(false);
+  doesNotMatch(closed, /ZIP code|Find ZIP/);
+  equal((closed.match(/<button/g) ?? []).length, 1);
+  const open = areaMarkup(true, PLACE_COPY.denied);
+  match(open, /Location is off for this site/);
+  for (const text of ["ZIP code", "Find ZIP", "Try my location again", "Close"]) match(open, new RegExp(text));
+  doesNotMatch(open, /state-pick-ask|Choose a state|All states/);
+  doesNotMatch(open, /<select/);
+});
+
+test("url state shows the named area and wins over a saved place", () => {
+  equal(urlAreaCopy("TX"), "Showing Texas");
+  const html = renderToStaticMarkup(h(LocationControl, { urlState: "TX", place: { place: { state: "OH" as const, district: "03" }, approximate: false, fallback: false, locating: false, pendingZip: false, error: null, status: "Location connected", zipRef: { current: null }, statusRef: { current: null }, locateRef: { current: null }, toggleRef: { current: null }, locate() {}, disconnect() {}, toggle() {}, close() {}, applyZip() {}, applyState() {}, openFallback() {} } as never }));
+  match(html, /Showing Texas/);
+  match(html, />Disconnect</);
+  doesNotMatch(html, /Use my location/);
+  doesNotMatch(html, /Location connected: Ohio/);
+});
+
+test("location failure copy asks for a ZIP code", () => {
+  for (const reason of ["denied", "timeout", "unsupported", "outside", "unavailable"] as const) {
+    match(failCopy(reason), /ZIP/);
+    doesNotMatch(failCopy(reason), /pick a state/);
   }
-  const urlOnly = renderToStaticMarkup(h(LocationControl, { map: stateRegions(), selected: "TX", place: { place: null, approximate: false, fallback: true, locating: false, pendingZip: false, error: null, status: "", zipRef: { current: null }, statusRef: { current: null }, locateRef: { current: null }, toggleRef: { current: null }, locate() {}, disconnect() {}, toggle() {}, close() {}, applyZip() {}, applyState() {}, openFallback() {} } as never }));
-  match(urlOnly, /Texas/);
-  match(urlOnly, /All states/);
+});
+
+test("closing the ZIP fallback returns focus to the location button", () => {
+  const source = readFileSync(new URL("../src/lib/usePlace.ts", import.meta.url), "utf8");
+  match(source, /const close = useCallback\(\(\) => \{[\s\S]*requestFocus\("locate"\)/);
+});
+
+test("a ZIP outage uses the ZIP lookup message", () => {
+  const source = readFileSync(new URL("../src/lib/usePlace.ts", import.meta.url), "utf8");
+  match(source, /PLACE_COPY\.zipUnavailable/);
+  equal(PLACE_COPY.zipUnavailable, "ZIP lookup isn't working right now. Please try again.");
 });
 
 test("closing the area returns focus to its toggle", () => {

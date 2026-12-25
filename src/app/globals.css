@@ -915,7 +915,8 @@ a.pp:hover>.ic{color:var(--ink)}
 .ask-place-actions{display:flex;flex-wrap:wrap;gap:8px}
 .ask-place .ask-place-form{display:grid;align-items:stretch;gap:12px}
 .ask-place-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.ask-place-head p{margin:0;min-width:0;font-size:14px;color:var(--ink-2)}
+.ask-place-head p{margin:0;min-width:0;font-size:14px}
+.ask-place-head p:not(.err){color:var(--ink-2)}
 .ask-place-head .ui-btn{flex:none;white-space:nowrap}
 .ask-place-fields{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px}
 .ask-place-fields>.ui-field{min-width:0;margin:0}
@@ -923,7 +924,6 @@ a.pp:hover>.ic{color:var(--ink)}
 .ask-place-fields .ui-btn,.ask-place-fields .ui-input-wrap,.ask-place-fields input{height:44px;min-height:44px}
 .ask-place .err{margin:0}
 @media(max-width:639px){.ask-place-actions{width:100%}.ask-place-actions .ui-btn{flex:1 1 auto}.ask-place-fields{grid-template-columns:minmax(0,1fr) auto}}
-@media(max-width:760px){.ask-place .ask-place-form{padding-bottom:calc(96px + env(safe-area-inset-bottom))}.ask-place .spm{scroll-margin-bottom:calc(96px + env(safe-area-inset-bottom))}}
 .dm-feature .dm-body { padding: 24px; }
 .dm-feature .dm-name { font-size: 22px; }
 .dm-feature-body { display: grid; gap: 16px; }

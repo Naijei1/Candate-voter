@@ -15,18 +15,18 @@ export const LOCATE_OPTIONS: PositionOptions = { enableHighAccuracy: false, time
 export const PLACE_COPY = {
   locate: "Use my location",
   locating: "Finding your district…",
-  another: "Check another area",
   idle: "Set your area for local answers",
-  fallback: "Enter a ZIP code or pick a state",
+  fallback: "Enter your ZIP code",
   close: "Close",
-  change: "Change",
+  retry: "Try my location again",
   disconnect: "Disconnect",
-  denied: "Location is off for this site. Enter a ZIP or pick a state.",
-  timeout: "Finding your location took too long. Try again, or enter a ZIP or state.",
-  unsupported: "This browser can't share your location. Enter a ZIP or pick a state.",
-  outside: "That location is outside the 50 states we cover. Enter a ZIP or pick a state.",
-  unavailable: "We couldn't match your location. Try again, or enter a ZIP or state.",
+  denied: "Location is off for this site. Enter your ZIP code instead.",
+  timeout: "Finding your location took too long. Enter your ZIP code instead.",
+  unsupported: "This browser can't share your location. Enter your ZIP code instead.",
+  outside: "That location is outside the 50 states we cover. Enter a ZIP code instead.",
+  unavailable: "We couldn't match your location. Enter your ZIP code instead.",
   zip: "That ZIP did not match a district in the 50 states.",
+  zipUnavailable: "ZIP lookup isn't working right now. Please try again.",
 } as const;
 
 export function roundCoord(value: number): number {
@@ -62,6 +62,10 @@ export function connectedCopy(place: AskPlace, approximate = false): string {
   if (approximate || place.approximate) return `${name} (approximate)`;
   const district = districtLabel(place.state, place.district);
   return district ? `Location connected: ${name}, ${district}` : `Location connected: ${name}`;
+}
+
+export function urlAreaCopy(state: StateCode): string {
+  return `Showing ${stateName(state)}`;
 }
 
 export function applyPlaceFocus(target: PlaceFocus | null, nodes: Partial<Record<PlaceFocus, FocusNode | null>>): PlaceFocus | null {

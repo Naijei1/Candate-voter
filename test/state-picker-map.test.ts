@@ -165,7 +165,7 @@ test("pages no longer offer a state dropdown or a 50-state text grid", async () 
     await page(() => import("../src/app/ballot/page")),
     await page(() => import("../src/app/states/page")),
     await page(() => import("../src/app/ask/page")),
-    renderToStaticMarkup(h(LocationControl, { map: stateRegions(), place: { place: null, approximate: false, fallback: true, locating: false, pendingZip: false, error: null, status: "", zipRef: { current: null }, statusRef: { current: null }, locateRef: { current: null }, toggleRef: { current: null }, locate() {}, disconnect() {}, toggle() {}, close() {}, applyZip() {}, applyState() {}, openFallback() {} } as never })),
+    renderToStaticMarkup(h(LocationControl, { place: { place: null, approximate: false, fallback: true, locating: false, pendingZip: false, error: null, status: "", zipRef: { current: null }, statusRef: { current: null }, locateRef: { current: null }, toggleRef: { current: null }, locate() {}, disconnect() {}, toggle() {}, close() {}, applyZip() {}, applyState() {}, openFallback() {} } as never })),
   ];
   for (const out of pages) {
     doesNotMatch(out, /class="state-grid"/);
@@ -174,6 +174,9 @@ test("pages no longer offer a state dropdown or a 50-state text grid", async () 
       ok(hits.length <= 2, hits.join(", "));
     }
   }
+  const ask = pages[pages.length - 2] ?? "";
+  doesNotMatch(ask, /state-pick-ask/);
+  doesNotMatch(ask, /\bspm\b/);
 });
 
 test("source no longer ships the old state chooser components", () => {
