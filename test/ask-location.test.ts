@@ -262,6 +262,8 @@ test("focus waits for the rendered target and retries when the node is missing",
   const entry = readFileSync(new URL("../src/components/tv/client/AskEntry.tsx", import.meta.url), "utf8");
   match(entry, /locator\.chosen/);
   match(entry, /pageWins/);
+  match(entry, /<AskStrip place=\{locator\} \/>/);
+  equal((entry.match(/usePlace\(\)/g) ?? []).length, 1);
   const chat = readFileSync(new URL("../src/components/chat.tsx", import.meta.url), "utf8");
   match(chat, /priorPlace\.current !== placeKey\) cancel\(\)/);
   match(chat, /clearResolved\(\)/);

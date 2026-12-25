@@ -6,7 +6,7 @@ import { Button } from "@/components/ui";
 import { LocationControl, placePrompts } from "@/components/tv/client/LocationControl";
 import { raceContext } from "@/lib/askContext";
 import { stateFromParam, stateName } from "@/lib/client";
-import { usePlace } from "@/lib/usePlace";
+import { usePlace, type PlaceController } from "@/lib/usePlace";
 
 export function AskStateName() {
   const params = useSearchParams();
@@ -20,12 +20,7 @@ export function AskStateName() {
   return `Ask about candidates, members of Congress, local offices and elections in ${stateName(state)}.`;
 }
 
-function AskPlaceStrip() {
-  const locator = usePlace();
-  return <LocationControl place={locator} />;
-}
-
-export function AskStrip({ raceLabel }: { raceLabel?: string }) {
+export function AskStrip({ raceLabel, place }: { raceLabel?: string; place?: PlaceController }) {
   return (
     <div className="ask-strip">
       <h1 className="ask-h">AI Tool</h1>
@@ -34,7 +29,7 @@ export function AskStrip({ raceLabel }: { raceLabel?: string }) {
           <p className="ask-race-label">{raceLabel}</p>
           <Button variant="ghost" href="/ask">Ask about anything</Button>
         </div>
-      ) : <AskPlaceStrip />}
+      ) : place ? <LocationControl place={place} /> : null}
     </div>
   );
 }
@@ -77,7 +72,7 @@ export function AskEntry({ prompts, national }: { prompts: Record<string, string
     <AskChat
       key={pageState ?? promptPlace?.state ?? "national"}
       variant="page"
-      header={<AskStrip />}
+      header={<AskStrip place={locator} />}
       intro={<p className="ask-lede"><AskStateName /></p>}
       question={question}
       prompts={promptPlace ? placePrompts(promptPlace, prompts, national) : promptState ? (prompts[promptState] ?? national) : national}
