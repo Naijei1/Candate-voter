@@ -7,10 +7,10 @@ import { zipRaceIndex, electionMapData, type WatchCard } from "@/lib/view";
 import { CYCLE, stateConfig, section } from "@/lib/model";
 import { nationalQuestions, nationalTelemetry } from "@/lib/national";
 import { HeroFilm, ElectionMap } from "@/components/tv/client/home/ElectionMap";
-import { stateRows, StatePick } from "@/components/tv/RaceCard";
+import { stateRows } from "@/components/tv/RaceCard";
 import { ZipFinder } from "@/components/tv/client/ZipFinder";
 import { AskStarters } from "@/components/tv/AskLinks";
-import { SenateRaces, StateDirectory } from "@/components/tv/NationalRaces";
+import { StateMap } from "@/components/tv/NationalRaces";
 import { stateRegions } from "@/lib/geo";
 
 export function HomeHero() {
@@ -54,19 +54,18 @@ export function WatchCardView({ card }: { card: WatchCard }) { return <li classN
     {card.pair.map(person => <p key={person.name} className="flex flex-wrap items-center gap-2"><b>{person.name}</b><span className="muted">{person.partyTag}</span></p>)} <p className="muted sm mt-auto">{card.reason}</p><TextLink href={`/races/${card.raceId}`}>See candidates</TextLink></li>; }
 export function HomeRaces() {
   return (<section className="home-sec bg-band" id="races" aria-labelledby="h-races"> <div className="wrap">
-    <SectionLead id="h-races" title="Races to watch" more={{ href: section("races").href, label: "All races" }}>Every U.S. Senate seat on the 2026 ballot. Pick a state for its House races.</SectionLead>
-    <SenateRaces /></div></section>);
+    <SectionLead id="h-races" title="Races to watch" more={{ href: section("races").href, label: "All races" }}>Every U.S. Senate seat on the 2026 ballot. Choose a state for its House races.</SectionLead>
+    <StateMap id="state-pick-home-races" label="Races to watch" to={["senate", "races"]} /></div></section>);
 }
 export function HomeCompare({ lead = true }: { lead?: boolean }) {
   return (<section className={lead ? "home-sec" : "mt-6"} id="compare" aria-labelledby="h-compare"> <div className="wrap">
-    {lead ? (<SectionLead id="h-compare" title="Compare two candidates" more={{ href: section("compare").href, label: "Compare any two" }}>Pick a state to see everyone who filed in each race.</SectionLead>) : (<h2 id="h-compare" className="sr">Compare two candidates</h2>)}
-    <StatePick to="races" id="state-pick-home-compare" /></div></section>);
+    {lead ? (<SectionLead id="h-compare" title="Compare two candidates" more={{ href: section("compare").href, label: "Compare any two" }}>Choose a state to see everyone who filed in each race.</SectionLead>) : (<h2 id="h-compare" className="sr">Compare two candidates</h2>)}
+    <p><Button href="/compare#state-pick-compare" variant="secondary">Choose a state on the map</Button></p></div></section>);
 }
 export function HomeNews() {
   return <section id="news" className="home-sec bg-band" aria-labelledby="h-news"><div className="wrap">
-    <SectionLead id="h-news" title="News" more={{ href: "/news", label: "All headlines" }}>Pick a state to see its news sites.</SectionLead>
-    <StatePick to="news" label="News sources in a state" id="state-pick-home-news" />
-    <StateDirectory to="news" />
+    <SectionLead id="h-news" title="News" more={{ href: "/news", label: "All headlines" }}>Choose a state to see its news sites.</SectionLead>
+    <p><Button href="/news#state-pick-news" variant="secondary">Choose a state on the map</Button></p>
   </div></section>;
 }
 export function HomeMap() {

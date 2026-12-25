@@ -5,7 +5,7 @@ import test from "node:test";
 import React, { createElement as h, type ReactNode } from "react";
 import { renderToPipeableStream, renderToStaticMarkup } from "react-dom/server";
 import { AskChat } from "../src/components/chat";
-import { SenateRaces, senateContests } from "../src/components/tv/NationalRaces";
+import { senateContests, StateMap } from "../src/components/tv/NationalRaces";
 import { FederalRaceView } from "../src/app/races/[raceId]/FederalRace";
 import { kentuckyComparisons } from "../src/lib/view";
 import { memberForRace } from "../src/lib/officials";
@@ -66,10 +66,14 @@ test("compare matchup cards keep all seven Kentucky hrefs", async () => {
   match(out, /Ask the AI Tool how they differ/);
 });
 
-test("SenateRaces renders one senate-cell per contest", () => {
-  const out = renderToStaticMarkup(h(SenateRaces));
-  equal((out.match(/senate-cell/g) ?? []).length, senateContests().length);
-  match(out, /class="state-grid"/);
+test("Senate map has contest links and 15 disabled states", () => {
+  const out = renderToStaticMarkup(h(StateMap, { id: "state-pick-senate", label: "Senate races", to: ["senate"] }));
+  const races = senateContests();
+  equal(races.length, 35);
+  for (const race of races) match(out, new RegExp(`href="/races/${race.raceId}"`));
+  equal((out.match(/aria-disabled="true"/g) ?? []).length, 15);
+  match(out, /aria-label="New York, No U\.S\. Senate race in 2026"/);
+  doesNotMatch(out, /href="\/races\/2026-senate-NY"/);
 });
 
 test("NY-01 district stepper uses matching action buttons", () => {

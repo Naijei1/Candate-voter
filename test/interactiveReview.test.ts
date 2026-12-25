@@ -72,8 +72,9 @@ test("news list identity does not depend on typed text", () => {
 });
 
 test("county heading uses the configured state", () => {
-  match(source("app/search/Search.tsx"), /U.S. Senate races/);
-  match(source("app/search/Search.tsx"), /StateDirectory/);
+  match(source("app/search/Search.tsx"), /id="state-pick-search"/);
+  match(source("app/search/Search.tsx"), /to=\{\["state", "senate"\]\}/);
+  equal((source("app/search/Search.tsx").match(/<StateMap/g) ?? []).length, 1);
   match(source("app/search/Search.tsx"), /Try a last name, a state, or a district like NY-25/);
 });
 

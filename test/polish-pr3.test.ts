@@ -7,7 +7,8 @@ import React, { createElement as h, type ReactNode } from "react";
 import { renderToPipeableStream, renderToStaticMarkup } from "react-dom/server";
 import { SiteFooter } from "../src/components/layout";
 import { Crumbs } from "../src/components/ui";
-import { StateDirectory } from "../src/components/tv/NationalRaces";
+import { StateMap } from "../src/components/tv/NationalRaces";
+import { stateHref, type StateDestination } from "../src/lib/stateDestinations";
 import OfficeholdersPage from "../src/app/officeholders/Officeholders";
 import { CandidateProfile } from "../src/app/candidates/[candidateId]/CandidateProfile";
 import { FederalState } from "../src/app/states/[state]/StateViews";
@@ -117,21 +118,16 @@ test("pages that lost card credits still link to photo credits", async () => {
   doesNotMatch(profile, new RegExp(person!.photo!.credit.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
 });
 
-test("StateDirectory still renders all 50 states with the right links", () => {
-  const races = renderToStaticMarkup(h(StateDirectory, { to: "races" }));
-  const news = renderToStaticMarkup(h(StateDirectory, { to: "news" }));
-  const plain = renderToStaticMarkup(h(StateDirectory, {}));
+test("StateMap still renders all 50 states with the right links", () => {
+  const destinations: Array<[StateDestination, string]> = [["races", "view races"], ["news", "view news sites"], ["state", "open the state page"], ["delegation", "view members of Congress"], ["local", "view local offices"]];
   const states = enabledStates().slice().sort((a, b) => a.name.localeCompare(b.name, "en"));
   equal(states.length, 50);
-  equal((races.match(/<li>/g) ?? []).length, 50);
-  match(races, /class="state-grid"/);
-  match(races, /class="state-cell tap"/);
-  for (const state of states) {
-    match(races, new RegExp(`href="/states/${state.slug}#races"`));
-    match(news, new RegExp(`href="/states/${state.slug}#news"`));
-    match(plain, new RegExp(`href="/states/${state.slug}"`));
-    match(races, new RegExp(`>${state.name}<`));
-    match(races, new RegExp(`${state.houseDistricts} House ${state.houseDistricts === 1 ? "seat" : "seats"}`));
+  for (const [to, action] of destinations) {
+    const out = renderToStaticMarkup(h(StateMap, { id: `state-pick-${to}`, label: to, to: [to] }));
+    for (const state of states) {
+      match(out, new RegExp(`href="${stateHref(to, state.code).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`));
+      match(out, new RegExp(`aria-label="${state.name}, ${action}"`));
+    }
   }
 });
 
@@ -146,9 +142,8 @@ test("mobile polish CSS covers composer, taps, ticker, comparison and stage labe
   const trail = renderToStaticMarkup(h(Crumbs, { items: [{ href: "/", label: "Home" }, { href: "/states/ky", label: "Federal" }, { label: "U.S. Senate, Kentucky" }] }));
   match(trail, /class="crumb-up tap sm:hidden"/);
   match(trail, /class="hidden flex-wrap items-center gap-1 sm:flex"/);
-  match(css, /\.state-grid\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
-  match(css, /@media\(min-width:640px\)\{\.state-grid\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)\}\}/);
-  match(css, /@media\(min-width:1024px\)\{\.state-grid\{grid-template-columns:repeat\(5,minmax\(0,1fr\)\)\}\}/);
+  match(css, /\.spm-bar :is\(a,button\),\.spm-views button,\.spm-pills>\*\{min-height:44px\}/);
+  match(css, /\.spm\{display:grid;gap:12px;max-width:820px/);
   match(css, /\.tk \.belt-set\[aria-hidden=true\]\{display:none\}/);
   match(css, /\.tk \.belt\{overflow-x:auto;mask-image:none/);
   match(css, /\.stage>span\{white-space:nowrap;overflow-wrap:normal;word-break:normal\}/);

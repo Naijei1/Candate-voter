@@ -1,4 +1,3 @@
-import { StatePick } from "./StateExplorer";
 import { Disclosure } from "@/components/blocks";
 
 import { type ProfileVote } from "@/lib/view";
@@ -6,7 +5,7 @@ import { dayLabel } from "@/lib/model";
 import { SourceText } from "@/components/tv/SourceText";
 import { Section, SourceFooter } from "@/components/layout";
 import { PersonPortrait } from "@/components/tv/PersonPortrait";
-import { assignmentsFor, COMMITTEE_SOURCE, type MemberAssignment, INCOMING, INCOMING_HEADING, MEMBERS_ELECT_HEADING, incomingCounts, incomingPhase, incomingSeatLabel, incomingSource, incomingStatusLabel, type IncomingDelegation, type IncomingSeat } from "@/lib/officials";
+import { assignmentsFor, COMMITTEE_SOURCE, type MemberAssignment, INCOMING, INCOMING_HEADING, MEMBERS_ELECT_HEADING, incomingPhase, incomingSeatLabel, incomingSource, incomingStatusLabel, type IncomingDelegation, type IncomingSeat } from "@/lib/officials";
 import { photoForIncomingSeat } from "@/lib/photos";
 function voteWord(vote: string): string { if (/^(yea|aye|yes)$/i.test(vote)) return "Yes"; if (/^(nay|no)$/i.test(vote)) return "No"; if (/not voting/i.test(vote)) return "Did not vote"; return vote; }
 function shortTitle(title: string): string { if (title.length <= 90) return title; const cut = title.slice(0, 90); return `${cut.slice(0, cut.lastIndexOf(" "))}…`; }
@@ -58,7 +57,3 @@ export function IncomingList({ delegation, stateName, headingId = "h-inc", now =
       <IncomingGroup id={`${headingId}-c`} title="Certified results" seats={certified} /> <IncomingGroup id={`${headingId}-u`} title={MEMBERS_ELECT_HEADING} seats={unofficial} />
       <IncomingGroup id={`${headingId}-k`} title="Senators whose terms continue" seats={continuing} /> <IncomingGroup id={`${headingId}-p`} title="Result pending" seats={pending} />
       <SourceList ids={used} /></Section>); }
-export function IncomingElsewhere({ now = new Date() }: { now?: Date }) { if (incomingPhase(now).phase === "handed-over") return null; const counts = incomingCounts(); return (<Section
-      grouped headingId="h-inc-all" title="Incoming Congress in every state" subId="incoming-summary" sub={<>{counts.total} seats in the 50 states: {counts.certified} certified, {counts.unofficial} members-elect (unofficial until certified), {counts.continuing} senators whose terms continue, {counts.pending} with the result pending.
-            {INCOMING.delegatesLeftOut.length ? ` The ${INCOMING.delegatesLeftOut.length} delegates for D.C. and the territories are not covered.` : ""}</>}>
-      <StatePick to="incoming" label="State" id="state-pick-incoming" /></Section>); }

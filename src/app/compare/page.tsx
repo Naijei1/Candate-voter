@@ -2,8 +2,7 @@ import { Icon, NavigationLink as Link } from "@/components/ui";
 import { ActionLink } from "@/components/tv/ActionLink";
 import { pageMeta, section } from "@/lib/model";
 import { PageShell, wrapperClasses } from "@/components/layout";
-import { StatePick } from "@/components/tv/RaceCard";
-import { SenateRaces } from "@/components/tv/NationalRaces";
+import { StateMap } from "@/components/tv/NationalRaces";
 import { kentuckyComparisons } from "@/lib/view";
 
 export const metadata = pageMeta({ title: "Compare", path: "/compare" });
@@ -37,12 +36,7 @@ export default function ComparePage() {
         </section>
         <section className="mt-8" aria-labelledby="h-compare-states">
           <h2 id="h-compare-states" className="sec-t">Races in every state</h2>
-          <StatePick to="races" label="State" id="state-pick-compare" submitLabel="See races" />
-        </section>
-        <section className="mt-8" aria-labelledby="h-compare-senate">
-          <h2 id="h-compare-senate" className="sec-t">2026 U.S. Senate races</h2>
-          <p className="sec-sub">Each link opens the race page.</p>
-          <SenateRaces />
+          <StateMap id="state-pick-compare" label="Races in every state" to={["races", "senate"]} />
         </section>
       </PageShell>
       <div className={wrapperClasses}>

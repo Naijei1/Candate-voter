@@ -1,74 +1,123 @@
 "use client";
-import React, { useRef, useState } from "react"; import { normalizeRegionId, regionState, type GeoRegion, type RegionKind, nearestRegion } from "@/lib/region"; import { withBasePath } from "@/lib/client";
+import React, { useRef, useState } from "react";
+import { NavigationLink as Link } from "@/components/ui";
+import { typeahead } from "@/lib/hooks";
+import { normalizeRegionId, regionState, type GeoRegion, type RegionKind, nearestRegion } from "@/lib/region";
 
-export const GEO_TOKENS = { base: { fill: "#171E2E", stroke: "#2A364F", strokeWidth: 0.9 },
-  hover: { fill: "#243456", stroke: "#6B8CE0", strokeWidth: 1.3 }, selected: { fill: "#3C5AA6", stroke: "#9BB6F7", strokeWidth: 1.8 },
-  focus: { fill: "none", stroke: "#9BB6F7", strokeWidth: 2.4 }, label: { fill: "#C9D4EE", stroke: "#0E1320", strokeWidth: 3 }, };
+export const GEO_TOKENS = {
+  base: { fill: "#171E2E", stroke: "#2A364F", strokeWidth: 0.9 },
+  hover: { fill: "#243456", stroke: "#6B8CE0", strokeWidth: 1.3 },
+  selected: { fill: "#3C5AA6", stroke: "#9BB6F7", strokeWidth: 1.8 },
+  focus: { fill: "none", stroke: "#9BB6F7", strokeWidth: 2.4 },
+  label: { fill: "#C9D4EE", stroke: "#0E1320", strokeWidth: 3 },
+  eligible: { fill: "#243456", stroke: "#6B8CE0", strokeWidth: 0.9 },
+  off: { fill: "#13151B", stroke: "#2A364F", strokeWidth: 0.9 },
+};
 export type GeoMapProps = {
   svgRef?: React.Ref<SVGSVGElement>; viewBoxOverride?: string; className?: string;
   kind: RegionKind; idBase: string; label: string; viewBox: string; regions: GeoRegion[];
   selected: string | null; onSelect: (id: string) => void; onZoom?: (id: string) => void; labels?: boolean;
+  hrefFor?: (id: string) => string; disabled?: ReadonlySet<string>; highlight?: boolean;
+  describe?: (row: GeoRegion) => string; onActive?: (id: string | null) => void; onInspect?: (id: string) => void;
 };
 const directions: Record<string, [number, number]> = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
 export { nearestRegion };
-type BaseProps = Pick<GeoMapProps, "idBase" | "regions" | "onSelect" | "onZoom"> & {
+type RegionNode = SVGGElement | HTMLAnchorElement;
+type BaseProps = Pick<GeoMapProps, "idBase" | "regions" | "onSelect" | "onZoom" | "hrefFor" | "disabled" | "highlight" | "describe" | "onInspect"> & {
   ordered: GeoRegion[];
-  byId: Map<string, GeoRegion>;
   active: string | null;
   tab: GeoRegion | undefined;
   setFocused: (id: string | null) => void;
   setHover: React.Dispatch<React.SetStateAction<string | null>>;
 };
 
-const BaseLayer = React.memo(function BaseLayer({ ordered, regions, byId, active, tab, idBase, onSelect, onZoom, setHover, setFocused }: BaseProps) {
+function regionId(event: { currentTarget: EventTarget | null }) {
+  return (event.currentTarget as RegionNode).dataset.id!;
+}
+
+const BaseLayer = React.memo(function BaseLayer({ ordered, regions, active, tab, idBase, onSelect, onZoom, hrefFor, disabled, highlight, describe, onInspect, setHover, setFocused }: BaseProps) {
   const pointer = useRef("");
-  const down = (event: React.PointerEvent<SVGGElement>) => { pointer.current = event.pointerType; };
-  const onHover = React.useCallback((event: React.PointerEvent<SVGGElement>) => {
+  const typed = useRef({ q: "", at: 0 });
+  const down = (event: React.PointerEvent<RegionNode>) => { pointer.current = event.pointerType; };
+  const onHover = React.useCallback((event: React.PointerEvent<RegionNode>) => {
     if (event.pointerType === "touch") return;
-    const id = event.currentTarget.dataset.id!;
+    const id = regionId(event);
     React.startTransition(() => setHover(id));
   }, [setHover]);
-  const leave = (event: React.MouseEvent<SVGGElement>) => {
-    const id = event.currentTarget.dataset.id;
+  const leave = (event: React.MouseEvent<RegionNode>) => {
+    const id = regionId(event);
     React.startTransition(() => setHover(previous => previous === id ? null : previous));
   };
-  const focus = (event: React.FocusEvent<SVGGElement>) => {
-    if (event.currentTarget.matches(":focus-visible")) setFocused(event.currentTarget.dataset.id!);
+  const focus = (event: React.FocusEvent<RegionNode>) => {
+    if ((event.currentTarget as Element).matches(":focus-visible")) setFocused(regionId(event));
   };
   const blur = () => setFocused(null);
-  const onPick = React.useCallback((event: React.MouseEvent<SVGGElement>) => {
-    const id = event.currentTarget.dataset.id!;
+  const onPick = React.useCallback((event: React.MouseEvent<RegionNode>) => {
+    const id = regionId(event);
     if (pointer.current === "touch") setHover(null);
-    const href = byId.get(id)?.href;
-    if ((event.metaKey || event.ctrlKey) && href) return void window.open(withBasePath(href), "_blank", "noopener");
+    if (disabled?.has(id)) { event.preventDefault(); onInspect?.(id); return; }
+    if (hrefFor) {
+      if (pointer.current === "touch" && id !== active) { event.preventDefault(); onInspect?.(id); }
+      return;
+    }
     onSelect(id);
-  }, [byId, onSelect, setHover]);
-  const zoom = (event: React.MouseEvent<SVGGElement>) => {
-    if (!event.metaKey && !event.ctrlKey) onZoom?.(event.currentTarget.dataset.id!);
+  }, [active, disabled, hrefFor, onInspect, onSelect, setHover]);
+  const zoom = (event: React.MouseEvent<RegionNode>) => {
+    if (!event.metaKey && !event.ctrlKey) onZoom?.(regionId(event));
   };
-  const keyDown = (event: React.KeyboardEvent<SVGGElement>) => {
-    const id = event.currentTarget.dataset.id!;
+  const keyDown = (event: React.KeyboardEvent<RegionNode>) => {
+    pointer.current = "";
+    const id = regionId(event);
     if (event.key === "Enter" || event.key === " ") {
+      if (hrefFor) {
+        if (disabled?.has(id)) { event.preventDefault(); onInspect?.(id); return; }
+        if (event.key === " ") {
+          event.preventDefault();
+          event.currentTarget.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+        }
+        return;
+      }
       event.preventDefault();
+      if (disabled?.has(id)) { onInspect?.(id); return; }
       (onZoom ?? onSelect)(id);
     } else if (Object.hasOwn(directions, event.key)) {
       event.preventDefault();
       const next = nearestRegion(regions, id, directions[event.key]);
       if (next) document.getElementById(idBase + "-" + next)?.focus();
+    } else if (event.key.length === 1 && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      const now = Date.now();
+      typed.current.q = now - typed.current.at > 700 ? event.key : typed.current.q + event.key;
+      typed.current.at = now;
+      const labels = [...regions].sort((left, right) => left.label.localeCompare(right.label, "en"));
+      const from = labels.findIndex(row => row.id === id);
+      const hit = typeahead(labels.map(row => row.label), typed.current.q, from < 0 ? -1 : from);
+      if (hit != null) {
+        event.preventDefault();
+        document.getElementById(idBase + "-" + labels[hit].id)?.focus();
+      }
     }
   };
   return <g data-layer="base">
       {ordered.map(row => {
-        const { id } = row; const pressed = id === active;
-        const token = GEO_TOKENS.base;
-        return <g key={id} id={idBase + "-" + id} data-region-id={id} data-focus-state={pressed || undefined} data-selected={pressed || undefined} data-id={id}
-          role="button" tabIndex={tab === row ? 0 : -1} aria-pressed={pressed} aria-label={onZoom ? "Zoom into "+row.label : row.label} cursor="pointer"
-          onPointerDown={down} onPointerEnter={onHover} onPointerLeave={leave} onMouseLeave={leave}
-          onFocus={focus} onBlur={blur} onClick={onPick} onDoubleClick={zoom} onKeyDown={keyDown}><path d={row.d} {...token} style={{ ...token, filter: "none", transition: "fill 120ms, stroke 120ms" }}
-            fillRule="evenodd" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />{row.hit ? <circle cx={row.x} cy={row.y} r={row.hit} fill="transparent" /> : null}</g>; })}</g>;
+        const { id } = row; const pressed = id === active; const off = !!disabled?.has(id);
+        const token = off ? GEO_TOKENS.off : highlight ? GEO_TOKENS.eligible : GEO_TOKENS.base;
+        const href = off ? undefined : hrefFor?.(id);
+        const shared = {
+          id: idBase + "-" + id, "data-region-id": id, "data-focus-state": pressed || undefined, "data-selected": pressed || undefined, "data-id": id,
+          tabIndex: tab === row ? 0 : -1, "aria-label": describe ? describe(row) : onZoom ? "Zoom into " + row.label : row.label,
+          cursor: off ? "not-allowed" : "pointer",
+          onPointerDown: down, onPointerEnter: onHover, onPointerLeave: leave, onMouseLeave: leave,
+          onFocus: focus, onBlur: blur, onClick: onPick, onDoubleClick: zoom, onKeyDown: keyDown,
+        };
+        const shape = <><path d={row.d} {...token} style={{ ...token, filter: "none" }}
+            fillRule="evenodd" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />{row.hit ? <circle cx={row.x} cy={row.y} r={row.hit} fill="transparent" /> : null}</>;
+        return href
+          ? <Link key={id} {...shared} href={href} prefetch={false}>{shape}</Link>
+          : <g key={id} {...shared} role={hrefFor ? "link" : "button"} aria-disabled={off || undefined} aria-pressed={hrefFor ? undefined : pressed}>{shape}</g>;
+      })}</g>;
 });
 
-export function GeoMap({ svgRef, viewBoxOverride, className, kind, idBase, label, viewBox, regions, selected, onSelect, onZoom, labels = true }: GeoMapProps) {
+export function GeoMap({ svgRef, viewBoxOverride, className, kind, idBase, label, viewBox, regions, selected, onSelect, onZoom, labels = true, hrefFor, disabled, highlight, describe, onActive, onInspect }: GeoMapProps) {
   const [hover, setHover] = useState<string | null>(null); const [focused, setFocused] = useState<string | null>(null);
   const ordered = React.useMemo(() => [...regions].sort((left, right) => Number(!!left.hit) - Number(!!right.hit)), [regions]);
   const byId = React.useMemo(() => new Map(regions.map(row => [row.id, row])), [regions]);
@@ -83,19 +132,22 @@ export function GeoMap({ svgRef, viewBoxOverride, className, kind, idBase, label
     node?.setAttribute("data-hovered", "true");
     return () => node?.removeAttribute("data-hovered");
   }, [hot, idBase, regions]);
+  React.useEffect(() => { onActive?.(hover ?? focused); }, [hover, focused, onActive]);
   const labelLayer = React.useMemo(() => (<g data-layer="labels" pointerEvents="none" aria-hidden="true">{labels && kind !== "county" && regions.map(row => {
         if (kind === "state" && /^(CT|DE|DC|MA|MD|NH|NJ|RI|VT|HI)$/.test(row.id)) return null;
-        return <text key={row.id} x={row.x} y={row.y} {...GEO_TOKENS.label} fill={active === row.id ? "#FFFFFF" : GEO_TOKENS.label.fill}
-          fontSize={kind === "state" ? 11 : 13} textAnchor="middle" dominantBaseline="central" paintOrder="stroke">{row.short ?? row.label}</text>; })}</g>), [labels, kind, regions, active]);
+        const fill = disabled?.has(row.id) ? "#6E7687" : active === row.id ? "#FFFFFF" : GEO_TOKENS.label.fill;
+        return <text key={row.id} x={row.x} y={row.y} {...GEO_TOKENS.label} fill={fill}
+          fontSize={kind === "state" ? 11 : 13} textAnchor="middle" dominantBaseline="central" paintOrder="stroke">{row.short ?? row.label}</text>; })}</g>), [labels, kind, regions, active, disabled]);
   const clear = () => React.startTransition(() => setHover(null)); const overlay = (layer: "hover" | "selected" | "focus", id: string | null) => {
     const row = id ? byId.get(id) : undefined; const token = GEO_TOKENS[layer];
+    const paint = layer === "hover" && id && disabled?.has(id) ? { fill: "none", stroke: GEO_TOKENS.hover.stroke, strokeWidth: GEO_TOKENS.hover.strokeWidth } : token;
     return <g data-layer={layer} pointerEvents="none" aria-hidden="true">
       {row && <path data-region-id={id} className={layer === "selected" ? "geo-sel" : "geo-" + layer} aria-hidden="true" pointerEvents="none" d={row.d} fillRule="evenodd" vectorEffect="non-scaling-stroke" strokeLinejoin="round"
-        {...token} />}</g>; };
+        {...paint} />}</g>; };
   return <svg ref={svgRef} data-hovered={hot ? true : undefined} data-geo={kind} viewBox={viewBoxOverride ?? viewBox} role="group" aria-label={label + ". Arrow keys move between regions."}
     className={className ?? "block w-full h-auto overflow-visible"} style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent" }}
     onPointerLeave={clear} onMouseLeave={clear} onPointerCancel={clear} onTouchStart={clear}>
-    <BaseLayer {...{ ordered, regions, byId, active, tab, idBase, onSelect, onZoom, setHover, setFocused }} />
+    <BaseLayer {...{ ordered, regions, active, tab, idBase, onSelect, onZoom, hrefFor, disabled, highlight, describe, onInspect, setHover, setFocused }} />
     {overlay("hover", hot)}
     {overlay("selected", active)}
     {overlay("focus", focused)}

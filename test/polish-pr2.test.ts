@@ -6,7 +6,7 @@ import { renderToPipeableStream, renderToStaticMarkup } from "react-dom/server";
 import { NextRequest } from "next/server";
 import { FederalRaceView } from "../src/app/races/[raceId]/FederalRace";
 import { FederalRaceRow, FederalRaces } from "../src/components/tv/RaceCard";
-import { StatePick } from "../src/components/tv/StateExplorer";
+import { StateMap } from "../src/components/tv/NationalRaces";
 import { middleware } from "../src/middleware";
 import { fecName } from "../src/lib/fecName";
 import { expectedRaceById, shortMoney, stateConfig, type FederalStateConfig } from "../src/lib/model";
@@ -140,23 +140,24 @@ test("compare lists valid Kentucky side-by-side links", async () => {
   match(out, /href="\/races\/2026-senate-KY\/compare"/);
   match(out, /U\.S\. Senate/);
   match(out, /Andy Barr and Charles Booker/);
-  match(out, /See races/);
-  match(out, /Each link opens the race page/);
+  match(out, /id="state-pick-compare"/);
+  match(out, /All races/);
+  match(out, /U\.S\. Senate/);
   doesNotMatch(out, /href="\/races\/2026-senate-NY\/compare"/);
   const hrefs = [...out.matchAll(/href="(\/races\/[^"]+\/compare)"/g)].map((row) => row[1]);
   deepEqual(hrefs, rows.map((row) => row.href));
 });
 
-test("state pickers without a current state start on Choose a state", () => {
-  const out = renderToStaticMarkup(h(StatePick, { to: "races", id: "state-pick-races" }));
-  match(out, /Choose a state/);
-  match(out, /class="sm-val">Choose a state</);
-  match(out, /<input(?=[^>]*type="hidden")(?=[^>]*name="state")(?=[^>]*value="")[^>]*>/);
-  match(out, /disabled/);
-  doesNotMatch(out, /class="sm-val">Alabama</);
-  const current = renderToStaticMarkup(h(StatePick, { to: "news", current: "KY", id: "state-pick-news" }));
-  match(current, /class="sm-val">Kentucky</);
-  doesNotMatch(current, /Choose a state/);
+test("state pickers render the map with 50 unique links and no combobox", () => {
+  const out = renderToStaticMarkup(h(StateMap, { id: "state-pick-races", label: "Races by state", to: ["races", "senate"] }));
+  const hrefs = [...out.matchAll(/<a\b[^>]*\bhref="(\/states\/[a-z]{2}#races)"/g)].map((row) => row[1]);
+  equal(new Set(hrefs).size, 50);
+  doesNotMatch(out, /role="combobox"/);
+  doesNotMatch(out, /<form/);
+  doesNotMatch(out, /type="submit"/);
+  match(out, /All races/);
+  match(out, /U\.S\. Senate/);
+  match(out, /Choose a state to view races/);
 });
 
 test("blank state picker requests redirect to the states hub", async () => {
@@ -165,6 +166,17 @@ test("blank state picker requests redirect to the states hub", async () => {
   equal(new URL(blank.headers.get("location") ?? "", "https://example.org").pathname, "/states");
   const invalid = await middleware(new NextRequest("https://example.org/states/go?state=ZZ&to=races"));
   equal(new URL(invalid.headers.get("location") ?? "", "https://example.org").pathname, "/states");
+  const races = await middleware(new NextRequest("https://example.org/states/go?state=TX&to=races"));
+  equal(new URL(races.headers.get("location") ?? "", "https://example.org").pathname, "/states/tx");
+  equal(new URL(races.headers.get("location") ?? "", "https://example.org").hash, "#races");
+  const news = await middleware(new NextRequest("https://example.org/states/go?state=OH&to=news"));
+  equal(new URL(news.headers.get("location") ?? "", "https://example.org").pathname, "/states/oh");
+  equal(new URL(news.headers.get("location") ?? "", "https://example.org").hash, "#news");
+  const local = await middleware(new NextRequest("https://example.org/states/go?state=KY&to=local"));
+  const localUrl = new URL(local.headers.get("location") ?? "", "https://example.org");
+  equal(localUrl.pathname, "/states/ky");
+  equal(localUrl.searchParams.get("view"), "local");
+  equal(localUrl.hash, "#local");
 });
 
 test("fecName writes human order for hyphen, nickname, suffix and particles", () => {

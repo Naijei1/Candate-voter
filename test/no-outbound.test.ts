@@ -52,7 +52,7 @@ test("source files outside /sources have no outbound anchors", () => {
     if (!inSources && /target="_blank"/.test(text)) hits.push(`${path}: target=_blank`);
     if (!inSources && /\bExtLink\b/.test(text)) hits.push(`${path}: ExtLink`);
     if (!inSources && /\bCreditLink\b/.test(text)) hits.push(`${path}: CreditLink`);
-    if (path !== "src/components/GeoMap.tsx" && /window\.open/.test(text)) hits.push(`${path}: window.open`);
+    if (/window\.open/.test(text)) hits.push(`${path}: window.open`);
     if (inSources) continue;
     const stripped = text.replace(/<SourceText[\s\S]*?<\/SourceText>/g, "").replace(/sourceHost\([^)]*\)/g, "");
     if (/href\s*=\s*["'{`]https?:/.test(stripped) || /<a\b[^>]*href=["']https?:/.test(stripped)) hits.push(`${path}: external href`);

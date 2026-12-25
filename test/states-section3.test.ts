@@ -72,24 +72,27 @@ const regions = [
   { id: "KY-06", d: "M10 0h10v10Z", label: "District 6", x: 15, y: 5 },
 ];
 
-test("/states renders the explorer with a combobox state picker and the map key", async () => {
+test("/states renders the explorer with small-state pills and the map key", async () => {
   const out = await html(h((await import("../src/app/states/page")).default));
-  match(out, /role="combobox"/);
-  match(out, /Choose a state/);
+  doesNotMatch(out, /role="combobox"/);
   match(out, /class="geo-key"/);
   match(out, /aria-label="Map key"/);
+  match(out, /Select a state on the map to zoom into its U.S. House districts/);
   doesNotMatch(out, /Full ballot guide/);
   match(out, />State</);
   match(out, /Selected/);
   match(out, /data-zoom="us"/);
   doesNotMatch(out, /<select/);
+  equal((out.match(/data-region-id="/g) ?? []).length >= 50, true);
+  for (const name of ["Connecticut", "Delaware", "Massachusetts", "Maryland", "New Hampshire", "New Jersey", "Rhode Island", "Vermont"]) match(out, new RegExp(`>${name}<`));
 });
 
 test("ZoomMap without aside adds no map key (homepage contract)", () => {
   function Probe() { const model = useZoom("t", stateRows(), stateRegions()); return h(ZoomMap, { model, children: h(GeoMap, model.base) }); }
   const out = renderToStaticMarkup(h(Probe));
   match(out, /data-zoom="us"/);
-  match(out, /role="combobox"/);
+  match(out, /aria-label="Small states"/);
+  doesNotMatch(out, /role="combobox"/);
   doesNotMatch(out, /geo-key/);
 });
 
@@ -111,7 +114,9 @@ test("URL state parses ?state=KY&district=KY-01", () => {
 });
 
 test("SelectMenu is wired with no native Select", () => {
-  for (const file of ["components/map/ZoomMap.tsx", "components/GeoExplorer.tsx", "components/tv/client/StatePickers.tsx"]) {
+  match(source("components/map/ZoomMap.tsx"), /<SmallStatePills/);
+  doesNotMatch(source("components/map/ZoomMap.tsx"), /<SelectMenu/);
+  for (const file of ["components/GeoExplorer.tsx", "components/tv/client/StatePickers.tsx"]) {
     const text = source(file);
     match(text, /from "@\/components\/select-menu"|from "\.\/select-menu"/);
     match(text, /<SelectMenu/);
@@ -123,7 +128,7 @@ test("district panel and legend have no dropdown or featured swatch", () => {
   doesNotMatch(source("components/map/StatePanel.tsx"), /SelectMenu|<Select\s|U\.S\. House district"/);
   doesNotMatch(source("components/map/GuidePanel.tsx"), /label="U\.S\. House district"/);
   doesNotMatch(source("components/GeoExplorer.tsx"), /featured|Candidates on file/);
-  match(source("components/map/ZoomMap.tsx"), /label="State"/);
+  match(source("components/map/ZoomMap.tsx"), /<SmallStatePills/);
 });
 
 test("GeoExplorer keeps value and onChange on its first child", () => {

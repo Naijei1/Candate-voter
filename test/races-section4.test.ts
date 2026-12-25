@@ -2,9 +2,8 @@ import { doesNotMatch, equal, match, ok } from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Writable } from "node:stream";
 import test from "node:test";
-import React, { createElement as h, type ReactNode } from "react";
-import { renderToPipeableStream, renderToStaticMarkup } from "react-dom/server";
-import { StatePick } from "../src/components/tv/StateExplorer";
+import React, { type ReactNode } from "react";
+import { renderToPipeableStream } from "react-dom/server";
 
 Object.assign(globalThis, { React });
 
@@ -42,7 +41,7 @@ const changed = [
   "app/candidates/[candidateId]/CandidateProfile.tsx",
   "app/officeholders/Officeholders.tsx",
   "components/tv/StateExplorer.tsx",
-  "components/tv/client/StateSelect.tsx",
+  "components/tv/client/StatePickerMap.tsx",
   "components/tv/client/MoneyFilter.tsx",
 ];
 const headings = ["Races to Watch", "U.S. Senate", "Candidates", "Andy Barr", "Officeholders"];
@@ -92,31 +91,25 @@ test("All five pages render with their heading and no native select", async () =
   }
 });
 
-test("/races has a breadcrumb and a combobox state form", async () => {
+test("/races has a breadcrumb and a map state picker", async () => {
   const out = await page(pages[0][1]);
   match(crumbs(out), /href="\/"/);
   match(crumbs(out), /aria-current="page">Races to Watch/);
-  match(out, /id="state-pick-races"[^>]*role="combobox"/);
+  match(out, /id="state-pick-races"/);
+  match(out, /href="\/states\/tx#races"/);
+  doesNotMatch(out, /role="combobox"/);
 });
 
-test("StatePick keeps its GET contract on /races and /officeholders", async () => {
+test("state maps keep race and delegation links on /races and /officeholders", async () => {
   const races = await page(pages[0][1]);
   const holders = await page(pages[4][1]);
-  for (const [out, to] of [[races, "races"], [holders, "delegation"]] as const) {
-    match(out, /<form[^>]*action="[^"]*\/states\/go"/);
-    match(out, /<form[^>]*method="get"/);
-    match(out, /type="submit"[^>]*>Open state/);
-    match(out, new RegExp('<input(?=[^>]*name="to")(?=[^>]*value="' + to + '")[^>]*>'));
-    match(out, /<input(?=[^>]*type="hidden")(?=[^>]*name="state")(?=[^>]*value="")[^>]*>/);
-    match(out, /Choose a state/);
-  }
-});
-
-test("StatePick honors current", () => {
-  const out = renderToStaticMarkup(h(StatePick, { to: "news", current: "KY" }));
-  match(out, /<input(?=[^>]*type="hidden")(?=[^>]*name="state")(?=[^>]*value="KY")[^>]*>/);
-  match(out, /id="state-pick-news"/);
-  match(out, /class="sm-val">Kentucky</);
+  match(races, /href="\/states\/oh#races"/);
+  match(races, /href="\/states\/ky#races"/);
+  match(holders, /id="state-pick-delegation"/);
+  match(holders, /href="\/states\/oh#delegation"/);
+  match(holders, /href="\/states\/ky#delegation"/);
+  doesNotMatch(races, /\/states\/go/);
+  doesNotMatch(holders, /\/states\/go/);
 });
 
 test("The race money sort is a combobox", async () => {
@@ -151,7 +144,7 @@ test("Kentucky race pages drop contact buttons and Where to vote", async () => {
 
 test("/candidates keeps its contract", async () => {
   const out = await page(pages[2][1]);
-  match(out, /Pick a state to see who filed with the FEC/);
+  match(out, /Choose a state to see who filed with the FEC/);
   match(out, /href="\/states\/ky#races"/);
   match(out, /Federal Election Commission/);
 });
@@ -193,12 +186,10 @@ test("termLine formats without losing term facts", async () => {
 });
 
 test("SelectMenu is wired in source", () => {
-  match(source("components/tv/client/StateSelect.tsx"), /<SelectMenu/);
+  match(source("components/tv/client/StatePickerMap.tsx"), /<GeoMap/);
   match(source("components/tv/client/MoneyFilter.tsx"), /<SelectMenu/);
-  match(source("components/tv/StateExplorer.tsx"), /<StateSelect/);
-  for (const file of ["components/tv/client/StateSelect.tsx", "components/tv/client/MoneyFilter.tsx", "components/tv/StateExplorer.tsx"]) {
-    doesNotMatch(source(file), /<Select\s/);
-  }
+  match(source("components/tv/NationalRaces.tsx"), /<StatePickerMap/);
+  doesNotMatch(source("components/tv/client/MoneyFilter.tsx"), /<Select\s/);
 });
 
 test("CSS rules are present", () => {

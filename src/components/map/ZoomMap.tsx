@@ -2,7 +2,7 @@
 import { useState, useRef, useEffect, useLayoutEffect, useMemo, useCallback, type ReactNode } from "react";
 import { GeoMap } from "@/components/GeoMap";
 import { Button } from "@/components/ui";
-import { SelectMenu } from "@/components/select-menu";
+import { SmallStatePills } from "@/components/tv/client/StatePickerMap";
 import type { ShapeMap, StateRow } from "@/components/tv/client/StatesMap";
 import { useDistricts } from "@/lib/hooks";
 import { seatCounts } from "@/lib/region";
@@ -119,17 +119,7 @@ export function ZoomMap({ model, children, panel, local, aside }: Props) {
       }}
     >
       <div className="min-w-0 lg:sticky lg:top-[84px] space-y-4">
-        <SelectMenu
-          label="State"
-          value={selected ?? ""}
-          onChange={(code) => zoom(code)}
-          options={[
-            ...(!selected ? [{ value: "", label: "Choose a state" }] : []),
-            ...rows
-              .map(({ code, name }) => ({ value: code, label: name }))
-              .sort((a, b) => a.label.localeCompare(b.label)),
-          ]}
-        />
+        <SmallStatePills regions={map.regions} selected={selected} onPick={zoom} />
         <div key={arrived ? code : "us"} className="pane-in map-panel p-4">
           {arrived && row ? (
             <StatePanel row={row} id={id} back={back}>

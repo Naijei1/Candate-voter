@@ -5,6 +5,7 @@ import { AskChat } from "@/components/chat";
 import { SAMPLE_QUESTIONS } from "@/components/tv/home/HomeView";
 import { AskEntry } from "@/components/tv/client/AskEntry";
 import { LocationIdle } from "@/components/tv/client/LocationControl";
+import { stateRegions } from "@/lib/geo";
 
 export const dynamic = "force-static";
 export const metadata = pageMeta({ title: "AI Tool", path: "/ask" });
@@ -28,7 +29,7 @@ export default function AskPage() {
   ]));
   return (
     <Suspense fallback={<AskFallback national={national} />}>
-      <AskEntry prompts={prompts} national={national} />
+      <AskEntry prompts={prompts} national={national} map={stateRegions()} />
     </Suspense>
   );
 }

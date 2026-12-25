@@ -1,6 +1,6 @@
 import { Section, PageShell, SourceFooter } from "@/components/layout";
 import { TextLink, PartyTag } from "@/components/ui";
-import { StatePick } from "@/components/tv/RaceCard";
+import { StateMap } from "@/components/tv/NationalRaces";
 import { SourceText } from "@/components/tv/SourceText";
 import { PersonPortrait } from "@/components/tv/PersonPortrait";
 import { governors, GOVERNORS_AS_OF, GOVERNORS_SOURCE, hasGovernorRecord } from "@/lib/officials";
@@ -18,9 +18,9 @@ export default function OfficeholdersPage() {
   const rows = governors().slice().sort((a, b) => a.stateName.localeCompare(b.stateName, "en"));
   return (
     <PageShell nested crumbs={[{ label: "Officeholders" }]} title="Officeholders">
-      <p className="lede">Pick a state to see its members of Congress. Governors in all 50 states are listed below.</p>
+      <p className="lede">Choose a state to see its members of Congress. Governors in all 50 states are listed below.</p>
       <Section grouped headingId="h-us" title="Members of Congress in every state" sub="Each state’s current U.S. Senators and Representatives.">
-        <StatePick to="delegation" label="State" />
+        <StateMap id="state-pick-delegation" label="Members of Congress by state" to={["delegation"]} />
       </Section>
       <Section grouped headingId="h-gov" title="Governors">
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="list">

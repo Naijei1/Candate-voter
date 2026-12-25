@@ -68,7 +68,7 @@ test("a connected place updates the ask intro and starter prompts", () => {
   ]);
   deepEqual(prompts.OH, statePrompts("OH"));
   const entry = readFileSync(new URL("../src/components/tv/client/AskEntry.tsx", import.meta.url), "utf8");
-  match(entry, /<AskStrip place=\{locator\} \/>/);
+  match(entry, /<AskStrip place=\{locator\} map=\{map\} \/>/);
   match(entry, /askPlaceIntro\(promptPlace\?\.state \?\? urlState\)/);
   match(entry, /placePrompts\(promptPlace, prompts, national\)/);
   equal((entry.match(/usePlace\(\)/g) ?? []).length, 1);

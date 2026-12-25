@@ -3,7 +3,7 @@ import { TextLink } from "@/components/ui";
 import { pageMeta, shortMoney, dayLabel, stateName } from "@/lib/model";
 import { ReportButton } from "@/components/tv/client/Report";
 import { SourceText } from "@/components/tv/SourceText";
-import { StatePick } from "@/components/tv/RaceCard";
+import { StateMap } from "@/components/tv/NationalRaces";
 import { campaignDisplayName, campaignHref, nationalMoney, nationalMoneyLabel, nationalTop, type NationalCampaign } from "@/lib/nationalFinance";
 
 export const metadata = pageMeta({ title: "Finances", path: "/finance", description: "What 2026 U.S. Senate and House campaigns reported to the Federal Election Commission.", });
@@ -27,13 +27,15 @@ export default function FinancePage() {
   const through = totals.through ? dayLabel(totals.through) : null;
   return (
     <PageShell title="Finances" lede="What 2026 U.S. Senate and House campaigns reported to the Federal Election Commission (FEC).">
-      <StatePick to="races" label="State" id="state-pick-finance" />
       <StatGrid stats={[
         { label: "Raised", value: nationalMoneyLabel(totals.raised) },
         { label: "Spent", value: nationalMoneyLabel(totals.spent) },
         { label: "Cash on hand", value: nationalMoneyLabel(totals.cash) },
         { label: "Campaigns reporting", value: totals.campaigns.toLocaleString("en-US") },
       ]} />
+      <Section headingId="h-state-money" title="Races by state">
+        <StateMap id="state-pick-finance" label="Races by state" to={["races"]} compact />
+      </Section>
       <Section headingId="h-sen-money" title="Most money raised" titleClassName="sec-t sm">
         <h3 className="sub-h">U.S. Senate</h3>
         <TopList rows={nationalTop("senate")} />

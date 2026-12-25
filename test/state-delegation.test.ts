@@ -136,6 +136,7 @@ test("/officeholders stays national without delegation cards", async () => {
   const out = await html(h(Page));
   match(out, /Governors/);
   match(out, /id="state-pick-delegation"/);
+  equal(new Set(out.match(/href="\/states\/[a-z]{2}#delegation"/g) ?? []).size, 50);
   doesNotMatch(out, /Kentucky officeholders/);
   doesNotMatch(out, /dm-/);
 });

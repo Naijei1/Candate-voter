@@ -5,6 +5,7 @@ import React, { createElement as h } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AskChat } from "../src/components/chat";
 import { LocationControl, LocationIdle } from "../src/components/tv/client/LocationControl";
+import { stateRegions } from "../src/lib/geo";
 import { districtFromPoint } from "../src/lib/actions";
 import {
   ASK_PLACE_KEY, applyAccuracy, applyPlaceFocus, canShareLocation, chatPlaceContext, connectedCopy, districtMentionedIn,
@@ -173,7 +174,7 @@ test("connected location markup names the place and keeps Change and Disconnect"
     error: null, status: "Location connected", zipRef: { current: null }, statusRef: { current: null }, locateRef: { current: null }, toggleRef: { current: null },
     locate() {}, disconnect() {}, toggle() {}, close() {}, applyZip() {}, applyState() {}, openFallback() {},
   };
-  const html = renderToStaticMarkup(h(LocationControl, { place: place as never }));
+  const html = renderToStaticMarkup(h(LocationControl, { place: place as never, map: stateRegions() }));
   match(html, /Location connected: Ohio, District 3/);
   match(html, />Change</);
   match(html, />Disconnect</);
@@ -262,7 +263,7 @@ test("focus waits for the rendered target and retries when the node is missing",
   const entry = readFileSync(new URL("../src/components/tv/client/AskEntry.tsx", import.meta.url), "utf8");
   match(entry, /locator\.chosen/);
   match(entry, /pageWins/);
-  match(entry, /<AskStrip place=\{locator\} \/>/);
+  match(entry, /<AskStrip place=\{locator\} map=\{map\} \/>/);
   equal((entry.match(/usePlace\(\)/g) ?? []).length, 1);
   const chat = readFileSync(new URL("../src/components/chat.tsx", import.meta.url), "utf8");
   match(chat, /priorPlace\.current !== placeKey\) cancel\(\)/);
@@ -336,7 +337,7 @@ function areaMarkup(fallback: boolean, connected = false) {
     error: null, status: "", zipRef: { current: null }, statusRef: { current: null }, locateRef: { current: null }, toggleRef: { current: null },
     locate() {}, disconnect() {}, toggle() {}, close() {}, applyZip() {}, applyState() {}, openFallback() {},
   };
-  return renderToStaticMarkup(h(LocationControl, { place: place as never }));
+  return renderToStaticMarkup(h(LocationControl, { place: place as never, map: stateRegions() }));
 }
 
 test("another area toggles between closed and open markup", () => {
@@ -347,7 +348,9 @@ test("another area toggles between closed and open markup", () => {
     const open = areaMarkup(true, connected);
     match(open, /aria-expanded="true"/);
     match(open, /aria-controls="/);
-    for (const text of ["ZIP code", "Find ZIP", "Pick a state", "Close"]) match(open, new RegExp(text));
+    for (const text of ["ZIP code", "Find ZIP", "Choose a state", "Close"]) match(open, new RegExp(text));
+    match(open, /id="state-pick-ask"/);
+    doesNotMatch(open, /<select/);
   }
 });
 

@@ -1,11 +1,9 @@
 "use client";
-import { Button, Icon, Input, Select } from "@/components/ui";
+import { Button, Icon, Input } from "@/components/ui";
+import { StatePickerMap, type ShapeMap } from "@/components/tv/client/StatePickerMap";
 import { connectedCopy, PLACE_COPY, type AskPlace } from "@/lib/askPlace";
-import { isStateCode, stateOptions } from "@/lib/client";
 import type { PlaceController } from "@/lib/usePlace";
 import { useId, useState, type KeyboardEvent } from "react";
-
-const STATES = stateOptions().filter(row => isStateCode(row.postal)).map(row => ({ value: row.postal, label: row.name }));
 
 export function LocationIdle() {
   return (
@@ -21,11 +19,10 @@ export function LocationIdle() {
   );
 }
 
-function AreaForm({ place, id }: { place: PlaceController; id: string }) {
+function AreaForm({ place, id, map }: { place: PlaceController; id: string; map: ShapeMap }) {
   const [zip, setZip] = useState("");
-  const [state, setState] = useState("");
   const onKeyDown = (event: KeyboardEvent<HTMLFormElement>) => {
-    if (event.key !== "Escape" || event.defaultPrevented || event.target instanceof HTMLSelectElement) return;
+    if (event.key !== "Escape" || event.defaultPrevented) return;
     event.preventDefault();
     place.close();
   };
@@ -38,13 +35,14 @@ function AreaForm({ place, id }: { place: PlaceController; id: string }) {
       <div className="ask-place-fields">
         <Input ref={place.zipRef} label="ZIP code" inputMode="numeric" autoComplete="postal-code" maxLength={5} value={zip} onChange={event => setZip(event.target.value.replace(/\D/g, "").slice(0, 5))} />
         <Button variant="secondary" type="submit" loading={place.pendingZip}>Find ZIP</Button>
-        <Select label="State" placeholder="Pick a state" options={STATES} value={state} onChange={value => { setState(value); place.applyState(value); }} />
       </div>
+      <StatePickerMap mode="select" id="state-pick-ask" label="Choose a state" map={map} compact selected={place.place?.state ?? null} action="set your area"
+        onSelect={code => { if (code) place.applyState(code); else place.disconnect(); }} />
     </form>
   );
 }
 
-export function LocationControl({ place }: { place: PlaceController }) {
+export function LocationControl({ place, map }: { place: PlaceController; map: ShapeMap }) {
   const formId = useId();
   const connected = place.place;
   const toggle = {
@@ -79,7 +77,7 @@ export function LocationControl({ place }: { place: PlaceController }) {
           </>
         )}
       </div>
-      {place.fallback ? <AreaForm place={place} id={formId} /> : null}
+      {place.fallback ? <AreaForm place={place} id={formId} map={map} /> : null}
       {place.error ? <p className="err" role="alert">{place.error}</p> : null}
     </div>
   );

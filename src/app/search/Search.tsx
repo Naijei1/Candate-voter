@@ -5,7 +5,7 @@ import { SearchBox } from "@/components/search/SearchBox";
 import { firstParam, searchIndex, type IndexEntry, dayLabel, initials } from "@/lib/model";
 import { newsFeed } from "@/lib/view";
 import { fullIndex } from "@/lib/search/siteIndex";
-import { SenateRaces, StateDirectory } from "@/components/tv/NationalRaces";
+import { StateMap } from "@/components/tv/NationalRaces";
 
 type PageProps = { searchParams: Promise<{ q?: string | string[] }> };
 const KIND: Record<IndexEntry["g"], string> = { Pages: "Page", Races: "Race", Candidates: "Candidate", Committees: "Committee", Officials: "Official" };
@@ -73,13 +73,9 @@ export default async function SearchPage({ searchParams }: PageProps) {
         </>
       ) : (
         <>
-          <section className="mt-8" aria-labelledby="s-rc">
-            <h2 id="s-rc" className="sub-h">U.S. Senate races</h2>
-            <SenateRaces />
-          </section>
           <section className="mt-8" aria-labelledby="s-st">
             <h2 id="s-st" className="sub-h">States</h2>
-            <StateDirectory />
+            <StateMap id="state-pick-search" label="States" to={["state", "senate"]} />
           </section>
           <p className="mt-4"><TextLink href="/ask">Or ask a question</TextLink></p>
         </>

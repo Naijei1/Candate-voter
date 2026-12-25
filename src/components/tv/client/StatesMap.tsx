@@ -8,7 +8,7 @@ const KEY = [["base", "State"], ["selected", "Selected"]] as const;
 export function MapKey() {
   return (
     <div className="geo-key">
-      <p>Select a state on the map or in the list to zoom into its U.S. House districts.</p>
+      <p>Select a state on the map to zoom into its U.S. House districts.</p>
       <ul role="list" aria-label="Map key">
         {KEY.map(([key, label]) => (
           <li key={key}>

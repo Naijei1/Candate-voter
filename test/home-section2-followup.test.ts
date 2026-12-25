@@ -74,8 +74,9 @@ test("hero fix is CSS-only", () => {
 });
 
 test("news uses real feed and motion group", () => {
-  match(news, /Pick a state to see its news sites/);
-  match(news, /StateDirectory/);
+  match(news, /Choose a state to see its news sites/);
+  match(news, /Choose a state on the map/);
+  match(news, /\/news#state-pick-news/);
   match(belt, /dir/);
   match(source("components/tv/home/HomeMoney.tsx"), /<MotionGroup/);
 });
@@ -118,11 +119,20 @@ test("news keeps section rhythm and empty state", () => {
   match(news, /id="news" className="home-sec bg-band"/);
   match(news, /id="h-news"/);
   match(news, /All headlines/);
-  match(news, /Pick a state to see its news sites/);
+  match(news, /Choose a state to see its news sites/);
 });
 
 test("homepage order unchanged", () => {
   match(page, /<HomeHero \/><HomeMap \/><HomeRaces \/><HomeCompare \/><HomeAsk \/><HomeMoney \/><HomeNews \/><HomeAffects \/>/);
+});
+
+test("home uses one race picker, the zoom map, and map buttons", () => {
+  match(home, /id="state-pick-home-races"/);
+  match(home, /to=\{\["senate", "races"\]\}/);
+  match(home, /href="\/compare#state-pick-compare"/);
+  match(home, /href="\/news#state-pick-news"/);
+  equal((home.match(/<StateMap/g) ?? []).length, 1);
+  doesNotMatch(home, /StatePick|StateDirectory|SenateRaces/);
 });
 
 test("compare aligns statements under candidates", () => {
