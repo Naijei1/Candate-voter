@@ -17,7 +17,7 @@ export function NavigationProgress() {
       timer = window.setTimeout(() => { element.dataset.state = "idle"; }, 450);
     }
     function start(event: MouseEvent) {
-      if (!element || event.button !== 0 || event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
+      if (!element || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
       const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>("a[href]");
       if (!link || link.hasAttribute("download") || (link.target && link.target !== "_self")) return;
       if (link.origin !== location.origin || link.pathname + link.search === location.pathname + location.search) return;

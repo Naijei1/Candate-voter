@@ -1,4 +1,4 @@
-import { AccountMenu } from "@/components/auth"; import { Toast } from "@/components/tv/client/Follow";
+import { AccountMenu } from "@/components/auth"; import { Toast } from "@/components/tv/client/Follow"; import { AskDock } from "@/components/tv/client/AskDock"; import { nationalQuestions } from "@/lib/national";
 import { AlertsButton, DrawerNav, MobileNavigation, NavigationDrawer, PrimaryNav, ScrollFlag } from "./browser"; import { HeaderSearch } from "./search/HeaderSearch"; import { ReportButton, ReportDialog } from "@/components/tv/client/Report";
 import { Button, Crumb, Crumbs, NavigationLink as Link, TextLink } from "@/components/ui";
 import { CYCLE, dayLabel, SECTIONS, menuLabel } from "@/lib/model"; import { dataFreshness } from "@/lib/freshness"; import { quickJumps } from "@/lib/search/jumps";
@@ -79,4 +79,4 @@ export function DataTable<T>({ rows, cols, keyOf, empty, caption, searchText, ro
         {rows.map(row => (<tr key={keyOf(row)} id={rowId?.(row)} data-s={searchText?.(row)}>
             {cols.map((col, index) => col.rowHeader ? (<th key={`${col.label}-${index}`} scope="row" className={col.className}>{col.render(row)}</th>) : (<td key={`${col.label}-${index}`} data-label={col.hideLabel ? undefined : col.label} className={col.className}>{col.render(row)}</td>))}</tr>))}</tbody></table>); }
 export function Chrome({ children }: { children: ReactNode }) {
-  return <><SiteHeader /><main id="main" tabIndex={-1}>{children}</main><SiteFooter /><MobileNavigation /></>; }
+  return <><SiteHeader /><main id="main" tabIndex={-1}>{children}</main><SiteFooter /><MobileNavigation /><AskDock national={nationalQuestions()} /></>; }

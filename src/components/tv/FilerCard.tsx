@@ -31,7 +31,7 @@ export function FilerCard({ person, state, title, raised, officeholder }: { pers
         </p>
         {raised != null ? <p className="muted">Raised for {CYCLE}: {shortMoney(raised)}</p> : null}
       </div>
-      <ActionLink className="filer-act" icon="ask" href={askAboutHref(state, person.name, title)} rel="nofollow">Ask about {person.name}</ActionLink>
+      <ActionLink className="filer-act" icon="ask" href={askAboutHref(state, person.name, title)} rel="nofollow" data-ask="">Ask about {person.name}</ActionLink>
     </li>
   );
 }

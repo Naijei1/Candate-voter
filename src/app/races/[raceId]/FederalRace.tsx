@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
-import { Button, TextLink } from "@/components/ui";
+import { TextLink } from "@/components/ui";
 import { ActionLink } from "@/components/tv/ActionLink";
+import { AskRaceButton } from "@/components/tv/AskLinks";
 import { PageShell, SourceFooter } from "@/components/layout";
-import { AskChat } from "@/components/chat";
 import { MemberCard } from "@/components/tv/Delegation";
 import { ExploreLinks } from "@/components/tv/ExploreLinks";
 import { FilerCard } from "@/components/tv/FilerCard";
@@ -79,9 +79,8 @@ export function FederalRaceView({ raceId, state, found, holders, now }: { raceId
   const showMoney = holders.some((member) => campaignReceipts(member.fecIds, moneyRace) != null) || filers.some((person) => campaignReceipts([person.id], moneyRace) != null);
   return (
     <PageShell className="detail-page" title={title} crumbs={[{ href: statePath(state), label: state.name }, { label: title }]} lede={lede}>
-      <p className="mt-4 race-jump"><Button variant="primary" href="#ask-race">Ask about this race</Button></p>
-      <div className="race-layout grid gap-10 mt-2">
-        <div className="min-w-0">
+      <AskRaceButton raceId={raceId} prompts={prompts} />
+      <div className="mt-2 min-w-0">
           <section className="mt-6" aria-labelledby="h-holder">
             <h2 id="h-holder" className="sec-t">{heading}</h2>
             {twoSenators ? <p className="sec-sub">We could not match this race to one seat.</p> : null}
@@ -119,10 +118,6 @@ export function FederalRaceView({ raceId, state, found, holders, now }: { raceId
             {" · "}
             <TextLink href="/sources">All sources</TextLink>
           </SourceFooter>
-        </div>
-        <aside id="ask-race" className="rounded-card" aria-label="Ask about this race">
-          <AskChat raceId={raceId} place={title} prompts={prompts} state={state.code} />
-        </aside>
       </div>
     </PageShell>
   );

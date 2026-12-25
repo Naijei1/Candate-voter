@@ -1,4 +1,5 @@
 import { doesNotMatch, equal, match, ok } from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { Writable } from "node:stream";
 import test from "node:test";
 import React, { createElement as h, type ReactNode } from "react";
@@ -34,13 +35,22 @@ test("empty AskChat shows Try asking before the composer and keeps every prompt"
   for (const prompt of prompts) match(out, new RegExp(prompt.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   match(out, /class="ask-form min-w-0"/);
   match(out, /aria-label="Ask"/);
-  match(out, /class="composer chat"/);
+  match(out, /class="chat chat--page"/);
+  doesNotMatch(out, /composer/);
 });
 
-test("race AskChat shows the chat head", () => {
-  const out = renderToStaticMarkup(h(AskChat, { raceId: "2026-house-NY-01", prompts: ["Who holds this seat now?"], state: "NY" }));
-  match(out, /chat-head/);
-  match(out, /Ask about this race/);
+test("race pages use AskRaceButton and the drawer names the race", () => {
+  const button = readFileSync("src/components/tv/AskLinks.tsx", "utf8");
+  match(button, /id="ask-race"/);
+  match(button, /Ask about this race/);
+  match(button, /\/ask\?race=/);
+  const dock = readFileSync("src/components/tv/client/AskDock.tsx", "utf8");
+  match(dock, /\{context\.label\}/);
+  match(dock, /Open full page/);
+  const race = readFileSync("src/app/races/[raceId]/FederalRace.tsx", "utf8");
+  match(race, /AskRaceButton/);
+  doesNotMatch(race, /<aside/);
+  doesNotMatch(race, /AskChat/);
 });
 
 test("compare matchup cards keep all seven Kentucky hrefs", async () => {

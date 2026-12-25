@@ -137,8 +137,8 @@ test("StateDirectory still renders all 50 states with the right links", () => {
 
 test("mobile polish CSS covers composer, taps, ticker, comparison and stage labels", () => {
   const css = readFileSync("src/app/globals.css", "utf8");
-  match(css, /\.composer \.ask-form\{position:sticky;bottom:calc\(64px \+ env\(safe-area-inset-bottom\)\)/);
-  match(css, /html\[data-keyboard=open\] \.composer \.ask-form\{bottom:0\}/);
+  match(css, /\.chat--page \.ask-form\{position:sticky;bottom:calc\(64px \+ env\(safe-area-inset-bottom\)\)/);
+  match(css, /html\[data-keyboard=open\] \.chat--page \.ask-form\{bottom:0\}/);
   match(css, /@layer components\{@media\(max-width:760px\)\{\.tap\{display:inline-flex;align-items:center;justify-content:center;min-height:44px\}\}\}/);
   match(css, /@media\(min-width:640px\)\{\.crumb-up\{display:none\}\}/);
   const crumbs = readFileSync("src/components/ui.tsx", "utf8");

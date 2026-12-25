@@ -14,6 +14,6 @@ export function YoursLink({ className, children, ...rest }: { className?: string
 export function Toast() { const [message, setMessage] = useState(""); useEffect(() => { let timer: ReturnType<typeof setTimeout> | undefined; const onToast = (event: Event) => {
       setMessage(String((event as CustomEvent).detail ?? "")); clearTimeout(timer); timer = setTimeout(() => setMessage(""), 2600); }; window.addEventListener("tv:toast", onToast);
     return () => { clearTimeout(timer); window.removeEventListener("tv:toast", onToast); }; }, []);
-  return (<div className={message ? "fixed inset-x-4 bottom-20 z-50 mx-auto max-w-md card" : "sr"} role="status" aria-live="polite">{message}</div>); }
+  return (<div className={message ? "ask-toast fixed inset-x-4 z-50 mx-auto max-w-md card" : "sr"} role="status" aria-live="polite">{message}</div>); }
 export function OfflineNotice() { const [offline, setOffline] = useState(false); useEffect(() => listen(["online", "offline"], () => setOffline(!navigator.onLine)), []); if (!offline) return null;
   return (<div className="wrap pt-4" role="status"><div className="empty sm"><p className="empty-t">You are offline.</p><p>Pages you opened before are saved on this device. New data loads when you reconnect.</p></div></div>); }

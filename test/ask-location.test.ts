@@ -356,8 +356,8 @@ test("closing the area returns focus to its toggle", () => {
   equal(applyPlaceFocus("toggle", { toggle: null }), "toggle");
 });
 
-test("location controls render inside the chat card before the question form", () => {
+test("location controls render inside the chat before the question form", () => {
   const html = renderToStaticMarkup(h(AskChat, { header: h(LocationIdle), prompts: [], savedPlace: null }));
-  match(html, /^<div class="composer chat"><div class="ask-place">/);
+  match(html, /^<div class="chat chat--page"><div class="ask-place">/);
   ok(html.indexOf("Use my location") < html.indexOf('aria-label="Ask THE VOTE"'));
 });

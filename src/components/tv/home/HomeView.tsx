@@ -9,7 +9,7 @@ import { nationalQuestions, nationalTelemetry } from "@/lib/national";
 import { HeroFilm, ElectionMap } from "@/components/tv/client/home/ElectionMap";
 import { stateRows, StatePick } from "@/components/tv/RaceCard";
 import { ZipFinder } from "@/components/tv/client/ZipFinder";
-import { AskChat } from "@/components/chat";
+import { AskStarters } from "@/components/tv/AskLinks";
 import { SenateRaces, StateDirectory } from "@/components/tv/NationalRaces";
 import { stateRegions } from "@/lib/geo";
 
@@ -48,7 +48,7 @@ export const SAMPLE_QUESTIONS = copy.sampleQuestions;
 export function HomeAsk() {
   return (<section className="home-sec bg-band" id="ask" aria-labelledby="h-ask"> <div className="wrap">
     <SectionLead id="h-ask" title="Ask about any candidate" more={{ href: section("ask").href, label: "Open the AI Tool" }}>Who they are, where they differ, and where they agree.</SectionLead>
-    <AskChat compact prompts={nationalQuestions()} cycle={CYCLE} /> </div></section>);
+    <AskStarters prompts={nationalQuestions()} /> </div></section>);
 }
 export function WatchCardView({ card }: { card: WatchCard }) { return <li className="card flex flex-col gap-3 home-card"><h3><Link className="no-underline home-card-t" href={`/races/${card.raceId}`}>{card.title}</Link></h3>
     {card.pair.map(person => <p key={person.name} className="flex flex-wrap items-center gap-2"><b>{person.name}</b><span className="muted">{person.partyTag}</span></p>)} <p className="muted sm mt-auto">{card.reason}</p><TextLink href={`/races/${card.raceId}`}>See candidates</TextLink></li>; }

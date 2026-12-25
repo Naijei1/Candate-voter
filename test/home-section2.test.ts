@@ -59,6 +59,10 @@ test("homepage sections run map then races then ask", () => {
   const racesAt = page.indexOf("<HomeRaces");
   const askAt = page.indexOf("<HomeAsk");
   ok(mapAt >= 0 && racesAt > mapAt && askAt > racesAt);
+  match(home, /AskStarters/);
+  match(home, /id="ask"/);
+  match(home, /Open the AI Tool/);
+  doesNotMatch(home, /AskChat/);
 });
 
 test("map anchors and zoom wiring stay intact", () => {
