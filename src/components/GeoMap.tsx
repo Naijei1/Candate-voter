@@ -68,7 +68,9 @@ const BaseLayer = React.memo(function BaseLayer({ ordered, regions, active, tab,
   const keyDown = (event: React.KeyboardEvent<RegionNode>) => {
     pointer.current = "";
     const id = regionId(event);
-    if (event.key === "Enter" || event.key === " ") {
+    const now = Date.now();
+    const live = typed.current.q.length > 0 && now - typed.current.at <= 700;
+    if (event.key === "Enter" || (event.key === " " && !live)) {
       if (hrefFor) {
         if (disabled?.has(id)) { event.preventDefault(); onInspect?.(id); return; }
         if (event.key === " ") {
@@ -85,16 +87,13 @@ const BaseLayer = React.memo(function BaseLayer({ ordered, regions, active, tab,
       const next = nearestRegion(regions, id, directions[event.key]);
       if (next) document.getElementById(idBase + "-" + next)?.focus();
     } else if (event.key.length === 1 && !event.metaKey && !event.ctrlKey && !event.altKey) {
-      const now = Date.now();
       typed.current.q = now - typed.current.at > 700 ? event.key : typed.current.q + event.key;
       typed.current.at = now;
       const labels = [...regions].sort((left, right) => left.label.localeCompare(right.label, "en"));
       const from = labels.findIndex(row => row.id === id);
       const hit = typeahead(labels.map(row => row.label), typed.current.q, from < 0 ? -1 : from);
-      if (hit != null) {
-        event.preventDefault();
-        document.getElementById(idBase + "-" + labels[hit].id)?.focus();
-      }
+      if (hit != null || event.key === " ") event.preventDefault();
+      if (hit != null) document.getElementById(idBase + "-" + labels[hit].id)?.focus();
     }
   };
   return <g data-layer="base">

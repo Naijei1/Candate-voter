@@ -188,6 +188,47 @@ test("public API docs routes stay available", async () => {
   doesNotMatch(doc, /__SERVER_URL__/);
 });
 
+test("multi-word typeahead keeps Space in the query", context => {
+  const reset = hooks(context);
+  const picks: string[] = [];
+  const clicks: string[] = [];
+  const focus: string[] = [];
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "document");
+  Object.defineProperty(globalThis, "document", { configurable: true, value: { getElementById(id: string) { return { focus() { focus.push(id); } }; } } });
+  context.after(() => { if (previous) Object.defineProperty(globalThis, "document", previous); else Reflect.deleteProperty(globalThis, "document"); });
+  const map = stateRegions();
+  function type(text: string, href: boolean) {
+    picks.length = 0;
+    clicks.length = 0;
+    focus.length = 0;
+    reset();
+    const svg = GeoMap({
+      kind: "state", idBase: "type", label: "States", viewBox: map.viewBox, regions: map.regions, selected: null,
+      onSelect: id => picks.push(id), hrefFor: href ? id => `/states/${id.toLowerCase()}#races` : undefined,
+    });
+    const buttons = baseButtons(svg) as Array<React.ReactElement<{ "data-region-id": string; onKeyDown: (event: { key: string; currentTarget: { dataset: { id: string }; dispatchEvent: () => boolean }; preventDefault: () => void; metaKey: boolean; ctrlKey: boolean; altKey: boolean }) => void }>>;
+    const byId = new Map(buttons.map(button => [button.props["data-region-id"], button]));
+    let id = "AK";
+    for (const key of text) {
+      byId.get(id)!.props.onKeyDown({
+        key, currentTarget: { dataset: { id }, dispatchEvent() { clicks.push(id); return true; } },
+        preventDefault() { }, metaKey: false, ctrlKey: false, altKey: false,
+      });
+      const last = focus.at(-1);
+      if (last?.startsWith("type-")) id = last.slice(5);
+    }
+    return id;
+  }
+  equal(type("new york", false), "NY");
+  deepEqual(picks, []);
+  equal(type("north carolina", false), "NC");
+  deepEqual(picks, []);
+  equal(type("new york", true), "NY");
+  deepEqual(clicks, []);
+  equal(type("north carolina", true), "NC");
+  deepEqual(clicks, []);
+});
+
 test("selection reuses memoized geometry and updates the selected path and labels", context => {
   const reset = hooks(context);
   const slots: { deps: unknown[]; value: unknown }[] = [];
