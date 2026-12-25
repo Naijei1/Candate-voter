@@ -19,7 +19,7 @@ export function LocationIdle() {
   );
 }
 
-function AreaForm({ place, id, map }: { place: PlaceController; id: string; map: ShapeMap }) {
+function AreaForm({ place, id, map, selected }: { place: PlaceController; id: string; map: ShapeMap; selected: string | null }) {
   const [zip, setZip] = useState("");
   const onKeyDown = (event: KeyboardEvent<HTMLFormElement>) => {
     if (event.key !== "Escape" || event.defaultPrevented) return;
@@ -36,15 +36,16 @@ function AreaForm({ place, id, map }: { place: PlaceController; id: string; map:
         <Input ref={place.zipRef} label="ZIP code" inputMode="numeric" autoComplete="postal-code" maxLength={5} value={zip} onChange={event => setZip(event.target.value.replace(/\D/g, "").slice(0, 5))} />
         <Button variant="secondary" type="submit" loading={place.pendingZip}>Find ZIP</Button>
       </div>
-      <StatePickerMap mode="select" id="state-pick-ask" label="Choose a state" map={map} compact selected={place.place?.state ?? null} action="set your area"
+      <StatePickerMap mode="select" id="state-pick-ask" label="Choose a state" map={map} compact selected={selected} action="set your area"
         onSelect={code => { if (code) place.applyState(code); else place.disconnect(); }} />
     </form>
   );
 }
 
-export function LocationControl({ place, map }: { place: PlaceController; map: ShapeMap }) {
+export function LocationControl({ place, map, selected }: { place: PlaceController; map: ShapeMap; selected?: string | null }) {
   const formId = useId();
   const connected = place.place;
+  const picked = selected === undefined ? place.place?.state ?? null : selected;
   const toggle = {
     ref: place.toggleRef,
     onClick: place.toggle,
@@ -77,7 +78,7 @@ export function LocationControl({ place, map }: { place: PlaceController; map: S
           </>
         )}
       </div>
-      {place.fallback ? <AreaForm place={place} id={formId} map={map} /> : null}
+      {place.fallback ? <AreaForm place={place} id={formId} map={map} selected={picked} /> : null}
       {place.error ? <p className="err" role="alert">{place.error}</p> : null}
     </div>
   );

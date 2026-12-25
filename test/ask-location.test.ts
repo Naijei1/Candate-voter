@@ -263,8 +263,10 @@ test("focus waits for the rendered target and retries when the node is missing",
   const entry = readFileSync(new URL("../src/components/tv/client/AskEntry.tsx", import.meta.url), "utf8");
   match(entry, /locator\.chosen/);
   match(entry, /pageWins/);
-  match(entry, /<AskStrip place=\{locator\} map=\{map\} \/>/);
+  match(entry, /<AskStrip place=\{place\} map=\{map\} selected=\{selected\} \/>/);
   equal((entry.match(/usePlace\(\)/g) ?? []).length, 1);
+  match(entry, /clearAskUrlState/);
+  match(entry, /selected=\{selected\}/);
   const chat = readFileSync(new URL("../src/components/chat.tsx", import.meta.url), "utf8");
   match(chat, /priorPlace\.current !== placeKey\) cancel\(\)/);
   match(chat, /clearResolved\(\)/);
@@ -352,6 +354,9 @@ test("another area toggles between closed and open markup", () => {
     match(open, /id="state-pick-ask"/);
     doesNotMatch(open, /<select/);
   }
+  const urlOnly = renderToStaticMarkup(h(LocationControl, { map: stateRegions(), selected: "TX", place: { place: null, approximate: false, fallback: true, locating: false, pendingZip: false, error: null, status: "", zipRef: { current: null }, statusRef: { current: null }, locateRef: { current: null }, toggleRef: { current: null }, locate() {}, disconnect() {}, toggle() {}, close() {}, applyZip() {}, applyState() {}, openFallback() {} } as never }));
+  match(urlOnly, /Texas/);
+  match(urlOnly, /All states/);
 });
 
 test("closing the area returns focus to its toggle", () => {
