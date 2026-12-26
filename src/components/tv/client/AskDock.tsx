@@ -3,9 +3,10 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Button, Icon, NavigationLink as Link } from "@/components/ui";
+import { LocationControl } from "@/components/tv/client/LocationControl";
 import { askContext, askHref, type AskContext } from "@/lib/askContext";
-import { readAskPlace, type AskPlace } from "@/lib/askPlace";
 import { askDocked, useAskDrawer } from "@/lib/useAskDrawer";
+import { usePlace } from "@/lib/usePlace";
 
 const AskChat = dynamic(() => import("@/components/chat").then(mod => mod.AskChat), { ssr: false });
 
@@ -46,7 +47,8 @@ function AskDockReady({ national }: { national: string[] }) {
   const [live, setLive] = useState<AskContext>(context);
   const [question, setQuestion] = useState("");
   const [questionId, setQuestionId] = useState(0);
-  const [place, setPlace] = useState<AskPlace | null>(null);
+  const locator = usePlace();
+  const refreshPlace = locator.refresh;
   useAskDrawer(open, modal, dialog);
 
   const close = useCallback(() => {
@@ -57,7 +59,7 @@ function AskDockReady({ national }: { national: string[] }) {
 
   const openDrawer = useCallback((nextQuestion: string, from: HTMLElement | null, next = currentContext(national)) => {
     launcher.current = from;
-    setPlace(readAskPlace());
+    refreshPlace();
     setContext({ ...next, prompts: pagePrompts(next.prompts) });
     setLive(currentContext(national));
     setModal(!askDocked());
@@ -65,7 +67,7 @@ function AskDockReady({ national }: { national: string[] }) {
     setQuestionId(id => id + 1);
     setReady(true);
     setOpen(true);
-  }, [national]);
+  }, [refreshPlace, national]);
 
   useEffect(() => {
     if (!open) return;
@@ -195,7 +197,9 @@ function AskDockReady({ national }: { national: string[] }) {
             state={context.state}
             raceId={context.raceId}
             place={context.raceId ? context.label : undefined}
-            savedPlace={general ? place : context.state && !context.raceId ? null : undefined}
+            savedPlace={general ? locator.place : context.state && !context.raceId ? null : undefined}
+            control={general ? <LocationControl place={locator} /> : undefined}
+            onPlace={general ? locator.connect : undefined}
           />
         ) : null}
       </dialog>

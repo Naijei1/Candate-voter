@@ -1,7 +1,7 @@
-import { houseDistrictCodes, isStateCode, normalizeZip, stateName, type StateCode } from "./client";
+import { houseDistrictCodes, isStateCode, normalizeZip, stateMentionedIn, stateName, visitorQuestion, type StateCode } from "./client";
 
 export type AskPlace = { state: StateCode; district: string | null; zip?: string; approximate?: boolean };
-export type PlaceFocus = "status" | "zip" | "locate" | "toggle";
+export type PlaceFocus = "status" | "locate";
 export type FocusNode = { focus: () => void };
 export type PlaceLookup =
   | { ok: true; state: StateCode; district: string | null }
@@ -16,17 +16,13 @@ export const PLACE_COPY = {
   locate: "Use my location",
   locating: "Finding your district…",
   idle: "Set your area for local answers",
-  fallback: "Enter your ZIP code",
-  close: "Close",
   retry: "Try my location again",
   disconnect: "Disconnect",
-  denied: "Location is off for this site. Enter your ZIP code instead.",
-  timeout: "Finding your location took too long. Enter your ZIP code instead.",
-  unsupported: "This browser can't share your location. Enter your ZIP code instead.",
-  outside: "That location is outside the 50 states we cover. Enter a ZIP code instead.",
-  unavailable: "We couldn't match your location. Enter your ZIP code instead.",
-  zip: "That ZIP did not match a district in the 50 states.",
-  zipUnavailable: "ZIP lookup isn't working right now. Please try again.",
+  denied: "Location is off for this site. Include your ZIP in your question instead.",
+  timeout: "Finding your location took too long. Try again or include your ZIP in your question.",
+  unsupported: "This browser can't share your location. Include your ZIP in your question instead.",
+  outside: "That location is outside the 50 states we cover. Include a ZIP in your question instead.",
+  unavailable: "We couldn't match your location. Try again or include your ZIP in your question.",
 } as const;
 
 export function roundCoord(value: number): number {
@@ -122,6 +118,16 @@ export function placeFromZip(zip: string, payload: { state: string | null; distr
 
 export function placeFromState(state: string): AskPlace | null {
   return isStateCode(state) ? { state, district: null } : null;
+}
+
+export function placeFromChat(message: string, context: { state?: string; district?: string; zip?: string } | null | undefined): AskPlace | null {
+  const zip = context?.zip ? normalizeZip(context.zip) : null;
+  if (!zip || !context?.state || !isStateCode(context.state)) return null;
+  const question = visitorQuestion(message);
+  const named = question.replace(/\$\s*[\d,.]+/g, "").match(/\b(\d{5})(?:-\d{4})?\b/)?.[1];
+  if (named !== zip) return null;
+  if (stateMentionedIn(question) || districtMentionedIn(question, context.state)) return null;
+  return parseAskPlace({ state: context.state, district: context.district ?? null, zip });
 }
 
 export function districtMentionedIn(message: string, state?: string | null): string | null {

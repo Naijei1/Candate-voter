@@ -8,7 +8,7 @@ import { LocationControl, LocationIdle } from "../src/components/tv/client/Locat
 import { districtFromPoint } from "../src/lib/actions";
 import {
   ASK_PLACE_KEY, applyAccuracy, applyPlaceFocus, canShareLocation, chatPlaceContext, connectedCopy, districtMentionedIn,
-  failCopy, locatePlace, parseAskPlace, PLACE_COPY, placeFromState, placeFromZip, readAskPlace, requestHasCoords, roundCoord, roundedPoint, urlAreaCopy, writeAskPlace,
+  failCopy, locatePlace, parseAskPlace, PLACE_COPY, placeFromChat, placeFromState, placeFromZip, readAskPlace, requestHasCoords, roundCoord, roundedPoint, urlAreaCopy, writeAskPlace,
 } from "../src/lib/askPlace";
 import { buildChatRequestBody, resolveEntities, stateMentionedIn } from "../src/lib/chat-client";
 import { empty, sendTurn } from "../src/lib/chat-hooks";
@@ -116,7 +116,7 @@ test("location helpers round, store, label and keep split ZIP values", () => {
   deepEqual(placeFromState("OH"), { state: "OH", district: null });
   equal(canShareLocation({}, true), false);
   equal(canShareLocation({ geolocation: {} }, false), false);
-  equal(failCopy("denied"), "Location is off for this site. Enter your ZIP code instead.");
+  equal(failCopy("denied"), "Location is off for this site. Include your ZIP in your question instead.");
   const store = memoryStorage();
   writeAskPlace({ state: "OH", district: "03" }, store);
   deepEqual(readAskPlace(store), { state: "OH", district: "03" });
@@ -171,9 +171,9 @@ test("ask location UI starts with one button and no ZIP field", () => {
 
 test("connected location markup names the place and keeps Disconnect", () => {
   const place = {
-    place: { state: "OH" as const, district: "03" }, approximate: false, fallback: false, locating: false, pendingZip: false,
-    error: null, status: "Location connected", zipRef: { current: null }, statusRef: { current: null }, locateRef: { current: null }, toggleRef: { current: null },
-    locate() {}, disconnect() {}, toggle() {}, close() {}, applyZip() {}, applyState() {}, openFallback() {},
+    place: { state: "OH" as const, district: "03" }, approximate: false, locating: false,
+    error: null, status: "Location connected", statusRef: { current: null }, locateRef: { current: null },
+    locate() {}, disconnect() {}, connect() {}, refresh() {},
   };
   const html = renderToStaticMarkup(h(LocationControl, { place: place as never }));
   match(html, /Location connected: Ohio, District 3/);
@@ -252,11 +252,10 @@ test("privacy copy explains Use my location and session-only storage", () => {
 
 test("focus waits for the rendered target and retries when the node is missing", () => {
   const hits: string[] = [];
-  equal(applyPlaceFocus("status", { status: null, zip: { focus() { hits.push("zip"); } } }), "status");
+  equal(applyPlaceFocus("status", { status: null, locate: { focus() { hits.push("locate"); } } }), "status");
   equal(applyPlaceFocus("status", { status: { focus() { hits.push("status"); } } }), null);
-  equal(applyPlaceFocus("zip", { zip: { focus() { hits.push("zip"); } } }), null);
   equal(applyPlaceFocus("locate", { locate: { focus() { hits.push("locate"); } } }), null);
-  deepEqual(hits, ["status", "zip", "locate"]);
+  deepEqual(hits, ["status", "locate"]);
   const source = readFileSync(new URL("../src/lib/usePlace.ts", import.meta.url), "utf8");
   match(source, /applyPlaceFocus/);
   match(source, /useEffect/);
@@ -264,12 +263,15 @@ test("focus waits for the rendered target and retries when the node is missing",
   const entry = readFileSync(new URL("../src/components/tv/client/AskEntry.tsx", import.meta.url), "utf8");
   match(entry, /locator\.chosen/);
   match(entry, /pageWins/);
-  match(entry, /<AskStrip place=\{place\} urlState=\{pageWins \? urlState : null\} \/>/);
+  match(entry, /<AskStrip \/>/);
+  match(entry, /control=\{<LocationControl place=\{place\} urlState=\{pageWins \? urlState : null\} \/>\}/);
+  match(entry, /onPlace=\{locator\.connect\}/);
   equal((entry.match(/usePlace\(\)/g) ?? []).length, 1);
   match(entry, /clearAskUrlState/);
   doesNotMatch(entry, /StatePickerMap|ShapeMap|map=/);
   match(source, /requestFocus\("locate"\)/);
-  match(source, /\}, \[focusSeq, fallback, place, focusNow\]\);/);
+  match(source, /\}, \[focusSeq, place, error, locating, focusNow\]\);/);
+  match(source, /const connect = useCallback/);
   const chat = readFileSync(new URL("../src/components/chat.tsx", import.meta.url), "utf8");
   match(chat, /priorPlace\.current !== placeKey\) cancel\(\)/);
   match(chat, /clearResolved\(\)/);
@@ -329,36 +331,37 @@ test("sendTurn forwards district with state and drops a saved district when the 
   } finally {
     globalThis.fetch = originalFetch;
   }
-  equal(PLACE_COPY.zip, "That ZIP did not match a district in the 50 states.");
   const zipSource = readFileSync(new URL("../src/lib/usePlace.ts", import.meta.url), "utf8");
-  match(zipSource, /PLACE_COPY\.zip/);
-  match(zipSource, /setPendingZip\(false\)/);
   match(zipSource, /setLocating\(false\)/);
+  doesNotMatch(zipSource, /findRacesByZip|applyZip|pendingZip|fallback/);
 });
 
-function areaMarkup(fallback: boolean, error: string | null = null) {
+function areaMarkup(error: string | null = null) {
   const place = {
-    place: null, approximate: false, fallback, locating: false, pendingZip: false,
-    error, status: "", zipRef: { current: null }, statusRef: { current: null }, locateRef: { current: null }, toggleRef: { current: null },
-    locate() {}, disconnect() {}, toggle() {}, close() {}, applyZip() {}, applyState() {}, openFallback() {},
+    place: null, approximate: false, locating: false,
+    error, status: error ?? "", statusRef: { current: null }, locateRef: { current: null },
+    locate() {}, disconnect() {}, connect() {}, refresh() {},
   };
   return renderToStaticMarkup(h(LocationControl, { place: place as never }));
 }
 
-test("another area toggles between closed and open markup", () => {
-  const closed = areaMarkup(false);
-  doesNotMatch(closed, /ZIP code|Find ZIP/);
-  equal((closed.match(/<button/g) ?? []).length, 1);
-  const open = areaMarkup(true, PLACE_COPY.denied);
-  match(open, /Location is off for this site/);
-  for (const text of ["ZIP code", "Find ZIP", "Try my location again", "Close"]) match(open, new RegExp(text));
-  doesNotMatch(open, /state-pick-ask|Choose a state|All states/);
-  doesNotMatch(open, /<select/);
+test("failed location shows a note and retry with no ZIP form", () => {
+  const idle = areaMarkup();
+  doesNotMatch(idle, /ZIP code|Find ZIP|Close|Try my location again/);
+  equal((idle.match(/<button/g) ?? []).length, 1);
+  match(idle, /Use my location/);
+  const failed = areaMarkup(PLACE_COPY.denied);
+  match(failed, /Location is off for this site/);
+  match(failed, /Try my location again/);
+  match(failed, /ask-place-note/);
+  doesNotMatch(failed, /<input|Find ZIP|>Close</);
+  doesNotMatch(failed, /state-pick-ask|Choose a state|All states/);
+  doesNotMatch(failed, /<select/);
 });
 
 test("url state shows the named area and wins over a saved place", () => {
   equal(urlAreaCopy("TX"), "Showing Texas");
-  const html = renderToStaticMarkup(h(LocationControl, { urlState: "TX", place: { place: { state: "OH" as const, district: "03" }, approximate: false, fallback: false, locating: false, pendingZip: false, error: null, status: "Location connected", zipRef: { current: null }, statusRef: { current: null }, locateRef: { current: null }, toggleRef: { current: null }, locate() {}, disconnect() {}, toggle() {}, close() {}, applyZip() {}, applyState() {}, openFallback() {} } as never }));
+  const html = renderToStaticMarkup(h(LocationControl, { urlState: "TX", place: { place: { state: "OH" as const, district: "03" }, approximate: false, locating: false, error: null, status: "Location connected", statusRef: { current: null }, locateRef: { current: null }, locate() {}, disconnect() {}, connect() {}, refresh() {} } as never }));
   match(html, /Showing Texas/);
   match(html, />Disconnect</);
   doesNotMatch(html, /Use my location/);
@@ -368,30 +371,62 @@ test("url state shows the named area and wins over a saved place", () => {
 test("location failure copy asks for a ZIP code", () => {
   for (const reason of ["denied", "timeout", "unsupported", "outside", "unavailable"] as const) {
     match(failCopy(reason), /ZIP/);
-    doesNotMatch(failCopy(reason), /pick a state/);
+    doesNotMatch(failCopy(reason), /pick a state|Enter your ZIP code/);
   }
 });
 
-test("closing the ZIP fallback returns focus to the location button", () => {
+test("a failed locate focuses the retry button", () => {
   const source = readFileSync(new URL("../src/lib/usePlace.ts", import.meta.url), "utf8");
-  match(source, /const close = useCallback\(\(\) => \{[\s\S]*requestFocus\("locate"\)/);
+  match(source, /requestFocus\("locate"\)/);
+  match(source, /fail\(result\.reason\)/);
 });
 
-test("a ZIP outage uses the ZIP lookup message", () => {
+test("connect writes a chat place without moving focus", () => {
   const source = readFileSync(new URL("../src/lib/usePlace.ts", import.meta.url), "utf8");
-  match(source, /PLACE_COPY\.zipUnavailable/);
-  equal(PLACE_COPY.zipUnavailable, "ZIP lookup isn't working right now. Please try again.");
+  match(source, /writeAskPlace\(found\)/);
+  match(source, /setChosen\(true\)/);
+  const connect = source.slice(source.indexOf("const connect"), source.indexOf("return { place"));
+  doesNotMatch(connect, /requestFocus/);
+  const chat = readFileSync(new URL("../src/components/chat.tsx", import.meta.url), "utf8");
+  match(chat, /placeFromChat\(message, context\)/);
+  const hooks = readFileSync(new URL("../src/lib/chat-hooks.ts", import.meta.url), "utf8");
+  match(hooks, /if \(active\.current !== controller\) return; active\.current = null; if \(result\.ok && result\.context\) resolved\.current = result\.context; if \(result\.ok && result\.context\) onResolved/);
 });
 
-test("closing the area returns focus to its toggle", () => {
-  let focused = 0;
-  equal(applyPlaceFocus("toggle", { toggle: { focus: () => { focused += 1; } } }), null);
-  equal(focused, 1);
-  equal(applyPlaceFocus("toggle", { toggle: null }), "toggle");
+test("location controls render inside the form above the question input", () => {
+  const html = renderToStaticMarkup(h(AskChat, { header: h("div", { className: "ask-strip" }, h("h1", { className: "ask-h" }, "AI Tool")), control: h(LocationIdle), prompts: [], savedPlace: null }));
+  match(html, /<h1 class="ask-h">AI Tool<\/h1>/);
+  const strip = html.slice(html.indexOf("ask-strip"), html.indexOf("chat-body"));
+  doesNotMatch(strip, /ask-place/);
+  ok(html.indexOf('aria-label="Ask THE VOTE"') < html.indexOf("Use my location"));
+  ok(html.indexOf("Use my location") < html.indexOf("ask-bar"));
+  const form = html.slice(html.indexOf('aria-label="Ask THE VOTE"'));
+  match(form, /ask-place/);
+  match(form, /Use my location/);
 });
 
-test("location controls render inside the chat before the question form", () => {
-  const html = renderToStaticMarkup(h(AskChat, { header: h(LocationIdle), prompts: [], savedPlace: null }));
-  match(html, /^<div class="chat chat--page"><div class="ask-place">/);
-  ok(html.indexOf("Use my location") < html.indexOf('aria-label="Ask THE VOTE"'));
+test("race ask pages keep the race bar and omit the location control", () => {
+  const entry = readFileSync(new URL("../src/components/tv/client/AskEntry.tsx", import.meta.url), "utf8");
+  match(entry, /header=\{<AskStrip raceLabel=\{race\.label\} \/>\}/);
+  match(entry, /Ask about anything/);
+  const raceBlock = entry.slice(entry.indexOf("if (race)"), entry.indexOf("return (\n    <AskChat\n      key=\"general\""));
+  doesNotMatch(raceBlock, /LocationControl|onPlace|control=/);
+});
+
+test("the general drawer gets the location control and state or race drawers do not", () => {
+  const dock = readFileSync(new URL("../src/components/tv/client/AskDock.tsx", import.meta.url), "utf8");
+  match(dock, /usePlace\(\)/);
+  match(dock, /refreshPlace\(\)/);
+  match(dock, /control=\{general \? <LocationControl place=\{locator\} \/> : undefined\}/);
+  match(dock, /onPlace=\{general \? locator\.connect : undefined\}/);
+  match(dock, /savedPlace=\{general \? locator\.place/);
+});
+
+test("placeFromChat keeps a matching ZIP and rejects mismatched pairs", () => {
+  deepEqual(placeFromChat("43215", { state: "OH", district: "15", zip: "43215" }), { state: "OH", district: "15", zip: "43215" });
+  deepEqual(placeFromChat("Who is my representative? 40202", { state: "KY", zip: "40202" }), { state: "KY", district: null, zip: "40202" });
+  equal(placeFromChat("43215", { state: "OH", zip: "44101" }), null);
+  equal(placeFromChat("Who is my representative in Texas? 43215", { state: "OH", district: "15", zip: "43215" }), null);
+  equal(placeFromChat("Who is my representative?", { state: "OH", district: "15", zip: "43215" }), null);
+  equal(placeFromChat("43215", { zip: "43215" }), null);
 });

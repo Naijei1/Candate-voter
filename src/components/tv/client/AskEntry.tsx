@@ -5,10 +5,10 @@ import { AskChat } from "@/components/chat";
 import { Button } from "@/components/ui";
 import { LocationControl, placePrompts } from "@/components/tv/client/LocationControl";
 import { askPlaceIntro, raceContext } from "@/lib/askContext";
-import { stateFromParam, type StateCode } from "@/lib/client";
-import { usePlace, type PlaceController } from "@/lib/usePlace";
+import { stateFromParam } from "@/lib/client";
+import { usePlace } from "@/lib/usePlace";
 
-export function AskStrip({ raceLabel, place, urlState = null }: { raceLabel?: string; place?: PlaceController; urlState?: StateCode | null }) {
+export function AskStrip({ raceLabel }: { raceLabel?: string }) {
   return (
     <div className="ask-strip">
       <h1 className="ask-h">AI Tool</h1>
@@ -17,7 +17,7 @@ export function AskStrip({ raceLabel, place, urlState = null }: { raceLabel?: st
           <p className="ask-race-label">{raceLabel}</p>
           <Button variant="ghost" href="/ask">Ask about anything</Button>
         </div>
-      ) : place ? <LocationControl place={place} urlState={urlState} /> : null}
+      ) : null}
     </div>
   );
 }
@@ -73,12 +73,14 @@ export function AskEntry({ prompts, national }: { prompts: Record<string, string
     <AskChat
       key="general"
       variant="page"
-      header={<AskStrip place={place} urlState={pageWins ? urlState : null} />}
+      header={<AskStrip />}
       intro={<p className="ask-lede">{askPlaceIntro(promptPlace?.state ?? urlState)}</p>}
       question={question}
       prompts={promptPlace ? placePrompts(promptPlace, prompts, national) : promptState ? (prompts[promptState] ?? national) : national}
       state={pageState}
       savedPlace={pageWins ? null : locator.place}
+      control={<LocationControl place={place} urlState={pageWins ? urlState : null} />}
+      onPlace={locator.connect}
     />
   );
 }

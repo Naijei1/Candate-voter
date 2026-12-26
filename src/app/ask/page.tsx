@@ -13,10 +13,11 @@ function AskFallback({ national }: { national: string[] }) {
   return (
     <AskChat
       variant="page"
-      header={<div className="ask-strip"><h1 className="ask-h">AI Tool</h1><LocationIdle /></div>}
+      header={<div className="ask-strip"><h1 className="ask-h">AI Tool</h1></div>}
       intro={<p className="ask-lede">Ask about candidates, members of Congress, local offices and elections in all 50 states.</p>}
       prompts={national}
       savedPlace={null}
+      control={<LocationIdle />}
     />
   );
 }

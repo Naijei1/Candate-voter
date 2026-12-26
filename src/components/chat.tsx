@@ -3,12 +3,12 @@ import { SourceText } from "@/components/tv/SourceText"; import { Button, Icon, 
 import { type History, saveSession, applyAskBinding, empty, readSession, useSend, SESSION_KEY, RACE_SESSION_KEY } from "@/lib/chat-hooks";
 import { type ChatContextInput, type ChatSource, type InlineNode, askHistoryKey, citationLink, displayText, errorCopy, parseMarkdown, readZip, basePathFromEnv, stateMentionedIn } from "@/lib/client";
 import { attachCitations } from "@/lib/chat-citations";
-import { chatPlaceContext, type AskPlace } from "@/lib/askPlace";
+import { chatPlaceContext, placeFromChat, type AskPlace } from "@/lib/askPlace";
 import { askQuestionToken } from "@/lib/askContext";
 import React, { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
-export function useChat(persist = true, storageKey = SESSION_KEY) {
+export function useChat(persist = true, storageKey = SESSION_KEY, onResolved?: (message: string, context: ChatContextInput) => void) {
   const [state, render] = useState(empty); const current = useRef(state); const active = useRef<AbortController | null>(null);
-  const resolved = useRef<ChatContextInput>({}); const update = useCallback((patch: Partial<History>) => {
+  const resolved = useRef<ChatContextInput>({}); const resolvedFn = useRef(onResolved); resolvedFn.current = onResolved; const update = useCallback((patch: Partial<History>) => {
     current.current = { ...current.current, ...patch }; render(current.current); }, []);
   const setDraft = useCallback((draft: string) => update({ draft }), [update]); const syncBinding = useCallback((key: string) => {
     if (current.current.bindingKey === key) return;
@@ -19,7 +19,7 @@ export function useChat(persist = true, storageKey = SESSION_KEY) {
     if (!active.current) return; active.current.abort(); active.current = null;
     const { turns } = current.current; const user = turns.at(-2);
     if (user?.role === "user") update({ draft: user.text, turns: turns.slice(0, -2) }); }, [update]);
-  const send = useSend(current, active, resolved, update, cancel);
+  const send = useSend(current, active, resolved, update, cancel, (message, context) => resolvedFn.current?.(message, context));
   const clearResolved = useCallback(() => { resolved.current = {}; }, []);
   function retry(context: ChatContextInput) { const last = state.turns.at(-1); const user = state.turns.at(-2); if (last && "kind" in last && last.kind !== "bad_request" && user?.role === "user") return send(user.text, context, true); }
   const last = state.turns.at(-1);
@@ -66,11 +66,12 @@ function Prompts({ label, items, disabled, onPick }: { label: string; items: str
       <button key={text} type="button" className="ask-row" disabled={disabled} onClick={() => onPick(text)}><span>{text}</span><Icon name="arrow" size="xs" /></button>))}</div>
   </div>);
 }
-type AskChatProps = { question?: string; questionId?: number; variant?: "page" | "panel"; raceId?: string; cycle?: number; place?: string; prompts: string[]; state?: string; savedPlace?: AskPlace | null; header?: ReactNode; intro?: ReactNode; };
+type AskChatProps = { question?: string; questionId?: number; variant?: "page" | "panel"; raceId?: string; cycle?: number; place?: string; prompts: string[]; state?: string; savedPlace?: AskPlace | null; header?: ReactNode; intro?: ReactNode; control?: ReactNode; onPlace?: (place: AskPlace) => void; };
 export function applyAskQuestion(question: string, turnCount: number, setDraft: (text: string) => void, submit: (text: string) => void) { if (!question.trim()) return; if (turnCount) setDraft(question); else submit(question); }
-export function AskChat({ question = "", questionId = 0, variant = "page", prompts, state, raceId, cycle, place, savedPlace, header, intro }: AskChatProps) {
+export function AskChat({ question = "", questionId = 0, variant = "page", prompts, state, raceId, cycle, place, savedPlace, header, intro, control, onPlace }: AskChatProps) {
   const storageKey = raceId ? RACE_SESSION_KEY : SESSION_KEY;
-  const chat = useChat(true, storageKey); const input = useRef<HTMLInputElement>(null); const log = useRef<HTMLDivElement>(null);
+  const placeFn = useRef(onPlace); placeFn.current = onPlace;
+  const chat = useChat(true, storageKey, (message, context) => { const next = placeFromChat(message, context); if (next) placeFn.current?.(next); }); const input = useRef<HTMLInputElement>(null); const log = useRef<HTMLDivElement>(null);
   const handled = useRef(""); const { syncBinding, ready, setDraft, send: submit, pending, turns, clearResolved, cancel } = chat;
   const located = savedPlace !== undefined;
   useEffect(() => syncBinding(askHistoryKey({ state: located ? undefined : state, raceId, cycle })), [syncBinding, state, raceId, cycle, located]);
@@ -116,6 +117,7 @@ export function AskChat({ question = "", questionId = 0, variant = "page", promp
       <Prompts label={turns.length ? "Keep asking" : "Try asking"} items={asks} disabled={pending} onPick={send} />
     </div>
     <form className="ask-form min-w-0" aria-label="Ask THE VOTE" onSubmit={event => { event.preventDefault(); send(chat.draft); }}>
+      {control}
       <div className="ask-bar">
         <div className="min-w-0 flex-1"><Input
             hideLabel label={place ? `Your question about ${place}` : "Your question"} ref={input} placeholder={turns.length ? "Ask a follow-up…" : "Ask about a race..."} maxLength={raceId ? 300 : 2000} value={chat.draft} onChange={e => setDraft(e.target.value)} /></div>

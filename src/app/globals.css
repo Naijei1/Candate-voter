@@ -913,17 +913,10 @@ a.pp:hover>.ic{color:var(--ink)}
 .ask-place-hint{color:var(--ink-2)}
 .ask-place-status{font-weight:600}
 .ask-place-actions{display:flex;flex-wrap:wrap;gap:8px}
-.ask-place .ask-place-form{display:grid;align-items:stretch;gap:12px}
-.ask-place-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.ask-place-head p{margin:0;min-width:0;font-size:14px}
-.ask-place-head p:not(.err){color:var(--ink-2)}
-.ask-place-head .ui-btn{flex:none;white-space:nowrap}
-.ask-place-fields{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px}
-.ask-place-fields>.ui-field{min-width:0;margin:0}
 .ask-place .ui-btn{min-height:44px}
-.ask-place-fields .ui-btn,.ask-place-fields .ui-input-wrap,.ask-place-fields input{height:44px;min-height:44px}
-.ask-place .err{margin:0}
-@media(max-width:639px){.ask-place-actions{width:100%}.ask-place-actions .ui-btn{flex:1 1 auto}.ask-place-fields{grid-template-columns:minmax(0,1fr) auto}}
+.ask-place-note{margin:0;min-width:0;font-size:14px;color:var(--ink-2)}
+.ask-form .ask-place{margin-bottom:8px}
+@media(max-width:639px){.ask-place-actions{width:100%}.ask-place-actions .ui-btn{flex:1 1 auto}}
 .dm-feature .dm-body { padding: 24px; }
 .dm-feature .dm-name { font-size: 22px; }
 .dm-feature-body { display: grid; gap: 16px; }
@@ -998,9 +991,7 @@ a.pp:hover>.ic{color:var(--ink)}
 main:has(.chat--page)+.foot{margin-top:0}
 .ask-strip{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding-block:12px}
 .ask-h{margin:0;font:600 15px/1.3 var(--sans)}
-.ask-strip>.ask-place:has(.ask-place-form){flex:1 1 100%;min-width:0}
-@media(min-width:640px){.ask-strip .ask-place-form{grid-template-columns:minmax(0,1fr) auto}.ask-strip .ask-place-head{grid-column:1/-1}.ask-strip .ask-place-form>.ask-place-actions{align-self:end}}
-@media(max-width:639px){.ask-strip .ask-place-bar .ask-place-actions{width:auto}}
+@media(max-width:639px){.ask-form .ask-place-bar .ask-place-actions{width:auto}}
 .ask-lede{margin:0;max-width:36rem;text-align:center;font-size:18px;line-height:1.45}
 .ask-intro{display:grid;justify-items:center;gap:8px;padding-block:12px}
 .ask-race-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
