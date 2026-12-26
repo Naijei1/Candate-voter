@@ -8,7 +8,7 @@ import { LocationControl, LocationIdle } from "../src/components/tv/client/Locat
 import { districtFromPoint } from "../src/lib/actions";
 import {
   ASK_PLACE_KEY, applyAccuracy, applyPlaceFocus, canShareLocation, chatPlaceContext, connectedCopy, districtMentionedIn,
-  failCopy, locatePlace, parseAskPlace, PLACE_COPY, placeFromChat, placeFromState, placeFromZip, readAskPlace, requestHasCoords, roundCoord, roundedPoint, urlAreaCopy, writeAskPlace,
+  failCopy, locatePlace, parseAskPlace, PLACE_COPY, placeFromChat, placeFromState, placeFromZip, placeLabel, readAskPlace, requestHasCoords, roundCoord, roundedPoint, urlAreaCopy, writeAskPlace,
 } from "../src/lib/askPlace";
 import { buildChatRequestBody, resolveEntities, stateMentionedIn } from "../src/lib/chat-client";
 import { empty, sendTurn } from "../src/lib/chat-hooks";
@@ -108,6 +108,8 @@ test("location helpers round, store, label and keep split ZIP values", () => {
   equal(connectedCopy({ state: "OH", district: "03" }), "Location connected: Ohio, District 3");
   equal(connectedCopy({ state: "VT", district: "00" }), "Location connected: Vermont, at-large");
   equal(connectedCopy({ state: "OH", district: null }, true), "Ohio (approximate)");
+  equal(placeLabel({ state: "OH", district: "03" }), "Ohio, District 3");
+  equal(placeLabel({ state: "OH", district: null }), "Ohio");
   deepEqual(applyAccuracy({ state: "OH", district: "03" }, 5001), { place: { state: "OH", district: null, approximate: true }, approximate: true });
   deepEqual(applyAccuracy({ state: "OH", district: "03" }, 20), { place: { state: "OH", district: "03" }, approximate: false });
   deepEqual(placeFromZip("43215", { state: "OH", districts: [{ district: "3" }] }), { state: "OH", district: "03", zip: "43215" });
@@ -116,7 +118,7 @@ test("location helpers round, store, label and keep split ZIP values", () => {
   deepEqual(placeFromState("OH"), { state: "OH", district: null });
   equal(canShareLocation({}, true), false);
   equal(canShareLocation({ geolocation: {} }, false), false);
-  equal(failCopy("denied"), "Location is off for this site. Include your ZIP in your question instead.");
+  equal(failCopy("denied"), "Location is off. Ask with your ZIP instead.");
   const store = memoryStorage();
   writeAskPlace({ state: "OH", district: "03" }, store);
   deepEqual(readAskPlace(store), { state: "OH", district: "03" });
@@ -158,7 +160,8 @@ test("locatePlace covers success, denial, timeout, low accuracy and a stale disc
 
 test("ask location UI starts with one button and no ZIP field", () => {
   const idle = renderToStaticMarkup(h(LocationIdle));
-  match(idle, /Use my location/);
+  match(idle, /Use location/);
+  doesNotMatch(idle, /Set your area/);
   doesNotMatch(idle, /Check another area/);
   equal((idle.match(/<button/g) ?? []).length, 1);
   doesNotMatch(idle, /ZIP/);
@@ -169,7 +172,7 @@ test("ask location UI starts with one button and no ZIP field", () => {
   match(chat, /Ask THE VOTE/);
 });
 
-test("connected location markup names the place and keeps Disconnect", () => {
+test("connected location markup names the place and offers Clear", () => {
   const place = {
     place: { state: "OH" as const, district: "03" }, approximate: false, locating: false,
     error: null, status: "Location connected", statusRef: { current: null }, locateRef: { current: null },
@@ -178,7 +181,7 @@ test("connected location markup names the place and keeps Disconnect", () => {
   const html = renderToStaticMarkup(h(LocationControl, { place: place as never }));
   match(html, /Location connected: Ohio, District 3/);
   doesNotMatch(html, />Change</);
-  match(html, />Disconnect</);
+  match(html, /aria-label="Clear location"/);
   doesNotMatch(html, /ZIP code/);
 });
 
@@ -246,8 +249,8 @@ test("chat accepts a matching district, rejects a lone or mismatched district, a
   equal(lone.status, 400);
 });
 
-test("privacy copy explains Use my location and session-only storage", () => {
-  ok(copy.privacy.includes("If you choose Use my location, your browser sends your approximate location through our server to the U.S. Census Bureau to find your state and district. We do not store it. Your state and district stay in this browser tab until you disconnect or close it."));
+test("privacy copy explains Use location and session-only storage", () => {
+  ok(copy.privacy.includes("If you choose Use location, your browser sends your approximate location through our server to the U.S. Census Bureau to find your state and district. We do not store it. Your state and district stay in this browser tab until you clear your location or close the tab."));
 });
 
 test("focus waits for the rendered target and retries when the node is missing", () => {
@@ -347,12 +350,13 @@ function areaMarkup(error: string | null = null) {
 
 test("failed location shows a note and retry with no ZIP form", () => {
   const idle = areaMarkup();
-  doesNotMatch(idle, /ZIP code|Find ZIP|Close|Try my location again/);
+  doesNotMatch(idle, /ZIP code|Find ZIP|Close|Retry|Set your area/);
   equal((idle.match(/<button/g) ?? []).length, 1);
-  match(idle, /Use my location/);
+  match(idle, /Use location/);
   const failed = areaMarkup(PLACE_COPY.denied);
-  match(failed, /Location is off for this site/);
-  match(failed, /Try my location again/);
+  match(failed, /Location is off/);
+  match(failed, />Retry</);
+  match(failed, /aria-label="Retry location"/);
   match(failed, /ask-place-note/);
   doesNotMatch(failed, /<input|Find ZIP|>Close</);
   doesNotMatch(failed, /state-pick-ask|Choose a state|All states/);
@@ -363,8 +367,9 @@ test("url state shows the named area and wins over a saved place", () => {
   equal(urlAreaCopy("TX"), "Showing Texas");
   const html = renderToStaticMarkup(h(LocationControl, { urlState: "TX", place: { place: { state: "OH" as const, district: "03" }, approximate: false, locating: false, error: null, status: "Location connected", statusRef: { current: null }, locateRef: { current: null }, locate() {}, disconnect() {}, connect() {}, refresh() {} } as never }));
   match(html, /Showing Texas/);
-  match(html, />Disconnect</);
-  doesNotMatch(html, /Use my location/);
+  match(html, /aria-hidden="true">Texas</);
+  match(html, /aria-label="Clear location"/);
+  doesNotMatch(html, /Use location/);
   doesNotMatch(html, /Location connected: Ohio/);
 });
 
@@ -398,11 +403,11 @@ test("location controls render inside the form above the question input", () => 
   match(html, /<h1 class="ask-h">AI Tool<\/h1>/);
   const strip = html.slice(html.indexOf("ask-strip"), html.indexOf("chat-body"));
   doesNotMatch(strip, /ask-place/);
-  ok(html.indexOf('aria-label="Ask THE VOTE"') < html.indexOf("Use my location"));
-  ok(html.indexOf("Use my location") < html.indexOf("ask-bar"));
+  ok(html.indexOf('aria-label="Ask THE VOTE"') < html.indexOf("Use location"));
+  ok(html.indexOf("Use location") < html.indexOf("ask-bar"));
   const form = html.slice(html.indexOf('aria-label="Ask THE VOTE"'));
   match(form, /ask-place/);
-  match(form, /Use my location/);
+  match(form, /Use location/);
 });
 
 test("race ask pages keep the race bar and omit the location control", () => {

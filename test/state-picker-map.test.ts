@@ -165,7 +165,7 @@ test("pages no longer offer a state dropdown or a 50-state text grid", async () 
     await page(() => import("../src/app/ballot/page")),
     await page(() => import("../src/app/states/page")),
     await page(() => import("../src/app/ask/page")),
-    renderToStaticMarkup(h(LocationControl, { place: { place: null, approximate: false, locating: false, error: "Location is off for this site. Include your ZIP in your question instead.", status: "", statusRef: { current: null }, locateRef: { current: null }, locate() {}, disconnect() {}, connect() {}, refresh() {} } as never })),
+    renderToStaticMarkup(h(LocationControl, { place: { place: null, approximate: false, locating: false, error: "Location is off. Ask with your ZIP instead.", status: "", statusRef: { current: null }, locateRef: { current: null }, locate() {}, disconnect() {}, connect() {}, refresh() {} } as never })),
   ];
   for (const out of pages) {
     doesNotMatch(out, /class="state-grid"/);

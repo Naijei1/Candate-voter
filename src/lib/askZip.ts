@@ -2,7 +2,7 @@ import { visitorQuestion, type ChatRequest } from "./chat-client";
 import { normalizeZip } from "./client-core";
 
 export const ASK_ZIP_COPY = {
-  ask: "What's your 5-digit ZIP code? Send it here, or tap **Use my location** below.",
+  ask: "What's your 5-digit ZIP code? Send it here, or tap **Use location** below.",
   bad: "That doesn't look like a 5-digit ZIP code. Check it and send it again.",
 } as const;
 

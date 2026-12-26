@@ -13,16 +13,16 @@ export const ACCURACY_LIMIT_M = 5000;
 export const LOCATE_OPTIONS: PositionOptions = { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 };
 
 export const PLACE_COPY = {
-  locate: "Use my location",
+  locate: "Use location",
   locating: "Finding your district…",
-  idle: "Set your area for local answers",
-  retry: "Try my location again",
-  disconnect: "Disconnect",
-  denied: "Location is off for this site. Include your ZIP in your question instead.",
-  timeout: "Finding your location took too long. Try again or include your ZIP in your question.",
-  unsupported: "This browser can't share your location. Include your ZIP in your question instead.",
-  outside: "That location is outside the 50 states we cover. Include a ZIP in your question instead.",
-  unavailable: "We couldn't match your location. Try again or include your ZIP in your question.",
+  retry: "Retry",
+  retryLabel: "Retry location",
+  clear: "Clear location",
+  denied: "Location is off. Ask with your ZIP instead.",
+  timeout: "Location timed out. Ask with your ZIP instead.",
+  unsupported: "Location isn't available here. Ask with your ZIP instead.",
+  outside: "Outside the 50 states. Ask with a ZIP instead.",
+  unavailable: "Couldn't match your location. Ask with your ZIP instead.",
 } as const;
 
 export function roundCoord(value: number): number {
@@ -53,11 +53,16 @@ export function districtLabel(state: string, district: string | null): string {
   return `District ${Number(district)}`;
 }
 
-export function connectedCopy(place: AskPlace, approximate = false): string {
+export function placeLabel(place: AskPlace, approximate = false): string {
   const name = stateName(place.state);
   if (approximate || place.approximate) return `${name} (approximate)`;
   const district = districtLabel(place.state, place.district);
-  return district ? `Location connected: ${name}, ${district}` : `Location connected: ${name}`;
+  return district ? `${name}, ${district}` : name;
+}
+
+export function connectedCopy(place: AskPlace, approximate = false): string {
+  const label = placeLabel(place, approximate);
+  return approximate || place.approximate ? label : `Location connected: ${label}`;
 }
 
 export function urlAreaCopy(state: StateCode): string {

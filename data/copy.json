@@ -26,7 +26,7 @@
       "url": "https://db-ip.com",
       "label": "IP Geolocation by DB-IP"
     },
-    "If you choose Use my location, your browser sends your approximate location through our server to the U.S. Census Bureau to find your state and district. We do not store it. Your state and district stay in this browser tab until you disconnect or close it.",
+    "If you choose Use location, your browser sends your approximate location through our server to the U.S. Census Bureau to find your state and district. We do not store it. Your state and district stay in this browser tab until you clear your location or close the tab.",
     "Ask answers from our records and does not store your question.",
     "Error reports go to private review."
   ],
