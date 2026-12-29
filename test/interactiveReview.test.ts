@@ -8,6 +8,7 @@ import { SearchResults } from "../src/components/search/SearchResults";
 import { keyIntent, useSearchBox } from "../src/components/search/useSearchBox";
 import { optionsFor } from "../src/lib/search/client";
 import { zoomReducer } from "../src/lib/map/zoomState";
+import { skipHeadingReveal } from "../src/components/map/ZoomMap";
 
 Object.assign(globalThis, { React });
 const source = (file: string) => readFileSync("src/" + file, "utf8");
@@ -17,6 +18,19 @@ const map = source("components/map/ZoomMap.tsx");
 test("zoom focuses and reveals the heading without a control ring", () => {
   match(css, /\.zm h2\[tabindex="-1"\]:focus\{outline:none;box-shadow:none\}/);
   match(map, /heading\?\.focus.*\s+heading\?\.scrollIntoView\(\{ block: "nearest" \}\)/);
+});
+
+test("keyboard map picks keep focus in place while pointer picks reveal the heading", () => {
+  const node = (focusVisible: boolean, onMap: boolean) => ({
+    matches: (selector: string) => selector === ":focus-visible" && focusVisible,
+    closest: (selector: string) => selector === "[data-geo]" && onMap ? {} : null,
+  });
+  equal(skipHeadingReveal(node(true, true)), true);
+  equal(skipHeadingReveal(node(false, true)), false);
+  equal(skipHeadingReveal(node(true, false)), false);
+  equal(skipHeadingReveal(null), false);
+  match(map, /if \(skipHeadingReveal\(document\.activeElement\)\) return;/);
+  match(map, /getElementById\(id \+ "-heading"\)\?\.scrollIntoView\(\{ block: "nearest" \}\)/);
 });
 
 test("ZIP matches opt out of panel focus", () => {
